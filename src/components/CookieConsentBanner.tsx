@@ -50,47 +50,59 @@ const CookieConsentBanner = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6">
+    <div className="fixed bottom-0 left-0 right-0 z-50 p-2 md:p-6">
       <div className="max-w-4xl mx-auto bg-card border border-border rounded-lg shadow-xl">
-        <div className="p-4 md:p-6">
-          <div className="flex items-start gap-4">
-            <div className="hidden sm:flex shrink-0 w-10 h-10 rounded-full bg-primary/10 items-center justify-center">
+        <div className="p-3 md:p-6">
+          <div className="flex items-start gap-2 md:gap-4">
+            <div className="hidden md:flex shrink-0 w-10 h-10 rounded-full bg-primary/10 items-center justify-center">
               <Cookie className="w-5 h-5 text-primary" />
             </div>
             
             <div className="flex-1 min-w-0">
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                🍪 Wij gebruiken cookies
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Wij gebruiken cookies om onze website te laten functioneren en uw ervaring te verbeteren. 
-                Strikt noodzakelijke cookies zijn vereist voor de basisfunctionaliteit. 
-                Functionele cookies helpen ons uw voorkeuren te onthouden.{" "}
+              <div className="flex items-center justify-between gap-2 mb-1 md:mb-2">
+                <h3 className="text-sm md:text-lg font-semibold text-foreground">
+                  🍪 Cookies
+                </h3>
+                <button
+                  onClick={acceptEssential}
+                  className="md:hidden shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Sluiten"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs md:text-sm text-muted-foreground mb-2 md:mb-4 line-clamp-2 md:line-clamp-none">
+                Wij gebruiken cookies voor functionaliteit.{" "}
                 <Link 
                   to="/cookiebeleid" 
                   className="text-primary hover:underline"
                 >
-                  Lees meer in ons Cookiebeleid
+                  Meer info
                 </Link>
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button onClick={acceptAll} className="w-full sm:w-auto">
-                  Alle cookies accepteren
+              <div className="flex flex-row gap-2 md:gap-3">
+                <Button 
+                  onClick={acceptAll} 
+                  size="sm"
+                  className="flex-1 md:flex-none text-xs md:text-sm"
+                >
+                  Accepteren
                 </Button>
                 <Button 
                   variant="outline" 
+                  size="sm"
                   onClick={acceptEssential}
-                  className="w-full sm:w-auto"
+                  className="flex-1 md:flex-none text-xs md:text-sm"
                 >
-                  Alleen noodzakelijke cookies
+                  Alleen noodzakelijk
                 </Button>
               </div>
             </div>
 
             <button
               onClick={acceptEssential}
-              className="shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
+              className="hidden md:block shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
               aria-label="Sluiten"
             >
               <X className="w-5 h-5" />
