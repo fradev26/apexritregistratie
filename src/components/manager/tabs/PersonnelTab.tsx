@@ -9,6 +9,7 @@ import { Plus, Users, Edit, Key, ChevronDown, FileText } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
 import { DocumentUpload } from '../DocumentUpload';
+import { MockDocumentUpload } from '../MockDocumentUpload';
 
 interface PersonnelTabProps {
   companyId: string;
@@ -174,9 +175,7 @@ export function PersonnelTab({ companyId }: PersonnelTabProps) {
                       Verplichte Documenten
                     </h4>
                     {isDevMode ? (
-                      <p className="text-sm text-muted-foreground">
-                        Document uploads niet beschikbaar in dev mode
-                      </p>
+                      <MockDocumentUpload documentTypes={DRIVER_DOCUMENT_TYPES} />
                     ) : (
                       <DocumentUpload
                         entityType="driver"

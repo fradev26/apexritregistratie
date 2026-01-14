@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Plus, Car, Edit, ChevronDown, FileText } from 'lucide-react';
 import { VehicleFormDialog } from '../dialogs/VehicleFormDialog';
 import { DocumentUpload } from '../DocumentUpload';
+import { MockDocumentUpload } from '../MockDocumentUpload';
 
 interface VehiclesTabProps {
   companyId: string;
@@ -151,9 +152,7 @@ export function VehiclesTab({ companyId }: VehiclesTabProps) {
                       Verplichte Documenten
                     </h4>
                     {isDevMode ? (
-                      <p className="text-sm text-muted-foreground">
-                        Document uploads niet beschikbaar in dev mode
-                      </p>
+                      <MockDocumentUpload documentTypes={VEHICLE_DOCUMENT_TYPES} />
                     ) : (
                       <DocumentUpload
                         entityType="vehicle"
