@@ -141,12 +141,13 @@ serve(async (req) => {
       : 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
 
     // Build the request body according to Chiron API spec
+    // Note: Chiron expects 'kboNummer' not 'kboNummerExploitant'
     const chironPayload: Record<string, unknown> = {
       status: payload.status,
       ritnummer: payload.ritnummer,
       nummerplaatVoertuig: payload.nummerplaatVoertuig,
       bestuurderspasnummer: payload.bestuurderspasnummer,
-      kboNummerExploitant: payload.kboNummerExploitant,
+      kboNummer: payload.kboNummerExploitant,
     };
 
     if (payload.status === 'vertrek') {
