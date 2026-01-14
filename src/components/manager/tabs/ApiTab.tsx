@@ -9,17 +9,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, Copy, Plus, Trash2 } from 'lucide-react';
-import { PricingPlanSelector } from '../PricingPlanSelector';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 
 interface ApiTabProps {
   companyId: string;
-  hasSelectedPlan?: boolean;
-  onPlanSelected?: () => void;
   onStepComplete?: () => void;
   onNextStep?: () => void;
   showOnboardingCard?: boolean;
-  steps?: Array<{ id: number; key: string; title: string; description: string; tab: string; isComplete: boolean; }>;
+  step?: { id: number; key: string; title: string; description: string; tab: string; isComplete: boolean; };
 }
 
 interface ApiCredential {
@@ -49,7 +46,7 @@ const MOCK_CREDENTIALS: ApiCredential[] = [
   },
 ];
 
-export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected, onStepComplete, onNextStep, showOnboardingCard, steps }: ApiTabProps) {
+export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: ApiTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -264,19 +261,15 @@ export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected, onS
   const boltCredential = credentials.find(c => c.provider === 'bolt');
   const otherCredentials = credentials.filter(c => c.provider === 'other');
 
-  // Get the API and plan steps
-  const apiStep = steps?.find(s => s.key === 'api');
-  const planStep = steps?.find(s => s.key === 'plan');
-
   return (
     <div className="space-y-6">
       {/* Onboarding Step Card - API */}
-      {showOnboardingCard && apiStep && !apiStep.isComplete && (
+      {showOnboardingCard && step && !step.isComplete && (
         <OnboardingStepCard
-          stepNumber={apiStep.id}
+          stepNumber={step.id}
           totalSteps={6}
-          title={apiStep.title}
-          description={apiStep.description}
+          title={step.title}
+          description={step.description}
           checklist={[
             { label: 'Chiron Client ID ingevuld', isComplete: !!chironForm.client_id || !!chironCredential?.client_id },
             { label: 'Chiron Client Secret ingevuld', isComplete: !!chironForm.client_secret || !!chironCredential?.client_secret },
@@ -284,22 +277,8 @@ export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected, onS
           ]}
           isComplete={!!chironCredential?.is_active}
           tip="Vraag uw Chiron credentials aan via de Vlaamse overheid."
-        />
-      )}
-
-      {/* Onboarding Step Card - Plan */}
-      {showOnboardingCard && planStep && apiStep?.isComplete && !planStep.isComplete && (
-        <OnboardingStepCard
-          stepNumber={planStep.id}
-          totalSteps={6}
-          title={planStep.title}
-          description={planStep.description}
-          checklist={[
-            { label: 'Abonnement gekozen', isComplete: hasSelectedPlan },
-          ]}
-          isComplete={hasSelectedPlan}
           onNextStep={onNextStep}
-          nextStepLabel="Ga naar Voertuigen"
+          nextStepLabel="Ga naar Abonnement"
         />
       )}
 
@@ -429,13 +408,6 @@ export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected, onS
                 </Button>
               </div>
 
-              {/* Show pricing selector after Chiron is connected */}
-              {(connectionStatus['chiron'] === 'success' || chironCredential?.is_active) && !hasSelectedPlan && onPlanSelected && (
-                <PricingPlanSelector 
-                  companyId={companyId}
-                  onPlanSelected={onPlanSelected}
-                />
-              )}
             </CardContent>
           </Card>
         </TabsContent>

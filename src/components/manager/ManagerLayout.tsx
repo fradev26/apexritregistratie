@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building2, Users, Car, Link2, Route, LogOut, Plug } from 'lucide-react';
+import { Building2, Users, Car, Link2, Route, LogOut, Plug, CreditCard } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
 import { PersonnelTab } from './tabs/PersonnelTab';
 import { VehiclesTab } from './tabs/VehiclesTab';
 import { AssignmentsTab } from './tabs/AssignmentsTab';
 import { RidesTab } from './tabs/RidesTab';
 import { ApiTab } from './tabs/ApiTab';
+import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
@@ -82,7 +83,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
   // Navigate to next logical tab
   const navigateToNextTab = (currentTab: string) => {
-    const tabOrder = ['company', 'api', 'vehicles', 'personnel', 'assignments', 'rides'];
+    const tabOrder = ['company', 'api', 'subscription', 'vehicles', 'personnel', 'assignments', 'rides'];
     const currentIndex = tabOrder.indexOf(currentTab);
     if (currentIndex < tabOrder.length - 1) {
       setActiveTab(tabOrder[currentIndex + 1]);
@@ -119,7 +120,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           {/* Reordered tabs for logical onboarding flow */}
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="company" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
               <span className="hidden sm:inline">Bedrijf</span>
@@ -127,6 +128,10 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
             <TabsTrigger value="api" className="flex items-center gap-2">
               <Plug className="h-4 w-4" />
               <span className="hidden sm:inline">API</span>
+            </TabsTrigger>
+            <TabsTrigger value="subscription" className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4" />
+              <span className="hidden sm:inline">Abonnement</span>
             </TabsTrigger>
             <TabsTrigger value="vehicles" className="flex items-center gap-2">
               <Car className="h-4 w-4" />
@@ -159,12 +164,22 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
           <TabsContent value="api">
             <ApiTab 
               companyId={companyId} 
-              hasSelectedPlan={hasSelectedPlan}
-              onPlanSelected={handlePlanSelected}
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('api')}
               showOnboardingCard={!tourDismissed && !isComplete}
-              steps={steps.filter(s => s.tab === 'api')}
+              step={steps.find(s => s.key === 'api')}
+            />
+          </TabsContent>
+
+          <TabsContent value="subscription">
+            <SubscriptionTab 
+              companyId={companyId}
+              hasSelectedPlan={hasSelectedPlan}
+              onPlanSelected={handlePlanSelected}
+              onStepComplete={refreshProgress}
+              onNextStep={() => navigateToNextTab('subscription')}
+              showOnboardingCard={!tourDismissed && !isComplete}
+              step={steps.find(s => s.key === 'plan')}
             />
           </TabsContent>
 
