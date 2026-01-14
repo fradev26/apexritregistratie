@@ -1,0 +1,75 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+
+interface SubscriptionState {
+  isLoading: boolean;
+  subscribed: boolean;
+  tierName: string | null;
+  vehicleCount: number | null;
+  subscriptionEnd: string | null;
+  subscriptionId: string | null;
+}
+
+export function useSubscription() {
+  const [state, setState] = useState<SubscriptionState>({
+    isLoading: true,
+    subscribed: false,
+    tierName: null,
+    vehicleCount: null,
+    subscriptionEnd: null,
+    subscriptionId: null,
+  });
+
+  const checkSubscription = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true }));
+      
+      const { data, error } = await supabase.functions.invoke('check-subscription');
+      
+      if (error) {
+        console.error('Error checking subscription:', error);
+        setState(prev => ({ ...prev, isLoading: false }));
+        return;
+      }
+
+      setState({
+        isLoading: false,
+        subscribed: data.subscribed || false,
+        tierName: data.tier_name || null,
+        vehicleCount: data.vehicle_count || null,
+        subscriptionEnd: data.subscription_end || null,
+        subscriptionId: data.subscription_id || null,
+      });
+    } catch (error) {
+      console.error('Error checking subscription:', error);
+      setState(prev => ({ ...prev, isLoading: false }));
+    }
+  }, []);
+
+  const openCustomerPortal = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke('customer-portal');
+      
+      if (error) {
+        console.error('Error opening customer portal:', error);
+        return;
+      }
+
+      if (data?.url) {
+        window.open(data.url, '_blank');
+      }
+    } catch (error) {
+      console.error('Error opening customer portal:', error);
+    }
+  };
+
+  useEffect(() => {
+    checkSubscription();
+  }, [checkSubscription]);
+
+  return {
+    ...state,
+    checkSubscription,
+    openCustomerPortal,
+  };
+}
