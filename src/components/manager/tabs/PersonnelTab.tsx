@@ -1,0 +1,173 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Plus, Users, Edit, Key } from 'lucide-react';
+import { DriverFormDialog } from '../dialogs/DriverFormDialog';
+import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
+
+interface PersonnelTabProps {
+  companyId: string;
+}
+
+interface Driver {
+  id: string;
+  name: string;
+  email: string;
+  bestuurderspasnummer: string | null;
+  status: string;
+  user_id: string | null;
+}
+
+export function PersonnelTab({ companyId }: PersonnelTabProps) {
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
+  const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
+
+  useEffect(() => {
+    fetchDrivers();
+  }, [companyId]);
+
+  const fetchDrivers = async () => {
+    const { data, error } = await supabase
+      .from('drivers')
+      .select('*')
+      .eq('company_id', companyId)
+      .order('name');
+
+    if (error) {
+      toast.error('Kon chauffeurs niet laden');
+    } else {
+      setDrivers(data || []);
+    }
+    setIsLoading(false);
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return 'bg-green-500/20 text-green-500';
+      case 'pending_validation': return 'bg-yellow-500/20 text-yellow-500';
+      case 'suspended': return 'bg-red-500/20 text-red-500';
+      case 'expired': return 'bg-orange-500/20 text-orange-500';
+      default: return 'bg-gray-500/20 text-gray-500';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'active': return 'Actief';
+      case 'pending_validation': return 'In behandeling';
+      case 'suspended': return 'Opgeschort';
+      case 'expired': return 'Verlopen';
+      case 'draft': return 'Concept';
+      default: return status;
+    }
+  };
+
+  const canGenerateCredentials = (driver: Driver) => {
+    return driver.status === 'active' && !driver.user_id;
+  };
+
+  if (isLoading) {
+    return <div className="text-center py-8">Laden...</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold flex items-center gap-2">
+          <Users className="h-5 w-5" />
+          Chauffeurs ({drivers.length})
+        </h2>
+        <Button onClick={() => setShowAddDialog(true)}>
+          <Plus className="h-4 w-4 mr-2" />
+          Chauffeur Toevoegen
+        </Button>
+      </div>
+
+      {drivers.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-center text-muted-foreground">
+            Nog geen chauffeurs toegevoegd
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4">
+          {drivers.map((driver) => (
+            <Card key={driver.id}>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold">{driver.name}</h3>
+                    <p className="text-sm text-muted-foreground">{driver.email}</p>
+                    {driver.bestuurderspasnummer && (
+                      <p className="text-sm text-muted-foreground">
+                        Pas: {driver.bestuurderspasnummer}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge className={getStatusColor(driver.status)}>
+                      {getStatusLabel(driver.status)}
+                    </Badge>
+                    {driver.user_id && (
+                      <Badge variant="outline" className="text-primary">
+                        Heeft login
+                      </Badge>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setEditingDriver(driver)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    {canGenerateCredentials(driver) && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setGeneratingFor(driver)}
+                      >
+                        <Key className="h-4 w-4 mr-2" />
+                        Login Aanmaken
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <DriverFormDialog
+        open={showAddDialog || !!editingDriver}
+        onClose={() => {
+          setShowAddDialog(false);
+          setEditingDriver(null);
+        }}
+        onSuccess={() => {
+          fetchDrivers();
+          setShowAddDialog(false);
+          setEditingDriver(null);
+        }}
+        companyId={companyId}
+        driver={editingDriver}
+      />
+
+      <GenerateCredentialsDialog
+        open={!!generatingFor}
+        onClose={() => setGeneratingFor(null)}
+        onSuccess={() => {
+          fetchDrivers();
+          setGeneratingFor(null);
+        }}
+        driver={generatingFor}
+      />
+    </div>
+  );
+}

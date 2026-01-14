@@ -1,0 +1,172 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Plus, Link2, X } from 'lucide-react';
+import { AssignmentFormDialog } from '../dialogs/AssignmentFormDialog';
+
+interface AssignmentsTabProps {
+  companyId: string;
+}
+
+interface Assignment {
+  id: string;
+  driver_id: string;
+  vehicle_id: string;
+  start_date: string;
+  end_date: string | null;
+  is_active: boolean;
+  drivers: { name: string } | null;
+  vehicles: { nummerplaat: string } | null;
+}
+
+export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+
+  useEffect(() => {
+    fetchAssignments();
+  }, [companyId]);
+
+  const fetchAssignments = async () => {
+    const { data, error } = await supabase
+      .from('assignments')
+      .select(`
+        *,
+        drivers(name),
+        vehicles(nummerplaat)
+      `)
+      .order('is_active', { ascending: false })
+      .order('start_date', { ascending: false });
+
+    if (error) {
+      toast.error('Kon toewijzingen niet laden');
+    } else {
+      setAssignments(data || []);
+    }
+    setIsLoading(false);
+  };
+
+  const handleDeactivate = async (assignmentId: string) => {
+    const { error } = await supabase
+      .from('assignments')
+      .update({
+        is_active: false,
+        end_date: new Date().toISOString().split('T')[0],
+      })
+      .eq('id', assignmentId);
+
+    if (error) {
+      toast.error('Kon toewijzing niet deactiveren');
+    } else {
+      toast.success('Toewijzing gedeactiveerd');
+      fetchAssignments();
+    }
+  };
+
+  const activeAssignments = assignments.filter((a) => a.is_active);
+  const historicalAssignments = assignments.filter((a) => !a.is_active);
+
+  if (isLoading) {
+    return <div className="text-center py-8">Laden...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold flex items-center gap-2">
+          <Link2 className="h-5 w-5" />
+          Actieve Toewijzingen ({activeAssignments.length})
+        </h2>
+        <Button onClick={() => setShowAddDialog(true)}>
+          <Plus className="h-4 w-4 mr-2" />
+          Nieuwe Toewijzing
+        </Button>
+      </div>
+
+      {activeAssignments.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-center text-muted-foreground">
+            Geen actieve toewijzingen
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {activeAssignments.map((assignment) => (
+            <Card key={assignment.id} className="border-primary/50">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold">{assignment.drivers?.name}</p>
+                    <p className="text-lg font-mono text-primary">
+                      {assignment.vehicles?.nummerplaat}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Sinds {new Date(assignment.start_date).toLocaleDateString('nl-BE')}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge className="bg-green-500/20 text-green-500">Actief</Badge>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDeactivate(assignment.id)}
+                    >
+                      <X className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {historicalAssignments.length > 0 && (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Historiek</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {historicalAssignments.map((assignment) => (
+                  <div
+                    key={assignment.id}
+                    className="flex items-center justify-between py-2 border-b border-border last:border-0"
+                  >
+                    <div className="flex items-center gap-4">
+                      <span>{assignment.drivers?.name}</span>
+                      <span className="font-mono text-muted-foreground">
+                        {assignment.vehicles?.nummerplaat}
+                      </span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {new Date(assignment.start_date).toLocaleDateString('nl-BE')} -{' '}
+                      {assignment.end_date
+                        ? new Date(assignment.end_date).toLocaleDateString('nl-BE')
+                        : 'Heden'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      <AssignmentFormDialog
+        open={showAddDialog}
+        onClose={() => setShowAddDialog(false)}
+        onSuccess={() => {
+          fetchAssignments();
+          setShowAddDialog(false);
+        }}
+        companyId={companyId}
+      />
+    </div>
+  );
+}
