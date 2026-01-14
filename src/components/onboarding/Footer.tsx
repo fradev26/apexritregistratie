@@ -23,9 +23,11 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
                 Registreer nu
                 <ArrowRight className="w-4 h-4" />
               </Button>
-              <Button variant="outline" size="lg" className="gap-2">
-                <Mail className="w-4 h-4" />
-                Neem contact op
+              <Button variant="outline" size="lg" className="gap-2" asChild>
+                <Link to="/contact">
+                  <Mail className="w-4 h-4" />
+                  Neem contact op
+                </Link>
               </Button>
             </div>
           </div>
@@ -67,6 +69,12 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
         {/* Copyright and Legal Links */}
         <div className="mt-8 pt-8 border-t border-border/30 text-center space-y-4">
           <div className="flex flex-wrap justify-center gap-4 text-sm">
+            <Link 
+              to="/contact" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Contact
+            </Link>
             <Link 
               to="/algemene-voorwaarden" 
               className="text-muted-foreground hover:text-primary transition-colors"
