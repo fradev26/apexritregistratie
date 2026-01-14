@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building2, Users, Car, Link2, Route, LogOut, Plug, CreditCard } from 'lucide-react';
+import { Building2, Users, Car, Link2, Route, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
 import { PersonnelTab } from './tabs/PersonnelTab';
 import { VehiclesTab } from './tabs/VehiclesTab';
@@ -19,6 +19,14 @@ interface ManagerLayoutProps {
   companyId: string;
   onLogout: () => void;
 }
+
+// Tab completion indicator component
+const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
+  if (!isComplete) return null;
+  return (
+    <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
+  );
+};
 
 export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   const isDevMode = companyId === 'DEV_MODE';
@@ -90,6 +98,12 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
     }
   };
 
+  // Check if all steps for a tab are complete
+  const isTabComplete = (tabName: string): boolean => {
+    const tabSteps = steps.filter(s => s.tab === tabName);
+    return tabSteps.length > 0 && tabSteps.every(s => s.isComplete);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -121,32 +135,37 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           {/* Reordered tabs for logical onboarding flow */}
           <TabsList className="grid w-full grid-cols-7">
-            <TabsTrigger value="company" className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
+            <TabsTrigger value="company" className="flex items-center gap-1.5">
+              <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Bedrijf</span>
+              <TabCompletionIndicator isComplete={isTabComplete('company')} />
             </TabsTrigger>
-            <TabsTrigger value="api" className="flex items-center gap-2">
-              <Plug className="h-4 w-4" />
+            <TabsTrigger value="api" className="flex items-center gap-1.5">
+              <Plug className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">API</span>
+              <TabCompletionIndicator isComplete={isTabComplete('api')} />
             </TabsTrigger>
-            <TabsTrigger value="subscription" className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4" />
+            <TabsTrigger value="subscription" className="flex items-center gap-1.5">
+              <CreditCard className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Abonnement</span>
+              <TabCompletionIndicator isComplete={isTabComplete('subscription')} />
             </TabsTrigger>
-            <TabsTrigger value="vehicles" className="flex items-center gap-2">
-              <Car className="h-4 w-4" />
+            <TabsTrigger value="vehicles" className="flex items-center gap-1.5">
+              <Car className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Voertuigen</span>
+              <TabCompletionIndicator isComplete={isTabComplete('vehicles')} />
             </TabsTrigger>
-            <TabsTrigger value="personnel" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
+            <TabsTrigger value="personnel" className="flex items-center gap-1.5">
+              <Users className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Personeel</span>
+              <TabCompletionIndicator isComplete={isTabComplete('personnel')} />
             </TabsTrigger>
-            <TabsTrigger value="assignments" className="flex items-center gap-2">
-              <Link2 className="h-4 w-4" />
+            <TabsTrigger value="assignments" className="flex items-center gap-1.5">
+              <Link2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Toewijzingen</span>
             </TabsTrigger>
-            <TabsTrigger value="rides" className="flex items-center gap-2">
-              <Route className="h-4 w-4" />
+            <TabsTrigger value="rides" className="flex items-center gap-1.5">
+              <Route className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Ritten</span>
             </TabsTrigger>
           </TabsList>
