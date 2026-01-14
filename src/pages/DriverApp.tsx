@@ -37,13 +37,13 @@ const DriverContent = () => {
           .eq('id', driverId)
           .single();
 
-        // Get active assignment
+        // Get active assignment (optional - driver can still view app without one)
         const { data: assignment } = await supabase
           .from('assignments')
           .select('vehicle_id, vehicles(nummerplaat)')
           .eq('driver_id', driverId)
           .eq('is_active', true)
-          .single();
+          .maybeSingle();
 
         // Get company info
         const { data: company } = await supabase
@@ -52,12 +52,12 @@ const DriverContent = () => {
           .eq('id', companyId)
           .single();
 
-        if (driver && assignment && company) {
-          const vehicleData = assignment.vehicles as { nummerplaat: string } | null;
+        if (driver && company) {
+          const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
           setDriverConfig({
             chauffeurNaam: driver.name,
             bestuurderspasnummer: driver.bestuurderspasnummer || '',
-            nummerplaat: vehicleData?.nummerplaat || '',
+            nummerplaat: vehicleData?.nummerplaat || 'Geen voertuig toegewezen',
             kboNummer: company.kbo_number,
             bedrijfsnaam: company.name,
           });
@@ -94,7 +94,7 @@ const DriverContent = () => {
         <div className="text-center">
           <h1 className="text-3xl font-bold text-destructive mb-2">Fout</h1>
           <p className="text-muted-foreground mb-4">
-            Geen actieve toewijzing gevonden. Neem contact op met uw manager.
+            Kon chauffeurgegevens niet laden. Neem contact op met uw manager.
           </p>
           <button
             onClick={handleLogout}
