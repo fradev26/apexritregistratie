@@ -68,9 +68,12 @@ export type Database = {
           contact_email: string
           contact_phone: string | null
           created_at: string
+          estimated_vehicles: number | null
           id: string
           kbo_number: string
           name: string
+          plan_selected_at: string | null
+          selected_plan_id: string | null
           status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
         }
@@ -79,9 +82,12 @@ export type Database = {
           contact_email: string
           contact_phone?: string | null
           created_at?: string
+          estimated_vehicles?: number | null
           id?: string
           kbo_number: string
           name: string
+          plan_selected_at?: string | null
+          selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
@@ -90,13 +96,24 @@ export type Database = {
           contact_email?: string
           contact_phone?: string | null
           created_at?: string
+          estimated_vehicles?: number | null
           id?: string
           kbo_number?: string
           name?: string
+          plan_selected_at?: string | null
+          selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "companies_selected_plan_id_fkey"
+            columns: ["selected_plan_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       company_api_credentials: {
         Row: {
@@ -321,6 +338,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pricing_plans: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          max_vehicles: number | null
+          min_vehicles: number
+          name: string
+          price_per_vehicle: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_vehicles?: number | null
+          min_vehicles: number
+          name: string
+          price_per_vehicle: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_vehicles?: number | null
+          min_vehicles?: number
+          name?: string
+          price_per_vehicle?: number
+        }
+        Relationships: []
       }
       rides: {
         Row: {

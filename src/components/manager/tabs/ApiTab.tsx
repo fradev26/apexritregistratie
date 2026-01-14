@@ -9,9 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, Copy, Plus, Trash2 } from 'lucide-react';
+import { PricingPlanSelector } from '../PricingPlanSelector';
 
 interface ApiTabProps {
   companyId: string;
+  hasSelectedPlan?: boolean;
+  onPlanSelected?: () => void;
 }
 
 interface ApiCredential {
@@ -41,7 +44,7 @@ const MOCK_CREDENTIALS: ApiCredential[] = [
   },
 ];
 
-export function ApiTab({ companyId }: ApiTabProps) {
+export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected }: ApiTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -383,6 +386,14 @@ export function ApiTab({ companyId }: ApiTabProps) {
                   Opslaan
                 </Button>
               </div>
+
+              {/* Show pricing selector after Chiron is connected */}
+              {(connectionStatus['chiron'] === 'success' || chironCredential?.is_active) && !hasSelectedPlan && onPlanSelected && (
+                <PricingPlanSelector 
+                  companyId={companyId}
+                  onPlanSelected={onPlanSelected}
+                />
+              )}
             </CardContent>
           </Card>
         </TabsContent>

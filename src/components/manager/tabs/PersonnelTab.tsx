@@ -13,6 +13,7 @@ import { MockDocumentUpload } from '../MockDocumentUpload';
 
 interface PersonnelTabProps {
   companyId: string;
+  hasSelectedPlan?: boolean;
 }
 
 interface Driver {
@@ -34,7 +35,7 @@ const MOCK_DRIVERS: Driver[] = [
 // Driver document types required
 const DRIVER_DOCUMENT_TYPES = ['passport_id', 'rijbewijs', 'bestuurderspas'];
 
-export function PersonnelTab({ companyId }: PersonnelTabProps) {
+export function PersonnelTab({ companyId, hasSelectedPlan = true }: PersonnelTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [drivers, setDrivers] = useState<Driver[]>(isDevMode ? MOCK_DRIVERS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -91,6 +92,20 @@ export function PersonnelTab({ companyId }: PersonnelTabProps) {
 
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
+  }
+
+  if (!hasSelectedPlan && !isDevMode) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <Users className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-lg font-semibold mb-2">Eerst een abonnement kiezen</h3>
+          <p className="text-muted-foreground mb-4">
+            Ga naar de API tab, koppel uw Chiron credentials en kies een abonnement voordat u chauffeurs toevoegt.
+          </p>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (

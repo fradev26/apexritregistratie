@@ -116,7 +116,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
               <Building2 className="w-7 h-7 text-primary" />
             </div>
-            <CardTitle className="text-2xl">Start vandaag nog - Gratis en vrijblijvend</CardTitle>
+            <CardTitle className="text-2xl">Start vandaag nog</CardTitle>
             <CardDescription className="text-base">
               Wij nemen binnen 2 werkdagen contact met u op
             </CardDescription>

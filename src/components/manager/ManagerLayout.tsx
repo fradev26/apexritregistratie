@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Building2, Users, Car, Link2, Route, LogOut, Plug } from 'lucide-react';
@@ -8,6 +8,7 @@ import { VehiclesTab } from './tabs/VehiclesTab';
 import { AssignmentsTab } from './tabs/AssignmentsTab';
 import { RidesTab } from './tabs/RidesTab';
 import { ApiTab } from './tabs/ApiTab';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ManagerLayoutProps {
   companyId: string;
@@ -15,7 +16,31 @@ interface ManagerLayoutProps {
 }
 
 export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
+  const isDevMode = companyId === 'DEV_MODE';
   const [activeTab, setActiveTab] = useState('company');
+  const [hasSelectedPlan, setHasSelectedPlan] = useState(isDevMode ? false : false);
+  const [isLoadingPlan, setIsLoadingPlan] = useState(!isDevMode);
+
+  useEffect(() => {
+    if (!isDevMode) {
+      fetchPlanStatus();
+    }
+  }, [companyId, isDevMode]);
+
+  const fetchPlanStatus = async () => {
+    const { data } = await supabase
+      .from('companies')
+      .select('selected_plan_id')
+      .eq('id', companyId)
+      .single();
+
+    setHasSelectedPlan(!!data?.selected_plan_id);
+    setIsLoadingPlan(false);
+  };
+
+  const handlePlanSelected = () => {
+    setHasSelectedPlan(true);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -64,11 +89,11 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
           </TabsContent>
 
           <TabsContent value="personnel">
-            <PersonnelTab companyId={companyId} />
+            <PersonnelTab companyId={companyId} hasSelectedPlan={hasSelectedPlan} />
           </TabsContent>
 
           <TabsContent value="vehicles">
-            <VehiclesTab companyId={companyId} />
+            <VehiclesTab companyId={companyId} hasSelectedPlan={hasSelectedPlan} />
           </TabsContent>
 
           <TabsContent value="assignments">
@@ -80,7 +105,11 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
           </TabsContent>
 
           <TabsContent value="api">
-            <ApiTab companyId={companyId} />
+            <ApiTab 
+              companyId={companyId} 
+              hasSelectedPlan={hasSelectedPlan}
+              onPlanSelected={handlePlanSelected}
+            />
           </TabsContent>
         </Tabs>
       </main>

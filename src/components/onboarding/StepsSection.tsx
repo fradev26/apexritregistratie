@@ -1,4 +1,4 @@
-import { Building2, Plug, Car, Users, Rocket } from "lucide-react";
+import { Building2, Plug, CreditCard, Car, Users, Rocket } from "lucide-react";
 
 const steps = [
   {
@@ -15,21 +15,27 @@ const steps = [
   },
   {
     number: "3",
+    icon: CreditCard,
+    title: "Abonnement",
+    description: "Kies het aantal voertuigen en profiteer van staffelkorting."
+  },
+  {
+    number: "4",
     icon: Car,
     title: "Vloot Opzetten",
     description: "Voeg voertuigen toe met de vereiste documenten."
   },
   {
-    number: "4",
+    number: "5",
     icon: Users,
-    title: "Personeel Toevoegen",
+    title: "Personeel",
     description: "Registreer chauffeurs met hun documenten."
   },
   {
-    number: "5",
+    number: "6",
     icon: Rocket,
     title: "Activeren",
-    description: "Maak driver accounts aan. Klaar om ritten te registreren."
+    description: "Maak driver accounts aan. Klaar om te rijden."
   }
 ];
 
@@ -48,7 +54,7 @@ const StepsSection = () => {
         </div>
 
         {/* Steps */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
           {steps.map((step, index) => (
             <div key={index} className="relative">
               {/* Connector line */}
