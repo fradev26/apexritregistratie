@@ -34,6 +34,10 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
       nummerplaat: nummerplaat.toUpperCase(),
       kboNummer,
       bedrijfsnaam,
+      // Legacy login doesn't have database IDs
+      driverId: '',
+      vehicleId: '',
+      companyId: '',
     });
   };
 

@@ -4,6 +4,10 @@ export interface DriverConfig {
   kboNummer: string;
   bedrijfsnaam: string;
   chauffeurNaam: string;
+  // Database IDs for saving rides
+  driverId: string;
+  vehicleId: string;
+  companyId: string;
 }
 
 export interface ActiveTrip {
@@ -13,6 +17,8 @@ export interface ActiveTrip {
     latitude: number;
     longitude: number;
   };
+  // Database ride ID for updating
+  rideId?: string;
 }
 
 export interface PendingTrip {

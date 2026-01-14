@@ -15,6 +15,9 @@ const MOCK_DRIVER_CONFIG: DriverConfig = {
   nummerplaat: '1-ABC-123',
   kboNummer: '0123456789',
   bedrijfsnaam: 'Demo Taxi Co',
+  driverId: 'mock-driver-id',
+  vehicleId: 'mock-vehicle-id',
+  companyId: 'mock-company-id',
 };
 
 const DriverContent = () => {
@@ -65,6 +68,9 @@ const DriverContent = () => {
             nummerplaat: hasAssignment ? vehicleData.nummerplaat : (isTestAccount ? '1-TEST-123' : 'Geen voertuig'),
             kboNummer: company.kbo_number,
             bedrijfsnaam: company.name,
+            driverId: driverId,
+            vehicleId: assignment?.vehicle_id || '',
+            companyId: companyId,
           });
         }
       } catch (error) {

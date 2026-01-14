@@ -6,6 +6,7 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
+import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
@@ -79,6 +80,39 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
     const result = await sendChironRequest(payload, isOnline);
     
     if (result.success) {
+      let rideId: string | undefined;
+      
+      // Save ride to database if we have the required IDs
+      if (config.driverId && config.vehicleId && config.companyId) {
+        try {
+          const { data: ride, error } = await supabase
+            .from('rides')
+            .insert({
+              ritnummer,
+              driver_id: config.driverId,
+              vehicle_id: config.vehicleId,
+              company_id: config.companyId,
+              start_time: now.toISOString(),
+              start_lat: position.latitude,
+              start_lng: position.longitude,
+              chiron_status: 'vertrek',
+              chiron_correlation_id: result.data && typeof result.data === 'object' && 'correlationId' in result.data 
+                ? String(result.data.correlationId) 
+                : null,
+            })
+            .select('id')
+            .single();
+          
+          if (error) {
+            console.error('Failed to save ride to database:', error);
+          } else {
+            rideId = ride.id;
+          }
+        } catch (dbError) {
+          console.error('Database error saving ride:', dbError);
+        }
+      }
+      
       startTrip({
         ritnummer,
         startTime: now.toISOString(),
@@ -86,6 +120,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
           latitude: position.latitude,
           longitude: position.longitude,
         },
+        rideId,
       });
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
       toast.success(isOffline ? 'Rit gestart (offline opgeslagen)' : 'Rit gestart');
@@ -129,6 +164,29 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
     const result = await sendChironRequest(payload, isOnline);
 
     if (result.success) {
+      // Update ride in database with end data
+      if (activeTrip.rideId) {
+        try {
+          const { error } = await supabase
+            .from('rides')
+            .update({
+              end_time: now.toISOString(),
+              end_lat: currentPosition.latitude,
+              end_lng: currentPosition.longitude,
+              cost: kostprijs,
+              distance: afstand,
+              chiron_status: 'aankomst',
+            })
+            .eq('id', activeTrip.rideId);
+          
+          if (error) {
+            console.error('Failed to update ride in database:', error);
+          }
+        } catch (dbError) {
+          console.error('Database error updating ride:', dbError);
+        }
+      }
+      
       endTrip();
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
       toast.success(isOffline ? 'Rit beëindigd (offline opgeslagen)' : 'Rit beëindigd');
