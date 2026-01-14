@@ -33,7 +33,7 @@ const DriverContent = () => {
         // Get driver info
         const { data: driver } = await supabase
           .from('drivers')
-          .select('name, bestuurderspasnummer')
+          .select('name, bestuurderspasnummer, email')
           .eq('id', driverId)
           .single();
 
@@ -54,10 +54,15 @@ const DriverContent = () => {
 
         if (driver && company) {
           const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
+          
+          // Use test data for test account without assignment
+          const isTestAccount = driver.email === 'chauffeur@demo.taxi';
+          const hasAssignment = !!vehicleData?.nummerplaat;
+          
           setDriverConfig({
             chauffeurNaam: driver.name,
-            bestuurderspasnummer: driver.bestuurderspasnummer || '',
-            nummerplaat: vehicleData?.nummerplaat || 'Geen voertuig toegewezen',
+            bestuurderspasnummer: driver.bestuurderspasnummer || (isTestAccount ? 'BP-TEST-001' : ''),
+            nummerplaat: hasAssignment ? vehicleData.nummerplaat : (isTestAccount ? '1-TEST-123' : 'Geen voertuig'),
             kboNummer: company.kbo_number,
             bedrijfsnaam: company.name,
           });
