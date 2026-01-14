@@ -5,6 +5,13 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+interface TestAccount {
+  email: string;
+  password: string;
+  role: 'platform_admin' | 'company_manager' | 'driver';
+  companyId?: string;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
@@ -18,58 +25,124 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false }
     })
 
-    // Find admin user by role
-    const { data: adminRole, error: roleError } = await supabase
-      .from('user_roles')
-      .select('user_id')
-      .eq('role', 'platform_admin')
-      .limit(1)
+    // Get demo company for manager/driver accounts
+    const { data: demoCompany } = await supabase
+      .from('companies')
+      .select('id')
+      .eq('name', 'Demo Taxi BV')
       .single()
 
-    if (roleError || !adminRole) {
-      // Create new admin if doesn't exist
-      const { data: newAdmin, error: createError } = await supabase.auth.admin.createUser({
-        email: 'admin@apex.taxi',
-        password: 'ApexAdmin2025!',
-        email_confirm: true
-      })
+    const testAccounts: TestAccount[] = [
+      { email: 'admin@apex.taxi', password: 'ApexAdmin2025!', role: 'platform_admin' },
+      { email: 'manager@demo.taxi', password: 'Manager2025!', role: 'company_manager', companyId: demoCompany?.id },
+      { email: 'chauffeur@demo.taxi', password: 'Chauffeur2025!', role: 'driver', companyId: demoCompany?.id },
+    ]
 
-      if (createError) {
-        throw new Error(`Failed to create admin: ${createError.message}`)
+    const results: { email: string; status: string; error?: string }[] = []
+
+    for (const account of testAccounts) {
+      try {
+        // Check if user exists by email
+        const { data: existingUsers } = await supabase.auth.admin.listUsers()
+        const existingUser = existingUsers?.users?.find(u => u.email === account.email)
+
+        let userId: string
+
+        if (existingUser) {
+          // Update password for existing user
+          const { error: updateError } = await supabase.auth.admin.updateUserById(
+            existingUser.id,
+            { password: account.password }
+          )
+
+          if (updateError) {
+            results.push({ email: account.email, status: 'error', error: updateError.message })
+            continue
+          }
+
+          userId = existingUser.id
+          results.push({ email: account.email, status: 'password_updated' })
+        } else {
+          // Create new user
+          const { data: newUser, error: createError } = await supabase.auth.admin.createUser({
+            email: account.email,
+            password: account.password,
+            email_confirm: true
+          })
+
+          if (createError) {
+            results.push({ email: account.email, status: 'error', error: createError.message })
+            continue
+          }
+
+          userId = newUser.user.id
+          results.push({ email: account.email, status: 'created' })
+        }
+
+        // Handle role based on account type
+        if (account.role === 'driver') {
+          // For drivers, check if driver record exists and update user_id
+          const { data: existingDriver } = await supabase
+            .from('drivers')
+            .select('id')
+            .eq('email', account.email)
+            .single()
+
+          if (existingDriver) {
+            await supabase
+              .from('drivers')
+              .update({ user_id: userId })
+              .eq('id', existingDriver.id)
+          } else if (account.companyId) {
+            // Create driver record
+            await supabase.from('drivers').insert({
+              name: 'Demo Chauffeur',
+              email: account.email,
+              company_id: account.companyId,
+              user_id: userId,
+              status: 'active'
+            })
+          }
+
+          // Delete any user_roles entry for drivers (they get role from drivers table)
+          await supabase
+            .from('user_roles')
+            .delete()
+            .eq('user_id', userId)
+        } else {
+          // For admin/manager, ensure user_roles entry exists
+          const { data: existingRole } = await supabase
+            .from('user_roles')
+            .select('id')
+            .eq('user_id', userId)
+            .single()
+
+          if (existingRole) {
+            await supabase
+              .from('user_roles')
+              .update({ role: account.role, company_id: account.companyId || null })
+              .eq('id', existingRole.id)
+          } else {
+            await supabase.from('user_roles').insert({
+              user_id: userId,
+              role: account.role,
+              company_id: account.companyId || null
+            })
+          }
+        }
+
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unknown error'
+        results.push({ email: account.email, status: 'error', error: message })
       }
-
-      // Add role
-      await supabase.from('user_roles').insert({
-        user_id: newAdmin.user.id,
-        role: 'platform_admin',
-        company_id: null
-      })
-
-      return new Response(
-        JSON.stringify({ 
-          success: true, 
-          message: 'Admin user created',
-          credentials: { email: 'admin@apex.taxi', password: 'ApexAdmin2025!' }
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
-    }
-
-    // Update password for existing admin
-    const { error: updateError } = await supabase.auth.admin.updateUserById(
-      adminRole.user_id,
-      { password: 'ApexAdmin2025!' }
-    )
-
-    if (updateError) {
-      throw new Error(`Failed to update password: ${updateError.message}`)
     }
 
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: 'Admin password reset successfully',
-        credentials: { email: 'admin@apex.taxi', password: 'ApexAdmin2025!' }
+        message: 'Test accounts processed',
+        results,
+        credentials: testAccounts.map(a => ({ email: a.email, password: a.password, role: a.role }))
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
