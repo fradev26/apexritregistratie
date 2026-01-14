@@ -18,6 +18,36 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false }
     })
 
+    // Check if platform admin already exists
+    const { data: existingAdmin } = await supabase
+      .from('user_roles')
+      .select('id')
+      .eq('role', 'platform_admin')
+      .limit(1)
+
+    // Create platform admin if doesn't exist
+    if (!existingAdmin || existingAdmin.length === 0) {
+      const { data: adminAuth, error: adminAuthError } = await supabase.auth.admin.createUser({
+        email: 'admin@apex.taxi',
+        password: 'ApexAdmin2025!',
+        email_confirm: true
+      })
+
+      if (adminAuthError && !adminAuthError.message.includes('already been registered')) {
+        throw new Error(`Admin auth creation failed: ${adminAuthError.message}`)
+      }
+
+      if (adminAuth?.user) {
+        await supabase
+          .from('user_roles')
+          .insert({
+            user_id: adminAuth.user.id,
+            role: 'platform_admin',
+            company_id: null
+          })
+      }
+    }
+
     // Check if demo company already exists
     const { data: existingCompany } = await supabase
       .from('companies')
@@ -30,6 +60,7 @@ Deno.serve(async (req) => {
         JSON.stringify({ 
           message: 'Development data already exists',
           credentials: {
+            admin: { email: 'admin@apex.taxi', password: 'ApexAdmin2025!', route: '/admin' },
             manager: { email: 'manager@demo.taxi', password: 'Demo123!', route: '/manager' },
             driver: { email: 'chauffeur@demo.taxi', password: 'Driver123!', route: '/driver' }
           }
@@ -138,6 +169,7 @@ Deno.serve(async (req) => {
           vehicle: { id: vehicle.id, nummerplaat: vehicle.nummerplaat }
         },
         credentials: {
+          admin: { email: 'admin@apex.taxi', password: 'ApexAdmin2025!', route: '/admin' },
           manager: { email: 'manager@demo.taxi', password: 'Demo123!', route: '/manager' },
           driver: { email: 'chauffeur@demo.taxi', password: 'Driver123!', route: '/driver' }
         }
