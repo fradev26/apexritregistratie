@@ -39,7 +39,7 @@ const handler = async (req: Request): Promise<Response> => {
     const data: RegistrationNotificationRequest = await req.json();
 
     const emailResponse = await resend.emails.send({
-      from: "Chiron Fleet <onboarding@resend.dev>",
+      from: "APEX Tracker <onboarding@resend.dev>",
       to: [adminEmail],
       subject: `🆕 Nieuwe registratie: ${data.companyName}`,
       html: `
@@ -53,7 +53,7 @@ const handler = async (req: Request): Promise<Response> => {
           <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
             <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
               <div style="text-align: center; margin-bottom: 30px;">
-                <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 Chiron Fleet</h1>
+                <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
                 <p style="color: #71717a; margin-top: 8px;">Platform Notificatie</p>
               </div>
               
@@ -112,7 +112,7 @@ const handler = async (req: Request): Promise<Response> => {
               
               <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
                 <p style="color: #71717a; font-size: 12px; margin: 0; text-align: center;">
-                  Dit is een automatische notificatie van het Chiron Fleet platform.
+                  Dit is een automatische notificatie van het APEX Tracker platform.
                 </p>
               </div>
             </div>

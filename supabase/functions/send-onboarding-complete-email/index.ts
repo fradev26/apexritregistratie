@@ -25,7 +25,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { companyName, contactEmail, vehicleCount, driverCount }: OnboardingCompleteEmailRequest = await req.json();
 
     const emailResponse = await resend.emails.send({
-      from: "Chiron Fleet <onboarding@resend.dev>",
+      from: "APEX Tracker <onboarding@resend.dev>",
       to: [contactEmail],
       subject: `✅ ${companyName} - Onboarding voltooid!`,
       html: `
@@ -39,7 +39,7 @@ const handler = async (req: Request): Promise<Response> => {
           <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
             <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
               <div style="text-align: center; margin-bottom: 30px;">
-                <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 Chiron Fleet</h1>
+                <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
               </div>
               
               <div style="text-align: center; margin-bottom: 30px;">
@@ -82,7 +82,7 @@ const handler = async (req: Request): Promise<Response> => {
               <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
                 <h4 style="color: #18181b; margin: 0 0 15px 0; font-size: 14px;">🚀 Wat u nu kunt doen:</h4>
                 <ul style="color: #3f3f46; margin: 0; padding-left: 20px; line-height: 1.8; font-size: 14px;">
-                  <li>Chauffeurs kunnen inloggen op de driver app</li>
+                  <li>Chauffeurs kunnen inloggen op de APEX Tracker app</li>
                   <li>Ritten worden automatisch geregistreerd bij Chiron</li>
                   <li>Bekijk ritoverzichten in het dashboard</li>
                   <li>Voeg nieuwe voertuigen en chauffeurs toe wanneer nodig</li>
@@ -96,14 +96,14 @@ const handler = async (req: Request): Promise<Response> => {
               <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
                 <p style="color: #71717a; font-size: 14px; margin: 0;">
                   Met vriendelijke groet,<br>
-                  <strong>Het Chiron Fleet Team</strong>
+                  <strong>Het APEX Tracker Team</strong>
                 </p>
               </div>
             </div>
             
             <div style="text-align: center; margin-top: 20px;">
               <p style="color: #a1a1aa; font-size: 12px;">
-                © 2024 Chiron Fleet. Alle rechten voorbehouden.
+                © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
               </p>
             </div>
           </div>
