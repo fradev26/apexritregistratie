@@ -3,10 +3,10 @@ import { ManagerLoginScreen } from '@/components/manager/ManagerLoginScreen';
 import { ManagerLayout } from '@/components/manager/ManagerLayout';
 
 // Development mode - set to false for production
-const DEV_MODE = true;
+export const DEV_MODE = true;
 
-// Mock company ID for development
-const MOCK_COMPANY_ID = '00000000-0000-0000-0000-000000000000';
+// Mock company ID for development - use 'DEV_MODE' as marker
+export const MOCK_COMPANY_ID = 'DEV_MODE';
 
 const ManagerDashboard = () => {
   // In dev mode, skip auth entirely

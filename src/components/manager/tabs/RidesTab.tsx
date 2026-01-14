@@ -31,14 +31,24 @@ interface Ride {
   vehicles: { nummerplaat: string } | null;
 }
 
+// Mock rides for dev mode
+const MOCK_RIDES: Ride[] = [
+  { id: '1', ritnummer: 'RIT-001', chiron_status: 'completed', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', distance: 12.5, cost: 35.50, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' } },
+  { id: '2', ritnummer: 'RIT-002', chiron_status: 'completed', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', distance: 8.2, cost: 22.00, drivers: { name: 'Piet Pieters' }, vehicles: { nummerplaat: '1-DEF-456' } },
+  { id: '3', ritnummer: 'RIT-003', chiron_status: 'in_progress', start_time: '2025-01-14T11:00:00Z', end_time: null, distance: null, cost: null, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' } },
+];
+
 export function RidesTab({ companyId }: RidesTabProps) {
-  const [rides, setRides] = useState<Ride[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const isDevMode = companyId === 'DEV_MODE';
+  const [rides, setRides] = useState<Ride[]>(isDevMode ? MOCK_RIDES : []);
+  const [isLoading, setIsLoading] = useState(!isDevMode);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    fetchRides();
-  }, [companyId]);
+    if (!isDevMode) {
+      fetchRides();
+    }
+  }, [companyId, isDevMode]);
 
   const fetchRides = async () => {
     const { data, error } = await supabase

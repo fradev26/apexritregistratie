@@ -21,16 +21,26 @@ interface Driver {
   user_id: string | null;
 }
 
+// Mock drivers for dev mode
+const MOCK_DRIVERS: Driver[] = [
+  { id: '1', name: 'Jan Janssen', email: 'jan@demo.be', bestuurderspasnummer: 'BP-001', status: 'active', user_id: 'u1' },
+  { id: '2', name: 'Piet Pieters', email: 'piet@demo.be', bestuurderspasnummer: 'BP-002', status: 'active', user_id: null },
+  { id: '3', name: 'Klaas Kansen', email: 'klaas@demo.be', bestuurderspasnummer: null, status: 'pending_validation', user_id: null },
+];
+
 export function PersonnelTab({ companyId }: PersonnelTabProps) {
-  const [drivers, setDrivers] = useState<Driver[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const isDevMode = companyId === 'DEV_MODE';
+  const [drivers, setDrivers] = useState<Driver[]>(isDevMode ? MOCK_DRIVERS : []);
+  const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
 
   useEffect(() => {
-    fetchDrivers();
-  }, [companyId]);
+    if (!isDevMode) {
+      fetchDrivers();
+    }
+  }, [companyId, isDevMode]);
 
   const fetchDrivers = async () => {
     const { data, error } = await supabase

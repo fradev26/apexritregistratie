@@ -19,15 +19,25 @@ interface Vehicle {
   status: string;
 }
 
+// Mock vehicles for dev mode
+const MOCK_VEHICLES: Vehicle[] = [
+  { id: '1', nummerplaat: '1-ABC-123', brand: 'Mercedes', model: 'E-Class', status: 'active' },
+  { id: '2', nummerplaat: '1-DEF-456', brand: 'BMW', model: '5 Series', status: 'active' },
+  { id: '3', nummerplaat: '1-GHI-789', brand: 'Audi', model: 'A6', status: 'pending_validation' },
+];
+
 export function VehiclesTab({ companyId }: VehiclesTabProps) {
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const isDevMode = companyId === 'DEV_MODE';
+  const [vehicles, setVehicles] = useState<Vehicle[]>(isDevMode ? MOCK_VEHICLES : []);
+  const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
 
   useEffect(() => {
-    fetchVehicles();
-  }, [companyId]);
+    if (!isDevMode) {
+      fetchVehicles();
+    }
+  }, [companyId, isDevMode]);
 
   const fetchVehicles = async () => {
     const { data, error } = await supabase
