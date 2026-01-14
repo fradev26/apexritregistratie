@@ -14,16 +14,442 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      assignments: {
+        Row: {
+          created_at: string
+          driver_id: string
+          end_date: string | null
+          id: string
+          is_active: boolean
+          start_date: string
+          updated_at: string
+          vehicle_id: string
+        }
+        Insert: {
+          created_at?: string
+          driver_id: string
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          start_date?: string
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          start_date?: string
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignments_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          btw_number: string | null
+          contact_email: string
+          contact_phone: string | null
+          created_at: string
+          id: string
+          kbo_number: string
+          name: string
+          status: Database["public"]["Enums"]["entity_status"]
+          updated_at: string
+        }
+        Insert: {
+          btw_number?: string | null
+          contact_email: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          kbo_number: string
+          name: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Update: {
+          btw_number?: string | null
+          contact_email?: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          kbo_number?: string
+          name?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      company_documents: {
+        Row: {
+          company_id: string
+          created_at: string
+          document_type: Database["public"]["Enums"]["company_document_type"]
+          expiry_date: string | null
+          file_url: string
+          id: string
+          status: Database["public"]["Enums"]["entity_status"]
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          document_type: Database["public"]["Enums"]["company_document_type"]
+          expiry_date?: string | null
+          file_url: string
+          id?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          document_type?: Database["public"]["Enums"]["company_document_type"]
+          expiry_date?: string | null
+          file_url?: string
+          id?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      driver_documents: {
+        Row: {
+          created_at: string
+          document_type: Database["public"]["Enums"]["driver_document_type"]
+          driver_id: string
+          expiry_date: string | null
+          file_url: string
+          id: string
+          status: Database["public"]["Enums"]["entity_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          document_type: Database["public"]["Enums"]["driver_document_type"]
+          driver_id: string
+          expiry_date?: string | null
+          file_url: string
+          id?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          document_type?: Database["public"]["Enums"]["driver_document_type"]
+          driver_id?: string
+          expiry_date?: string | null
+          file_url?: string
+          id?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_documents_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drivers: {
+        Row: {
+          bestuurderspasnummer: string | null
+          company_id: string
+          created_at: string
+          date_of_birth: string | null
+          email: string
+          id: string
+          name: string
+          status: Database["public"]["Enums"]["entity_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          bestuurderspasnummer?: string | null
+          company_id: string
+          created_at?: string
+          date_of_birth?: string | null
+          email: string
+          id?: string
+          name: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          bestuurderspasnummer?: string | null
+          company_id?: string
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string
+          id?: string
+          name?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drivers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rides: {
+        Row: {
+          chiron_correlation_id: string | null
+          chiron_status: string | null
+          company_id: string
+          cost: number | null
+          created_at: string
+          distance: number | null
+          driver_id: string
+          end_lat: number | null
+          end_lng: number | null
+          end_time: string | null
+          id: string
+          ritnummer: string
+          start_lat: number | null
+          start_lng: number | null
+          start_time: string | null
+          vehicle_id: string
+        }
+        Insert: {
+          chiron_correlation_id?: string | null
+          chiron_status?: string | null
+          company_id: string
+          cost?: number | null
+          created_at?: string
+          distance?: number | null
+          driver_id: string
+          end_lat?: number | null
+          end_lng?: number | null
+          end_time?: string | null
+          id?: string
+          ritnummer: string
+          start_lat?: number | null
+          start_lng?: number | null
+          start_time?: string | null
+          vehicle_id: string
+        }
+        Update: {
+          chiron_correlation_id?: string | null
+          chiron_status?: string | null
+          company_id?: string
+          cost?: number | null
+          created_at?: string
+          distance?: number | null
+          driver_id?: string
+          end_lat?: number | null
+          end_lng?: number | null
+          end_time?: string | null
+          id?: string
+          ritnummer?: string
+          start_lat?: number | null
+          start_lng?: number | null
+          start_time?: string | null
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rides_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rides_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_documents: {
+        Row: {
+          created_at: string
+          document_type: Database["public"]["Enums"]["vehicle_document_type"]
+          expiry_date: string | null
+          file_url: string
+          id: string
+          status: Database["public"]["Enums"]["entity_status"]
+          updated_at: string
+          vehicle_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_type: Database["public"]["Enums"]["vehicle_document_type"]
+          expiry_date?: string | null
+          file_url: string
+          id?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          created_at?: string
+          document_type?: Database["public"]["Enums"]["vehicle_document_type"]
+          expiry_date?: string | null
+          file_url?: string
+          id?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_documents_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicles: {
+        Row: {
+          brand: string | null
+          company_id: string
+          created_at: string
+          id: string
+          model: string | null
+          nummerplaat: string
+          status: Database["public"]["Enums"]["entity_status"]
+          updated_at: string
+        }
+        Insert: {
+          brand?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          nummerplaat: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Update: {
+          brand?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          nummerplaat?: string
+          status?: Database["public"]["Enums"]["entity_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_driver_company_id: { Args: { _user_id: string }; Returns: string }
+      get_user_company_id: { Args: { _user_id: string }; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "platform_admin" | "company_manager" | "driver"
+      company_document_type: "exploitatievergunning"
+      driver_document_type: "passport_id" | "rijbewijs" | "bestuurderspas"
+      entity_status:
+        | "draft"
+        | "pending_validation"
+        | "active"
+        | "suspended"
+        | "expired"
+        | "rejected"
+      vehicle_document_type:
+        | "keuringsbewijs"
+        | "papieren_wagen"
+        | "exploitatievergunning"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +576,23 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["platform_admin", "company_manager", "driver"],
+      company_document_type: ["exploitatievergunning"],
+      driver_document_type: ["passport_id", "rijbewijs", "bestuurderspas"],
+      entity_status: [
+        "draft",
+        "pending_validation",
+        "active",
+        "suspended",
+        "expired",
+        "rejected",
+      ],
+      vehicle_document_type: [
+        "keuringsbewijs",
+        "papieren_wagen",
+        "exploitatievergunning",
+      ],
+    },
   },
 } as const
