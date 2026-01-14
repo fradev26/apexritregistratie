@@ -1,0 +1,46 @@
+export interface DriverConfig {
+  bestuurderspasnummer: string;
+  nummerplaat: string;
+  kboNummer: string;
+  bedrijfsnaam: string;
+  chauffeurNaam: string;
+}
+
+export interface ActiveTrip {
+  ritnummer: string;
+  startTime: string;
+  startLocation: {
+    latitude: number;
+    longitude: number;
+  };
+}
+
+export interface PendingTrip {
+  id: string;
+  type: 'vertrek' | 'aankomst';
+  payload: ChironTaxiritRequest;
+  timestamp: string;
+  retryCount: number;
+}
+
+export interface ChironTaxiritRequest {
+  status: 'vertrek' | 'aankomst';
+  ritnummer: string;
+  vertrektijdstip?: string;
+  aankomsttijdstip?: string;
+  vertrekpuntLengtegraad?: number;
+  vertrekpuntBreedtegraad?: number;
+  aankomstpuntLengtegraad?: number;
+  aankomstpuntBreedtegraad?: number;
+  nummerplaatVoertuig: string;
+  bestuurderspasnummer: string;
+  kboNummerExploitant: string;
+  afstand?: number;
+  kostprijs?: number;
+}
+
+export interface ChironResponse {
+  success: boolean;
+  error?: string;
+  data?: unknown;
+}
