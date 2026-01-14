@@ -31,7 +31,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Logo and tagline */}
           <div className="text-center md:text-left">
-            <h4 className="text-2xl font-bold text-primary">APEX</h4>
+            <h4 className="text-2xl font-bold text-primary">APEX Tracker</h4>
             <p className="text-muted-foreground text-sm mt-1">
               Taxi Management Platform
             </p>
@@ -61,7 +61,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
         {/* Copyright */}
         <div className="mt-8 pt-8 border-t border-border/30 text-center">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} APEX Taxi Management. Alle rechten voorbehouden.
+            © {new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
           </p>
         </div>
       </div>

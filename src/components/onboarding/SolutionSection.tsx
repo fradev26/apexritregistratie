@@ -29,7 +29,7 @@ const SolutionSection = () => {
             <span className="text-sm text-primary font-medium">De oplossing</span>
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            APEX lost dit allemaal op
+            APEX Tracker lost dit allemaal op
           </h2>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Een platform dat ritten automatisch, real-time en foutloos registreert bij Chiron. 

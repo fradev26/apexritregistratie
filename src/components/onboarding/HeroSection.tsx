@@ -34,7 +34,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
 
         {/* Subtext */}
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          Stop met handmatig invoeren. Voorkom boetes. APEX registreert elke rit 
+          Stop met handmatig invoeren. Voorkom boetes. APEX Tracker registreert elke rit 
           automatisch en foutloos bij de Vlaamse overheid.
         </p>
 
@@ -45,7 +45,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
             onClick={onScrollToForm}
             className="text-lg px-8 py-6 gap-2"
           >
-            Start nu met APEX
+            Start nu met APEX Tracker
             <ArrowRight className="w-5 h-5" />
           </Button>
           <Button 

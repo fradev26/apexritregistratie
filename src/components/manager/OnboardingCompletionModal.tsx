@@ -61,7 +61,7 @@ export function OnboardingCompletionModal({ open, onClose }: OnboardingCompletio
           </DialogTitle>
           
           <DialogDescription className="text-base">
-            Uw APEX account is volledig geconfigureerd. U bent klaar om compliant taxiritten te registreren.
+            Uw APEX Tracker account is volledig geconfigureerd. U bent klaar om compliant taxiritten te registreren.
           </DialogDescription>
         </DialogHeader>
 

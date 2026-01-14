@@ -41,8 +41,8 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold tracking-tight text-primary">APEX</h1>
-          <p className="text-muted-foreground mt-1">Driver App</p>
+          <h1 className="text-4xl font-bold tracking-tight text-primary">APEX Tracker</h1>
+          <p className="text-muted-foreground mt-1">Chauffeur Login</p>
         </div>
 
         <Card className="border-border/50">

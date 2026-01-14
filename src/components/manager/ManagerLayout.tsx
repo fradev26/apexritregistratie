@@ -109,7 +109,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
       {/* Header */}
       <header className="sticky top-0 bg-card border-b border-border p-4 z-10">
         <div className="container mx-auto flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-primary">APEX Manager</h1>
+          <h1 className="text-2xl font-bold text-primary">APEX Tracker</h1>
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button variant="ghost" size="icon" onClick={onLogout}>

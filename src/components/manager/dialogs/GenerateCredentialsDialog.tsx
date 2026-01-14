@@ -85,7 +85,7 @@ export function GenerateCredentialsDialog({
   const handleCopy = async () => {
     if (!credentials) return;
     
-    const text = `APEX Driver Login\nE-mail: ${credentials.email}\nWachtwoord: ${credentials.password}`;
+    const text = `APEX Tracker Login\nE-mail: ${credentials.email}\nWachtwoord: ${credentials.password}`;
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
