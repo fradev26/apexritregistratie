@@ -1,6 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { Resend } from "https://esm.sh/resend@2.0.0";
+
+const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
 const logStep = (step: string, details?: Record<string, unknown>) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -244,7 +247,7 @@ async function handlePaymentFailed(
 
   const { data: company } = await supabase
     .from("companies")
-    .select("id, name")
+    .select("id, name, contact_email")
     .eq("contact_email", email)
     .single();
 
@@ -254,6 +257,106 @@ async function handlePaymentFailed(
       companyName: company.name,
       amount: invoice.amount_due 
     });
-    // Note: You could send notification emails here or update status
+
+    // Send payment failed notification email
+    try {
+      const amountFormatted = new Intl.NumberFormat('nl-BE', {
+        style: 'currency',
+        currency: invoice.currency?.toUpperCase() || 'EUR'
+      }).format((invoice.amount_due || 0) / 100);
+
+      const nextAttemptDate = invoice.next_payment_attempt 
+        ? new Date(invoice.next_payment_attempt * 1000).toLocaleDateString('nl-BE', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          })
+        : null;
+
+      await resend.emails.send({
+        from: "APEX Tracker <onboarding@resend.dev>",
+        to: [company.contact_email],
+        subject: `⚠️ Betalingsprobleem - Actie vereist voor ${company.name}`,
+        html: `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          </head>
+          <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f5;">
+            <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+              <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                <div style="text-align: center; margin-bottom: 30px;">
+                  <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
+                </div>
+                
+                <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+                  <h2 style="color: #dc2626; margin: 0 0 10px 0; font-size: 20px;">⚠️ Betalingsprobleem</h2>
+                  <p style="color: #7f1d1d; margin: 0; font-size: 14px;">
+                    We konden uw laatste betaling niet verwerken.
+                  </p>
+                </div>
+                
+                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                  Beste beheerder van <strong>${company.name}</strong>,
+                </p>
+                
+                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                  We hebben geprobeerd uw abonnement te verlengen, maar de betaling van <strong>${amountFormatted}</strong> is mislukt. 
+                  Om ervoor te zorgen dat uw diensten ononderbroken blijven werken, vragen we u om uw betalingsgegevens bij te werken.
+                </p>
+                
+                <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                  <h3 style="color: #18181b; margin: 0 0 15px 0; font-size: 16px;">Wat kunt u doen?</h3>
+                  <ol style="color: #3f3f46; margin: 0; padding-left: 20px; line-height: 1.8;">
+                    <li>Log in op uw APEX Tracker dashboard</li>
+                    <li>Ga naar "Abonnement" in het menu</li>
+                    <li>Klik op "Abonnement Beheren" om uw betalingsgegevens bij te werken</li>
+                  </ol>
+                </div>
+
+                ${nextAttemptDate ? `
+                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                  <strong>Volgende poging:</strong> We zullen op <strong>${nextAttemptDate}</strong> opnieuw proberen het bedrag te incasseren.
+                </p>
+                ` : ''}
+                
+                <div style="text-align: center; margin: 30px 0;">
+                  <a href="https://apexritregistratie.lovable.app/manager" 
+                     style="display: inline-block; background-color: #18181b; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                    Naar Dashboard →
+                  </a>
+                </div>
+                
+                <p style="color: #71717a; line-height: 1.6; font-size: 14px;">
+                  Als u vragen heeft of hulp nodig heeft, neem dan gerust contact met ons op.
+                </p>
+                
+                <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
+                  <p style="color: #71717a; font-size: 14px; margin: 0;">
+                    Met vriendelijke groet,<br>
+                    <strong>Het APEX Tracker Team</strong>
+                  </p>
+                </div>
+              </div>
+              
+              <div style="text-align: center; margin-top: 20px;">
+                <p style="color: #a1a1aa; font-size: 12px;">
+                  © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
+                </p>
+              </div>
+            </div>
+          </body>
+          </html>
+        `,
+      });
+
+      logStep("Payment failed notification email sent", { email: company.contact_email });
+    } catch (emailError: unknown) {
+      const message = emailError instanceof Error ? emailError.message : "Unknown error";
+      logStep("ERROR: Failed to send payment failed email", { error: message });
+    }
   }
 }
