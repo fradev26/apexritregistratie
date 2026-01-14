@@ -56,10 +56,15 @@ serve(async (req) => {
     logStep("Event received", { type: event.type, id: event.id });
 
     switch (event.type) {
-      case "customer.subscription.created":
+      case "customer.subscription.created": {
+        const subscription = event.data.object as Stripe.Subscription;
+        await handleSubscriptionChange(supabaseAdmin, stripe, subscription, true);
+        break;
+      }
+      
       case "customer.subscription.updated": {
         const subscription = event.data.object as Stripe.Subscription;
-        await handleSubscriptionChange(supabaseAdmin, stripe, subscription);
+        await handleSubscriptionChange(supabaseAdmin, stripe, subscription, false);
         break;
       }
 
@@ -110,11 +115,13 @@ serve(async (req) => {
 async function handleSubscriptionChange(
   supabase: SupabaseClient,
   stripe: Stripe,
-  subscription: Stripe.Subscription
+  subscription: Stripe.Subscription,
+  isNewSubscription: boolean
 ) {
   logStep("Processing subscription change", { 
     subscriptionId: subscription.id,
-    status: subscription.status 
+    status: subscription.status,
+    isNew: isNewSubscription
   });
 
   // Get customer email
@@ -133,7 +140,7 @@ async function handleSubscriptionChange(
   // Find company by manager email
   const { data: company, error: companyError } = await supabase
     .from("companies")
-    .select("id, name")
+    .select("id, name, contact_email")
     .eq("contact_email", email)
     .single();
 
@@ -146,6 +153,8 @@ async function handleSubscriptionChange(
   const productId = subscription.items.data[0]?.price?.product as string;
   const tierName = PRODUCT_TO_TIER[productId] || "Unknown";
   const vehicleCount = subscription.items.data[0]?.quantity || 1;
+  const priceAmount = subscription.items.data[0]?.price?.unit_amount || 0;
+  const monthlyTotal = (priceAmount * vehicleCount) / 100;
 
   // Find or get pricing plan
   const { data: pricingPlan } = await supabase
@@ -186,6 +195,123 @@ async function handleSubscriptionChange(
     vehicles: vehicleCount,
     status: subscription.status
   });
+
+  // Send welcome email for new active subscriptions
+  if (isNewSubscription && (subscription.status === "active" || subscription.status === "trialing")) {
+    try {
+      const startDate = new Date().toLocaleDateString('nl-BE', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      const monthlyFormatted = new Intl.NumberFormat('nl-BE', {
+        style: 'currency',
+        currency: 'EUR'
+      }).format(monthlyTotal);
+
+      await resend.emails.send({
+        from: "APEX Tracker <onboarding@resend.dev>",
+        to: [company.contact_email],
+        subject: `🎉 Welkom bij APEX Tracker - Uw ${tierName} abonnement is actief!`,
+        html: `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          </head>
+          <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f5;">
+            <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+              <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                <div style="text-align: center; margin-bottom: 30px;">
+                  <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
+                </div>
+                
+                <div style="background-color: #dcfce7; border-left: 4px solid #16a34a; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+                  <h2 style="color: #166534; margin: 0 0 10px 0; font-size: 20px;">🎉 Abonnement Geactiveerd!</h2>
+                  <p style="color: #15803d; margin: 0; font-size: 14px;">
+                    Uw ${tierName} abonnement is succesvol geactiveerd.
+                  </p>
+                </div>
+                
+                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                  Beste beheerder van <strong>${company.name}</strong>,
+                </p>
+                
+                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                  Bedankt voor uw vertrouwen in APEX Tracker! Uw abonnement is nu actief en u kunt direct aan de slag met het registreren van ritten.
+                </p>
+                
+                <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                  <h3 style="color: #18181b; margin: 0 0 15px 0; font-size: 16px;">📋 Uw Abonnement Details</h3>
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                      <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Plan</td>
+                      <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${tierName}</td>
+                    </tr>
+                    <tr>
+                      <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Aantal voertuigen</td>
+                      <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${vehicleCount}</td>
+                    </tr>
+                    <tr>
+                      <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Maandelijks bedrag</td>
+                      <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${monthlyFormatted} excl. BTW</td>
+                    </tr>
+                    <tr>
+                      <td style="color: #71717a; padding: 8px 0;">Startdatum</td>
+                      <td style="color: #18181b; padding: 8px 0; text-align: right; font-weight: 600;">${startDate}</td>
+                    </tr>
+                  </table>
+                </div>
+                
+                <div style="background-color: #eff6ff; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                  <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 16px;">🚀 Volgende Stappen</h3>
+                  <ol style="color: #3f3f46; margin: 0; padding-left: 20px; line-height: 1.8;">
+                    <li>Voeg uw voertuigen toe in het dashboard</li>
+                    <li>Registreer uw chauffeurs</li>
+                    <li>Configureer uw API-koppeling (optioneel)</li>
+                    <li>Start met het registreren van ritten!</li>
+                  </ol>
+                </div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                  <a href="https://apexritregistratie.lovable.app/manager" 
+                     style="display: inline-block; background-color: #16a34a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                    Naar Uw Dashboard →
+                  </a>
+                </div>
+                
+                <p style="color: #71717a; line-height: 1.6; font-size: 14px;">
+                  Heeft u vragen of hulp nodig bij het instellen? Ons team staat klaar om u te helpen.
+                </p>
+                
+                <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
+                  <p style="color: #71717a; font-size: 14px; margin: 0;">
+                    Met vriendelijke groet,<br>
+                    <strong>Het APEX Tracker Team</strong>
+                  </p>
+                </div>
+              </div>
+              
+              <div style="text-align: center; margin-top: 20px;">
+                <p style="color: #a1a1aa; font-size: 12px;">
+                  © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
+                </p>
+              </div>
+            </div>
+          </body>
+          </html>
+        `,
+      });
+
+      logStep("Subscription activation email sent", { email: company.contact_email, tier: tierName });
+    } catch (emailError: unknown) {
+      const message = emailError instanceof Error ? emailError.message : "Unknown error";
+      logStep("ERROR: Failed to send subscription activation email", { error: message });
+    }
+  }
 }
 
 async function handleSubscriptionDeleted(
