@@ -14,6 +14,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import TermsPage from "./pages/TermsPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import CookiePolicyPage from "./pages/CookiePolicyPage";
+import ContactPage from "./pages/ContactPage";
 import NotFound from "./pages/NotFound";
 import { SessionTimeoutProvider } from "./components/SessionTimeoutProvider";
 import CookieConsentBanner from "./components/CookieConsentBanner";
@@ -39,6 +40,7 @@ const App = () => (
                 <Route path="/algemene-voorwaarden" element={<TermsPage />} />
                 <Route path="/privacybeleid" element={<PrivacyPage />} />
                 <Route path="/cookiebeleid" element={<CookiePolicyPage />} />
+                <Route path="/contact" element={<ContactPage />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
