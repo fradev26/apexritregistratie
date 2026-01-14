@@ -13,8 +13,10 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import TermsPage from "./pages/TermsPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import CookiePolicyPage from "./pages/CookiePolicyPage";
 import NotFound from "./pages/NotFound";
 import { SessionTimeoutProvider } from "./components/SessionTimeoutProvider";
+import CookieConsentBanner from "./components/CookieConsentBanner";
 
 const queryClient = new QueryClient();
 
@@ -36,9 +38,11 @@ const App = () => (
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/algemene-voorwaarden" element={<TermsPage />} />
                 <Route path="/privacybeleid" element={<PrivacyPage />} />
+                <Route path="/cookiebeleid" element={<CookiePolicyPage />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <CookieConsentBanner />
             </SessionTimeoutProvider>
           </AuthProvider>
         </BrowserRouter>
