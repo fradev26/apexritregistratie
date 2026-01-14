@@ -139,6 +139,48 @@ export type Database = {
           },
         ]
       }
+      company_registrations: {
+        Row: {
+          btw_number: string | null
+          company_name: string
+          contact_email: string
+          contact_name: string
+          contact_phone: string | null
+          created_at: string
+          id: string
+          kbo_number: string
+          notes: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          btw_number?: string | null
+          company_name: string
+          contact_email: string
+          contact_name: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          kbo_number: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          btw_number?: string | null
+          company_name?: string
+          contact_email?: string
+          contact_name?: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          kbo_number?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       driver_documents: {
         Row: {
           created_at: string
