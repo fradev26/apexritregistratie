@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Car, LayoutDashboard, ArrowRight, Mail } from "lucide-react";
 import apexLogo from '@/assets/apex-logo.png';
@@ -62,8 +63,22 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="mt-8 pt-8 border-t border-border/30 text-center">
+        {/* Copyright and Legal Links */}
+        <div className="mt-8 pt-8 border-t border-border/30 text-center space-y-4">
+          <div className="flex flex-wrap justify-center gap-4 text-sm">
+            <Link 
+              to="/algemene-voorwaarden" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Algemene Voorwaarden
+            </Link>
+            <Link 
+              to="/privacybeleid" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Privacybeleid
+            </Link>
+          </div>
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
           </p>
