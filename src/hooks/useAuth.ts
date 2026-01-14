@@ -25,20 +25,24 @@ export function useAuth() {
 
   useEffect(() => {
     let isMounted = true;
-    let isInitialized = false;
+    let isProcessing = false;
     
     const fetchAuthInfo = async (user: User): Promise<{ role: AppRole | null; companyId: string | null; driverId: string | null }> => {
       try {
         console.log('[useAuth] Fetching auth info for user:', user.email);
         
-        // Add timeout to prevent hanging
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        // Create a timeout promise
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('RPC timeout after 5 seconds')), 5000);
+        });
         
-        const { data: authInfo, error } = await supabase
-          .rpc('get_current_user_auth_info');
+        // Race between the RPC call and timeout
+        const rpcPromise = supabase.rpc('get_current_user_auth_info');
         
-        clearTimeout(timeoutId);
+        const { data: authInfo, error } = await Promise.race([
+          rpcPromise,
+          timeoutPromise
+        ]) as Awaited<typeof rpcPromise>;
 
         console.log('[useAuth] RPC response:', { authInfo, error });
 
@@ -62,33 +66,42 @@ export function useAuth() {
     };
 
     const updateAuthState = async (session: Session | null) => {
-      if (!isMounted) return;
+      if (!isMounted || isProcessing) {
+        console.log('[useAuth] Skipping update - isMounted:', isMounted, 'isProcessing:', isProcessing);
+        return;
+      }
       
-      if (session?.user) {
-        const authInfo = await fetchAuthInfo(session.user);
-        if (isMounted) {
-          console.log('[useAuth] Setting auth state:', { email: session.user.email, role: authInfo.role });
-          setAuthState({
-            user: session.user,
-            session,
-            role: authInfo.role,
-            companyId: authInfo.companyId,
-            driverId: authInfo.driverId,
-            isLoading: false,
-          });
+      isProcessing = true;
+      
+      try {
+        if (session?.user) {
+          const authInfo = await fetchAuthInfo(session.user);
+          if (isMounted) {
+            console.log('[useAuth] Setting auth state:', { email: session.user.email, role: authInfo.role });
+            setAuthState({
+              user: session.user,
+              session,
+              role: authInfo.role,
+              companyId: authInfo.companyId,
+              driverId: authInfo.driverId,
+              isLoading: false,
+            });
+          }
+        } else {
+          if (isMounted) {
+            console.log('[useAuth] No session, clearing auth state');
+            setAuthState({
+              user: null,
+              session: null,
+              role: null,
+              companyId: null,
+              driverId: null,
+              isLoading: false,
+            });
+          }
         }
-      } else {
-        if (isMounted) {
-          console.log('[useAuth] No session, clearing auth state');
-          setAuthState({
-            user: null,
-            session: null,
-            role: null,
-            companyId: null,
-            driverId: null,
-            isLoading: false,
-          });
-        }
+      } finally {
+        isProcessing = false;
       }
     };
 
@@ -97,9 +110,9 @@ export function useAuth() {
       async (event, session) => {
         console.log('[useAuth] onAuthStateChange:', event, session?.user?.email);
         
-        // Skip initial event if we're handling it via getSession
-        if (!isInitialized && event === 'INITIAL_SESSION') {
-          console.log('[useAuth] Skipping INITIAL_SESSION, will be handled by getSession');
+        // Only handle sign in/out events after initial load
+        if (event === 'INITIAL_SESSION') {
+          // Let getSession handle initial state
           return;
         }
         
@@ -118,7 +131,6 @@ export function useAuth() {
     console.log('[useAuth] Checking for existing session...');
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       console.log('[useAuth] getSession result:', session?.user?.email || 'no session');
-      isInitialized = true;
       
       try {
         await updateAuthState(session);
