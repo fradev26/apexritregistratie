@@ -24,30 +24,30 @@ export function useAuth() {
   });
 
   useEffect(() => {
+    const fetchAuthInfo = async (user: User) => {
+      // Use security definer function to bypass RLS recursion
+      const { data: authInfo } = await supabase
+        .rpc('get_current_user_auth_info')
+        .single();
+
+      return {
+        role: (authInfo?.user_role as AppRole) || null,
+        companyId: authInfo?.user_company_id || null,
+        driverId: authInfo?.user_driver_id || null,
+      };
+    };
+
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (session?.user) {
-          // Fetch role and company info
-          const { data: roleData } = await supabase
-            .from('user_roles')
-            .select('role, company_id')
-            .eq('user_id', session.user.id)
-            .single();
-
-          // Check if user is a driver
-          const { data: driverData } = await supabase
-            .from('drivers')
-            .select('id, company_id')
-            .eq('user_id', session.user.id)
-            .single();
-
+          const authInfo = await fetchAuthInfo(session.user);
           setAuthState({
             user: session.user,
             session,
-            role: (roleData?.role as AppRole) || (driverData ? 'driver' : null),
-            companyId: roleData?.company_id || driverData?.company_id || null,
-            driverId: driverData?.id || null,
+            role: authInfo.role,
+            companyId: authInfo.companyId,
+            driverId: authInfo.driverId,
             isLoading: false,
           });
         } else {
@@ -66,24 +66,13 @@ export function useAuth() {
     // THEN check for existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session?.user) {
-        const { data: roleData } = await supabase
-          .from('user_roles')
-          .select('role, company_id')
-          .eq('user_id', session.user.id)
-          .single();
-
-        const { data: driverData } = await supabase
-          .from('drivers')
-          .select('id, company_id')
-          .eq('user_id', session.user.id)
-          .single();
-
+        const authInfo = await fetchAuthInfo(session.user);
         setAuthState({
           user: session.user,
           session,
-          role: (roleData?.role as AppRole) || (driverData ? 'driver' : null),
-          companyId: roleData?.company_id || driverData?.company_id || null,
-          driverId: driverData?.id || null,
+          role: authInfo.role,
+          companyId: authInfo.companyId,
+          driverId: authInfo.driverId,
           isLoading: false,
         });
       } else {
