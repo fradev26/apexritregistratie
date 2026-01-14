@@ -26,18 +26,31 @@ export function DocumentUpload({ entityType, entityId, documentTypes }: Document
   const [isLoading, setIsLoading] = useState(true);
   const [uploading, setUploading] = useState<string | null>(null);
 
-  const tableName = `${entityType}_documents` as 'company_documents' | 'driver_documents' | 'vehicle_documents';
-  const foreignKey = `${entityType}_id` as 'company_id' | 'driver_id' | 'vehicle_id';
-
   useEffect(() => {
     fetchDocuments();
   }, [entityId]);
 
   const fetchDocuments = async () => {
-    const { data, error } = await supabase
-      .from(tableName)
-      .select('*')
-      .eq(foreignKey, entityId);
+    let query;
+    
+    if (entityType === 'company') {
+      query = supabase
+        .from('company_documents')
+        .select('id, document_type, file_url, expiry_date, status')
+        .eq('company_id', entityId);
+    } else if (entityType === 'driver') {
+      query = supabase
+        .from('driver_documents')
+        .select('id, document_type, file_url, expiry_date, status')
+        .eq('driver_id', entityId);
+    } else {
+      query = supabase
+        .from('vehicle_documents')
+        .select('id, document_type, file_url, expiry_date, status')
+        .eq('vehicle_id', entityId);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       toast.error('Kon documenten niet laden');
@@ -53,9 +66,16 @@ export function DocumentUpload({ entityType, entityId, documentTypes }: Document
     try {
       // Get company ID for storage path
       let companyId = entityId;
-      if (entityType !== 'company') {
+      if (entityType === 'driver') {
         const { data } = await supabase
-          .from(entityType === 'driver' ? 'drivers' : 'vehicles')
+          .from('drivers')
+          .select('company_id')
+          .eq('id', entityId)
+          .single();
+        companyId = data?.company_id || entityId;
+      } else if (entityType === 'vehicle') {
+        const { data } = await supabase
+          .from('vehicles')
           .select('company_id')
           .eq('id', entityId)
           .single();
@@ -79,29 +99,75 @@ export function DocumentUpload({ entityType, entityId, documentTypes }: Document
       const existing = documents.find((d) => d.document_type === docType);
       
       if (existing) {
-        // Update existing document
-        const { error } = await supabase
-          .from(tableName)
-          .update({
-            file_url: urlData.publicUrl,
-            expiry_date: expiryDate,
-            status: 'pending_validation',
-          })
-          .eq('id', existing.id);
-
+        // Update existing document based on entity type
+        let updateQuery;
+        if (entityType === 'company') {
+          updateQuery = supabase
+            .from('company_documents')
+            .update({
+              file_url: urlData.publicUrl,
+              expiry_date: expiryDate,
+              status: 'pending_validation',
+            })
+            .eq('id', existing.id);
+        } else if (entityType === 'driver') {
+          updateQuery = supabase
+            .from('driver_documents')
+            .update({
+              file_url: urlData.publicUrl,
+              expiry_date: expiryDate,
+              status: 'pending_validation',
+            })
+            .eq('id', existing.id);
+        } else {
+          updateQuery = supabase
+            .from('vehicle_documents')
+            .update({
+              file_url: urlData.publicUrl,
+              expiry_date: expiryDate,
+              status: 'pending_validation',
+            })
+            .eq('id', existing.id);
+        }
+        
+        const { error } = await updateQuery;
         if (error) throw error;
       } else {
-        // Insert new document
-        const { error } = await supabase
-          .from(tableName)
-          .insert({
-            [foreignKey]: entityId,
-            document_type: docType,
-            file_url: urlData.publicUrl,
-            expiry_date: expiryDate,
-            status: 'pending_validation',
-          } as any);
-
+        // Insert new document based on entity type
+        let insertQuery;
+        if (entityType === 'company') {
+          insertQuery = supabase
+            .from('company_documents')
+            .insert({
+              company_id: entityId,
+              document_type: docType as 'exploitatievergunning',
+              file_url: urlData.publicUrl,
+              expiry_date: expiryDate,
+              status: 'pending_validation',
+            });
+        } else if (entityType === 'driver') {
+          insertQuery = supabase
+            .from('driver_documents')
+            .insert({
+              driver_id: entityId,
+              document_type: docType as 'passport_id' | 'rijbewijs' | 'bestuurderspas',
+              file_url: urlData.publicUrl,
+              expiry_date: expiryDate,
+              status: 'pending_validation',
+            });
+        } else {
+          insertQuery = supabase
+            .from('vehicle_documents')
+            .insert({
+              vehicle_id: entityId,
+              document_type: docType as 'keuringsbewijs' | 'papieren_wagen' | 'exploitatievergunning',
+              file_url: urlData.publicUrl,
+              expiry_date: expiryDate,
+              status: 'pending_validation',
+            });
+        }
+        
+        const { error } = await insertQuery;
         if (error) throw error;
       }
 
@@ -116,10 +182,16 @@ export function DocumentUpload({ entityType, entityId, documentTypes }: Document
   };
 
   const handleDelete = async (docId: string) => {
-    const { error } = await supabase
-      .from(tableName)
-      .delete()
-      .eq('id', docId);
+    let deleteQuery;
+    if (entityType === 'company') {
+      deleteQuery = supabase.from('company_documents').delete().eq('id', docId);
+    } else if (entityType === 'driver') {
+      deleteQuery = supabase.from('driver_documents').delete().eq('id', docId);
+    } else {
+      deleteQuery = supabase.from('vehicle_documents').delete().eq('id', docId);
+    }
+
+    const { error } = await deleteQuery;
 
     if (error) {
       toast.error('Kon document niet verwijderen');
