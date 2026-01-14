@@ -29,10 +29,10 @@ const UrgencySection = ({ onScrollToForm }: UrgencySectionProps) => {
           <Button 
             size="lg" 
             onClick={onScrollToForm}
-            className="text-lg px-8 py-6 gap-2"
+            className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 gap-2"
           >
-            Start nu met APEX Tracker
-            <ArrowRight className="w-5 h-5" />
+            <span className="truncate">Start nu met APEX Tracker</span>
+            <ArrowRight className="w-5 h-5 flex-shrink-0" />
           </Button>
         </div>
       </div>
