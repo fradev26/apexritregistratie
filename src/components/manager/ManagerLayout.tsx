@@ -12,6 +12,7 @@ import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface ManagerLayoutProps {
   companyId: string;
@@ -94,9 +95,12 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
       <header className="sticky top-0 bg-card border-b border-border p-4 z-10">
         <div className="container mx-auto flex items-center justify-between">
           <h1 className="text-2xl font-bold text-primary">APEX Manager</h1>
-          <Button variant="ghost" size="icon" onClick={onLogout}>
-            <LogOut className="h-5 w-5" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" onClick={onLogout}>
+              <LogOut className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
       </header>
 
