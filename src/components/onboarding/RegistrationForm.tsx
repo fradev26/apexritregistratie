@@ -118,7 +118,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             </div>
             <CardTitle className="text-2xl">Start vandaag nog - Gratis en vrijblijvend</CardTitle>
             <CardDescription className="text-base">
-              Binnen 2 werkdagen operationeel
+              Wij nemen binnen 2 werkdagen contact met u op
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 md:p-8">

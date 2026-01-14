@@ -10,7 +10,7 @@ import {
 const benefits = [
   {
     icon: Clock,
-    text: "Bespaar 10+ uur administratie per week"
+    text: "Geen handmatige ritinvoer meer nodig"
   },
   {
     icon: ShieldCheck,

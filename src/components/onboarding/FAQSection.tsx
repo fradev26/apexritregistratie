@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     question: "Kost het veel tijd om APEX op te zetten?",
-    answer: "Nee, de gemiddelde setup duurt minder dan 15 minuten. U registreert uw bedrijf, voegt voertuigen en chauffeurs toe, en uw team kan direct aan de slag. Wij begeleiden u indien nodig."
+    answer: "De setup bestaat uit een paar eenvoudige stappen: registratie, API-koppeling, en het toevoegen van voertuigen en chauffeurs. Wij begeleiden u bij elke stap en staan klaar om te helpen."
   },
   {
     question: "Wat als ik meerdere voertuigen heb?",
