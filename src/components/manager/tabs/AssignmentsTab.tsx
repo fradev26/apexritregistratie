@@ -22,14 +22,24 @@ interface Assignment {
   vehicles: { nummerplaat: string } | null;
 }
 
+// Mock assignments for dev mode
+const MOCK_ASSIGNMENTS: Assignment[] = [
+  { id: '1', driver_id: '1', vehicle_id: '1', start_date: '2025-01-01', end_date: null, is_active: true, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' } },
+  { id: '2', driver_id: '2', vehicle_id: '2', start_date: '2025-01-10', end_date: null, is_active: true, drivers: { name: 'Piet Pieters' }, vehicles: { nummerplaat: '1-DEF-456' } },
+  { id: '3', driver_id: '3', vehicle_id: '3', start_date: '2024-06-01', end_date: '2024-12-31', is_active: false, drivers: { name: 'Klaas Kansen' }, vehicles: { nummerplaat: '1-GHI-789' } },
+];
+
 export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
-  const [assignments, setAssignments] = useState<Assignment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const isDevMode = companyId === 'DEV_MODE';
+  const [assignments, setAssignments] = useState<Assignment[]>(isDevMode ? MOCK_ASSIGNMENTS : []);
+  const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
 
   useEffect(() => {
-    fetchAssignments();
-  }, [companyId]);
+    if (!isDevMode) {
+      fetchAssignments();
+    }
+  }, [companyId, isDevMode]);
 
   const fetchAssignments = async () => {
     const { data, error } = await supabase
@@ -51,6 +61,14 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
   };
 
   const handleDeactivate = async (assignmentId: string) => {
+    if (isDevMode) {
+      setAssignments(prev => prev.map(a => 
+        a.id === assignmentId ? { ...a, is_active: false, end_date: new Date().toISOString().split('T')[0] } : a
+      ));
+      toast.success('Toewijzing gedeactiveerd (dev mode)');
+      return;
+    }
+
     const { error } = await supabase
       .from('assignments')
       .update({

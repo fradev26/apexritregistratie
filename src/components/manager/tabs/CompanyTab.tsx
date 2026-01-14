@@ -23,14 +23,28 @@ interface Company {
   status: string;
 }
 
+// Mock company for dev mode
+const MOCK_COMPANY: Company = {
+  id: 'DEV_MODE',
+  name: 'Demo Taxi Co',
+  btw_number: 'BE0123456789',
+  kbo_number: '0123.456.789',
+  contact_email: 'info@demotaxi.be',
+  contact_phone: '+32 123 45 67 89',
+  status: 'active',
+};
+
 export function CompanyTab({ companyId }: CompanyTabProps) {
-  const [company, setCompany] = useState<Company | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const isDevMode = companyId === 'DEV_MODE';
+  const [company, setCompany] = useState<Company | null>(isDevMode ? MOCK_COMPANY : null);
+  const [isLoading, setIsLoading] = useState(!isDevMode);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    fetchCompany();
-  }, [companyId]);
+    if (!isDevMode) {
+      fetchCompany();
+    }
+  }, [companyId, isDevMode]);
 
   const fetchCompany = async () => {
     const { data, error } = await supabase
@@ -49,6 +63,11 @@ export function CompanyTab({ companyId }: CompanyTabProps) {
 
   const handleSave = async () => {
     if (!company) return;
+
+    if (isDevMode) {
+      toast.success('Bedrijfsgegevens opgeslagen (dev mode)');
+      return;
+    }
 
     setIsSaving(true);
     const { error } = await supabase
