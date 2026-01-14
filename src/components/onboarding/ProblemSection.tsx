@@ -1,25 +1,29 @@
-import { AlertTriangle, Clock, FileX, Users, XCircle } from "lucide-react";
+import { AlertTriangle, Clock, Eye, FileX, Users, XCircle } from "lucide-react";
 
 const problems = [
   {
     icon: Clock,
-    text: "Handmatig ritten invoeren kost uren per week"
+    text: "Uren kwijt aan handmatige invoer"
   },
   {
     icon: XCircle,
-    text: "Fouten in de registratie leiden tot waarschuwingen"
+    text: "Registratiefouten = officiële waarschuwingen"
   },
   {
     icon: AlertTriangle,
-    text: "Angst voor controles en sancties"
+    text: "Stress bij elke controle"
   },
   {
     icon: FileX,
-    text: "Documenten verspreid over mappen en e-mails"
+    text: "Chaos in uw rittenadministratie"
   },
   {
     icon: Users,
-    text: "Chauffeurs vergeten ritten te registreren"
+    text: "Chauffeurs die ritten 'vergeten'"
+  },
+  {
+    icon: Eye,
+    text: "Geen overzicht, geen controle"
   }
 ];
 
@@ -37,10 +41,10 @@ const ProblemSection = () => {
         {/* Section header */}
         <div className="text-center mb-16 space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-            Herkent u dit?
+            Herkenbaar?
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Veel taxibedrijven worstelen dagelijks met deze uitdagingen
+            Deze problemen kosten u geld én uw gemoedsrust
           </p>
         </div>
 
