@@ -145,17 +145,16 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
             value={[vehicleCount]}
             onValueChange={(value) => setVehicleCount(value[0])}
             min={1}
-            max={25}
+            max={100}
             step={1}
             className="py-4"
           />
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>1</span>
-            <span>5</span>
-            <span>10</span>
-            <span>15</span>
-            <span>20</span>
-            <span>25+</span>
+            <span>25</span>
+            <span>50</span>
+            <span>75</span>
+            <span>100</span>
           </div>
         </div>
 
