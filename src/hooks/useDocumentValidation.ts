@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+
 export interface PendingDocument {
   id: string;
   source_table: 'company' | 'driver' | 'vehicle';
@@ -240,11 +242,85 @@ export function useRecentDecisions() {
   });
 }
 
+async function sendDocumentReviewEmail(params: {
+  recipientEmail: string;
+  recipientName: string;
+  documentType: string;
+  entityName: string;
+  entityType: 'company' | 'driver' | 'vehicle';
+  status: 'approved' | 'rejected';
+  feedback?: string;
+}) {
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/send-document-review-email`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(params),
+    });
+    
+    if (!response.ok) {
+      console.error('Failed to send document review email:', await response.text());
+    }
+  } catch (error) {
+    console.error('Error sending document review email:', error);
+  }
+}
+
+async function getRecipientInfo(sourceTable: 'company' | 'driver' | 'vehicle', entityId: string): Promise<{
+  email: string;
+  name: string;
+} | null> {
+  if (sourceTable === 'company') {
+    const { data } = await supabase
+      .from('companies')
+      .select('contact_email, name')
+      .eq('id', entityId)
+      .maybeSingle();
+    return data ? { email: data.contact_email, name: data.name } : null;
+  } else if (sourceTable === 'driver') {
+    const { data } = await supabase
+      .from('drivers')
+      .select('email, name, company:companies(contact_email, name)')
+      .eq('id', entityId)
+      .maybeSingle();
+    // Send to driver's email if available, otherwise company contact
+    if (data) {
+      return { email: data.email, name: data.name };
+    }
+    return null;
+  } else {
+    // Vehicle - send to company contact
+    const { data } = await supabase
+      .from('vehicles')
+      .select('nummerplaat, company:companies(contact_email, name)')
+      .eq('id', entityId)
+      .maybeSingle();
+    if (data?.company) {
+      return { email: data.company.contact_email, name: data.company.name };
+    }
+    return null;
+  }
+}
+
 export function useApproveDocument() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, sourceTable }: { id: string; sourceTable: 'company' | 'driver' | 'vehicle' }) => {
+    mutationFn: async ({ 
+      id, 
+      sourceTable,
+      documentType,
+      entityId,
+      entityName,
+    }: { 
+      id: string; 
+      sourceTable: 'company' | 'driver' | 'vehicle';
+      documentType: string;
+      entityId: string;
+      entityName: string;
+    }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Niet ingelogd');
 
@@ -269,6 +345,19 @@ export function useApproveDocument() {
         entity_id: id,
         details: { source_table: sourceTable },
       });
+
+      // Send email notification
+      const recipient = await getRecipientInfo(sourceTable, entityId);
+      if (recipient) {
+        await sendDocumentReviewEmail({
+          recipientEmail: recipient.email,
+          recipientName: recipient.name,
+          documentType,
+          entityName,
+          entityType: sourceTable,
+          status: 'approved',
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pending-documents'] });
@@ -288,11 +377,17 @@ export function useRejectDocument() {
     mutationFn: async ({ 
       id, 
       sourceTable, 
-      feedback 
+      feedback,
+      documentType,
+      entityId,
+      entityName,
     }: { 
       id: string; 
       sourceTable: 'company' | 'driver' | 'vehicle'; 
       feedback: string;
+      documentType: string;
+      entityId: string;
+      entityName: string;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Niet ingelogd');
@@ -319,6 +414,20 @@ export function useRejectDocument() {
         entity_id: id,
         details: { source_table: sourceTable, feedback },
       });
+
+      // Send email notification
+      const recipient = await getRecipientInfo(sourceTable, entityId);
+      if (recipient) {
+        await sendDocumentReviewEmail({
+          recipientEmail: recipient.email,
+          recipientName: recipient.name,
+          documentType,
+          entityName,
+          entityType: sourceTable,
+          status: 'rejected',
+          feedback,
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pending-documents'] });
