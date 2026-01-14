@@ -5,7 +5,23 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig } from '@/types/driver';
 
+// Development mode - set to false for production
+const DEV_MODE = true;
+
+const MOCK_DRIVER_CONFIG: DriverConfig = {
+  chauffeurNaam: 'Test Chauffeur',
+  bestuurderspasnummer: 'BP-12345',
+  nummerplaat: '1-ABC-123',
+  kboNummer: '0123456789',
+  bedrijfsnaam: 'Demo Taxi Co',
+};
+
 const DriverApp = () => {
+  // In dev mode, skip auth entirely
+  if (DEV_MODE) {
+    return <DriverDashboard config={MOCK_DRIVER_CONFIG} onLogout={() => console.log('Dev mode logout')} />;
+  }
+
   const { user, driverId, companyId, isLoading, signOut } = useAuth();
   const [driverConfig, setDriverConfig] = useState<DriverConfig | null>(null);
   const [configLoading, setConfigLoading] = useState(false);
