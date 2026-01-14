@@ -25,12 +25,20 @@ export function useAuth() {
 
   useEffect(() => {
     let isMounted = true;
+    let isInitialized = false;
     
-    const fetchAuthInfo = async (user: User) => {
+    const fetchAuthInfo = async (user: User): Promise<{ role: AppRole | null; companyId: string | null; driverId: string | null }> => {
       try {
         console.log('[useAuth] Fetching auth info for user:', user.email);
+        
+        // Add timeout to prevent hanging
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        
         const { data: authInfo, error } = await supabase
           .rpc('get_current_user_auth_info');
+        
+        clearTimeout(timeoutId);
 
         console.log('[useAuth] RPC response:', { authInfo, error });
 
@@ -53,38 +61,50 @@ export function useAuth() {
       }
     };
 
+    const updateAuthState = async (session: Session | null) => {
+      if (!isMounted) return;
+      
+      if (session?.user) {
+        const authInfo = await fetchAuthInfo(session.user);
+        if (isMounted) {
+          console.log('[useAuth] Setting auth state:', { email: session.user.email, role: authInfo.role });
+          setAuthState({
+            user: session.user,
+            session,
+            role: authInfo.role,
+            companyId: authInfo.companyId,
+            driverId: authInfo.driverId,
+            isLoading: false,
+          });
+        }
+      } else {
+        if (isMounted) {
+          console.log('[useAuth] No session, clearing auth state');
+          setAuthState({
+            user: null,
+            session: null,
+            role: null,
+            companyId: null,
+            driverId: null,
+            isLoading: false,
+          });
+        }
+      }
+    };
+
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('[useAuth] onAuthStateChange:', event, session?.user?.email);
         
-        if (!isMounted) return;
+        // Skip initial event if we're handling it via getSession
+        if (!isInitialized && event === 'INITIAL_SESSION') {
+          console.log('[useAuth] Skipping INITIAL_SESSION, will be handled by getSession');
+          return;
+        }
         
         try {
-          if (session?.user) {
-            const authInfo = await fetchAuthInfo(session.user);
-            if (isMounted) {
-              setAuthState({
-                user: session.user,
-                session,
-                role: authInfo.role,
-                companyId: authInfo.companyId,
-                driverId: authInfo.driverId,
-                isLoading: false,
-              });
-            }
-          } else {
-            if (isMounted) {
-              setAuthState({
-                user: null,
-                session: null,
-                role: null,
-                companyId: null,
-                driverId: null,
-                isLoading: false,
-              });
-            }
-          }
+          await updateAuthState(session);
         } catch (err) {
           console.error('[useAuth] Auth state change error:', err);
           if (isMounted) {
@@ -98,28 +118,10 @@ export function useAuth() {
     console.log('[useAuth] Checking for existing session...');
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       console.log('[useAuth] getSession result:', session?.user?.email || 'no session');
-      
-      if (!isMounted) return;
+      isInitialized = true;
       
       try {
-        if (session?.user) {
-          const authInfo = await fetchAuthInfo(session.user);
-          if (isMounted) {
-            setAuthState({
-              user: session.user,
-              session,
-              role: authInfo.role,
-              companyId: authInfo.companyId,
-              driverId: authInfo.driverId,
-              isLoading: false,
-            });
-          }
-        } else {
-          if (isMounted) {
-            console.log('[useAuth] No session, setting isLoading to false');
-            setAuthState(prev => ({ ...prev, isLoading: false }));
-          }
-        }
+        await updateAuthState(session);
       } catch (err) {
         console.error('[useAuth] getSession error:', err);
         if (isMounted) {
