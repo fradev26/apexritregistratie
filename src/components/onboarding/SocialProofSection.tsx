@@ -3,7 +3,7 @@ import { Shield, Lock, Award, Quote } from "lucide-react";
 const stats = [
   { value: "100%", label: "Chiron compliant" },
   { value: "0", label: "Handmatige invoer" },
-  { value: "24/7", label: "Automatisch actief" }
+  { value: "✓", label: "Offline beschikbaar" }
 ];
 
 const badges = [
