@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { OnlineIndicator } from '@/components/OnlineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
 import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
-import { LogOut, Car, User, Building2, MapPin } from 'lucide-react';
+import { LogOut, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface DriverDashboardProps {
@@ -20,6 +19,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const { activeTrip, startTrip, endTrip, isLoading } = useActiveTrip();
   const { getCurrentPosition, isLoading: geoLoading, error: geoError } = useGeolocation();
   const isOnline = useOnlineStatus();
+  const elapsedTime = useElapsedTime(activeTrip?.startTime || null);
   const [showCostModal, setShowCostModal] = useState(false);
   const [pendingEndTrip, setPendingEndTrip] = useState(false);
   const [currentPosition, setCurrentPosition] = useState<{ latitude: number; longitude: number } | null>(null);
@@ -145,99 +145,150 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
     setPendingEndTrip(false);
   };
 
+  const handleGaugeClick = () => {
+    if (isLoading || geoLoading || pendingEndTrip) return;
+    if (activeTrip) {
+      handleStop();
+    } else {
+      handleStart();
+    }
+  };
+
+  const isActive = !!activeTrip;
+  const isDisabled = isLoading || geoLoading || pendingEndTrip;
+  const hasGps = !!currentPosition && !geoError;
+
+  // SVG arc parameters
+  const size = 280;
+  const strokeWidth = 8;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+
   return (
-    <div className="min-h-screen bg-background safe-area-top safe-area-bottom">
-      {/* Header */}
-      <header className="sticky top-0 bg-card border-b border-border p-4 z-10">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-primary">APEX</h1>
-            <OnlineIndicator />
-          </div>
-          <Button variant="ghost" size="icon" onClick={onLogout}>
-            <LogOut className="h-5 w-5" />
-          </Button>
+    <div className="min-h-screen bg-background flex flex-col safe-area-top safe-area-bottom">
+      {/* Minimal Header */}
+      <header className="flex items-center justify-end gap-3 p-4">
+        <OnlineIndicator />
+        <div className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? 'text-primary' : 'text-destructive'}`}>
+          <MapPin className="h-5 w-5" />
         </div>
+        <button 
+          onClick={onLogout}
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
+        >
+          <LogOut className="h-5 w-5" />
+        </button>
       </header>
 
-      {/* Main content */}
-      <main className="p-4 space-y-4">
-        {/* Driver info card */}
-        <Card>
-          <CardContent className="p-4 space-y-3">
-            <div className="flex items-center gap-3">
-              <User className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <p className="text-sm text-muted-foreground">Chauffeur</p>
-                <p className="font-medium">{config.chauffeurNaam}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Car className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <p className="text-sm text-muted-foreground">Voertuig</p>
-                <p className="font-medium">{config.nummerplaat}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Building2 className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <p className="text-sm text-muted-foreground">Bedrijf</p>
-                <p className="font-medium">{config.bedrijfsnaam}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Central Gauge Button */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4">
+        <button
+          onClick={handleGaugeClick}
+          disabled={isDisabled}
+          className={`
+            relative flex items-center justify-center
+            w-[280px] h-[280px] rounded-full
+            transition-all duration-500 ease-out
+            ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-95'}
+            ${isActive ? 'gauge-glow-stop' : 'gauge-glow-start'}
+          `}
+        >
+          {/* SVG Ring */}
+          <svg
+            className="absolute inset-0 -rotate-90"
+            width={size}
+            height={size}
+          >
+            {/* Background ring */}
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={strokeWidth}
+              className="text-muted/30"
+            />
+            {/* Animated arc */}
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke="url(#gaugeGradient)"
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={isActive ? 0 : circumference * 0.25}
+              className="transition-all duration-1000 ease-out"
+            />
+            {/* Gradient definition */}
+            <defs>
+              <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                {isActive ? (
+                  <>
+                    <stop offset="0%" stopColor="hsl(var(--stop))" />
+                    <stop offset="100%" stopColor="hsl(0, 84%, 60%)" />
+                  </>
+                ) : (
+                  <>
+                    <stop offset="0%" stopColor="hsl(var(--start))" />
+                    <stop offset="100%" stopColor="hsl(142, 76%, 45%)" />
+                  </>
+                )}
+              </linearGradient>
+            </defs>
+          </svg>
 
-        {/* GPS status */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <MapPin className={`h-5 w-5 ${currentPosition ? 'text-primary' : 'text-destructive'}`} />
-              <div>
-                <p className="text-sm text-muted-foreground">GPS Status</p>
-                <p className="font-medium">
-                  {geoError ? 'Niet beschikbaar' : currentPosition ? 'Actief' : geoLoading ? 'Zoeken...' : 'Niet beschikbaar'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Active trip info */}
-        {activeTrip && (
-          <Card className="border-primary">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground">Actieve Rit</p>
-              <p className="font-mono text-lg">{activeTrip.ritnummer}</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Gestart om {new Date(activeTrip.startTime).toLocaleTimeString('nl-BE')}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* START/STOP Button */}
-        <div className="pt-4">
-          {!activeTrip ? (
-            <Button
-              className="w-full h-32 text-3xl font-bold bg-[hsl(var(--start))] hover:bg-[hsl(var(--start))]/90"
-              onClick={handleStart}
-              disabled={isLoading || geoLoading}
-            >
-              START
-            </Button>
-          ) : (
-            <Button
-              className="w-full h-32 text-3xl font-bold bg-[hsl(var(--stop))] hover:bg-[hsl(var(--stop))]/90"
-              onClick={handleStop}
-              disabled={isLoading || pendingEndTrip || geoLoading}
-            >
-              STOP
-            </Button>
-          )}
-        </div>
+          {/* Inner content */}
+          <div className={`
+            relative z-10 flex flex-col items-center justify-center
+            w-[240px] h-[240px] rounded-full
+            ${isActive 
+              ? 'bg-gradient-to-br from-red-600/20 to-red-900/30 border-2 border-red-500/50' 
+              : 'bg-gradient-to-br from-green-600/20 to-green-900/30 border-2 border-green-500/50'
+            }
+          `}>
+            {isActive ? (
+              <>
+                {/* Timer */}
+                <span className="text-5xl font-mono font-bold text-white tracking-wider">
+                  {elapsedTime}
+                </span>
+                {/* Trip number */}
+                <span className="text-sm font-medium text-white/70 mt-2">
+                  RIT #{activeTrip.ritnummer}
+                </span>
+                {/* Status */}
+                <span className="text-xs text-red-400 mt-3 uppercase tracking-widest">
+                  Tap om te stoppen
+                </span>
+              </>
+            ) : (
+              <>
+                {/* Status text */}
+                <span className="text-2xl font-bold text-white tracking-wider">
+                  BESCHIKBAAR
+                </span>
+                {/* Instruction */}
+                <span className="text-xs text-green-400 mt-3 uppercase tracking-widest">
+                  Tap om te starten
+                </span>
+              </>
+            )}
+          </div>
+        </button>
       </main>
+
+      {/* Compact Footer */}
+      <footer className="p-6 text-center space-y-1">
+        <p className="text-sm font-medium text-foreground">
+          {config.chauffeurNaam} · {config.nummerplaat}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {config.bedrijfsnaam}
+        </p>
+      </footer>
 
       {/* Cost Modal */}
       <CostInputModal
