@@ -19,8 +19,14 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
       
       <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8">
-        {/* Logo */}
-        <img src={apexLogo} alt="APEX Tracker" className="w-20 h-20 mx-auto" />
+        {/* Logo with branding */}
+        <div className="flex items-center justify-center gap-4">
+          <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16" />
+          <div className="text-left">
+            <h2 className="text-3xl font-bold text-primary">APEX Tracker</h2>
+            <p className="text-muted-foreground">Automatische Chiron ritregistratie</p>
+          </div>
+        </div>
         
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
