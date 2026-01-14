@@ -254,6 +254,40 @@ async function handlePaymentFailed(
       companyName: company.name,
       amount: invoice.amount_due 
     });
-    // Note: You could send notification emails here or update status
+
+    // Send payment failed email notification
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL");
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      
+      const emailResponse = await fetch(
+        `${supabaseUrl}/functions/v1/send-payment-failed-email`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${supabaseKey}`,
+          },
+          body: JSON.stringify({
+            companyName: company.name,
+            email: email,
+            amount: invoice.amount_due,
+            currency: invoice.currency || "eur",
+            invoiceUrl: invoice.hosted_invoice_url,
+            attemptCount: invoice.attempt_count,
+          }),
+        }
+      );
+
+      if (emailResponse.ok) {
+        logStep("Payment failed email sent successfully", { email });
+      } else {
+        const errorText = await emailResponse.text();
+        logStep("ERROR: Failed to send payment failed email", { error: errorText });
+      }
+    } catch (emailError: unknown) {
+      const message = emailError instanceof Error ? emailError.message : "Unknown error";
+      logStep("ERROR: Exception sending payment failed email", { error: message });
+    }
   }
 }
