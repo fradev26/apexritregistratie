@@ -42,64 +42,65 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: true,
   });
 
+  const fetchAuthInfo = async (user: User): Promise<AuthInfo> => {
+    // Check cache first
+    if (
+      authInfoCache &&
+      authInfoCache.userId === user.id &&
+      Date.now() - authInfoCache.timestamp < CACHE_TTL
+    ) {
+      console.log('[AuthContext] Using cached auth info for:', user.email);
+      return authInfoCache.info;
+    }
+
+    // If already fetching, wait for that result
+    if (currentFetchPromise) {
+      console.log('[AuthContext] Already fetching, waiting for result...');
+      return currentFetchPromise;
+    }
+
+    // Start new fetch
+    const fetchPromise = (async (): Promise<AuthInfo> => {
+      try {
+        console.log('[AuthContext] Fetching auth info for user:', user.email);
+
+        const { data: authInfo, error } = await supabase.rpc('get_current_user_auth_info');
+
+        console.log('[AuthContext] RPC response:', { authInfo, error });
+
+        if (error) {
+          console.error('[AuthContext] Error fetching auth info:', error);
+          return { role: null, companyId: null, driverId: null };
+        }
+
+        const firstResult = authInfo?.[0];
+        console.log('[AuthContext] First result:', firstResult);
+
+        const info: AuthInfo = {
+          role: (firstResult?.user_role as AppRole) || null,
+          companyId: firstResult?.user_company_id || null,
+          driverId: firstResult?.user_driver_id || null,
+        };
+
+        // Cache the result
+        authInfoCache = { userId: user.id, info, timestamp: Date.now() };
+
+        return info;
+      } catch (err) {
+        console.error('[AuthContext] Unexpected error in fetchAuthInfo:', err);
+        return { role: null, companyId: null, driverId: null };
+      } finally {
+        currentFetchPromise = null;
+      }
+    })();
+
+    currentFetchPromise = fetchPromise;
+    return fetchPromise;
+  };
+
   useEffect(() => {
     let isMounted = true;
-
-    const fetchAuthInfo = async (user: User): Promise<AuthInfo> => {
-      // Check cache first
-      if (
-        authInfoCache &&
-        authInfoCache.userId === user.id &&
-        Date.now() - authInfoCache.timestamp < CACHE_TTL
-      ) {
-        console.log('[AuthContext] Using cached auth info for:', user.email);
-        return authInfoCache.info;
-      }
-
-      // If already fetching, wait for that result
-      if (currentFetchPromise) {
-        console.log('[AuthContext] Already fetching, waiting for result...');
-        return currentFetchPromise;
-      }
-
-      // Start new fetch
-      const fetchPromise = (async (): Promise<AuthInfo> => {
-        try {
-          console.log('[AuthContext] Fetching auth info for user:', user.email);
-
-          const { data: authInfo, error } = await supabase.rpc('get_current_user_auth_info');
-
-          console.log('[AuthContext] RPC response:', { authInfo, error });
-
-          if (error) {
-            console.error('[AuthContext] Error fetching auth info:', error);
-            return { role: null, companyId: null, driverId: null };
-          }
-
-          const firstResult = authInfo?.[0];
-          console.log('[AuthContext] First result:', firstResult);
-
-          const info: AuthInfo = {
-            role: (firstResult?.user_role as AppRole) || null,
-            companyId: firstResult?.user_company_id || null,
-            driverId: firstResult?.user_driver_id || null,
-          };
-
-          // Cache the result
-          authInfoCache = { userId: user.id, info, timestamp: Date.now() };
-
-          return info;
-        } catch (err) {
-          console.error('[AuthContext] Unexpected error in fetchAuthInfo:', err);
-          return { role: null, companyId: null, driverId: null };
-        } finally {
-          currentFetchPromise = null;
-        }
-      })();
-
-      currentFetchPromise = fetchPromise;
-      return fetchPromise;
-    };
+    let isInitialized = false;
 
     const updateAuthState = async (session: Session | null, source: string) => {
       if (!isMounted) {
@@ -147,23 +148,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(async ({ data: { session } }) => {
         console.log('[AuthContext] getSession result:', session?.user?.email || 'no session');
         await updateAuthState(session, 'getSession');
+        isInitialized = true;
       })
       .catch((err) => {
         console.error('[AuthContext] getSession error:', err);
         if (isMounted) {
           setAuthState((prev) => ({ ...prev, isLoading: false }));
         }
+        isInitialized = true;
       });
 
-    // Set up auth state listener for future changes
+    // Set up auth state listener for future changes ONLY
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('[AuthContext] onAuthStateChange:', event, session?.user?.email);
+      console.log('[AuthContext] onAuthStateChange:', event, session?.user?.email, 'isInitialized:', isInitialized);
+
+      // Skip all events until we've finished initial getSession
+      // This prevents duplicate processing
+      if (!isInitialized) {
+        console.log('[AuthContext] Skipping event before initialization');
+        return;
+      }
 
       // Skip INITIAL_SESSION as getSession handles it
       // Skip TOKEN_REFRESHED as it doesn't change auth info
       if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+        console.log('[AuthContext] Skipping event:', event);
         return;
       }
 
