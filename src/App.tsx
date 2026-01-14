@@ -9,6 +9,8 @@ import OnboardingPage from "./pages/OnboardingPage";
 import DriverApp from "./pages/DriverApp";
 import ManagerDashboard from "./pages/ManagerDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "./pages/NotFound";
 import { SessionTimeoutProvider } from "./components/SessionTimeoutProvider";
 
@@ -28,6 +30,8 @@ const App = () => (
                 <Route path="/driver" element={<DriverApp />} />
                 <Route path="/manager" element={<ManagerDashboard />} />
                 <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
