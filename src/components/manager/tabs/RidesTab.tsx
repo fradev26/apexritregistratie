@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/table';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Route, Search, Download, TrendingUp, Clock, Car, Euro } from 'lucide-react';
+import { Route, Search, Download, TrendingUp, Clock, Car, Euro, Radio } from 'lucide-react';
 
 interface RidesTabProps {
   companyId: string;
@@ -43,11 +43,73 @@ export function RidesTab({ companyId }: RidesTabProps) {
   const [rides, setRides] = useState<Ride[]>(isDevMode ? MOCK_RIDES : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
 
   useEffect(() => {
     if (!isDevMode) {
       fetchRides();
     }
+  }, [companyId, isDevMode]);
+
+  // Set up realtime subscription
+  useEffect(() => {
+    if (isDevMode) return;
+
+    const channel = supabase
+      .channel(`rides-${companyId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'rides',
+          filter: `company_id=eq.${companyId}`,
+        },
+        async (payload) => {
+          console.log('Realtime ride update:', payload);
+
+          if (payload.eventType === 'INSERT') {
+            // Fetch the full ride with relations
+            const { data: newRide } = await supabase
+              .from('rides')
+              .select('*, drivers(name), vehicles(nummerplaat)')
+              .eq('id', payload.new.id)
+              .single();
+
+            if (newRide) {
+              setRides((prev) => [newRide, ...prev]);
+              toast.info(`Nieuwe rit gestart: ${newRide.ritnummer}`);
+            }
+          } else if (payload.eventType === 'UPDATE') {
+            // Fetch the updated ride with relations
+            const { data: updatedRide } = await supabase
+              .from('rides')
+              .select('*, drivers(name), vehicles(nummerplaat)')
+              .eq('id', payload.new.id)
+              .single();
+
+            if (updatedRide) {
+              setRides((prev) =>
+                prev.map((ride) => (ride.id === updatedRide.id ? updatedRide : ride))
+              );
+              
+              // Show toast if ride was completed
+              if (payload.old.chiron_status === 'vertrek' && payload.new.chiron_status === 'aankomst') {
+                toast.success(`Rit voltooid: ${updatedRide.ritnummer} - €${updatedRide.cost?.toFixed(2) || '0.00'}`);
+              }
+            }
+          } else if (payload.eventType === 'DELETE') {
+            setRides((prev) => prev.filter((ride) => ride.id !== payload.old.id));
+          }
+        }
+      )
+      .subscribe((status) => {
+        setIsRealtimeConnected(status === 'SUBSCRIBED');
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [companyId, isDevMode]);
 
   const fetchRides = async () => {
@@ -205,10 +267,18 @@ export function RidesTab({ companyId }: RidesTabProps) {
       {/* Rides List */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Route className="h-5 w-5" />
-            Ritgeschiedenis ({rides.length})
-          </h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <Route className="h-5 w-5" />
+              Ritgeschiedenis ({rides.length})
+            </h2>
+            {isRealtimeConnected && (
+              <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 gap-1">
+                <Radio className="h-3 w-3 animate-pulse" />
+                Live
+              </Badge>
+            )}
+          </div>
           <Button variant="outline" onClick={exportToCSV}>
             <Download className="h-4 w-4 mr-2" />
             Exporteren
