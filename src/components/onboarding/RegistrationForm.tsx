@@ -72,6 +72,25 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         return;
       }
 
+      // Send welcome email
+      try {
+        const emailResponse = await supabase.functions.invoke("send-welcome-email", {
+          body: {
+            companyName: data.company_name,
+            contactName: data.contact_name,
+            email: data.contact_email,
+          },
+        });
+
+        if (emailResponse.error) {
+          console.error("Welcome email error:", emailResponse.error);
+          // Don't block registration if email fails
+        }
+      } catch (emailError) {
+        console.error("Failed to send welcome email:", emailError);
+        // Don't block registration if email fails
+      }
+
       setIsSubmitted(true);
       toast.success("Registratie succesvol verzonden!");
     } catch (error) {
