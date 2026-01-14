@@ -1,65 +1,77 @@
-import { UserPlus, Link, Rocket } from "lucide-react";
+import { Building2, Plug, Car, Users, Rocket } from "lucide-react";
 
 const steps = [
   {
     number: "1",
-    icon: UserPlus,
+    icon: Building2,
     title: "Registreren",
-    description: "Vul uw bedrijfsgegevens in. Klaar in 2 minuten."
+    description: "Vul uw bedrijfsgegevens in en upload uw exploitatievergunning."
   },
   {
     number: "2",
-    icon: Link,
-    title: "Koppelen",
-    description: "Voeg uw voertuigen en chauffeurs toe via het dashboard."
+    icon: Plug,
+    title: "API Koppelen",
+    description: "Voer uw Chiron API credentials in. Wij helpen u graag."
   },
   {
     number: "3",
+    icon: Car,
+    title: "Vloot Opzetten",
+    description: "Voeg voertuigen toe met de vereiste documenten."
+  },
+  {
+    number: "4",
+    icon: Users,
+    title: "Personeel Toevoegen",
+    description: "Registreer chauffeurs met hun documenten."
+  },
+  {
+    number: "5",
     icon: Rocket,
-    title: "Klaar",
-    description: "Uw chauffeurs starten ritten met één tik. Wij regelen de rest."
+    title: "Activeren",
+    description: "Maak driver accounts aan. Klaar om ritten te registreren."
   }
 ];
 
 const StepsSection = () => {
   return (
     <section id="how-it-works" className="px-6 py-24 bg-muted/30">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* Section header */}
         <div className="text-center mb-16 space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-            In 3 stappen operationeel
+            Zo werkt het
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Van registratie tot volledige Chiron-compliance in minder dan een dag
+            Van aanmelding tot compliant registreren — wij begeleiden u bij elke stap
           </p>
         </div>
 
         {/* Steps */}
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
           {steps.map((step, index) => (
             <div key={index} className="relative">
               {/* Connector line */}
               {index < steps.length - 1 && (
-                <div className="hidden md:block absolute top-16 left-[60%] w-[80%] h-0.5 bg-border" />
+                <div className="hidden lg:block absolute top-14 left-[60%] w-[80%] h-0.5 bg-border" />
               )}
               
-              <div className="relative bg-card rounded-2xl border border-border/50 p-8 text-center">
+              <div className="relative bg-card rounded-2xl border border-border/50 p-6 text-center h-full">
                 {/* Step number */}
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">
                   {step.number}
                 </div>
                 
                 {/* Icon */}
-                <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6 mt-2">
-                  <step.icon className="w-8 h-8 text-primary" />
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4 mt-2">
+                  <step.icon className="w-6 h-6 text-primary" />
                 </div>
                 
                 {/* Content */}
-                <h3 className="text-xl font-semibold text-foreground mb-3">
+                <h3 className="text-lg font-semibold text-foreground mb-2">
                   {step.title}
                 </h3>
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   {step.description}
                 </p>
               </div>
