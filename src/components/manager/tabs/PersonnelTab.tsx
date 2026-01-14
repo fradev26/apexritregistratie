@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -10,10 +10,16 @@ import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
 import { DocumentUpload } from '../DocumentUpload';
 import { MockDocumentUpload } from '../MockDocumentUpload';
+import { OnboardingStepCard } from '../OnboardingStepCard';
+import { OnboardingStep } from '@/hooks/useOnboardingProgress';
 
 interface PersonnelTabProps {
   companyId: string;
   hasSelectedPlan?: boolean;
+  onStepComplete?: () => void;
+  onNextStep?: () => void;
+  showOnboardingCard?: boolean;
+  steps?: OnboardingStep[];
 }
 
 interface Driver {
@@ -23,6 +29,12 @@ interface Driver {
   bestuurderspasnummer: string | null;
   status: string;
   user_id: string | null;
+}
+
+interface DriverDocument {
+  id: string;
+  driver_id: string;
+  document_type: string;
 }
 
 // Mock drivers for dev mode
@@ -35,34 +47,65 @@ const MOCK_DRIVERS: Driver[] = [
 // Driver document types required
 const DRIVER_DOCUMENT_TYPES = ['passport_id', 'rijbewijs', 'bestuurderspas'];
 
-export function PersonnelTab({ companyId, hasSelectedPlan = true }: PersonnelTabProps) {
+export function PersonnelTab({ 
+  companyId, 
+  hasSelectedPlan = true, 
+  onStepComplete, 
+  onNextStep, 
+  showOnboardingCard, 
+  steps 
+}: PersonnelTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [drivers, setDrivers] = useState<Driver[]>(isDevMode ? MOCK_DRIVERS : []);
+  const [driverDocs, setDriverDocs] = useState<DriverDocument[]>([]);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
   const [expandedDriver, setExpandedDriver] = useState<string | null>(null);
 
+  // Get the personnel and activate steps
+  const personnelStep = steps?.find(s => s.key === 'personnel');
+  const activateStep = steps?.find(s => s.key === 'activate');
+
   useEffect(() => {
     if (!isDevMode) {
-      fetchDrivers();
+      fetchData();
     }
   }, [companyId, isDevMode]);
 
-  const fetchDrivers = async () => {
-    const { data, error } = await supabase
-      .from('drivers')
-      .select('*')
-      .eq('company_id', companyId)
-      .order('name');
+  const fetchData = async () => {
+    const [driversResult, docsResult] = await Promise.all([
+      supabase.from('drivers').select('*').eq('company_id', companyId).order('name'),
+      supabase.from('driver_documents').select('id, driver_id, document_type').eq('status', 'pending_validation'),
+    ]);
 
-    if (error) {
+    if (driversResult.error) {
       toast.error('Kon chauffeurs niet laden');
     } else {
-      setDrivers(data || []);
+      setDrivers(driversResult.data || []);
     }
+    
+    setDriverDocs(docsResult.data || []);
     setIsLoading(false);
+  };
+
+  const handleDocumentUploaded = () => {
+    fetchData();
+    onStepComplete?.();
+  };
+
+  const handleDriverAdded = () => {
+    fetchData();
+    setShowAddDialog(false);
+    setEditingDriver(null);
+    onStepComplete?.();
+  };
+
+  const handleCredentialsGenerated = () => {
+    fetchData();
+    setGeneratingFor(null);
+    onStepComplete?.();
   };
 
   const getStatusColor = (status: string) => {
@@ -90,6 +133,13 @@ export function PersonnelTab({ companyId, hasSelectedPlan = true }: PersonnelTab
     return driver.status === 'active' && !driver.user_id;
   };
 
+  // Check completion status
+  const hasDriverWithAllDocs = drivers.some(d => {
+    const dDocs = driverDocs.filter(doc => doc.driver_id === d.id);
+    return DRIVER_DOCUMENT_TYPES.every(type => dDocs.some(doc => doc.document_type === type));
+  });
+  const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
+
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
   }
@@ -110,6 +160,39 @@ export function PersonnelTab({ companyId, hasSelectedPlan = true }: PersonnelTab
 
   return (
     <div className="space-y-4">
+      {/* Onboarding Step Card - Personnel */}
+      {showOnboardingCard && personnelStep && !personnelStep.isComplete && (
+        <OnboardingStepCard
+          stepNumber={personnelStep.id}
+          totalSteps={6}
+          title={personnelStep.title}
+          description={personnelStep.description}
+          checklist={[
+            { label: 'Minstens 1 chauffeur toegevoegd', isComplete: drivers.length > 0 },
+            { label: 'ID / Paspoort geüpload', isComplete: driverDocs.some(d => d.document_type === 'passport_id') },
+            { label: 'Rijbewijs geüpload', isComplete: driverDocs.some(d => d.document_type === 'rijbewijs') },
+            { label: 'Bestuurderspas geüpload', isComplete: driverDocs.some(d => d.document_type === 'bestuurderspas') },
+          ]}
+          isComplete={hasDriverWithAllDocs}
+          tip="Klap een chauffeur open om documenten te uploaden."
+        />
+      )}
+
+      {/* Onboarding Step Card - Activate */}
+      {showOnboardingCard && activateStep && personnelStep?.isComplete && !activateStep.isComplete && (
+        <OnboardingStepCard
+          stepNumber={activateStep.id}
+          totalSteps={6}
+          title={activateStep.title}
+          description={activateStep.description}
+          checklist={[
+            { label: 'Minstens 1 chauffeur heeft een driver app login', isComplete: hasDriverWithLogin },
+          ]}
+          isComplete={hasDriverWithLogin}
+          tip="Klik op 'Login Aanmaken' bij een actieve chauffeur om hun driver app toegang te geven."
+        />
+      )}
+
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <Users className="h-5 w-5" />
@@ -196,6 +279,7 @@ export function PersonnelTab({ companyId, hasSelectedPlan = true }: PersonnelTab
                         entityType="driver"
                         entityId={driver.id}
                         documentTypes={DRIVER_DOCUMENT_TYPES}
+                        onUploadComplete={handleDocumentUploaded}
                       />
                     )}
                   </div>
@@ -212,11 +296,7 @@ export function PersonnelTab({ companyId, hasSelectedPlan = true }: PersonnelTab
           setShowAddDialog(false);
           setEditingDriver(null);
         }}
-        onSuccess={() => {
-          fetchDrivers();
-          setShowAddDialog(false);
-          setEditingDriver(null);
-        }}
+        onSuccess={handleDriverAdded}
         companyId={companyId}
         driver={editingDriver}
       />
@@ -224,10 +304,7 @@ export function PersonnelTab({ companyId, hasSelectedPlan = true }: PersonnelTab
       <GenerateCredentialsDialog
         open={!!generatingFor}
         onClose={() => setGeneratingFor(null)}
-        onSuccess={() => {
-          fetchDrivers();
-          setGeneratingFor(null);
-        }}
+        onSuccess={handleCredentialsGenerated}
         driver={generatingFor}
       />
     </div>

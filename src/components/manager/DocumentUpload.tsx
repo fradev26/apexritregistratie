@@ -11,6 +11,7 @@ interface DocumentUploadProps {
   entityType: 'company' | 'driver' | 'vehicle';
   entityId: string;
   documentTypes: string[];
+  onUploadComplete?: () => void;
 }
 
 interface Document {
@@ -21,7 +22,7 @@ interface Document {
   status: string;
 }
 
-export function DocumentUpload({ entityType, entityId, documentTypes }: DocumentUploadProps) {
+export function DocumentUpload({ entityType, entityId, documentTypes, onUploadComplete }: DocumentUploadProps) {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [uploading, setUploading] = useState<string | null>(null);
@@ -173,6 +174,7 @@ export function DocumentUpload({ entityType, entityId, documentTypes }: Document
 
       toast.success('Document geüpload');
       fetchDocuments();
+      onUploadComplete?.();
     } catch (error) {
       console.error('Upload error:', error);
       toast.error('Kon document niet uploaden');

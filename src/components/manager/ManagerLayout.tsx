@@ -8,6 +8,9 @@ import { VehiclesTab } from './tabs/VehiclesTab';
 import { AssignmentsTab } from './tabs/AssignmentsTab';
 import { RidesTab } from './tabs/RidesTab';
 import { ApiTab } from './tabs/ApiTab';
+import { OnboardingProgress } from './OnboardingProgress';
+import { OnboardingCompletionModal } from './OnboardingCompletionModal';
+import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 
 interface ManagerLayoutProps {
@@ -20,12 +23,32 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   const [activeTab, setActiveTab] = useState('company');
   const [hasSelectedPlan, setHasSelectedPlan] = useState(isDevMode ? false : false);
   const [isLoadingPlan, setIsLoadingPlan] = useState(!isDevMode);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [hasShownCompletionModal, setHasShownCompletionModal] = useState(false);
+
+  const { 
+    steps, 
+    currentStep, 
+    isComplete, 
+    tourDismissed, 
+    isLoading: isLoadingOnboarding,
+    refreshProgress,
+    dismissTour 
+  } = useOnboardingProgress(companyId);
 
   useEffect(() => {
     if (!isDevMode) {
       fetchPlanStatus();
     }
   }, [companyId, isDevMode]);
+
+  // Show completion modal when onboarding completes
+  useEffect(() => {
+    if (isComplete && !hasShownCompletionModal && !tourDismissed) {
+      setShowCompletionModal(true);
+      setHasShownCompletionModal(true);
+    }
+  }, [isComplete, hasShownCompletionModal, tourDismissed]);
 
   const fetchPlanStatus = async () => {
     const { data } = await supabase
@@ -40,6 +63,29 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
   const handlePlanSelected = () => {
     setHasSelectedPlan(true);
+    refreshProgress();
+  };
+
+  const handleStepClick = (tab: string) => {
+    setActiveTab(tab);
+  };
+
+  const handleDismissTour = () => {
+    dismissTour();
+  };
+
+  const handleCloseCompletionModal = () => {
+    setShowCompletionModal(false);
+    dismissTour();
+  };
+
+  // Navigate to next logical tab
+  const navigateToNextTab = (currentTab: string) => {
+    const tabOrder = ['company', 'api', 'vehicles', 'personnel', 'assignments', 'rides'];
+    const currentIndex = tabOrder.indexOf(currentTab);
+    if (currentIndex < tabOrder.length - 1) {
+      setActiveTab(tabOrder[currentIndex + 1]);
+    }
   };
 
   return (
@@ -56,19 +102,35 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
       {/* Main content */}
       <main className="container mx-auto p-4">
+        {/* Onboarding Progress Bar */}
+        {!isLoadingOnboarding && !tourDismissed && !isComplete && (
+          <OnboardingProgress
+            steps={steps}
+            currentStep={currentStep}
+            onStepClick={handleStepClick}
+            onDismiss={handleDismissTour}
+            isComplete={isComplete}
+          />
+        )}
+
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          {/* Reordered tabs for logical onboarding flow */}
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="company" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
               <span className="hidden sm:inline">Bedrijf</span>
             </TabsTrigger>
-            <TabsTrigger value="personnel" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Personeel</span>
+            <TabsTrigger value="api" className="flex items-center gap-2">
+              <Plug className="h-4 w-4" />
+              <span className="hidden sm:inline">API</span>
             </TabsTrigger>
             <TabsTrigger value="vehicles" className="flex items-center gap-2">
               <Car className="h-4 w-4" />
               <span className="hidden sm:inline">Voertuigen</span>
+            </TabsTrigger>
+            <TabsTrigger value="personnel" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Personeel</span>
             </TabsTrigger>
             <TabsTrigger value="assignments" className="flex items-center gap-2">
               <Link2 className="h-4 w-4" />
@@ -78,22 +140,50 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
               <Route className="h-4 w-4" />
               <span className="hidden sm:inline">Ritten</span>
             </TabsTrigger>
-            <TabsTrigger value="api" className="flex items-center gap-2">
-              <Plug className="h-4 w-4" />
-              <span className="hidden sm:inline">API</span>
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="company">
-            <CompanyTab companyId={companyId} />
+            <CompanyTab 
+              companyId={companyId} 
+              onStepComplete={refreshProgress}
+              onNextStep={() => navigateToNextTab('company')}
+              showOnboardingCard={!tourDismissed && !isComplete}
+              step={steps.find(s => s.key === 'company')}
+            />
           </TabsContent>
 
-          <TabsContent value="personnel">
-            <PersonnelTab companyId={companyId} hasSelectedPlan={hasSelectedPlan} />
+          <TabsContent value="api">
+            <ApiTab 
+              companyId={companyId} 
+              hasSelectedPlan={hasSelectedPlan}
+              onPlanSelected={handlePlanSelected}
+              onStepComplete={refreshProgress}
+              onNextStep={() => navigateToNextTab('api')}
+              showOnboardingCard={!tourDismissed && !isComplete}
+              steps={steps.filter(s => s.tab === 'api')}
+            />
           </TabsContent>
 
           <TabsContent value="vehicles">
-            <VehiclesTab companyId={companyId} hasSelectedPlan={hasSelectedPlan} />
+            <VehiclesTab 
+              companyId={companyId} 
+              hasSelectedPlan={hasSelectedPlan}
+              onStepComplete={refreshProgress}
+              onNextStep={() => navigateToNextTab('vehicles')}
+              showOnboardingCard={!tourDismissed && !isComplete}
+              step={steps.find(s => s.key === 'vehicles')}
+            />
+          </TabsContent>
+
+          <TabsContent value="personnel">
+            <PersonnelTab 
+              companyId={companyId} 
+              hasSelectedPlan={hasSelectedPlan}
+              onStepComplete={refreshProgress}
+              onNextStep={() => navigateToNextTab('personnel')}
+              showOnboardingCard={!tourDismissed && !isComplete}
+              steps={steps.filter(s => s.tab === 'personnel')}
+            />
           </TabsContent>
 
           <TabsContent value="assignments">
@@ -103,16 +193,14 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
           <TabsContent value="rides">
             <RidesTab companyId={companyId} />
           </TabsContent>
-
-          <TabsContent value="api">
-            <ApiTab 
-              companyId={companyId} 
-              hasSelectedPlan={hasSelectedPlan}
-              onPlanSelected={handlePlanSelected}
-            />
-          </TabsContent>
         </Tabs>
       </main>
+
+      {/* Completion Modal */}
+      <OnboardingCompletionModal
+        open={showCompletionModal}
+        onClose={handleCloseCompletionModal}
+      />
     </div>
   );
 }

@@ -10,11 +10,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, Copy, Plus, Trash2 } from 'lucide-react';
 import { PricingPlanSelector } from '../PricingPlanSelector';
+import { OnboardingStepCard } from '../OnboardingStepCard';
 
 interface ApiTabProps {
   companyId: string;
   hasSelectedPlan?: boolean;
   onPlanSelected?: () => void;
+  onStepComplete?: () => void;
+  onNextStep?: () => void;
+  showOnboardingCard?: boolean;
+  steps?: Array<{ id: number; key: string; title: string; description: string; tab: string; isComplete: boolean; }>;
 }
 
 interface ApiCredential {
@@ -44,7 +49,7 @@ const MOCK_CREDENTIALS: ApiCredential[] = [
   },
 ];
 
-export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected }: ApiTabProps) {
+export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected, onStepComplete, onNextStep, showOnboardingCard, steps }: ApiTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -259,8 +264,45 @@ export function ApiTab({ companyId, hasSelectedPlan = false, onPlanSelected }: A
   const boltCredential = credentials.find(c => c.provider === 'bolt');
   const otherCredentials = credentials.filter(c => c.provider === 'other');
 
+  // Get the API and plan steps
+  const apiStep = steps?.find(s => s.key === 'api');
+  const planStep = steps?.find(s => s.key === 'plan');
+
   return (
     <div className="space-y-6">
+      {/* Onboarding Step Card - API */}
+      {showOnboardingCard && apiStep && !apiStep.isComplete && (
+        <OnboardingStepCard
+          stepNumber={apiStep.id}
+          totalSteps={6}
+          title={apiStep.title}
+          description={apiStep.description}
+          checklist={[
+            { label: 'Chiron Client ID ingevuld', isComplete: !!chironForm.client_id || !!chironCredential?.client_id },
+            { label: 'Chiron Client Secret ingevuld', isComplete: !!chironForm.client_secret || !!chironCredential?.client_secret },
+            { label: 'Chiron verbinding actief', isComplete: !!chironCredential?.is_active },
+          ]}
+          isComplete={!!chironCredential?.is_active}
+          tip="Vraag uw Chiron credentials aan via de Vlaamse overheid."
+        />
+      )}
+
+      {/* Onboarding Step Card - Plan */}
+      {showOnboardingCard && planStep && apiStep?.isComplete && !planStep.isComplete && (
+        <OnboardingStepCard
+          stepNumber={planStep.id}
+          totalSteps={6}
+          title={planStep.title}
+          description={planStep.description}
+          checklist={[
+            { label: 'Abonnement gekozen', isComplete: hasSelectedPlan },
+          ]}
+          isComplete={hasSelectedPlan}
+          onNextStep={onNextStep}
+          nextStepLabel="Ga naar Voertuigen"
+        />
+      )}
+
       <div className="flex items-center gap-2">
         <Plug className="h-5 w-5" />
         <h2 className="text-xl font-semibold">API Integraties</h2>

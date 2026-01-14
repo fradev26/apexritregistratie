@@ -9,10 +9,16 @@ import { Plus, Car, Edit, ChevronDown, FileText } from 'lucide-react';
 import { VehicleFormDialog } from '../dialogs/VehicleFormDialog';
 import { DocumentUpload } from '../DocumentUpload';
 import { MockDocumentUpload } from '../MockDocumentUpload';
+import { OnboardingStepCard } from '../OnboardingStepCard';
+import { OnboardingStep } from '@/hooks/useOnboardingProgress';
 
 interface VehiclesTabProps {
   companyId: string;
   hasSelectedPlan?: boolean;
+  onStepComplete?: () => void;
+  onNextStep?: () => void;
+  showOnboardingCard?: boolean;
+  step?: OnboardingStep;
 }
 
 interface Vehicle {
@@ -21,6 +27,12 @@ interface Vehicle {
   brand: string | null;
   model: string | null;
   status: string;
+}
+
+interface VehicleDocument {
+  id: string;
+  vehicle_id: string;
+  document_type: string;
 }
 
 // Mock vehicles for dev mode
@@ -33,9 +45,17 @@ const MOCK_VEHICLES: Vehicle[] = [
 // Vehicle document types required
 const VEHICLE_DOCUMENT_TYPES = ['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning'];
 
-export function VehiclesTab({ companyId, hasSelectedPlan = true }: VehiclesTabProps) {
+export function VehiclesTab({ 
+  companyId, 
+  hasSelectedPlan = true, 
+  onStepComplete, 
+  onNextStep, 
+  showOnboardingCard, 
+  step 
+}: VehiclesTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [vehicles, setVehicles] = useState<Vehicle[]>(isDevMode ? MOCK_VEHICLES : []);
+  const [vehicleDocs, setVehicleDocs] = useState<VehicleDocument[]>([]);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -43,23 +63,36 @@ export function VehiclesTab({ companyId, hasSelectedPlan = true }: VehiclesTabPr
 
   useEffect(() => {
     if (!isDevMode) {
-      fetchVehicles();
+      fetchData();
     }
   }, [companyId, isDevMode]);
 
-  const fetchVehicles = async () => {
-    const { data, error } = await supabase
-      .from('vehicles')
-      .select('*')
-      .eq('company_id', companyId)
-      .order('nummerplaat');
+  const fetchData = async () => {
+    const [vehiclesResult, docsResult] = await Promise.all([
+      supabase.from('vehicles').select('*').eq('company_id', companyId).order('nummerplaat'),
+      supabase.from('vehicle_documents').select('id, vehicle_id, document_type').eq('status', 'pending_validation'),
+    ]);
 
-    if (error) {
+    if (vehiclesResult.error) {
       toast.error('Kon voertuigen niet laden');
     } else {
-      setVehicles(data || []);
+      setVehicles(vehiclesResult.data || []);
     }
+    
+    setVehicleDocs(docsResult.data || []);
     setIsLoading(false);
+  };
+
+  const handleDocumentUploaded = () => {
+    fetchData();
+    onStepComplete?.();
+  };
+
+  const handleVehicleAdded = () => {
+    fetchData();
+    setShowAddDialog(false);
+    setEditingVehicle(null);
+    onStepComplete?.();
   };
 
   const getStatusColor = (status: string) => {
@@ -83,6 +116,12 @@ export function VehiclesTab({ companyId, hasSelectedPlan = true }: VehiclesTabPr
     }
   };
 
+  // Check if any vehicle has all required documents
+  const hasVehicleWithAllDocs = vehicles.some(v => {
+    const vDocs = vehicleDocs.filter(d => d.vehicle_id === v.id);
+    return VEHICLE_DOCUMENT_TYPES.every(type => vDocs.some(d => d.document_type === type));
+  });
+
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
   }
@@ -103,6 +142,26 @@ export function VehiclesTab({ companyId, hasSelectedPlan = true }: VehiclesTabPr
 
   return (
     <div className="space-y-4">
+      {/* Onboarding Step Card */}
+      {showOnboardingCard && step && (
+        <OnboardingStepCard
+          stepNumber={step.id}
+          totalSteps={6}
+          title={step.title}
+          description={step.description}
+          checklist={[
+            { label: 'Minstens 1 voertuig toegevoegd', isComplete: vehicles.length > 0 },
+            { label: 'Keuringsbewijs geüpload', isComplete: vehicleDocs.some(d => d.document_type === 'keuringsbewijs') },
+            { label: 'Inschrijvingsbewijs geüpload', isComplete: vehicleDocs.some(d => d.document_type === 'papieren_wagen') },
+            { label: 'Exploitatievergunning geüpload', isComplete: vehicleDocs.some(d => d.document_type === 'exploitatievergunning') },
+          ]}
+          isComplete={hasVehicleWithAllDocs}
+          onNextStep={onNextStep}
+          nextStepLabel="Ga naar Personeel"
+          tip="Klap een voertuig open om documenten te uploaden."
+        />
+      )}
+
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <Car className="h-5 w-5" />
@@ -173,6 +232,7 @@ export function VehiclesTab({ companyId, hasSelectedPlan = true }: VehiclesTabPr
                         entityType="vehicle"
                         entityId={vehicle.id}
                         documentTypes={VEHICLE_DOCUMENT_TYPES}
+                        onUploadComplete={handleDocumentUploaded}
                       />
                     )}
                   </div>
@@ -189,11 +249,7 @@ export function VehiclesTab({ companyId, hasSelectedPlan = true }: VehiclesTabPr
           setShowAddDialog(false);
           setEditingVehicle(null);
         }}
-        onSuccess={() => {
-          fetchVehicles();
-          setShowAddDialog(false);
-          setEditingVehicle(null);
-        }}
+        onSuccess={handleVehicleAdded}
         companyId={companyId}
         vehicle={editingVehicle}
       />

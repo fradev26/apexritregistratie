@@ -1,0 +1,211 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+
+export interface OnboardingStep {
+  id: number;
+  key: string;
+  title: string;
+  description: string;
+  tab: string;
+  isComplete: boolean;
+}
+
+interface OnboardingProgress {
+  steps: OnboardingStep[];
+  currentStep: number;
+  isComplete: boolean;
+  tourDismissed: boolean;
+  isLoading: boolean;
+  refreshProgress: () => Promise<void>;
+  dismissTour: () => Promise<void>;
+  getStepForTab: (tab: string) => OnboardingStep | undefined;
+}
+
+const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
+  {
+    id: 1,
+    key: 'company',
+    title: 'Bedrijfsgegevens',
+    description: 'Vul uw bedrijfsgegevens in en upload uw exploitatievergunning.',
+    tab: 'company',
+  },
+  {
+    id: 2,
+    key: 'api',
+    title: 'API Koppelen',
+    description: 'Verbind uw Chiron credentials voor de Vlaamse ritregistratie.',
+    tab: 'api',
+  },
+  {
+    id: 3,
+    key: 'plan',
+    title: 'Abonnement',
+    description: 'Kies het aantal voertuigen en uw abonnement.',
+    tab: 'api',
+  },
+  {
+    id: 4,
+    key: 'vehicles',
+    title: 'Voertuigen',
+    description: 'Voeg voertuigen toe met alle verplichte documenten.',
+    tab: 'vehicles',
+  },
+  {
+    id: 5,
+    key: 'personnel',
+    title: 'Personeel',
+    description: 'Registreer chauffeurs met hun documenten.',
+    tab: 'personnel',
+  },
+  {
+    id: 6,
+    key: 'activate',
+    title: 'Activeren',
+    description: 'Maak driver app logins aan voor uw chauffeurs.',
+    tab: 'personnel',
+  },
+];
+
+export function useOnboardingProgress(companyId: string): OnboardingProgress {
+  const isDevMode = companyId === 'DEV_MODE';
+  const [steps, setSteps] = useState<OnboardingStep[]>(
+    ONBOARDING_STEPS.map(s => ({ ...s, isComplete: false }))
+  );
+  const [tourDismissed, setTourDismissed] = useState(false);
+  const [isLoading, setIsLoading] = useState(!isDevMode);
+
+  const checkStepCompletion = useCallback(async () => {
+    if (isDevMode) {
+      // In dev mode, simulate some progress
+      setSteps(ONBOARDING_STEPS.map((s, i) => ({ ...s, isComplete: i < 2 })));
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      // Fetch all required data in parallel
+      const [
+        companyResult,
+        companyDocsResult,
+        apiCredsResult,
+        vehiclesResult,
+        vehicleDocsResult,
+        driversResult,
+        driverDocsResult,
+      ] = await Promise.all([
+        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed').eq('id', companyId).single(),
+        supabase.from('company_documents').select('id, document_type').eq('company_id', companyId),
+        supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
+        supabase.from('vehicles').select('id').eq('company_id', companyId),
+        supabase.from('vehicle_documents').select('id, vehicle_id, document_type').eq('status', 'pending_validation'),
+        supabase.from('drivers').select('id, user_id').eq('company_id', companyId),
+        supabase.from('driver_documents').select('id, driver_id, document_type').eq('status', 'pending_validation'),
+      ]);
+
+      const company = companyResult.data;
+      const companyDocs = companyDocsResult.data || [];
+      const apiCreds = apiCredsResult.data || [];
+      const vehicles = vehiclesResult.data || [];
+      const vehicleDocs = vehicleDocsResult.data || [];
+      const drivers = driversResult.data || [];
+      const driverDocs = driverDocsResult.data || [];
+
+      // Set tour dismissed status
+      setTourDismissed(company?.tour_dismissed ?? false);
+
+      // Step 1: Company - name filled and exploitatievergunning uploaded
+      const hasExploitatievergunning = companyDocs.some(d => d.document_type === 'exploitatievergunning');
+      const step1Complete = !!(company?.name && company?.kbo_number && hasExploitatievergunning);
+
+      // Step 2: API - Chiron credentials connected and active
+      const chironActive = apiCreds.some(c => c.provider === 'chiron' && c.is_active);
+      const step2Complete = chironActive;
+
+      // Step 3: Plan selected
+      const step3Complete = !!company?.selected_plan_id;
+
+      // Step 4: At least one vehicle with all required docs
+      const requiredVehicleDocs = ['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning'];
+      const vehiclesWithAllDocs = vehicles.filter(v => {
+        const vDocs = vehicleDocs.filter(d => d.vehicle_id === v.id);
+        return requiredVehicleDocs.every(type => vDocs.some(d => d.document_type === type));
+      });
+      const step4Complete = vehiclesWithAllDocs.length > 0;
+
+      // Step 5: At least one driver with all required docs
+      const requiredDriverDocs = ['passport_id', 'rijbewijs', 'bestuurderspas'];
+      const driversWithAllDocs = drivers.filter(d => {
+        const dDocs = driverDocs.filter(doc => doc.driver_id === d.id);
+        return requiredDriverDocs.every(type => dDocs.some(doc => doc.document_type === type));
+      });
+      const step5Complete = driversWithAllDocs.length > 0;
+
+      // Step 6: At least one driver has login (user_id)
+      const driversWithLogin = drivers.filter(d => d.user_id !== null);
+      const step6Complete = driversWithLogin.length > 0;
+
+      const completionStatus = [
+        step1Complete,
+        step2Complete,
+        step3Complete,
+        step4Complete,
+        step5Complete,
+        step6Complete,
+      ];
+
+      setSteps(ONBOARDING_STEPS.map((s, i) => ({
+        ...s,
+        isComplete: completionStatus[i],
+      })));
+    } catch (error) {
+      console.error('Error checking onboarding progress:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [companyId, isDevMode]);
+
+  const dismissTour = useCallback(async () => {
+    if (isDevMode) {
+      setTourDismissed(true);
+      return;
+    }
+
+    try {
+      await supabase
+        .from('companies')
+        .update({ tour_dismissed: true })
+        .eq('id', companyId);
+      setTourDismissed(true);
+    } catch (error) {
+      console.error('Error dismissing tour:', error);
+    }
+  }, [companyId, isDevMode]);
+
+  useEffect(() => {
+    checkStepCompletion();
+  }, [checkStepCompletion]);
+
+  // Find current step (first incomplete step)
+  const currentStep = steps.findIndex(s => !s.isComplete) + 1 || steps.length;
+
+  // Check if all steps complete
+  const isComplete = steps.every(s => s.isComplete);
+
+  // Get step for a specific tab
+  const getStepForTab = (tab: string) => {
+    // Find the first incomplete step for this tab, or the last step for this tab
+    const tabSteps = steps.filter(s => s.tab === tab);
+    return tabSteps.find(s => !s.isComplete) || tabSteps[tabSteps.length - 1];
+  };
+
+  return {
+    steps,
+    currentStep,
+    isComplete,
+    tourDismissed,
+    isLoading,
+    refreshProgress: checkStepCompletion,
+    dismissTour,
+    getStepForTab,
+  };
+}

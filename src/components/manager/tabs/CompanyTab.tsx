@@ -7,10 +7,16 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { DocumentUpload } from '../DocumentUpload';
+import { OnboardingStepCard } from '../OnboardingStepCard';
 import { Save, Building2 } from 'lucide-react';
+import { OnboardingStep } from '@/hooks/useOnboardingProgress';
 
 interface CompanyTabProps {
   companyId: string;
+  onStepComplete?: () => void;
+  onNextStep?: () => void;
+  showOnboardingCard?: boolean;
+  step?: OnboardingStep;
 }
 
 interface Company {
@@ -21,6 +27,11 @@ interface Company {
   contact_email: string;
   contact_phone: string | null;
   status: string;
+}
+
+interface CompanyDocument {
+  id: string;
+  document_type: string;
 }
 
 // Mock company for dev mode
@@ -34,30 +45,32 @@ const MOCK_COMPANY: Company = {
   status: 'active',
 };
 
-export function CompanyTab({ companyId }: CompanyTabProps) {
+export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: CompanyTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [company, setCompany] = useState<Company | null>(isDevMode ? MOCK_COMPANY : null);
+  const [documents, setDocuments] = useState<CompanyDocument[]>([]);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!isDevMode) {
-      fetchCompany();
+      fetchData();
     }
   }, [companyId, isDevMode]);
 
-  const fetchCompany = async () => {
-    const { data, error } = await supabase
-      .from('companies')
-      .select('*')
-      .eq('id', companyId)
-      .single();
+  const fetchData = async () => {
+    const [companyResult, docsResult] = await Promise.all([
+      supabase.from('companies').select('*').eq('id', companyId).single(),
+      supabase.from('company_documents').select('id, document_type').eq('company_id', companyId),
+    ]);
 
-    if (error) {
+    if (companyResult.error) {
       toast.error('Kon bedrijfsgegevens niet laden');
     } else {
-      setCompany(data);
+      setCompany(companyResult.data);
     }
+    
+    setDocuments(docsResult.data || []);
     setIsLoading(false);
   };
 
@@ -85,8 +98,14 @@ export function CompanyTab({ companyId }: CompanyTabProps) {
       toast.error('Kon wijzigingen niet opslaan');
     } else {
       toast.success('Bedrijfsgegevens opgeslagen');
+      onStepComplete?.();
     }
     setIsSaving(false);
+  };
+
+  const handleDocumentUploaded = () => {
+    fetchData();
+    onStepComplete?.();
   };
 
   const getStatusColor = (status: string) => {
@@ -106,8 +125,32 @@ export function CompanyTab({ companyId }: CompanyTabProps) {
     return <div className="text-center py-8 text-destructive">Bedrijf niet gevonden</div>;
   }
 
+  // Checklist for onboarding card
+  const hasName = !!company.name;
+  const hasKbo = !!company.kbo_number;
+  const hasExploitatievergunning = documents.some(d => d.document_type === 'exploitatievergunning');
+  const isStepComplete = hasName && hasKbo && hasExploitatievergunning;
+
   return (
     <div className="space-y-6">
+      {/* Onboarding Step Card */}
+      {showOnboardingCard && step && (
+        <OnboardingStepCard
+          stepNumber={step.id}
+          totalSteps={6}
+          title={step.title}
+          description={step.description}
+          checklist={[
+            { label: 'Bedrijfsnaam ingevuld', isComplete: hasName },
+            { label: 'KBO nummer ingevuld', isComplete: hasKbo },
+            { label: 'Exploitatievergunning geüpload', isComplete: hasExploitatievergunning },
+          ]}
+          isComplete={isStepComplete}
+          onNextStep={onNextStep}
+          nextStepLabel="Ga naar API Koppelen"
+        />
+      )}
+
       {/* Company Info Card */}
       <Card>
         <CardHeader>
@@ -185,6 +228,7 @@ export function CompanyTab({ companyId }: CompanyTabProps) {
             entityType="company"
             entityId={companyId}
             documentTypes={['exploitatievergunning']}
+            onUploadComplete={handleDocumentUploaded}
           />
         </CardContent>
       </Card>
