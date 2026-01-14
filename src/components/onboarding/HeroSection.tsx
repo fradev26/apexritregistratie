@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Shield, ArrowRight, CheckCircle2, Zap, Clock } from "lucide-react";
+import { Shield, ArrowRight, CheckCircle2, Zap, Users } from "lucide-react";
 
 interface HeroSectionProps {
   onScrollToForm: () => void;
@@ -8,7 +8,7 @@ interface HeroSectionProps {
 const trustIndicators = [
   { icon: Shield, text: "100% Chiron API compliant" },
   { icon: Zap, text: "Geen technische kennis nodig" },
-  { icon: Clock, text: "Binnen 5 minuten actief" }
+  { icon: Users, text: "Persoonlijke ondersteuning" }
 ];
 
 const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
