@@ -12,6 +12,7 @@ import { MockDocumentUpload } from '../MockDocumentUpload';
 
 interface VehiclesTabProps {
   companyId: string;
+  hasSelectedPlan?: boolean;
 }
 
 interface Vehicle {
@@ -32,7 +33,7 @@ const MOCK_VEHICLES: Vehicle[] = [
 // Vehicle document types required
 const VEHICLE_DOCUMENT_TYPES = ['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning'];
 
-export function VehiclesTab({ companyId }: VehiclesTabProps) {
+export function VehiclesTab({ companyId, hasSelectedPlan = true }: VehiclesTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [vehicles, setVehicles] = useState<Vehicle[]>(isDevMode ? MOCK_VEHICLES : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -84,6 +85,20 @@ export function VehiclesTab({ companyId }: VehiclesTabProps) {
 
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
+  }
+
+  if (!hasSelectedPlan && !isDevMode) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <Car className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-lg font-semibold mb-2">Eerst een abonnement kiezen</h3>
+          <p className="text-muted-foreground mb-4">
+            Ga naar de API tab, koppel uw Chiron credentials en kies een abonnement voordat u voertuigen toevoegt.
+          </p>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (

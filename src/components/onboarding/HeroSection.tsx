@@ -45,7 +45,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
             onClick={onScrollToForm}
             className="text-lg px-8 py-6 gap-2"
           >
-            Start gratis - Zonder verplichtingen
+            Start nu met APEX
             <ArrowRight className="w-5 h-5" />
           </Button>
           <Button 

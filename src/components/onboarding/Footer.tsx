@@ -17,7 +17,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             </h3>
             <div className="flex flex-wrap justify-center gap-4">
               <Button size="lg" onClick={onScrollToForm} className="gap-2">
-                Start gratis
+                Registreer nu
                 <ArrowRight className="w-4 h-4" />
               </Button>
               <Button variant="outline" size="lg" className="gap-2">

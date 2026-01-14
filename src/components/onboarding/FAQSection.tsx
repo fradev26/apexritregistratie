@@ -15,8 +15,8 @@ const faqs = [
     answer: "De setup bestaat uit een paar eenvoudige stappen: registratie, API-koppeling, en het toevoegen van voertuigen en chauffeurs. Wij begeleiden u bij elke stap en staan klaar om te helpen."
   },
   {
-    question: "Wat als ik meerdere voertuigen heb?",
-    answer: "APEX werkt met onbeperkt aantal voertuigen en chauffeurs. Alle ritten worden centraal beheerd in uw dashboard, ongeacht de grootte van uw wagenpark."
+    question: "Wat kost APEX?",
+    answer: "APEX werkt met een maandelijks abonnement per voertuig. De basisprijs is €69,95 excl. BTW per voertuig. Bij meerdere voertuigen geldt staffelkorting: 2-5 voertuigen €59,95, 6-10 voertuigen €49,95, en 11+ voertuigen €39,95 per voertuig. Meerdere chauffeurs kunnen hetzelfde voertuig delen zonder extra kosten."
   },
   {
     question: "Is mijn data veilig?",
@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     question: "Kan ik APEX eerst uitproberen?",
-    answer: "Ja, registratie is gratis en volledig vrijblijvend. U kunt direct aan de slag en het platform testen met uw team. Er zijn geen verborgen kosten of verplichtingen."
+    answer: "Ja! Na registratie kunt u direct aan de slag en het platform verkennen. We begeleiden u bij elke stap van de setup."
   }
 ];
 
