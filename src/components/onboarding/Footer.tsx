@@ -78,6 +78,12 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             >
               Privacybeleid
             </Link>
+            <Link 
+              to="/cookiebeleid" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Cookiebeleid
+            </Link>
           </div>
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
