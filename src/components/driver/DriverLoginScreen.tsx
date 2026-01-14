@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Lock, Mail, AlertCircle } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
+import apexLogo from '@/assets/apex-logo.png';
 
 export function DriverLoginScreen() {
   const [email, setEmail] = useState('');
@@ -39,6 +40,7 @@ export function DriverLoginScreen() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
+          <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
           <CardTitle className="text-3xl font-bold text-primary">APEX Tracker</CardTitle>
           <p className="text-muted-foreground mt-2">Log in met uw chauffeur account</p>
         </CardHeader>

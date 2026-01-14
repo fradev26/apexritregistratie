@@ -14,6 +14,7 @@ import { DashboardTab } from './tabs/DashboardTab';
 import { RegistrationsTab } from './tabs/RegistrationsTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { ComplianceTab } from './tabs/ComplianceTab';
+import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
   onLogout: () => void;
@@ -28,9 +29,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
       <header className="border-b border-border bg-card sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-              <ShieldCheck className="h-5 w-5 text-primary-foreground" />
-            </div>
+            <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
             <div>
               <h1 className="text-lg font-bold text-foreground">APEX Tracker Admin</h1>
               <p className="text-xs text-muted-foreground">Platform Beheer</p>

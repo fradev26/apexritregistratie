@@ -14,6 +14,7 @@ import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import apexLogo from '@/assets/apex-logo.png';
 
 interface ManagerLayoutProps {
   companyId: string;
@@ -109,7 +110,10 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
       {/* Header */}
       <header className="sticky top-0 bg-card border-b border-border p-4 z-10">
         <div className="container mx-auto flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-primary">APEX Tracker</h1>
+          <div className="flex items-center gap-3">
+            <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
+            <h1 className="text-2xl font-bold text-primary">APEX Tracker</h1>
+          </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button variant="ghost" size="icon" onClick={onLogout}>

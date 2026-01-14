@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DriverConfig } from '@/types/driver';
 import { Truck, User, Building2, CreditCard } from 'lucide-react';
+import apexLogo from '@/assets/apex-logo.png';
 
 interface LoginScreenProps {
   onLogin: (config: DriverConfig) => void;
@@ -41,6 +42,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
+          <img src={apexLogo} alt="APEX Tracker" className="h-16 w-16 mx-auto mb-4" />
           <h1 className="text-4xl font-bold tracking-tight text-primary">APEX Tracker</h1>
           <p className="text-muted-foreground mt-1">Chauffeur Login</p>
         </div>

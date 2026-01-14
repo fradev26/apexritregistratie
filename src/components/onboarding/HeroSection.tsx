@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Shield, ArrowRight, CheckCircle2, Zap, Users } from "lucide-react";
+import apexLogo from '@/assets/apex-logo.png';
 
 interface HeroSectionProps {
   onScrollToForm: () => void;
@@ -18,6 +19,9 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
       
       <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8">
+        {/* Logo */}
+        <img src={apexLogo} alt="APEX Tracker" className="w-20 h-20 mx-auto" />
+        
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
           <CheckCircle2 className="w-4 h-4 text-primary" />
