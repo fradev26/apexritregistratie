@@ -7,6 +7,7 @@ import { ThemeProvider } from "next-themes";
 import OnboardingPage from "./pages/OnboardingPage";
 import DriverApp from "./pages/DriverApp";
 import ManagerDashboard from "./pages/ManagerDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
             <Route path="/" element={<OnboardingPage />} />
             <Route path="/driver" element={<DriverApp />} />
             <Route path="/manager" element={<ManagerDashboard />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
