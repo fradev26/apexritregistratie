@@ -18,6 +18,18 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // SECURITY: Only allow this function in development/staging environments
+    const environment = Deno.env.get('ENVIRONMENT') || 'production'
+    if (environment === 'production') {
+      console.warn('Attempted to call reset-admin-password in production environment')
+      return new Response(
+        JSON.stringify({ 
+          error: 'This function is disabled in production for security reasons',
+          hint: 'Set ENVIRONMENT secret to "development" or "staging" to enable this function'
+        }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     
@@ -137,12 +149,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    // SECURITY: Don't return passwords in response, even in development
     return new Response(
       JSON.stringify({ 
         success: true, 
         message: 'Test accounts processed',
-        results,
-        credentials: testAccounts.map(a => ({ email: a.email, password: a.password, role: a.role }))
+        environment,
+        results
+        // Note: Passwords are no longer returned for security
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
