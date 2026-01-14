@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building2, Users, Car, Link2, Route, LogOut } from 'lucide-react';
+import { Building2, Users, Car, Link2, Route, LogOut, Plug } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
 import { PersonnelTab } from './tabs/PersonnelTab';
 import { VehiclesTab } from './tabs/VehiclesTab';
 import { AssignmentsTab } from './tabs/AssignmentsTab';
 import { RidesTab } from './tabs/RidesTab';
+import { ApiTab } from './tabs/ApiTab';
 
 interface ManagerLayoutProps {
   companyId: string;
@@ -31,7 +32,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
       {/* Main content */}
       <main className="container mx-auto p-4">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="company" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
               <span className="hidden sm:inline">Bedrijf</span>
@@ -51,6 +52,10 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
             <TabsTrigger value="rides" className="flex items-center gap-2">
               <Route className="h-4 w-4" />
               <span className="hidden sm:inline">Ritten</span>
+            </TabsTrigger>
+            <TabsTrigger value="api" className="flex items-center gap-2">
+              <Plug className="h-4 w-4" />
+              <span className="hidden sm:inline">API</span>
             </TabsTrigger>
           </TabsList>
 
@@ -72,6 +77,10 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
           <TabsContent value="rides">
             <RidesTab companyId={companyId} />
+          </TabsContent>
+
+          <TabsContent value="api">
+            <ApiTab companyId={companyId} />
           </TabsContent>
         </Tabs>
       </main>
