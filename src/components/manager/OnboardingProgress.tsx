@@ -40,7 +40,7 @@ export function OnboardingProgress({
       {/* Header */}
       <div className="mb-4 pr-8">
         <h3 className="font-semibold text-foreground">
-          Welkom bij APEX! Voltooi de setup om te beginnen
+          Welkom bij APEX Tracker! Voltooi de setup om te beginnen
         </h3>
         <p className="text-sm text-muted-foreground">
           {completedCount} van {steps.length} stappen voltooid

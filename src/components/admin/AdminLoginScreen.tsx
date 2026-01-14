@@ -44,7 +44,7 @@ export function AdminLoginScreen() {
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
             <Shield className="w-8 h-8 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-bold">APEX Admin</CardTitle>
+          <CardTitle className="text-2xl font-bold">APEX Tracker Admin</CardTitle>
           <CardDescription>
             Log in met je administrator account
           </CardDescription>

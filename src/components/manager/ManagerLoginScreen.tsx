@@ -39,7 +39,7 @@ export function ManagerLoginScreen() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold text-primary">APEX Manager</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary">APEX Tracker</CardTitle>
           <p className="text-muted-foreground mt-2">Log in met uw manager account</p>
         </CardHeader>
         <CardContent>

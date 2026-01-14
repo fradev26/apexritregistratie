@@ -1,7 +1,7 @@
 {
-  "name": "APEX Driver",
-  "short_name": "APEX",
-  "description": "Registreer taxiritten via Chiron",
+  "name": "APEX Tracker",
+  "short_name": "APEX Tracker",
+  "description": "Automatische Chiron ritregistratie voor taxibedrijven",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a1a",
