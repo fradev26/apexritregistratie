@@ -116,9 +116,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
               <Building2 className="w-7 h-7 text-primary" />
             </div>
-            <CardTitle className="text-2xl">Registreer uw taxibedrijf</CardTitle>
+            <CardTitle className="text-2xl">Start vandaag nog - Gratis en vrijblijvend</CardTitle>
             <CardDescription className="text-base">
-              Vul onderstaand formulier in om uw aanvraag te starten
+              Binnen 2 werkdagen operationeel
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 md:p-8">
@@ -223,12 +223,13 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                       Bezig met verzenden...
                     </>
                   ) : (
-                    "Registreer bedrijf"
+                    "Mijn bedrijf registreren"
                   )}
                 </Button>
 
-                <p className="text-center text-sm text-muted-foreground">
-                  Door te registreren gaat u akkoord met onze voorwaarden
+                <p className="text-center text-sm text-muted-foreground flex items-center justify-center gap-2">
+                  <span className="inline-block w-4 h-4">🔒</span>
+                  Uw gegevens zijn veilig en worden niet gedeeld
                 </p>
               </form>
             </Form>

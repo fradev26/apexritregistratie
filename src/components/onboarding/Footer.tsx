@@ -1,10 +1,33 @@
 import { Button } from "@/components/ui/button";
-import { Car, LayoutDashboard } from "lucide-react";
+import { Car, LayoutDashboard, ArrowRight, Mail } from "lucide-react";
 
-const Footer = () => {
+interface FooterProps {
+  onScrollToForm?: () => void;
+}
+
+const Footer = ({ onScrollToForm }: FooterProps) => {
   return (
     <footer className="px-6 py-12 border-t border-border/50">
       <div className="max-w-6xl mx-auto">
+        {/* Final CTA */}
+        {onScrollToForm && (
+          <div className="text-center py-8 mb-8 border-b border-border/30">
+            <h3 className="text-2xl font-bold text-foreground mb-4">
+              Klaar om compliant te worden?
+            </h3>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Button size="lg" onClick={onScrollToForm} className="gap-2">
+                Start gratis
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+              <Button variant="outline" size="lg" className="gap-2">
+                <Mail className="w-4 h-4" />
+                Neem contact op
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Logo and tagline */}
           <div className="text-center md:text-left">
