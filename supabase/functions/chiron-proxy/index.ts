@@ -1,10 +1,77 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://esm.sh/zod@3.23.8";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// ============= INPUT VALIDATION SCHEMAS =============
+
+// Base payload schema with common required fields
+const basePayloadSchema = z.object({
+  status: z.enum(['vertrek', 'aankomst'], {
+    errorMap: () => ({ message: "Status must be 'vertrek' or 'aankomst'" })
+  }),
+  ritnummer: z.string()
+    .min(1, "Ritnummer is required")
+    .max(50, "Ritnummer must be 50 characters or less")
+    .regex(/^[A-Z0-9\-_]+$/i, "Ritnummer contains invalid characters"),
+  nummerplaatVoertuig: z.string()
+    .min(1, "License plate is required")
+    .max(15, "License plate must be 15 characters or less")
+    .regex(/^[A-Z0-9\-]+$/i, "License plate contains invalid characters"),
+  bestuurderspasnummer: z.string()
+    .min(1, "Driver pass number is required")
+    .max(20, "Driver pass number must be 20 characters or less"),
+  kboNummerExploitant: z.string()
+    .min(10, "KBO number must be at least 10 characters")
+    .max(15, "KBO number must be 15 characters or less")
+    .regex(/^[0-9.]+$/, "KBO number contains invalid characters"),
+  companyId: z.string().uuid("Invalid company ID format").optional(),
+});
+
+// Departure (vertrek) specific fields
+const departureSchema = basePayloadSchema.extend({
+  status: z.literal('vertrek'),
+  vertrektijdstip: z.string()
+    .min(1, "Departure time is required")
+    .refine((val) => !isNaN(Date.parse(val)), "Invalid datetime format"),
+  vertrekpuntLengtegraad: z.number()
+    .min(-180, "Longitude must be >= -180")
+    .max(180, "Longitude must be <= 180"),
+  vertrekpuntBreedtegraad: z.number()
+    .min(-90, "Latitude must be >= -90")
+    .max(90, "Latitude must be <= 90"),
+});
+
+// Arrival (aankomst) specific fields
+const arrivalSchema = basePayloadSchema.extend({
+  status: z.literal('aankomst'),
+  aankomsttijdstip: z.string()
+    .min(1, "Arrival time is required")
+    .refine((val) => !isNaN(Date.parse(val)), "Invalid datetime format"),
+  aankomstpuntLengtegraad: z.number()
+    .min(-180, "Longitude must be >= -180")
+    .max(180, "Longitude must be <= 180"),
+  aankomstpuntBreedtegraad: z.number()
+    .min(-90, "Latitude must be >= -90")
+    .max(90, "Latitude must be <= 90"),
+  afstand: z.number()
+    .min(0, "Distance must be positive")
+    .max(10000, "Distance seems unreasonably high")
+    .optional(),
+  kostprijs: z.number()
+    .min(0, "Cost must be positive")
+    .max(100000, "Cost seems unreasonably high")
+    .optional(),
+});
+
+// Combined schema using discriminated union
+const chironPayloadSchema = z.discriminatedUnion('status', [departureSchema, arrivalSchema]);
+
+// ============= END VALIDATION SCHEMAS =============
 
 // Token cache per company
 const tokenCache: Map<string, { token: string; expiresAt: number }> = new Map();
@@ -90,17 +157,29 @@ serve(async (req) => {
   }
 
   try {
-    const payload = await req.json();
+    const rawPayload = await req.json();
     
-    console.log('Received payload:', JSON.stringify(payload));
+    console.log('Received payload:', JSON.stringify(rawPayload));
 
-    // Validate required fields
-    if (!payload.status || !payload.ritnummer) {
+    // Validate input using Zod schema
+    const validationResult = chironPayloadSchema.safeParse(rawPayload);
+    
+    if (!validationResult.success) {
+      const errors = validationResult.error.errors.map(e => ({
+        field: e.path.join('.'),
+        message: e.message
+      }));
+      console.error('Validation errors:', errors);
       return new Response(
-        JSON.stringify({ error: 'Missing required fields: status, ritnummer' }),
+        JSON.stringify({ 
+          error: 'Validation failed',
+          details: errors
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const payload = validationResult.data;
 
     // Try to get company-specific credentials first
     let credentials: ChironCredentials | null = null;
