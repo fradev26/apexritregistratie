@@ -93,6 +93,12 @@ serve(async (req) => {
         break;
       }
 
+      case "invoice.upcoming": {
+        const invoice = event.data.object as Stripe.Invoice;
+        await handleUpcomingInvoice(supabaseAdmin, stripe, invoice);
+        break;
+      }
+
       default:
         logStep("Unhandled event type", { type: event.type });
     }
@@ -575,5 +581,170 @@ async function handlePaymentFailed(
       const message = emailError instanceof Error ? emailError.message : "Unknown error";
       logStep("ERROR: Failed to send payment failed email", { error: message });
     }
+  }
+}
+
+async function handleUpcomingInvoice(
+  supabase: SupabaseClient,
+  stripe: Stripe,
+  invoice: Stripe.Invoice
+) {
+  logStep("Processing upcoming invoice reminder", { invoiceId: invoice.id });
+
+  const customerId = invoice.customer as string;
+  if (!customerId) return;
+
+  const customer = await stripe.customers.retrieve(customerId);
+  if (customer.deleted) return;
+
+  const email = customer.email;
+  if (!email) return;
+
+  const { data: company } = await supabase
+    .from("companies")
+    .select("id, name, contact_email")
+    .eq("contact_email", email)
+    .single();
+
+  if (!company) {
+    logStep("Company not found for upcoming invoice", { email });
+    return;
+  }
+
+  // Get invoice details
+  const amountFormatted = new Intl.NumberFormat('nl-BE', {
+    style: 'currency',
+    currency: invoice.currency?.toUpperCase() || 'EUR'
+  }).format((invoice.amount_due || 0) / 100);
+
+  // Calculate due date (Stripe sends this ~3 days before)
+  const dueDate = invoice.due_date 
+    ? new Date(invoice.due_date * 1000)
+    : invoice.period_end 
+      ? new Date(invoice.period_end * 1000)
+      : new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+
+  const dueDateFormatted = dueDate.toLocaleDateString('nl-BE', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  // Get subscription details for the email
+  let tierName = "APEX Tracker";
+  let vehicleCount = 1;
+  
+  if (invoice.subscription) {
+    try {
+      const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
+      const productId = subscription.items.data[0]?.price?.product as string;
+      tierName = PRODUCT_TO_TIER[productId] || "APEX Tracker";
+      vehicleCount = subscription.items.data[0]?.quantity || 1;
+    } catch {
+      logStep("Could not retrieve subscription details");
+    }
+  }
+
+  try {
+    await resend.emails.send({
+      from: "APEX Tracker <onboarding@resend.dev>",
+      to: [company.contact_email],
+      subject: `📅 Herinnering: Uw APEX Tracker factuur van ${amountFormatted} nadert`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f5;">
+          <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+            <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+              <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
+              </div>
+              
+              <div style="background-color: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
+                <h2 style="color: #1e40af; margin: 0 0 10px 0; font-size: 20px;">📅 Factuur Herinnering</h2>
+                <p style="color: #1e3a8a; margin: 0; font-size: 14px;">
+                  Uw volgende factuur wordt binnenkort afgeschreven.
+                </p>
+              </div>
+              
+              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                Beste beheerder van <strong>${company.name}</strong>,
+              </p>
+              
+              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                Dit is een vriendelijke herinnering dat uw volgende APEX Tracker factuur binnenkort wordt afgeschreven. 
+                Zorg ervoor dat uw betalingsgegevens up-to-date zijn om onderbrekingen te voorkomen.
+              </p>
+              
+              <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                <h3 style="color: #18181b; margin: 0 0 15px 0; font-size: 16px;">📋 Factuur Details</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Abonnement</td>
+                    <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${tierName}</td>
+                  </tr>
+                  <tr>
+                    <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Aantal voertuigen</td>
+                    <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${vehicleCount}</td>
+                  </tr>
+                  <tr>
+                    <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Bedrag</td>
+                    <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${amountFormatted}</td>
+                  </tr>
+                  <tr>
+                    <td style="color: #71717a; padding: 8px 0;">Afschrijfdatum</td>
+                    <td style="color: #18181b; padding: 8px 0; text-align: right; font-weight: 600;">${dueDateFormatted}</td>
+                  </tr>
+                </table>
+              </div>
+              
+              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
+                Wilt u uw betalingsgegevens bijwerken of uw abonnement beheren? Dat kan eenvoudig via uw dashboard.
+              </p>
+              
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="https://apexritregistratie.lovable.app/manager" 
+                   style="display: inline-block; background-color: #3b82f6; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                  Abonnement Beheren →
+                </a>
+              </div>
+              
+              <p style="color: #71717a; line-height: 1.6; font-size: 14px;">
+                U ontvangt deze herinnering omdat u een actief APEX Tracker abonnement heeft. 
+                Als u vragen heeft, neem dan gerust contact met ons op.
+              </p>
+              
+              <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
+                <p style="color: #71717a; font-size: 14px; margin: 0;">
+                  Met vriendelijke groet,<br>
+                  <strong>Het APEX Tracker Team</strong>
+                </p>
+              </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+              <p style="color: #a1a1aa; font-size: 12px;">
+                © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
+              </p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `,
+    });
+
+    logStep("Upcoming invoice reminder email sent", { 
+      email: company.contact_email, 
+      amount: amountFormatted,
+      dueDate: dueDateFormatted 
+    });
+  } catch (emailError: unknown) {
+    const message = emailError instanceof Error ? emailError.message : "Unknown error";
+    logStep("ERROR: Failed to send upcoming invoice email", { error: message });
   }
 }
