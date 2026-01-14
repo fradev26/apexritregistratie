@@ -31,7 +31,7 @@ const UrgencySection = ({ onScrollToForm }: UrgencySectionProps) => {
             onClick={onScrollToForm}
             className="text-lg px-8 py-6 gap-2"
           >
-            Start nu met APEX - Gratis registratie
+            Start nu met APEX
             <ArrowRight className="w-5 h-5" />
           </Button>
         </div>
