@@ -1,0 +1,172 @@
+import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import apexLogo from "@/assets/apex-logo.png";
+
+const TermsPage = () => {
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b border-border/50 px-6 py-4">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
+            <span className="text-xl font-bold text-primary">APEX Tracker</span>
+          </Link>
+          <Button variant="ghost" asChild>
+            <Link to="/" className="gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Terug
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      {/* Content */}
+      <main className="px-6 py-12">
+        <article className="max-w-4xl mx-auto prose prose-invert prose-headings:text-foreground prose-p:text-muted-foreground prose-li:text-muted-foreground prose-strong:text-foreground">
+          <h1 className="text-3xl font-bold text-foreground mb-8">Algemene Voorwaarden</h1>
+          
+          <p className="text-sm text-muted-foreground mb-8">
+            Laatst bijgewerkt: {new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">1. Definities</h2>
+            <ul className="list-disc pl-6 space-y-2">
+              <li><strong>"APEX Tracker"</strong>: De SaaS-dienst voor automatische ritregistratie en Chiron-compliance, aangeboden door APEX Tracker.</li>
+              <li><strong>"Klant"</strong>: De rechtspersoon of onderneming die een abonnement afsluit op de diensten van APEX Tracker.</li>
+              <li><strong>"Gebruiker"</strong>: Elke persoon die toegang heeft tot het platform via een account.</li>
+              <li><strong>"Diensten"</strong>: Alle functionaliteiten en services die via het APEX Tracker platform worden aangeboden.</li>
+            </ul>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">2. Toepassingsgebied</h2>
+            <p>
+              Deze Algemene Voorwaarden zijn van toepassing op alle overeenkomsten tussen APEX Tracker en de Klant 
+              met betrekking tot het gebruik van de Diensten. Door registratie of gebruik van de Diensten aanvaardt 
+              de Klant deze voorwaarden.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">3. Dienstverlening</h2>
+            <p>APEX Tracker biedt de volgende diensten aan:</p>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>Automatische ritregistratie via GPS-tracking</li>
+              <li>Realtime synchronisatie met het Chiron-platform</li>
+              <li>Voertuig- en personeelsbeheer</li>
+              <li>Compliance-rapportage en documentbeheer</li>
+              <li>Manager- en chauffeur-dashboards</li>
+            </ul>
+            <p className="mt-4">
+              APEX Tracker spant zich in om de Diensten 24/7 beschikbaar te stellen, maar garandeert geen 
+              ononderbroken beschikbaarheid. Gepland onderhoud wordt vooraf aangekondigd.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">4. Abonnementen en Betalingen</h2>
+            <p>
+              De Klant betaalt een maandelijks abonnementsbedrag op basis van het aantal geregistreerde voertuigen. 
+              Facturatie vindt maandelijks plaats. Bij niet-tijdige betaling kan de toegang tot de Diensten worden 
+              opgeschort na een herinnering.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">5. Verantwoordelijkheden van de Klant</h2>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>Het verstrekken van correcte bedrijfs- en contactgegevens</li>
+              <li>Het zorgen voor geldige Chiron API-credentials</li>
+              <li>Het up-to-date houden van voertuig- en chauffeurgegevens</li>
+              <li>Het naleven van alle toepasselijke wet- en regelgeving</li>
+              <li>Het beveiligen van gebruikersaccounts en wachtwoorden</li>
+            </ul>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">6. Intellectueel Eigendom</h2>
+            <p>
+              Alle intellectuele eigendomsrechten met betrekking tot de Diensten, inclusief software, ontwerp en 
+              documentatie, blijven eigendom van APEX Tracker. De Klant verkrijgt uitsluitend een beperkt, 
+              niet-exclusief gebruiksrecht voor de duur van het abonnement.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">7. Aansprakelijkheid</h2>
+            <p>
+              APEX Tracker is niet aansprakelijk voor indirecte schade, gevolgschade, gederfde winst of gemiste 
+              besparingen. De totale aansprakelijkheid is beperkt tot het bedrag dat de Klant in de voorafgaande 
+              12 maanden aan abonnementsgelden heeft betaald.
+            </p>
+            <p className="mt-4">
+              APEX Tracker is niet aansprakelijk voor problemen veroorzaakt door storingen bij derden, waaronder 
+              het Chiron-platform of internetproviders.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">8. Privacy en Gegevensbescherming</h2>
+            <p>
+              De verwerking van persoonsgegevens geschiedt conform de Algemene Verordening Gegevensbescherming (AVG/GDPR) 
+              en ons Privacybeleid. APEX Tracker treedt op als verwerker van persoonsgegevens in opdracht van de Klant.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">9. Beëindiging</h2>
+            <p>
+              Het abonnement kan door beide partijen worden opgezegd met inachtneming van een opzegtermijn van 
+              één maand. Bij ernstige schending van deze voorwaarden kan APEX Tracker de overeenkomst met 
+              onmiddellijke ingang beëindigen.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">10. Toepasselijk Recht en Geschillen</h2>
+            <p>
+              Op deze overeenkomst is Belgisch recht van toepassing. Geschillen worden voorgelegd aan de 
+              bevoegde rechtbanken van Brussel.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">11. Wijzigingen</h2>
+            <p>
+              APEX Tracker behoudt zich het recht voor deze Algemene Voorwaarden te wijzigen. Wijzigingen worden 
+              minimaal 30 dagen vooraf aangekondigd via e-mail of het platform.
+            </p>
+          </section>
+
+          <section className="mt-12 p-6 bg-muted/30 rounded-lg">
+            <h2 className="text-lg font-semibold text-foreground mb-2">Vragen?</h2>
+            <p className="text-muted-foreground">
+              Heeft u vragen over deze Algemene Voorwaarden? Neem contact met ons op via het contactformulier 
+              op onze website of stuur een e-mail naar support@apextracker.be.
+            </p>
+          </section>
+        </article>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-border/50 px-6 py-8">
+        <div className="max-w-4xl mx-auto text-center text-sm text-muted-foreground">
+          <p>© {new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.</p>
+          <div className="flex justify-center gap-4 mt-4">
+            <Link to="/algemene-voorwaarden" className="hover:text-primary transition-colors">
+              Algemene Voorwaarden
+            </Link>
+            <Link to="/privacybeleid" className="hover:text-primary transition-colors">
+              Privacybeleid
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default TermsPage;

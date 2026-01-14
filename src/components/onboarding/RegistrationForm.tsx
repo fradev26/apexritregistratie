@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -25,6 +27,9 @@ const registrationSchema = z.object({
     .min(9, "Telefoonnummer moet minimaal 9 cijfers bevatten")
     .optional()
     .or(z.literal("")),
+  acceptTerms: z.boolean().refine(val => val === true, {
+    message: "U moet akkoord gaan met de voorwaarden"
+  }),
 });
 
 type RegistrationFormValues = z.infer<typeof registrationSchema>;
@@ -46,6 +51,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       contact_name: "",
       contact_email: "",
       contact_phone: "",
+      acceptTerms: false,
     },
   });
 
@@ -230,6 +236,43 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                     )}
                   />
                 </div>
+
+                <FormField
+                  control={form.control}
+                  name="acceptTerms"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 mt-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel className="text-sm font-normal cursor-pointer">
+                          Ik ga akkoord met de{" "}
+                          <Link 
+                            to="/algemene-voorwaarden" 
+                            target="_blank" 
+                            className="text-primary underline hover:no-underline"
+                          >
+                            Algemene Voorwaarden
+                          </Link>{" "}
+                          en het{" "}
+                          <Link 
+                            to="/privacybeleid" 
+                            target="_blank" 
+                            className="text-primary underline hover:no-underline"
+                          >
+                            Privacybeleid
+                          </Link>
+                          {" "}*
+                        </FormLabel>
+                        <FormMessage />
+                      </div>
+                    </FormItem>
+                  )}
+                />
 
                 <Button 
                   type="submit" 
