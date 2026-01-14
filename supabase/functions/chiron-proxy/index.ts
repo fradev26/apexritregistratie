@@ -1,35 +1,66 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Token cache
-let cachedToken: { token: string; expiresAt: number } | null = null;
+// Token cache per company
+const tokenCache: Map<string, { token: string; expiresAt: number }> = new Map();
 
-async function getAccessToken(): Promise<string> {
+interface ChironCredentials {
+  client_id: string;
+  client_secret: string;
+  environment: 'test' | 'production';
+}
+
+async function getCompanyCredentials(companyId: string): Promise<ChironCredentials | null> {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+  const { data, error } = await supabase
+    .from('company_api_credentials')
+    .select('client_id, client_secret, environment')
+    .eq('company_id', companyId)
+    .eq('provider', 'chiron')
+    .eq('is_active', true)
+    .single();
+
+  if (error || !data) {
+    console.log('No company-specific Chiron credentials found, falling back to global');
+    return null;
+  }
+
+  if (!data.client_id || !data.client_secret) {
+    return null;
+  }
+
+  return {
+    client_id: data.client_id,
+    client_secret: data.client_secret,
+    environment: data.environment as 'test' | 'production',
+  };
+}
+
+async function getAccessToken(credentials: ChironCredentials, cacheKey: string): Promise<string> {
   // Check if we have a valid cached token
-  if (cachedToken && Date.now() < cachedToken.expiresAt) {
-    return cachedToken.token;
+  const cached = tokenCache.get(cacheKey);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.token;
   }
 
-  const clientId = Deno.env.get('CHIRON_CLIENT_ID');
-  const clientSecret = Deno.env.get('CHIRON_CLIENT_SECRET');
-
-  if (!clientId || !clientSecret) {
-    throw new Error('Chiron credentials not configured');
-  }
-
-  // Use test environment for now
-  const tokenUrl = 'https://mow-acc.api.vlaanderen.be/oauth/token';
+  const tokenUrl = credentials.environment === 'production'
+    ? 'https://mow.api.vlaanderen.be/oauth/token'
+    : 'https://mow-acc.api.vlaanderen.be/oauth/token';
   
-  const credentials = btoa(`${clientId}:${clientSecret}`);
+  const basicAuth = btoa(`${credentials.client_id}:${credentials.client_secret}`);
 
   const response = await fetch(tokenUrl, {
     method: 'POST',
     headers: {
-      'Authorization': `Basic ${credentials}`,
+      'Authorization': `Basic ${basicAuth}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: 'grant_type=client_credentials',
@@ -44,10 +75,10 @@ async function getAccessToken(): Promise<string> {
   const data = await response.json();
   
   // Cache the token (expires_in is in seconds, subtract 60 for safety margin)
-  cachedToken = {
+  tokenCache.set(cacheKey, {
     token: data.access_token,
     expiresAt: Date.now() + (data.expires_in - 60) * 1000,
-  };
+  });
 
   return data.access_token;
 }
@@ -71,11 +102,43 @@ serve(async (req) => {
       );
     }
 
-    // Get access token
-    const accessToken = await getAccessToken();
+    // Try to get company-specific credentials first
+    let credentials: ChironCredentials | null = null;
+    let cacheKey = 'global';
 
-    // Use test environment for now
-    const apiUrl = 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
+    if (payload.companyId) {
+      credentials = await getCompanyCredentials(payload.companyId);
+      if (credentials) {
+        cacheKey = payload.companyId;
+      }
+    }
+
+    // Fall back to global credentials if no company credentials found
+    if (!credentials) {
+      const globalClientId = Deno.env.get('CHIRON_CLIENT_ID');
+      const globalClientSecret = Deno.env.get('CHIRON_CLIENT_SECRET');
+
+      if (!globalClientId || !globalClientSecret) {
+        return new Response(
+          JSON.stringify({ error: 'Chiron credentials not configured for this company' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      credentials = {
+        client_id: globalClientId,
+        client_secret: globalClientSecret,
+        environment: 'test',
+      };
+    }
+
+    // Get access token
+    const accessToken = await getAccessToken(credentials, cacheKey);
+
+    // Use environment-specific API URL
+    const apiUrl = credentials.environment === 'production'
+      ? 'https://mow.api.vlaanderen.be/chiron/taxirit'
+      : 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
 
     // Build the request body according to Chiron API spec
     const chironPayload: Record<string, unknown> = {

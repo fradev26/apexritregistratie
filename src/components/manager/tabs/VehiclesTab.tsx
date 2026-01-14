@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Car, Edit } from 'lucide-react';
+import { Plus, Car, Edit, ChevronDown, FileText } from 'lucide-react';
 import { VehicleFormDialog } from '../dialogs/VehicleFormDialog';
+import { DocumentUpload } from '../DocumentUpload';
 
 interface VehiclesTabProps {
   companyId: string;
@@ -26,12 +28,16 @@ const MOCK_VEHICLES: Vehicle[] = [
   { id: '3', nummerplaat: '1-GHI-789', brand: 'Audi', model: 'A6', status: 'pending_validation' },
 ];
 
+// Vehicle document types required
+const VEHICLE_DOCUMENT_TYPES = ['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning'];
+
 export function VehiclesTab({ companyId }: VehiclesTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [vehicles, setVehicles] = useState<Vehicle[]>(isDevMode ? MOCK_VEHICLES : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const [expandedVehicle, setExpandedVehicle] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isDevMode) {
@@ -99,34 +105,66 @@ export function VehiclesTab({ companyId }: VehiclesTabProps) {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4">
           {vehicles.map((vehicle) => (
-            <Card key={vehicle.id}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold font-mono text-lg">{vehicle.nummerplaat}</h3>
-                    {(vehicle.brand || vehicle.model) && (
+            <Collapsible
+              key={vehicle.id}
+              open={expandedVehicle === vehicle.id}
+              onOpenChange={(open) => setExpandedVehicle(open ? vehicle.id : null)}
+            >
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold font-mono text-lg">{vehicle.nummerplaat}</h3>
+                      {(vehicle.brand || vehicle.model) && (
+                        <p className="text-sm text-muted-foreground">
+                          {[vehicle.brand, vehicle.model].filter(Boolean).join(' ')}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge className={getStatusColor(vehicle.status)}>
+                        {getStatusLabel(vehicle.status)}
+                      </Badge>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setEditingVehicle(vehicle)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <FileText className="h-4 w-4 mr-2" />
+                          Documenten
+                          <ChevronDown className={`h-4 w-4 ml-2 transition-transform ${expandedVehicle === vehicle.id ? 'rotate-180' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                    </div>
+                  </div>
+                </CardContent>
+                <CollapsibleContent>
+                  <div className="border-t px-4 py-4">
+                    <h4 className="font-medium mb-3 flex items-center gap-2">
+                      <FileText className="h-4 w-4" />
+                      Verplichte Documenten
+                    </h4>
+                    {isDevMode ? (
                       <p className="text-sm text-muted-foreground">
-                        {[vehicle.brand, vehicle.model].filter(Boolean).join(' ')}
+                        Document uploads niet beschikbaar in dev mode
                       </p>
+                    ) : (
+                      <DocumentUpload
+                        entityType="vehicle"
+                        entityId={vehicle.id}
+                        documentTypes={VEHICLE_DOCUMENT_TYPES}
+                      />
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge className={getStatusColor(vehicle.status)}>
-                      {getStatusLabel(vehicle.status)}
-                    </Badge>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setEditingVehicle(vehicle)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CollapsibleContent>
+              </Card>
+            </Collapsible>
           ))}
         </div>
       )}

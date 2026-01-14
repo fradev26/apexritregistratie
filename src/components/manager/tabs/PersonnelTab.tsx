@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Edit, Key } from 'lucide-react';
+import { Plus, Users, Edit, Key, ChevronDown, FileText } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
+import { DocumentUpload } from '../DocumentUpload';
 
 interface PersonnelTabProps {
   companyId: string;
@@ -28,6 +30,9 @@ const MOCK_DRIVERS: Driver[] = [
   { id: '3', name: 'Klaas Kansen', email: 'klaas@demo.be', bestuurderspasnummer: null, status: 'pending_validation', user_id: null },
 ];
 
+// Driver document types required
+const DRIVER_DOCUMENT_TYPES = ['passport_id', 'rijbewijs', 'bestuurderspas'];
+
 export function PersonnelTab({ companyId }: PersonnelTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [drivers, setDrivers] = useState<Driver[]>(isDevMode ? MOCK_DRIVERS : []);
@@ -35,6 +40,7 @@ export function PersonnelTab({ companyId }: PersonnelTabProps) {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
+  const [expandedDriver, setExpandedDriver] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isDevMode) {
@@ -108,48 +114,80 @@ export function PersonnelTab({ companyId }: PersonnelTabProps) {
       ) : (
         <div className="grid gap-4">
           {drivers.map((driver) => (
-            <Card key={driver.id}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold">{driver.name}</h3>
-                    <p className="text-sm text-muted-foreground">{driver.email}</p>
-                    {driver.bestuurderspasnummer && (
-                      <p className="text-sm text-muted-foreground">
-                        Pas: {driver.bestuurderspasnummer}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge className={getStatusColor(driver.status)}>
-                      {getStatusLabel(driver.status)}
-                    </Badge>
-                    {driver.user_id && (
-                      <Badge variant="outline" className="text-primary">
-                        Heeft login
+            <Collapsible
+              key={driver.id}
+              open={expandedDriver === driver.id}
+              onOpenChange={(open) => setExpandedDriver(open ? driver.id : null)}
+            >
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold">{driver.name}</h3>
+                      <p className="text-sm text-muted-foreground">{driver.email}</p>
+                      {driver.bestuurderspasnummer && (
+                        <p className="text-sm text-muted-foreground">
+                          Pas: {driver.bestuurderspasnummer}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge className={getStatusColor(driver.status)}>
+                        {getStatusLabel(driver.status)}
                       </Badge>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setEditingDriver(driver)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    {canGenerateCredentials(driver) && (
+                      {driver.user_id && (
+                        <Badge variant="outline" className="text-primary">
+                          Heeft login
+                        </Badge>
+                      )}
                       <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setGeneratingFor(driver)}
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setEditingDriver(driver)}
                       >
-                        <Key className="h-4 w-4 mr-2" />
-                        Login Aanmaken
+                        <Edit className="h-4 w-4" />
                       </Button>
+                      {canGenerateCredentials(driver) && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setGeneratingFor(driver)}
+                        >
+                          <Key className="h-4 w-4 mr-2" />
+                          Login Aanmaken
+                        </Button>
+                      )}
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <FileText className="h-4 w-4 mr-2" />
+                          Documenten
+                          <ChevronDown className={`h-4 w-4 ml-2 transition-transform ${expandedDriver === driver.id ? 'rotate-180' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                    </div>
+                  </div>
+                </CardContent>
+                <CollapsibleContent>
+                  <div className="border-t px-4 py-4">
+                    <h4 className="font-medium mb-3 flex items-center gap-2">
+                      <FileText className="h-4 w-4" />
+                      Verplichte Documenten
+                    </h4>
+                    {isDevMode ? (
+                      <p className="text-sm text-muted-foreground">
+                        Document uploads niet beschikbaar in dev mode
+                      </p>
+                    ) : (
+                      <DocumentUpload
+                        entityType="driver"
+                        entityId={driver.id}
+                        documentTypes={DRIVER_DOCUMENT_TYPES}
+                      />
                     )}
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CollapsibleContent>
+              </Card>
+            </Collapsible>
           ))}
         </div>
       )}

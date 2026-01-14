@@ -98,6 +98,59 @@ export type Database = {
         }
         Relationships: []
       }
+      company_api_credentials: {
+        Row: {
+          api_key: string | null
+          client_id: string | null
+          client_secret: string | null
+          company_id: string
+          created_at: string
+          display_name: string | null
+          environment: Database["public"]["Enums"]["api_environment"]
+          id: string
+          is_active: boolean
+          provider: Database["public"]["Enums"]["api_provider"]
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          api_key?: string | null
+          client_id?: string | null
+          client_secret?: string | null
+          company_id: string
+          created_at?: string
+          display_name?: string | null
+          environment?: Database["public"]["Enums"]["api_environment"]
+          id?: string
+          is_active?: boolean
+          provider: Database["public"]["Enums"]["api_provider"]
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          api_key?: string | null
+          client_id?: string | null
+          client_secret?: string | null
+          company_id?: string
+          created_at?: string
+          display_name?: string | null
+          environment?: Database["public"]["Enums"]["api_environment"]
+          id?: string
+          is_active?: boolean
+          provider?: Database["public"]["Enums"]["api_provider"]
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_api_credentials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_documents: {
         Row: {
           company_id: string
@@ -478,6 +531,8 @@ export type Database = {
       }
     }
     Enums: {
+      api_environment: "test" | "production"
+      api_provider: "chiron" | "uber" | "bolt" | "other"
       app_role: "platform_admin" | "company_manager" | "driver"
       company_document_type: "exploitatievergunning"
       driver_document_type: "passport_id" | "rijbewijs" | "bestuurderspas"
@@ -619,6 +674,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      api_environment: ["test", "production"],
+      api_provider: ["chiron", "uber", "bolt", "other"],
       app_role: ["platform_admin", "company_manager", "driver"],
       company_document_type: ["exploitatievergunning"],
       driver_document_type: ["passport_id", "rijbewijs", "bestuurderspas"],
