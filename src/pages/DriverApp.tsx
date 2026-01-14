@@ -4,9 +4,10 @@ import { DriverDashboard } from '@/components/driver/DriverDashboard';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig } from '@/types/driver';
+import { AccessDenied } from '@/components/AccessDenied';
 
 // Development mode - set to false for production
-const DEV_MODE = true;
+const DEV_MODE = false;
 
 const MOCK_DRIVER_CONFIG: DriverConfig = {
   chauffeurNaam: 'Test Chauffeur',
@@ -22,7 +23,7 @@ const DriverApp = () => {
     return <DriverDashboard config={MOCK_DRIVER_CONFIG} onLogout={() => console.log('Dev mode logout')} />;
   }
 
-  const { user, driverId, companyId, isLoading, signOut } = useAuth();
+  const { user, role, driverId, companyId, isLoading, signOut } = useAuth();
   const [driverConfig, setDriverConfig] = useState<DriverConfig | null>(null);
   const [configLoading, setConfigLoading] = useState(false);
 
@@ -94,6 +95,17 @@ const DriverApp = () => {
 
   if (!user) {
     return <DriverLoginScreen />;
+  }
+
+  // Check if user has the correct role
+  if (role !== 'driver') {
+    return (
+      <AccessDenied
+        currentRole={role}
+        requiredRole="driver"
+        onLogout={handleLogout}
+      />
+    );
   }
 
   if (!driverConfig) {
