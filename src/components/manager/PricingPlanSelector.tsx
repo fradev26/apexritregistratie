@@ -5,7 +5,7 @@ import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Check, Car, Users, CreditCard, Info } from 'lucide-react';
+import { Check, Car, Users, CreditCard, Loader2, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PricingPlanSelectorProps {
@@ -36,7 +36,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
   const [vehicleCount, setVehicleCount] = useState(1);
   const [isLoading, setIsLoading] = useState(!isDevMode);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (!isDevMode) {
@@ -81,30 +81,37 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
       return;
     }
 
-    setIsSaving(true);
-    const { error } = await supabase
-      .from('companies')
-      .update({
-        selected_plan_id: selectedPlan.id,
-        estimated_vehicles: vehicleCount,
-        plan_selected_at: new Date().toISOString(),
-      })
-      .eq('id', companyId);
+    setIsProcessing(true);
+    
+    try {
+      // Call Stripe checkout
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { vehicleCount, companyId },
+      });
 
-    if (error) {
-      toast.error('Kon plan niet opslaan');
-    } else {
-      toast.success('Abonnement succesvol geselecteerd');
-      onPlanSelected();
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (data?.url) {
+        // Open Stripe checkout in new tab
+        window.open(data.url, '_blank');
+        toast.info('Stripe checkout geopend in een nieuw tabblad');
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      toast.error('Kon checkout niet starten. Probeer het opnieuw.');
+    } finally {
+      setIsProcessing(false);
     }
-    setIsSaving(false);
   };
 
   if (isLoading) {
     return (
       <Card className="mt-6">
         <CardContent className="py-8 text-center">
-          Laden...
+          <Loader2 className="h-6 w-6 animate-spin mx-auto" />
+          <p className="mt-2">Laden...</p>
         </CardContent>
       </Card>
     );
@@ -118,7 +125,8 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
           <CardTitle>Kies uw abonnement</CardTitle>
         </div>
         <CardDescription>
-          Selecteer het aantal voertuigen om uw maandelijkse kosten te berekenen
+          Selecteer het aantal voertuigen om uw maandelijkse kosten te berekenen. 
+          U wordt doorgestuurd naar Stripe voor veilige betaling.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -222,11 +230,21 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
         {/* Confirm Button */}
         <Button
           onClick={handleConfirm}
-          disabled={!selectedPlan || isSaving}
+          disabled={!selectedPlan || isProcessing}
           className="w-full"
           size="lg"
         >
-          {isSaving ? 'Opslaan...' : 'Bevestig en ga verder'}
+          {isProcessing ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Checkout voorbereiden...
+            </>
+          ) : (
+            <>
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Ga naar betaling
+            </>
+          )}
         </Button>
       </CardContent>
     </Card>
