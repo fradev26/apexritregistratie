@@ -1,0 +1,111 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Euro } from 'lucide-react';
+
+interface CostInputModalProps {
+  open: boolean;
+  onSubmit: (kostprijs: number, afstand: number) => void;
+  onCancel: () => void;
+}
+
+export function CostInputModal({ open, onSubmit, onCancel }: CostInputModalProps) {
+  const [kostprijs, setKostprijs] = useState('');
+  const [afstand, setAfstand] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSubmit = () => {
+    setError('');
+
+    const kostprijsNum = parseFloat(kostprijs.replace(',', '.'));
+    const afstandNum = parseFloat(afstand.replace(',', '.'));
+
+    if (isNaN(kostprijsNum) || kostprijsNum < 0) {
+      setError('Voer een geldige kostprijs in');
+      return;
+    }
+
+    if (isNaN(afstandNum) || afstandNum < 0) {
+      setError('Voer een geldige afstand in');
+      return;
+    }
+
+    onSubmit(kostprijsNum, afstandNum);
+    setKostprijs('');
+    setAfstand('');
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Rit afronden</DialogTitle>
+          <DialogDescription>
+            Voer de ritgegevens in om de rit af te ronden
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="kostprijs" className="flex items-center gap-2">
+              <Euro className="h-4 w-4" />
+              Kostprijs (€)
+            </Label>
+            <Input
+              id="kostprijs"
+              type="text"
+              inputMode="decimal"
+              value={kostprijs}
+              onChange={(e) => setKostprijs(e.target.value)}
+              placeholder="0,00"
+              className="h-14 text-xl text-center"
+              autoFocus
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="afstand">Afstand (km)</Label>
+            <Input
+              id="afstand"
+              type="text"
+              inputMode="decimal"
+              value={afstand}
+              onChange={(e) => setAfstand(e.target.value)}
+              placeholder="0,0"
+              className="h-14 text-xl text-center"
+            />
+          </div>
+
+          {error && (
+            <p className="text-sm text-destructive text-center">{error}</p>
+          )}
+        </div>
+
+        <DialogFooter className="flex-col gap-2 sm:flex-col">
+          <Button
+            onClick={handleSubmit}
+            className="w-full h-12 bg-destructive hover:bg-destructive/90"
+          >
+            Rit afronden
+          </Button>
+          <Button
+            variant="outline"
+            onClick={onCancel}
+            className="w-full h-12"
+          >
+            Annuleren
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
