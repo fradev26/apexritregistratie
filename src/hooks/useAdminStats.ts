@@ -18,6 +18,13 @@ export interface AdminStats {
   rides_24h: number;
   rides_7d: number;
   avg_activation_days: number;
+  // Revenue stats
+  revenue_24h: number;
+  revenue_7d: number;
+  revenue_30d: number;
+  revenue_365d: number;
+  revenue_prev_7d: number;
+  revenue_prev_30d: number;
 }
 
 export function useAdminStats() {

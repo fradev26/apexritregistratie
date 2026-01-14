@@ -8,12 +8,23 @@ import {
   FileText,
   Plug,
   CreditCard,
-  CheckCircle2
+  CheckCircle2,
+  Euro
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '../StatCard';
 import { useAdminStats, calculateTrend } from '@/hooks/useAdminStats';
 import { Skeleton } from '@/components/ui/skeleton';
+
+// Helper function to format currency
+function formatCurrency(value: number): string {
+  return new Intl.NumberFormat('nl-BE', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
 
 export function DashboardTab() {
   const { data: stats, isLoading, error } = useAdminStats();
@@ -43,6 +54,8 @@ export function DashboardTab() {
   }
 
   const registrationTrend = calculateTrend(stats.registrations_7d, stats.registrations_prev_7d);
+  const revenueTrend7d = calculateTrend(stats.revenue_7d, stats.revenue_prev_7d);
+  const revenueTrend30d = calculateTrend(stats.revenue_30d, stats.revenue_prev_30d);
   
   // Calculate activation rate
   const activationRate = stats.total_companies > 0 
@@ -153,6 +166,47 @@ export function DashboardTab() {
               label="Onboarding voltooid" 
               value={stats.companies_onboarding_complete} 
               percentage={stats.total_companies > 0 ? Math.round((stats.companies_onboarding_complete / stats.total_companies) * 100) : 0}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Revenue Overview */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Euro className="h-5 w-5 text-primary" />
+            Omzet Overzicht
+          </CardTitle>
+          <CardDescription>Platform omzet per periode (gebaseerd op ritkosten)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard
+              title="Vandaag"
+              value={formatCurrency(stats.revenue_24h)}
+              icon={Euro}
+            />
+            <StatCard
+              title="Afgelopen 7 dagen"
+              value={formatCurrency(stats.revenue_7d)}
+              icon={Euro}
+              change={revenueTrend7d.change}
+              trend={revenueTrend7d.trend}
+              description="vs vorige week"
+            />
+            <StatCard
+              title="Afgelopen 30 dagen"
+              value={formatCurrency(stats.revenue_30d)}
+              icon={Euro}
+              change={revenueTrend30d.change}
+              trend={revenueTrend30d.trend}
+              description="vs vorige maand"
+            />
+            <StatCard
+              title="Afgelopen 365 dagen"
+              value={formatCurrency(stats.revenue_365d)}
+              icon={Euro}
             />
           </div>
         </CardContent>
