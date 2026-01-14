@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { useAuthContext, AppRole } from '@/contexts/AuthContext';
 import { AccessDenied } from '@/components/AccessDenied';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -15,10 +16,7 @@ export function ProtectedRoute({ children, requiredRoles, loginComponent }: Prot
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Laden...</p>
-        </div>
+        <LoadingSpinner size="lg" text="Laden..." />
       </div>
     );
   }

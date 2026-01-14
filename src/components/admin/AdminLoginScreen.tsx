@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Lock, AlertCircle, Shield } from 'lucide-react';
+import { Mail, Lock, AlertCircle } from 'lucide-react';
+import apexLogo from '@/assets/apex-logo.png';
 
 export function AdminLoginScreen() {
   const [email, setEmail] = useState('');
@@ -41,9 +42,7 @@ export function AdminLoginScreen() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
-          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
-            <Shield className="w-8 h-8 text-primary" />
-          </div>
+          <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-2" />
           <CardTitle className="text-2xl font-bold">APEX Tracker Admin</CardTitle>
           <CardDescription>
             Log in met je administrator account

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Car, LayoutDashboard, ArrowRight, Mail } from "lucide-react";
+import apexLogo from '@/assets/apex-logo.png';
 
 interface FooterProps {
   onScrollToForm?: () => void;
@@ -30,11 +31,14 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Logo and tagline */}
-          <div className="text-center md:text-left">
-            <h4 className="text-2xl font-bold text-primary">APEX Tracker</h4>
-            <p className="text-muted-foreground text-sm mt-1">
-              Taxi Management Platform
-            </p>
+          <div className="text-center md:text-left flex items-center gap-3">
+            <img src={apexLogo} alt="APEX Tracker" className="h-10 w-10" />
+            <div>
+              <h4 className="text-2xl font-bold text-primary">APEX Tracker</h4>
+              <p className="text-muted-foreground text-sm">
+                Taxi Management Platform
+              </p>
+            </div>
           </div>
 
           {/* Quick links */}
