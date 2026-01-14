@@ -209,32 +209,41 @@ export type Database = {
       }
       company_documents: {
         Row: {
+          admin_feedback: string | null
           company_id: string
           created_at: string
           document_type: Database["public"]["Enums"]["company_document_type"]
           expiry_date: string | null
           file_url: string
           id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
         }
         Insert: {
+          admin_feedback?: string | null
           company_id: string
           created_at?: string
           document_type: Database["public"]["Enums"]["company_document_type"]
           expiry_date?: string | null
           file_url: string
           id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
         Update: {
+          admin_feedback?: string | null
           company_id?: string
           created_at?: string
           document_type?: Database["public"]["Enums"]["company_document_type"]
           expiry_date?: string | null
           file_url?: string
           id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
@@ -292,32 +301,41 @@ export type Database = {
       }
       driver_documents: {
         Row: {
+          admin_feedback: string | null
           created_at: string
           document_type: Database["public"]["Enums"]["driver_document_type"]
           driver_id: string
           expiry_date: string | null
           file_url: string
           id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
         }
         Insert: {
+          admin_feedback?: string | null
           created_at?: string
           document_type: Database["public"]["Enums"]["driver_document_type"]
           driver_id: string
           expiry_date?: string | null
           file_url: string
           id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
         Update: {
+          admin_feedback?: string | null
           created_at?: string
           document_type?: Database["public"]["Enums"]["driver_document_type"]
           driver_id?: string
           expiry_date?: string | null
           file_url?: string
           id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
@@ -521,31 +539,40 @@ export type Database = {
       }
       vehicle_documents: {
         Row: {
+          admin_feedback: string | null
           created_at: string
           document_type: Database["public"]["Enums"]["vehicle_document_type"]
           expiry_date: string | null
           file_url: string
           id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
           vehicle_id: string
         }
         Insert: {
+          admin_feedback?: string | null
           created_at?: string
           document_type: Database["public"]["Enums"]["vehicle_document_type"]
           expiry_date?: string | null
           file_url: string
           id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
           vehicle_id: string
         }
         Update: {
+          admin_feedback?: string | null
           created_at?: string
           document_type?: Database["public"]["Enums"]["vehicle_document_type"]
           expiry_date?: string | null
           file_url?: string
           id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
           vehicle_id?: string
