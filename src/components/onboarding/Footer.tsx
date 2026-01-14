@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Car, LayoutDashboard, ArrowRight, Mail } from "lucide-react";
+import { Car, LayoutDashboard, ArrowRight, Mail, Cookie } from "lucide-react";
+import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
 import apexLogo from '@/assets/apex-logo.png';
 
 interface FooterProps {
@@ -84,6 +85,13 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             >
               Cookiebeleid
             </Link>
+            <button
+              onClick={showCookieConsentBanner}
+              className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
+            >
+              <Cookie className="w-3 h-3" />
+              Cookie-voorkeuren
+            </button>
           </div>
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.

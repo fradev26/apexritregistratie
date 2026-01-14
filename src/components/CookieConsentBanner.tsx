@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Cookie, X } from "lucide-react";
 
-const COOKIE_CONSENT_KEY = "apex_cookie_consent";
+export const COOKIE_CONSENT_KEY = "apex_cookie_consent";
+export const COOKIE_CONSENT_SHOW_EVENT = "apex_show_cookie_consent";
 
 const CookieConsentBanner = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -16,6 +17,16 @@ const CookieConsentBanner = () => {
       const timer = setTimeout(() => setIsVisible(true), 500);
       return () => clearTimeout(timer);
     }
+
+    // Listen for event to show banner again
+    const handleShowBanner = () => {
+      setIsVisible(true);
+    };
+
+    window.addEventListener(COOKIE_CONSENT_SHOW_EVENT, handleShowBanner);
+    return () => {
+      window.removeEventListener(COOKIE_CONSENT_SHOW_EVENT, handleShowBanner);
+    };
   }, []);
 
   const acceptAll = () => {
@@ -89,6 +100,11 @@ const CookieConsentBanner = () => {
       </div>
     </div>
   );
+};
+
+// Helper function to show the cookie consent banner
+export const showCookieConsentBanner = () => {
+  window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_SHOW_EVENT));
 };
 
 export default CookieConsentBanner;
