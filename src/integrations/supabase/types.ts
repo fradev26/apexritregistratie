@@ -72,9 +72,12 @@ export type Database = {
           id: string
           kbo_number: string
           name: string
+          onboarding_completed_at: string | null
+          onboarding_step: number | null
           plan_selected_at: string | null
           selected_plan_id: string | null
           status: Database["public"]["Enums"]["entity_status"]
+          tour_dismissed: boolean | null
           updated_at: string
         }
         Insert: {
@@ -86,9 +89,12 @@ export type Database = {
           id?: string
           kbo_number: string
           name: string
+          onboarding_completed_at?: string | null
+          onboarding_step?: number | null
           plan_selected_at?: string | null
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
+          tour_dismissed?: boolean | null
           updated_at?: string
         }
         Update: {
@@ -100,9 +106,12 @@ export type Database = {
           id?: string
           kbo_number?: string
           name?: string
+          onboarding_completed_at?: string | null
+          onboarding_step?: number | null
           plan_selected_at?: string | null
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
+          tour_dismissed?: boolean | null
           updated_at?: string
         }
         Relationships: [
