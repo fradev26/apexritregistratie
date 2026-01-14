@@ -30,24 +30,6 @@ const SocialProofSection = () => {
           ))}
         </div>
 
-        {/* Testimonial */}
-        <div className="max-w-3xl mx-auto bg-card rounded-2xl border border-border/50 p-8 md:p-12 mb-16">
-          <Quote className="w-12 h-12 text-primary/20 mb-6" />
-          <blockquote className="text-lg md:text-xl text-foreground leading-relaxed mb-6">
-            "Sinds we APEX gebruiken, heb ik geen enkele foutmelding meer gehad van Chiron. 
-            De administratie kost me nu 15 minuten per week in plaats van 3 uur."
-          </blockquote>
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-primary font-bold">PV</span>
-            </div>
-            <div>
-              <div className="font-semibold text-foreground">Peter V.</div>
-              <div className="text-sm text-muted-foreground">Taxi Antwerpen</div>
-            </div>
-          </div>
-        </div>
-
         {/* Trust badges */}
         <div className="flex flex-wrap justify-center gap-6">
           {badges.map((badge, index) => (
