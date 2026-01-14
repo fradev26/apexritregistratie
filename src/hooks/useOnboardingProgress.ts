@@ -41,7 +41,7 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
     key: 'plan',
     title: 'Abonnement',
     description: 'Kies het aantal voertuigen en uw abonnement.',
-    tab: 'api',
+    tab: 'subscription',
   },
   {
     id: 4,
