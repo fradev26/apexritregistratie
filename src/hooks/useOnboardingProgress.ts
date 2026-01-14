@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface OnboardingStep {
@@ -73,6 +73,34 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
   );
   const [tourDismissed, setTourDismissed] = useState(false);
   const [isLoading, setIsLoading] = useState(!isDevMode);
+  const hasTriggeredCompletionEmail = useRef(false);
+  const previouslyComplete = useRef(false);
+
+  const sendOnboardingCompleteEmail = useCallback(async (
+    companyName: string,
+    contactEmail: string,
+    vehicleCount: number,
+    driverCount: number
+  ) => {
+    try {
+      const response = await supabase.functions.invoke("send-onboarding-complete-email", {
+        body: {
+          companyName,
+          contactEmail,
+          vehicleCount,
+          driverCount,
+        },
+      });
+
+      if (response.error) {
+        console.error("Onboarding complete email error:", response.error);
+      } else {
+        console.log("Onboarding complete email sent successfully");
+      }
+    } catch (error) {
+      console.error("Failed to send onboarding complete email:", error);
+    }
+  }, []);
 
   const checkStepCompletion = useCallback(async () => {
     if (isDevMode) {
@@ -93,7 +121,7 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
         driversResult,
         driverDocsResult,
       ] = await Promise.all([
-        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed').eq('id', companyId).single(),
+        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at').eq('id', companyId).single(),
         supabase.from('company_documents').select('id, document_type').eq('company_id', companyId),
         supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
         supabase.from('vehicles').select('id').eq('company_id', companyId),
@@ -153,6 +181,29 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
         step6Complete,
       ];
 
+      const allComplete = completionStatus.every(Boolean);
+
+      // Send completion email only once when transitioning to complete state (and not already sent before)
+      if (allComplete && !previouslyComplete.current && !hasTriggeredCompletionEmail.current && company?.contact_email && !company?.onboarding_completed_at) {
+        hasTriggeredCompletionEmail.current = true;
+        
+        // Update onboarding_completed_at in database
+        await supabase
+          .from('companies')
+          .update({ onboarding_completed_at: new Date().toISOString() })
+          .eq('id', companyId);
+
+        // Send the completion email
+        sendOnboardingCompleteEmail(
+          company.name || 'Uw bedrijf',
+          company.contact_email,
+          vehicles.length,
+          drivers.length
+        );
+      }
+
+      previouslyComplete.current = allComplete;
+
       setSteps(ONBOARDING_STEPS.map((s, i) => ({
         ...s,
         isComplete: completionStatus[i],
@@ -162,7 +213,7 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
     } finally {
       setIsLoading(false);
     }
-  }, [companyId, isDevMode]);
+  }, [companyId, isDevMode, sendOnboardingCompleteEmail]);
 
   const dismissTour = useCallback(async () => {
     if (isDevMode) {
