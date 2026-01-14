@@ -611,6 +611,14 @@ export type Database = {
         Returns: Json
       }
       get_admin_stats: { Args: never; Returns: Json }
+      get_current_user_auth_info: {
+        Args: never
+        Returns: {
+          user_company_id: string
+          user_driver_id: string
+          user_role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       get_driver_company_id: { Args: { _user_id: string }; Returns: string }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
