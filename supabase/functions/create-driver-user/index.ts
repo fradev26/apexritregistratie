@@ -1,10 +1,30 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
+import { z } from "https://esm.sh/zod@3.23.8";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// ============= INPUT VALIDATION SCHEMA =============
+
+const createDriverUserSchema = z.object({
+  driverId: z.string()
+    .uuid("Driver ID must be a valid UUID"),
+  email: z.string()
+    .email("Invalid email address format")
+    .max(255, "Email must be 255 characters or less")
+    .transform(val => val.toLowerCase().trim()),
+  password: z.string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password must be 72 characters or less") // bcrypt limit
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/[0-9]/, "Password must contain at least one number"),
+});
+
+// ============= END VALIDATION SCHEMA =============
 
 serve(async (req) => {
   // Handle CORS preflight
@@ -13,14 +33,27 @@ serve(async (req) => {
   }
 
   try {
-    const { driverId, email, password } = await req.json();
+    const rawBody = await req.json();
 
-    if (!driverId || !email || !password) {
+    // Validate input using Zod schema
+    const validationResult = createDriverUserSchema.safeParse(rawBody);
+    
+    if (!validationResult.success) {
+      const errors = validationResult.error.errors.map(e => ({
+        field: e.path.join('.'),
+        message: e.message
+      }));
+      console.error('Validation errors:', errors);
       return new Response(
-        JSON.stringify({ error: 'Missing required fields' }),
+        JSON.stringify({ 
+          error: 'Validation failed',
+          details: errors
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const { driverId, email, password } = validationResult.data;
 
     // Create Supabase admin client
     const supabaseAdmin = createClient(
