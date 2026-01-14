@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
 
@@ -19,8 +19,9 @@ interface AuthInfo {
   driverId: string | null;
 }
 
-// Cache auth info to prevent repeated calls
+// Module-level cache and fetch tracking (shared across all hook instances)
 let authInfoCache: { userId: string; info: AuthInfo; timestamp: number } | null = null;
+let currentFetchPromise: Promise<AuthInfo> | null = null;
 const CACHE_TTL = 60000; // 1 minute cache
 
 export function useAuth() {
@@ -32,9 +33,6 @@ export function useAuth() {
     driverId: null,
     isLoading: true,
   });
-
-  // Track if we're already fetching to prevent duplicate calls
-  const fetchingRef = useRef<Promise<AuthInfo> | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -49,9 +47,9 @@ export function useAuth() {
       }
 
       // If already fetching, wait for that result
-      if (fetchingRef.current) {
+      if (currentFetchPromise) {
         console.log('[useAuth] Already fetching, waiting for result...');
-        return fetchingRef.current;
+        return currentFetchPromise;
       }
 
       // Start new fetch
@@ -86,11 +84,11 @@ export function useAuth() {
           console.error('[useAuth] Unexpected error in fetchAuthInfo:', err);
           return { role: null, companyId: null, driverId: null };
         } finally {
-          fetchingRef.current = null;
+          currentFetchPromise = null;
         }
       })();
 
-      fetchingRef.current = fetchPromise;
+      currentFetchPromise = fetchPromise;
       return fetchPromise;
     };
 
