@@ -1,10 +1,10 @@
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { AdminLoginScreen } from '@/components/admin/AdminLoginScreen';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 
 const AdminContent = () => {
-  const { signOut } = useAuth();
+  const { signOut } = useAuthContext();
   return <AdminLayout onLogout={() => signOut()} />;
 };
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DriverLoginScreen } from '@/components/driver/DriverLoginScreen';
 import { DriverDashboard } from '@/components/driver/DriverDashboard';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig } from '@/types/driver';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -18,7 +18,7 @@ const MOCK_DRIVER_CONFIG: DriverConfig = {
 };
 
 const DriverContent = () => {
-  const { driverId, companyId, signOut } = useAuth();
+  const { driverId, companyId, signOut } = useAuthContext();
   const [driverConfig, setDriverConfig] = useState<DriverConfig | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
 

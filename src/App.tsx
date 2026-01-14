@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
+import { AuthProvider } from "./contexts/AuthContext";
 import OnboardingPage from "./pages/OnboardingPage";
 import DriverApp from "./pages/DriverApp";
 import ManagerDashboard from "./pages/ManagerDashboard";
@@ -20,16 +21,18 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <SessionTimeoutProvider timeoutMinutes={30} warningMinutes={5}>
-            <Routes>
-              <Route path="/" element={<OnboardingPage />} />
-              <Route path="/driver" element={<DriverApp />} />
-              <Route path="/manager" element={<ManagerDashboard />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </SessionTimeoutProvider>
+          <AuthProvider>
+            <SessionTimeoutProvider timeoutMinutes={30} warningMinutes={5}>
+              <Routes>
+                <Route path="/" element={<OnboardingPage />} />
+                <Route path="/driver" element={<DriverApp />} />
+                <Route path="/manager" element={<ManagerDashboard />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </SessionTimeoutProvider>
+          </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>

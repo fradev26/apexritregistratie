@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { useAuth, AppRole } from '@/hooks/useAuth';
+import { useAuthContext, AppRole } from '@/contexts/AuthContext';
 import { AccessDenied } from '@/components/AccessDenied';
 
 interface ProtectedRouteProps {
@@ -9,7 +9,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, requiredRoles, loginComponent }: ProtectedRouteProps) {
-  const { user, role, isLoading, signOut } = useAuth();
+  const { user, role, isLoading, signOut } = useAuthContext();
 
   // Show loading state
   if (isLoading) {
@@ -43,5 +43,6 @@ export function ProtectedRoute({ children, requiredRoles, loginComponent }: Prot
   return <>{children}</>;
 }
 
-// Re-export useAuth for convenience in protected pages
-export { useAuth } from '@/hooks/useAuth';
+// Re-export useAuthContext for convenience in protected pages
+export { useAuthContext } from '@/contexts/AuthContext';
+export type { AppRole } from '@/contexts/AuthContext';
