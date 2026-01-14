@@ -1,4 +1,4 @@
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { ManagerLoginScreen } from '@/components/manager/ManagerLoginScreen';
 import { ManagerLayout } from '@/components/manager/ManagerLayout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -10,7 +10,7 @@ export const DEV_MODE = false;
 export const MOCK_COMPANY_ID = 'DEV_MODE';
 
 const ManagerContent = () => {
-  const { companyId, signOut } = useAuth();
+  const { companyId, signOut } = useAuthContext();
   return <ManagerLayout companyId={companyId!} onLogout={() => signOut()} />;
 };
 

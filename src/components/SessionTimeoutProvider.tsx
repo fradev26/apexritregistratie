@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { useSessionTimeout } from '@/hooks/useSessionTimeout';
 
 interface SessionTimeoutProviderProps {
@@ -15,7 +15,7 @@ function SessionTimeoutHandler({
   timeoutMinutes: number; 
   warningMinutes: number;
 }) {
-  const { user } = useAuth();
+  const { user } = useAuthContext();
   
   // Only enable session timeout when user is logged in
   useSessionTimeout({

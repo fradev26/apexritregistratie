@@ -1,7 +1,7 @@
 import { ShieldX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { AppRole } from '@/hooks/useAuth';
+import { AppRole } from '@/contexts/AuthContext';
 
 interface AccessDeniedProps {
   currentRole: AppRole | null;
