@@ -71,13 +71,26 @@ export default function DocumentsTab() {
   const [rejectFeedback, setRejectFeedback] = useState('');
 
   const handleApprove = (doc: PendingDocument) => {
-    approveDocument.mutate({ id: doc.id, sourceTable: doc.source_table });
+    approveDocument.mutate({ 
+      id: doc.id, 
+      sourceTable: doc.source_table,
+      documentType: doc.document_type,
+      entityId: doc.entity_id,
+      entityName: doc.entity_name,
+    });
   };
 
   const handleRejectSubmit = () => {
     if (!rejectDoc || !rejectFeedback.trim()) return;
     rejectDocument.mutate(
-      { id: rejectDoc.id, sourceTable: rejectDoc.source_table, feedback: rejectFeedback },
+      { 
+        id: rejectDoc.id, 
+        sourceTable: rejectDoc.source_table, 
+        feedback: rejectFeedback,
+        documentType: rejectDoc.document_type,
+        entityId: rejectDoc.entity_id,
+        entityName: rejectDoc.entity_name,
+      },
       { onSuccess: () => { setRejectDoc(null); setRejectFeedback(''); } }
     );
   };

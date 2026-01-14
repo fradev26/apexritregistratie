@@ -2,3 +2,6 @@ project_id = "sbehsnndszeamowstrya"
 
 [functions.seed-dev-data]
 verify_jwt = false
+
+[functions.send-document-review-email]
+verify_jwt = false
