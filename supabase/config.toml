@@ -1,1 +1,4 @@
 project_id = "sbehsnndszeamowstrya"
+
+[functions.seed-dev-data]
+verify_jwt = false
