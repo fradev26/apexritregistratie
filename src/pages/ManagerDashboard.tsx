@@ -2,7 +2,18 @@ import { useAuth } from '@/hooks/useAuth';
 import { ManagerLoginScreen } from '@/components/manager/ManagerLoginScreen';
 import { ManagerLayout } from '@/components/manager/ManagerLayout';
 
+// Development mode - set to false for production
+const DEV_MODE = true;
+
+// Mock company ID for development
+const MOCK_COMPANY_ID = '00000000-0000-0000-0000-000000000000';
+
 const ManagerDashboard = () => {
+  // In dev mode, skip auth entirely
+  if (DEV_MODE) {
+    return <ManagerLayout companyId={MOCK_COMPANY_ID} onLogout={() => console.log('Dev mode logout')} />;
+  }
+
   const { user, role, companyId, isLoading, signOut } = useAuth();
 
   if (isLoading) {
