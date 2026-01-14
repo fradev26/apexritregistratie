@@ -7,7 +7,7 @@ import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
-import { DriverConfig } from '@/types/driver';
+import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, Car, User, Building2, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -18,13 +18,24 @@ interface DriverDashboardProps {
 
 export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const { activeTrip, startTrip, endTrip, isLoading } = useActiveTrip();
-  const { position, error: geoError } = useGeolocation();
+  const { getCurrentPosition, isLoading: geoLoading, error: geoError } = useGeolocation();
   const isOnline = useOnlineStatus();
   const [showCostModal, setShowCostModal] = useState(false);
   const [pendingEndTrip, setPendingEndTrip] = useState(false);
+  const [currentPosition, setCurrentPosition] = useState<{ latitude: number; longitude: number } | null>(null);
 
-  // Sync pending trips when coming online
+  // Get initial position and sync pending trips when coming online
   useEffect(() => {
+    const fetchPosition = async () => {
+      try {
+        const pos = await getCurrentPosition();
+        setCurrentPosition(pos);
+      } catch (error) {
+        console.error('Failed to get position:', error);
+      }
+    };
+    fetchPosition();
+
     if (isOnline) {
       syncPendingTrips().then(({ synced, failed }) => {
         if (synced > 0) {
@@ -35,29 +46,34 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         }
       });
     }
-  }, [isOnline]);
+  }, [isOnline, getCurrentPosition]);
 
   const handleStart = async () => {
-    if (!position) {
-      toast.error('GPS positie niet beschikbaar');
-      return;
+    let position = currentPosition;
+    
+    // Try to get fresh position
+    try {
+      position = await getCurrentPosition();
+      setCurrentPosition(position);
+    } catch (error) {
+      if (!position) {
+        toast.error('GPS positie niet beschikbaar');
+        return;
+      }
     }
 
     const ritnummer = generateRitnummer();
     const now = new Date();
 
-    const payload = {
+    const payload: ChironTaxiritRequest = {
       ritnummer,
-      status: 'vertrek' as const,
-      nummerplaat: config.nummerplaat,
+      status: 'vertrek',
+      nummerplaatVoertuig: config.nummerplaat,
       bestuurderspasnummer: config.bestuurderspasnummer,
-      kboNummer: config.kboNummer,
-      vertrek: {
-        datum: now.toISOString().split('T')[0],
-        tijdstip: now.toTimeString().split(' ')[0].substring(0, 5),
-        lat: position.latitude,
-        lng: position.longitude,
-      },
+      kboNummerExploitant: config.kboNummer,
+      vertrektijdstip: now.toISOString(),
+      vertrekpuntLengtegraad: position.longitude,
+      vertrekpuntBreedtegraad: position.latitude,
     };
 
     const result = await sendChironRequest(payload, isOnline);
@@ -66,52 +82,65 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       startTrip({
         ritnummer,
         startTime: now.toISOString(),
-        startLat: position.latitude,
-        startLng: position.longitude,
+        startLocation: {
+          latitude: position.latitude,
+          longitude: position.longitude,
+        },
       });
-      toast.success(result.data?.offline ? 'Rit gestart (offline opgeslagen)' : 'Rit gestart');
+      const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
+      toast.success(isOffline ? 'Rit gestart (offline opgeslagen)' : 'Rit gestart');
     } else {
       toast.error(result.error || 'Kon rit niet starten');
     }
   };
 
-  const handleStop = () => {
-    if (!position) {
-      toast.error('GPS positie niet beschikbaar');
-      return;
+  const handleStop = async () => {
+    // Try to get fresh position
+    try {
+      const position = await getCurrentPosition();
+      setCurrentPosition(position);
+    } catch (error) {
+      if (!currentPosition) {
+        toast.error('GPS positie niet beschikbaar');
+        return;
+      }
     }
     setPendingEndTrip(true);
     setShowCostModal(true);
   };
 
-  const handleCostSubmit = async (cost: number) => {
-    if (!activeTrip || !position) return;
+  const handleCostSubmit = async (kostprijs: number, afstand: number) => {
+    if (!activeTrip || !currentPosition) return;
 
     const now = new Date();
-    const payload = {
+    const payload: ChironTaxiritRequest = {
       ritnummer: activeTrip.ritnummer,
-      status: 'aankomst' as const,
-      nummerplaat: config.nummerplaat,
+      status: 'aankomst',
+      nummerplaatVoertuig: config.nummerplaat,
       bestuurderspasnummer: config.bestuurderspasnummer,
-      kboNummer: config.kboNummer,
-      aankomst: {
-        datum: now.toISOString().split('T')[0],
-        tijdstip: now.toTimeString().split(' ')[0].substring(0, 5),
-        lat: position.latitude,
-        lng: position.longitude,
-        ritprijs: cost,
-      },
+      kboNummerExploitant: config.kboNummer,
+      aankomsttijdstip: now.toISOString(),
+      aankomstpuntLengtegraad: currentPosition.longitude,
+      aankomstpuntBreedtegraad: currentPosition.latitude,
+      kostprijs,
+      afstand,
     };
 
     const result = await sendChironRequest(payload, isOnline);
 
     if (result.success) {
       endTrip();
-      toast.success(result.data?.offline ? 'Rit beëindigd (offline opgeslagen)' : 'Rit beëindigd');
+      const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
+      toast.success(isOffline ? 'Rit beëindigd (offline opgeslagen)' : 'Rit beëindigd');
     } else {
       toast.error(result.error || 'Kon rit niet beëindigen');
     }
 
+    setShowCostModal(false);
+    setPendingEndTrip(false);
+  };
+
+  const handleCostCancel = () => {
     setShowCostModal(false);
     setPendingEndTrip(false);
   };
@@ -123,7 +152,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-primary">APEX</h1>
-            <OnlineIndicator isOnline={isOnline} />
+            <OnlineIndicator />
           </div>
           <Button variant="ghost" size="icon" onClick={onLogout}>
             <LogOut className="h-5 w-5" />
@@ -164,11 +193,11 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <MapPin className={`h-5 w-5 ${position ? 'text-primary' : 'text-destructive'}`} />
+              <MapPin className={`h-5 w-5 ${currentPosition ? 'text-primary' : 'text-destructive'}`} />
               <div>
                 <p className="text-sm text-muted-foreground">GPS Status</p>
                 <p className="font-medium">
-                  {geoError ? 'Niet beschikbaar' : position ? 'Actief' : 'Zoeken...'}
+                  {geoError ? 'Niet beschikbaar' : currentPosition ? 'Actief' : geoLoading ? 'Zoeken...' : 'Niet beschikbaar'}
                 </p>
               </div>
             </div>
@@ -194,7 +223,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
             <Button
               className="w-full h-32 text-3xl font-bold bg-[hsl(var(--start))] hover:bg-[hsl(var(--start))]/90"
               onClick={handleStart}
-              disabled={isLoading || !position}
+              disabled={isLoading || geoLoading}
             >
               START
             </Button>
@@ -202,7 +231,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
             <Button
               className="w-full h-32 text-3xl font-bold bg-[hsl(var(--stop))] hover:bg-[hsl(var(--stop))]/90"
               onClick={handleStop}
-              disabled={isLoading || pendingEndTrip || !position}
+              disabled={isLoading || pendingEndTrip || geoLoading}
             >
               STOP
             </Button>
@@ -213,11 +242,8 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       {/* Cost Modal */}
       <CostInputModal
         open={showCostModal}
-        onClose={() => {
-          setShowCostModal(false);
-          setPendingEndTrip(false);
-        }}
         onSubmit={handleCostSubmit}
+        onCancel={handleCostCancel}
       />
     </div>
   );
