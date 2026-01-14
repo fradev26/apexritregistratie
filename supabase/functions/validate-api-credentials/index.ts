@@ -1,10 +1,23 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://esm.sh/zod@3.23.8";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// ============= INPUT VALIDATION SCHEMA =============
+
+const validateCredentialsSchema = z.object({
+  provider: z.enum(['chiron', 'uber', 'bolt', 'other'], {
+    errorMap: () => ({ message: "Provider must be 'chiron', 'uber', 'bolt', or 'other'" })
+  }),
+  companyId: z.string()
+    .uuid("Company ID must be a valid UUID"),
+});
+
+// ============= END VALIDATION SCHEMA =============
 
 serve(async (req) => {
   // Handle CORS preflight
@@ -13,14 +26,28 @@ serve(async (req) => {
   }
 
   try {
-    const { provider, companyId } = await req.json();
+    const rawBody = await req.json();
 
-    if (!provider || !companyId) {
+    // Validate input using Zod schema
+    const validationResult = validateCredentialsSchema.safeParse(rawBody);
+    
+    if (!validationResult.success) {
+      const errors = validationResult.error.errors.map(e => ({
+        field: e.path.join('.'),
+        message: e.message
+      }));
+      console.error('Validation errors:', errors);
       return new Response(
-        JSON.stringify({ success: false, error: 'Missing provider or companyId' }),
+        JSON.stringify({ 
+          success: false, 
+          error: 'Validation failed',
+          details: errors
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const { provider, companyId } = validationResult.data;
 
     // Create Supabase client with service role
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
