@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { CheckCircle2, Loader2, Building2 } from "lucide-react";
+import { CheckCircle2, Loader2, Building2, Mail } from "lucide-react";
 
 const registrationSchema = z.object({
   company_name: z.string().min(2, "Bedrijfsnaam moet minimaal 2 karakters bevatten"),
@@ -61,7 +61,8 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       // Clean KBO number (remove dots if present)
       const cleanKbo = data.kbo_number.replace(/\./g, "");
       
-      const { error } = await supabase
+      // 1. Insert registration record (for tracking)
+      const { error: regError } = await supabase
         .from("company_registrations")
         .insert({
           company_name: data.company_name,
@@ -70,34 +71,71 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
           contact_name: data.contact_name,
           contact_email: data.contact_email,
           contact_phone: data.contact_phone || null,
+          status: 'auto_approved',
         });
 
-      if (error) {
-        console.error("Registration error:", error);
+      if (regError) {
+        console.error("Registration insert error:", regError);
         toast.error("Er is iets misgegaan. Probeer het later opnieuw.");
         return;
       }
 
-      // Send welcome email
-      try {
-        const emailResponse = await supabase.functions.invoke("send-welcome-email", {
-          body: {
-            companyName: data.company_name,
-            contactName: data.contact_name,
-            email: data.contact_email,
-          },
-        });
+      // 2. Create company record directly
+      const { data: company, error: companyError } = await supabase
+        .from("companies")
+        .insert({
+          name: data.company_name,
+          kbo_number: cleanKbo,
+          btw_number: data.btw_number || null,
+          contact_email: data.contact_email,
+          contact_phone: data.contact_phone || null,
+          status: 'active',
+          onboarding_step: 1,
+          admin_verification_status: 'pending',
+        })
+        .select()
+        .single();
 
-        if (emailResponse.error) {
-          console.error("Welcome email error:", emailResponse.error);
-          // Don't block registration if email fails
-        }
-      } catch (emailError) {
-        console.error("Failed to send welcome email:", emailError);
-        // Don't block registration if email fails
+      if (companyError) {
+        console.error("Company creation error:", companyError);
+        toast.error("Er is iets misgegaan bij het aanmaken van uw bedrijf.");
+        return;
       }
 
-      // Send admin notification
+      // 3. Create manager user account
+      const { data: managerData, error: managerError } = await supabase.functions.invoke('create-manager-user', {
+        body: {
+          companyId: company.id,
+          email: data.contact_email,
+          contactName: data.contact_name,
+          companyName: data.company_name,
+        },
+      });
+
+      if (managerError) {
+        console.error('Failed to create manager user:', managerError);
+        toast.error("Account aangemaakt maar er ging iets mis met het manager account.");
+        return;
+      }
+
+      // 4. Send credentials email with password reset link
+      if (managerData?.resetLink) {
+        try {
+          await supabase.functions.invoke('send-manager-credentials-email', {
+            body: {
+              email: data.contact_email,
+              contactName: data.contact_name,
+              companyName: data.company_name,
+              resetLink: managerData.resetLink,
+            },
+          });
+        } catch (emailError) {
+          console.warn('Failed to send credentials email:', emailError);
+          // Don't fail the whole operation for email
+        }
+      }
+
+      // 5. Send admin notification (non-blocking)
       try {
         await supabase.functions.invoke("send-registration-notification", {
           body: {
@@ -115,7 +153,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       }
 
       setIsSubmitted(true);
-      toast.success("Registratie succesvol verzonden!");
+      toast.success("Account succesvol aangemaakt!");
     } catch (error) {
       console.error("Unexpected error:", error);
       toast.error("Er is iets misgegaan. Probeer het later opnieuw.");
@@ -134,14 +172,18 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                 <CheckCircle2 className="w-10 h-10 text-primary" />
               </div>
               <h3 className="text-2xl font-bold text-foreground">
-                Bedankt voor uw registratie!
+                Uw account is aangemaakt!
               </h3>
-              <p className="text-muted-foreground text-lg leading-relaxed">
-                Wij hebben uw aanvraag ontvangen en nemen binnen 2 werkdagen 
-                contact met u op via het opgegeven e-mailadres.
+              <div className="flex items-center justify-center gap-3 text-muted-foreground">
+                <Mail className="w-5 h-5" />
+                <p className="text-lg">Check uw email voor de volgende stappen</p>
+              </div>
+              <p className="text-muted-foreground leading-relaxed">
+                We hebben u een email gestuurd met een link om uw wachtwoord in te stellen. 
+                Daarna kunt u direct aan de slag met uw dashboard.
               </p>
-              <p className="text-sm text-muted-foreground">
-                Heeft u vragen? Neem gerust contact met ons op.
+              <p className="text-sm text-muted-foreground pt-4 border-t">
+                Geen email ontvangen? Check uw spam folder of neem contact met ons op.
               </p>
             </CardContent>
           </Card>
@@ -160,7 +202,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             </div>
             <CardTitle className="text-2xl">Start vandaag nog</CardTitle>
             <CardDescription className="text-base">
-              Wij nemen binnen 2 werkdagen contact met u op
+              Maak direct uw account aan en ga aan de slag
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 md:p-8">
@@ -299,10 +341,10 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      Bezig met verzenden...
+                      Account aanmaken...
                     </>
                   ) : (
-                    "Mijn bedrijf registreren"
+                    "Mijn account aanmaken"
                   )}
                 </Button>
 
