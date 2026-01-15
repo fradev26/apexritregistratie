@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { safeDecrypt } from "../_shared/crypto.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -71,7 +72,18 @@ serve(async (req) => {
 
     // Validate based on provider
     if (provider === 'chiron') {
-      const result = await validateChiron(credentials);
+      // Decrypt credentials before validation
+      const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
+      let clientSecret = credentials.client_secret;
+      
+      if (encryptionKey && credentials.client_secret) {
+        clientSecret = await safeDecrypt(credentials.client_secret, encryptionKey);
+      }
+
+      const result = await validateChiron({
+        ...credentials,
+        client_secret: clientSecret,
+      });
       return new Response(
         JSON.stringify(result),
         { status: result.success ? 200 : 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { safeDecrypt } from "../_shared/crypto.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -85,6 +86,7 @@ interface ChironCredentials {
 async function getCompanyCredentials(companyId: string): Promise<ChironCredentials | null> {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
   const supabase = createClient(supabaseUrl, supabaseKey);
 
   const { data, error } = await supabase
@@ -104,9 +106,15 @@ async function getCompanyCredentials(companyId: string): Promise<ChironCredentia
     return null;
   }
 
+  // Decrypt client_secret if encryption key is available
+  let clientSecret = data.client_secret;
+  if (encryptionKey) {
+    clientSecret = await safeDecrypt(data.client_secret, encryptionKey) || data.client_secret;
+  }
+
   return {
     client_id: data.client_id,
-    client_secret: data.client_secret,
+    client_secret: clientSecret,
     environment: data.environment as 'test' | 'production',
   };
 }

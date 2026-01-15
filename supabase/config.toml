@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.send-manager-credentials-email]
 verify_jwt = false
+
+[functions.encrypt-credentials]
+verify_jwt = false

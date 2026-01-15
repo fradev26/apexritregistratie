@@ -1,0 +1,158 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://esm.sh/zod@3.23.8";
+import { encrypt } from "../_shared/crypto.ts";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+// Input validation schema
+const credentialsSchema = z.object({
+  companyId: z.string().uuid("Company ID must be a valid UUID"),
+  provider: z.enum(['chiron', 'uber', 'bolt', 'other']),
+  displayName: z.string().optional().nullable(),
+  clientId: z.string().optional().nullable(),
+  clientSecret: z.string().optional().nullable(),
+  apiKey: z.string().optional().nullable(),
+  webhookUrl: z.string().optional().nullable(),
+  environment: z.enum(['test', 'production']).default('test'),
+  isActive: z.boolean().default(true),
+});
+
+serve(async (req) => {
+  // Handle CORS preflight
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    // Verify authentication
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
+
+    if (!encryptionKey) {
+      console.error('CREDENTIALS_ENCRYPTION_KEY not configured');
+      return new Response(
+        JSON.stringify({ error: 'Encryption not configured' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Verify user with their token
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const token = authHeader.replace('Bearer ', '');
+    const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(token);
+    
+    if (claimsError || !claimsData?.claims) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Parse and validate input
+    const rawBody = await req.json();
+    const validationResult = credentialsSchema.safeParse(rawBody);
+
+    if (!validationResult.success) {
+      const errors = validationResult.error.errors.map(e => ({
+        field: e.path.join('.'),
+        message: e.message
+      }));
+      return new Response(
+        JSON.stringify({ error: 'Validation failed', details: errors }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const input = validationResult.data;
+
+    // Encrypt sensitive fields
+    let encryptedClientSecret = input.clientSecret;
+    let encryptedApiKey = input.apiKey;
+
+    if (input.clientSecret) {
+      encryptedClientSecret = await encrypt(input.clientSecret, encryptionKey);
+    }
+
+    if (input.apiKey) {
+      encryptedApiKey = await encrypt(input.apiKey, encryptionKey);
+    }
+
+    // Use service role for database operations
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Check if credential already exists for this provider/company
+    const { data: existing } = await supabase
+      .from('company_api_credentials')
+      .select('id')
+      .eq('company_id', input.companyId)
+      .eq('provider', input.provider)
+      .eq('display_name', input.displayName || null)
+      .maybeSingle();
+
+    const credentialData = {
+      company_id: input.companyId,
+      provider: input.provider,
+      display_name: input.displayName || null,
+      client_id: input.clientId || null,
+      client_secret: encryptedClientSecret || null,
+      api_key: encryptedApiKey || null,
+      webhook_url: input.webhookUrl || null,
+      environment: input.environment,
+      is_active: input.isActive,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (existing) {
+      // Update existing
+      const { error } = await supabase
+        .from('company_api_credentials')
+        .update(credentialData)
+        .eq('id', existing.id);
+
+      if (error) {
+        console.error('Update error:', error);
+        throw new Error('Failed to update credentials');
+      }
+    } else {
+      // Insert new
+      const { error } = await supabase
+        .from('company_api_credentials')
+        .insert(credentialData);
+
+      if (error) {
+        console.error('Insert error:', error);
+        throw new Error('Failed to save credentials');
+      }
+    }
+
+    return new Response(
+      JSON.stringify({ success: true, message: 'Credentials encrypted and saved' }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+
+  } catch (error) {
+    console.error('Encrypt credentials error:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return new Response(
+      JSON.stringify({ error: errorMessage }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+});
