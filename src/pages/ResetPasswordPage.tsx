@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Lock, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import apexLogo from '@/assets/apex-logo.png';
 
@@ -14,7 +14,6 @@ export default function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isValidSession, setIsValidSession] = useState<boolean | null>(null);
 
@@ -92,9 +91,9 @@ export default function ResetPasswordPage() {
         console.error('Password update error:', updateError);
         setError('Er is een fout opgetreden bij het resetten van uw wachtwoord');
       } else {
-        setSuccess(true);
-        // Sign out after password change so user can log in fresh
-        await supabase.auth.signOut();
+        // Password updated successfully - redirect to manager dashboard
+        // User stays logged in with their existing session
+        navigate('/manager');
       }
     } catch (err) {
       setError('Er is een fout opgetreden');
@@ -135,34 +134,6 @@ export default function ResetPasswordPage() {
           <CardContent>
             <Button onClick={() => navigate('/forgot-password')} className="w-full">
               Nieuwe Reset Link Aanvragen
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // Success state
-  if (success) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-green-500/10 flex items-center justify-center">
-              <CheckCircle2 className="h-6 w-6 text-green-600" />
-            </div>
-            <CardTitle className="text-2xl font-bold">Wachtwoord Gewijzigd</CardTitle>
-            <CardDescription>
-              Uw wachtwoord is succesvol gewijzigd. U kunt nu inloggen met uw nieuwe wachtwoord.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <Button onClick={() => navigate('/manager')} className="w-full">
-              Naar Manager Login
-            </Button>
-            <Button onClick={() => navigate('/driver')} variant="outline" className="w-full">
-              Naar Chauffeur Login
             </Button>
           </CardContent>
         </Card>
