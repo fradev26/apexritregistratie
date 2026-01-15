@@ -136,32 +136,29 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       return;
     }
 
-    const existing = credentials.find(c => c.provider === provider && c.display_name === data.display_name);
-
     try {
-      if (existing) {
-        const { error } = await supabase
-          .from('company_api_credentials')
-          .update({
-            ...data,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', existing.id);
+      // Use the encrypt-credentials edge function to securely save credentials
+      const { data: result, error } = await supabase.functions.invoke('encrypt-credentials', {
+        body: {
+          companyId,
+          provider,
+          displayName: data.display_name || null,
+          clientId: data.client_id || null,
+          clientSecret: data.client_secret || null,
+          apiKey: data.api_key || null,
+          webhookUrl: data.webhook_url || null,
+          environment: data.environment || 'test',
+          isActive: data.is_active ?? true,
+        },
+      });
 
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from('company_api_credentials')
-          .insert({
-            company_id: companyId,
-            provider,
-            ...data,
-          });
+      if (error) throw error;
 
-        if (error) throw error;
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to save credentials');
       }
 
-      toast.success('API credentials opgeslagen');
+      toast.success('API credentials versleuteld en opgeslagen');
       fetchCredentials();
     } catch (error) {
       console.error('Save error:', error);
