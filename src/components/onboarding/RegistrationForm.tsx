@@ -97,6 +97,23 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         // Don't block registration if email fails
       }
 
+      // Send admin notification
+      try {
+        await supabase.functions.invoke("send-registration-notification", {
+          body: {
+            companyName: data.company_name,
+            kboNumber: cleanKbo,
+            btwNumber: data.btw_number || null,
+            contactName: data.contact_name,
+            contactEmail: data.contact_email,
+            contactPhone: data.contact_phone || null,
+          },
+        });
+      } catch (notificationError) {
+        console.error("Failed to send admin notification:", notificationError);
+        // Non-blocking: registration succeeds even if notification fails
+      }
+
       setIsSubmitted(true);
       toast.success("Registratie succesvol verzonden!");
     } catch (error) {
