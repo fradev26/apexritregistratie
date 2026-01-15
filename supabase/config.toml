@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.send-document-review-email]
 verify_jwt = false
+
+[functions.create-manager-user]
+verify_jwt = false
+
+[functions.send-manager-credentials-email]
+verify_jwt = false
