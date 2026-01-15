@@ -94,6 +94,8 @@ export type Database = {
       }
       companies: {
         Row: {
+          admin_notes: string | null
+          admin_verification_status: string | null
           btw_number: string | null
           contact_email: string
           contact_phone: string | null
@@ -111,6 +113,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          admin_notes?: string | null
+          admin_verification_status?: string | null
           btw_number?: string | null
           contact_email: string
           contact_phone?: string | null
@@ -128,6 +132,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_notes?: string | null
+          admin_verification_status?: string | null
           btw_number?: string | null
           contact_email?: string
           contact_phone?: string | null
