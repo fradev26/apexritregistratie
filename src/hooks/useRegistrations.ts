@@ -93,18 +93,36 @@ export function useRegistrations() {
 
       if (updateError) throw updateError;
 
-      // 3. Send welcome email via edge function
-      try {
-        await supabase.functions.invoke('send-welcome-email', {
-          body: {
-            email: registration.contact_email,
-            companyName: registration.company_name,
-            contactName: registration.contact_name,
-          },
-        });
-      } catch (emailError) {
-        console.warn('Failed to send welcome email:', emailError);
-        // Don't fail the whole operation for email
+      // 3. Create manager user account
+      const { data: managerData, error: managerError } = await supabase.functions.invoke('create-manager-user', {
+        body: {
+          companyId: company.id,
+          email: registration.contact_email,
+          contactName: registration.contact_name,
+          companyName: registration.company_name,
+        },
+      });
+
+      if (managerError) {
+        console.error('Failed to create manager user:', managerError);
+        throw new Error('Bedrijf aangemaakt maar manager account kon niet worden aangemaakt');
+      }
+
+      // 4. Send credentials email with password reset link
+      if (managerData?.resetLink) {
+        try {
+          await supabase.functions.invoke('send-manager-credentials-email', {
+            body: {
+              email: registration.contact_email,
+              contactName: registration.contact_name,
+              companyName: registration.company_name,
+              resetLink: managerData.resetLink,
+            },
+          });
+        } catch (emailError) {
+          console.warn('Failed to send credentials email:', emailError);
+          // Don't fail the whole operation for email
+        }
       }
 
       return company;
@@ -112,11 +130,11 @@ export function useRegistrations() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-registrations'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
-      toast.success('Registratie goedgekeurd en bedrijf aangemaakt');
+      toast.success('Registratie goedgekeurd, bedrijf en manager account aangemaakt');
     },
     onError: (error) => {
       console.error('Error approving registration:', error);
-      toast.error('Fout bij goedkeuren registratie');
+      toast.error(error instanceof Error ? error.message : 'Fout bij goedkeuren registratie');
     },
   });
 
