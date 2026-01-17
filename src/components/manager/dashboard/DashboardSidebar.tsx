@@ -36,7 +36,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
-      <SidebarHeader className="border-b border-border p-4">
+      <SidebarHeader className="border-b border-border p-4 pt-safe">
         <div className="flex items-center gap-3">
           <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8 shrink-0" />
           {!isCollapsed && (
