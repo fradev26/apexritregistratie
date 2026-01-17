@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { OnlineIndicator } from '@/components/OnlineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
@@ -6,6 +6,7 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
+import { calculateDistance } from '@/lib/distance';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, MapPin } from 'lucide-react';
@@ -216,6 +217,17 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const isDisabled = isLoading || geoLoading || pendingEndTrip;
   const hasGps = !!currentPosition && !geoError;
 
+  // Calculate distance between start and current/end position
+  const calculatedDistance = useMemo(() => {
+    if (!activeTrip?.startLocation || !currentPosition) return undefined;
+    return calculateDistance(
+      activeTrip.startLocation.latitude,
+      activeTrip.startLocation.longitude,
+      currentPosition.latitude,
+      currentPosition.longitude
+    );
+  }, [activeTrip?.startLocation, currentPosition]);
+
   // SVG arc parameters
   const size = 280;
   const strokeWidth = 8;
@@ -353,6 +365,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         open={showCostModal}
         onSubmit={handleCostSubmit}
         onCancel={handleCostCancel}
+        calculatedDistance={calculatedDistance}
       />
     </div>
   );
