@@ -50,18 +50,22 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             <Button 
               variant="ghost" 
               className="gap-2"
-              onClick={() => window.location.href = '/manager'}
+              asChild
             >
-              <LayoutDashboard className="w-4 h-4" />
-              Manager Dashboard
+              <Link to="/manager">
+                <LayoutDashboard className="w-4 h-4" />
+                Manager Dashboard
+              </Link>
             </Button>
             <Button 
               variant="ghost" 
               className="gap-2"
-              onClick={() => window.location.href = '/driver'}
+              asChild
             >
-              <Car className="w-4 h-4" />
-              Driver App
+              <Link to="/driver">
+                <Car className="w-4 h-4" />
+                Driver App
+              </Link>
             </Button>
           </div>
         </div>

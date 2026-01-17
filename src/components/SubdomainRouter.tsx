@@ -103,7 +103,7 @@ export const SubdomainRouter = () => {
     );
   }
 
-  // Hoofddomein: publieke pagina's + activatie routes
+  // Hoofddomein: publieke pagina's + activatie routes + dashboard routes
   return (
     <Routes>
       <Route path="/activate-driver" element={<ActivateDriverPage />} />
@@ -112,6 +112,9 @@ export const SubdomainRouter = () => {
       <Route path="/reset-device" element={<ResetDevicePage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/driver" element={<DriverApp />} />
+      <Route path="/manager" element={<ManagerDashboard />} />
+      <Route path="/admin" element={<AdminDashboard />} />
       <Route path="/" element={<OnboardingPage />} />
       <Route path="/algemene-voorwaarden" element={<TermsPage />} />
       <Route path="/privacybeleid" element={<PrivacyPage />} />
