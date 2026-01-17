@@ -80,15 +80,6 @@ export function useManagerDashboardStats(companyId: string) {
     }
 
     try {
-      // Fetch all rides for the company
-      const { data: rides, error } = await supabase
-        .from('rides')
-        .select('*, drivers(name)')
-        .eq('company_id', companyId)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const thisWeekStart = new Date(today);
@@ -101,31 +92,111 @@ export function useManagerDashboardStats(companyId: string) {
       const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const previousMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
 
-      // Calculate completed rides (support both 'aankomst' and 'completed' status)
-      const completedRides = (rides || []).filter(r => 
-        r.chiron_status === 'aankomst' || r.chiron_status === 'completed'
-      );
-      const activeRides = (rides || []).filter(r => r.chiron_status === 'vertrek');
+      // Fetch aggregated stats using multiple targeted queries
+      // Query 1: Total counts
+      const [
+        totalRidesResult,
+        activeRidesResult,
+        todayStatsResult,
+        weekStatsResult,
+        monthStatsResult,
+        yearStatsResult,
+        prevWeekStatsResult,
+        prevMonthStatsResult,
+      ] = await Promise.all([
+        // Total completed rides
+        supabase
+          .from('rides')
+          .select('id', { count: 'exact', head: true })
+          .eq('company_id', companyId)
+          .in('chiron_status', ['aankomst', 'completed']),
+        
+        // Active rides
+        supabase
+          .from('rides')
+          .select('id', { count: 'exact', head: true })
+          .eq('company_id', companyId)
+          .eq('chiron_status', 'vertrek'),
+        
+        // Today stats
+        supabase
+          .from('rides')
+          .select('cost')
+          .eq('company_id', companyId)
+          .in('chiron_status', ['aankomst', 'completed'])
+          .gte('end_time', today.toISOString()),
+        
+        // This week stats
+        supabase
+          .from('rides')
+          .select('cost')
+          .eq('company_id', companyId)
+          .in('chiron_status', ['aankomst', 'completed'])
+          .gte('end_time', thisWeekStart.toISOString()),
+        
+        // This month stats
+        supabase
+          .from('rides')
+          .select('cost')
+          .eq('company_id', companyId)
+          .in('chiron_status', ['aankomst', 'completed'])
+          .gte('end_time', thisMonthStart.toISOString()),
+        
+        // This year stats - use range to avoid default limit
+        supabase
+          .from('rides')
+          .select('cost')
+          .eq('company_id', companyId)
+          .in('chiron_status', ['aankomst', 'completed'])
+          .gte('end_time', thisYearStart.toISOString())
+          .range(0, 50000),
+        
+        // Previous week stats
+        supabase
+          .from('rides')
+          .select('cost')
+          .eq('company_id', companyId)
+          .in('chiron_status', ['aankomst', 'completed'])
+          .gte('end_time', previousWeekStart.toISOString())
+          .lt('end_time', thisWeekStart.toISOString()),
+        
+        // Previous month stats
+        supabase
+          .from('rides')
+          .select('cost')
+          .eq('company_id', companyId)
+          .in('chiron_status', ['aankomst', 'completed'])
+          .gte('end_time', previousMonthStart.toISOString())
+          .lte('end_time', previousMonthEnd.toISOString()),
+      ]);
 
-      // Filter by date ranges
-      const todayRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= today);
-      const weekRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= thisWeekStart);
-      const monthRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= thisMonthStart);
-      const yearRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= thisYearStart);
-      
-      const previousWeekRides = completedRides.filter(r => {
-        const endDate = r.end_time ? new Date(r.end_time) : null;
-        return endDate && endDate >= previousWeekStart && endDate < thisWeekStart;
-      });
-      
-      const previousMonthRides = completedRides.filter(r => {
-        const endDate = r.end_time ? new Date(r.end_time) : null;
-        return endDate && endDate >= previousMonthStart && endDate <= previousMonthEnd;
-      });
+      // Calculate sums from results
+      const sumCosts = (data: { cost: number | null }[] | null) => 
+        (data || []).reduce((sum, r) => sum + (r.cost || 0), 0);
 
-      // Calculate revenue
-      const sumRevenue = (rideList: typeof completedRides) => 
-        rideList.reduce((sum, r) => sum + (r.cost || 0), 0);
+      const totalRides = totalRidesResult.count || 0;
+      const activeRides = activeRidesResult.count || 0;
+      const ridesToday = todayStatsResult.data?.length || 0;
+      const revenueToday = sumCosts(todayStatsResult.data);
+      const ridesThisWeek = weekStatsResult.data?.length || 0;
+      const revenueThisWeek = sumCosts(weekStatsResult.data);
+      const ridesThisMonth = monthStatsResult.data?.length || 0;
+      const revenueThisMonth = sumCosts(monthStatsResult.data);
+      const revenueThisYear = sumCosts(yearStatsResult.data);
+      const revenuePreviousWeek = sumCosts(prevWeekStatsResult.data);
+      const revenuePreviousMonth = sumCosts(prevMonthStatsResult.data);
+
+      // Fetch daily revenue for chart (last 30 days) - limited scope, can fetch all
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
+      const { data: recentRides } = await supabase
+        .from('rides')
+        .select('end_time, cost, driver_id, drivers(name)')
+        .eq('company_id', companyId)
+        .in('chiron_status', ['aankomst', 'completed'])
+        .gte('end_time', thirtyDaysAgo.toISOString())
+        .order('end_time', { ascending: false });
 
       // Calculate daily revenue (last 30 days)
       const dailyRevenue: DailyRevenue[] = [];
@@ -135,41 +206,56 @@ export function useManagerDashboardStats(companyId: string) {
         const nextDate = new Date(date);
         nextDate.setDate(nextDate.getDate() + 1);
         
-        const dayRides = completedRides.filter(r => {
+        const dayRides = (recentRides || []).filter(r => {
           const endDate = r.end_time ? new Date(r.end_time) : null;
           return endDate && endDate >= date && endDate < nextDate;
         });
         
         dailyRevenue.push({
           date: date.toLocaleDateString('nl-BE', { day: '2-digit', month: 'short' }),
-          revenue: sumRevenue(dayRides),
+          revenue: dayRides.reduce((sum, r) => sum + (r.cost || 0), 0),
           rides: dayRides.length,
         });
       }
 
-      // Calculate monthly revenue (last 12 months)
+      // Calculate monthly revenue using aggregated queries for each month
       const monthlyRevenue: MonthlyRevenue[] = [];
+      const monthlyQueries = [];
+      
       for (let i = 11; i >= 0; i--) {
         const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+        const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59);
         
-        const monthRidesData = completedRides.filter(r => {
-          const endDate = r.end_time ? new Date(r.end_time) : null;
-          return endDate && endDate >= monthStart && endDate <= monthEnd;
-        });
+        monthlyQueries.push(
+          supabase
+            .from('rides')
+            .select('cost')
+            .eq('company_id', companyId)
+            .in('chiron_status', ['aankomst', 'completed'])
+            .gte('end_time', monthStart.toISOString())
+            .lte('end_time', monthEnd.toISOString())
+            .range(0, 10000)
+        );
+      }
+      
+      const monthlyResults = await Promise.all(monthlyQueries);
+      
+      for (let i = 0; i < 12; i++) {
+        const monthStart = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+        const monthData = monthlyResults[i].data || [];
         
         monthlyRevenue.push({
           month: monthStart.toLocaleDateString('nl-BE', { month: 'short', year: '2-digit' }),
-          revenue: sumRevenue(monthRidesData),
-          rides: monthRidesData.length,
+          revenue: monthData.reduce((sum, r) => sum + (r.cost || 0), 0),
+          rides: monthData.length,
         });
       }
 
-      // Calculate driver leaderboard
+      // Calculate driver leaderboard from recent rides (30 days) for performance
       const driverStats = new Map<string, { name: string; rideCount: number; totalRevenue: number }>();
-      completedRides.forEach(ride => {
+      (recentRides || []).forEach(ride => {
         const driverId = ride.driver_id;
-        const driverName = ride.drivers?.name || 'Onbekend';
+        const driverName = (ride.drivers as any)?.name || 'Onbekend';
         const existing = driverStats.get(driverId) || { name: driverName, rideCount: 0, totalRevenue: 0 };
         existing.rideCount += 1;
         existing.totalRevenue += ride.cost || 0;
@@ -189,17 +275,17 @@ export function useManagerDashboardStats(companyId: string) {
         .map((entry, index) => ({ ...entry, rank: index + 1 }));
 
       setStats(prev => ({
-        totalRides: (rides || []).length,
-        ridesToday: todayRides.length,
-        ridesThisWeek: weekRides.length,
-        ridesThisMonth: monthRides.length,
-        activeRides: activeRides.length,
-        revenueToday: sumRevenue(todayRides),
-        revenueThisWeek: sumRevenue(weekRides),
-        revenueThisMonth: sumRevenue(monthRides),
-        revenueThisYear: sumRevenue(yearRides),
-        revenuePreviousWeek: sumRevenue(previousWeekRides),
-        revenuePreviousMonth: sumRevenue(previousMonthRides),
+        totalRides,
+        ridesToday,
+        ridesThisWeek,
+        ridesThisMonth,
+        activeRides,
+        revenueToday,
+        revenueThisWeek,
+        revenueThisMonth,
+        revenueThisYear,
+        revenuePreviousWeek,
+        revenuePreviousMonth,
         dailyRevenue,
         monthlyRevenue,
         driverLeaderboard,
