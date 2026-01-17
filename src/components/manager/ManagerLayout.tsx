@@ -11,6 +11,7 @@ import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
+import { OnboardingChat } from './chat/OnboardingChat';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -36,6 +37,8 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   const [isLoadingPlan, setIsLoadingPlan] = useState(!isDevMode);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [hasShownCompletionModal, setHasShownCompletionModal] = useState(false);
+  const [companyData, setCompanyData] = useState<{ name?: string; kboNumber?: string } | null>(null);
+  const [hasChironCredentials, setHasChironCredentials] = useState(false);
 
   const { 
     steps, 
@@ -50,8 +53,34 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   useEffect(() => {
     if (!isDevMode) {
       fetchPlanStatus();
+      fetchCompanyData();
     }
   }, [companyId, isDevMode]);
+
+  const fetchCompanyData = async () => {
+    const [companyResult, credentialsResult] = await Promise.all([
+      supabase
+        .from('companies')
+        .select('name, kbo_number')
+        .eq('id', companyId)
+        .single(),
+      supabase
+        .from('company_api_credentials')
+        .select('id')
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron')
+        .eq('is_active', true)
+        .maybeSingle()
+    ]);
+
+    if (companyResult.data) {
+      setCompanyData({
+        name: companyResult.data.name,
+        kboNumber: companyResult.data.kbo_number
+      });
+    }
+    setHasChironCredentials(!!credentialsResult.data);
+  };
 
   // Show completion modal when onboarding completes
   useEffect(() => {
@@ -243,6 +272,22 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
         open={showCompletionModal}
         onClose={handleCloseCompletionModal}
       />
+
+      {/* AI Onboarding Chat */}
+      {!isDevMode && (
+        <OnboardingChat
+          companyId={companyId}
+          companyContext={{
+            companyName: companyData?.name,
+            kboNumber: companyData?.kboNumber,
+            currentStep,
+            completedSteps: steps.filter(s => s.isComplete).map(s => s.title),
+            hasChironCredentials,
+            currentTab: activeTab,
+          }}
+          currentTab={activeTab}
+        />
+      )}
     </div>
   );
 }

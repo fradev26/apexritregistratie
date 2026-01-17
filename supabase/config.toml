@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.migrate-credentials]
 verify_jwt = false
+
+[functions.onboarding-chat]
+verify_jwt = false
