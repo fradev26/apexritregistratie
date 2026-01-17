@@ -17,7 +17,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
   return (
     <section className="relative min-h-[90vh] flex items-center justify-center px-6 py-24 pt-safe">
       {/* Top navigation buttons - with safe area padding for iOS */}
-      <div className="absolute top-12 left-4 right-4 flex justify-between z-20">
+      <div className="absolute top-12 mt-safe left-4 right-4 flex justify-between z-20">
         <Button variant="ghost" size="sm" className="gap-1.5" asChild>
           <Link to="/manager">
             <LayoutDashboard className="w-4 h-4" />
