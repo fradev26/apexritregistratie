@@ -25,7 +25,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { companyName, contactEmail, vehicleCount, driverCount }: OnboardingCompleteEmailRequest = await req.json();
 
     const emailResponse = await resend.emails.send({
-      from: "APEX Tracker <onboarding@resend.dev>",
+      from: "APEX Tracker <noreply@apextracker.be>",
       to: [contactEmail],
       subject: `✅ ${companyName} - Onboarding voltooid!`,
       html: `
