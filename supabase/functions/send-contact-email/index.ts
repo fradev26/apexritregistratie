@@ -28,8 +28,8 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send notification email to APEX Tracker team
     const notificationResponse = await resend.emails.send({
-      from: "APEX Tracker <onboarding@resend.dev>",
-      to: ["onboarding@resend.dev"], // Replace with actual support email
+      from: "APEX Tracker <noreply@apextracker.be>",
+      to: ["noreply@apextracker.be"],
       reply_to: email,
       subject: `Nieuw contactformulier: ${subject}`,
       html: `
@@ -80,7 +80,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send confirmation email to the sender
     const confirmationResponse = await resend.emails.send({
-      from: "APEX Tracker <onboarding@resend.dev>",
+      from: "APEX Tracker <noreply@apextracker.be>",
       to: [email],
       subject: "Bedankt voor uw bericht - APEX Tracker",
       html: `

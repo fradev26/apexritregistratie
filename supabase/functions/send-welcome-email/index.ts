@@ -24,7 +24,7 @@ const handler = async (req: Request): Promise<Response> => {
     const { companyName, contactName, email }: WelcomeEmailRequest = await req.json();
 
     const emailResponse = await resend.emails.send({
-      from: "APEX Tracker <onboarding@resend.dev>",
+      from: "APEX Tracker <noreply@apextracker.be>",
       to: [email],
       subject: `Welkom bij APEX Tracker, ${companyName}!`,
       html: `

@@ -218,7 +218,7 @@ async function handleSubscriptionChange(
       }).format(monthlyTotal);
 
       await resend.emails.send({
-        from: "APEX Tracker <onboarding@resend.dev>",
+        from: "APEX Tracker <noreply@apextracker.be>",
         to: [company.contact_email],
         subject: `🎉 Welkom bij APEX Tracker - Uw ${tierName} abonnement is actief!`,
         html: `
@@ -373,7 +373,7 @@ async function handleSubscriptionDeleted(
     });
 
     await resend.emails.send({
-      from: "APEX Tracker <onboarding@resend.dev>",
+      from: "APEX Tracker <noreply@apextracker.be>",
       to: [company.contact_email],
       subject: `Bevestiging: Uw APEX Tracker abonnement is beëindigd`,
       html: `
@@ -498,7 +498,7 @@ async function handlePaymentFailed(
         : null;
 
       await resend.emails.send({
-        from: "APEX Tracker <onboarding@resend.dev>",
+        from: "APEX Tracker <noreply@apextracker.be>",
         to: [company.contact_email],
         subject: `⚠️ Betalingsprobleem - Actie vereist voor ${company.name}`,
         html: `
@@ -648,7 +648,7 @@ async function handleUpcomingInvoice(
 
   try {
     await resend.emails.send({
-      from: "APEX Tracker <onboarding@resend.dev>",
+      from: "APEX Tracker <noreply@apextracker.be>",
       to: [company.contact_email],
       subject: `📅 Herinnering: Uw APEX Tracker factuur van ${amountFormatted} nadert`,
       html: `

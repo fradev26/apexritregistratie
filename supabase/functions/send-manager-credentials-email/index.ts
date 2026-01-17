@@ -33,7 +33,7 @@ serve(async (req: Request): Promise<Response> => {
     const appUrl = "https://apexritregistratie.lovable.app";
 
     const emailResponse = await resend.emails.send({
-      from: "APEX Tracker <onboarding@resend.dev>",
+      from: "APEX Tracker <noreply@apextracker.be>",
       to: [email],
       subject: "Uw APEX Tracker Manager Account is Aangemaakt",
       html: `
