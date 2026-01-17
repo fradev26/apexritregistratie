@@ -11,21 +11,26 @@ import PrivacyPage from '@/pages/PrivacyPage';
 import CookiePolicyPage from '@/pages/CookiePolicyPage';
 import ContactPage from '@/pages/ContactPage';
 import NotFound from '@/pages/NotFound';
+import ActivateDriverPage from '@/pages/ActivateDriverPage';
+import ActivateManagerPage from '@/pages/ActivateManagerPage';
+import ActivateAdminPage from '@/pages/ActivateAdminPage';
+import ResetDevicePage from '@/pages/ResetDevicePage';
 
 type SubdomainType = 'driver' | 'manager' | 'admin' | 'main';
 
-const getSubdomain = (): SubdomainType => {
+const getAppType = (): SubdomainType => {
   const hostname = window.location.hostname;
   
-  // DEBUG: Log hostname voor troubleshooting
-  console.log('[SubdomainRouter] Hostname detected:', hostname);
-  console.log('[SubdomainRouter] Full URL:', window.location.href);
+  // Check localStorage eerst voor device activation (PWA support)
+  const storedAppType = localStorage.getItem('apex_app_type');
+  if (storedAppType === 'driver' || storedAppType === 'manager' || storedAppType === 'admin') {
+    return storedAppType;
+  }
   
   // Development/preview ondersteuning via query parameter
   if (hostname === 'localhost' || hostname.includes('lovable.app')) {
     const urlParams = new URLSearchParams(window.location.search);
     const forceSubdomain = urlParams.get('subdomain');
-    console.log('[SubdomainRouter] Dev mode, forceSubdomain:', forceSubdomain);
     if (forceSubdomain === 'driver') return 'driver';
     if (forceSubdomain === 'manager') return 'manager';
     if (forceSubdomain === 'admin') return 'admin';
@@ -33,61 +38,65 @@ const getSubdomain = (): SubdomainType => {
   }
   
   // Productie subdomain detectie
-  const detectedSubdomain: SubdomainType = hostname.startsWith('driver.') ? 'driver'
-    : hostname.startsWith('manager.') ? 'manager'
-    : hostname.startsWith('admin.') ? 'admin'
-    : 'main';
-    
-  console.log('[SubdomainRouter] Production mode, detected subdomain:', detectedSubdomain);
-  
-  return detectedSubdomain;
+  if (hostname.startsWith('driver.')) return 'driver';
+  if (hostname.startsWith('manager.')) return 'manager';
+  if (hostname.startsWith('admin.')) return 'admin';
+  return 'main';
 };
 
-export const SubdomainRouter = () => {
-  const subdomain = useMemo(() => getSubdomain(), []);
+// Shared routes die altijd beschikbaar zijn (activatie, reset, etc.)
+const SharedRoutes = () => (
+  <>
+    <Route path="/activate-driver" element={<ActivateDriverPage />} />
+    <Route path="/activate-manager" element={<ActivateManagerPage />} />
+    <Route path="/activate-admin" element={<ActivateAdminPage />} />
+    <Route path="/reset-device" element={<ResetDevicePage />} />
+    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Route path="/reset-password" element={<ResetPasswordPage />} />
+  </>
+);
 
-  // Driver subdomain: alleen driver app
-  if (subdomain === 'driver') {
+export const SubdomainRouter = () => {
+  const appType = useMemo(() => getAppType(), []);
+
+  // Driver app
+  if (appType === 'driver') {
     return (
       <Routes>
+        <SharedRoutes />
         <Route path="/" element={<DriverApp />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="*" element={<DriverApp />} />
       </Routes>
     );
   }
 
-  // Manager subdomain: alleen manager dashboard
-  if (subdomain === 'manager') {
+  // Manager dashboard
+  if (appType === 'manager') {
     return (
       <Routes>
+        <SharedRoutes />
         <Route path="/" element={<ManagerDashboard />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="*" element={<ManagerDashboard />} />
       </Routes>
     );
   }
 
-  // Admin subdomain: alleen admin dashboard
-  if (subdomain === 'admin') {
+  // Admin dashboard
+  if (appType === 'admin') {
     return (
       <Routes>
+        <SharedRoutes />
         <Route path="/" element={<AdminDashboard />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="*" element={<AdminDashboard />} />
       </Routes>
     );
   }
 
-  // Hoofddomein: publieke pagina's
+  // Hoofddomein: publieke pagina's + activatie routes
   return (
     <Routes>
+      <SharedRoutes />
       <Route path="/" element={<OnboardingPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/algemene-voorwaarden" element={<TermsPage />} />
       <Route path="/privacybeleid" element={<PrivacyPage />} />
       <Route path="/cookiebeleid" element={<CookiePolicyPage />} />
