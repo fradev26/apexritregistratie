@@ -235,9 +235,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const circumference = 2 * Math.PI * radius;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col safe-area-top safe-area-bottom">
-      {/* Minimal Header */}
-      <header className="flex items-center justify-end gap-3 p-4">
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Minimal Header with iOS safe area support */}
+      <header className="flex items-center justify-end gap-3 p-4 pt-safe">
         <OnlineIndicator />
         <div className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? 'text-primary' : 'text-destructive'}`}>
           <MapPin className="h-5 w-5" />
@@ -350,8 +350,8 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         </button>
       </main>
 
-      {/* Compact Footer */}
-      <footer className="p-6 text-center space-y-1">
+      {/* Compact Footer with iOS safe area support */}
+      <footer className="p-6 pb-safe text-center space-y-1">
         <p className="text-sm font-medium text-foreground">
           {config.chauffeurNaam} · {config.nummerplaat}
         </p>
