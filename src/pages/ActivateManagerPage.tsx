@@ -18,13 +18,8 @@ const ActivateManagerPage = () => {
     link.href = '/manifest-manager.json';
     document.head.appendChild(link);
     
-    // Sla ook op in localStorage als backup
-    localStorage.setItem('apex_app_type', 'manager');
+    // NIET localStorage zetten hier - dat gebeurt alleen via ?app= parameter
     setManifestInjected(true);
-    
-    return () => {
-      // Cleanup niet nodig - manifest moet blijven voor installatie
-    };
   }, []);
 
   const handleOpenApp = () => {
