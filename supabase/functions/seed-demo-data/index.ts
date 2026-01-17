@@ -219,7 +219,7 @@ Deno.serve(async (req) => {
     const assignments = allDrivers.map((driver, index) => ({
       driver_id: driver.id,
       vehicle_id: allVehicles[index % allVehicles.length].id,
-      start_date: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      start_date: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       is_active: true,
     }));
 
@@ -233,22 +233,25 @@ Deno.serve(async (req) => {
     }
     console.log(`Created ${assignments.length} assignments`);
 
-    // Step 8: Generate rides for the last 90 days
-    console.log('Generating rides...');
+    // Step 8: Generate rides for the entire year (365 days)
+    console.log('Generating rides for full year...');
     const rides = [];
-    let rideNumber = 1;
+    let rideNumber = 847; // Start with offset - company existed before tracking
     const now = new Date();
 
-    for (let daysAgo = 90; daysAgo >= 0; daysAgo--) {
+    for (let daysAgo = 365; daysAgo >= 0; daysAgo--) {
       const date = new Date(now);
       date.setDate(date.getDate() - daysAgo);
       
-      // More rides on weekdays, fewer on weekends, with natural variation
+      // More rides on weekdays, fewer on weekends, with multiple layers of variation
       const dayOfWeek = date.getDay();
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-      // Add more variation to make numbers less round
-      const baseRides = isWeekend ? randomInt(28, 42) : randomInt(43, 67);
-      const ridesPerDay = baseRides + randomInt(-5, 5);
+      
+      // Multiple variation factors to avoid round numbers
+      const baseRides = isWeekend ? randomInt(26, 44) : randomInt(41, 69);
+      const randomModifier = randomInt(-3, 7);
+      const dayModifier = (daysAgo % 7) + randomInt(-2, 2);
+      const ridesPerDay = Math.max(20, baseRides + randomModifier + dayModifier);
 
       for (let i = 0; i < ridesPerDay; i++) {
         const driverIndex = randomInt(0, allDrivers.length - 1);
