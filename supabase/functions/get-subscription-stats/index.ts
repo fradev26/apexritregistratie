@@ -150,6 +150,7 @@ serve(async (req) => {
       .select(`
         estimated_vehicles,
         selected_plan_id,
+        is_internal,
         pricing_plans!companies_selected_plan_id_fkey (
           price_per_vehicle
         )
@@ -163,6 +164,9 @@ serve(async (req) => {
 
     if (estimatedData) {
       for (const company of estimatedData) {
+        // Skip internal companies from estimated MRR
+        if ((company as any).is_internal) continue;
+        
         const vehicles = company.estimated_vehicles || 0;
         const pricePerVehicle = (company.pricing_plans as any)?.price_per_vehicle || 0;
         estimatedMrr += vehicles * pricePerVehicle;
@@ -176,6 +180,14 @@ serve(async (req) => {
       pendingCompanies, 
       pendingVehicles 
     });
+
+    // Count internal companies separately
+    const { count: internalCompaniesCount } = await supabaseClient
+      .from('companies')
+      .select('*', { count: 'exact', head: true })
+      .eq('is_internal', true);
+
+    logStep("Internal companies count", { internalCompaniesCount });
 
     const response = {
       mrr: mrrEuros,
@@ -191,6 +203,8 @@ serve(async (req) => {
       // Combined totals
       total_mrr: mrrEuros + estimatedMrr,
       total_potential_vehicles: totalVehicles + pendingVehicles,
+      // Internal companies (free unlimited)
+      internal_companies: internalCompaniesCount || 0,
     };
 
     return new Response(JSON.stringify(response), {

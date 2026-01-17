@@ -134,6 +134,7 @@ export type Database = {
           created_at: string
           estimated_vehicles: number | null
           id: string
+          is_internal: boolean | null
           kbo_number: string
           name: string
           onboarding_completed_at: string | null
@@ -153,6 +154,7 @@ export type Database = {
           created_at?: string
           estimated_vehicles?: number | null
           id?: string
+          is_internal?: boolean | null
           kbo_number: string
           name: string
           onboarding_completed_at?: string | null
@@ -172,6 +174,7 @@ export type Database = {
           created_at?: string
           estimated_vehicles?: number | null
           id?: string
+          is_internal?: boolean | null
           kbo_number?: string
           name?: string
           onboarding_completed_at?: string | null
