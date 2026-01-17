@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Shield, ArrowRight, Zap, Users, LayoutDashboard, Car } from "lucide-react";
 import { Link } from "react-router-dom";
 import apexLogo from '@/assets/apex-logo.png';
+import ProductHeroVisual from "./ProductHeroVisual";
 
 interface HeroSectionProps {
   onScrollToForm: () => void;
@@ -15,16 +16,16 @@ const trustIndicators = [
 
 const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center px-6 py-24 pt-safe">
+    <section className="relative min-h-screen flex flex-col items-center justify-center px-6 py-24 pt-safe overflow-hidden">
       {/* Top navigation buttons - with safe area padding for iOS */}
       <div className="absolute top-4 mt-safe left-4 right-4 flex justify-between z-20">
-        <Button variant="ghost" size="sm" className="gap-1.5" asChild>
+        <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md" asChild>
           <Link to="/manager">
             <LayoutDashboard className="w-4 h-4" />
             Manager
           </Link>
         </Button>
-        <Button variant="ghost" size="sm" className="gap-1.5" asChild>
+        <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md" asChild>
           <Link to="/driver">
             <Car className="w-4 h-4" />
             Driver
@@ -33,7 +34,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
       </div>
 
       {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
+      <div className="absolute inset-0 hero-gradient" />
       
       <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8 mt-16">
         {/* Logo with branding */}
@@ -90,6 +91,22 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
               <span>{indicator.text}</span>
             </div>
           ))}
+        </div>
+
+        {/* Product Visual - Laptop Mockup */}
+        <ProductHeroVisual />
+
+        {/* Pricing teaser */}
+        <div className="mt-8 text-center">
+          <p className="text-muted-foreground text-sm">
+            Vanaf <span className="text-primary font-bold text-lg">€39,95</span>/voertuig/maand
+          </p>
+          <button
+            onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}
+            className="text-primary text-sm underline underline-offset-4 hover:text-primary/80 transition-colors mt-1"
+          >
+            Bekijk alle prijzen →
+          </button>
         </div>
       </div>
     </section>
