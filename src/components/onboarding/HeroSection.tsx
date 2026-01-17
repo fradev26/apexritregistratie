@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Shield, ArrowRight, CheckCircle2, Zap, Users } from "lucide-react";
+import { Shield, ArrowRight, Zap, Users, LayoutDashboard, Car } from "lucide-react";
+import { Link } from "react-router-dom";
 import apexLogo from '@/assets/apex-logo.png';
 
 interface HeroSectionProps {
@@ -15,6 +16,22 @@ const trustIndicators = [
 const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
   return (
     <section className="relative min-h-[90vh] flex items-center justify-center px-6 py-24">
+      {/* Top navigation buttons */}
+      <div className="absolute top-4 left-4 right-4 flex justify-between z-20">
+        <Button variant="ghost" size="sm" className="gap-1.5" asChild>
+          <Link to="/manager">
+            <LayoutDashboard className="w-4 h-4" />
+            Manager
+          </Link>
+        </Button>
+        <Button variant="ghost" size="sm" className="gap-1.5" asChild>
+          <Link to="/driver">
+            <Car className="w-4 h-4" />
+            Driver
+          </Link>
+        </Button>
+      </div>
+
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
       

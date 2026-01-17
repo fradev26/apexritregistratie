@@ -49,22 +49,24 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Button 
               variant="ghost" 
-              className="gap-2"
+              size="sm"
+              className="gap-1.5"
               asChild
             >
               <Link to="/manager">
                 <LayoutDashboard className="w-4 h-4" />
-                Manager Dashboard
+                Manager
               </Link>
             </Button>
             <Button 
               variant="ghost" 
-              className="gap-2"
+              size="sm"
+              className="gap-1.5"
               asChild
             >
               <Link to="/driver">
                 <Car className="w-4 h-4" />
-                Driver App
+                Driver
               </Link>
             </Button>
           </div>
