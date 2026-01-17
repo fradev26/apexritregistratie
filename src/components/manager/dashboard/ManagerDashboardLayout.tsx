@@ -64,9 +64,9 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
           companyName={companyName}
           onLogout={onLogout}
         />
-        <SidebarInset className="flex-1">
+        <SidebarInset className="flex-1 pt-safe">
           {/* Header with iOS safe area support */}
-          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4 pt-safe">
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4">
             <SidebarTrigger className="-ml-1" />
             <div className="flex-1" />
             <ThemeToggle />
