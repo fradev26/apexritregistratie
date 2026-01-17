@@ -39,7 +39,7 @@ export function ManagerLoginScreen() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
-      <div className="absolute top-12 left-4">
+      <div className="absolute top-12 mt-safe left-4">
         <Button variant="ghost" size="sm" asChild>
           <Link to="/" className="gap-1.5">
             <ArrowLeft className="w-4 h-4" />
