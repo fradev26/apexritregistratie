@@ -9,12 +9,16 @@ import {
   Plug,
   CreditCard,
   CheckCircle2,
-  Euro
+  Euro,
+  AlertCircle
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '../StatCard';
+import { MRRHeroCard } from '../MRRHeroCard';
 import { useAdminStats, calculateTrend } from '@/hooks/useAdminStats';
+import { useSubscriptionStats } from '@/hooks/useSubscriptionStats';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 // Helper function to format currency
 function formatCurrency(value: number): string {
@@ -27,7 +31,15 @@ function formatCurrency(value: number): string {
 }
 
 export function DashboardTab() {
-  const { data: stats, isLoading, error } = useAdminStats();
+  const { data: stats, isLoading: statsLoading, error: statsError } = useAdminStats();
+  const { 
+    stats: subStats, 
+    isLoading: subLoading, 
+    error: subError,
+    refetch: refetchSubs 
+  } = useSubscriptionStats();
+
+  const isLoading = statsLoading;
 
   if (isLoading) {
     return (
@@ -36,6 +48,7 @@ export function DashboardTab() {
           <h2 className="text-2xl font-bold text-foreground">Executive Snapshot</h2>
           <p className="text-muted-foreground">Platform overzicht in één oogopslag</p>
         </div>
+        <Skeleton className="h-48" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(8)].map((_, i) => (
             <Skeleton key={i} className="h-32" />
@@ -45,7 +58,7 @@ export function DashboardTab() {
     );
   }
 
-  if (error || !stats) {
+  if (statsError || !stats) {
     return (
       <div className="text-center py-8">
         <p className="text-destructive">Fout bij laden statistieken</p>
@@ -62,11 +75,6 @@ export function DashboardTab() {
     ? Math.round((stats.companies_with_api / stats.total_companies) * 100) 
     : 0;
 
-  // Calculate conversion rate (registrations to companies)
-  const conversionRate = stats.registrations_30d > 0
-    ? Math.round((stats.total_companies / stats.registrations_30d) * 100)
-    : 0;
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -75,7 +83,50 @@ export function DashboardTab() {
         <p className="text-muted-foreground">Platform overzicht in één oogopslag</p>
       </div>
 
-      {/* Primary KPIs */}
+      {/* MRR Hero Card - Central Focus */}
+      <MRRHeroCard
+        mrr={subStats?.mrr ?? 0}
+        activeSubscriptions={subStats?.active_subscriptions ?? 0}
+        totalVehicles={subStats?.total_vehicles ?? 0}
+        avgPerSubscription={subStats?.avg_per_subscription ?? 0}
+        estimatedMrr={subStats?.estimated_mrr ?? 0}
+        pendingCompanies={subStats?.pending_companies ?? 0}
+        isLoading={subLoading}
+        onRefresh={refetchSubs}
+      />
+
+      {subError && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Kon abonnementsdata niet laden: {subError}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Tier Breakdown (if available) */}
+      {subStats?.tier_breakdown && Object.keys(subStats.tier_breakdown).length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Abonnementen per Tier</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {Object.entries(subStats.tier_breakdown).map(([tier, data]) => (
+                <div key={tier} className="p-3 rounded-lg bg-muted/50">
+                  <div className="text-sm font-medium text-foreground">{tier}</div>
+                  <div className="text-xl font-bold text-primary">{formatCurrency(data.revenue)}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {data.count} abonnementen · {data.vehicles} voertuigen
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Primary KPIs - Registration & Activation */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Nieuwe registraties (7d)"
@@ -106,7 +157,7 @@ export function DashboardTab() {
         />
       </div>
 
-      {/* Secondary KPIs */}
+      {/* Secondary KPIs - Companies & Subscriptions */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Actieve bedrijven"
@@ -134,83 +185,90 @@ export function DashboardTab() {
         />
       </div>
 
-      {/* Funnel Overview */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Funnel Performance</CardTitle>
-          <CardDescription>Van registratie tot actief betalend account</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <FunnelStep 
-              label="Registraties (30d)" 
-              value={stats.registrations_30d} 
-              percentage={100}
-            />
-            <FunnelStep 
-              label="Bedrijf aangemaakt" 
-              value={stats.total_companies} 
-              percentage={stats.registrations_30d > 0 ? Math.round((stats.total_companies / stats.registrations_30d) * 100) : 0}
-            />
-            <FunnelStep 
-              label="API gekoppeld" 
-              value={stats.companies_with_api} 
-              percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_api / stats.total_companies) * 100) : 0}
-            />
-            <FunnelStep 
-              label="Abonnement gekozen" 
-              value={stats.companies_with_plan} 
-              percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_plan / stats.total_companies) * 100) : 0}
-            />
-            <FunnelStep 
-              label="Onboarding voltooid" 
-              value={stats.companies_onboarding_complete} 
-              percentage={stats.total_companies > 0 ? Math.round((stats.companies_onboarding_complete / stats.total_companies) * 100) : 0}
-            />
-          </div>
-        </CardContent>
-      </Card>
+      {/* Two Column Layout: Funnel + Revenue */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Funnel Overview */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Funnel Performance</CardTitle>
+            <CardDescription>Van registratie tot actief betalend account</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <FunnelStep 
+                label="Registraties (30d)" 
+                value={stats.registrations_30d} 
+                percentage={100}
+              />
+              <FunnelStep 
+                label="Bedrijf aangemaakt" 
+                value={stats.total_companies} 
+                percentage={stats.registrations_30d > 0 ? Math.round((stats.total_companies / stats.registrations_30d) * 100) : 0}
+              />
+              <FunnelStep 
+                label="API gekoppeld" 
+                value={stats.companies_with_api} 
+                percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_api / stats.total_companies) * 100) : 0}
+              />
+              <FunnelStep 
+                label="Abonnement gekozen" 
+                value={stats.companies_with_plan} 
+                percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_plan / stats.total_companies) * 100) : 0}
+              />
+              <FunnelStep 
+                label="Onboarding voltooid" 
+                value={stats.companies_onboarding_complete} 
+                percentage={stats.total_companies > 0 ? Math.round((stats.companies_onboarding_complete / stats.total_companies) * 100) : 0}
+              />
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* Revenue Overview */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Euro className="h-5 w-5 text-primary" />
-            Omzet Overzicht
-          </CardTitle>
-          <CardDescription>Platform omzet per periode (gebaseerd op ritkosten)</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard
-              title="Vandaag"
-              value={formatCurrency(stats.revenue_24h)}
-              icon={Euro}
-            />
-            <StatCard
-              title="Afgelopen 7 dagen"
-              value={formatCurrency(stats.revenue_7d)}
-              icon={Euro}
-              change={revenueTrend7d.change}
-              trend={revenueTrend7d.trend}
-              description="vs vorige week"
-            />
-            <StatCard
-              title="Afgelopen 30 dagen"
-              value={formatCurrency(stats.revenue_30d)}
-              icon={Euro}
-              change={revenueTrend30d.change}
-              trend={revenueTrend30d.trend}
-              description="vs vorige maand"
-            />
-            <StatCard
-              title="Afgelopen 365 dagen"
-              value={formatCurrency(stats.revenue_365d)}
-              icon={Euro}
-            />
-          </div>
-        </CardContent>
-      </Card>
+        {/* Ride Revenue Overview */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Euro className="h-5 w-5 text-primary" />
+              Rit Omzet
+            </CardTitle>
+            <CardDescription>Platform omzet uit ritten per periode</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                <span className="text-sm text-muted-foreground">Vandaag</span>
+                <span className="text-lg font-bold">{formatCurrency(stats.revenue_24h)}</span>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                <div>
+                  <span className="text-sm text-muted-foreground">Afgelopen 7 dagen</span>
+                  {revenueTrend7d.change !== 0 && (
+                    <span className={`ml-2 text-xs ${revenueTrend7d.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
+                      {revenueTrend7d.change > 0 ? '+' : ''}{revenueTrend7d.change}%
+                    </span>
+                  )}
+                </div>
+                <span className="text-lg font-bold">{formatCurrency(stats.revenue_7d)}</span>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                <div>
+                  <span className="text-sm text-muted-foreground">Afgelopen 30 dagen</span>
+                  {revenueTrend30d.change !== 0 && (
+                    <span className={`ml-2 text-xs ${revenueTrend30d.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
+                      {revenueTrend30d.change > 0 ? '+' : ''}{revenueTrend30d.change}%
+                    </span>
+                  )}
+                </div>
+                <span className="text-lg font-bold">{formatCurrency(stats.revenue_30d)}</span>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                <span className="text-sm text-muted-foreground">Afgelopen 365 dagen</span>
+                <span className="text-lg font-bold">{formatCurrency(stats.revenue_365d)}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Asset Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
