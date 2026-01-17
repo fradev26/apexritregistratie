@@ -17,10 +17,15 @@ type SubdomainType = 'driver' | 'manager' | 'admin' | 'main';
 const getSubdomain = (): SubdomainType => {
   const hostname = window.location.hostname;
   
+  // DEBUG: Log hostname voor troubleshooting
+  console.log('[SubdomainRouter] Hostname detected:', hostname);
+  console.log('[SubdomainRouter] Full URL:', window.location.href);
+  
   // Development/preview ondersteuning via query parameter
   if (hostname === 'localhost' || hostname.includes('lovable.app')) {
     const urlParams = new URLSearchParams(window.location.search);
     const forceSubdomain = urlParams.get('subdomain');
+    console.log('[SubdomainRouter] Dev mode, forceSubdomain:', forceSubdomain);
     if (forceSubdomain === 'driver') return 'driver';
     if (forceSubdomain === 'manager') return 'manager';
     if (forceSubdomain === 'admin') return 'admin';
@@ -28,10 +33,14 @@ const getSubdomain = (): SubdomainType => {
   }
   
   // Productie subdomain detectie
-  if (hostname.startsWith('driver.')) return 'driver';
-  if (hostname.startsWith('manager.')) return 'manager';
-  if (hostname.startsWith('admin.')) return 'admin';
-  return 'main';
+  const detectedSubdomain: SubdomainType = hostname.startsWith('driver.') ? 'driver'
+    : hostname.startsWith('manager.') ? 'manager'
+    : hostname.startsWith('admin.') ? 'admin'
+    : 'main';
+    
+  console.log('[SubdomainRouter] Production mode, detected subdomain:', detectedSubdomain);
+  
+  return detectedSubdomain;
 };
 
 export const SubdomainRouter = () => {
