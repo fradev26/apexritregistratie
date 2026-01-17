@@ -1,0 +1,83 @@
+import { useState, useEffect } from 'react';
+import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
+import { DashboardSidebar } from './DashboardSidebar';
+import { DashboardHomeTab } from './tabs/DashboardHomeTab';
+import { SettingsTab } from './tabs/SettingsTab';
+import { RidesTab } from '../tabs/RidesTab';
+import { PersonnelTab } from '../tabs/PersonnelTab';
+import { VehiclesTab } from '../tabs/VehiclesTab';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { supabase } from '@/integrations/supabase/client';
+
+interface ManagerDashboardLayoutProps {
+  companyId: string;
+  onLogout: () => void;
+}
+
+export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboardLayoutProps) {
+  const [activeView, setActiveView] = useState('home');
+  const [companyName, setCompanyName] = useState<string | undefined>();
+
+  useEffect(() => {
+    if (companyId && companyId !== 'DEV_MODE') {
+      fetchCompanyName();
+    } else if (companyId === 'DEV_MODE') {
+      setCompanyName('Demo Bedrijf');
+    }
+  }, [companyId]);
+
+  const fetchCompanyName = async () => {
+    const { data } = await supabase
+      .from('companies')
+      .select('name')
+      .eq('id', companyId)
+      .single();
+    
+    if (data) {
+      setCompanyName(data.name);
+    }
+  };
+
+  const renderContent = () => {
+    switch (activeView) {
+      case 'home':
+        return <DashboardHomeTab companyId={companyId} companyName={companyName} />;
+      case 'rides':
+        return <RidesTab companyId={companyId} />;
+      case 'drivers':
+        return <PersonnelTab companyId={companyId} hasSelectedPlan={true} />;
+      case 'vehicles':
+        return <VehiclesTab companyId={companyId} hasSelectedPlan={true} />;
+      case 'settings':
+        return <SettingsTab companyId={companyId} onLogout={onLogout} />;
+      default:
+        return <DashboardHomeTab companyId={companyId} companyName={companyName} />;
+    }
+  };
+
+  return (
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-background">
+        <DashboardSidebar
+          activeView={activeView}
+          onViewChange={setActiveView}
+          companyName={companyName}
+          onLogout={onLogout}
+        />
+        <SidebarInset className="flex-1">
+          {/* Header */}
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4">
+            <SidebarTrigger className="-ml-1" />
+            <div className="flex-1" />
+            <ThemeToggle />
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1 p-6">
+            {renderContent()}
+          </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}

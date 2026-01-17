@@ -12,6 +12,7 @@ import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { OnboardingChat } from './chat/OnboardingChat';
+import { ManagerDashboardLayout } from './dashboard/ManagerDashboardLayout';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -39,6 +40,8 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   const [hasShownCompletionModal, setHasShownCompletionModal] = useState(false);
   const [companyData, setCompanyData] = useState<{ name?: string; kboNumber?: string } | null>(null);
   const [hasChironCredentials, setHasChironCredentials] = useState(false);
+  const [onboardingCompletedAt, setOnboardingCompletedAt] = useState<string | null>(null);
+  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(!isDevMode);
 
   const { 
     steps, 
@@ -54,8 +57,20 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
     if (!isDevMode) {
       fetchPlanStatus();
       fetchCompanyData();
+      checkOnboardingStatus();
     }
   }, [companyId, isDevMode]);
+
+  const checkOnboardingStatus = async () => {
+    const { data } = await supabase
+      .from('companies')
+      .select('onboarding_completed_at')
+      .eq('id', companyId)
+      .single();
+
+    setOnboardingCompletedAt(data?.onboarding_completed_at || null);
+    setIsCheckingOnboarding(false);
+  };
 
   const fetchCompanyData = async () => {
     const [companyResult, credentialsResult] = await Promise.all([
@@ -133,6 +148,23 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
     const tabSteps = steps.filter(s => s.tab === tabName);
     return tabSteps.length > 0 && tabSteps.every(s => s.isComplete);
   };
+
+  // Show loading state while checking onboarding status
+  if (isCheckingOnboarding) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
+          <p className="text-muted-foreground">Laden...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If onboarding is completed, show the new dashboard
+  if (onboardingCompletedAt && !isDevMode) {
+    return <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} />;
+  }
 
   return (
     <div className="min-h-screen bg-background">
