@@ -243,10 +243,12 @@ Deno.serve(async (req) => {
       const date = new Date(now);
       date.setDate(date.getDate() - daysAgo);
       
-      // More rides on weekdays, fewer on weekends
+      // More rides on weekdays, fewer on weekends, with natural variation
       const dayOfWeek = date.getDay();
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-      const ridesPerDay = isWeekend ? randomInt(30, 45) : randomInt(45, 65);
+      // Add more variation to make numbers less round
+      const baseRides = isWeekend ? randomInt(28, 42) : randomInt(43, 67);
+      const ridesPerDay = baseRides + randomInt(-5, 5);
 
       for (let i = 0; i < ridesPerDay; i++) {
         const driverIndex = randomInt(0, allDrivers.length - 1);
@@ -277,7 +279,7 @@ Deno.serve(async (req) => {
           end_lng: endLoc.lng,
           distance: Math.round(distance * 100) / 100,
           cost: Math.round(cost * 100) / 100,
-          chiron_status: 'completed',
+          chiron_status: 'aankomst',
         });
 
         rideNumber++;

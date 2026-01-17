@@ -101,8 +101,10 @@ export function useManagerDashboardStats(companyId: string) {
       const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const previousMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
 
-      // Calculate completed rides
-      const completedRides = (rides || []).filter(r => r.chiron_status === 'aankomst');
+      // Calculate completed rides (support both 'aankomst' and 'completed' status)
+      const completedRides = (rides || []).filter(r => 
+        r.chiron_status === 'aankomst' || r.chiron_status === 'completed'
+      );
       const activeRides = (rides || []).filter(r => r.chiron_status === 'vertrek');
 
       // Filter by date ranges
