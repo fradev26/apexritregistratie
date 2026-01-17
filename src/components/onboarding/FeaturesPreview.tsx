@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import managerScreenshot from "@/assets/manager-rides-screenshot.png";
+import managerMobileScreenshot from "@/assets/manager-mobile-screenshot.jpeg";
 import driverScreenshot from "@/assets/driver-app-screenshot.png";
 
 const managerFeatures = [
@@ -159,9 +160,15 @@ const FeaturesPreview = () => {
                   />
                 </LaptopMockup>
 
-                {/* Phone Placeholder - for future mobile screenshot */}
+                {/* Mobile Manager App Screenshot */}
                 <div className="hidden xl:block">
-                  <PhoneMockup className="w-36" placeholder={true} />
+                  <PhoneMockup className="w-36">
+                    <img 
+                      src={managerMobileScreenshot} 
+                      alt="APEX Tracker Manager App - Mobiel dashboard" 
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </PhoneMockup>
                 </div>
               </div>
             </div>
