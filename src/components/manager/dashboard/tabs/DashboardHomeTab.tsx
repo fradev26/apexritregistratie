@@ -1,5 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Route, Euro, TrendingUp, TrendingDown, Clock, Calendar, Activity } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { Route, Euro, TrendingUp, TrendingDown, Clock, Calendar, Activity, Radio } from 'lucide-react';
 import { useManagerDashboardStats } from '@/hooks/useManagerDashboardStats';
 import { RevenueChart } from '../charts/RevenueChart';
 import { MonthlyRevenueChart } from '../charts/MonthlyRevenueChart';
@@ -69,14 +71,22 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
 
   return (
     <div className="space-y-6">
-      {/* Welcome header */}
-      <div>
-        <h1 className="text-2xl font-bold">
-          Welkom{companyName ? `, ${companyName}` : ''}
-        </h1>
-        <p className="text-muted-foreground">
-          Hier is een overzicht van je bedrijfsactiviteit
-        </p>
+      {/* Welcome header with live indicator */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">
+            Welkom{companyName ? `, ${companyName}` : ''}
+          </h1>
+          <p className="text-muted-foreground">
+            Hier is een overzicht van je bedrijfsactiviteit
+          </p>
+        </div>
+        {stats.isRealtimeConnected && (
+          <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 gap-1.5">
+            <Radio className="h-3 w-3 animate-pulse" />
+            Live
+          </Badge>
+        )}
       </div>
 
       {/* KPI Cards */}

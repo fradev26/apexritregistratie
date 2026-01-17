@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface DailyRevenue {
   date: string;
@@ -46,6 +47,9 @@ interface DashboardStats {
   
   // Loading state
   isLoading: boolean;
+  
+  // Realtime connection status
+  isRealtimeConnected: boolean;
 }
 
 export function useManagerDashboardStats(companyId: string) {
@@ -65,6 +69,7 @@ export function useManagerDashboardStats(companyId: string) {
     monthlyRevenue: [],
     driverLeaderboard: [],
     isLoading: true,
+    isRealtimeConnected: false,
   });
 
   const fetchStats = useCallback(async () => {
@@ -181,7 +186,7 @@ export function useManagerDashboardStats(companyId: string) {
         .slice(0, 5)
         .map((entry, index) => ({ ...entry, rank: index + 1 }));
 
-      setStats({
+      setStats(prev => ({
         totalRides: (rides || []).length,
         ridesToday: todayRides.length,
         ridesThisWeek: weekRides.length,
@@ -197,7 +202,8 @@ export function useManagerDashboardStats(companyId: string) {
         monthlyRevenue,
         driverLeaderboard,
         isLoading: false,
-      });
+        isRealtimeConnected: prev.isRealtimeConnected,
+      }));
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
       setStats(prev => ({ ...prev, isLoading: false }));
@@ -207,6 +213,56 @@ export function useManagerDashboardStats(companyId: string) {
   useEffect(() => {
     fetchStats();
   }, [fetchStats]);
+
+  // Set up realtime subscription for rides
+  useEffect(() => {
+    if (!companyId || companyId === 'DEV_MODE') return;
+
+    const channel = supabase
+      .channel(`dashboard-rides-${companyId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'rides',
+          filter: `company_id=eq.${companyId}`,
+        },
+        (payload) => {
+          console.log('Dashboard realtime update:', payload.eventType);
+          
+          // Show toast notifications for ride events
+          if (payload.eventType === 'INSERT') {
+            toast.info('Nieuwe rit gestart', {
+              description: 'Dashboard wordt bijgewerkt...',
+            });
+          } else if (payload.eventType === 'UPDATE') {
+            const newStatus = (payload.new as any).chiron_status;
+            const oldStatus = (payload.old as any).chiron_status;
+            
+            if (oldStatus === 'vertrek' && newStatus === 'aankomst') {
+              const cost = (payload.new as any).cost;
+              toast.success('Rit voltooid', {
+                description: cost ? `Omzet: €${cost.toFixed(2)}` : undefined,
+              });
+            }
+          }
+          
+          // Refresh stats on any change
+          fetchStats();
+        }
+      )
+      .subscribe((status) => {
+        setStats(prev => ({
+          ...prev,
+          isRealtimeConnected: status === 'SUBSCRIBED',
+        }));
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [companyId, fetchStats]);
 
   // Calculate trends
   const trends = useMemo(() => {
@@ -269,5 +325,6 @@ function generateMockStats(): DashboardStats {
       { driverId: '5', name: 'Anna Albers', rideCount: 112, totalRevenue: 4100.00, rank: 5 },
     ],
     isLoading: false,
+    isRealtimeConnected: true,
   };
 }
