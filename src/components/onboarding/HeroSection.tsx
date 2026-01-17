@@ -35,7 +35,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
       
-      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8">
+      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8 mt-16">
         {/* Logo with branding */}
         <div className="flex items-center justify-center gap-4">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16" />
