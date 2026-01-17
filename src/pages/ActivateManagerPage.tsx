@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Smartphone, Plus } from 'lucide-react';
 
 const ActivateManagerPage = () => {
-  const navigate = useNavigate();
   const [isActivated, setIsActivated] = useState(false);
 
   useEffect(() => {
@@ -15,7 +13,8 @@ const ActivateManagerPage = () => {
   }, []);
 
   const handleOpenApp = () => {
-    navigate('/');
+    // Force full page reload zodat SubdomainRouter localStorage opnieuw leest
+    window.location.href = '/';
   };
 
   return (
