@@ -1,4 +1,4 @@
-import { TrendingUp, Users, Car, Clock } from "lucide-react";
+import managerDashboard from "@/assets/manager-dashboard-screenshot.png";
 
 const ProductHeroVisual = () => {
   return (
@@ -23,65 +23,13 @@ const ProductHeroVisual = () => {
               </div>
             </div>
             
-            {/* Dashboard mockup content */}
-            <div className="bg-background p-4 aspect-video">
-              <div className="grid grid-cols-4 gap-3 mb-4">
-                {/* Stat cards */}
-                <div className="bg-card rounded-lg p-3 border border-border shadow-sm">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1.5 rounded-md bg-primary/10">
-                      <TrendingUp className="w-3 h-3 text-primary" />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">Omzet</span>
-                  </div>
-                  <div className="text-sm font-bold">€12.450</div>
-                  <div className="text-[8px] text-primary">+12.5%</div>
-                </div>
-                <div className="bg-card rounded-lg p-3 border border-border shadow-sm">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1.5 rounded-md bg-primary/10">
-                      <Car className="w-3 h-3 text-primary" />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">Ritten</span>
-                  </div>
-                  <div className="text-sm font-bold">847</div>
-                  <div className="text-[8px] text-primary">+8.2%</div>
-                </div>
-                <div className="bg-card rounded-lg p-3 border border-border shadow-sm">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1.5 rounded-md bg-primary/10">
-                      <Users className="w-3 h-3 text-primary" />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">Chauffeurs</span>
-                  </div>
-                  <div className="text-sm font-bold">12</div>
-                  <div className="text-[8px] text-muted-foreground">Actief</div>
-                </div>
-                <div className="bg-card rounded-lg p-3 border border-border shadow-sm">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1.5 rounded-md bg-primary/10">
-                      <Clock className="w-3 h-3 text-primary" />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">Uren</span>
-                  </div>
-                  <div className="text-sm font-bold">284</div>
-                  <div className="text-[8px] text-primary">Deze week</div>
-                </div>
-              </div>
-              
-              {/* Chart mockup */}
-              <div className="bg-card rounded-lg p-3 border border-border h-32">
-                <div className="text-[10px] text-muted-foreground mb-2">Maandelijkse omzet</div>
-                <div className="flex items-end justify-between h-20 gap-1">
-                  {[40, 65, 45, 80, 55, 90, 70, 85, 60, 95, 75, 100].map((height, i) => (
-                    <div
-                      key={i}
-                      className="flex-1 bg-gradient-to-t from-primary to-primary/60 rounded-t-sm transition-all duration-500"
-                      style={{ height: `${height}%` }}
-                    />
-                  ))}
-                </div>
-              </div>
+            {/* Dashboard screenshot */}
+            <div className="bg-background">
+              <img 
+                src={managerDashboard} 
+                alt="APEX Tracker Manager Dashboard" 
+                className="w-full h-auto"
+              />
             </div>
           </div>
         </div>
