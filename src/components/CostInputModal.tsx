@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,18 +10,26 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Euro } from 'lucide-react';
+import { Euro, MapPin, Navigation } from 'lucide-react';
 
 interface CostInputModalProps {
   open: boolean;
   onSubmit: (kostprijs: number, afstand: number) => void;
   onCancel: () => void;
+  calculatedDistance?: number;
 }
 
-export function CostInputModal({ open, onSubmit, onCancel }: CostInputModalProps) {
+export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }: CostInputModalProps) {
   const [kostprijs, setKostprijs] = useState('');
   const [afstand, setAfstand] = useState('');
   const [error, setError] = useState('');
+
+  // Pre-fill calculated distance when modal opens
+  useEffect(() => {
+    if (open && calculatedDistance !== undefined && calculatedDistance > 0) {
+      setAfstand(calculatedDistance.toString().replace('.', ','));
+    }
+  }, [open, calculatedDistance]);
 
   const handleSubmit = () => {
     setError('');
@@ -73,7 +81,16 @@ export function CostInputModal({ open, onSubmit, onCancel }: CostInputModalProps
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="afstand">Afstand (km)</Label>
+            <Label htmlFor="afstand" className="flex items-center gap-2">
+              <Navigation className="h-4 w-4" />
+              Afstand (km)
+              {calculatedDistance !== undefined && calculatedDistance > 0 && (
+                <span className="text-xs text-muted-foreground ml-auto flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  GPS berekend
+                </span>
+              )}
+            </Label>
             <Input
               id="afstand"
               type="text"
