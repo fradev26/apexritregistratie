@@ -22,27 +22,27 @@ const getAppType = (): AppType => {
   const hostname = window.location.hostname;
   const urlParams = new URLSearchParams(window.location.search);
   
-  // 1. EERST: Check URL parameter ?app= (voor PWA start_url)
+  // 1. Check URL parameter ?app= (voor PWA start_url)
   const appParam = urlParams.get('app');
   if (appParam === 'driver' || appParam === 'manager' || appParam === 'admin') {
-    // Sla op in localStorage voor navigatie binnen de app
     localStorage.setItem('apex_app_type', appParam);
     return appParam;
   }
   
-  // 2. Check localStorage (voor navigatie binnen PWA)
-  const storedAppType = localStorage.getItem('apex_app_type');
-  if (storedAppType === 'driver' || storedAppType === 'manager' || storedAppType === 'admin') {
-    return storedAppType;
-  }
-  
-  // 3. Development/preview ondersteuning via ?subdomain= parameter
+  // 2. Development/preview: ALLEEN ?subdomain= parameter gebruiken
   if (hostname === 'localhost' || hostname.includes('lovable.app')) {
     const forceSubdomain = urlParams.get('subdomain');
     if (forceSubdomain === 'driver') return 'driver';
     if (forceSubdomain === 'manager') return 'manager';
     if (forceSubdomain === 'admin') return 'admin';
+    // GEEN localStorage check in development - altijd main
     return 'main';
+  }
+  
+  // 3. Productie: Check localStorage (voor PWA navigatie)
+  const storedAppType = localStorage.getItem('apex_app_type');
+  if (storedAppType === 'driver' || storedAppType === 'manager' || storedAppType === 'admin') {
+    return storedAppType;
   }
   
   // 4. Productie subdomain detectie
