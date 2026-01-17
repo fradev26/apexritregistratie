@@ -216,13 +216,13 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
                 value={vehicleCount}
                 onValueChange={setVehicleCount}
                 min={1}
-                max={50}
+                max={100}
                 step={1}
                 className="w-full"
               />
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>1</span>
-                <span>50</span>
+                <span>100</span>
               </div>
             </div>
             
