@@ -52,6 +52,29 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id, email: user.email });
 
+    // Check if this is an internal company (free unlimited subscription)
+    const { data: company } = await supabaseClient
+      .from('companies')
+      .select('is_internal')
+      .eq('contact_email', user.email)
+      .single();
+
+    if (company?.is_internal) {
+      logStep("Internal company detected - returning unlimited subscription", { email: user.email });
+      return new Response(JSON.stringify({
+        subscribed: true,
+        tier_name: "Internal",
+        vehicle_count: 999,
+        subscription_end: null,
+        subscription_id: null,
+        product_id: null,
+        is_internal: true
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    }
+
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
     
@@ -100,7 +123,8 @@ serve(async (req) => {
       tier_name: tierName,
       vehicle_count: vehicleCount,
       subscription_id: subscriptionId,
-      subscription_end: subscriptionEnd
+      subscription_end: subscriptionEnd,
+      is_internal: false
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,

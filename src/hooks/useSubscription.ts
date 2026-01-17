@@ -8,6 +8,7 @@ interface SubscriptionState {
   vehicleCount: number | null;
   subscriptionEnd: string | null;
   subscriptionId: string | null;
+  isInternal: boolean;
 }
 
 export function useSubscription() {
@@ -18,6 +19,7 @@ export function useSubscription() {
     vehicleCount: null,
     subscriptionEnd: null,
     subscriptionId: null,
+    isInternal: false,
   });
 
   const checkSubscription = useCallback(async () => {
@@ -39,6 +41,7 @@ export function useSubscription() {
         vehicleCount: data.vehicle_count || null,
         subscriptionEnd: data.subscription_end || null,
         subscriptionId: data.subscription_id || null,
+        isInternal: data.is_internal || false,
       });
     } catch (error) {
       console.error('Error checking subscription:', error);
