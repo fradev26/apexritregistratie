@@ -53,7 +53,7 @@ const LaptopMockup = ({ children, className = "" }: { children: React.ReactNode;
           </div>
         </div>
         {/* Screen Content */}
-        <div className="aspect-[16/10] bg-gray-900 overflow-hidden">
+        <div className="bg-gray-900 overflow-hidden">
           {children}
         </div>
       </div>
@@ -151,11 +151,11 @@ const FeaturesPreview = () => {
             <div className="order-1 lg:order-2">
               <div className="flex flex-col lg:flex-row items-center gap-6">
                 {/* Laptop Mockup */}
-                <LaptopMockup className="w-full max-w-lg">
+                <LaptopMockup className="w-full max-w-2xl">
                   <img 
                     src={managerScreenshot} 
                     alt="APEX Tracker Manager Dashboard - Ritten overzicht" 
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-auto"
                   />
                 </LaptopMockup>
 
