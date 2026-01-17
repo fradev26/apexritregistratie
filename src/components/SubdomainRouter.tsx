@@ -16,9 +16,9 @@ import ActivateManagerPage from '@/pages/ActivateManagerPage';
 import ActivateAdminPage from '@/pages/ActivateAdminPage';
 import ResetDevicePage from '@/pages/ResetDevicePage';
 
-type SubdomainType = 'driver' | 'manager' | 'admin' | 'main';
+type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
-const getAppType = (): SubdomainType => {
+const getAppType = (): AppType => {
   const hostname = window.location.hostname;
   
   // Check localStorage eerst voor device activation (PWA support)
@@ -44,18 +44,6 @@ const getAppType = (): SubdomainType => {
   return 'main';
 };
 
-// Shared routes die altijd beschikbaar zijn (activatie, reset, etc.)
-const SharedRoutes = () => (
-  <>
-    <Route path="/activate-driver" element={<ActivateDriverPage />} />
-    <Route path="/activate-manager" element={<ActivateManagerPage />} />
-    <Route path="/activate-admin" element={<ActivateAdminPage />} />
-    <Route path="/reset-device" element={<ResetDevicePage />} />
-    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-    <Route path="/reset-password" element={<ResetPasswordPage />} />
-  </>
-);
-
 export const SubdomainRouter = () => {
   const appType = useMemo(() => getAppType(), []);
 
@@ -63,7 +51,12 @@ export const SubdomainRouter = () => {
   if (appType === 'driver') {
     return (
       <Routes>
-        <SharedRoutes />
+        <Route path="/activate-driver" element={<ActivateDriverPage />} />
+        <Route path="/activate-manager" element={<ActivateManagerPage />} />
+        <Route path="/activate-admin" element={<ActivateAdminPage />} />
+        <Route path="/reset-device" element={<ResetDevicePage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<DriverApp />} />
         <Route path="*" element={<DriverApp />} />
       </Routes>
@@ -74,7 +67,12 @@ export const SubdomainRouter = () => {
   if (appType === 'manager') {
     return (
       <Routes>
-        <SharedRoutes />
+        <Route path="/activate-driver" element={<ActivateDriverPage />} />
+        <Route path="/activate-manager" element={<ActivateManagerPage />} />
+        <Route path="/activate-admin" element={<ActivateAdminPage />} />
+        <Route path="/reset-device" element={<ResetDevicePage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<ManagerDashboard />} />
         <Route path="*" element={<ManagerDashboard />} />
       </Routes>
@@ -85,7 +83,12 @@ export const SubdomainRouter = () => {
   if (appType === 'admin') {
     return (
       <Routes>
-        <SharedRoutes />
+        <Route path="/activate-driver" element={<ActivateDriverPage />} />
+        <Route path="/activate-manager" element={<ActivateManagerPage />} />
+        <Route path="/activate-admin" element={<ActivateAdminPage />} />
+        <Route path="/reset-device" element={<ResetDevicePage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<AdminDashboard />} />
         <Route path="*" element={<AdminDashboard />} />
       </Routes>
@@ -95,7 +98,12 @@ export const SubdomainRouter = () => {
   // Hoofddomein: publieke pagina's + activatie routes
   return (
     <Routes>
-      <SharedRoutes />
+      <Route path="/activate-driver" element={<ActivateDriverPage />} />
+      <Route path="/activate-manager" element={<ActivateManagerPage />} />
+      <Route path="/activate-admin" element={<ActivateAdminPage />} />
+      <Route path="/reset-device" element={<ResetDevicePage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/" element={<OnboardingPage />} />
       <Route path="/algemene-voorwaarden" element={<TermsPage />} />
       <Route path="/privacybeleid" element={<PrivacyPage />} />
