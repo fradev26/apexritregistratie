@@ -20,16 +20,24 @@ type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
 const getAppType = (): AppType => {
   const hostname = window.location.hostname;
+  const urlParams = new URLSearchParams(window.location.search);
   
-  // Check localStorage eerst voor device activation (PWA support)
+  // 1. EERST: Check URL parameter ?app= (voor PWA start_url)
+  const appParam = urlParams.get('app');
+  if (appParam === 'driver' || appParam === 'manager' || appParam === 'admin') {
+    // Sla op in localStorage voor navigatie binnen de app
+    localStorage.setItem('apex_app_type', appParam);
+    return appParam;
+  }
+  
+  // 2. Check localStorage (voor navigatie binnen PWA)
   const storedAppType = localStorage.getItem('apex_app_type');
   if (storedAppType === 'driver' || storedAppType === 'manager' || storedAppType === 'admin') {
     return storedAppType;
   }
   
-  // Development/preview ondersteuning via query parameter
+  // 3. Development/preview ondersteuning via ?subdomain= parameter
   if (hostname === 'localhost' || hostname.includes('lovable.app')) {
-    const urlParams = new URLSearchParams(window.location.search);
     const forceSubdomain = urlParams.get('subdomain');
     if (forceSubdomain === 'driver') return 'driver';
     if (forceSubdomain === 'manager') return 'manager';
@@ -37,7 +45,7 @@ const getAppType = (): AppType => {
     return 'main';
   }
   
-  // Productie subdomain detectie
+  // 4. Productie subdomain detectie
   if (hostname.startsWith('driver.')) return 'driver';
   if (hostname.startsWith('manager.')) return 'manager';
   if (hostname.startsWith('admin.')) return 'admin';

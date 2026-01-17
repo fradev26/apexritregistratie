@@ -1,20 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, Smartphone, Plus } from 'lucide-react';
+import { CheckCircle, Smartphone, Plus, Download } from 'lucide-react';
 
 const ActivateDriverPage = () => {
-  const [isActivated, setIsActivated] = useState(false);
+  const [manifestInjected, setManifestInjected] = useState(false);
 
   useEffect(() => {
-    // Activeer dit apparaat als driver app
+    // Injecteer driver manifest voor PWA installatie
+    const existingManifest = document.querySelector('link[rel="manifest"]');
+    if (existingManifest) {
+      existingManifest.remove();
+    }
+    
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = '/manifest-driver.json';
+    document.head.appendChild(link);
+    
+    // Sla ook op in localStorage als backup
     localStorage.setItem('apex_app_type', 'driver');
-    setIsActivated(true);
+    setManifestInjected(true);
+    
+    return () => {
+      // Cleanup niet nodig - manifest moet blijven voor installatie
+    };
   }, []);
 
   const handleOpenApp = () => {
-    // Force full page reload zodat SubdomainRouter localStorage opnieuw leest
-    window.location.href = '/';
+    // Navigate met app parameter zodat de router het herkent
+    window.location.href = '/?app=driver';
   };
 
   return (
@@ -22,26 +37,26 @@ const ActivateDriverPage = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-            {isActivated ? (
+            {manifestInjected ? (
               <CheckCircle className="h-8 w-8 text-primary" />
             ) : (
               <Smartphone className="h-8 w-8 text-primary" />
             )}
           </div>
           <CardTitle className="text-2xl">
-            {isActivated ? 'Apparaat Geactiveerd!' : 'Bezig met activeren...'}
+            {manifestInjected ? 'Klaar voor Installatie!' : 'Bezig met voorbereiden...'}
           </CardTitle>
           <CardDescription>
-            Dit apparaat is nu geconfigureerd als Chauffeur App
+            Installeer de APEX Chauffeur App op dit apparaat
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {isActivated && (
+          {manifestInjected && (
             <>
-              <div className="bg-muted rounded-lg p-4 space-y-3">
-                <h3 className="font-semibold flex items-center gap-2">
-                  <Plus className="h-4 w-4" />
-                  Installeer als App
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-3">
+                <h3 className="font-semibold flex items-center gap-2 text-primary">
+                  <Download className="h-4 w-4" />
+                  Installeer Nu als App
                 </h3>
                 <div className="text-sm text-muted-foreground space-y-2">
                   <p><strong>iPhone/iPad:</strong></p>
@@ -53,17 +68,28 @@ const ActivateDriverPage = () => {
                   <p className="mt-3"><strong>Android:</strong></p>
                   <ol className="list-decimal list-inside space-y-1 ml-2">
                     <li>Tik op het menu-icoon (drie puntjes)</li>
-                    <li>Tik op "Toevoegen aan startscherm"</li>
+                    <li>Tik op "Toevoegen aan startscherm" of "App installeren"</li>
                   </ol>
                 </div>
               </div>
 
+              <div className="bg-muted rounded-lg p-4">
+                <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
+                  <Plus className="h-4 w-4" />
+                  Belangrijk
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  Installeer de app <strong>vanaf deze pagina</strong>. De app opent dan altijd direct als Chauffeur App, 
+                  ook vanaf je beginscherm.
+                </p>
+              </div>
+
               <Button onClick={handleOpenApp} className="w-full" size="lg">
-                Open Chauffeur App
+                Of open direct in browser
               </Button>
 
               <p className="text-xs text-center text-muted-foreground">
-                Na installatie opent de app altijd als Chauffeur App, ook vanaf het beginscherm.
+                Als je al een APEX app hebt geïnstalleerd, verwijder deze eerst en installeer opnieuw vanaf deze pagina.
               </p>
             </>
           )}
