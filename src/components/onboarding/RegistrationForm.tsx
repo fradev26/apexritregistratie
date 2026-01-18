@@ -133,12 +133,12 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       // Wait briefly for RLS policy timing
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      // Fetch the company using the RLS policy for recently created companies
-      console.log('🔍 Step 2b: Fetching company record...');
+      // Fetch the company using the safe view that only exposes id, status, created_at
+      // This prevents exposure of sensitive fields like contact_email, kbo_number, etc.
+      console.log('🔍 Step 2b: Fetching company record from safe view...');
       const { data: company, error: companySelectError } = await supabase
-        .from("companies")
-        .select()
-        .eq('kbo_number', cleanKbo)
+        .from("companies_registration_confirmation")
+        .select('id, status, created_at')
         .order('created_at', { ascending: false })
         .limit(1)
         .single();
