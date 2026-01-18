@@ -217,12 +217,17 @@ export function PersonnelTab({
   const hasDrivers = drivers.length > 0;
   const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
 
-  // Calculate monthly total for payment
+  // Calculate monthly and yearly totals for payment
   const monthlyTotal = estimatedVehicles && pricePerVehicle 
     ? estimatedVehicles * pricePerVehicle 
     : 0;
   const BTW_RATE = 0.21;
+  const YEARLY_DISCOUNT = 0.17; // 17% korting voor jaarlijkse betaling
   const monthlyTotalWithBTW = monthlyTotal * (1 + BTW_RATE);
+  const yearlyTotal = monthlyTotal * 12;
+  const yearlyTotalWithDiscount = yearlyTotal * (1 - YEARLY_DISCOUNT);
+  const yearlyTotalWithBTW = yearlyTotalWithDiscount * (1 + BTW_RATE);
+  const yearlySavings = (yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE);
 
   // Handle payment checkout
   const handlePaymentCheckout = async () => {
@@ -325,21 +330,31 @@ export function PersonnelTab({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-lg bg-muted/50 p-4 space-y-2">
-              <div className="flex justify-between items-baseline">
-                <span className="text-sm text-muted-foreground">
+            {/* Pricing Grid */}
+            <div className="grid grid-cols-2 gap-3">
+              {/* Monthly Price */}
+              <div className="rounded-lg bg-muted/50 p-4 text-center">
+                <p className="text-sm text-muted-foreground mb-1">Maandelijks</p>
+                <p className="text-2xl font-bold">€{monthlyTotalWithBTW.toFixed(2)}</p>
+                <p className="text-xs text-muted-foreground">per maand incl. BTW</p>
+              </div>
+              
+              {/* Yearly Price */}
+              <div className="rounded-lg bg-primary/10 p-4 text-center border border-primary/20">
+                <p className="text-sm text-muted-foreground mb-1">Jaarlijks</p>
+                <p className="text-2xl font-bold text-primary">€{(yearlyTotalWithBTW / 12).toFixed(2)}</p>
+                <p className="text-xs text-primary font-medium">per maand incl. BTW</p>
+                <p className="text-xs text-green-600 mt-1">Bespaar €{yearlySavings.toFixed(2)}/jaar</p>
+              </div>
+            </div>
+
+            {/* Price Breakdown */}
+            <div className="rounded-lg bg-muted/30 p-3 text-sm space-y-1">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">
                   {estimatedVehicles} {estimatedVehicles === 1 ? 'voertuig' : 'voertuigen'} × €{pricePerVehicle?.toFixed(2)}
                 </span>
-                <span className="text-xl font-bold">
-                  €{monthlyTotal.toFixed(2)}
-                  <span className="text-sm font-normal text-muted-foreground ml-1">excl. BTW</span>
-                </span>
-              </div>
-              <div className="flex justify-between items-baseline border-t pt-2 mt-2">
-                <span className="text-sm text-muted-foreground">Incl. 21% BTW</span>
-                <span className="text-lg font-semibold text-muted-foreground">
-                  €{monthlyTotalWithBTW.toFixed(2)}/maand
-                </span>
+                <span>€{monthlyTotal.toFixed(2)} excl. BTW</span>
               </div>
             </div>
 
@@ -357,10 +372,14 @@ export function PersonnelTab({
               ) : (
                 <>
                   <CreditCard className="h-4 w-4 mr-2" />
-                  Activeer & Betaal €{monthlyTotalWithBTW.toFixed(2)}/maand
+                  Activeer Abonnement
                 </>
               )}
             </Button>
+            
+            <p className="text-xs text-center text-muted-foreground">
+              U kunt in Stripe kiezen tussen maandelijkse of jaarlijkse facturatie
+            </p>
           </CardContent>
         </Card>
       )}

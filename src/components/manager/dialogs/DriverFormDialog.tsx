@@ -79,7 +79,7 @@ export function DriverFormDialog({
             name,
             email,
             bestuurderspasnummer,
-            status: 'draft',
+            status: 'active',
           });
 
         if (error) throw error;
