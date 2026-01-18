@@ -161,18 +161,19 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
       // 4. Send credentials email (links to forgot-password page)
       console.log('📧 Step 4: Sending credentials email...');
-      try {
-        await supabase.functions.invoke('send-manager-credentials-email', {
-          body: {
-            email: data.contact_email,
-            contactName: data.contact_name,
-            companyName: data.company_name,
-          },
-        });
-        console.log('✅ Step 4 complete: Credentials email sent');
-      } catch (emailError) {
-        console.warn('⚠️ Step 4 warning - Failed to send credentials email:', emailError);
-        // Don't fail the whole operation for email
+      const { data: credentialsEmailData, error: credentialsEmailError } = await supabase.functions.invoke('send-manager-credentials-email', {
+        body: {
+          email: data.contact_email,
+          contactName: data.contact_name,
+          companyName: data.company_name,
+        },
+      });
+
+      if (credentialsEmailError) {
+        console.warn('⚠️ Step 4 warning - Failed to send credentials email:', credentialsEmailError);
+        console.warn('Email error details:', JSON.stringify(credentialsEmailError));
+      } else {
+        console.log('✅ Step 4 complete: Credentials email sent', credentialsEmailData);
       }
 
       // 5. Send admin notification (non-blocking)
