@@ -367,6 +367,63 @@
       "location": "Brussels, Belgium"
     }
   },
+  "socialProof": {
+    "stats": {
+      "compliant": "Chiron compliant",
+      "manualEntry": "Manual entry",
+      "offline": "Available offline"
+    },
+    "badges": {
+      "chironPartner": "Chiron API Partner",
+      "gdpr": "GDPR Compliant",
+      "ssl": "SSL Secured"
+    }
+  },
+  "featuresPreview": {
+    "title": "View Our Applications",
+    "subtitle": "A powerful Manager Dashboard for management and a simple Driver App for your drivers",
+    "manager": {
+      "badge": "Manager Dashboard",
+      "title": "Complete Overview of Your Fleet",
+      "description": "Manage all your drivers, vehicles and trips from one central dashboard. Real-time statistics, document management and automatic Chiron API synchronization.",
+      "button": "Open Manager Dashboard",
+      "features": {
+        "stats": "Real-time statistics",
+        "drivers": "Driver management",
+        "vehicles": "Vehicle registration",
+        "documents": "Document upload",
+        "notifications": "Notifications",
+        "settings": "Settings"
+      }
+    },
+    "driver": {
+      "badge": "Driver App",
+      "title": "Simple for Your Drivers",
+      "description": "Your drivers only need to start and stop. The app automatically registers GPS location, driving time and synchronizes everything with Chiron. No hassle, no errors.",
+      "button": "Open Driver App",
+      "features": {
+        "startStop": "Start/Stop trips",
+        "gps": "GPS tracking",
+        "liveTime": "Live driving time",
+        "history": "Trip history"
+      }
+    },
+    "cta": {
+      "title": "Ready to get started?",
+      "description": "Register today and get access to both applications. Free trial period available.",
+      "button": "Start Now Free"
+    },
+    "phonePlaceholder": {
+      "title": "Mobile Version",
+      "subtitle": "Coming soon"
+    }
+  },
+  "urgency": {
+    "title": "Note: Flemish taxi legislation requires correct trip registration",
+    "description": "Every unregistered or incorrectly registered trip can lead to administrative sanctions. Don't wait for the next inspection.",
+    "highlight": "Protect your business today.",
+    "button": "Start today"
+  },
   "landing": {
     "hero": {
       "title": "Trip Registration for Flanders",

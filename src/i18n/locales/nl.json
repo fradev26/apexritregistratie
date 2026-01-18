@@ -367,6 +367,63 @@
       "location": "Brussel, België"
     }
   },
+  "socialProof": {
+    "stats": {
+      "compliant": "Chiron compliant",
+      "manualEntry": "Handmatige invoer",
+      "offline": "Offline beschikbaar"
+    },
+    "badges": {
+      "chironPartner": "Chiron API Partner",
+      "gdpr": "GDPR Compliant",
+      "ssl": "SSL Beveiligd"
+    }
+  },
+  "featuresPreview": {
+    "title": "Bekijk Onze Applicaties",
+    "subtitle": "Een krachtig Manager Dashboard voor beheer en een eenvoudige Driver App voor uw chauffeurs",
+    "manager": {
+      "badge": "Manager Dashboard",
+      "title": "Volledig Overzicht van Uw Vloot",
+      "description": "Beheer al uw chauffeurs, voertuigen en ritten vanuit één centraal dashboard. Real-time statistieken, documentbeheer en automatische Chiron API synchronisatie.",
+      "button": "Open Manager Dashboard",
+      "features": {
+        "stats": "Real-time statistieken",
+        "drivers": "Chauffeursbeheer",
+        "vehicles": "Voertuigregistratie",
+        "documents": "Documenten upload",
+        "notifications": "Meldingen",
+        "settings": "Instellingen"
+      }
+    },
+    "driver": {
+      "badge": "Driver App",
+      "title": "Eenvoudig voor Uw Chauffeurs",
+      "description": "Uw chauffeurs hoeven alleen te starten en stoppen. De app registreert automatisch GPS-locatie, rijtijd en synchroniseert alles met Chiron. Geen gedoe, geen fouten.",
+      "button": "Open Driver App",
+      "features": {
+        "startStop": "Start/Stop ritten",
+        "gps": "GPS tracking",
+        "liveTime": "Live rijtijd",
+        "history": "Rithistorie"
+      }
+    },
+    "cta": {
+      "title": "Klaar om te starten?",
+      "description": "Registreer vandaag en krijg toegang tot beide applicaties. Gratis proefperiode beschikbaar.",
+      "button": "Start Nu Gratis"
+    },
+    "phonePlaceholder": {
+      "title": "Mobiele Versie",
+      "subtitle": "Binnenkort beschikbaar"
+    }
+  },
+  "urgency": {
+    "title": "Let op: Vlaamse taxiwetgeving vereist correcte ritregistratie",
+    "description": "Elke niet-geregistreerde of foutief geregistreerde rit kan leiden tot administratieve sancties. Wacht niet tot de volgende controle.",
+    "highlight": "Bescherm uw bedrijf vandaag nog.",
+    "button": "Start vandaag nog"
+  },
   "landing": {
     "hero": {
       "title": "Ritregistratie voor Vlaanderen",
