@@ -111,27 +111,12 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    // Generate password reset link
-    const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
-      type: "recovery",
-      email,
-      options: {
-        redirectTo: "https://apextracker.be/reset-password",
-      },
-    });
-
-    if (linkError) {
-      console.error("Error generating reset link:", linkError);
-      // Don't fail the whole operation, just log the error
-    }
-
     console.log(`Manager user created successfully for ${email}, userId: ${userId}`);
 
     return new Response(
       JSON.stringify({
         success: true,
         userId,
-        resetLink: linkData?.properties?.action_link || null,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

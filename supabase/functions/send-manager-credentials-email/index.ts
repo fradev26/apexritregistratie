@@ -12,7 +12,7 @@ interface ManagerCredentialsEmailRequest {
   email: string;
   contactName: string;
   companyName: string;
-  resetLink: string;
+  resetLink?: string; // Optional - no longer used
 }
 
 serve(async (req: Request): Promise<Response> => {
@@ -21,9 +21,9 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, contactName, companyName, resetLink }: ManagerCredentialsEmailRequest = await req.json();
+    const { email, contactName, companyName }: ManagerCredentialsEmailRequest = await req.json();
 
-    if (!email || !contactName || !companyName || !resetLink) {
+    if (!email || !contactName || !companyName) {
       return new Response(
         JSON.stringify({ error: "Alle velden zijn verplicht" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -62,14 +62,14 @@ serve(async (req: Request): Promise<Response> => {
               </p>
               
               <p style="color: #52525b; font-size: 16px; line-height: 1.6; margin-bottom: 30px;">
-                Om aan de slag te gaan, dient u eerst een wachtwoord in te stellen voor uw account. Klik op de onderstaande knop om uw wachtwoord te kiezen:
+                Om aan de slag te gaan, dient u eerst een wachtwoord in te stellen voor uw account. Klik op de onderstaande knop om een wachtwoord reset link aan te vragen:
               </p>
               
               <!-- CTA Button -->
               <div style="text-align: center; margin-bottom: 30px;">
-                <a href="${resetLink}" 
+                <a href="${appUrl}/forgot-password?email=${encodeURIComponent(email)}" 
                    style="display: inline-block; background-color: #3b82f6; color: white; padding: 16px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                  Stel uw wachtwoord in
+                  Wachtwoord Instellen
                 </a>
               </div>
               
@@ -106,7 +106,7 @@ serve(async (req: Request): Promise<Response> => {
               <!-- Footer -->
               <div style="border-top: 1px solid #e4e4e7; padding-top: 20px; margin-top: 30px;">
                 <p style="color: #71717a; font-size: 12px; line-height: 1.5; margin: 0;">
-                  Deze link is 24 uur geldig. Als de link verlopen is, kunt u een nieuwe aanvragen via de "Wachtwoord vergeten" functie op de inlogpagina.
+                  Klik op de knop hierboven om een wachtwoord reset link aan te vragen. U ontvangt dan een e-mail met verdere instructies.
                 </p>
                 <p style="color: #71717a; font-size: 12px; line-height: 1.5; margin-top: 15px;">
                   Heeft u vragen? Neem contact met ons op via onze <a href="${appUrl}/contact" style="color: #3b82f6;">contactpagina</a>.

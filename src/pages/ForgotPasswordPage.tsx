@@ -11,8 +11,9 @@ import apexLogo from '@/assets/apex-logo.png';
 export default function ForgotPasswordPage() {
   const [searchParams] = useSearchParams();
   const returnTo = searchParams.get('return') || '/manager';
+  const prefillEmail = searchParams.get('email') || '';
   
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(prefillEmail);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
