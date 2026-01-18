@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Edit, Key, Trash2, CreditCard, Loader2, Rocket, CheckCircle2 } from 'lucide-react';
+import { Plus, Users, Edit, Key, Trash2, CreditCard, Loader2, Rocket, CheckCircle2, Mail } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
@@ -72,6 +72,8 @@ export function PersonnelTab({
   const [driversSetupComplete, setDriversSetupComplete] = useState(false);
   const [isSavingSetup, setIsSavingSetup] = useState(false);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [resendingEmailFor, setResendingEmailFor] = useState<string | null>(null);
+  const [companyName, setCompanyName] = useState<string>('');
 
   const { subscribed, checkSubscription } = useSubscription();
 
@@ -88,7 +90,7 @@ export function PersonnelTab({
   const fetchData = async () => {
     const [driversResult, companyResult] = await Promise.all([
       supabase.from('drivers').select('*').eq('company_id', companyId).order('name'),
-      supabase.from('companies').select('estimated_vehicles, selected_plan_id, is_internal, drivers_setup_complete').eq('id', companyId).single(),
+      supabase.from('companies').select('name, estimated_vehicles, selected_plan_id, is_internal, drivers_setup_complete').eq('id', companyId).single(),
     ]);
 
     if (driversResult.error) {
@@ -97,6 +99,7 @@ export function PersonnelTab({
       setDrivers(driversResult.data || []);
     }
     
+    setCompanyName(companyResult.data?.name || '');
     setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
     setIsInternal(companyResult.data?.is_internal || false);
     setDriversSetupComplete(companyResult.data?.drivers_setup_complete || false);
@@ -214,6 +217,37 @@ export function PersonnelTab({
 
   const canGenerateCredentials = (driver: Driver) => {
     return driver.status === 'active' && !driver.user_id;
+  };
+
+  const handleResendEmail = async (driver: Driver) => {
+    if (isDevMode) {
+      toast.success('Email verzonden (demo modus)');
+      return;
+    }
+
+    setResendingEmailFor(driver.id);
+    try {
+      const { data, error } = await supabase.functions.invoke('resend-driver-credentials-email', {
+        body: {
+          email: driver.email,
+          driverName: driver.name,
+          companyName: companyName || 'Uw bedrijf',
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        toast.success(`Email verzonden naar ${driver.email}`);
+      } else {
+        throw new Error(data?.error || 'Kon email niet verzenden');
+      }
+    } catch (error: any) {
+      console.error('Resend email error:', error);
+      toast.error(error.message || 'Kon email niet verzenden');
+    } finally {
+      setResendingEmailFor(null);
+    }
   };
 
   // Check completion status
@@ -486,6 +520,21 @@ export function PersonnelTab({
                       >
                         <Key className="h-4 w-4 mr-2" />
                         {t('manager.drivers.createLogin')}
+                      </Button>
+                    )}
+                    {driver.user_id && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleResendEmail(driver)}
+                        disabled={resendingEmailFor === driver.id}
+                      >
+                        {resendingEmailFor === driver.id ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Mail className="h-4 w-4 mr-2" />
+                        )}
+                        {resendingEmailFor === driver.id ? 'Verzenden...' : 'Verstuur Email'}
                       </Button>
                     )}
                   </div>
