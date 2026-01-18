@@ -1,24 +1,19 @@
 import { CheckCircle2, Radio, WifiOff, LayoutDashboard } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-const pillars = [
-  {
-    icon: Radio,
-    title: "Automatische ritregistratie",
-    description: "Elke rit wordt direct en real-time doorgestuurd naar Chiron. Geen handwerk, geen fouten."
-  },
-  {
-    icon: WifiOff,
-    title: "Offline-modus",
-    description: "Geen internetverbinding? Geen probleem. Ritten worden lokaal opgeslagen en automatisch gesynchroniseerd."
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Centraal dashboard",
-    description: "Alle voertuigen, chauffeurs en ritten op één plek. Volledig overzicht, altijd en overal."
-  }
-];
+const pillarIcons = [Radio, WifiOff, LayoutDashboard];
 
 const SolutionSection = () => {
+  const { t } = useTranslation();
+
+  const pillarsData = t('solution.pillars', { returnObjects: true }) as Array<{ title: string; description: string }>;
+  
+  const pillars = pillarsData.map((pillar, index) => ({
+    icon: pillarIcons[index],
+    title: pillar.title,
+    description: pillar.description
+  }));
+
   return (
     <section className="px-6 py-24">
       <div className="max-w-6xl mx-auto">
@@ -26,14 +21,13 @@ const SolutionSection = () => {
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
             <CheckCircle2 className="w-4 h-4 text-primary" />
-            <span className="text-sm text-primary font-medium">De oplossing</span>
+            <span className="text-sm text-primary font-medium">{t('solution.badge')}</span>
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            APEX Tracker lost dit allemaal op
+            {t('solution.title')}
           </h2>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Een platform dat ritten automatisch, real-time en foutloos registreert bij Chiron. 
-            Zonder dat u of uw chauffeurs er iets voor hoeven te doen.
+            {t('solution.subtitle')}
           </p>
         </div>
 

@@ -6,45 +6,30 @@ import {
   Bell,
   CheckCircle2
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-const benefits = [
-  {
-    icon: Clock,
-    text: "Geen handmatige ritinvoer meer nodig"
-  },
-  {
-    icon: ShieldCheck,
-    text: "0% registratiefouten, 100% compliant"
-  },
-  {
-    icon: BarChart3,
-    text: "Real-time inzicht in alle ritten"
-  },
-  {
-    icon: CheckCircle2,
-    text: "Geen technische kennis vereist"
-  },
-  {
-    icon: Smartphone,
-    text: "Werkt op elke smartphone"
-  },
-  {
-    icon: Bell,
-    text: "Automatische documenten-herinneringen"
-  }
-];
+const benefitIcons = [Clock, ShieldCheck, BarChart3, CheckCircle2, Smartphone, Bell];
 
 const BenefitsSection = () => {
+  const { t } = useTranslation();
+
+  const benefitTexts = t('benefits.items', { returnObjects: true }) as string[];
+  
+  const benefits = benefitTexts.map((text, index) => ({
+    icon: benefitIcons[index],
+    text
+  }));
+
   return (
     <section className="px-6 py-24">
       <div className="max-w-6xl mx-auto">
         {/* Section header */}
         <div className="text-center mb-16 space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-            Waarom taxibedrijven kiezen voor APEX Tracker
+            {t('benefits.title')}
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Alles wat u nodig heeft voor foutloze ritregistratie
+            {t('benefits.subtitle')}
           </p>
         </div>
 

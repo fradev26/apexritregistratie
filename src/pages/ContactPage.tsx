@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, Send, Mail, Phone, MapPin, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,20 +15,29 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import apexLogo from "@/assets/apex-logo.png";
 
-const contactSchema = z.object({
-  name: z.string().min(2, "Naam moet minimaal 2 karakters bevatten").max(100),
-  email: z.string().email("Ongeldig e-mailadres").max(255),
-  company: z.string().max(100).optional().or(z.literal("")),
-  phone: z.string().max(20).optional().or(z.literal("")),
-  subject: z.string().min(1, "Selecteer een onderwerp"),
-  message: z.string().min(10, "Bericht moet minimaal 10 karakters bevatten").max(2000),
-});
-
-type ContactFormValues = z.infer<typeof contactSchema>;
+type ContactFormValues = {
+  name: string;
+  email: string;
+  company: string;
+  phone: string;
+  subject: string;
+  message: string;
+};
 
 const ContactPage = () => {
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  // Create schema with translations
+  const contactSchema = z.object({
+    name: z.string().min(2, t('contact.validation.nameMin')).max(100),
+    email: z.string().email(t('contact.validation.emailInvalid')).max(255),
+    company: z.string().max(100).optional().or(z.literal("")),
+    phone: z.string().max(20).optional().or(z.literal("")),
+    subject: z.string().min(1, t('contact.validation.subjectRequired')),
+    message: z.string().min(10, t('contact.validation.messageMin')).max(2000),
+  });
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
@@ -57,19 +67,28 @@ const ContactPage = () => {
 
       if (error) {
         console.error("Contact form error:", error);
-        toast.error("Er is iets misgegaan. Probeer het later opnieuw.");
+        toast.error(t('errors.generic'));
         return;
       }
 
       setIsSubmitted(true);
-      toast.success("Uw bericht is verzonden!");
+      toast.success(t('common.success'));
     } catch (error) {
       console.error("Unexpected error:", error);
-      toast.error("Er is iets misgegaan. Probeer het later opnieuw.");
+      toast.error(t('errors.generic'));
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const subjects = [
+    { value: t('contact.subjects.general'), label: t('contact.subjects.general') },
+    { value: t('contact.subjects.pricing'), label: t('contact.subjects.pricing') },
+    { value: t('contact.subjects.technical'), label: t('contact.subjects.technical') },
+    { value: t('contact.subjects.demo'), label: t('contact.subjects.demo') },
+    { value: t('contact.subjects.billing'), label: t('contact.subjects.billing') },
+    { value: t('contact.subjects.other'), label: t('contact.subjects.other') },
+  ];
 
   return (
     <div className="min-h-screen bg-background">
@@ -83,7 +102,7 @@ const ContactPage = () => {
           <Button variant="ghost" asChild>
             <Link to="/" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
-              Terug
+              {t('common.back')}
             </Link>
           </Button>
         </div>
@@ -94,10 +113,10 @@ const ContactPage = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Neem contact met ons op
+              {t('contact.title')}
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Heeft u vragen over APEX Tracker of onze diensten? Wij helpen u graag verder.
+              {t('contact.subtitle')}
             </p>
           </div>
 
@@ -110,7 +129,7 @@ const ContactPage = () => {
                     <Mail className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">E-mail</h3>
+                    <h3 className="font-semibold text-foreground mb-1">{t('contact.info.email')}</h3>
                     <p className="text-sm text-muted-foreground">support@apextracker.be</p>
                   </div>
                 </CardContent>
@@ -122,9 +141,9 @@ const ContactPage = () => {
                     <Phone className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">Telefoon</h3>
+                    <h3 className="font-semibold text-foreground mb-1">{t('contact.info.phone')}</h3>
                     <p className="text-sm text-muted-foreground">+32 (0)2 123 45 67</p>
-                    <p className="text-xs text-muted-foreground mt-1">Ma-Vr: 9:00 - 17:00</p>
+                    <p className="text-xs text-muted-foreground mt-1">{t('contact.info.hours')}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -135,9 +154,9 @@ const ContactPage = () => {
                     <MapPin className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">Adres</h3>
+                    <h3 className="font-semibold text-foreground mb-1">{t('contact.info.address')}</h3>
                     <p className="text-sm text-muted-foreground">
-                      Brussel, België
+                      {t('contact.info.location')}
                     </p>
                   </div>
                 </CardContent>
@@ -145,7 +164,7 @@ const ContactPage = () => {
 
               <div className="p-4 bg-muted/30 rounded-lg">
                 <p className="text-sm text-muted-foreground">
-                  <strong className="text-foreground">Reactietijd:</strong> Wij streven ernaar om binnen 1-2 werkdagen te reageren op uw bericht.
+                  <strong className="text-foreground">{t('contact.info.phone')}:</strong> {t('contact.responseTime')}
                 </p>
               </div>
             </div>
@@ -154,9 +173,9 @@ const ContactPage = () => {
             <div className="lg:col-span-2">
               <Card>
                 <CardHeader>
-                  <CardTitle>Stuur ons een bericht</CardTitle>
+                  <CardTitle>{t('contact.sendMessage')}</CardTitle>
                   <CardDescription>
-                    Vul het formulier in en wij nemen zo snel mogelijk contact met u op.
+                    {t('contact.formSubtitle')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -166,11 +185,10 @@ const ContactPage = () => {
                         <CheckCircle2 className="w-8 h-8 text-primary" />
                       </div>
                       <h3 className="text-xl font-semibold text-foreground">
-                        Bedankt voor uw bericht!
+                        {t('contact.success.title')}
                       </h3>
                       <p className="text-muted-foreground max-w-md mx-auto">
-                        Wij hebben uw bericht ontvangen en zullen zo snel mogelijk contact met u opnemen.
-                        U ontvangt een bevestiging per e-mail.
+                        {t('contact.success.message')}
                       </p>
                       <Button 
                         variant="outline" 
@@ -179,7 +197,7 @@ const ContactPage = () => {
                           form.reset();
                         }}
                       >
-                        Nieuw bericht versturen
+                        {t('contact.success.newMessage')}
                       </Button>
                     </div>
                   ) : (
@@ -191,9 +209,9 @@ const ContactPage = () => {
                             name="name"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Naam *</FormLabel>
+                                <FormLabel>{t('contact.labels.name')} *</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Uw naam" {...field} />
+                                  <Input placeholder={t('contact.placeholders.name')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -205,9 +223,9 @@ const ContactPage = () => {
                             name="email"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>E-mailadres *</FormLabel>
+                                <FormLabel>{t('contact.labels.email')} *</FormLabel>
                                 <FormControl>
-                                  <Input type="email" placeholder="uw@email.be" {...field} />
+                                  <Input type="email" placeholder={t('contact.placeholders.email')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -221,9 +239,9 @@ const ContactPage = () => {
                             name="company"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Bedrijfsnaam</FormLabel>
+                                <FormLabel>{t('contact.labels.company')}</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Uw bedrijf (optioneel)" {...field} />
+                                  <Input placeholder={t('contact.placeholders.company')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -235,9 +253,9 @@ const ContactPage = () => {
                             name="phone"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Telefoonnummer</FormLabel>
+                                <FormLabel>{t('contact.labels.phone')}</FormLabel>
                                 <FormControl>
-                                  <Input type="tel" placeholder="+32 123 45 67 89" {...field} />
+                                  <Input type="tel" placeholder={t('contact.placeholders.phone')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -250,20 +268,19 @@ const ContactPage = () => {
                           name="subject"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Onderwerp *</FormLabel>
+                              <FormLabel>{t('contact.labels.subject')} *</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                   <SelectTrigger>
-                                    <SelectValue placeholder="Selecteer een onderwerp" />
+                                    <SelectValue placeholder={t('contact.placeholders.subject')} />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  <SelectItem value="Algemene vraag">Algemene vraag</SelectItem>
-                                  <SelectItem value="Prijs informatie">Prijs informatie</SelectItem>
-                                  <SelectItem value="Technische ondersteuning">Technische ondersteuning</SelectItem>
-                                  <SelectItem value="Demo aanvragen">Demo aanvragen</SelectItem>
-                                  <SelectItem value="Facturatie">Facturatie</SelectItem>
-                                  <SelectItem value="Anders">Anders</SelectItem>
+                                  {subjects.map((subject) => (
+                                    <SelectItem key={subject.value} value={subject.value}>
+                                      {subject.label}
+                                    </SelectItem>
+                                  ))}
                                 </SelectContent>
                               </Select>
                               <FormMessage />
@@ -276,10 +293,10 @@ const ContactPage = () => {
                           name="message"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Bericht *</FormLabel>
+                              <FormLabel>{t('contact.labels.message')} *</FormLabel>
                               <FormControl>
                                 <Textarea 
-                                  placeholder="Beschrijf uw vraag of opmerking..."
+                                  placeholder={t('contact.placeholders.message')}
                                   className="min-h-[150px] resize-none"
                                   {...field} 
                                 />
@@ -297,12 +314,12 @@ const ContactPage = () => {
                           {isSubmitting ? (
                             <>
                               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              Bezig met verzenden...
+                              {t('contact.submitting')}
                             </>
                           ) : (
                             <>
                               <Send className="w-4 h-4 mr-2" />
-                              Verstuur bericht
+                              {t('contact.submit')}
                             </>
                           )}
                         </Button>
@@ -319,16 +336,16 @@ const ContactPage = () => {
       {/* Footer */}
       <footer className="border-t border-border/50 px-6 py-8 mt-12">
         <div className="max-w-6xl mx-auto text-center text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.</p>
+          <p>© {new Date().getFullYear()} APEX Tracker. {t('footer.copyright')}</p>
           <div className="flex justify-center gap-4 mt-4">
             <Link to="/algemene-voorwaarden" className="hover:text-primary transition-colors">
-              Algemene Voorwaarden
+              {t('footer.terms')}
             </Link>
             <Link to="/privacybeleid" className="hover:text-primary transition-colors">
-              Privacybeleid
+              {t('footer.privacy')}
             </Link>
             <Link to="/cookiebeleid" className="hover:text-primary transition-colors">
-              Cookiebeleid
+              {t('footer.cookies')}
             </Link>
           </div>
         </div>

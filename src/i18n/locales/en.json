@@ -66,6 +66,307 @@
     "invalidCredentials": "Invalid credentials",
     "sessionExpired": "Your session has expired. Please sign in again."
   },
+  "hero": {
+    "tagline": "Automatic Chiron trip registration",
+    "headline1": "Never stress about",
+    "headline2": "trip registration",
+    "headline3": "Automatically compliant with Chiron",
+    "subtext": "Stop manual data entry. Avoid fines. APEX Tracker automatically registers every trip error-free with the Flemish government.",
+    "ctaPrimary": "Start with APEX Tracker",
+    "ctaSecondary": "See how it works",
+    "pricingTeaser": "From",
+    "perVehicleMonth": "/vehicle/month",
+    "viewAllPrices": "View all prices →"
+  },
+  "trustIndicators": {
+    "compliant": "100% Chiron API compliant",
+    "noTechKnowledge": "No technical knowledge required",
+    "personalSupport": "Personal support"
+  },
+  "problem": {
+    "title": "Sound familiar?",
+    "subtitle": "These problems cost you money and peace of mind",
+    "items": [
+      "Hours lost on manual data entry",
+      "Registration errors = official warnings",
+      "Stress at every inspection",
+      "Chaos in your trip administration",
+      "Drivers who 'forget' trips",
+      "No overview, no control"
+    ],
+    "consequencesTitle": "What if a trip is not correctly registered?",
+    "consequences": [
+      "Administrative fines up to €500 per violation",
+      "Possible suspension of your operating license",
+      "Time-consuming correspondence with authorities",
+      "Reputation damage during inspections"
+    ]
+  },
+  "solution": {
+    "badge": "The solution",
+    "title": "APEX Tracker solves all of this",
+    "subtitle": "A platform that registers trips automatically, in real-time and error-free with Chiron. Without you or your drivers having to do anything.",
+    "pillars": [
+      {
+        "title": "Automatic trip registration",
+        "description": "Every trip is transmitted directly and in real-time to Chiron. No manual work, no errors."
+      },
+      {
+        "title": "Offline mode",
+        "description": "No internet connection? No problem. Trips are stored locally and automatically synchronized."
+      },
+      {
+        "title": "Central dashboard",
+        "description": "All vehicles, drivers and trips in one place. Complete overview, always and everywhere."
+      }
+    ]
+  },
+  "benefits": {
+    "title": "Why taxi companies choose APEX Tracker",
+    "subtitle": "Everything you need for error-free trip registration",
+    "items": [
+      "No more manual trip entry needed",
+      "0% registration errors, 100% compliant",
+      "Real-time insight into all trips",
+      "No technical knowledge required",
+      "Works on every smartphone",
+      "Automatic document reminders"
+    ]
+  },
+  "pricing": {
+    "badge": "Transparent pricing",
+    "title": "Choose your plan",
+    "subtitle": "No hidden costs. Start today and save time and money on your trip registration.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "savePercent": "Save 17%",
+    "perVehicle": "/vehicle/month",
+    "startNow": "Start now",
+    "recommended": "Recommended",
+    "vehicleCount": "vehicles",
+    "vehicleSingular": "vehicle",
+    "calculate": "Calculate your price",
+    "calculateSubtitle": "Adjust the number of vehicles to see your monthly costs",
+    "numberOfVehicles": "Number of vehicles",
+    "monthlyTotal": "Monthly",
+    "yearlyTotal": "Yearly",
+    "savePerYear": "Save €{{amount}}/year",
+    "startWith": "Start with {{count}} vehicle",
+    "startWithPlural": "Start with {{count}} vehicles",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "vehicles": "1",
+        "features": [
+          "1 vehicle",
+          "Automatic Chiron sync",
+          "Basic dashboard",
+          "Email support"
+        ]
+      },
+      "team": {
+        "name": "Team",
+        "vehicles": "2-5",
+        "features": [
+          "2-5 vehicles",
+          "Automatic Chiron sync",
+          "Extended dashboard",
+          "Driver app",
+          "Priority support"
+        ]
+      },
+      "professional": {
+        "name": "Professional",
+        "vehicles": "6-10",
+        "features": [
+          "6-10 vehicles",
+          "Automatic Chiron sync",
+          "Advanced dashboard",
+          "Driver app",
+          "API access",
+          "Phone support"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "vehicles": "11+",
+        "features": [
+          "Unlimited vehicles",
+          "Automatic Chiron sync",
+          "Full dashboard",
+          "Driver app",
+          "API access",
+          "Dedicated support",
+          "Custom integrations"
+        ]
+      }
+    }
+  },
+  "steps": {
+    "title": "How it works",
+    "subtitle": "From signup to compliant registration — we guide you every step of the way",
+    "items": [
+      {
+        "title": "Register",
+        "description": "Fill in your company details and upload your operating license."
+      },
+      {
+        "title": "Connect API",
+        "description": "Enter your Chiron API credentials. We're happy to help."
+      },
+      {
+        "title": "Choose Plan",
+        "description": "Select the number of vehicles for your fleet."
+      },
+      {
+        "title": "Set Up Fleet",
+        "description": "Add vehicles with the required documents."
+      },
+      {
+        "title": "Personnel",
+        "description": "Register drivers with their documents."
+      },
+      {
+        "title": "Activate & Pay",
+        "description": "Create driver accounts and activate your subscription."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "subtitle": "Everything you need to know about APEX Tracker",
+    "items": [
+      {
+        "question": "Is trip registration via Chiron mandatory?",
+        "answer": "Yes, every Flemish taxi operator is legally required to register trips via the Chiron API. This is stipulated in the Flemish Decree on individual paid passenger transport."
+      },
+      {
+        "question": "Does it take a long time to set up APEX Tracker?",
+        "answer": "The setup consists of a few simple steps: registration, API connection, and adding vehicles and drivers. We guide you through each step and are ready to help."
+      },
+      {
+        "question": "How much does APEX Tracker cost?",
+        "answer": "APEX Tracker works with a monthly subscription per vehicle. The base price is €69.95 excl. VAT per vehicle. For multiple vehicles, volume discounts apply: 2-5 vehicles €59.95, 6-10 vehicles €49.95, and 11+ vehicles €39.95 per vehicle. Multiple drivers can share the same vehicle at no extra cost."
+      },
+      {
+        "question": "Is my data secure?",
+        "answer": "Absolutely. We use bank-grade encryption (AES-256) and comply with all GDPR requirements. Your data is stored in secure European data centers."
+      },
+      {
+        "question": "What if there's no internet connection?",
+        "answer": "The APEX Tracker app works fully offline. Trips are stored locally on the driver's device and automatically synchronized when the connection is restored."
+      },
+      {
+        "question": "Can I try APEX Tracker first?",
+        "answer": "Yes! After registration, you can start immediately and explore the platform. We guide you through each step of the setup."
+      }
+    ]
+  },
+  "registration": {
+    "title": "Start today",
+    "subtitle": "Create your account now and get started",
+    "labels": {
+      "companyName": "Company name",
+      "kboNumber": "KBO number",
+      "btwNumber": "VAT number",
+      "contactName": "Contact person",
+      "contactEmail": "Email address",
+      "contactPhone": "Phone number",
+      "acceptTerms": "I agree to the",
+      "termsLink": "Terms and Conditions",
+      "and": "and the",
+      "privacyLink": "Privacy Policy"
+    },
+    "placeholders": {
+      "companyName": "Your Taxi Ltd",
+      "kboNumber": "0123456789",
+      "btwNumber": "BE0123456789",
+      "contactName": "John Smith",
+      "contactEmail": "info@yourtaxi.be",
+      "contactPhone": "+32 123 45 67 89"
+    },
+    "validation": {
+      "companyNameMin": "Company name must be at least 2 characters",
+      "kboFormat": "KBO number must contain exactly 10 digits",
+      "kboFormatAlt": "Invalid KBO format",
+      "btwFormat": "VAT number must have the format BE + 10 digits",
+      "contactNameMin": "Contact person must be at least 2 characters",
+      "emailInvalid": "Invalid email address",
+      "phoneMin": "Phone number must contain at least 9 digits",
+      "acceptTermsRequired": "You must agree to the terms"
+    },
+    "submit": "Create my account",
+    "submitting": "Creating account...",
+    "securityNote": "Your data is secure and will not be shared",
+    "success": {
+      "title": "Your account has been created!",
+      "checkEmail": "Check your email for the next steps",
+      "emailSent": "We've sent you an email with a link to set your password. After that, you can start using your dashboard right away.",
+      "noEmail": "Didn't receive an email? Check your spam folder or contact us."
+    }
+  },
+  "footer": {
+    "ctaTitle": "Ready to become compliant?",
+    "registerNow": "Register now",
+    "contactUs": "Contact us",
+    "terms": "Terms and Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "cookiePrefs": "Cookie preferences",
+    "copyright": "All rights reserved",
+    "contact": "Contact"
+  },
+  "contact": {
+    "title": "Contact us",
+    "subtitle": "Have questions about APEX Tracker or our services? We're happy to help.",
+    "labels": {
+      "name": "Name",
+      "email": "Email address",
+      "company": "Company name",
+      "phone": "Phone number",
+      "subject": "Subject",
+      "message": "Message"
+    },
+    "placeholders": {
+      "name": "Your name",
+      "email": "your@email.com",
+      "company": "Your company (optional)",
+      "phone": "+32 123 45 67 89",
+      "subject": "Select a subject",
+      "message": "Describe your question or comment..."
+    },
+    "subjects": {
+      "general": "General question",
+      "pricing": "Pricing information",
+      "technical": "Technical support",
+      "demo": "Request a demo",
+      "billing": "Billing",
+      "other": "Other"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 2 characters",
+      "emailInvalid": "Invalid email address",
+      "subjectRequired": "Please select a subject",
+      "messageMin": "Message must be at least 10 characters"
+    },
+    "submit": "Send message",
+    "submitting": "Sending...",
+    "sendMessage": "Send us a message",
+    "formSubtitle": "Fill out the form and we'll get back to you as soon as possible.",
+    "responseTime": "We aim to respond to your message within 1-2 business days.",
+    "success": {
+      "title": "Thank you for your message!",
+      "message": "We have received your message and will contact you as soon as possible. You will receive a confirmation by email.",
+      "newMessage": "Send new message"
+    },
+    "info": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "hours": "Mon-Fri: 9:00 AM - 5:00 PM",
+      "location": "Brussels, Belgium"
+    }
+  },
   "landing": {
     "hero": {
       "title": "Trip Registration for Flanders",

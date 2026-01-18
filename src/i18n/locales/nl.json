@@ -66,6 +66,307 @@
     "invalidCredentials": "Ongeldige inloggegevens",
     "sessionExpired": "Uw sessie is verlopen. Log opnieuw in."
   },
+  "hero": {
+    "tagline": "Automatische Chiron ritregistratie",
+    "headline1": "Nooit meer stress over",
+    "headline2": "ritregistratie",
+    "headline3": "Automatisch compliant met Chiron",
+    "subtext": "Stop met handmatig invoeren. Voorkom boetes. APEX Tracker registreert elke rit automatisch en foutloos bij de Vlaamse overheid.",
+    "ctaPrimary": "Start nu met APEX Tracker",
+    "ctaSecondary": "Bekijk hoe het werkt",
+    "pricingTeaser": "Vanaf",
+    "perVehicleMonth": "/voertuig/maand",
+    "viewAllPrices": "Bekijk alle prijzen →"
+  },
+  "trustIndicators": {
+    "compliant": "100% Chiron API compliant",
+    "noTechKnowledge": "Geen technische kennis nodig",
+    "personalSupport": "Persoonlijke ondersteuning"
+  },
+  "problem": {
+    "title": "Herkenbaar?",
+    "subtitle": "Deze problemen kosten u geld én uw gemoedsrust",
+    "items": [
+      "Uren kwijt aan handmatige invoer",
+      "Registratiefouten = officiële waarschuwingen",
+      "Stress bij elke controle",
+      "Chaos in uw rittenadministratie",
+      "Chauffeurs die ritten 'vergeten'",
+      "Geen overzicht, geen controle"
+    ],
+    "consequencesTitle": "Wat als een rit niet correct wordt geregistreerd?",
+    "consequences": [
+      "Administratieve boetes tot €500 per overtreding",
+      "Mogelijke schorsing van uw exploitatievergunning",
+      "Tijdrovende correspondentie met de overheid",
+      "Reputatieschade bij controles"
+    ]
+  },
+  "solution": {
+    "badge": "De oplossing",
+    "title": "APEX Tracker lost dit allemaal op",
+    "subtitle": "Een platform dat ritten automatisch, real-time en foutloos registreert bij Chiron. Zonder dat u of uw chauffeurs er iets voor hoeven te doen.",
+    "pillars": [
+      {
+        "title": "Automatische ritregistratie",
+        "description": "Elke rit wordt direct en real-time doorgestuurd naar Chiron. Geen handwerk, geen fouten."
+      },
+      {
+        "title": "Offline-modus",
+        "description": "Geen internetverbinding? Geen probleem. Ritten worden lokaal opgeslagen en automatisch gesynchroniseerd."
+      },
+      {
+        "title": "Centraal dashboard",
+        "description": "Alle voertuigen, chauffeurs en ritten op één plek. Volledig overzicht, altijd en overal."
+      }
+    ]
+  },
+  "benefits": {
+    "title": "Waarom taxibedrijven kiezen voor APEX Tracker",
+    "subtitle": "Alles wat u nodig heeft voor foutloze ritregistratie",
+    "items": [
+      "Geen handmatige ritinvoer meer nodig",
+      "0% registratiefouten, 100% compliant",
+      "Real-time inzicht in alle ritten",
+      "Geen technische kennis vereist",
+      "Werkt op elke smartphone",
+      "Automatische documenten-herinneringen"
+    ]
+  },
+  "pricing": {
+    "badge": "Transparante prijzen",
+    "title": "Kies uw abonnement",
+    "subtitle": "Geen verborgen kosten. Start vandaag nog en bespaar tijd en geld op uw ritregistratie.",
+    "monthly": "Maandelijks",
+    "yearly": "Jaarlijks",
+    "savePercent": "Bespaar 17%",
+    "perVehicle": "/voertuig/maand",
+    "startNow": "Start nu",
+    "recommended": "Aanbevolen",
+    "vehicleCount": "voertuigen",
+    "vehicleSingular": "voertuig",
+    "calculate": "Bereken uw prijs",
+    "calculateSubtitle": "Pas het aantal voertuigen aan om uw maandelijkse kosten te zien",
+    "numberOfVehicles": "Aantal voertuigen",
+    "monthlyTotal": "Maandelijks",
+    "yearlyTotal": "Jaarlijks",
+    "savePerYear": "Bespaar €{{amount}}/jaar",
+    "startWith": "Start met {{count}} voertuig",
+    "startWithPlural": "Start met {{count}} voertuigen",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "vehicles": "1",
+        "features": [
+          "1 voertuig",
+          "Automatische Chiron sync",
+          "Basis dashboard",
+          "Email support"
+        ]
+      },
+      "team": {
+        "name": "Team",
+        "vehicles": "2-5",
+        "features": [
+          "2-5 voertuigen",
+          "Automatische Chiron sync",
+          "Uitgebreid dashboard",
+          "Chauffeur app",
+          "Prioriteit support"
+        ]
+      },
+      "professional": {
+        "name": "Professional",
+        "vehicles": "6-10",
+        "features": [
+          "6-10 voertuigen",
+          "Automatische Chiron sync",
+          "Geavanceerd dashboard",
+          "Chauffeur app",
+          "API toegang",
+          "Telefoon support"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "vehicles": "11+",
+        "features": [
+          "Onbeperkt voertuigen",
+          "Automatische Chiron sync",
+          "Volledig dashboard",
+          "Chauffeur app",
+          "API toegang",
+          "Dedicated support",
+          "Custom integraties"
+        ]
+      }
+    }
+  },
+  "steps": {
+    "title": "Zo werkt het",
+    "subtitle": "Van aanmelding tot compliant registreren — wij begeleiden u bij elke stap",
+    "items": [
+      {
+        "title": "Registreren",
+        "description": "Vul uw bedrijfsgegevens in en upload uw exploitatievergunning."
+      },
+      {
+        "title": "API Koppelen",
+        "description": "Voer uw Chiron API credentials in. Wij helpen u graag."
+      },
+      {
+        "title": "Plan Kiezen",
+        "description": "Kies het aantal voertuigen voor uw vloot."
+      },
+      {
+        "title": "Vloot Opzetten",
+        "description": "Voeg voertuigen toe met de vereiste documenten."
+      },
+      {
+        "title": "Personeel",
+        "description": "Registreer chauffeurs met hun documenten."
+      },
+      {
+        "title": "Activeren & Betalen",
+        "description": "Maak driver accounts aan en activeer uw abonnement."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Veelgestelde vragen",
+    "subtitle": "Alles wat u moet weten over APEX Tracker",
+    "items": [
+      {
+        "question": "Is ritregistratie via Chiron verplicht?",
+        "answer": "Ja, elke Vlaamse taxiexploitant is wettelijk verplicht om ritten te registreren via de Chiron API. Dit is vastgelegd in het Vlaams Decreet betreffende het individueel bezoldigd personenvervoer."
+      },
+      {
+        "question": "Kost het veel tijd om APEX Tracker op te zetten?",
+        "answer": "De setup bestaat uit een paar eenvoudige stappen: registratie, API-koppeling, en het toevoegen van voertuigen en chauffeurs. Wij begeleiden u bij elke stap en staan klaar om te helpen."
+      },
+      {
+        "question": "Wat kost APEX Tracker?",
+        "answer": "APEX Tracker werkt met een maandelijks abonnement per voertuig. De basisprijs is €69,95 excl. BTW per voertuig. Bij meerdere voertuigen geldt staffelkorting: 2-5 voertuigen €59,95, 6-10 voertuigen €49,95, en 11+ voertuigen €39,95 per voertuig. Meerdere chauffeurs kunnen hetzelfde voertuig delen zonder extra kosten."
+      },
+      {
+        "question": "Is mijn data veilig?",
+        "answer": "Absoluut. Wij gebruiken bankwaardige encryptie (AES-256) en voldoen aan alle GDPR-vereisten. Uw data wordt opgeslagen in beveiligde Europese datacenters."
+      },
+      {
+        "question": "Wat als er geen internetverbinding is?",
+        "answer": "De APEX Tracker app werkt volledig offline. Ritten worden lokaal opgeslagen op het toestel van de chauffeur en automatisch gesynchroniseerd zodra er weer verbinding is."
+      },
+      {
+        "question": "Kan ik APEX Tracker eerst uitproberen?",
+        "answer": "Ja! Na registratie kunt u direct aan de slag en het platform verkennen. We begeleiden u bij elke stap van de setup."
+      }
+    ]
+  },
+  "registration": {
+    "title": "Start vandaag nog",
+    "subtitle": "Maak direct uw account aan en ga aan de slag",
+    "labels": {
+      "companyName": "Bedrijfsnaam",
+      "kboNumber": "KBO-nummer",
+      "btwNumber": "BTW-nummer",
+      "contactName": "Contactpersoon",
+      "contactEmail": "E-mailadres",
+      "contactPhone": "Telefoonnummer",
+      "acceptTerms": "Ik ga akkoord met de",
+      "termsLink": "Algemene Voorwaarden",
+      "and": "en het",
+      "privacyLink": "Privacybeleid"
+    },
+    "placeholders": {
+      "companyName": "Uw Taxi BV",
+      "kboNumber": "0123456789",
+      "btwNumber": "BE0123456789",
+      "contactName": "Jan Janssen",
+      "contactEmail": "info@uwtaxi.be",
+      "contactPhone": "+32 123 45 67 89"
+    },
+    "validation": {
+      "companyNameMin": "Bedrijfsnaam moet minimaal 2 karakters bevatten",
+      "kboFormat": "KBO-nummer moet exact 10 cijfers bevatten",
+      "kboFormatAlt": "Ongeldig KBO-formaat",
+      "btwFormat": "BTW-nummer moet het formaat BE + 10 cijfers hebben",
+      "contactNameMin": "Contactpersoon moet minimaal 2 karakters bevatten",
+      "emailInvalid": "Ongeldig e-mailadres",
+      "phoneMin": "Telefoonnummer moet minimaal 9 cijfers bevatten",
+      "acceptTermsRequired": "U moet akkoord gaan met de voorwaarden"
+    },
+    "submit": "Mijn account aanmaken",
+    "submitting": "Account aanmaken...",
+    "securityNote": "Uw gegevens zijn veilig en worden niet gedeeld",
+    "success": {
+      "title": "Uw account is aangemaakt!",
+      "checkEmail": "Check uw email voor de volgende stappen",
+      "emailSent": "We hebben u een email gestuurd met een link om uw wachtwoord in te stellen. Daarna kunt u direct aan de slag met uw dashboard.",
+      "noEmail": "Geen email ontvangen? Check uw spam folder of neem contact met ons op."
+    }
+  },
+  "footer": {
+    "ctaTitle": "Klaar om compliant te worden?",
+    "registerNow": "Registreer nu",
+    "contactUs": "Neem contact op",
+    "terms": "Algemene Voorwaarden",
+    "privacy": "Privacybeleid",
+    "cookies": "Cookiebeleid",
+    "cookiePrefs": "Cookie-voorkeuren",
+    "copyright": "Alle rechten voorbehouden",
+    "contact": "Contact"
+  },
+  "contact": {
+    "title": "Neem contact met ons op",
+    "subtitle": "Heeft u vragen over APEX Tracker of onze diensten? Wij helpen u graag verder.",
+    "labels": {
+      "name": "Naam",
+      "email": "E-mailadres",
+      "company": "Bedrijfsnaam",
+      "phone": "Telefoonnummer",
+      "subject": "Onderwerp",
+      "message": "Bericht"
+    },
+    "placeholders": {
+      "name": "Uw naam",
+      "email": "uw@email.be",
+      "company": "Uw bedrijf (optioneel)",
+      "phone": "+32 123 45 67 89",
+      "subject": "Selecteer een onderwerp",
+      "message": "Beschrijf uw vraag of opmerking..."
+    },
+    "subjects": {
+      "general": "Algemene vraag",
+      "pricing": "Prijs informatie",
+      "technical": "Technische ondersteuning",
+      "demo": "Demo aanvragen",
+      "billing": "Facturatie",
+      "other": "Anders"
+    },
+    "validation": {
+      "nameMin": "Naam moet minimaal 2 karakters bevatten",
+      "emailInvalid": "Ongeldig e-mailadres",
+      "subjectRequired": "Selecteer een onderwerp",
+      "messageMin": "Bericht moet minimaal 10 karakters bevatten"
+    },
+    "submit": "Verstuur bericht",
+    "submitting": "Bezig met verzenden...",
+    "sendMessage": "Stuur ons een bericht",
+    "formSubtitle": "Vul het formulier in en wij nemen zo snel mogelijk contact met u op.",
+    "responseTime": "Wij streven ernaar om binnen 1-2 werkdagen te reageren op uw bericht.",
+    "success": {
+      "title": "Bedankt voor uw bericht!",
+      "message": "Wij hebben uw bericht ontvangen en zullen zo snel mogelijk contact met u opnemen. U ontvangt een bevestiging per e-mail.",
+      "newMessage": "Nieuw bericht versturen"
+    },
+    "info": {
+      "email": "E-mail",
+      "phone": "Telefoon",
+      "address": "Adres",
+      "hours": "Ma-Vr: 9:00 - 17:00",
+      "location": "Brussel, België"
+    }
+  },
   "landing": {
     "hero": {
       "title": "Ritregistratie voor Vlaanderen",

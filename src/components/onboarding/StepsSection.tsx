@@ -1,55 +1,30 @@
 import { Building2, Plug, CreditCard, Car, Users, Rocket } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-const steps = [
-  {
-    number: "1",
-    icon: Building2,
-    title: "Registreren",
-    description: "Vul uw bedrijfsgegevens in en upload uw exploitatievergunning."
-  },
-  {
-    number: "2",
-    icon: Plug,
-    title: "API Koppelen",
-    description: "Voer uw Chiron API credentials in. Wij helpen u graag."
-  },
-  {
-    number: "3",
-    icon: CreditCard,
-    title: "Plan Kiezen",
-    description: "Kies het aantal voertuigen voor uw vloot."
-  },
-  {
-    number: "4",
-    icon: Car,
-    title: "Vloot Opzetten",
-    description: "Voeg voertuigen toe met de vereiste documenten."
-  },
-  {
-    number: "5",
-    icon: Users,
-    title: "Personeel",
-    description: "Registreer chauffeurs met hun documenten."
-  },
-  {
-    number: "6",
-    icon: Rocket,
-    title: "Activeren & Betalen",
-    description: "Maak driver accounts aan en activeer uw abonnement."
-  }
-];
+const stepIcons = [Building2, Plug, CreditCard, Car, Users, Rocket];
 
 const StepsSection = () => {
+  const { t } = useTranslation();
+
+  const stepsData = t('steps.items', { returnObjects: true }) as Array<{ title: string; description: string }>;
+  
+  const steps = stepsData.map((step, index) => ({
+    number: String(index + 1),
+    icon: stepIcons[index],
+    title: step.title,
+    description: step.description
+  }));
+
   return (
     <section id="how-it-works" className="px-6 py-24 bg-muted/30">
       <div className="max-w-7xl mx-auto">
         {/* Section header */}
         <div className="text-center mb-16 space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-            Zo werkt het
+            {t('steps.title')}
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Van aanmelding tot compliant registreren — wij begeleiden u bij elke stap
+            {t('steps.subtitle')}
           </p>
         </div>
 

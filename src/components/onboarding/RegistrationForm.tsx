@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,35 +13,45 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2, Building2, Mail } from "lucide-react";
 
-const registrationSchema = z.object({
-  company_name: z.string().min(2, "Bedrijfsnaam moet minimaal 2 karakters bevatten"),
-  kbo_number: z.string()
-    .regex(/^\d{10}$/, "KBO-nummer moet exact 10 cijfers bevatten")
-    .or(z.string().regex(/^\d{4}\.\d{3}\.\d{3}$/, "Ongeldig KBO-formaat")),
-  btw_number: z.string()
-    .regex(/^BE\d{10}$/, "BTW-nummer moet het formaat BE + 10 cijfers hebben")
-    .optional()
-    .or(z.literal("")),
-  contact_name: z.string().min(2, "Contactpersoon moet minimaal 2 karakters bevatten"),
-  contact_email: z.string().email("Ongeldig e-mailadres"),
-  contact_phone: z.string()
-    .min(9, "Telefoonnummer moet minimaal 9 cijfers bevatten")
-    .optional()
-    .or(z.literal("")),
-  acceptTerms: z.boolean().refine(val => val === true, {
-    message: "U moet akkoord gaan met de voorwaarden"
-  }),
-});
-
-type RegistrationFormValues = z.infer<typeof registrationSchema>;
+type RegistrationFormValues = {
+  company_name: string;
+  kbo_number: string;
+  btw_number: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string;
+  acceptTerms: boolean;
+};
 
 interface RegistrationFormProps {
   formRef: React.RefObject<HTMLDivElement>;
 }
 
 const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  // Create schema with translations
+  const registrationSchema = z.object({
+    company_name: z.string().min(2, t('registration.validation.companyNameMin')),
+    kbo_number: z.string()
+      .regex(/^\d{10}$/, t('registration.validation.kboFormat'))
+      .or(z.string().regex(/^\d{4}\.\d{3}\.\d{3}$/, t('registration.validation.kboFormatAlt'))),
+    btw_number: z.string()
+      .regex(/^BE\d{10}$/, t('registration.validation.btwFormat'))
+      .optional()
+      .or(z.literal("")),
+    contact_name: z.string().min(2, t('registration.validation.contactNameMin')),
+    contact_email: z.string().email(t('registration.validation.emailInvalid')),
+    contact_phone: z.string()
+      .min(9, t('registration.validation.phoneMin'))
+      .optional()
+      .or(z.literal("")),
+    acceptTerms: z.boolean().refine(val => val === true, {
+      message: t('registration.validation.acceptTermsRequired')
+    }),
+  });
 
   const form = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationSchema),
@@ -67,7 +78,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
     const timeoutId = setTimeout(() => {
       console.error('⏱️ Registration timeout after 30 seconds');
       setIsSubmitting(false);
-      toast.error("De aanvraag duurt te lang. Probeer het later opnieuw.");
+      toast.error(t('errors.generic'));
     }, 30000);
 
     try {
@@ -90,7 +101,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
       if (regError) {
         console.error("❌ Step 1 failed - Registration insert error:", regError);
-        toast.error(`Registratie fout: ${regError.message}`);
+        toast.error(`${t('errors.generic')}: ${regError.message}`);
         clearTimeout(timeoutId);
         return;
       }
@@ -113,7 +124,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
       if (companyInsertError) {
         console.error("❌ Step 2 failed - Company insert error:", companyInsertError);
-        toast.error(`Bedrijf aanmaken fout: ${companyInsertError.message}`);
+        toast.error(`${t('errors.generic')}: ${companyInsertError.message}`);
         clearTimeout(timeoutId);
         return;
       }
@@ -134,7 +145,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
       if (companySelectError || !company) {
         console.error("❌ Step 2b failed - Company select error:", companySelectError);
-        toast.error("Bedrijf aangemaakt maar kon niet worden opgehaald. Neem contact op met support.");
+        toast.error(t('errors.generic'));
         clearTimeout(timeoutId);
         return;
       }
@@ -156,8 +167,8 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         console.error('Manager data (may contain error details):', managerData);
         
         // Extract the actual error message from the response body if available
-        const errorMessage = managerData?.error || managerError.message || 'Onbekende fout';
-        toast.error(`Manager account fout: ${errorMessage}`);
+        const errorMessage = managerData?.error || managerError.message || t('errors.generic');
+        toast.error(errorMessage);
         clearTimeout(timeoutId);
         return;
       }
@@ -202,10 +213,10 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       console.log('🎉 Registration complete!');
       clearTimeout(timeoutId);
       setIsSubmitted(true);
-      toast.success("Account succesvol aangemaakt!");
+      toast.success(t('common.success'));
     } catch (error) {
       console.error("❌ Unexpected error during registration:", error);
-      toast.error("Er is een onverwachte fout opgetreden. Probeer het later opnieuw.");
+      toast.error(t('errors.generic'));
       clearTimeout(timeoutId);
     } finally {
       setIsSubmitting(false);
@@ -222,18 +233,17 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                 <CheckCircle2 className="w-10 h-10 text-primary" />
               </div>
               <h3 className="text-2xl font-bold text-foreground">
-                Uw account is aangemaakt!
+                {t('registration.success.title')}
               </h3>
               <div className="flex items-center justify-center gap-3 text-muted-foreground">
                 <Mail className="w-5 h-5" />
-                <p className="text-lg">Check uw email voor de volgende stappen</p>
+                <p className="text-lg">{t('registration.success.checkEmail')}</p>
               </div>
               <p className="text-muted-foreground leading-relaxed">
-                We hebben u een email gestuurd met een link om uw wachtwoord in te stellen. 
-                Daarna kunt u direct aan de slag met uw dashboard.
+                {t('registration.success.emailSent')}
               </p>
               <p className="text-sm text-muted-foreground pt-4 border-t">
-                Geen email ontvangen? Check uw spam folder of neem contact met ons op.
+                {t('registration.success.noEmail')}
               </p>
             </CardContent>
           </Card>
@@ -250,9 +260,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
               <Building2 className="w-7 h-7 text-primary" />
             </div>
-            <CardTitle className="text-2xl">Start vandaag nog</CardTitle>
+            <CardTitle className="text-2xl">{t('registration.title')}</CardTitle>
             <CardDescription className="text-base">
-              Maak direct uw account aan en ga aan de slag
+              {t('registration.subtitle')}
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 md:p-8">
@@ -263,9 +273,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                   name="company_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Bedrijfsnaam *</FormLabel>
+                      <FormLabel>{t('registration.labels.companyName')} *</FormLabel>
                       <FormControl>
-                        <Input placeholder="Uw Taxi BV" {...field} />
+                        <Input placeholder={t('registration.placeholders.companyName')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -278,9 +288,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                     name="kbo_number"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>KBO-nummer *</FormLabel>
+                        <FormLabel>{t('registration.labels.kboNumber')} *</FormLabel>
                         <FormControl>
-                          <Input placeholder="0123456789" {...field} />
+                          <Input placeholder={t('registration.placeholders.kboNumber')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -292,9 +302,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                     name="btw_number"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>BTW-nummer</FormLabel>
+                        <FormLabel>{t('registration.labels.btwNumber')}</FormLabel>
                         <FormControl>
-                          <Input placeholder="BE0123456789" {...field} />
+                          <Input placeholder={t('registration.placeholders.btwNumber')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -307,9 +317,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                   name="contact_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Contactpersoon *</FormLabel>
+                      <FormLabel>{t('registration.labels.contactName')} *</FormLabel>
                       <FormControl>
-                        <Input placeholder="Jan Janssen" {...field} />
+                        <Input placeholder={t('registration.placeholders.contactName')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -322,9 +332,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                     name="contact_email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>E-mailadres *</FormLabel>
+                        <FormLabel>{t('registration.labels.contactEmail')} *</FormLabel>
                         <FormControl>
-                          <Input type="email" placeholder="info@uwtaxi.be" {...field} />
+                          <Input type="email" placeholder={t('registration.placeholders.contactEmail')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -336,9 +346,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                     name="contact_phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Telefoonnummer</FormLabel>
+                        <FormLabel>{t('registration.labels.contactPhone')}</FormLabel>
                         <FormControl>
-                          <Input type="tel" placeholder="+32 123 45 67 89" {...field} />
+                          <Input type="tel" placeholder={t('registration.placeholders.contactPhone')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -359,21 +369,21 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                       </FormControl>
                       <div className="space-y-1 leading-none">
                         <FormLabel className="text-sm font-normal cursor-pointer">
-                          Ik ga akkoord met de{" "}
+                          {t('registration.labels.acceptTerms')}{" "}
                           <Link 
                             to="/algemene-voorwaarden" 
                             target="_blank" 
                             className="text-primary underline hover:no-underline"
                           >
-                            Algemene Voorwaarden
+                            {t('registration.labels.termsLink')}
                           </Link>{" "}
-                          en het{" "}
+                          {t('registration.labels.and')}{" "}
                           <Link 
                             to="/privacybeleid" 
                             target="_blank" 
                             className="text-primary underline hover:no-underline"
                           >
-                            Privacybeleid
+                            {t('registration.labels.privacyLink')}
                           </Link>
                           {" "}*
                         </FormLabel>
@@ -391,16 +401,16 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      Account aanmaken...
+                      {t('registration.submitting')}
                     </>
                   ) : (
-                    "Mijn account aanmaken"
+                    t('registration.submit')
                   )}
                 </Button>
 
                 <p className="text-center text-sm text-muted-foreground flex items-center justify-center gap-2">
                   <span className="inline-block w-4 h-4">🔒</span>
-                  Uw gegevens zijn veilig en worden niet gedeeld
+                  {t('registration.securityNote')}
                 </p>
               </form>
             </Form>
