@@ -32,6 +32,10 @@ let authInfoCache: { userId: string; info: AuthInfo; timestamp: number } | null 
 let currentFetchPromise: Promise<AuthInfo> | null = null;
 const CACHE_TTL = 60000; // 1 minute cache
 
+// Clear stale cache on page load to prevent role mismatch issues
+// This ensures fresh auth info is fetched after browser refresh
+authInfoCache = null;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
