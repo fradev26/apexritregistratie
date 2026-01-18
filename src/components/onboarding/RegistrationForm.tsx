@@ -57,11 +57,25 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
   const onSubmit = async (data: RegistrationFormValues) => {
     setIsSubmitting(true);
+    console.log('🚀 Starting registration...', { 
+      company: data.company_name, 
+      kbo: data.kbo_number,
+      email: data.contact_email 
+    });
+
+    // Timeout na 30 seconden
+    const timeoutId = setTimeout(() => {
+      console.error('⏱️ Registration timeout after 30 seconds');
+      setIsSubmitting(false);
+      toast.error("De aanvraag duurt te lang. Probeer het later opnieuw.");
+    }, 30000);
+
     try {
       // Clean KBO number (remove dots if present)
       const cleanKbo = data.kbo_number.replace(/\./g, "");
       
       // 1. Insert registration record (for tracking)
+      console.log('📝 Step 1: Inserting registration record...');
       const { error: regError } = await supabase
         .from("company_registrations")
         .insert({
@@ -75,13 +89,16 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         });
 
       if (regError) {
-        console.error("Registration insert error:", regError);
-        toast.error("Er is iets misgegaan. Probeer het later opnieuw.");
+        console.error("❌ Step 1 failed - Registration insert error:", regError);
+        toast.error(`Registratie fout: ${regError.message}`);
+        clearTimeout(timeoutId);
         return;
       }
+      console.log('✅ Step 1 complete: Registration record inserted');
 
-      // 2. Create company record directly
-      const { data: company, error: companyError } = await supabase
+      // 2. Create company record (split insert and select for RLS timing)
+      console.log('🏢 Step 2: Creating company record...');
+      const { error: companyInsertError } = await supabase
         .from("companies")
         .insert({
           name: data.company_name,
@@ -92,17 +109,39 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
           status: 'active',
           onboarding_step: 1,
           admin_verification_status: 'verified',
-        })
-        .select()
-        .single();
+        });
 
-      if (companyError) {
-        console.error("Company creation error:", companyError);
-        toast.error("Er is iets misgegaan bij het aanmaken van uw bedrijf.");
+      if (companyInsertError) {
+        console.error("❌ Step 2 failed - Company insert error:", companyInsertError);
+        toast.error(`Bedrijf aanmaken fout: ${companyInsertError.message}`);
+        clearTimeout(timeoutId);
         return;
       }
+      console.log('✅ Step 2a: Company record inserted, waiting for RLS...');
+
+      // Wait briefly for RLS policy timing
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Fetch the company using the RLS policy for recently created companies
+      console.log('🔍 Step 2b: Fetching company record...');
+      const { data: company, error: companySelectError } = await supabase
+        .from("companies")
+        .select()
+        .eq('kbo_number', cleanKbo)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (companySelectError || !company) {
+        console.error("❌ Step 2b failed - Company select error:", companySelectError);
+        toast.error("Bedrijf aangemaakt maar kon niet worden opgehaald. Neem contact op met support.");
+        clearTimeout(timeoutId);
+        return;
+      }
+      console.log('✅ Step 2 complete: Company created with ID:', company.id);
 
       // 3. Create manager user account
+      console.log('👤 Step 3: Creating manager user account...');
       const { data: managerData, error: managerError } = await supabase.functions.invoke('create-manager-user', {
         body: {
           companyId: company.id,
@@ -113,13 +152,16 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       });
 
       if (managerError) {
-        console.error('Failed to create manager user:', managerError);
-        toast.error("Account aangemaakt maar er ging iets mis met het manager account.");
+        console.error('❌ Step 3 failed - Manager user creation error:', managerError);
+        toast.error(`Manager account fout: ${managerError.message || 'Onbekende fout'}`);
+        clearTimeout(timeoutId);
         return;
       }
+      console.log('✅ Step 3 complete: Manager user created', managerData);
 
       // 4. Send credentials email with password reset link
       if (managerData?.resetLink) {
+        console.log('📧 Step 4: Sending credentials email...');
         try {
           await supabase.functions.invoke('send-manager-credentials-email', {
             body: {
@@ -129,13 +171,17 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
               resetLink: managerData.resetLink,
             },
           });
+          console.log('✅ Step 4 complete: Credentials email sent');
         } catch (emailError) {
-          console.warn('Failed to send credentials email:', emailError);
+          console.warn('⚠️ Step 4 warning - Failed to send credentials email:', emailError);
           // Don't fail the whole operation for email
         }
+      } else {
+        console.warn('⚠️ Step 4 skipped - No reset link in manager data');
       }
 
       // 5. Send admin notification (non-blocking)
+      console.log('📨 Step 5: Sending admin notification...');
       try {
         await supabase.functions.invoke("send-registration-notification", {
           body: {
@@ -147,16 +193,20 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             contactPhone: data.contact_phone || null,
           },
         });
+        console.log('✅ Step 5 complete: Admin notification sent');
       } catch (notificationError) {
-        console.error("Failed to send admin notification:", notificationError);
+        console.warn("⚠️ Step 5 warning - Failed to send admin notification:", notificationError);
         // Non-blocking: registration succeeds even if notification fails
       }
 
+      console.log('🎉 Registration complete!');
+      clearTimeout(timeoutId);
       setIsSubmitted(true);
       toast.success("Account succesvol aangemaakt!");
     } catch (error) {
-      console.error("Unexpected error:", error);
-      toast.error("Er is iets misgegaan. Probeer het later opnieuw.");
+      console.error("❌ Unexpected error during registration:", error);
+      toast.error("Er is een onverwachte fout opgetreden. Probeer het later opnieuw.");
+      clearTimeout(timeoutId);
     } finally {
       setIsSubmitting(false);
     }
