@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { OnlineIndicator } from '@/components/OnlineIndicator';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
@@ -21,6 +22,7 @@ interface DriverDashboardProps {
 }
 
 export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
+  const { t } = useTranslation();
   const { activeTrip, startTrip, endTrip, isLoading } = useActiveTrip();
   const { getCurrentPosition, isLoading: geoLoading, error: geoError } = useGeolocation();
   const isOnline = useOnlineStatus();
@@ -44,14 +46,14 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
     if (isOnline) {
       syncPendingTrips().then(({ synced, failed }) => {
         if (synced > 0) {
-          toast.success(`${synced} rit(ten) gesynchroniseerd`);
+          toast.success(t('driver.tripsSynced', { count: synced }));
         }
         if (failed > 0) {
-          toast.warning(`${failed} rit(ten) niet kunnen synchroniseren`);
+          toast.warning(t('driver.tripsSyncFailed', { count: failed }));
         }
       });
     }
-  }, [isOnline, getCurrentPosition]);
+  }, [isOnline, getCurrentPosition, t]);
 
   const handleStart = async () => {
     let position = currentPosition;
@@ -62,7 +64,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       setCurrentPosition(position);
     } catch (error) {
       if (!position) {
-        toast.error('GPS positie niet beschikbaar');
+        toast.error(t('driver.gpsNotAvailable'));
         return;
       }
     }
@@ -127,9 +129,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         rideId,
       });
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
-      toast.success(isOffline ? 'Rit gestart (offline opgeslagen)' : 'Rit gestart');
+      toast.success(isOffline ? t('driver.tripStartedOffline') : t('driver.tripStarted'));
     } else {
-      toast.error(result.error || 'Kon rit niet starten');
+      toast.error(result.error || t('driver.tripStartError'));
     }
   };
 
@@ -140,7 +142,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       setCurrentPosition(position);
     } catch (error) {
       if (!currentPosition) {
-        toast.error('GPS positie niet beschikbaar');
+        toast.error(t('driver.gpsNotAvailable'));
         return;
       }
     }
@@ -193,9 +195,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       
       endTrip();
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
-      toast.success(isOffline ? 'Rit beëindigd (offline opgeslagen)' : 'Rit beëindigd');
+      toast.success(isOffline ? t('driver.tripEndedOffline') : t('driver.tripEnded'));
     } else {
-      toast.error(result.error || 'Kon rit niet beëindigen');
+      toast.error(result.error || t('driver.tripEndError'));
     }
 
     setShowCostModal(false);
@@ -252,7 +254,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         href="#driver-main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
       >
-        Ga naar hoofdinhoud
+        {t('driver.skipToMain')}
       </a>
 
       {/* Minimal Header with iOS safe area support */}
@@ -262,14 +264,14 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         <div 
           className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? 'text-primary' : 'text-destructive'}`}
           role="status"
-          aria-label={hasGps ? 'GPS verbonden' : 'GPS niet beschikbaar'}
+          aria-label={hasGps ? t('driver.gpsConnected') : t('driver.gpsNotAvailable')}
         >
           <MapPin className="h-5 w-5" aria-hidden="true" />
         </div>
         <button 
           onClick={onLogout}
           className="flex items-center justify-center w-10 h-10 rounded-full bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
-          aria-label="Uitloggen"
+          aria-label={t('common.logout')}
         >
           <LogOut className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -282,8 +284,8 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
           disabled={isDisabled}
           aria-label={
             isActive 
-              ? `Actieve rit ${activeTrip.ritnummer}, duur ${elapsedTime}. Tap om te stoppen.` 
-              : 'Start nieuwe rit'
+              ? t('driver.ariaActiveTrip', { ritnummer: activeTrip.ritnummer, elapsed: elapsedTime })
+              : t('driver.ariaStartTrip')
           }
           aria-pressed={isActive}
           aria-busy={isDisabled}
@@ -359,22 +361,22 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
                 </span>
                 {/* Trip number */}
                 <span className="text-sm font-medium text-white/70 mt-2">
-                  RIT #{activeTrip.ritnummer}
+                  {t('driver.tripLabel')} #{activeTrip.ritnummer}
                 </span>
                 {/* Status */}
                 <span className="text-xs text-red-400 mt-3 uppercase tracking-widest">
-                  Tap om te stoppen
+                  {t('driver.tapToStop')}
                 </span>
               </>
             ) : (
               <>
                 {/* Status text */}
                 <span className="text-2xl font-bold text-white tracking-wider">
-                  BESCHIKBAAR
+                  {t('driver.available')}
                 </span>
                 {/* Instruction */}
                 <span className="text-xs text-green-400 mt-3 uppercase tracking-widest">
-                  Tap om te starten
+                  {t('driver.tapToStart')}
                 </span>
               </>
             )}

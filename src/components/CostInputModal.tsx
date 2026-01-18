@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,6 +21,7 @@ interface CostInputModalProps {
 }
 
 export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }: CostInputModalProps) {
+  const { t } = useTranslation();
   const [kostprijs, setKostprijs] = useState('');
   const [afstand, setAfstand] = useState('');
   const [error, setError] = useState('');
@@ -38,12 +40,12 @@ export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }:
     const afstandNum = parseFloat(afstand.replace(',', '.'));
 
     if (isNaN(kostprijsNum) || kostprijsNum < 0) {
-      setError('Voer een geldige kostprijs in');
+      setError(t('driver.costModal.invalidCost'));
       return;
     }
 
     if (isNaN(afstandNum) || afstandNum < 0) {
-      setError('Voer een geldige afstand in');
+      setError(t('driver.costModal.invalidDistance'));
       return;
     }
 
@@ -56,9 +58,9 @@ export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }:
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Rit afronden</DialogTitle>
+          <DialogTitle>{t('driver.costModal.title')}</DialogTitle>
           <DialogDescription>
-            Voer de ritgegevens in om de rit af te ronden
+            {t('driver.costModal.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -66,7 +68,7 @@ export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }:
           <div className="space-y-2">
             <Label htmlFor="kostprijs" className="flex items-center gap-2">
               <Euro className="h-4 w-4" />
-              Kostprijs (€)
+              {t('driver.costModal.costLabel')}
             </Label>
             <Input
               id="kostprijs"
@@ -83,11 +85,11 @@ export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }:
           <div className="space-y-2">
             <Label htmlFor="afstand" className="flex items-center gap-2">
               <Navigation className="h-4 w-4" />
-              Afstand (km)
+              {t('driver.costModal.distanceLabel')}
               {calculatedDistance !== undefined && calculatedDistance > 0 && (
                 <span className="text-xs text-muted-foreground ml-auto flex items-center gap-1">
                   <MapPin className="h-3 w-3" />
-                  GPS berekend
+                  {t('driver.costModal.gpsCalculated')}
                 </span>
               )}
             </Label>
@@ -112,14 +114,14 @@ export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }:
             onClick={handleSubmit}
             className="w-full h-12 bg-destructive hover:bg-destructive/90"
           >
-            Rit afronden
+            {t('driver.costModal.submitButton')}
           </Button>
           <Button
             variant="outline"
             onClick={onCancel}
             className="w-full h-12"
           >
-            Annuleren
+            {t('common.cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>

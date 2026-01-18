@@ -536,7 +536,40 @@
     "syncing": "Synchroniseren...",
     "tripNumber": "Ritnummer",
     "duration": "Duur",
-    "distance": "Afstand"
+    "distance": "Afstand",
+    "available": "BESCHIKBAAR",
+    "tapToStart": "Tap om te starten",
+    "tapToStop": "Tap om te stoppen",
+    "tripLabel": "RIT",
+    "skipToMain": "Ga naar hoofdinhoud",
+    "tripStarted": "Rit gestart",
+    "tripStartedOffline": "Rit gestart (offline opgeslagen)",
+    "tripStartError": "Kon rit niet starten",
+    "tripEnded": "Rit beëindigd",
+    "tripEndedOffline": "Rit beëindigd (offline opgeslagen)",
+    "tripEndError": "Kon rit niet beëindigen",
+    "tripsSynced": "{{count}} rit(ten) gesynchroniseerd",
+    "tripsSyncFailed": "{{count}} rit(ten) niet kunnen synchroniseren",
+    "gpsConnected": "GPS verbonden",
+    "gpsNotAvailable": "GPS positie niet beschikbaar",
+    "ariaActiveTrip": "Actieve rit {{ritnummer}}, duur {{elapsed}}. Tap om te stoppen.",
+    "ariaStartTrip": "Start nieuwe rit",
+    "noVehicleScreen": {
+      "title": "Geen Voertuig Toegewezen",
+      "description": "Er is momenteel geen voertuig aan u toegewezen. Neem contact op met uw manager om een voertuig te laten toewijzen voordat u ritten kunt starten.",
+      "whatsappButton": "Contact Support via WhatsApp",
+      "whatsappMessage": "Hallo! Ik ben chauffeur en heb nog geen voertuig toegewezen gekregen. Kunnen jullie mijn manager helpen?"
+    },
+    "costModal": {
+      "title": "Rit afronden",
+      "description": "Voer de ritgegevens in om de rit af te ronden",
+      "costLabel": "Kostprijs (€)",
+      "distanceLabel": "Afstand (km)",
+      "gpsCalculated": "GPS berekend",
+      "invalidCost": "Voer een geldige kostprijs in",
+      "invalidDistance": "Voer een geldige afstand in",
+      "submitButton": "Rit afronden"
+    }
   },
   "manager": {
     "dashboard": {
