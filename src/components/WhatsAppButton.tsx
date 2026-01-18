@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const WHATSAPP_NUMBER = "32470000000"; // Replace with actual Belgian number
+const WHATSAPP_NUMBER = "32495816006";
 const DEFAULT_MESSAGE = "Hallo! Ik heb een vraag over APEX Tracker.";
 
 const WhatsAppButton = () => {
