@@ -1,7 +1,7 @@
-import { ShieldX } from 'lucide-react';
+import { ShieldX, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { AppRole } from '@/contexts/AuthContext';
+import { AppRole, clearAuthCache } from '@/contexts/AuthContext';
 
 interface AccessDeniedProps {
   currentRole: AppRole | null;
@@ -32,6 +32,11 @@ export const AccessDenied = ({ currentRole, requiredRole, onLogout }: AccessDeni
 
   const currentDashboard = currentRole ? roleDashboards[currentRole] : null;
 
+  const handleRetry = () => {
+    clearAuthCache();
+    window.location.reload();
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center max-w-md px-4">
@@ -57,6 +62,16 @@ export const AccessDenied = ({ currentRole, requiredRole, onLogout }: AccessDeni
         )}
 
         <div className="space-y-3">
+          <Button
+            onClick={handleRetry}
+            variant="secondary"
+            className="w-full"
+            size="lg"
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Opnieuw proberen
+          </Button>
+
           {currentDashboard && (
             <Button
               onClick={() => navigate(currentDashboard.route)}
