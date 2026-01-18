@@ -90,7 +90,7 @@ export function useChironTestPhase(companyId: string | undefined) {
         totalMessages: testRides?.length || 0,
         successfulMessages,
         rides,
-        isComplete: successfulMessages >= 10,
+        isComplete: successfulMessages >= 20,
         completedAt: credentials?.test_phase_completed_at || null,
       });
     } catch (error) {
@@ -154,7 +154,7 @@ export function useChironTestPhase(companyId: string | undefined) {
   };
 
   const activateProduction = async () => {
-    if (!companyId || progress.successfulMessages < 10) return false;
+    if (!companyId || progress.successfulMessages < 20) return false;
 
     try {
       const { error } = await supabase
