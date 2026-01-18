@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Copy, Check, Key } from 'lucide-react';
+import { Copy, Check, Key, Mail } from 'lucide-react';
 
 interface GenerateCredentialsDialogProps {
   open: boolean;
@@ -34,6 +34,7 @@ export function GenerateCredentialsDialog({
   const [isGenerating, setIsGenerating] = useState(false);
   const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   const generatePassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
@@ -72,8 +73,11 @@ export function GenerateCredentialsDialog({
         email: driver.email,
         password,
       });
+      
+      // Check if email was sent
+      setEmailSent(data?.emailSent === true);
 
-      toast.success('Login aangemaakt');
+      toast.success('Login aangemaakt en email verzonden naar chauffeur');
     } catch (error: any) {
       console.error('Generate error:', error);
       toast.error(error.message || 'Kon login niet aanmaken');
@@ -96,6 +100,7 @@ export function GenerateCredentialsDialog({
     setPassword('');
     setCredentials(null);
     setCopied(false);
+    setEmailSent(false);
     if (credentials) {
       onSuccess();
     }
@@ -151,6 +156,18 @@ export function GenerateCredentialsDialog({
           </div>
         ) : (
           <div className="space-y-4">
+            {emailSent && (
+              <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 flex items-start gap-3">
+                <Mail className="h-5 w-5 text-green-600 mt-0.5" />
+                <div>
+                  <p className="font-medium text-green-600">Email verzonden!</p>
+                  <p className="text-sm text-muted-foreground">
+                    De inloggegevens zijn automatisch naar {credentials.email} gestuurd.
+                  </p>
+                </div>
+              </div>
+            )}
+            
             <div className="bg-muted rounded-lg p-4 space-y-2">
               <p className="text-sm text-muted-foreground">E-mail:</p>
               <p className="font-mono">{credentials.email}</p>
@@ -159,7 +176,7 @@ export function GenerateCredentialsDialog({
             </div>
 
             <p className="text-sm text-yellow-600 dark:text-yellow-500">
-              ⚠️ Noteer deze gegevens! Het wachtwoord wordt niet opnieuw getoond.
+              ⚠️ Het wachtwoord wordt hier eenmalig getoond voor uw administratie.
             </p>
 
             <div className="flex justify-end gap-2">
