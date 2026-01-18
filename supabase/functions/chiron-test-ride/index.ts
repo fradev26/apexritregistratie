@@ -48,7 +48,7 @@ serve(async (req) => {
     // Fetch company details
     const { data: company, error: companyError } = await supabase
       .from('companies')
-      .select('kbo_number')
+      .select('kbo_number, name')
       .eq('id', companyId)
       .single();
 
@@ -183,50 +183,86 @@ serve(async (req) => {
     }
 
     // Build Chiron payload according to technical specification
+    // Structure: top-level fields + nested rit.* object
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
-    // KBO number - clean and pad to proper format
+    // KBO number - clean and pad to 10 digits, no dots/special chars
     const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
     const registratie = rawKbo.padStart(10, '0');
     
     console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", registratie="${registratie}"`);
 
-    // Common fields for all statuses per Chiron spec
-    const taxibedrijf = {
-      registratie: registratie,  // KBO-nummer in taxibedrijf object
-      naam: 'Test Taxibedrijf',  // ondernemingsnaam
-    };
-
     if (type === 'vertrek') {
       chironPayload = {
-        broncreatiedatum: now.toISOString(),  // ISO 8601 UTC timestamp
-        ritnummer: finalRitnummer,
-        taxibedrijf: taxibedrijf,
+        // Top-level fields (verplicht)
         status: 'vertrek',
-        nummerplaatVoertuig: '1TEST123',
-        bestuurderspasnummer: '0000000001',
-        vertrektijdstip: now.toISOString(),
-        vertrekpuntLengtegraad: 4.3517,
-        vertrekpuntBreedtegraad: 50.8503,
+        ritnummer: finalRitnummer,
+        broncreatiedatum: now.toISOString(),
+        // Nested rit object
+        rit: {
+          taxibedrijf: {
+            aanbieder: {
+              registratie: registratie,  // KBO-nummer zonder punten, max 10 cijfers
+              naam: company.name || 'Test Taxibedrijf',
+            }
+          },
+          voertuig: {
+            nummerplaat: '1TEST123',
+          },
+          uitvoerder: {
+            bestuurderspasnummer: '0000000001',
+          },
+          vertrektijdstip: now.toISOString(),
+          vertrekpunt: {
+            lengtegraad: 4.35170,  // max 5 decimalen
+            breedtegraad: 50.85030,
+          },
+        },
       };
     } else {
       // Aankomst - add 20 minutes to simulate trip
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
-        broncreatiedatum: now.toISOString(),  // ISO 8601 UTC timestamp
-        ritnummer: finalRitnummer,
-        taxibedrijf: taxibedrijf,
+        // Top-level fields (verplicht)
         status: 'aankomst',
-        nummerplaatVoertuig: '1TEST123',
-        bestuurderspasnummer: '0000000001',
-        aankomsttijdstip: arrivalTime.toISOString(),
-        aankomstpuntLengtegraad: 3.7174,
-        aankomstpuntBreedtegraad: 51.0543,
-        afstand: 56.5,
-        kostprijs: 85.0,
+        ritnummer: finalRitnummer,
+        broncreatiedatum: now.toISOString(),
+        // Nested rit object
+        rit: {
+          taxibedrijf: {
+            aanbieder: {
+              registratie: registratie,
+              naam: company.name || 'Test Taxibedrijf',
+            }
+          },
+          voertuig: {
+            nummerplaat: '1TEST123',
+          },
+          uitvoerder: {
+            bestuurderspasnummer: '0000000001',
+          },
+          vertrektijdstip: now.toISOString(),  // verplicht bij aankomst
+          vertrekpunt: {
+            lengtegraad: 4.35170,
+            breedtegraad: 50.85030,
+          },
+          aankomsttijdstip: arrivalTime.toISOString(),
+          aankomstpunt: {
+            lengtegraad: 3.71740,
+            breedtegraad: 51.05430,
+          },
+          afstand: {
+            waarde: 56.500,  // 3 decimalen, km
+          },
+          kostprijs: {
+            waarde: 85.00,  // 2 decimalen, EUR
+          },
+        },
       };
     }
+
+    console.log('Sending Chiron payload:', JSON.stringify(chironPayload, null, 2));
 
     console.log(`Sending ${type} to Chiron:`, JSON.stringify(chironPayload));
 
