@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Edit, Key, Trash2, CreditCard, Loader2, Rocket } from 'lucide-react';
+import { Plus, Users, Edit, Key, Trash2, CreditCard, Loader2, Rocket, CheckCircle2 } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
@@ -66,6 +67,8 @@ export function PersonnelTab({
   const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
   const [pricePerVehicle, setPricePerVehicle] = useState<number | null>(null);
   const [isInternal, setIsInternal] = useState(false);
+  const [driversSetupComplete, setDriversSetupComplete] = useState(false);
+  const [isSavingSetup, setIsSavingSetup] = useState(false);
 
   const { subscribed, checkSubscription } = useSubscription();
 
@@ -82,7 +85,7 @@ export function PersonnelTab({
   const fetchData = async () => {
     const [driversResult, companyResult] = await Promise.all([
       supabase.from('drivers').select('*').eq('company_id', companyId).order('name'),
-      supabase.from('companies').select('estimated_vehicles, selected_plan_id, is_internal').eq('id', companyId).single(),
+      supabase.from('companies').select('estimated_vehicles, selected_plan_id, is_internal, drivers_setup_complete').eq('id', companyId).single(),
     ]);
 
     if (driversResult.error) {
@@ -93,6 +96,7 @@ export function PersonnelTab({
     
     setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
     setIsInternal(companyResult.data?.is_internal || false);
+    setDriversSetupComplete(companyResult.data?.drivers_setup_complete || false);
 
     // Get price per vehicle from selected plan
     if (companyResult.data?.selected_plan_id) {
@@ -157,6 +161,33 @@ export function PersonnelTab({
     }
   };
 
+  const handleSetupCompleteChange = async (checked: boolean) => {
+    if (isDevMode) {
+      setDriversSetupComplete(checked);
+      toast.success(checked ? 'Chauffeurs setup gemarkeerd als voltooid' : 'Chauffeurs setup gemarkeerd als niet voltooid');
+      return;
+    }
+
+    setIsSavingSetup(true);
+    try {
+      const { error } = await supabase
+        .from('companies')
+        .update({ drivers_setup_complete: checked })
+        .eq('id', companyId);
+
+      if (error) throw error;
+
+      setDriversSetupComplete(checked);
+      toast.success(checked ? 'Chauffeurs setup voltooid!' : 'Chauffeurs setup status bijgewerkt');
+      onStepComplete?.();
+    } catch (error) {
+      console.error('Error updating setup status:', error);
+      toast.error('Kon status niet opslaan');
+    } finally {
+      setIsSavingSetup(false);
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'bg-green-500/20 text-green-500';
@@ -183,7 +214,7 @@ export function PersonnelTab({
   };
 
   // Check completion status
-  const hasDriverWithPass = drivers.some(d => d.bestuurderspasnummer);
+  const hasDrivers = drivers.length > 0;
   const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
 
   // Calculate monthly total for payment
@@ -258,10 +289,10 @@ export function PersonnelTab({
           title={personnelStep.title}
           description={personnelStep.description}
           checklist={[
-            { label: 'Minstens 1 chauffeur toegevoegd', isComplete: drivers.length > 0 },
-            { label: 'Bestuurderspasnummer ingevuld', isComplete: hasDriverWithPass },
+            { label: 'Minstens 1 chauffeur toegevoegd', isComplete: hasDrivers },
+            { label: 'Bevestigd dat alle chauffeurs zijn toegevoegd', isComplete: driversSetupComplete },
           ]}
-          isComplete={hasDriverWithPass}
+          isComplete={driversSetupComplete}
         />
       )}
 
@@ -406,6 +437,29 @@ export function PersonnelTab({
             </Card>
           ))}
         </div>
+      )}
+
+      {/* Setup Complete Confirmation */}
+      {hasDrivers && (
+        <Card className={driversSetupComplete ? 'border-green-500/30 bg-green-500/5' : 'border-primary/30 bg-primary/5'}>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <Checkbox 
+                id="drivers-complete"
+                checked={driversSetupComplete}
+                onCheckedChange={handleSetupCompleteChange}
+                disabled={isSavingSetup}
+              />
+              <label 
+                htmlFor="drivers-complete" 
+                className="flex items-center gap-2 cursor-pointer text-sm font-medium"
+              >
+                {driversSetupComplete && <CheckCircle2 className="h-4 w-4 text-green-500" />}
+                Ik heb alle chauffeurs toegevoegd en ben klaar met deze stap
+              </label>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       <DriverFormDialog

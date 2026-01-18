@@ -47,14 +47,14 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
     id: 4,
     key: 'vehicles',
     title: 'Voertuigen',
-    description: 'Voeg uw voertuigen toe met hun nummerplaten.',
+    description: 'Voeg uw voertuigen toe en bevestig wanneer klaar.',
     tab: 'vehicles',
   },
   {
     id: 5,
     key: 'personnel',
     title: 'Personeel',
-    description: 'Registreer chauffeurs met hun bestuurderspasnummer.',
+    description: 'Registreer chauffeurs en bevestig wanneer klaar.',
     tab: 'personnel',
   },
   {
@@ -111,14 +111,14 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
     }
 
     try {
-      // Fetch all required data in parallel (simplified - no document tables)
+      // Fetch all required data in parallel
       const [
         companyResult,
         apiCredsResult,
         vehiclesResult,
         driversResult,
       ] = await Promise.all([
-        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal, exploitatievergunning_nummer').eq('id', companyId).single(),
+        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal, exploitatievergunning_nummer, vehicles_setup_complete, drivers_setup_complete').eq('id', companyId).single(),
         supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
         supabase.from('vehicles').select('id, nummerplaat').eq('company_id', companyId),
         supabase.from('drivers').select('id, user_id, bestuurderspasnummer').eq('company_id', companyId),
@@ -142,13 +142,11 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
       // Step 3: Plan selected OR internal account (bypasses Stripe)
       const step3Complete = !!company?.selected_plan_id || !!company?.is_internal;
 
-      // Step 4: At least one vehicle with nummerplaat
-      const vehiclesWithPlate = vehicles.filter(v => v.nummerplaat);
-      const step4Complete = vehiclesWithPlate.length > 0;
+      // Step 4: User has manually confirmed vehicles setup is complete
+      const step4Complete = !!company?.vehicles_setup_complete;
 
-      // Step 5: At least one driver with bestuurderspasnummer
-      const driversWithPass = drivers.filter(d => d.bestuurderspasnummer);
-      const step5Complete = driversWithPass.length > 0;
+      // Step 5: User has manually confirmed drivers setup is complete
+      const step5Complete = !!company?.drivers_setup_complete;
 
       // Step 6: At least one driver has login (user_id)
       const driversWithLogin = drivers.filter(d => d.user_id !== null);
