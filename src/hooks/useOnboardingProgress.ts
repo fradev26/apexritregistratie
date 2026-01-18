@@ -121,7 +121,7 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
         driversResult,
         driverDocsResult,
       ] = await Promise.all([
-        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at').eq('id', companyId).single(),
+        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal').eq('id', companyId).single(),
         supabase.from('company_documents').select('id, document_type').eq('company_id', companyId),
         supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
         supabase.from('vehicles').select('id').eq('company_id', companyId),
@@ -149,8 +149,8 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
       const chironActive = apiCreds.some(c => c.provider === 'chiron' && c.is_active);
       const step2Complete = chironActive;
 
-      // Step 3: Plan selected
-      const step3Complete = !!company?.selected_plan_id;
+      // Step 3: Plan selected OR internal account (bypasses Stripe)
+      const step3Complete = !!company?.selected_plan_id || !!company?.is_internal;
 
       // Step 4: At least one vehicle with all required docs
       const requiredVehicleDocs = ['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning'];
