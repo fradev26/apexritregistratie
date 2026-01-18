@@ -159,25 +159,20 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       }
       console.log('✅ Step 3 complete: Manager user created', managerData);
 
-      // 4. Send credentials email with password reset link
-      if (managerData?.resetLink) {
-        console.log('📧 Step 4: Sending credentials email...');
-        try {
-          await supabase.functions.invoke('send-manager-credentials-email', {
-            body: {
-              email: data.contact_email,
-              contactName: data.contact_name,
-              companyName: data.company_name,
-              resetLink: managerData.resetLink,
-            },
-          });
-          console.log('✅ Step 4 complete: Credentials email sent');
-        } catch (emailError) {
-          console.warn('⚠️ Step 4 warning - Failed to send credentials email:', emailError);
-          // Don't fail the whole operation for email
-        }
-      } else {
-        console.warn('⚠️ Step 4 skipped - No reset link in manager data');
+      // 4. Send credentials email (links to forgot-password page)
+      console.log('📧 Step 4: Sending credentials email...');
+      try {
+        await supabase.functions.invoke('send-manager-credentials-email', {
+          body: {
+            email: data.contact_email,
+            contactName: data.contact_name,
+            companyName: data.company_name,
+          },
+        });
+        console.log('✅ Step 4 complete: Credentials email sent');
+      } catch (emailError) {
+        console.warn('⚠️ Step 4 warning - Failed to send credentials email:', emailError);
+        // Don't fail the whole operation for email
       }
 
       // 5. Send admin notification (non-blocking)
