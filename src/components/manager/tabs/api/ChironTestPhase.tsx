@@ -53,11 +53,11 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
     (r) => r.vertrekSuccess === true && r.aankomstSuccess === null
   );
 
-  // Determine if we can send more vertrek messages (max 5 complete rides = 10 messages)
+  // Determine if we can send more vertrek messages (max 10 complete rides = 20 messages)
   const completeRides = progress.rides.filter(
     (r) => r.vertrekSuccess === true && r.aankomstSuccess === true
   ).length;
-  const canSendMoreVertrek = completeRides < 5 && !pendingRitnummer && !nextRideNeedingAankomst;
+  const canSendMoreVertrek = completeRides < 10 && !pendingRitnummer && !nextRideNeedingAankomst;
 
   if (isLoading) {
     return (
@@ -97,7 +97,7 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
   }
 
   // Ready for production
-  if (progress.successfulMessages >= 10) {
+  if (progress.successfulMessages >= 20) {
     return (
       <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
         <CardHeader>
@@ -106,14 +106,14 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
             <CardTitle className="text-lg">Testfase Voltooid!</CardTitle>
           </div>
           <CardDescription>
-            Alle 10 testberichten zijn succesvol verzonden. U kunt nu overschakelen naar de
+            Alle 20 testberichten zijn succesvol verzonden. U kunt nu overschakelen naar de
             productie-omgeving.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <TestRideProgress
             successfulMessages={progress.successfulMessages}
-            totalRequired={10}
+            totalRequired={20}
             rides={progress.rides}
           />
 
@@ -154,14 +154,14 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
       <CardHeader>
         <CardTitle className="text-lg">Chiron Testfase</CardTitle>
         <CardDescription>
-          Verstuur 10 testberichten (5 ritten met vertrek + aankomst) naar de Chiron TEST omgeving
+          Verstuur 20 testberichten (10 ritten met vertrek + aankomst) naar de Chiron TEST omgeving
           voordat u productie kunt activeren.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <TestRideProgress
           successfulMessages={progress.successfulMessages}
-          totalRequired={10}
+          totalRequired={20}
           rides={progress.rides}
         />
 
