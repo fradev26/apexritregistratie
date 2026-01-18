@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Edit, Key, ChevronDown, FileText } from 'lucide-react';
+import { Plus, Users, Edit, Key, ChevronDown, FileText, CreditCard, Loader2, Rocket } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
 import { DocumentUpload } from '../DocumentUpload';
 import { MockDocumentUpload } from '../MockDocumentUpload';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
+import { useSubscription } from '@/hooks/useSubscription';
 
 interface PersonnelTabProps {
   companyId: string;
@@ -63,6 +64,12 @@ export function PersonnelTab({
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
   const [expandedDriver, setExpandedDriver] = useState<string | null>(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
+  const [pricePerVehicle, setPricePerVehicle] = useState<number | null>(null);
+  const [isInternal, setIsInternal] = useState(false);
+
+  const { subscribed, checkSubscription } = useSubscription();
 
   // Get the personnel and activate steps
   const personnelStep = steps?.find(s => s.key === 'personnel');
@@ -75,9 +82,10 @@ export function PersonnelTab({
   }, [companyId, isDevMode]);
 
   const fetchData = async () => {
-    const [driversResult, docsResult] = await Promise.all([
+    const [driversResult, docsResult, companyResult] = await Promise.all([
       supabase.from('drivers').select('*').eq('company_id', companyId).order('name'),
       supabase.from('driver_documents').select('id, driver_id, document_type').eq('status', 'pending_validation'),
+      supabase.from('companies').select('estimated_vehicles, selected_plan_id, is_internal').eq('id', companyId).single(),
     ]);
 
     if (driversResult.error) {
@@ -87,8 +95,22 @@ export function PersonnelTab({
     }
     
     setDriverDocs(docsResult.data || []);
+    setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
+    setIsInternal(companyResult.data?.is_internal || false);
+
+    // Get price per vehicle from selected plan
+    if (companyResult.data?.selected_plan_id) {
+      const { data: planData } = await supabase
+        .from('pricing_plans')
+        .select('price_per_vehicle')
+        .eq('id', companyResult.data.selected_plan_id)
+        .single();
+      setPricePerVehicle(planData?.price_per_vehicle || null);
+    }
+
     setIsLoading(false);
   };
+
 
   const handleDocumentUploaded = () => {
     fetchData();
@@ -140,6 +162,50 @@ export function PersonnelTab({
   });
   const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
 
+  // Calculate monthly total for payment
+  const monthlyTotal = estimatedVehicles && pricePerVehicle 
+    ? estimatedVehicles * pricePerVehicle 
+    : 0;
+  const BTW_RATE = 0.21;
+  const monthlyTotalWithBTW = monthlyTotal * (1 + BTW_RATE);
+
+  // Handle payment checkout
+  const handlePaymentCheckout = async () => {
+    if (isDevMode) {
+      toast.success('Betaling voltooid (demo modus)');
+      return;
+    }
+
+    setIsProcessingPayment(true);
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { vehicleCount: estimatedVehicles, companyId },
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (data?.url) {
+        window.open(data.url, '_blank');
+        toast.info('Stripe checkout geopend in een nieuw tabblad');
+        // Refresh subscription status after a delay
+        setTimeout(() => {
+          checkSubscription();
+        }, 2000);
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      toast.error('Kon checkout niet starten. Probeer het opnieuw.');
+    } finally {
+      setIsProcessingPayment(false);
+    }
+  };
+
+  // Show payment card only when driver has login and not yet subscribed
+  const showPaymentCard = hasDriverWithLogin && !subscribed && !isInternal && estimatedVehicles;
+
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
   }
@@ -187,10 +253,64 @@ export function PersonnelTab({
           description={activateStep.description}
           checklist={[
             { label: 'Minstens 1 chauffeur heeft een driver app login', isComplete: hasDriverWithLogin },
+            { label: 'Abonnement geactiveerd', isComplete: subscribed || isInternal },
           ]}
-          isComplete={hasDriverWithLogin}
-          tip="Klik op 'Login Aanmaken' bij een actieve chauffeur om hun driver app toegang te geven."
+          isComplete={hasDriverWithLogin && (subscribed || isInternal)}
+          tip="Klik op 'Login Aanmaken' bij een actieve chauffeur en activeer daarna uw abonnement."
         />
+      )}
+
+      {/* Payment Card - Final Step */}
+      {showPaymentCard && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Rocket className="h-5 w-5 text-primary" />
+              Klaar om te starten!
+            </CardTitle>
+            <CardDescription>
+              Alle stappen zijn voltooid. Activeer uw abonnement om te beginnen met ritregistratie.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="rounded-lg bg-muted/50 p-4 space-y-2">
+              <div className="flex justify-between items-baseline">
+                <span className="text-sm text-muted-foreground">
+                  {estimatedVehicles} {estimatedVehicles === 1 ? 'voertuig' : 'voertuigen'} × €{pricePerVehicle?.toFixed(2)}
+                </span>
+                <span className="text-xl font-bold">
+                  €{monthlyTotal.toFixed(2)}
+                  <span className="text-sm font-normal text-muted-foreground ml-1">excl. BTW</span>
+                </span>
+              </div>
+              <div className="flex justify-between items-baseline border-t pt-2 mt-2">
+                <span className="text-sm text-muted-foreground">Incl. 21% BTW</span>
+                <span className="text-lg font-semibold text-muted-foreground">
+                  €{monthlyTotalWithBTW.toFixed(2)}/maand
+                </span>
+              </div>
+            </div>
+
+            <Button
+              onClick={handlePaymentCheckout}
+              disabled={isProcessingPayment}
+              className="w-full"
+              size="lg"
+            >
+              {isProcessingPayment ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Checkout voorbereiden...
+                </>
+              ) : (
+                <>
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Activeer & Betaal €{monthlyTotalWithBTW.toFixed(2)}/maand
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
       )}
 
       <div className="flex items-center justify-between">

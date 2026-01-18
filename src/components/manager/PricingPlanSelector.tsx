@@ -5,7 +5,7 @@ import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Check, Car, Users, CreditCard, Loader2, ExternalLink } from 'lucide-react';
+import { Check, Car, Users, CreditCard, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PricingPlanSelectorProps {
@@ -84,23 +84,22 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
     setIsProcessing(true);
     
     try {
-      // Call Stripe checkout
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        body: { vehicleCount, companyId },
-      });
+      // Save plan selection to database (no Stripe checkout yet)
+      const { error } = await supabase.from('companies').update({
+        selected_plan_id: selectedPlan.id,
+        estimated_vehicles: vehicleCount,
+        plan_selected_at: new Date().toISOString()
+      }).eq('id', companyId);
 
       if (error) {
         throw new Error(error.message);
       }
 
-      if (data?.url) {
-        // Open Stripe checkout in new tab
-        window.open(data.url, '_blank');
-        toast.info('Stripe checkout geopend in een nieuw tabblad');
-      }
+      toast.success('Plan geselecteerd! U kunt nu voertuigen toevoegen.');
+      onPlanSelected();
     } catch (error) {
-      console.error('Checkout error:', error);
-      toast.error('Kon checkout niet starten. Probeer het opnieuw.');
+      console.error('Plan selection error:', error);
+      toast.error('Kon plan niet opslaan. Probeer het opnieuw.');
     } finally {
       setIsProcessing(false);
     }
@@ -125,8 +124,8 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
           <CardTitle>Kies uw abonnement</CardTitle>
         </div>
         <CardDescription>
-          Selecteer het aantal voertuigen om uw maandelijkse kosten te berekenen. 
-          U wordt doorgestuurd naar Stripe voor veilige betaling.
+          Selecteer het aantal voertuigen voor uw vloot.
+          Betaling volgt na het toevoegen van uw voertuigen en chauffeurs.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -236,12 +235,12 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
           {isProcessing ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Checkout voorbereiden...
+              Opslaan...
             </>
           ) : (
             <>
-              <ExternalLink className="h-4 w-4 mr-2" />
-              Ga naar betaling
+              <Check className="h-4 w-4 mr-2" />
+              Plan Selecteren
             </>
           )}
         </Button>

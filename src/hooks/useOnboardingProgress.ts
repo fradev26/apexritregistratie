@@ -39,8 +39,8 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   {
     id: 3,
     key: 'plan',
-    title: 'Abonnement',
-    description: 'Kies het aantal voertuigen en uw abonnement.',
+    title: 'Plan Kiezen',
+    description: 'Kies het aantal voertuigen voor uw vloot.',
     tab: 'subscription',
   },
   {
@@ -60,8 +60,8 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   {
     id: 6,
     key: 'activate',
-    title: 'Activeren',
-    description: 'Maak driver app logins aan voor uw chauffeurs.',
+    title: 'Activeren & Betalen',
+    description: 'Maak driver app logins aan en activeer uw abonnement.',
     tab: 'personnel',
   },
 ];

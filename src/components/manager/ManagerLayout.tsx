@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building2, Users, Car, Link2, Route, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
+import { Building2, Users, Car, Link2, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
 import { PersonnelTab } from './tabs/PersonnelTab';
 import { VehiclesTab } from './tabs/VehiclesTab';
 import { AssignmentsTab } from './tabs/AssignmentsTab';
-import { RidesTab } from './tabs/RidesTab';
+
 import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { OnboardingProgress } from './OnboardingProgress';
@@ -136,7 +136,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
   // Navigate to next logical tab
   const navigateToNextTab = (currentTab: string) => {
-    const tabOrder = ['company', 'api', 'subscription', 'vehicles', 'personnel', 'assignments', 'rides'];
+    const tabOrder = ['company', 'api', 'subscription', 'vehicles', 'personnel', 'assignments'];
     const currentIndex = tabOrder.indexOf(currentTab);
     if (currentIndex < tabOrder.length - 1) {
       setActiveTab(tabOrder[currentIndex + 1]);
@@ -199,7 +199,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           {/* Reordered tabs for logical onboarding flow */}
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Bedrijf</span>
@@ -228,10 +228,6 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
             <TabsTrigger value="assignments" className="flex items-center gap-1.5">
               <Link2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Toewijzingen</span>
-            </TabsTrigger>
-            <TabsTrigger value="rides" className="flex items-center gap-1.5">
-              <Route className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Ritten</span>
             </TabsTrigger>
           </TabsList>
 
@@ -291,10 +287,6 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
           <TabsContent value="assignments">
             <AssignmentsTab companyId={companyId} />
-          </TabsContent>
-
-          <TabsContent value="rides">
-            <RidesTab companyId={companyId} />
           </TabsContent>
         </Tabs>
       </main>

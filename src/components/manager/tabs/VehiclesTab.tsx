@@ -3,9 +3,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Car, Edit, ChevronDown, FileText } from 'lucide-react';
+import { Plus, Car, Edit, ChevronDown, FileText, AlertTriangle } from 'lucide-react';
 import { VehicleFormDialog } from '../dialogs/VehicleFormDialog';
 import { DocumentUpload } from '../DocumentUpload';
 import { MockDocumentUpload } from '../MockDocumentUpload';
@@ -60,6 +61,8 @@ export function VehiclesTab({
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [expandedVehicle, setExpandedVehicle] = useState<string | null>(null);
+  const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
+  const [isInternal, setIsInternal] = useState(false);
 
   useEffect(() => {
     if (!isDevMode) {
@@ -68,9 +71,10 @@ export function VehiclesTab({
   }, [companyId, isDevMode]);
 
   const fetchData = async () => {
-    const [vehiclesResult, docsResult] = await Promise.all([
+    const [vehiclesResult, docsResult, companyResult] = await Promise.all([
       supabase.from('vehicles').select('*').eq('company_id', companyId).order('nummerplaat'),
       supabase.from('vehicle_documents').select('id, vehicle_id, document_type').eq('status', 'pending_validation'),
+      supabase.from('companies').select('estimated_vehicles, is_internal').eq('id', companyId).single(),
     ]);
 
     if (vehiclesResult.error) {
@@ -80,6 +84,8 @@ export function VehiclesTab({
     }
     
     setVehicleDocs(docsResult.data || []);
+    setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
+    setIsInternal(companyResult.data?.is_internal || false);
     setIsLoading(false);
   };
 
@@ -163,15 +169,38 @@ export function VehiclesTab({
       )}
 
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Car className="h-5 w-5" />
-          Voertuigen ({vehicles.length})
-        </h2>
+        <div className="flex items-center gap-4">
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <Car className="h-5 w-5" />
+            Voertuigen ({vehicles.length})
+          </h2>
+          {estimatedVehicles && !isInternal && (
+            <Badge variant="outline" className="text-sm">
+              {vehicles.length} / {estimatedVehicles} in plan
+            </Badge>
+          )}
+          {isInternal && (
+            <Badge className="bg-amber-500 text-amber-950">
+              Unlimited
+            </Badge>
+          )}
+        </div>
         <Button onClick={() => setShowAddDialog(true)}>
           <Plus className="h-4 w-4 mr-2" />
           Voertuig Toevoegen
         </Button>
       </div>
+
+      {/* Warning if vehicles exceed plan limit */}
+      {estimatedVehicles && vehicles.length > estimatedVehicles && !isInternal && (
+        <Alert variant="destructive" className="border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>
+            U heeft {vehicles.length} voertuigen maar uw plan is voor {estimatedVehicles} voertuigen. 
+            Upgrade uw plan op de Abonnement tab of verwijder voertuigen.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {vehicles.length === 0 ? (
         <Card>
