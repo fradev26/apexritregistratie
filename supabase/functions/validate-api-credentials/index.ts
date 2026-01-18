@@ -55,12 +55,15 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get credentials for the company
+    // Get the most recent active credentials for the company
     const { data: credentials, error: credError } = await supabase
       .from('company_api_credentials')
       .select('*')
       .eq('company_id', companyId)
       .eq('provider', provider)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .limit(1)
       .single();
 
     if (credError || !credentials) {
