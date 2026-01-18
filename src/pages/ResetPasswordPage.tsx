@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import apexLogo from '@/assets/apex-logo.png';
 
 export default function ResetPasswordPage() {
@@ -107,7 +108,10 @@ export default function ResetPasswordPage() {
   // Loading state while checking session
   if (isValidSession === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background relative">
+        <div className="absolute top-4 right-4">
+          <LanguageSwitcher variant="outline" />
+        </div>
         <Card className="w-full max-w-md">
           <CardContent className="py-8 text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
@@ -121,7 +125,10 @@ export default function ResetPasswordPage() {
   // Invalid or expired link
   if (!isValidSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background relative">
+        <div className="absolute top-4 right-4">
+          <LanguageSwitcher variant="outline" />
+        </div>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
@@ -145,7 +152,10 @@ export default function ResetPasswordPage() {
 
   // Password reset form
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSwitcher variant="outline" />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
