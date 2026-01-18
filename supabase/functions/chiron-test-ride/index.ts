@@ -186,7 +186,11 @@ serve(async (req) => {
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
-    const kboNummer = company.kbo_number?.replace(/\D/g, '') || '0000000000';
+    // KBO number must be padded to 10 digits and use lowercase field name
+    const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
+    const kboNummer = rawKbo.padStart(10, '0');
+    
+    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", padded="${kboNummer}"`);
 
     if (type === 'vertrek') {
       chironPayload = {
@@ -194,7 +198,7 @@ serve(async (req) => {
         status: 'vertrek',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kboNummer: kboNummer,
+        kbonummer: kboNummer,  // lowercase per Chiron API spec
         vertrektijdstip: now.toISOString(),
         vertrekpuntLengtegraad: 4.3517,
         vertrekpuntBreedtegraad: 50.8503,
@@ -207,7 +211,7 @@ serve(async (req) => {
         status: 'aankomst',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kboNummer: kboNummer,
+        kbonummer: kboNummer,  // lowercase per Chiron API spec
         aankomsttijdstip: arrivalTime.toISOString(),
         aankomstpuntLengtegraad: 3.7174,
         aankomstpuntBreedtegraad: 51.0543,
