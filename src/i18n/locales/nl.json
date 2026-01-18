@@ -84,6 +84,47 @@
       "button": "Inloggen als Administrator",
       "loggingIn": "Bezig met inloggen...",
       "errorOccurred": "Er ging iets mis. Probeer opnieuw."
+    },
+    "forgotPasswordPage": {
+      "title": "Wachtwoord Vergeten",
+      "subtitle": "Vul uw e-mailadres in om een reset link te ontvangen",
+      "emailLabel": "E-mailadres",
+      "emailRequired": "Vul uw e-mailadres in",
+      "emailInvalid": "Vul een geldig e-mailadres in",
+      "sendLink": "Verstuur Reset Link",
+      "sending": "Verzenden...",
+      "backTo": "Terug naar",
+      "managerLogin": "manager login",
+      "driverLogin": "chauffeur login",
+      "adminLogin": "admin login",
+      "success": {
+        "title": "E-mail Verzonden",
+        "message": "Als er een account bestaat met <strong>{{email}}</strong>, ontvangt u binnen enkele minuten een e-mail met instructies om uw wachtwoord te resetten.",
+        "checkSpam": "Controleer ook uw spam/ongewenste e-mail map als u de e-mail niet ziet."
+      }
+    },
+    "resetPasswordPage": {
+      "title": "Nieuw Wachtwoord",
+      "subtitle": "Kies een nieuw wachtwoord voor uw account",
+      "newPassword": "Nieuw Wachtwoord",
+      "confirmPassword": "Bevestig Wachtwoord",
+      "passwordHint": "Minimaal 8 tekens, met hoofdletter, kleine letter en cijfer",
+      "savePassword": "Wachtwoord Opslaan",
+      "saving": "Opslaan...",
+      "verifying": "Reset link verifiëren...",
+      "invalidLink": {
+        "title": "Ongeldige Link",
+        "message": "Deze reset link is ongeldig of verlopen. Vraag een nieuwe reset link aan.",
+        "requestNew": "Nieuwe Reset Link Aanvragen"
+      },
+      "validation": {
+        "minLength": "Wachtwoord moet minimaal 8 tekens bevatten",
+        "uppercase": "Wachtwoord moet minimaal één hoofdletter bevatten",
+        "lowercase": "Wachtwoord moet minimaal één kleine letter bevatten",
+        "digit": "Wachtwoord moet minimaal één cijfer bevatten",
+        "mismatch": "Wachtwoorden komen niet overeen"
+      },
+      "error": "Er is een fout opgetreden bij het resetten van uw wachtwoord"
     }
   },
   "hero": {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import apexLogo from '@/assets/apex-logo.png';
 
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const returnTo = searchParams.get('return') || '/manager';
   const prefillEmail = searchParams.get('email') || '';
@@ -23,14 +25,14 @@ export default function ForgotPasswordPage() {
     setError('');
     
     if (!email) {
-      setError('Vul uw e-mailadres in');
+      setError(t('auth.forgotPasswordPage.emailRequired'));
       return;
     }
 
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setError('Vul een geldig e-mailadres in');
+      setError(t('auth.forgotPasswordPage.emailInvalid'));
       return;
     }
 
@@ -43,21 +45,21 @@ export default function ForgotPasswordPage() {
       if (resetError) {
         console.error('Password reset error:', resetError);
         // Don't reveal if email exists or not for security
-        setError('Er is een fout opgetreden. Probeer het later opnieuw.');
+        setError(t('auth.errorOccurred'));
       } else {
         setSuccess(true);
       }
     } catch (err) {
-      setError('Er is een fout opgetreden');
+      setError(t('auth.errorOccurred'));
     } finally {
       setIsLoading(false);
     }
   };
 
   const getReturnLabel = () => {
-    if (returnTo === '/driver') return 'chauffeur login';
-    if (returnTo === '/admin') return 'admin login';
-    return 'manager login';
+    if (returnTo === '/driver') return t('auth.forgotPasswordPage.driverLogin');
+    if (returnTo === '/admin') return t('auth.forgotPasswordPage.adminLogin');
+    return t('auth.forgotPasswordPage.managerLogin');
   };
 
   if (success) {
@@ -69,19 +71,22 @@ export default function ForgotPasswordPage() {
             <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-green-500/10 flex items-center justify-center">
               <CheckCircle2 className="h-6 w-6 text-green-600" />
             </div>
-            <CardTitle className="text-2xl font-bold">E-mail Verzonden</CardTitle>
-            <CardDescription className="mt-2">
-              Als er een account bestaat met <strong>{email}</strong>, ontvangt u binnen enkele minuten een e-mail met instructies om uw wachtwoord te resetten.
-            </CardDescription>
+            <CardTitle className="text-2xl font-bold">{t('auth.forgotPasswordPage.success.title')}</CardTitle>
+            <CardDescription 
+              className="mt-2"
+              dangerouslySetInnerHTML={{ 
+                __html: t('auth.forgotPasswordPage.success.message', { email }) 
+              }}
+            />
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground text-center">
-              Controleer ook uw spam/ongewenste e-mail map als u de e-mail niet ziet.
+              {t('auth.forgotPasswordPage.success.checkSpam')}
             </p>
             <Link to={returnTo}>
               <Button variant="outline" className="w-full">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Terug naar {getReturnLabel()}
+                {t('auth.forgotPasswordPage.backTo')} {getReturnLabel()}
               </Button>
             </Link>
           </CardContent>
@@ -95,21 +100,21 @@ export default function ForgotPasswordPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
-          <CardTitle className="text-2xl font-bold">Wachtwoord Vergeten</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t('auth.forgotPasswordPage.title')}</CardTitle>
           <CardDescription>
-            Vul uw e-mailadres in om een reset link te ontvangen
+            {t('auth.forgotPasswordPage.subtitle')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">E-mailadres</Label>
+              <Label htmlFor="email">{t('auth.forgotPasswordPage.emailLabel')}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="uw@email.be"
+                  placeholder={t('auth.emailPlaceholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -127,13 +132,13 @@ export default function ForgotPasswordPage() {
             )}
 
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Verzenden...' : 'Verstuur Reset Link'}
+              {isLoading ? t('auth.forgotPasswordPage.sending') : t('auth.forgotPasswordPage.sendLink')}
             </Button>
 
             <Link to={returnTo}>
               <Button variant="ghost" className="w-full">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Terug naar {getReturnLabel()}
+                {t('auth.forgotPasswordPage.backTo')} {getReturnLabel()}
               </Button>
             </Link>
           </form>

@@ -84,6 +84,47 @@
       "button": "Connexion en tant qu'Administrateur",
       "loggingIn": "Connexion en cours...",
       "errorOccurred": "Une erreur s'est produite. Veuillez réessayer."
+    },
+    "forgotPasswordPage": {
+      "title": "Mot de Passe Oublié",
+      "subtitle": "Entrez votre adresse e-mail pour recevoir un lien de réinitialisation",
+      "emailLabel": "Adresse e-mail",
+      "emailRequired": "Veuillez entrer votre adresse e-mail",
+      "emailInvalid": "Veuillez entrer une adresse e-mail valide",
+      "sendLink": "Envoyer le Lien de Réinitialisation",
+      "sending": "Envoi...",
+      "backTo": "Retour à",
+      "managerLogin": "connexion manager",
+      "driverLogin": "connexion chauffeur",
+      "adminLogin": "connexion admin",
+      "success": {
+        "title": "E-mail Envoyé",
+        "message": "Si un compte existe avec <strong>{{email}}</strong>, vous recevrez dans quelques minutes un e-mail avec les instructions pour réinitialiser votre mot de passe.",
+        "checkSpam": "Vérifiez également votre dossier spam si vous ne voyez pas l'e-mail."
+      }
+    },
+    "resetPasswordPage": {
+      "title": "Nouveau Mot de Passe",
+      "subtitle": "Choisissez un nouveau mot de passe pour votre compte",
+      "newPassword": "Nouveau Mot de Passe",
+      "confirmPassword": "Confirmer le Mot de Passe",
+      "passwordHint": "Minimum 8 caractères, avec majuscule, minuscule et chiffre",
+      "savePassword": "Enregistrer le Mot de Passe",
+      "saving": "Enregistrement...",
+      "verifying": "Vérification du lien...",
+      "invalidLink": {
+        "title": "Lien Invalide",
+        "message": "Ce lien de réinitialisation est invalide ou expiré. Veuillez demander un nouveau lien.",
+        "requestNew": "Demander un Nouveau Lien"
+      },
+      "validation": {
+        "minLength": "Le mot de passe doit contenir au moins 8 caractères",
+        "uppercase": "Le mot de passe doit contenir au moins une majuscule",
+        "lowercase": "Le mot de passe doit contenir au moins une minuscule",
+        "digit": "Le mot de passe doit contenir au moins un chiffre",
+        "mismatch": "Les mots de passe ne correspondent pas"
+      },
+      "error": "Une erreur s'est produite lors de la réinitialisation de votre mot de passe"
     }
   },
   "hero": {

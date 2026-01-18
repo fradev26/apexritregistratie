@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import apexLogo from '@/assets/apex-logo.png';
 
 export default function ResetPasswordPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -51,16 +53,16 @@ export default function ResetPasswordPage() {
 
   const validatePassword = (pwd: string): string | null => {
     if (pwd.length < 8) {
-      return 'Wachtwoord moet minimaal 8 tekens bevatten';
+      return t('auth.resetPasswordPage.validation.minLength');
     }
     if (!/[A-Z]/.test(pwd)) {
-      return 'Wachtwoord moet minimaal één hoofdletter bevatten';
+      return t('auth.resetPasswordPage.validation.uppercase');
     }
     if (!/[a-z]/.test(pwd)) {
-      return 'Wachtwoord moet minimaal één kleine letter bevatten';
+      return t('auth.resetPasswordPage.validation.lowercase');
     }
     if (!/[0-9]/.test(pwd)) {
-      return 'Wachtwoord moet minimaal één cijfer bevatten';
+      return t('auth.resetPasswordPage.validation.digit');
     }
     return null;
   };
@@ -77,7 +79,7 @@ export default function ResetPasswordPage() {
     }
 
     if (password !== confirmPassword) {
-      setError('Wachtwoorden komen niet overeen');
+      setError(t('auth.resetPasswordPage.validation.mismatch'));
       return;
     }
 
@@ -89,14 +91,14 @@ export default function ResetPasswordPage() {
 
       if (updateError) {
         console.error('Password update error:', updateError);
-        setError('Er is een fout opgetreden bij het resetten van uw wachtwoord');
+        setError(t('auth.resetPasswordPage.error'));
       } else {
         // Password updated successfully - redirect to manager dashboard
         // User stays logged in with their existing session
         navigate('/manager');
       }
     } catch (err) {
-      setError('Er is een fout opgetreden');
+      setError(t('auth.errorOccurred'));
     } finally {
       setIsLoading(false);
     }
@@ -109,7 +111,7 @@ export default function ResetPasswordPage() {
         <Card className="w-full max-w-md">
           <CardContent className="py-8 text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
-            <p className="text-muted-foreground">Reset link verifiëren...</p>
+            <p className="text-muted-foreground">{t('auth.resetPasswordPage.verifying')}</p>
           </CardContent>
         </Card>
       </div>
@@ -126,14 +128,14 @@ export default function ResetPasswordPage() {
             <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertCircle className="h-6 w-6 text-destructive" />
             </div>
-            <CardTitle className="text-2xl font-bold">Ongeldige Link</CardTitle>
+            <CardTitle className="text-2xl font-bold">{t('auth.resetPasswordPage.invalidLink.title')}</CardTitle>
             <CardDescription>
-              Deze reset link is ongeldig of verlopen. Vraag een nieuwe reset link aan.
+              {t('auth.resetPasswordPage.invalidLink.message')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={() => navigate('/forgot-password')} className="w-full">
-              Nieuwe Reset Link Aanvragen
+              {t('auth.resetPasswordPage.invalidLink.requestNew')}
             </Button>
           </CardContent>
         </Card>
@@ -147,15 +149,15 @@ export default function ResetPasswordPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
-          <CardTitle className="text-2xl font-bold">Nieuw Wachtwoord</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t('auth.resetPasswordPage.title')}</CardTitle>
           <CardDescription>
-            Kies een nieuw wachtwoord voor uw account
+            {t('auth.resetPasswordPage.subtitle')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="password">Nieuw Wachtwoord</Label>
+              <Label htmlFor="password">{t('auth.resetPasswordPage.newPassword')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -177,12 +179,12 @@ export default function ResetPasswordPage() {
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Minimaal 8 tekens, met hoofdletter, kleine letter en cijfer
+                {t('auth.resetPasswordPage.passwordHint')}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Bevestig Wachtwoord</Label>
+              <Label htmlFor="confirmPassword">{t('auth.resetPasswordPage.confirmPassword')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -205,7 +207,7 @@ export default function ResetPasswordPage() {
             )}
 
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Opslaan...' : 'Wachtwoord Opslaan'}
+              {isLoading ? t('auth.resetPasswordPage.saving') : t('auth.resetPasswordPage.savePassword')}
             </Button>
           </form>
         </CardContent>
