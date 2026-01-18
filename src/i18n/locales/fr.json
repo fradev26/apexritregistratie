@@ -64,7 +64,27 @@
     "noAccount": "Pas encore de compte ?",
     "hasAccount": "Vous avez déjà un compte ?",
     "invalidCredentials": "Identifiants invalides",
-    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "back": "Retour",
+    "fillAllFields": "Veuillez remplir tous les champs",
+    "errorOccurred": "Une erreur s'est produite",
+    "loggingIn": "Connexion...",
+    "manager": {
+      "subtitle": "Connectez-vous avec votre compte manager",
+      "placeholder": "manager@entreprise.be"
+    },
+    "driver": {
+      "subtitle": "Connectez-vous avec votre compte chauffeur",
+      "placeholder": "chauffeur@entreprise.be"
+    },
+    "admin": {
+      "title": "APEX Tracker Admin",
+      "subtitle": "Connectez-vous avec votre compte administrateur",
+      "placeholder": "admin@exemple.be",
+      "button": "Connexion en tant qu'Administrateur",
+      "loggingIn": "Connexion en cours...",
+      "errorOccurred": "Une erreur s'est produite. Veuillez réessayer."
+    }
   },
   "hero": {
     "tagline": "Enregistrement automatique des trajets Chiron",

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { useAuthContext } from '@/contexts/AuthContext';
 import apexLogo from '@/assets/apex-logo.png';
 
 export function DriverLoginScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,7 +22,7 @@ export function DriverLoginScreen() {
     setError('');
     
     if (!email || !password) {
-      setError('Vul alle velden in');
+      setError(t('auth.fillAllFields'));
       return;
     }
 
@@ -28,10 +30,10 @@ export function DriverLoginScreen() {
     try {
       const { error: signInError } = await signIn(email, password);
       if (signInError) {
-        setError('Ongeldige inloggegevens');
+        setError(t('auth.invalidCredentials'));
       }
     } catch (err) {
-      setError('Er is een fout opgetreden');
+      setError(t('auth.errorOccurred'));
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +45,7 @@ export function DriverLoginScreen() {
         <Button variant="ghost" size="sm" asChild>
           <Link to="/" className="gap-1.5">
             <ArrowLeft className="w-4 h-4" />
-            Terug
+            {t('auth.back')}
           </Link>
         </Button>
       </div>
@@ -51,18 +53,18 @@ export function DriverLoginScreen() {
         <CardHeader className="text-center">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
           <CardTitle className="text-3xl font-bold text-primary">APEX Tracker</CardTitle>
-          <p className="text-muted-foreground mt-2">Log in met uw chauffeur account</p>
+          <p className="text-muted-foreground mt-2">{t('auth.driver.subtitle')}</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
+              <Label htmlFor="email">{t('common.email')}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="chauffeur@bedrijf.be"
+                  placeholder={t('auth.driver.placeholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -73,12 +75,12 @@ export function DriverLoginScreen() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Wachtwoord</Label>
+                <Label htmlFor="password">{t('common.password')}</Label>
                 <Link 
                   to="/forgot-password?return=/driver" 
                   className="text-sm text-primary hover:underline"
                 >
-                  Wachtwoord vergeten?
+                  {t('auth.forgotPassword')}
                 </Link>
               </div>
               <div className="relative">
@@ -103,7 +105,7 @@ export function DriverLoginScreen() {
             )}
 
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Inloggen...' : 'Inloggen'}
+              {isLoading ? t('auth.loggingIn') : t('auth.signIn')}
             </Button>
           </form>
         </CardContent>
