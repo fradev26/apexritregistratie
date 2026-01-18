@@ -6,15 +6,13 @@ import {
   Building2, 
   FileText, 
   ShieldCheck, 
-  LogOut,
-  FileCheck
+  LogOut
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
 import { RegistrationsTab } from './tabs/RegistrationsTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { ComplianceTab } from './tabs/ComplianceTab';
-import DocumentsTab from './tabs/DocumentsTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
@@ -50,7 +48,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -58,10 +56,6 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <TabsTrigger value="registrations" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
               <span className="hidden sm:inline">Registraties</span>
-            </TabsTrigger>
-            <TabsTrigger value="documents" className="flex items-center gap-2">
-              <FileCheck className="h-4 w-4" />
-              <span className="hidden sm:inline">Documenten</span>
             </TabsTrigger>
             <TabsTrigger value="companies" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
@@ -79,10 +73,6 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
           <TabsContent value="registrations">
             <RegistrationsTab />
-          </TabsContent>
-
-          <TabsContent value="documents">
-            <DocumentsTab />
           </TabsContent>
 
           <TabsContent value="companies">

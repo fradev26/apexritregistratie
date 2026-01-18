@@ -26,7 +26,7 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
     id: 1,
     key: 'company',
     title: 'Bedrijfsgegevens',
-    description: 'Vul uw bedrijfsgegevens in en upload uw exploitatievergunning.',
+    description: 'Vul uw bedrijfsgegevens en exploitatievergunning nummer in.',
     tab: 'company',
   },
   {
@@ -47,14 +47,14 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
     id: 4,
     key: 'vehicles',
     title: 'Voertuigen',
-    description: 'Voeg voertuigen toe met alle verplichte documenten.',
+    description: 'Voeg uw voertuigen toe met hun nummerplaten.',
     tab: 'vehicles',
   },
   {
     id: 5,
     key: 'personnel',
     title: 'Personeel',
-    description: 'Registreer chauffeurs met hun documenten.',
+    description: 'Registreer chauffeurs met hun bestuurderspasnummer.',
     tab: 'personnel',
   },
   {
@@ -111,39 +111,29 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
     }
 
     try {
-      // Fetch all required data in parallel
+      // Fetch all required data in parallel (simplified - no document tables)
       const [
         companyResult,
-        companyDocsResult,
         apiCredsResult,
         vehiclesResult,
-        vehicleDocsResult,
         driversResult,
-        driverDocsResult,
       ] = await Promise.all([
-        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal').eq('id', companyId).single(),
-        supabase.from('company_documents').select('id, document_type').eq('company_id', companyId),
+        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal, exploitatievergunning_nummer').eq('id', companyId).single(),
         supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
-        supabase.from('vehicles').select('id').eq('company_id', companyId),
-        supabase.from('vehicle_documents').select('id, vehicle_id, document_type').eq('status', 'pending_validation'),
-        supabase.from('drivers').select('id, user_id').eq('company_id', companyId),
-        supabase.from('driver_documents').select('id, driver_id, document_type').eq('status', 'pending_validation'),
+        supabase.from('vehicles').select('id, nummerplaat').eq('company_id', companyId),
+        supabase.from('drivers').select('id, user_id, bestuurderspasnummer').eq('company_id', companyId),
       ]);
 
       const company = companyResult.data;
-      const companyDocs = companyDocsResult.data || [];
       const apiCreds = apiCredsResult.data || [];
       const vehicles = vehiclesResult.data || [];
-      const vehicleDocs = vehicleDocsResult.data || [];
       const drivers = driversResult.data || [];
-      const driverDocs = driverDocsResult.data || [];
 
       // Set tour dismissed status
       setTourDismissed(company?.tour_dismissed ?? false);
 
-      // Step 1: Company - name filled and exploitatievergunning uploaded
-      const hasExploitatievergunning = companyDocs.some(d => d.document_type === 'exploitatievergunning');
-      const step1Complete = !!(company?.name && company?.kbo_number && hasExploitatievergunning);
+      // Step 1: Company - name, KBO, and exploitatievergunning nummer filled
+      const step1Complete = !!(company?.name && company?.kbo_number && company?.exploitatievergunning_nummer);
 
       // Step 2: API - Chiron credentials connected and active
       const chironActive = apiCreds.some(c => c.provider === 'chiron' && c.is_active);
@@ -152,21 +142,13 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
       // Step 3: Plan selected OR internal account (bypasses Stripe)
       const step3Complete = !!company?.selected_plan_id || !!company?.is_internal;
 
-      // Step 4: At least one vehicle with all required docs
-      const requiredVehicleDocs = ['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning'];
-      const vehiclesWithAllDocs = vehicles.filter(v => {
-        const vDocs = vehicleDocs.filter(d => d.vehicle_id === v.id);
-        return requiredVehicleDocs.every(type => vDocs.some(d => d.document_type === type));
-      });
-      const step4Complete = vehiclesWithAllDocs.length > 0;
+      // Step 4: At least one vehicle with nummerplaat
+      const vehiclesWithPlate = vehicles.filter(v => v.nummerplaat);
+      const step4Complete = vehiclesWithPlate.length > 0;
 
-      // Step 5: At least one driver with all required docs
-      const requiredDriverDocs = ['passport_id', 'rijbewijs', 'bestuurderspas'];
-      const driversWithAllDocs = drivers.filter(d => {
-        const dDocs = driverDocs.filter(doc => doc.driver_id === d.id);
-        return requiredDriverDocs.every(type => dDocs.some(doc => doc.document_type === type));
-      });
-      const step5Complete = driversWithAllDocs.length > 0;
+      // Step 5: At least one driver with bestuurderspasnummer
+      const driversWithPass = drivers.filter(d => d.bestuurderspasnummer);
+      const step5Complete = driversWithPass.length > 0;
 
       // Step 6: At least one driver has login (user_id)
       const driversWithLogin = drivers.filter(d => d.user_id !== null);

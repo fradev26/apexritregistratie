@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { DocumentUpload } from '../DocumentUpload';
 
 interface DriverFormDialogProps {
   open: boolean;
@@ -21,7 +20,6 @@ interface DriverFormDialogProps {
     id: string;
     name: string;
     email: string;
-    date_of_birth?: string | null;
     bestuurderspasnummer?: string | null;
   } | null;
 }
@@ -35,7 +33,6 @@ export function DriverFormDialog({
 }: DriverFormDialogProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
   const [bestuurderspasnummer, setBestuurderspasnummer] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -43,12 +40,10 @@ export function DriverFormDialog({
     if (driver) {
       setName(driver.name);
       setEmail(driver.email);
-      setDateOfBirth(driver.date_of_birth || '');
       setBestuurderspasnummer(driver.bestuurderspasnummer || '');
     } else {
       setName('');
       setEmail('');
-      setDateOfBirth('');
       setBestuurderspasnummer('');
     }
   }, [driver]);
@@ -56,8 +51,8 @@ export function DriverFormDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!name || !email) {
-      toast.error('Vul naam en e-mail in');
+    if (!name || !email || !bestuurderspasnummer) {
+      toast.error('Vul naam, e-mail en bestuurderspasnummer in');
       return;
     }
 
@@ -70,8 +65,7 @@ export function DriverFormDialog({
           .update({
             name,
             email,
-            date_of_birth: dateOfBirth || null,
-            bestuurderspasnummer: bestuurderspasnummer || null,
+            bestuurderspasnummer,
           })
           .eq('id', driver.id);
 
@@ -84,8 +78,7 @@ export function DriverFormDialog({
             company_id: companyId,
             name,
             email,
-            date_of_birth: dateOfBirth || null,
-            bestuurderspasnummer: bestuurderspasnummer || null,
+            bestuurderspasnummer,
             status: 'draft',
           });
 
@@ -104,7 +97,7 @@ export function DriverFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>
             {driver ? 'Chauffeur Bewerken' : 'Nieuwe Chauffeur'}
@@ -112,7 +105,7 @@ export function DriverFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Naam *</Label>
               <Input
@@ -133,39 +126,21 @@ export function DriverFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="dob">Geboortedatum</Label>
-              <Input
-                id="dob"
-                type="date"
-                value={dateOfBirth}
-                onChange={(e) => setDateOfBirth(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pass">Bestuurderspasnummer</Label>
+              <Label htmlFor="pass">Bestuurderspasnummer *</Label>
               <Input
                 id="pass"
                 value={bestuurderspasnummer}
                 onChange={(e) => setBestuurderspasnummer(e.target.value)}
+                placeholder="123456789"
+                required
               />
             </div>
           </div>
 
-          <Button type="submit" disabled={isSaving}>
+          <Button type="submit" disabled={isSaving} className="w-full">
             {isSaving ? 'Opslaan...' : 'Opslaan'}
           </Button>
         </form>
-
-        {driver && (
-          <div className="mt-6 pt-6 border-t">
-            <h3 className="font-semibold mb-4">Documenten</h3>
-            <DocumentUpload
-              entityType="driver"
-              entityId={driver.id}
-              documentTypes={['passport_id', 'rijbewijs', 'bestuurderspas']}
-            />
-          </div>
-        )}
       </DialogContent>
     </Dialog>
   );

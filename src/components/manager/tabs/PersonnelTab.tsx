@@ -2,14 +2,11 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Edit, Key, ChevronDown, FileText, CreditCard, Loader2, Rocket } from 'lucide-react';
+import { Plus, Users, Edit, Key, CreditCard, Loader2, Rocket } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
-import { DocumentUpload } from '../DocumentUpload';
-import { MockDocumentUpload } from '../MockDocumentUpload';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -32,21 +29,12 @@ interface Driver {
   user_id: string | null;
 }
 
-interface DriverDocument {
-  id: string;
-  driver_id: string;
-  document_type: string;
-}
-
 // Mock drivers for dev mode
 const MOCK_DRIVERS: Driver[] = [
   { id: '1', name: 'Jan Janssen', email: 'jan@demo.be', bestuurderspasnummer: 'BP-001', status: 'active', user_id: 'u1' },
   { id: '2', name: 'Piet Pieters', email: 'piet@demo.be', bestuurderspasnummer: 'BP-002', status: 'active', user_id: null },
-  { id: '3', name: 'Klaas Kansen', email: 'klaas@demo.be', bestuurderspasnummer: null, status: 'pending_validation', user_id: null },
+  { id: '3', name: 'Klaas Kansen', email: 'klaas@demo.be', bestuurderspasnummer: 'BP-003', status: 'draft', user_id: null },
 ];
-
-// Driver document types required
-const DRIVER_DOCUMENT_TYPES = ['passport_id', 'rijbewijs', 'bestuurderspas'];
 
 export function PersonnelTab({ 
   companyId, 
@@ -58,12 +46,10 @@ export function PersonnelTab({
 }: PersonnelTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [drivers, setDrivers] = useState<Driver[]>(isDevMode ? MOCK_DRIVERS : []);
-  const [driverDocs, setDriverDocs] = useState<DriverDocument[]>([]);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
-  const [expandedDriver, setExpandedDriver] = useState<string | null>(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
   const [pricePerVehicle, setPricePerVehicle] = useState<number | null>(null);
@@ -82,9 +68,8 @@ export function PersonnelTab({
   }, [companyId, isDevMode]);
 
   const fetchData = async () => {
-    const [driversResult, docsResult, companyResult] = await Promise.all([
+    const [driversResult, companyResult] = await Promise.all([
       supabase.from('drivers').select('*').eq('company_id', companyId).order('name'),
-      supabase.from('driver_documents').select('id, driver_id, document_type').eq('status', 'pending_validation'),
       supabase.from('companies').select('estimated_vehicles, selected_plan_id, is_internal').eq('id', companyId).single(),
     ]);
 
@@ -94,7 +79,6 @@ export function PersonnelTab({
       setDrivers(driversResult.data || []);
     }
     
-    setDriverDocs(docsResult.data || []);
     setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
     setIsInternal(companyResult.data?.is_internal || false);
 
@@ -109,12 +93,6 @@ export function PersonnelTab({
     }
 
     setIsLoading(false);
-  };
-
-
-  const handleDocumentUploaded = () => {
-    fetchData();
-    onStepComplete?.();
   };
 
   const handleDriverAdded = () => {
@@ -156,10 +134,7 @@ export function PersonnelTab({
   };
 
   // Check completion status
-  const hasDriverWithAllDocs = drivers.some(d => {
-    const dDocs = driverDocs.filter(doc => doc.driver_id === d.id);
-    return DRIVER_DOCUMENT_TYPES.every(type => dDocs.some(doc => doc.document_type === type));
-  });
+  const hasDriverWithPass = drivers.some(d => d.bestuurderspasnummer);
   const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
 
   // Calculate monthly total for payment
@@ -235,12 +210,9 @@ export function PersonnelTab({
           description={personnelStep.description}
           checklist={[
             { label: 'Minstens 1 chauffeur toegevoegd', isComplete: drivers.length > 0 },
-            { label: 'ID / Paspoort geüpload', isComplete: driverDocs.some(d => d.document_type === 'passport_id') },
-            { label: 'Rijbewijs geüpload', isComplete: driverDocs.some(d => d.document_type === 'rijbewijs') },
-            { label: 'Bestuurderspas geüpload', isComplete: driverDocs.some(d => d.document_type === 'bestuurderspas') },
+            { label: 'Bestuurderspasnummer ingevuld', isComplete: hasDriverWithPass },
           ]}
-          isComplete={hasDriverWithAllDocs}
-          tip="Klap een chauffeur open om documenten te uploaden."
+          isComplete={hasDriverWithPass}
         />
       )}
 
@@ -333,79 +305,48 @@ export function PersonnelTab({
       ) : (
         <div className="grid gap-4">
           {drivers.map((driver) => (
-            <Collapsible
-              key={driver.id}
-              open={expandedDriver === driver.id}
-              onOpenChange={(open) => setExpandedDriver(open ? driver.id : null)}
-            >
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold">{driver.name}</h3>
-                      <p className="text-sm text-muted-foreground">{driver.email}</p>
-                      {driver.bestuurderspasnummer && (
-                        <p className="text-sm text-muted-foreground">
-                          Pas: {driver.bestuurderspasnummer}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge className={getStatusColor(driver.status)}>
-                        {getStatusLabel(driver.status)}
-                      </Badge>
-                      {driver.user_id && (
-                        <Badge variant="outline" className="text-primary">
-                          Heeft login
-                        </Badge>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setEditingDriver(driver)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      {canGenerateCredentials(driver) && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setGeneratingFor(driver)}
-                        >
-                          <Key className="h-4 w-4 mr-2" />
-                          Login Aanmaken
-                        </Button>
-                      )}
-                      <CollapsibleTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                          <FileText className="h-4 w-4 mr-2" />
-                          Documenten
-                          <ChevronDown className={`h-4 w-4 ml-2 transition-transform ${expandedDriver === driver.id ? 'rotate-180' : ''}`} />
-                        </Button>
-                      </CollapsibleTrigger>
-                    </div>
-                  </div>
-                </CardContent>
-                <CollapsibleContent>
-                  <div className="border-t px-4 py-4">
-                    <h4 className="font-medium mb-3 flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      Verplichte Documenten
-                    </h4>
-                    {isDevMode ? (
-                      <MockDocumentUpload documentTypes={DRIVER_DOCUMENT_TYPES} />
-                    ) : (
-                      <DocumentUpload
-                        entityType="driver"
-                        entityId={driver.id}
-                        documentTypes={DRIVER_DOCUMENT_TYPES}
-                        onUploadComplete={handleDocumentUploaded}
-                      />
+            <Card key={driver.id}>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold">{driver.name}</h3>
+                    <p className="text-sm text-muted-foreground">{driver.email}</p>
+                    {driver.bestuurderspasnummer && (
+                      <p className="text-sm text-muted-foreground">
+                        Pas: {driver.bestuurderspasnummer}
+                      </p>
                     )}
                   </div>
-                </CollapsibleContent>
-              </Card>
-            </Collapsible>
+                  <div className="flex items-center gap-2">
+                    <Badge className={getStatusColor(driver.status)}>
+                      {getStatusLabel(driver.status)}
+                    </Badge>
+                    {driver.user_id && (
+                      <Badge variant="outline" className="text-primary">
+                        Heeft login
+                      </Badge>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setEditingDriver(driver)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    {canGenerateCredentials(driver) && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setGeneratingFor(driver)}
+                      >
+                        <Key className="h-4 w-4 mr-2" />
+                        Login Aanmaken
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
