@@ -36,6 +36,13 @@ const CACHE_TTL = 60000; // 1 minute cache
 // This ensures fresh auth info is fetched after browser refresh
 authInfoCache = null;
 
+// Export function to clear auth cache - used by AccessDenied retry button
+export function clearAuthCache() {
+  console.log('[AuthContext] Clearing auth cache manually');
+  authInfoCache = null;
+  currentFetchPromise = null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
