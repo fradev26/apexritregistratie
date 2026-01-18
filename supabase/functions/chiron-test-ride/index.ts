@@ -186,12 +186,15 @@ serve(async (req) => {
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
+    const kboNummer = company.kbo_number?.replace(/\D/g, '') || '0000000000';
+
     if (type === 'vertrek') {
       chironPayload = {
         ritnummer: finalRitnummer,
+        status: 'vertrek',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kboNummerExploitant: company.kbo_number?.replace(/\D/g, '') || '0000000000',
+        kboNummer: kboNummer,
         vertrektijdstip: now.toISOString(),
         vertrekpuntLengtegraad: 4.3517,
         vertrekpuntBreedtegraad: 50.8503,
@@ -201,9 +204,10 @@ serve(async (req) => {
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
         ritnummer: finalRitnummer,
+        status: 'aankomst',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kboNummerExploitant: company.kbo_number?.replace(/\D/g, '') || '0000000000',
+        kboNummer: kboNummer,
         aankomsttijdstip: arrivalTime.toISOString(),
         aankomstpuntLengtegraad: 3.7174,
         aankomstpuntBreedtegraad: 51.0543,
