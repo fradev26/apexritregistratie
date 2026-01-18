@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +56,7 @@ export function PersonnelTab({
   showOnboardingCard, 
   steps 
 }: PersonnelTabProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [drivers, setDrivers] = useState<Driver[]>(isDevMode ? MOCK_DRIVERS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -90,7 +92,7 @@ export function PersonnelTab({
     ]);
 
     if (driversResult.error) {
-      toast.error('Kon chauffeurs niet laden');
+      toast.error(t('manager.drivers.loadError'));
     } else {
       setDrivers(driversResult.data || []);
     }
@@ -130,7 +132,7 @@ export function PersonnelTab({
 
     if (isDevMode) {
       setDrivers(drivers.filter(d => d.id !== deletingDriver.id));
-      toast.success('Chauffeur verwijderd (demo modus)');
+      toast.success(t('manager.drivers.deleted'));
       setDeletingDriver(null);
       return;
     }
@@ -151,11 +153,11 @@ export function PersonnelTab({
 
       if (error) throw error;
 
-      toast.success('Chauffeur verwijderd');
+      toast.success(t('manager.drivers.deleted'));
       fetchData();
     } catch (error) {
       console.error('Delete error:', error);
-      toast.error('Kon chauffeur niet verwijderen');
+      toast.error(t('manager.drivers.deleteError'));
     } finally {
       setIsDeleting(false);
       setDeletingDriver(null);
@@ -165,7 +167,7 @@ export function PersonnelTab({
   const handleSetupCompleteChange = async (checked: boolean) => {
     if (isDevMode) {
       setDriversSetupComplete(checked);
-      toast.success(checked ? 'Chauffeurs setup gemarkeerd als voltooid' : 'Chauffeurs setup gemarkeerd als niet voltooid');
+      toast.success(checked ? t('manager.drivers.setupCompleted') : t('manager.drivers.setupUpdated'));
       return;
     }
 
@@ -179,11 +181,11 @@ export function PersonnelTab({
       if (error) throw error;
 
       setDriversSetupComplete(checked);
-      toast.success(checked ? 'Chauffeurs setup voltooid!' : 'Chauffeurs setup status bijgewerkt');
+      toast.success(checked ? t('manager.drivers.setupCompleted') : t('manager.drivers.setupUpdated'));
       onStepComplete?.();
     } catch (error) {
       console.error('Error updating setup status:', error);
-      toast.error('Kon status niet opslaan');
+      toast.error(t('errors.generic'));
     } finally {
       setIsSavingSetup(false);
     }
@@ -201,11 +203,11 @@ export function PersonnelTab({
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'active': return 'Actief';
-      case 'pending_validation': return 'In behandeling';
-      case 'suspended': return 'Opgeschort';
-      case 'expired': return 'Verlopen';
-      case 'draft': return 'Concept';
+      case 'active': return t('manager.status.active');
+      case 'pending_validation': return t('manager.status.pending');
+      case 'suspended': return t('manager.status.suspended');
+      case 'expired': return t('manager.status.expired');
+      case 'draft': return t('manager.status.draft');
       default: return status;
     }
   };
@@ -250,7 +252,7 @@ export function PersonnelTab({
 
       if (data?.url) {
         window.open(data.url, '_blank');
-        toast.info('Stripe checkout geopend in een nieuw tabblad');
+        toast.info(t('manager.payment.checkoutOpened'));
         // Refresh subscription status after a delay
         setTimeout(() => {
           checkSubscription();
@@ -258,7 +260,7 @@ export function PersonnelTab({
       }
     } catch (error) {
       console.error('Checkout error:', error);
-      toast.error('Kon checkout niet starten. Probeer het opnieuw.');
+      toast.error(t('manager.payment.checkoutError'));
     } finally {
       setIsProcessingPayment(false);
     }
@@ -268,7 +270,7 @@ export function PersonnelTab({
   const showPaymentCard = hasDriverWithLogin && !subscribed && !isInternal && estimatedVehicles;
 
   if (isLoading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{t('common.loading')}</div>;
   }
 
   if (!hasSelectedPlan && !isDevMode) {
@@ -276,9 +278,9 @@ export function PersonnelTab({
       <Card>
         <CardContent className="py-12 text-center">
           <Users className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-semibold mb-2">Eerst een abonnement kiezen</h3>
+          <h3 className="text-lg font-semibold mb-2">{t('manager.vehicles.choosePlanFirst')}</h3>
           <p className="text-muted-foreground mb-4">
-            Ga naar de API tab, koppel uw Chiron credentials en kies een abonnement voordat u chauffeurs toevoegt.
+            {t('manager.vehicles.choosePlanFirstDesc')}
           </p>
         </CardContent>
       </Card>
@@ -295,8 +297,8 @@ export function PersonnelTab({
           title={personnelStep.title}
           description={personnelStep.description}
           checklist={[
-            { label: 'Minstens 1 chauffeur toegevoegd', isComplete: hasDrivers },
-            { label: 'Bevestigd dat alle chauffeurs zijn toegevoegd', isComplete: driversSetupComplete },
+            { label: t('manager.drivers.atLeast1Driver'), isComplete: hasDrivers },
+            { label: t('manager.drivers.confirmAllDrivers'), isComplete: driversSetupComplete },
           ]}
           isComplete={driversSetupComplete}
         />
@@ -310,11 +312,11 @@ export function PersonnelTab({
           title={activateStep.title}
           description={activateStep.description}
           checklist={[
-            { label: 'Minstens 1 chauffeur heeft een driver app login', isComplete: hasDriverWithLogin },
-            { label: 'Abonnement geactiveerd', isComplete: subscribed || isInternal },
+            { label: t('manager.drivers.atLeast1Login'), isComplete: hasDriverWithLogin },
+            { label: t('manager.drivers.subscriptionActivated'), isComplete: subscribed || isInternal },
           ]}
           isComplete={hasDriverWithLogin && (subscribed || isInternal)}
-          tip="Klik op 'Login Aanmaken' bij een actieve chauffeur en activeer daarna uw abonnement."
+          tip={t('manager.drivers.createLogin')}
         />
       )}
 
@@ -324,10 +326,10 @@ export function PersonnelTab({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Rocket className="h-5 w-5 text-primary" />
-              Klaar om te starten!
+              {t('manager.payment.readyToStart')}
             </CardTitle>
             <CardDescription>
-              Alle stappen zijn voltooid. Activeer uw abonnement om te beginnen met ritregistratie.
+              {t('manager.payment.readyToStartDesc')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -342,7 +344,7 @@ export function PersonnelTab({
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Maandelijks
+                {t('manager.payment.monthly')}
               </button>
               <button
                 type="button"
@@ -353,7 +355,7 @@ export function PersonnelTab({
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Jaarlijks
+                {t('manager.payment.yearly')}
                 <span className="ml-1.5 text-xs text-green-600 font-semibold">-17%</span>
               </button>
             </div>
@@ -363,17 +365,17 @@ export function PersonnelTab({
               {billingCycle === 'monthly' ? (
                 <>
                   <p className="text-3xl font-bold">€{monthlyTotalWithBTW.toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground">per maand incl. BTW</p>
+                  <p className="text-sm text-muted-foreground">{t('manager.payment.perMonth')}</p>
                 </>
               ) : (
                 <>
                   <p className="text-3xl font-bold text-primary">€{(yearlyTotalWithBTW / 12).toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground">per maand incl. BTW</p>
+                  <p className="text-sm text-muted-foreground">{t('manager.payment.perMonth')}</p>
                   <p className="text-sm text-green-600 font-medium mt-1">
-                    Bespaar €{yearlySavings.toFixed(2)} per jaar
+                    {t('manager.payment.savePerYear', { amount: yearlySavings.toFixed(2) })}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    €{yearlyTotalWithBTW.toFixed(2)} gefactureerd per jaar
+                    €{yearlyTotalWithBTW.toFixed(2)} {t('manager.payment.billedYearly')}
                   </p>
                 </>
               )}
@@ -383,13 +385,13 @@ export function PersonnelTab({
             <div className="rounded-lg bg-muted/30 p-3 text-sm space-y-1">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">
-                  {estimatedVehicles} {estimatedVehicles === 1 ? 'voertuig' : 'voertuigen'} × €{pricePerVehicle?.toFixed(2)}
+                  {estimatedVehicles} {estimatedVehicles === 1 ? t('manager.payment.vehicle') : t('manager.payment.vehicles')} × €{pricePerVehicle?.toFixed(2)}
                 </span>
-                <span>€{monthlyTotal.toFixed(2)} excl. BTW</span>
+                <span>€{monthlyTotal.toFixed(2)} {t('manager.payment.exclBTW')}</span>
               </div>
               {billingCycle === 'yearly' && (
                 <div className="flex justify-between text-green-600">
-                  <span>Jaarlijkse korting (17%)</span>
+                  <span>{t('manager.payment.yearlyDiscount')}</span>
                   <span>-€{((yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE)).toFixed(2)}</span>
                 </div>
               )}
@@ -404,15 +406,15 @@ export function PersonnelTab({
               {isProcessingPayment ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Checkout voorbereiden...
+                  {t('manager.payment.preparing')}
                 </>
               ) : (
                 <>
                   <CreditCard className="h-4 w-4 mr-2" />
-                  {billingCycle === 'monthly' 
-                    ? `Activeer voor €${monthlyTotalWithBTW.toFixed(2)}/maand`
-                    : `Activeer voor €${yearlyTotalWithBTW.toFixed(2)}/jaar`
-                  }
+                  {t('manager.payment.activate')} €{billingCycle === 'monthly' 
+                    ? monthlyTotalWithBTW.toFixed(2)
+                    : yearlyTotalWithBTW.toFixed(2)
+                  }/{billingCycle === 'monthly' ? t('manager.payment.monthly').toLowerCase() : t('manager.payment.yearly').toLowerCase()}
                 </>
               )}
             </Button>
@@ -423,18 +425,18 @@ export function PersonnelTab({
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <Users className="h-5 w-5" />
-          Chauffeurs ({drivers.length})
+          {t('manager.drivers.title')} ({drivers.length})
         </h2>
         <Button onClick={() => setShowAddDialog(true)}>
           <Plus className="h-4 w-4 mr-2" />
-          Chauffeur Toevoegen
+          {t('manager.drivers.addDriver')}
         </Button>
       </div>
 
       {drivers.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
-            Nog geen chauffeurs toegevoegd
+            {t('manager.drivers.noDrivers')}
           </CardContent>
         </Card>
       ) : (
@@ -458,7 +460,7 @@ export function PersonnelTab({
                     </Badge>
                     {driver.user_id && (
                       <Badge variant="outline" className="text-primary">
-                        Heeft login
+                        {t('manager.drivers.hasLogin')}
                       </Badge>
                     )}
                     <Button
@@ -483,7 +485,7 @@ export function PersonnelTab({
                         onClick={() => setGeneratingFor(driver)}
                       >
                         <Key className="h-4 w-4 mr-2" />
-                        Login Aanmaken
+                        {t('manager.drivers.createLogin')}
                       </Button>
                     )}
                   </div>
@@ -510,7 +512,7 @@ export function PersonnelTab({
                 className="flex items-center gap-2 cursor-pointer text-sm font-medium"
               >
                 {driversSetupComplete && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-                Ik heb alle chauffeurs toegevoegd en ben klaar met deze stap
+                {t('manager.drivers.setupComplete')}
               </label>
             </div>
           </CardContent>
@@ -539,20 +541,19 @@ export function PersonnelTab({
       <AlertDialog open={!!deletingDriver} onOpenChange={() => setDeletingDriver(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Chauffeur verwijderen?</AlertDialogTitle>
+            <AlertDialogTitle>{t('manager.drivers.deleteDriver')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Weet u zeker dat u <strong>{deletingDriver?.name}</strong> wilt verwijderen? 
-              Dit verwijdert ook alle toewijzingen voor deze chauffeur. Deze actie kan niet ongedaan gemaakt worden.
+              {t('manager.drivers.deleteDriverConfirm')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Annuleren</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteDriver}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Verwijderen...' : 'Verwijderen'}
+              {isDeleting ? t('common.loading') : t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

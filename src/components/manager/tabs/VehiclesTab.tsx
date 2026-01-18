@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -53,6 +54,7 @@ export function VehiclesTab({
   showOnboardingCard, 
   step 
 }: VehiclesTabProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [vehicles, setVehicles] = useState<Vehicle[]>(isDevMode ? MOCK_VEHICLES : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -78,7 +80,7 @@ export function VehiclesTab({
     ]);
 
     if (vehiclesResult.error) {
-      toast.error('Kon voertuigen niet laden');
+      toast.error(t('manager.vehicles.loadError'));
     } else {
       setVehicles(vehiclesResult.data || []);
     }
@@ -101,7 +103,7 @@ export function VehiclesTab({
 
     if (isDevMode) {
       setVehicles(vehicles.filter(v => v.id !== deletingVehicle.id));
-      toast.success('Voertuig verwijderd (demo modus)');
+      toast.success(t('manager.vehicles.deleted'));
       setDeletingVehicle(null);
       return;
     }
@@ -122,11 +124,11 @@ export function VehiclesTab({
 
       if (error) throw error;
 
-      toast.success('Voertuig verwijderd');
+      toast.success(t('manager.vehicles.deleted'));
       fetchData();
     } catch (error) {
       console.error('Delete error:', error);
-      toast.error('Kon voertuig niet verwijderen');
+      toast.error(t('manager.vehicles.deleteError'));
     } finally {
       setIsDeleting(false);
       setDeletingVehicle(null);
@@ -136,7 +138,7 @@ export function VehiclesTab({
   const handleSetupCompleteChange = async (checked: boolean) => {
     if (isDevMode) {
       setVehiclesSetupComplete(checked);
-      toast.success(checked ? 'Voertuigen setup gemarkeerd als voltooid' : 'Voertuigen setup gemarkeerd als niet voltooid');
+      toast.success(checked ? t('manager.vehicles.setupCompleted') : t('manager.vehicles.setupUpdated'));
       return;
     }
 
@@ -150,11 +152,11 @@ export function VehiclesTab({
       if (error) throw error;
 
       setVehiclesSetupComplete(checked);
-      toast.success(checked ? 'Voertuigen setup voltooid!' : 'Voertuigen setup status bijgewerkt');
+      toast.success(checked ? t('manager.vehicles.setupCompleted') : t('manager.vehicles.setupUpdated'));
       onStepComplete?.();
     } catch (error) {
       console.error('Error updating setup status:', error);
-      toast.error('Kon status niet opslaan');
+      toast.error(t('errors.generic'));
     } finally {
       setIsSavingSetup(false);
     }
@@ -172,11 +174,11 @@ export function VehiclesTab({
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'active': return 'Actief';
-      case 'pending_validation': return 'In behandeling';
-      case 'suspended': return 'Opgeschort';
-      case 'expired': return 'Verlopen';
-      case 'draft': return 'Concept';
+      case 'active': return t('manager.status.active');
+      case 'pending_validation': return t('manager.status.pending');
+      case 'suspended': return t('manager.status.suspended');
+      case 'expired': return t('manager.status.expired');
+      case 'draft': return t('manager.status.draft');
       default: return status;
     }
   };
@@ -185,7 +187,7 @@ export function VehiclesTab({
   const hasVehicles = vehicles.length > 0;
 
   if (isLoading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{t('common.loading')}</div>;
   }
 
   if (!hasSelectedPlan && !isDevMode) {
@@ -193,9 +195,9 @@ export function VehiclesTab({
       <Card>
         <CardContent className="py-12 text-center">
           <Car className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-semibold mb-2">Eerst een abonnement kiezen</h3>
+          <h3 className="text-lg font-semibold mb-2">{t('manager.vehicles.choosePlanFirst')}</h3>
           <p className="text-muted-foreground mb-4">
-            Ga naar de API tab, koppel uw Chiron credentials en kies een abonnement voordat u voertuigen toevoegt.
+            {t('manager.vehicles.choosePlanFirstDesc')}
           </p>
         </CardContent>
       </Card>
@@ -212,12 +214,12 @@ export function VehiclesTab({
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Minstens 1 voertuig toegevoegd', isComplete: hasVehicles },
-            { label: 'Bevestigd dat alle voertuigen zijn toegevoegd', isComplete: vehiclesSetupComplete },
+            { label: t('manager.vehicles.atLeast1Vehicle'), isComplete: hasVehicles },
+            { label: t('manager.vehicles.confirmAllVehicles'), isComplete: vehiclesSetupComplete },
           ]}
           isComplete={vehiclesSetupComplete}
           onNextStep={onNextStep}
-          nextStepLabel="Ga naar Personeel"
+          nextStepLabel={t('manager.vehicles.nextStep')}
         />
       )}
 
@@ -225,22 +227,22 @@ export function VehiclesTab({
         <div className="flex items-center gap-4">
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Car className="h-5 w-5" />
-            Voertuigen ({vehicles.length})
+            {t('manager.vehicles.title')} ({vehicles.length})
           </h2>
           {estimatedVehicles && !isInternal && (
             <Badge variant="outline" className="text-sm">
-              {vehicles.length} / {estimatedVehicles} in plan
+              {vehicles.length} / {estimatedVehicles} {t('manager.vehicles.inPlan')}
             </Badge>
           )}
           {isInternal && (
             <Badge className="bg-amber-500 text-amber-950">
-              Unlimited
+              {t('manager.vehicles.unlimited')}
             </Badge>
           )}
         </div>
         <Button onClick={() => setShowAddDialog(true)}>
           <Plus className="h-4 w-4 mr-2" />
-          Voertuig Toevoegen
+          {t('manager.vehicles.addVehicle')}
         </Button>
       </div>
 
@@ -249,8 +251,7 @@ export function VehiclesTab({
         <Alert variant="destructive" className="border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            U heeft {vehicles.length} voertuigen maar uw plan is voor {estimatedVehicles} voertuigen. 
-            Upgrade uw plan op de Abonnement tab of verwijder voertuigen.
+            {t('manager.vehicles.exceedsPlan', { current: vehicles.length, limit: estimatedVehicles })}
           </AlertDescription>
         </Alert>
       )}
@@ -258,7 +259,7 @@ export function VehiclesTab({
       {vehicles.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
-            Nog geen voertuigen toegevoegd
+            {t('manager.vehicles.noVehicles')}
           </CardContent>
         </Card>
       ) : (
@@ -318,7 +319,7 @@ export function VehiclesTab({
                 className="flex items-center gap-2 cursor-pointer text-sm font-medium"
               >
                 {vehiclesSetupComplete && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-                Ik heb alle voertuigen toegevoegd en ben klaar met deze stap
+                {t('manager.vehicles.setupComplete')}
               </label>
             </div>
           </CardContent>
@@ -340,20 +341,19 @@ export function VehiclesTab({
       <AlertDialog open={!!deletingVehicle} onOpenChange={() => setDeletingVehicle(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Voertuig verwijderen?</AlertDialogTitle>
+            <AlertDialogTitle>{t('manager.vehicles.deleteVehicle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Weet u zeker dat u voertuig <strong>{deletingVehicle?.nummerplaat}</strong> wilt verwijderen? 
-              Dit verwijdert ook alle toewijzingen voor dit voertuig. Deze actie kan niet ongedaan gemaakt worden.
+              {t('manager.vehicles.deleteVehicleConfirm').replace('{{plate}}', deletingVehicle?.nummerplaat || '')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Annuleren</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteVehicle}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Verwijderen...' : 'Verwijderen'}
+              {isDeleting ? t('common.loading') : t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
