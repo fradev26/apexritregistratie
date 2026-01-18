@@ -16,6 +16,7 @@ import { ManagerDashboardLayout } from './dashboard/ManagerDashboardLayout';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface ManagerLayoutProps {
@@ -200,6 +201,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
             <h1 className="text-2xl font-bold text-primary">APEX Tracker</h1>
           </div>
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
             <ThemeToggle />
             <Button variant="ghost" size="icon" onClick={onLogout} aria-label="Uitloggen">
               <LogOut className="h-5 w-5" aria-hidden="true" />

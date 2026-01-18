@@ -7,6 +7,7 @@ import { RidesTab } from '../tabs/RidesTab';
 import { PersonnelTab } from '../tabs/PersonnelTab';
 import { VehiclesTab } from '../tabs/VehiclesTab';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { supabase } from '@/integrations/supabase/client';
 
 interface ManagerDashboardLayoutProps {
@@ -77,6 +78,7 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4" role="banner">
             <SidebarTrigger className="-ml-1" aria-label="Open of sluit zijmenu" />
             <div className="flex-1" />
+            <LanguageSwitcher />
             <ThemeToggle />
           </header>
 

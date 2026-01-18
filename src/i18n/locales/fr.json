@@ -1,0 +1,216 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "export": "Exporter",
+    "refresh": "Actualiser",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "yes": "Oui",
+    "no": "Non",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "logout": "Déconnexion",
+    "login": "Connexion",
+    "register": "S'inscrire",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "status": "Statut",
+    "actions": "Actions",
+    "today": "Aujourd'hui",
+    "thisWeek": "Cette semaine",
+    "thisMonth": "Ce mois",
+    "total": "Total",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "pending": "En attente",
+    "completed": "Terminé",
+    "error": "Erreur",
+    "success": "Succès",
+    "warning": "Avertissement",
+    "info": "Info"
+  },
+  "nav": {
+    "home": "Accueil",
+    "dashboard": "Tableau de bord",
+    "rides": "Trajets",
+    "drivers": "Chauffeurs",
+    "vehicles": "Véhicules",
+    "assignments": "Affectations",
+    "settings": "Paramètres",
+    "company": "Entreprise",
+    "api": "API",
+    "subscription": "Abonnement"
+  },
+  "auth": {
+    "signIn": "Connexion",
+    "signUp": "Inscription",
+    "signOut": "Déconnexion",
+    "forgotPassword": "Mot de passe oublié ?",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "emailPlaceholder": "votre@email.be",
+    "passwordPlaceholder": "Votre mot de passe",
+    "loginTitle": "Bon retour",
+    "loginSubtitle": "Connectez-vous à votre compte",
+    "noAccount": "Pas encore de compte ?",
+    "hasAccount": "Vous avez déjà un compte ?",
+    "invalidCredentials": "Identifiants invalides",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
+  },
+  "landing": {
+    "hero": {
+      "title": "Enregistrement des trajets pour la Flandre",
+      "subtitle": "Rapportage Chiron automatique pour les entreprises de taxi",
+      "cta": "Commencez aujourd'hui",
+      "ctaSecondary": "Voir la démo"
+    },
+    "features": {
+      "title": "Tout ce dont vous avez besoin",
+      "realtime": "Suivi en temps réel",
+      "realtimeDesc": "Suivi GPS et enregistrement automatique des trajets",
+      "compliance": "100% Conforme",
+      "complianceDesc": "Conforme à toutes les réglementations flamandes",
+      "easy": "Facile à utiliser",
+      "easyDesc": "Interface intuitive pour les chauffeurs"
+    },
+    "pricing": {
+      "title": "Prix transparents",
+      "subtitle": "Pas de frais cachés, payez par véhicule",
+      "perVehicle": "par véhicule/mois",
+      "startTrial": "Démarrer l'essai gratuit",
+      "mostPopular": "Le plus populaire"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "q1": "Comment fonctionne l'intégration Chiron ?",
+      "a1": "Notre logiciel envoie automatiquement toutes les données de trajet à la plateforme Chiron du gouvernement flamand.",
+      "q2": "Quel est le coût ?",
+      "a2": "Nous utilisons un modèle de prix transparent par véhicule par mois. Pas de frais de démarrage.",
+      "q3": "Combien de temps dure l'installation ?",
+      "a3": "Vous pouvez être opérationnel en 24 heures. Notre support vous aide à chaque étape."
+    },
+    "cta": {
+      "ready": "Prêt à commencer ?",
+      "contact": "Contactez-nous"
+    }
+  },
+  "driver": {
+    "title": "Application Chauffeur",
+    "startTrip": "Démarrer trajet",
+    "endTrip": "Terminer trajet",
+    "tripActive": "Trajet actif",
+    "tripEnded": "Trajet terminé",
+    "noVehicle": "Aucun véhicule assigné",
+    "noVehicleDesc": "Contactez votre gestionnaire d'entreprise",
+    "gpsActive": "GPS actif",
+    "gpsInactive": "GPS non disponible",
+    "offline": "Mode hors ligne",
+    "syncing": "Synchronisation...",
+    "tripNumber": "Numéro de trajet",
+    "duration": "Durée",
+    "distance": "Distance"
+  },
+  "manager": {
+    "dashboard": {
+      "title": "Tableau de bord",
+      "welcome": "Bon retour",
+      "ridesToday": "Trajets aujourd'hui",
+      "revenueToday": "Chiffre d'affaires aujourd'hui",
+      "revenueWeek": "Chiffre d'affaires cette semaine",
+      "revenueMonth": "Chiffre d'affaires ce mois",
+      "activeRides": "Trajets actifs",
+      "totalRides": "Total des trajets",
+      "onTheRoad": "actuellement en route"
+    },
+    "rides": {
+      "title": "Historique des trajets",
+      "rideNumber": "Numéro de trajet",
+      "driver": "Chauffeur",
+      "vehicle": "Véhicule",
+      "startTime": "Heure de départ",
+      "endTime": "Heure d'arrivée",
+      "distance": "Distance",
+      "amount": "Montant",
+      "status": "Statut",
+      "inProgress": "En route",
+      "completed": "Terminé",
+      "noRides": "Aucun trajet enregistré",
+      "noRidesDesc": "Les trajets apparaîtront ici dès que les chauffeurs commenceront à conduire",
+      "searchPlaceholder": "Rechercher par numéro de trajet...",
+      "exportSuccess": "{{count}} trajets exportés"
+    },
+    "drivers": {
+      "title": "Chauffeurs",
+      "addDriver": "Ajouter un chauffeur",
+      "editDriver": "Modifier le chauffeur",
+      "driverName": "Nom du chauffeur",
+      "driverEmail": "E-mail du chauffeur",
+      "driverPass": "Numéro de carte de chauffeur",
+      "noDrivers": "Aucun chauffeur",
+      "noDriversDesc": "Ajoutez votre premier chauffeur pour commencer"
+    },
+    "vehicles": {
+      "title": "Véhicules",
+      "addVehicle": "Ajouter un véhicule",
+      "editVehicle": "Modifier le véhicule",
+      "licensePlate": "Plaque d'immatriculation",
+      "brand": "Marque",
+      "model": "Modèle",
+      "noVehicles": "Aucun véhicule",
+      "noVehiclesDesc": "Ajoutez votre premier véhicule pour commencer"
+    },
+    "assignments": {
+      "title": "Affectations",
+      "addAssignment": "Ajouter une affectation",
+      "assignDriver": "Affecter un chauffeur",
+      "selectDriver": "Sélectionner un chauffeur",
+      "selectVehicle": "Sélectionner un véhicule",
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "noAssignments": "Aucune affectation"
+    }
+  },
+  "pagination": {
+    "showing": "{{start}} - {{end}} sur {{total}} éléments",
+    "noItems": "Aucun élément",
+    "show": "Afficher",
+    "perPage": "par page",
+    "page": "Page",
+    "of": "sur",
+    "first": "Première page",
+    "last": "Dernière page",
+    "next": "Page suivante",
+    "previous": "Page précédente"
+  },
+  "errors": {
+    "generic": "Une erreur s'est produite",
+    "networkError": "Erreur réseau. Vérifiez votre connexion.",
+    "notFound": "Non trouvé",
+    "unauthorized": "Non autorisé",
+    "forbidden": "Accès refusé",
+    "validation": "Vérifiez vos données",
+    "tryAgain": "Réessayer",
+    "goHome": "Aller à l'accueil"
+  },
+  "offline": {
+    "message": "Vous êtes hors ligne",
+    "description": "Certaines fonctionnalités peuvent ne pas être disponibles"
+  },
+  "accessibility": {
+    "skipToContent": "Aller au contenu principal",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "toggleTheme": "Changer de thème",
+    "darkMode": "Mode sombre",
+    "lightMode": "Mode clair"
+  }
+}

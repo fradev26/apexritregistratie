@@ -1,0 +1,216 @@
+{
+  "common": {
+    "loading": "Laden...",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "delete": "Verwijderen",
+    "edit": "Bewerken",
+    "add": "Toevoegen",
+    "search": "Zoeken",
+    "filter": "Filteren",
+    "export": "Exporteren",
+    "refresh": "Vernieuwen",
+    "back": "Terug",
+    "next": "Volgende",
+    "previous": "Vorige",
+    "yes": "Ja",
+    "no": "Nee",
+    "confirm": "Bevestigen",
+    "close": "Sluiten",
+    "logout": "Uitloggen",
+    "login": "Inloggen",
+    "register": "Registreren",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "name": "Naam",
+    "phone": "Telefoon",
+    "status": "Status",
+    "actions": "Acties",
+    "today": "Vandaag",
+    "thisWeek": "Deze week",
+    "thisMonth": "Deze maand",
+    "total": "Totaal",
+    "active": "Actief",
+    "inactive": "Inactief",
+    "pending": "In afwachting",
+    "completed": "Voltooid",
+    "error": "Fout",
+    "success": "Gelukt",
+    "warning": "Waarschuwing",
+    "info": "Info"
+  },
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "rides": "Ritten",
+    "drivers": "Chauffeurs",
+    "vehicles": "Voertuigen",
+    "assignments": "Toewijzingen",
+    "settings": "Instellingen",
+    "company": "Bedrijf",
+    "api": "API",
+    "subscription": "Abonnement"
+  },
+  "auth": {
+    "signIn": "Inloggen",
+    "signUp": "Registreren",
+    "signOut": "Uitloggen",
+    "forgotPassword": "Wachtwoord vergeten?",
+    "resetPassword": "Wachtwoord resetten",
+    "emailPlaceholder": "uw@email.be",
+    "passwordPlaceholder": "Uw wachtwoord",
+    "loginTitle": "Welkom terug",
+    "loginSubtitle": "Log in op uw account",
+    "noAccount": "Nog geen account?",
+    "hasAccount": "Heeft u al een account?",
+    "invalidCredentials": "Ongeldige inloggegevens",
+    "sessionExpired": "Uw sessie is verlopen. Log opnieuw in."
+  },
+  "landing": {
+    "hero": {
+      "title": "Ritregistratie voor Vlaanderen",
+      "subtitle": "Automatische Chiron-rapportage voor taxibedrijven",
+      "cta": "Start vandaag nog",
+      "ctaSecondary": "Bekijk demo"
+    },
+    "features": {
+      "title": "Alles wat u nodig heeft",
+      "realtime": "Realtime tracking",
+      "realtimeDesc": "GPS-tracking en automatische ritregistratie",
+      "compliance": "100% Compliant",
+      "complianceDesc": "Voldoet aan alle Vlaamse regelgeving",
+      "easy": "Eenvoudig te gebruiken",
+      "easyDesc": "Intuïtieve interface voor chauffeurs"
+    },
+    "pricing": {
+      "title": "Transparante prijzen",
+      "subtitle": "Geen verborgen kosten, betaal per voertuig",
+      "perVehicle": "per voertuig/maand",
+      "startTrial": "Start gratis proefperiode",
+      "mostPopular": "Meest populair"
+    },
+    "faq": {
+      "title": "Veelgestelde vragen",
+      "q1": "Hoe werkt de Chiron-integratie?",
+      "a1": "Onze software stuurt automatisch alle ritgegevens naar het Chiron-platform van de Vlaamse overheid.",
+      "q2": "Wat kost het?",
+      "a2": "We hanteren een transparant prijsmodel per voertuig per maand. Geen opstartkosten.",
+      "q3": "Hoe lang duurt de installatie?",
+      "a3": "U kunt binnen 24 uur operationeel zijn. Onze support helpt u bij elke stap."
+    },
+    "cta": {
+      "ready": "Klaar om te starten?",
+      "contact": "Neem contact op"
+    }
+  },
+  "driver": {
+    "title": "Chauffeur App",
+    "startTrip": "Start rit",
+    "endTrip": "Stop rit",
+    "tripActive": "Rit actief",
+    "tripEnded": "Rit beëindigd",
+    "noVehicle": "Geen voertuig toegewezen",
+    "noVehicleDesc": "Neem contact op met uw bedrijfsbeheerder",
+    "gpsActive": "GPS actief",
+    "gpsInactive": "GPS niet beschikbaar",
+    "offline": "Offline modus",
+    "syncing": "Synchroniseren...",
+    "tripNumber": "Ritnummer",
+    "duration": "Duur",
+    "distance": "Afstand"
+  },
+  "manager": {
+    "dashboard": {
+      "title": "Dashboard",
+      "welcome": "Welkom terug",
+      "ridesToday": "Ritten vandaag",
+      "revenueToday": "Omzet vandaag",
+      "revenueWeek": "Omzet deze week",
+      "revenueMonth": "Omzet deze maand",
+      "activeRides": "Actieve ritten",
+      "totalRides": "Totaal ritten",
+      "onTheRoad": "momenteel onderweg"
+    },
+    "rides": {
+      "title": "Ritgeschiedenis",
+      "rideNumber": "Ritnummer",
+      "driver": "Chauffeur",
+      "vehicle": "Voertuig",
+      "startTime": "Starttijd",
+      "endTime": "Eindtijd",
+      "distance": "Afstand",
+      "amount": "Bedrag",
+      "status": "Status",
+      "inProgress": "Onderweg",
+      "completed": "Voltooid",
+      "noRides": "Nog geen ritten geregistreerd",
+      "noRidesDesc": "Ritten verschijnen hier zodra chauffeurs starten met rijden",
+      "searchPlaceholder": "Zoek op ritnummer...",
+      "exportSuccess": "{{count}} ritten geëxporteerd"
+    },
+    "drivers": {
+      "title": "Chauffeurs",
+      "addDriver": "Chauffeur toevoegen",
+      "editDriver": "Chauffeur bewerken",
+      "driverName": "Naam chauffeur",
+      "driverEmail": "E-mail chauffeur",
+      "driverPass": "Bestuurderspas nummer",
+      "noDrivers": "Nog geen chauffeurs",
+      "noDriversDesc": "Voeg uw eerste chauffeur toe om te beginnen"
+    },
+    "vehicles": {
+      "title": "Voertuigen",
+      "addVehicle": "Voertuig toevoegen",
+      "editVehicle": "Voertuig bewerken",
+      "licensePlate": "Nummerplaat",
+      "brand": "Merk",
+      "model": "Model",
+      "noVehicles": "Nog geen voertuigen",
+      "noVehiclesDesc": "Voeg uw eerste voertuig toe om te beginnen"
+    },
+    "assignments": {
+      "title": "Toewijzingen",
+      "addAssignment": "Toewijzing toevoegen",
+      "assignDriver": "Wijs chauffeur toe",
+      "selectDriver": "Selecteer chauffeur",
+      "selectVehicle": "Selecteer voertuig",
+      "startDate": "Startdatum",
+      "endDate": "Einddatum",
+      "noAssignments": "Nog geen toewijzingen"
+    }
+  },
+  "pagination": {
+    "showing": "{{start}} - {{end}} van {{total}} items",
+    "noItems": "Geen items",
+    "show": "Toon",
+    "perPage": "per pagina",
+    "page": "Pagina",
+    "of": "van",
+    "first": "Eerste pagina",
+    "last": "Laatste pagina",
+    "next": "Volgende pagina",
+    "previous": "Vorige pagina"
+  },
+  "errors": {
+    "generic": "Er is iets misgegaan",
+    "networkError": "Netwerkfout. Controleer uw verbinding.",
+    "notFound": "Niet gevonden",
+    "unauthorized": "U bent niet gemachtigd",
+    "forbidden": "Toegang geweigerd",
+    "validation": "Controleer uw invoer",
+    "tryAgain": "Probeer opnieuw",
+    "goHome": "Naar startpagina"
+  },
+  "offline": {
+    "message": "U bent offline",
+    "description": "Sommige functies zijn mogelijk niet beschikbaar"
+  },
+  "accessibility": {
+    "skipToContent": "Ga naar hoofdinhoud",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten",
+    "toggleTheme": "Thema wisselen",
+    "darkMode": "Donkere modus",
+    "lightMode": "Lichte modus"
+  }
+}

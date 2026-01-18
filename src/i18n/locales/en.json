@@ -1,0 +1,216 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "filter": "Filter",
+    "export": "Export",
+    "refresh": "Refresh",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "yes": "Yes",
+    "no": "No",
+    "confirm": "Confirm",
+    "close": "Close",
+    "logout": "Logout",
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "phone": "Phone",
+    "status": "Status",
+    "actions": "Actions",
+    "today": "Today",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "total": "Total",
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending": "Pending",
+    "completed": "Completed",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Info"
+  },
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "rides": "Rides",
+    "drivers": "Drivers",
+    "vehicles": "Vehicles",
+    "assignments": "Assignments",
+    "settings": "Settings",
+    "company": "Company",
+    "api": "API",
+    "subscription": "Subscription"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "forgotPassword": "Forgot password?",
+    "resetPassword": "Reset password",
+    "emailPlaceholder": "your@email.com",
+    "passwordPlaceholder": "Your password",
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to your account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "invalidCredentials": "Invalid credentials",
+    "sessionExpired": "Your session has expired. Please sign in again."
+  },
+  "landing": {
+    "hero": {
+      "title": "Trip Registration for Flanders",
+      "subtitle": "Automatic Chiron reporting for taxi companies",
+      "cta": "Get started today",
+      "ctaSecondary": "View demo"
+    },
+    "features": {
+      "title": "Everything you need",
+      "realtime": "Real-time tracking",
+      "realtimeDesc": "GPS tracking and automatic trip registration",
+      "compliance": "100% Compliant",
+      "complianceDesc": "Compliant with all Flemish regulations",
+      "easy": "Easy to use",
+      "easyDesc": "Intuitive interface for drivers"
+    },
+    "pricing": {
+      "title": "Transparent pricing",
+      "subtitle": "No hidden fees, pay per vehicle",
+      "perVehicle": "per vehicle/month",
+      "startTrial": "Start free trial",
+      "mostPopular": "Most popular"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": "How does the Chiron integration work?",
+      "a1": "Our software automatically sends all trip data to the Flemish government's Chiron platform.",
+      "q2": "What does it cost?",
+      "a2": "We use a transparent pricing model per vehicle per month. No setup fees.",
+      "q3": "How long does installation take?",
+      "a3": "You can be operational within 24 hours. Our support helps you every step of the way."
+    },
+    "cta": {
+      "ready": "Ready to get started?",
+      "contact": "Contact us"
+    }
+  },
+  "driver": {
+    "title": "Driver App",
+    "startTrip": "Start trip",
+    "endTrip": "End trip",
+    "tripActive": "Trip active",
+    "tripEnded": "Trip ended",
+    "noVehicle": "No vehicle assigned",
+    "noVehicleDesc": "Contact your company manager",
+    "gpsActive": "GPS active",
+    "gpsInactive": "GPS not available",
+    "offline": "Offline mode",
+    "syncing": "Syncing...",
+    "tripNumber": "Trip number",
+    "duration": "Duration",
+    "distance": "Distance"
+  },
+  "manager": {
+    "dashboard": {
+      "title": "Dashboard",
+      "welcome": "Welcome back",
+      "ridesToday": "Rides today",
+      "revenueToday": "Revenue today",
+      "revenueWeek": "Revenue this week",
+      "revenueMonth": "Revenue this month",
+      "activeRides": "Active rides",
+      "totalRides": "Total rides",
+      "onTheRoad": "currently on the road"
+    },
+    "rides": {
+      "title": "Ride history",
+      "rideNumber": "Ride number",
+      "driver": "Driver",
+      "vehicle": "Vehicle",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "distance": "Distance",
+      "amount": "Amount",
+      "status": "Status",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "noRides": "No rides registered yet",
+      "noRidesDesc": "Rides will appear here once drivers start driving",
+      "searchPlaceholder": "Search by ride number...",
+      "exportSuccess": "{{count}} rides exported"
+    },
+    "drivers": {
+      "title": "Drivers",
+      "addDriver": "Add driver",
+      "editDriver": "Edit driver",
+      "driverName": "Driver name",
+      "driverEmail": "Driver email",
+      "driverPass": "Driver pass number",
+      "noDrivers": "No drivers yet",
+      "noDriversDesc": "Add your first driver to get started"
+    },
+    "vehicles": {
+      "title": "Vehicles",
+      "addVehicle": "Add vehicle",
+      "editVehicle": "Edit vehicle",
+      "licensePlate": "License plate",
+      "brand": "Brand",
+      "model": "Model",
+      "noVehicles": "No vehicles yet",
+      "noVehiclesDesc": "Add your first vehicle to get started"
+    },
+    "assignments": {
+      "title": "Assignments",
+      "addAssignment": "Add assignment",
+      "assignDriver": "Assign driver",
+      "selectDriver": "Select driver",
+      "selectVehicle": "Select vehicle",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "noAssignments": "No assignments yet"
+    }
+  },
+  "pagination": {
+    "showing": "{{start}} - {{end}} of {{total}} items",
+    "noItems": "No items",
+    "show": "Show",
+    "perPage": "per page",
+    "page": "Page",
+    "of": "of",
+    "first": "First page",
+    "last": "Last page",
+    "next": "Next page",
+    "previous": "Previous page"
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "networkError": "Network error. Check your connection.",
+    "notFound": "Not found",
+    "unauthorized": "Unauthorized",
+    "forbidden": "Access denied",
+    "validation": "Please check your input",
+    "tryAgain": "Try again",
+    "goHome": "Go to homepage"
+  },
+  "offline": {
+    "message": "You are offline",
+    "description": "Some features may not be available"
+  },
+  "accessibility": {
+    "skipToContent": "Skip to main content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "toggleTheme": "Toggle theme",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode"
+  }
+}
