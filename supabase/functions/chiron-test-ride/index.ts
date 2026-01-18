@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 
 // Chiron TEST environment URL
-const CHIRON_TEST_TOKEN_URL = 'https://oauth-vi.api.vlaanderen.be/authorization/ws/oauth/v2/token';
+const CHIRON_TEST_TOKEN_URL = 'https://mow-acc.api.vlaanderen.be/oauth/token';
 const CHIRON_TEST_API_URL = 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
 
 interface TestRideRequest {
@@ -145,16 +145,14 @@ serve(async (req) => {
     // Get OAuth token
     let accessToken: string;
     try {
+      const basicAuth = btoa(`${credentials.client_id}:${clientSecret}`);
       const tokenResponse = await fetch(CHIRON_TEST_TOKEN_URL, {
         method: 'POST',
         headers: {
+          'Authorization': `Basic ${basicAuth}`,
           'Content-Type': 'application/x-www-form-urlencoded',
         },
-        body: new URLSearchParams({
-          grant_type: 'client_credentials',
-          client_id: credentials.client_id || '',
-          client_secret: clientSecret || '',
-        }),
+        body: 'grant_type=client_credentials',
       });
 
       if (!tokenResponse.ok) {
