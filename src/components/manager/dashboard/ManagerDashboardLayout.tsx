@@ -6,6 +6,7 @@ import { SettingsTab } from './tabs/SettingsTab';
 import { RidesTab } from '../tabs/RidesTab';
 import { PersonnelTab } from '../tabs/PersonnelTab';
 import { VehiclesTab } from '../tabs/VehiclesTab';
+import { AssignmentsTab } from '../tabs/AssignmentsTab';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { supabase } from '@/integrations/supabase/client';
@@ -49,6 +50,8 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
         return <PersonnelTab companyId={companyId} hasSelectedPlan={true} />;
       case 'vehicles':
         return <VehiclesTab companyId={companyId} hasSelectedPlan={true} />;
+      case 'assignments':
+        return <AssignmentsTab companyId={companyId} />;
       case 'settings':
         return <SettingsTab companyId={companyId} onLogout={onLogout} />;
       default:
