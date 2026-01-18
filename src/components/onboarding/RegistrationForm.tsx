@@ -153,7 +153,11 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
       if (managerError) {
         console.error('❌ Step 3 failed - Manager user creation error:', managerError);
-        toast.error(`Manager account fout: ${managerError.message || 'Onbekende fout'}`);
+        console.error('Manager data (may contain error details):', managerData);
+        
+        // Extract the actual error message from the response body if available
+        const errorMessage = managerData?.error || managerError.message || 'Onbekende fout';
+        toast.error(`Manager account fout: ${errorMessage}`);
         clearTimeout(timeoutId);
         return;
       }
