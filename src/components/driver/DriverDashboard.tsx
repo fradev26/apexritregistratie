@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { OnlineIndicator } from '@/components/OnlineIndicator';
+import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
 import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
@@ -242,25 +243,48 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* Offline Banner */}
+      <OfflineIndicator />
+
+      {/* Skip Link for keyboard navigation */}
+      <a
+        href="#driver-main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
+      >
+        Ga naar hoofdinhoud
+      </a>
+
       {/* Minimal Header with iOS safe area support */}
-      <header className="flex items-center justify-end gap-3 p-4 pt-safe">
+      <header className="flex items-center justify-end gap-3 p-4 pt-safe" role="banner">
         <OnlineIndicator />
-        <div className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? 'text-primary' : 'text-destructive'}`}>
-          <MapPin className="h-5 w-5" />
+        <div 
+          className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? 'text-primary' : 'text-destructive'}`}
+          role="status"
+          aria-label={hasGps ? 'GPS verbonden' : 'GPS niet beschikbaar'}
+        >
+          <MapPin className="h-5 w-5" aria-hidden="true" />
         </div>
         <button 
           onClick={onLogout}
           className="flex items-center justify-center w-10 h-10 rounded-full bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
+          aria-label="Uitloggen"
         >
-          <LogOut className="h-5 w-5" />
+          <LogOut className="h-5 w-5" aria-hidden="true" />
         </button>
       </header>
 
       {/* Central Gauge Button */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4">
+      <main id="driver-main" className="flex-1 flex flex-col items-center justify-center px-4" role="main">
         <button
           onClick={handleGaugeClick}
           disabled={isDisabled}
+          aria-label={
+            isActive 
+              ? `Actieve rit ${activeTrip.ritnummer}, duur ${elapsedTime}. Tap om te stoppen.` 
+              : 'Start nieuwe rit'
+          }
+          aria-pressed={isActive}
+          aria-busy={isDisabled}
           className={`
             relative flex items-center justify-center
             w-[280px] h-[280px] rounded-full
