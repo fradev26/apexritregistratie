@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Copy, Check, Key, Mail } from 'lucide-react';
+import { Copy, Check, Key, Mail, Eye, EyeOff } from 'lucide-react';
 
 interface GenerateCredentialsDialogProps {
   open: boolean;
@@ -35,6 +35,17 @@ export function GenerateCredentialsDialog({
   const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [clipboardTimeout, setClipboardTimeout] = useState<NodeJS.Timeout | null>(null);
+
+  // Clear clipboard timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (clipboardTimeout) {
+        clearTimeout(clipboardTimeout);
+      }
+    };
+  }, [clipboardTimeout]);
 
   const generatePassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
@@ -86,7 +97,7 @@ export function GenerateCredentialsDialog({
     }
   };
 
-  const handleCopy = async () => {
+  const handleCopy = useCallback(async () => {
     if (!credentials) return;
     
     const text = `APEX Tracker Login\nE-mail: ${credentials.email}\nWachtwoord: ${credentials.password}`;
@@ -94,18 +105,37 @@ export function GenerateCredentialsDialog({
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
     toast.success('Gekopieerd naar klembord');
-  };
+    
+    // Security: Clear clipboard after 30 seconds
+    if (clipboardTimeout) {
+      clearTimeout(clipboardTimeout);
+    }
+    const timeout = setTimeout(async () => {
+      try {
+        await navigator.clipboard.writeText('');
+        toast.info('Klembord gewist voor veiligheid');
+      } catch {
+        // Clipboard API might not be available
+      }
+    }, 30000);
+    setClipboardTimeout(timeout);
+  }, [credentials, clipboardTimeout]);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setPassword('');
     setCredentials(null);
     setCopied(false);
     setEmailSent(false);
+    setShowPassword(false);
+    if (clipboardTimeout) {
+      clearTimeout(clipboardTimeout);
+      setClipboardTimeout(null);
+    }
     if (credentials) {
       onSuccess();
     }
     onClose();
-  };
+  }, [credentials, clipboardTimeout, onClose, onSuccess]);
 
   if (!driver) return null;
 
@@ -172,7 +202,19 @@ export function GenerateCredentialsDialog({
               <p className="text-sm text-muted-foreground">E-mail:</p>
               <p className="font-mono">{credentials.email}</p>
               <p className="text-sm text-muted-foreground mt-2">Wachtwoord:</p>
-              <p className="font-mono">{credentials.password}</p>
+              <div className="flex items-center gap-2">
+                <p className="font-mono flex-1">
+                  {showPassword ? credentials.password : '••••••••••••'}
+                </p>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Verberg wachtwoord' : 'Toon wachtwoord'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+              </div>
             </div>
 
             <p className="text-sm text-yellow-600 dark:text-yellow-500">
