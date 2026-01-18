@@ -26,6 +26,15 @@ export function useSubscription() {
     try {
       setState(prev => ({ ...prev, isLoading: true }));
       
+      // First check if we have a valid session
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        // No session, user is not logged in - don't call the edge function
+        setState(prev => ({ ...prev, isLoading: false, subscribed: false }));
+        return;
+      }
+      
       const { data, error } = await supabase.functions.invoke('check-subscription');
       
       if (error) {
