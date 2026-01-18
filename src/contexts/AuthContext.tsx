@@ -28,19 +28,42 @@ interface AuthContextValue extends AuthState {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 // Module-level cache (shared across provider instances)
-let authInfoCache: { userId: string; info: AuthInfo; timestamp: number } | null = null;
+interface CacheEntry {
+  userId: string;
+  info: AuthInfo;
+  timestamp: number;
+  version: number;
+}
+
+let authInfoCache: CacheEntry | null = null;
 let currentFetchPromise: Promise<AuthInfo> | null = null;
+let cacheVersion = 0;
 const CACHE_TTL = 60000; // 1 minute cache
 
 // Clear stale cache on page load to prevent role mismatch issues
 // This ensures fresh auth info is fetched after browser refresh
 authInfoCache = null;
 
-// Export function to clear auth cache - used by AccessDenied retry button
+// Export function to clear auth cache - used by AccessDenied retry button and for manual invalidation
 export function clearAuthCache() {
   console.log('[AuthContext] Clearing auth cache manually');
   authInfoCache = null;
   currentFetchPromise = null;
+  cacheVersion++;
+}
+
+// Export function to invalidate cache without clearing (forces refetch on next access)
+export function invalidateAuthCache() {
+  console.log('[AuthContext] Invalidating auth cache');
+  cacheVersion++;
+}
+
+// Export function to check if cache is valid
+export function isAuthCacheValid(): boolean {
+  if (!authInfoCache) return false;
+  const isExpired = Date.now() - authInfoCache.timestamp >= CACHE_TTL;
+  const isOutdated = authInfoCache.version !== cacheVersion;
+  return !isExpired && !isOutdated;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -54,10 +77,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const fetchAuthInfo = async (user: User): Promise<AuthInfo> => {
-    // Check cache first
+    // Check cache first - now with version checking
     if (
       authInfoCache &&
       authInfoCache.userId === user.id &&
+      authInfoCache.version === cacheVersion &&
       Date.now() - authInfoCache.timestamp < CACHE_TTL
     ) {
       console.log('[AuthContext] Using cached auth info for:', user.email);
@@ -93,8 +117,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           driverId: firstResult?.user_driver_id || null,
         };
 
-        // Cache the result
-        authInfoCache = { userId: user.id, info, timestamp: Date.now() };
+        // Cache the result with current version
+        authInfoCache = { userId: user.id, info, timestamp: Date.now(), version: cacheVersion };
 
         return info;
       } catch (err) {
