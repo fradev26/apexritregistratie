@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
-import { encrypt } from "../_shared/crypto.ts";
+import { encrypt, isEncrypted } from "../_shared/crypto.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -82,15 +82,15 @@ serve(async (req) => {
 
     const input = validationResult.data;
 
-    // Encrypt sensitive fields
+    // Encrypt sensitive fields only if not already encrypted
     let encryptedClientSecret = input.clientSecret;
     let encryptedApiKey = input.apiKey;
 
-    if (input.clientSecret) {
+    if (input.clientSecret && !isEncrypted(input.clientSecret)) {
       encryptedClientSecret = await encrypt(input.clientSecret, encryptionKey);
     }
 
-    if (input.apiKey) {
+    if (input.apiKey && !isEncrypted(input.apiKey)) {
       encryptedApiKey = await encrypt(input.apiKey, encryptionKey);
     }
 
