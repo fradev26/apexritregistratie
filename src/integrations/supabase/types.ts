@@ -128,6 +128,7 @@ export type Database = {
         Row: {
           admin_notes: string | null
           admin_verification_status: string | null
+          assignments_setup_complete: boolean | null
           btw_number: string | null
           contact_email: string
           contact_phone: string | null
@@ -151,6 +152,7 @@ export type Database = {
         Insert: {
           admin_notes?: string | null
           admin_verification_status?: string | null
+          assignments_setup_complete?: boolean | null
           btw_number?: string | null
           contact_email: string
           contact_phone?: string | null
@@ -174,6 +176,7 @@ export type Database = {
         Update: {
           admin_notes?: string | null
           admin_verification_status?: string | null
+          assignments_setup_complete?: boolean | null
           btw_number?: string | null
           contact_email?: string
           contact_phone?: string | null

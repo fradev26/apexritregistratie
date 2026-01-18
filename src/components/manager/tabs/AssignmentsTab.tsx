@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Link2, X } from 'lucide-react';
+import { Plus, Link2, X, CheckCircle2 } from 'lucide-react';
 import { AssignmentFormDialog } from '../dialogs/AssignmentFormDialog';
 
 interface AssignmentsTabProps {
@@ -34,12 +35,49 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
   const [assignments, setAssignments] = useState<Assignment[]>(isDevMode ? MOCK_ASSIGNMENTS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [assignmentsSetupComplete, setAssignmentsSetupComplete] = useState(false);
+  const [isSavingSetup, setIsSavingSetup] = useState(false);
 
   useEffect(() => {
     if (!isDevMode) {
       fetchAssignments();
+      fetchCompanyData();
     }
   }, [companyId, isDevMode]);
+
+  const fetchCompanyData = async () => {
+    const { data } = await supabase
+      .from('companies')
+      .select('assignments_setup_complete')
+      .eq('id', companyId)
+      .single();
+    
+    if (data) {
+      setAssignmentsSetupComplete(data.assignments_setup_complete || false);
+    }
+  };
+
+  const handleSetupCompleteChange = async (checked: boolean) => {
+    if (isDevMode) {
+      setAssignmentsSetupComplete(checked);
+      toast.success(checked ? 'Toewijzingen setup voltooid!' : 'Status bijgewerkt');
+      return;
+    }
+
+    setIsSavingSetup(true);
+    const { error } = await supabase
+      .from('companies')
+      .update({ assignments_setup_complete: checked })
+      .eq('id', companyId);
+
+    if (error) {
+      toast.error('Kon status niet opslaan');
+    } else {
+      setAssignmentsSetupComplete(checked);
+      toast.success(checked ? 'Toewijzingen setup voltooid!' : 'Status bijgewerkt');
+    }
+    setIsSavingSetup(false);
+  };
 
   const fetchAssignments = async () => {
     const { data, error } = await supabase
@@ -175,6 +213,27 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
           </Card>
         </>
       )}
+
+      {/* Setup Complete Checkbox */}
+      <Card className={assignmentsSetupComplete ? 'border-green-500/30 bg-green-500/5' : 'border-primary/30 bg-primary/5'}>
+        <CardContent className="p-4">
+          <div className="flex items-center gap-3">
+            <Checkbox 
+              id="assignments-complete"
+              checked={assignmentsSetupComplete}
+              onCheckedChange={(checked) => handleSetupCompleteChange(checked === true)}
+              disabled={isSavingSetup}
+            />
+            <label 
+              htmlFor="assignments-complete" 
+              className="flex items-center gap-2 cursor-pointer text-sm font-medium"
+            >
+              {assignmentsSetupComplete && <CheckCircle2 className="h-4 w-4 text-green-500" />}
+              Ik heb alle chauffeurs aan voertuigen toegewezen
+            </label>
+          </div>
+        </CardContent>
+      </Card>
 
       <AssignmentFormDialog
         open={showAddDialog}
