@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Cookie, X } from "lucide-react";
@@ -6,7 +6,7 @@ import { Cookie, X } from "lucide-react";
 export const COOKIE_CONSENT_KEY = "apex_cookie_consent";
 export const COOKIE_CONSENT_SHOW_EVENT = "apex_show_cookie_consent";
 
-const CookieConsentBanner = () => {
+const CookieConsentBanner = forwardRef<HTMLDivElement, Record<string, never>>((_, ref) => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ const CookieConsentBanner = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-2 md:p-6">
+    <div ref={ref} className="fixed bottom-0 left-0 right-0 z-50 p-2 md:p-6">
       <div className="max-w-4xl mx-auto bg-card border border-border rounded-lg shadow-xl">
         <div className="p-3 md:p-6">
           <div className="flex items-start gap-2 md:gap-4">
@@ -112,7 +112,9 @@ const CookieConsentBanner = () => {
       </div>
     </div>
   );
-};
+});
+
+CookieConsentBanner.displayName = 'CookieConsentBanner';
 
 // Helper function to show the cookie consent banner
 export const showCookieConsentBanner = () => {
