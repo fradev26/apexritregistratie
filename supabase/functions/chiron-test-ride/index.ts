@@ -182,8 +182,8 @@ serve(async (req) => {
       );
     }
 
-    // Build Chiron payload - using camelCase field names matching chiron-proxy
-    // Note: chiron-proxy uses 'kboNummer' (camelCase) which is accepted by the API
+    // Build Chiron payload - using NESTED structure as required by Chiron API
+    // The error "kbonummer is niet ingevuld" occurs because KBO must be at rit.taxibedrijf.aanbieder.registratie
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
@@ -195,38 +195,70 @@ serve(async (req) => {
 
     if (type === 'vertrek') {
       chironPayload = {
-        // Flat structure with camelCase field names (matching chiron-proxy)
         status: 'vertrek',
         ritnummer: finalRitnummer,
-        kboNummer: kboNummer,  // camelCase as in chiron-proxy
-        nummerplaatVoertuig: '1TEST123',  // camelCase
-        bestuurderspasnummer: '0000000001',
-        vertrektijdstip: now.toISOString(),
-        vertrekpuntLengtegraad: 4.35170,  // camelCase
-        vertrekpuntBreedtegraad: 50.85030,
+        broncreatiedatum: now.toISOString(),
+        rit: {
+          taxibedrijf: {
+            aanbieder: {
+              registratie: kboNummer,  // KBO nummer op de correcte geneste locatie
+              naam: company.name || 'Test Taxibedrijf',
+            }
+          },
+          voertuig: {
+            nummerplaat: '1TEST123',
+          },
+          uitvoerder: {
+            bestuurderspasnummer: '0000000001',
+          },
+          vertrektijdstip: now.toISOString(),
+          vertrekpunt: {
+            lengtegraad: 4.35170,
+            breedtegraad: 50.85030,
+          },
+        },
       };
     } else {
       // Aankomst - add 20 minutes to simulate trip
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
-        // Flat structure with camelCase field names
         status: 'aankomst',
         ritnummer: finalRitnummer,
-        kboNummer: kboNummer,  // camelCase
-        nummerplaatVoertuig: '1TEST123',
-        bestuurderspasnummer: '0000000001',
-        vertrektijdstip: now.toISOString(),
-        vertrekpuntLengtegraad: 4.35170,
-        vertrekpuntBreedtegraad: 50.85030,
-        aankomsttijdstip: arrivalTime.toISOString(),
-        aankomstpuntLengtegraad: 3.71740,
-        aankomstpuntBreedtegraad: 51.05430,
-        afstand: 56.500,  // km, 3 decimalen
-        kostprijs: 85.00,  // EUR, 2 decimalen
+        broncreatiedatum: now.toISOString(),
+        rit: {
+          taxibedrijf: {
+            aanbieder: {
+              registratie: kboNummer,
+              naam: company.name || 'Test Taxibedrijf',
+            }
+          },
+          voertuig: {
+            nummerplaat: '1TEST123',
+          },
+          uitvoerder: {
+            bestuurderspasnummer: '0000000001',
+          },
+          vertrektijdstip: now.toISOString(),
+          vertrekpunt: {
+            lengtegraad: 4.35170,
+            breedtegraad: 50.85030,
+          },
+          aankomsttijdstip: arrivalTime.toISOString(),
+          aankomstpunt: {
+            lengtegraad: 3.71740,
+            breedtegraad: 51.05430,
+          },
+          afstand: {
+            waarde: 56.500,  // km, 3 decimalen, genest onder 'waarde'
+          },
+          kostprijs: {
+            waarde: 85.00,  // EUR, 2 decimalen, genest onder 'waarde'
+          },
+        },
       };
     }
 
-    console.log('=== CHIRON PAYLOAD (CAMELCASE FORMAT) ===');
+    console.log('=== CHIRON PAYLOAD (NESTED STRUCTURE) ===');
     console.log(JSON.stringify(chironPayload, null, 2));
     console.log('==========================================');
 
