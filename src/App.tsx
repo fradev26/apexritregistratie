@@ -8,26 +8,29 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { SessionTimeoutProvider } from "./components/SessionTimeoutProvider";
 import { SubdomainRouter } from "./components/SubdomainRouter";
 import CookieConsentBanner from "./components/CookieConsentBanner";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
-            <SessionTimeoutProvider timeoutMinutes={30} warningMinutes={5}>
-              <SubdomainRouter />
-              <CookieConsentBanner />
-            </SessionTimeoutProvider>
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AuthProvider>
+              <SessionTimeoutProvider timeoutMinutes={30} warningMinutes={5}>
+                <SubdomainRouter />
+                <CookieConsentBanner />
+              </SessionTimeoutProvider>
+            </AuthProvider>
+          </BrowserRouter>
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;
