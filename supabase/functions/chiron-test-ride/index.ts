@@ -182,55 +182,53 @@ serve(async (req) => {
       );
     }
 
-    // Build Chiron payload - using FLAT structure with lowercase 'kbonummer'
-    // Based on error message "CH0101: kbonummer is niet ingevuld"
+    // Build Chiron payload - using camelCase field names matching chiron-proxy
+    // Note: chiron-proxy uses 'kboNummer' (camelCase) which is accepted by the API
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
     // KBO number - clean and pad to 10 digits, no dots/special chars
     const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
-    const kbonummer = rawKbo.padStart(10, '0');
+    const kboNummer = rawKbo.padStart(10, '0');
     
-    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", kbonummer="${kbonummer}"`);
+    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", kboNummer="${kboNummer}"`);
 
     if (type === 'vertrek') {
       chironPayload = {
-        // Flat structure with lowercase field names
+        // Flat structure with camelCase field names (matching chiron-proxy)
         status: 'vertrek',
         ritnummer: finalRitnummer,
-        broncreatiedatum: now.toISOString(),
-        kbonummer: kbonummer,  // lowercase, at root level
-        nummerplaatvoertuig: '1TEST123',  // lowercase
+        kboNummer: kboNummer,  // camelCase as in chiron-proxy
+        nummerplaatVoertuig: '1TEST123',  // camelCase
         bestuurderspasnummer: '0000000001',
         vertrektijdstip: now.toISOString(),
-        vertrekpuntlengtegraad: 4.35170,  // lowercase, flat
-        vertrekpuntbreedtegraad: 50.85030,
+        vertrekpuntLengtegraad: 4.35170,  // camelCase
+        vertrekpuntBreedtegraad: 50.85030,
       };
     } else {
       // Aankomst - add 20 minutes to simulate trip
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
-        // Flat structure with lowercase field names
+        // Flat structure with camelCase field names
         status: 'aankomst',
         ritnummer: finalRitnummer,
-        broncreatiedatum: now.toISOString(),
-        kbonummer: kbonummer,  // lowercase, at root level
-        nummerplaatvoertuig: '1TEST123',
+        kboNummer: kboNummer,  // camelCase
+        nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
         vertrektijdstip: now.toISOString(),
-        vertrekpuntlengtegraad: 4.35170,
-        vertrekpuntbreedtegraad: 50.85030,
+        vertrekpuntLengtegraad: 4.35170,
+        vertrekpuntBreedtegraad: 50.85030,
         aankomsttijdstip: arrivalTime.toISOString(),
-        aankomstpuntlengtegraad: 3.71740,
-        aankomstpuntbreedtegraad: 51.05430,
+        aankomstpuntLengtegraad: 3.71740,
+        aankomstpuntBreedtegraad: 51.05430,
         afstand: 56.500,  // km, 3 decimalen
         kostprijs: 85.00,  // EUR, 2 decimalen
       };
     }
 
-    console.log('=== CHIRON PAYLOAD (FLAT FORMAT) ===');
+    console.log('=== CHIRON PAYLOAD (CAMELCASE FORMAT) ===');
     console.log(JSON.stringify(chironPayload, null, 2));
-    console.log('=====================================');
+    console.log('==========================================');
 
     // Send to Chiron TEST API
     let chironSuccess = false;
