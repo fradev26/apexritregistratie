@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Mail, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import apexLogo from '@/assets/apex-logo.png';
 
 export default function ForgotPasswordPage() {
@@ -64,7 +65,10 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background relative">
+        <div className="absolute top-4 right-4">
+          <LanguageSwitcher variant="outline" />
+        </div>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
@@ -96,7 +100,10 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSwitcher variant="outline" />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
