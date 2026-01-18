@@ -243,10 +243,10 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {currentPhase === 'credentials' && (
+{currentPhase === 'credentials' && (
             <Button
               variant="outline"
-              className="gap-2 w-full justify-start"
+              className="gap-2 w-full justify-start border-blue-200 bg-blue-50/50 hover:bg-blue-100/50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-300 dark:hover:bg-blue-900/30"
               onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
             >
               <ExternalLink className="h-4 w-4" />
