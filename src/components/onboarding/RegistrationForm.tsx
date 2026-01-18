@@ -91,7 +91,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
           contact_phone: data.contact_phone || null,
           status: 'active',
           onboarding_step: 1,
-          admin_verification_status: 'pending',
+          admin_verification_status: 'verified',
         })
         .select()
         .single();
