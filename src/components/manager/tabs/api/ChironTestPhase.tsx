@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { TestRideProgress } from './TestRideProgress';
+import { ProductionCredentialsForm } from './ProductionCredentialsForm';
 import { useChironTestPhase } from '@/hooks/useChironTestPhase';
-import { Loader2, Play, CheckCircle2, RotateCcw, Rocket, AlertCircle } from 'lucide-react';
+import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, ExternalLink } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +25,7 @@ interface ChironTestPhaseProps {
 }
 
 export function ChironTestPhase({ companyId, onProductionActivated }: ChironTestPhaseProps) {
-  const { progress, isLoading, isSending, sendTestRide, activateProduction, resetTestPhase } =
+  const { progress, isLoading, isSending, sendTestRide, resetTestPhase, refetch } =
     useChironTestPhase(companyId);
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
 
@@ -41,11 +42,10 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
     setPendingRitnummer(null);
   };
 
-  const handleActivateProduction = async () => {
-    const success = await activateProduction();
-    if (success && onProductionActivated) {
-      onProductionActivated();
-    }
+  const handleActivateProduction = () => {
+    // This is now called from ProductionCredentialsForm after saving new credentials
+    refetch();
+    onProductionActivated?.();
   };
 
   // Find the next ride that needs an aankomst
@@ -96,55 +96,58 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
     );
   }
 
-  // Ready for production
+  // Ready for production - show production credentials form
   if (progress.successfulMessages >= 20) {
     return (
-      <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
-            <CardTitle className="text-lg">Testfase Voltooid!</CardTitle>
-          </div>
-          <CardDescription>
-            Alle 20 testberichten zijn succesvol verzonden. U kunt nu overschakelen naar de
-            productie-omgeving.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <TestRideProgress
-            successfulMessages={progress.successfulMessages}
-            totalRequired={20}
-            rides={progress.rides}
-          />
+      <div className="space-y-4">
+        {/* Test Phase Completed Summary */}
+        <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-green-600" />
+                <CardTitle className="text-lg">Stap 2: Testfase Voltooid!</CardTitle>
+              </div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground">
+                    <RotateCcw className="h-3 w-3" />
+                    Reset
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                    <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+            <CardDescription>
+              Alle 20 testberichten zijn succesvol verzonden naar de test-omgeving.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <TestRideProgress
+              successfulMessages={progress.successfulMessages}
+              totalRequired={20}
+              rides={progress.rides}
+            />
+          </CardContent>
+        </Card>
 
-          <div className="flex gap-2">
-            <Button onClick={handleActivateProduction} className="gap-2">
-              <Rocket className="h-4 w-4" />
-              Activeer Productie
-            </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <RotateCcw className="h-4 w-4" />
-                  Reset
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Annuleren</AlertDialogCancel>
-                  <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-        </CardContent>
-      </Card>
+        {/* Production Credentials Form */}
+        <ProductionCredentialsForm
+          companyId={companyId}
+          onProductionActivated={handleActivateProduction}
+        />
+      </div>
     );
   }
 

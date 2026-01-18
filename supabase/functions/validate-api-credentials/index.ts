@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
-import { safeDecrypt } from "../_shared/crypto.ts";
+import { safeDecrypt, encrypt, isEncrypted } from "../_shared/crypto.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -16,6 +16,11 @@ const validateCredentialsSchema = z.object({
   }),
   companyId: z.string()
     .uuid("Company ID must be a valid UUID"),
+  // Optional: explicit environment for validating NEW credentials
+  environment: z.enum(['test', 'production']).optional(),
+  // Optional: direct credentials for testing before saving
+  clientId: z.string().optional(),
+  clientSecret: z.string().optional(),
 });
 
 // ============= END VALIDATION SCHEMA =============
@@ -48,14 +53,37 @@ serve(async (req) => {
       );
     }
 
-    const { provider, companyId } = validationResult.data;
+    const { provider, companyId, environment: explicitEnvironment, clientId: directClientId, clientSecret: directClientSecret } = validationResult.data;
 
     // Create Supabase client with service role
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
 
-    // Get the most recent active credentials for the company
+    // If direct credentials are provided, validate them directly (for testing new credentials)
+    if (directClientId && directClientSecret && explicitEnvironment) {
+      console.log(`Validating direct credentials for ${provider} in ${explicitEnvironment} environment`);
+      
+      if (provider === 'chiron') {
+        const result = await validateChiron({
+          client_id: directClientId,
+          client_secret: directClientSecret,
+          environment: explicitEnvironment,
+        });
+        return new Response(
+          JSON.stringify(result),
+          { status: result.success ? 200 : 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({ success: true, message: 'Credentials format is correct' }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Otherwise, get the stored credentials for the company
     const { data: credentials, error: credError } = await supabase
       .from('company_api_credentials')
       .select('*')
@@ -73,10 +101,12 @@ serve(async (req) => {
       );
     }
 
+    // Use explicit environment if provided, otherwise use stored environment
+    const targetEnvironment = explicitEnvironment || credentials.environment;
+
     // Validate based on provider
     if (provider === 'chiron') {
       // Decrypt credentials before validation
-      const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
       let clientSecret = credentials.client_secret;
       
       if (encryptionKey && credentials.client_secret) {
@@ -84,8 +114,9 @@ serve(async (req) => {
       }
 
       const result = await validateChiron({
-        ...credentials,
+        client_id: credentials.client_id,
         client_secret: clientSecret,
+        environment: targetEnvironment,
       });
       return new Response(
         JSON.stringify(result),
@@ -122,6 +153,8 @@ async function validateChiron(credentials: {
     ? 'https://mow.api.vlaanderen.be/oauth/token'
     : 'https://mow-acc.api.vlaanderen.be/oauth/token';
 
+  console.log(`Validating Chiron credentials against ${credentials.environment} environment: ${tokenUrl}`);
+
   try {
     const basicAuth = btoa(`${credentials.client_id}:${credentials.client_secret}`);
 
@@ -142,6 +175,7 @@ async function validateChiron(credentials: {
 
     const data = await response.json();
     if (data.access_token) {
+      console.log(`Chiron ${credentials.environment} authentication successful`);
       return { success: true };
     }
 
