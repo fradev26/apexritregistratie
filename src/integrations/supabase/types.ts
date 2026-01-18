@@ -132,6 +132,7 @@ export type Database = {
           contact_email: string
           contact_phone: string | null
           created_at: string
+          drivers_setup_complete: boolean | null
           estimated_vehicles: number | null
           exploitatievergunning_nummer: string | null
           id: string
@@ -145,6 +146,7 @@ export type Database = {
           status: Database["public"]["Enums"]["entity_status"]
           tour_dismissed: boolean | null
           updated_at: string
+          vehicles_setup_complete: boolean | null
         }
         Insert: {
           admin_notes?: string | null
@@ -153,6 +155,7 @@ export type Database = {
           contact_email: string
           contact_phone?: string | null
           created_at?: string
+          drivers_setup_complete?: boolean | null
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null
           id?: string
@@ -166,6 +169,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["entity_status"]
           tour_dismissed?: boolean | null
           updated_at?: string
+          vehicles_setup_complete?: boolean | null
         }
         Update: {
           admin_notes?: string | null
@@ -174,6 +178,7 @@ export type Database = {
           contact_email?: string
           contact_phone?: string | null
           created_at?: string
+          drivers_setup_complete?: boolean | null
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null
           id?: string
@@ -187,6 +192,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["entity_status"]
           tour_dismissed?: boolean | null
           updated_at?: string
+          vehicles_setup_complete?: boolean | null
         }
         Relationships: [
           {
