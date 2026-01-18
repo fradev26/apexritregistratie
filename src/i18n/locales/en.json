@@ -84,6 +84,47 @@
       "button": "Sign in as Administrator",
       "loggingIn": "Signing in...",
       "errorOccurred": "Something went wrong. Please try again."
+    },
+    "forgotPasswordPage": {
+      "title": "Forgot Password",
+      "subtitle": "Enter your email address to receive a reset link",
+      "emailLabel": "Email Address",
+      "emailRequired": "Please enter your email address",
+      "emailInvalid": "Please enter a valid email address",
+      "sendLink": "Send Reset Link",
+      "sending": "Sending...",
+      "backTo": "Back to",
+      "managerLogin": "manager login",
+      "driverLogin": "driver login",
+      "adminLogin": "admin login",
+      "success": {
+        "title": "Email Sent",
+        "message": "If an account exists with <strong>{{email}}</strong>, you will receive an email within a few minutes with instructions to reset your password.",
+        "checkSpam": "Please also check your spam/junk folder if you don't see the email."
+      }
+    },
+    "resetPasswordPage": {
+      "title": "New Password",
+      "subtitle": "Choose a new password for your account",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm Password",
+      "passwordHint": "Minimum 8 characters, with uppercase, lowercase and digit",
+      "savePassword": "Save Password",
+      "saving": "Saving...",
+      "verifying": "Verifying reset link...",
+      "invalidLink": {
+        "title": "Invalid Link",
+        "message": "This reset link is invalid or expired. Please request a new reset link.",
+        "requestNew": "Request New Reset Link"
+      },
+      "validation": {
+        "minLength": "Password must contain at least 8 characters",
+        "uppercase": "Password must contain at least one uppercase letter",
+        "lowercase": "Password must contain at least one lowercase letter",
+        "digit": "Password must contain at least one digit",
+        "mismatch": "Passwords do not match"
+      },
+      "error": "An error occurred while resetting your password"
     }
   },
   "hero": {
