@@ -184,24 +184,32 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
 
   return (
     <div className={`min-h-screen bg-background transition-opacity duration-300 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+      {/* Skip Link for keyboard navigation */}
+      <a
+        href="#manager-main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
+      >
+        Ga naar hoofdinhoud
+      </a>
+
       {/* Header */}
-      <header className="sticky top-0 bg-card border-b border-border p-4 z-10">
+      <header className="sticky top-0 bg-card border-b border-border p-4 z-10" role="banner">
         <div className="container mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
+            <img src={apexLogo} alt="APEX Tracker Logo" className="h-8 w-8" />
             <h1 className="text-2xl font-bold text-primary">APEX Tracker</h1>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" onClick={onLogout}>
-              <LogOut className="h-5 w-5" />
+            <Button variant="ghost" size="icon" onClick={onLogout} aria-label="Uitloggen">
+              <LogOut className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
         </div>
       </header>
 
       {/* Main content */}
-      <main className="container mx-auto p-4">
+      <main id="manager-main" className="container mx-auto p-4" role="main" aria-label="Manager dashboard">
         {/* Onboarding Progress Bar */}
         {!isLoadingOnboarding && !tourDismissed && !isComplete && (
           <OnboardingProgress

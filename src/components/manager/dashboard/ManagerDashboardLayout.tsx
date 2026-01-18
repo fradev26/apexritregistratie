@@ -58,6 +58,14 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
+        {/* Skip Link for keyboard navigation */}
+        <a
+          href="#dashboard-main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
+        >
+          Ga naar hoofdinhoud
+        </a>
+
         <DashboardSidebar
           activeView={activeView}
           onViewChange={setActiveView}
@@ -66,14 +74,14 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
         />
         <SidebarInset className="flex-1 pt-safe">
           {/* Header with iOS safe area support */}
-          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4">
-            <SidebarTrigger className="-ml-1" />
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4" role="banner">
+            <SidebarTrigger className="-ml-1" aria-label="Open of sluit zijmenu" />
             <div className="flex-1" />
             <ThemeToggle />
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 p-6">
+          <main id="dashboard-main" className="flex-1 p-6" role="main" aria-label={`${activeView} overzicht`}>
             {renderContent()}
           </main>
         </SidebarInset>
