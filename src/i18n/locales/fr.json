@@ -536,7 +536,40 @@
     "syncing": "Synchronisation...",
     "tripNumber": "Numéro de trajet",
     "duration": "Durée",
-    "distance": "Distance"
+    "distance": "Distance",
+    "available": "DISPONIBLE",
+    "tapToStart": "Appuyez pour démarrer",
+    "tapToStop": "Appuyez pour arrêter",
+    "tripLabel": "TRAJET",
+    "skipToMain": "Aller au contenu principal",
+    "tripStarted": "Trajet démarré",
+    "tripStartedOffline": "Trajet démarré (enregistré hors ligne)",
+    "tripStartError": "Impossible de démarrer le trajet",
+    "tripEnded": "Trajet terminé",
+    "tripEndedOffline": "Trajet terminé (enregistré hors ligne)",
+    "tripEndError": "Impossible de terminer le trajet",
+    "tripsSynced": "{{count}} trajet(s) synchronisé(s)",
+    "tripsSyncFailed": "{{count}} trajet(s) non synchronisé(s)",
+    "gpsConnected": "GPS connecté",
+    "gpsNotAvailable": "Position GPS non disponible",
+    "ariaActiveTrip": "Trajet actif {{ritnummer}}, durée {{elapsed}}. Appuyez pour arrêter.",
+    "ariaStartTrip": "Démarrer un nouveau trajet",
+    "noVehicleScreen": {
+      "title": "Aucun Véhicule Assigné",
+      "description": "Aucun véhicule ne vous est actuellement assigné. Contactez votre manager pour vous faire assigner un véhicule avant de pouvoir démarrer des trajets.",
+      "whatsappButton": "Contacter le Support via WhatsApp",
+      "whatsappMessage": "Bonjour ! Je suis chauffeur et je n'ai pas encore de véhicule assigné. Pouvez-vous aider mon manager ?"
+    },
+    "costModal": {
+      "title": "Terminer le trajet",
+      "description": "Entrez les détails du trajet pour le terminer",
+      "costLabel": "Prix (€)",
+      "distanceLabel": "Distance (km)",
+      "gpsCalculated": "Calculé par GPS",
+      "invalidCost": "Veuillez entrer un prix valide",
+      "invalidDistance": "Veuillez entrer une distance valide",
+      "submitButton": "Terminer le trajet"
+    }
   },
   "manager": {
     "dashboard": {

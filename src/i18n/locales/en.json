@@ -536,7 +536,40 @@
     "syncing": "Syncing...",
     "tripNumber": "Trip number",
     "duration": "Duration",
-    "distance": "Distance"
+    "distance": "Distance",
+    "available": "AVAILABLE",
+    "tapToStart": "Tap to start",
+    "tapToStop": "Tap to stop",
+    "tripLabel": "TRIP",
+    "skipToMain": "Skip to main content",
+    "tripStarted": "Trip started",
+    "tripStartedOffline": "Trip started (saved offline)",
+    "tripStartError": "Could not start trip",
+    "tripEnded": "Trip ended",
+    "tripEndedOffline": "Trip ended (saved offline)",
+    "tripEndError": "Could not end trip",
+    "tripsSynced": "{{count}} trip(s) synchronized",
+    "tripsSyncFailed": "{{count}} trip(s) failed to sync",
+    "gpsConnected": "GPS connected",
+    "gpsNotAvailable": "GPS position not available",
+    "ariaActiveTrip": "Active trip {{ritnummer}}, duration {{elapsed}}. Tap to stop.",
+    "ariaStartTrip": "Start new trip",
+    "noVehicleScreen": {
+      "title": "No Vehicle Assigned",
+      "description": "No vehicle is currently assigned to you. Contact your manager to have a vehicle assigned before you can start trips.",
+      "whatsappButton": "Contact Support via WhatsApp",
+      "whatsappMessage": "Hello! I'm a driver and don't have a vehicle assigned yet. Can you help my manager?"
+    },
+    "costModal": {
+      "title": "Complete Trip",
+      "description": "Enter the trip details to complete the trip",
+      "costLabel": "Cost (€)",
+      "distanceLabel": "Distance (km)",
+      "gpsCalculated": "GPS calculated",
+      "invalidCost": "Please enter a valid cost",
+      "invalidDistance": "Please enter a valid distance",
+      "submitButton": "Complete Trip"
+    }
   },
   "manager": {
     "dashboard": {
