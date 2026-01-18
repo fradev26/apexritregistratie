@@ -2,9 +2,19 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Edit, Key, CreditCard, Loader2, Rocket } from 'lucide-react';
+import { Plus, Users, Edit, Key, Trash2, CreditCard, Loader2, Rocket } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
@@ -49,6 +59,8 @@ export function PersonnelTab({
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
+  const [deletingDriver, setDeletingDriver] = useState<Driver | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
@@ -106,6 +118,43 @@ export function PersonnelTab({
     fetchData();
     setGeneratingFor(null);
     onStepComplete?.();
+  };
+
+  const handleDeleteDriver = async () => {
+    if (!deletingDriver) return;
+
+    if (isDevMode) {
+      setDrivers(drivers.filter(d => d.id !== deletingDriver.id));
+      toast.success('Chauffeur verwijderd (demo modus)');
+      setDeletingDriver(null);
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      // First delete any assignments for this driver
+      await supabase
+        .from('assignments')
+        .delete()
+        .eq('driver_id', deletingDriver.id);
+
+      // Then delete the driver
+      const { error } = await supabase
+        .from('drivers')
+        .delete()
+        .eq('id', deletingDriver.id);
+
+      if (error) throw error;
+
+      toast.success('Chauffeur verwijderd');
+      fetchData();
+    } catch (error) {
+      console.error('Delete error:', error);
+      toast.error('Kon chauffeur niet verwijderen');
+    } finally {
+      setIsDeleting(false);
+      setDeletingDriver(null);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -333,6 +382,14 @@ export function PersonnelTab({
                     >
                       <Edit className="h-4 w-4" />
                     </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDeletingDriver(driver)}
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                     {canGenerateCredentials(driver) && (
                       <Button
                         variant="outline"
@@ -368,6 +425,29 @@ export function PersonnelTab({
         onSuccess={handleCredentialsGenerated}
         driver={generatingFor}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deletingDriver} onOpenChange={() => setDeletingDriver(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Chauffeur verwijderen?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Weet u zeker dat u <strong>{deletingDriver?.name}</strong> wilt verwijderen? 
+              Dit verwijdert ook alle toewijzingen voor deze chauffeur. Deze actie kan niet ongedaan gemaakt worden.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteDriver}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? 'Verwijderen...' : 'Verwijderen'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

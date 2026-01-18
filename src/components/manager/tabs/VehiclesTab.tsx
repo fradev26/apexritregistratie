@@ -3,9 +3,19 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Car, Edit, AlertTriangle } from 'lucide-react';
+import { Plus, Car, Edit, Trash2, AlertTriangle } from 'lucide-react';
 import { VehicleFormDialog } from '../dialogs/VehicleFormDialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
@@ -47,6 +57,8 @@ export function VehiclesTab({
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const [deletingVehicle, setDeletingVehicle] = useState<Vehicle | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
   const [isInternal, setIsInternal] = useState(false);
 
@@ -78,6 +90,43 @@ export function VehiclesTab({
     setShowAddDialog(false);
     setEditingVehicle(null);
     onStepComplete?.();
+  };
+
+  const handleDeleteVehicle = async () => {
+    if (!deletingVehicle) return;
+
+    if (isDevMode) {
+      setVehicles(vehicles.filter(v => v.id !== deletingVehicle.id));
+      toast.success('Voertuig verwijderd (demo modus)');
+      setDeletingVehicle(null);
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      // First delete any assignments for this vehicle
+      await supabase
+        .from('assignments')
+        .delete()
+        .eq('vehicle_id', deletingVehicle.id);
+
+      // Then delete the vehicle
+      const { error } = await supabase
+        .from('vehicles')
+        .delete()
+        .eq('id', deletingVehicle.id);
+
+      if (error) throw error;
+
+      toast.success('Voertuig verwijderd');
+      fetchData();
+    } catch (error) {
+      console.error('Delete error:', error);
+      toast.error('Kon voertuig niet verwijderen');
+    } finally {
+      setIsDeleting(false);
+      setDeletingVehicle(null);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -205,6 +254,14 @@ export function VehiclesTab({
                     >
                       <Edit className="h-4 w-4" />
                     </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDeletingVehicle(vehicle)}
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               </CardContent>
@@ -223,6 +280,29 @@ export function VehiclesTab({
         companyId={companyId}
         vehicle={editingVehicle}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deletingVehicle} onOpenChange={() => setDeletingVehicle(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Voertuig verwijderen?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Weet u zeker dat u voertuig <strong>{deletingVehicle?.nummerplaat}</strong> wilt verwijderen? 
+              Dit verwijdert ook alle toewijzingen voor dit voertuig. Deze actie kan niet ongedaan gemaakt worden.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteVehicle}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? 'Verwijderen...' : 'Verwijderen'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
