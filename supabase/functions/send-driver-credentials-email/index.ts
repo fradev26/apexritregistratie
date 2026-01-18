@@ -44,7 +44,7 @@ const handler = async (req: Request): Promise<Response> => {
         </head>
         <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="text-align: center; margin-bottom: 30px;">
-            <img src="https://apexritregistratie.lovable.app/apex-logo.png" alt="APEX Tracker" style="height: 50px; width: auto;">
+            <img src="https://apextracker.be/apex-logo.png" alt="APEX Tracker" style="height: 50px; width: auto;">
           </div>
           
           <h1 style="color: #1a1a2e; font-size: 24px; margin-bottom: 20px;">Welkom bij APEX Tracker, ${driverName}!</h1>

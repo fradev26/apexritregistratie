@@ -30,7 +30,7 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    const appUrl = "https://apexritregistratie.lovable.app";
+    const appUrl = "https://apextracker.be";
 
     const emailResponse = await resend.emails.send({
       from: "APEX Tracker <noreply@apextracker.be>",
