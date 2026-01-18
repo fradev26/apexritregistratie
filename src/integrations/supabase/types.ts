@@ -122,6 +122,13 @@ export type Database = {
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "chat_messages_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
         ]
       }
       chiron_test_rides: {
@@ -164,6 +171,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chiron_test_rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
           },
         ]
@@ -305,6 +319,13 @@ export type Database = {
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "company_api_credentials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
         ]
       }
       company_documents: {
@@ -353,6 +374,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
           },
         ]
@@ -494,6 +522,13 @@ export type Database = {
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "drivers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
         ]
       }
       pricing_plans: {
@@ -590,6 +625,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "rides_driver_id_fkey"
             columns: ["driver_id"]
             isOneToOne: false
@@ -633,6 +675,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_roles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
           },
         ]
@@ -726,11 +775,98 @@ export type Database = {
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "vehicles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
         ]
       }
     }
     Views: {
-      [_ in never]: never
+      companies_registration_confirmation: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          status: Database["public"]["Enums"]["entity_status"] | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          status?: Database["public"]["Enums"]["entity_status"] | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          status?: Database["public"]["Enums"]["entity_status"] | null
+        }
+        Relationships: []
+      }
+      company_api_credentials_safe: {
+        Row: {
+          api_key_masked: string | null
+          client_id: string | null
+          client_secret_masked: string | null
+          company_id: string | null
+          created_at: string | null
+          display_name: string | null
+          environment: Database["public"]["Enums"]["api_environment"] | null
+          id: string | null
+          is_active: boolean | null
+          provider: Database["public"]["Enums"]["api_provider"] | null
+          test_phase_completed_at: string | null
+          updated_at: string | null
+          webhook_url: string | null
+        }
+        Insert: {
+          api_key_masked?: never
+          client_id?: string | null
+          client_secret_masked?: never
+          company_id?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          environment?: Database["public"]["Enums"]["api_environment"] | null
+          id?: string | null
+          is_active?: boolean | null
+          provider?: Database["public"]["Enums"]["api_provider"] | null
+          test_phase_completed_at?: string | null
+          updated_at?: string | null
+          webhook_url?: string | null
+        }
+        Update: {
+          api_key_masked?: never
+          client_id?: string | null
+          client_secret_masked?: never
+          company_id?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          environment?: Database["public"]["Enums"]["api_environment"] | null
+          id?: string | null
+          is_active?: boolean | null
+          provider?: Database["public"]["Enums"]["api_provider"] | null
+          test_phase_completed_at?: string | null
+          updated_at?: string | null
+          webhook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_api_credentials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_api_credentials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       check_registration_rate_limit: { Args: never; Returns: boolean }
