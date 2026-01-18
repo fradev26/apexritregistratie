@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,7 @@ const MOCK_RIDES: Ride[] = [
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 export function RidesTab({ companyId }: RidesTabProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [rides, setRides] = useState<Ride[]>(isDevMode ? MOCK_RIDES : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -92,7 +94,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
         .range(from, to);
 
       if (error) {
-        toast.error('Kon ritten niet laden');
+        toast.error(t('manager.rides.loadError'));
         console.error('Error fetching rides:', error);
       } else {
         setRides(data || []);
@@ -100,11 +102,11 @@ export function RidesTab({ companyId }: RidesTabProps) {
       }
     } catch (err) {
       console.error('Unexpected error fetching rides:', err);
-      toast.error('Onverwachte fout bij laden ritten');
+      toast.error(t('manager.rides.unexpectedError'));
     } finally {
       setIsLoading(false);
     }
-  }, [companyId, currentPage, pageSize, debouncedSearch, isDevMode]);
+  }, [companyId, currentPage, pageSize, debouncedSearch, isDevMode, t]);
 
   useEffect(() => {
     if (!isDevMode) {
@@ -139,7 +141,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
             if (newRide) {
               setRides((prev) => [newRide, ...prev]);
-              toast.info(`Nieuwe rit gestart: ${newRide.ritnummer}`);
+              toast.info(`${t('manager.rides.newRideStarted')}: ${newRide.ritnummer}`);
             }
           } else if (payload.eventType === 'UPDATE') {
             // Fetch the updated ride with relations
@@ -156,7 +158,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
               
               // Show toast if ride was completed
               if (payload.old.chiron_status === 'vertrek' && payload.new.chiron_status === 'aankomst') {
-                toast.success(`Rit voltooid: ${updatedRide.ritnummer} - €${updatedRide.cost?.toFixed(2) || '0.00'}`);
+                toast.success(`${t('manager.rides.rideCompleted')}: ${updatedRide.ritnummer} - €${updatedRide.cost?.toFixed(2) || '0.00'}`);
               }
             }
           } else if (payload.eventType === 'DELETE') {
@@ -171,7 +173,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [companyId, isDevMode]);
+  }, [companyId, isDevMode, t]);
 
 
   // Calculate statistics
@@ -214,18 +216,18 @@ export function RidesTab({ companyId }: RidesTabProps) {
   const getChironStatusBadge = (status: string | null) => {
     switch (status) {
       case 'aankomst':
-        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Voltooid</Badge>;
+        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">{t('manager.rides.completed')}</Badge>;
       case 'vertrek':
-        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Onderweg</Badge>;
+        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">{t('manager.rides.inProgress')}</Badge>;
       default:
-        return <Badge variant="outline">{status || 'Onbekend'}</Badge>;
+        return <Badge variant="outline">{status || t('manager.rides.unknown')}</Badge>;
     }
   };
 
   const exportToCSV = useCallback(async () => {
     // For export, fetch all rides (up to 10000 for safety)
     try {
-      toast.info('Exportbestand wordt voorbereid...');
+      toast.info(t('manager.rides.exportPreparing'));
       
       let query = supabase
         .from('rides')
@@ -246,7 +248,16 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
       if (error) throw error;
 
-      const headers = ['Ritnummer', 'Chauffeur', 'Voertuig', 'Start', 'Einde', 'Afstand (km)', 'Bedrag', 'Status'];
+      const headers = [
+        t('manager.rides.rideNumber'), 
+        t('manager.rides.driver'), 
+        t('manager.rides.vehicle'), 
+        t('manager.rides.startTime'), 
+        t('manager.rides.endTime'), 
+        t('manager.rides.distance') + ' (km)', 
+        t('manager.rides.amount'), 
+        t('manager.rides.status')
+      ];
       const csvContent = [
         headers.join(','),
         ...(exportRides || []).map((ride: any) =>
@@ -269,15 +280,15 @@ export function RidesTab({ companyId }: RidesTabProps) {
       link.download = `ritten_${new Date().toISOString().split('T')[0]}.csv`;
       link.click();
       
-      toast.success(`${(exportRides || []).length} ritten geëxporteerd`);
+      toast.success(t('manager.rides.exportSuccess', { count: (exportRides || []).length }));
     } catch (err) {
       console.error('Export error:', err);
-      toast.error('Fout bij exporteren');
+      toast.error(t('manager.rides.exportError'));
     }
-  }, [companyId, debouncedSearch]);
+  }, [companyId, debouncedSearch, t]);
 
   if (isLoading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{t('common.loading')}</div>;
   }
 
   return (
@@ -286,52 +297,52 @@ export function RidesTab({ companyId }: RidesTabProps) {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Ritten Vandaag</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('manager.dashboard.ridesToday')}</CardTitle>
             <Route className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.todayCount}</div>
             <p className="text-xs text-muted-foreground">
-              €{stats.todayRevenue.toFixed(2)} omzet
+              €{stats.todayRevenue.toFixed(2)} {t('manager.rides.todayRevenue')}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Omzet Deze Week</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('manager.dashboard.revenueWeek')}</CardTitle>
             <Euro className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">€{stats.weekRevenue.toFixed(2)}</div>
             <p className="text-xs text-muted-foreground">
-              laatste 7 dagen
+              {t('manager.rides.last7Days')}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Omzet Deze Maand</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('manager.dashboard.revenueMonth')}</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">€{stats.monthRevenue.toFixed(2)}</div>
             <p className="text-xs text-muted-foreground">
-              {stats.completed} voltooide ritten
+              {stats.completed} {t('manager.rides.completedRides')}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Actieve Ritten</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('manager.dashboard.activeRides')}</CardTitle>
             <Clock className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-600">{stats.inProgress}</div>
             <p className="text-xs text-muted-foreground">
-              momenteel onderweg
+              {t('manager.dashboard.onTheRoad')}
             </p>
           </CardContent>
         </Card>
@@ -343,12 +354,12 @@ export function RidesTab({ companyId }: RidesTabProps) {
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-semibold flex items-center gap-2">
               <Route className="h-5 w-5" />
-              Ritgeschiedenis ({totalCount})
+              {t('manager.rides.title')} ({totalCount})
             </h2>
             {isRealtimeConnected && (
               <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 gap-1">
                 <Radio className="h-3 w-3 animate-pulse" />
-                Live
+                {t('manager.rides.live')}
               </Badge>
             )}
           </div>
@@ -358,13 +369,13 @@ export function RidesTab({ companyId }: RidesTabProps) {
               size="icon"
               onClick={fetchRides}
               disabled={isLoading}
-              aria-label="Vernieuwen"
+              aria-label={t('manager.rides.refresh')}
             >
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
             <Button variant="outline" onClick={exportToCSV}>
               <Download className="h-4 w-4 mr-2" />
-              Exporteren
+              {t('manager.rides.export')}
             </Button>
           </div>
         </div>
@@ -372,11 +383,11 @@ export function RidesTab({ companyId }: RidesTabProps) {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Zoek op ritnummer..."
+            placeholder={t('manager.rides.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
-            aria-label="Zoek ritten"
+            aria-label={t('manager.rides.searchPlaceholder')}
           />
         </div>
 
@@ -384,8 +395,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
           <Card>
             <CardContent className="py-8 text-center text-muted-foreground">
               <Car className="h-12 w-12 mx-auto mb-2 opacity-50" />
-              <p>{searchTerm ? 'Geen ritten gevonden' : 'Nog geen ritten geregistreerd'}</p>
-              <p className="text-xs mt-1">Ritten verschijnen hier zodra chauffeurs starten met rijden</p>
+              <p>{searchTerm ? t('manager.rides.noRidesFound') : t('manager.rides.noRides')}</p>
+              <p className="text-xs mt-1">{t('manager.rides.noRidesDesc')}</p>
             </CardContent>
           </Card>
         ) : (
@@ -394,14 +405,14 @@ export function RidesTab({ companyId }: RidesTabProps) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Ritnummer</TableHead>
-                    <TableHead>Chauffeur</TableHead>
-                    <TableHead>Voertuig</TableHead>
-                    <TableHead>Start</TableHead>
-                    <TableHead>Einde</TableHead>
-                    <TableHead className="text-right">Afstand</TableHead>
-                    <TableHead className="text-right">Bedrag</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t('manager.rides.rideNumber')}</TableHead>
+                    <TableHead>{t('manager.rides.driver')}</TableHead>
+                    <TableHead>{t('manager.rides.vehicle')}</TableHead>
+                    <TableHead>{t('manager.rides.startTime')}</TableHead>
+                    <TableHead>{t('manager.rides.endTime')}</TableHead>
+                    <TableHead className="text-right">{t('manager.rides.distance')}</TableHead>
+                    <TableHead className="text-right">{t('manager.rides.amount')}</TableHead>
+                    <TableHead>{t('manager.rides.status')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

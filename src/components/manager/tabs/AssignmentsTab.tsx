@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +32,7 @@ const MOCK_ASSIGNMENTS: Assignment[] = [
 ];
 
 export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [assignments, setAssignments] = useState<Assignment[]>(isDevMode ? MOCK_ASSIGNMENTS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -60,7 +62,7 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
   const handleSetupCompleteChange = async (checked: boolean) => {
     if (isDevMode) {
       setAssignmentsSetupComplete(checked);
-      toast.success(checked ? 'Toewijzingen setup voltooid!' : 'Status bijgewerkt');
+      toast.success(checked ? t('manager.assignments.setupCompleted') : t('manager.assignments.statusUpdated'));
       return;
     }
 
@@ -71,10 +73,10 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
       .eq('id', companyId);
 
     if (error) {
-      toast.error('Kon status niet opslaan');
+      toast.error(t('errors.generic'));
     } else {
       setAssignmentsSetupComplete(checked);
-      toast.success(checked ? 'Toewijzingen setup voltooid!' : 'Status bijgewerkt');
+      toast.success(checked ? t('manager.assignments.setupCompleted') : t('manager.assignments.statusUpdated'));
     }
     setIsSavingSetup(false);
   };
@@ -91,7 +93,7 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
       .order('start_date', { ascending: false });
 
     if (error) {
-      toast.error('Kon toewijzingen niet laden');
+      toast.error(t('manager.assignments.loadError'));
     } else {
       setAssignments(data || []);
     }
@@ -103,7 +105,7 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
       setAssignments(prev => prev.map(a => 
         a.id === assignmentId ? { ...a, is_active: false, end_date: new Date().toISOString().split('T')[0] } : a
       ));
-      toast.success('Toewijzing gedeactiveerd (dev mode)');
+      toast.success(t('manager.assignments.deactivated'));
       return;
     }
 
@@ -116,9 +118,9 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
       .eq('id', assignmentId);
 
     if (error) {
-      toast.error('Kon toewijzing niet deactiveren');
+      toast.error(t('manager.assignments.deactivateError'));
     } else {
-      toast.success('Toewijzing gedeactiveerd');
+      toast.success(t('manager.assignments.deactivated'));
       fetchAssignments();
     }
   };
@@ -127,7 +129,7 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
   const historicalAssignments = assignments.filter((a) => !a.is_active);
 
   if (isLoading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{t('common.loading')}</div>;
   }
 
   return (
@@ -135,18 +137,18 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <Link2 className="h-5 w-5" />
-          Actieve Toewijzingen ({activeAssignments.length})
+          {t('manager.assignments.activeAssignments')} ({activeAssignments.length})
         </h2>
         <Button onClick={() => setShowAddDialog(true)}>
           <Plus className="h-4 w-4 mr-2" />
-          Nieuwe Toewijzing
+          {t('manager.assignments.addAssignment')}
         </Button>
       </div>
 
       {activeAssignments.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
-            Geen actieve toewijzingen
+            {t('manager.assignments.noAssignments')}
           </CardContent>
         </Card>
       ) : (
@@ -161,11 +163,11 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
                       {assignment.vehicles?.nummerplaat}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Sinds {new Date(assignment.start_date).toLocaleDateString('nl-BE')}
+                      {t('manager.assignments.since')} {new Date(assignment.start_date).toLocaleDateString('nl-BE')}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className="bg-green-500/20 text-green-500">Actief</Badge>
+                    <Badge className="bg-green-500/20 text-green-500">{t('manager.assignments.active')}</Badge>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -185,7 +187,7 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Historiek</CardTitle>
+              <CardTitle className="text-lg">{t('manager.assignments.history')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
@@ -204,7 +206,7 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
                       {new Date(assignment.start_date).toLocaleDateString('nl-BE')} -{' '}
                       {assignment.end_date
                         ? new Date(assignment.end_date).toLocaleDateString('nl-BE')
-                        : 'Heden'}
+                        : t('manager.assignments.today')}
                     </div>
                   </div>
                 ))}
@@ -229,7 +231,7 @@ export function AssignmentsTab({ companyId }: AssignmentsTabProps) {
               className="flex items-center gap-2 cursor-pointer text-sm font-medium"
             >
               {assignmentsSetupComplete && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-              Ik heb alle chauffeurs aan voertuigen toegewezen
+              {t('manager.assignments.setupComplete')}
             </label>
           </div>
         </CardContent>
