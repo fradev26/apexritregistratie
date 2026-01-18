@@ -13,8 +13,8 @@ const logStep = (step: string, details?: any) => {
   console.log(`[CREATE-CHECKOUT] ${step}${detailsStr}`);
 };
 
-// Pricing tiers mapping based on vehicle count
-const PRICING_TIERS = {
+// Pricing tiers mapping based on vehicle count - Monthly prices
+const PRICING_TIERS_MONTHLY = {
   starter: {
     price_id: "price_1SpZF3Jr9hwWIyJDzSYSMX2Q",
     product_id: "prod_Tn9YX12WF9t7zK",
@@ -49,6 +49,42 @@ const PRICING_TIERS = {
   },
 };
 
+// Pricing tiers mapping based on vehicle count - Yearly prices (17% discount)
+const PRICING_TIERS_YEARLY = {
+  starter: {
+    price_id: "price_1SqkehJr9hwWIyJDUHZbQx7K",
+    product_id: "prod_ToNPDPXE7z4r4D",
+    name: "Starter Yearly",
+    min_vehicles: 1,
+    max_vehicles: 1,
+    price_per_vehicle: 69.72, // 69.95 * 12 * 0.83 / 12
+  },
+  team: {
+    price_id: "price_1SqkesJr9hwWIyJDfXYfVcod",
+    product_id: "prod_ToNPN3iAHHYNyN",
+    name: "Team Yearly",
+    min_vehicles: 2,
+    max_vehicles: 5,
+    price_per_vehicle: 59.71, // 59.95 * 12 * 0.83 / 12
+  },
+  professional: {
+    price_id: "price_1Sqkf4Jr9hwWIyJDNWoZvbMN",
+    product_id: "prod_ToNPpDmZHrhKc1",
+    name: "Professional Yearly",
+    min_vehicles: 6,
+    max_vehicles: 10,
+    price_per_vehicle: 49.71, // 49.95 * 12 * 0.83 / 12
+  },
+  enterprise: {
+    price_id: "price_1SqkfrJr9hwWIyJDtZmupgWC",
+    product_id: "prod_ToNQliwkpQyYRK",
+    name: "Enterprise Yearly",
+    min_vehicles: 11,
+    max_vehicles: null,
+    price_per_vehicle: 39.80, // 39.95 * 12 * 0.83 / 12
+  },
+};
+
 type PricingTier = {
   price_id: string;
   product_id: string;
@@ -58,11 +94,13 @@ type PricingTier = {
   price_per_vehicle: number;
 };
 
-function getTierByVehicleCount(vehicleCount: number): PricingTier {
-  if (vehicleCount <= 1) return PRICING_TIERS.starter;
-  if (vehicleCount <= 5) return PRICING_TIERS.team;
-  if (vehicleCount <= 10) return PRICING_TIERS.professional;
-  return PRICING_TIERS.enterprise;
+function getTierByVehicleCount(vehicleCount: number, billingCycle: 'monthly' | 'yearly'): PricingTier {
+  const tiers = billingCycle === 'yearly' ? PRICING_TIERS_YEARLY : PRICING_TIERS_MONTHLY;
+  
+  if (vehicleCount <= 1) return tiers.starter;
+  if (vehicleCount <= 5) return tiers.team;
+  if (vehicleCount <= 10) return tiers.professional;
+  return tiers.enterprise;
 }
 
 serve(async (req) => {
@@ -78,8 +116,8 @@ serve(async (req) => {
   try {
     logStep("Function started");
 
-    const { vehicleCount, companyId } = await req.json();
-    logStep("Request payload", { vehicleCount, companyId });
+    const { vehicleCount, companyId, billingCycle = 'monthly' } = await req.json();
+    logStep("Request payload", { vehicleCount, companyId, billingCycle });
 
     if (!vehicleCount || !companyId) {
       throw new Error("Vehicle count and company ID are required");
@@ -97,9 +135,9 @@ serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     
-    // Get the appropriate tier based on vehicle count
-    const tier = getTierByVehicleCount(vehicleCount);
-    logStep("Selected tier", { tierName: tier.name, priceId: tier.price_id });
+    // Get the appropriate tier based on vehicle count and billing cycle
+    const tier = getTierByVehicleCount(vehicleCount, billingCycle as 'monthly' | 'yearly');
+    logStep("Selected tier", { tierName: tier.name, priceId: tier.price_id, billingCycle });
 
     // Check if a Stripe customer record exists for this user
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
@@ -109,8 +147,7 @@ serve(async (req) => {
       logStep("Found existing customer", { customerId });
     }
 
-    // Calculate total price (price per vehicle * vehicle count)
-    // We'll use the unit price and set quantity to vehicle count
+    // Create checkout session with the appropriate price
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
@@ -127,16 +164,18 @@ serve(async (req) => {
         company_id: companyId,
         vehicle_count: vehicleCount.toString(),
         tier_name: tier.name,
+        billing_cycle: billingCycle,
       },
       subscription_data: {
         metadata: {
           company_id: companyId,
           vehicle_count: vehicleCount.toString(),
+          billing_cycle: billingCycle,
         },
       },
     });
 
-    logStep("Checkout session created", { sessionId: session.id, url: session.url });
+    logStep("Checkout session created", { sessionId: session.id, url: session.url, billingCycle });
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
