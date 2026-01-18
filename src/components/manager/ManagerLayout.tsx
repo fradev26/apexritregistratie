@@ -42,10 +42,16 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   const [hasChironCredentials, setHasChironCredentials] = useState(false);
   const [onboardingCompletedAt, setOnboardingCompletedAt] = useState<string | null>(null);
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(!isDevMode);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
-  // Callback when onboarding completes - updates state to trigger dashboard render
+  // Callback when onboarding completes - triggers transition animation then shows dashboard
   const handleOnboardingComplete = useCallback(() => {
-    setOnboardingCompletedAt(new Date().toISOString());
+    setIsTransitioning(true);
+    // Short delay for fade-out effect, then show dashboard
+    setTimeout(() => {
+      setOnboardingCompletedAt(new Date().toISOString());
+      setIsTransitioning(false);
+    }, 300);
   }, []);
 
   const { 
@@ -167,13 +173,17 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
     );
   }
 
-  // If onboarding is completed, show the new dashboard
+  // If onboarding is completed, show the new dashboard with fade-in animation
   if (onboardingCompletedAt && !isDevMode) {
-    return <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} />;
+    return (
+      <div className="animate-fade-in">
+        <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} />
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={`min-h-screen bg-background transition-opacity duration-300 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
       {/* Header */}
       <header className="sticky top-0 bg-card border-b border-border p-4 z-10">
         <div className="container mx-auto flex items-center justify-between">
