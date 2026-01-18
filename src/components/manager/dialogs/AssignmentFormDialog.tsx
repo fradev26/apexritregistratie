@@ -72,23 +72,15 @@ export function AssignmentFormDialog({
     const assignedDriverIds = new Set(activeAssignments?.map((a) => a.driver_id));
     const availableDrivers = allDrivers?.filter((d) => !assignedDriverIds.has(d.id)) || [];
 
-    // Fetch vehicles without current assignments (exclude suspended/rejected)
+    // Fetch all vehicles (exclude suspended/rejected) - multiple drivers can use same vehicle
     const { data: allVehicles } = await supabase
       .from('vehicles')
       .select('id, nummerplaat')
       .eq('company_id', companyId)
       .not('status', 'in', '("suspended","rejected")');
 
-    const { data: vehicleAssignments } = await supabase
-      .from('assignments')
-      .select('vehicle_id')
-      .eq('is_active', true);
-
-    const assignedVehicleIds = new Set(vehicleAssignments?.map((a) => a.vehicle_id));
-    const availableVehicles = allVehicles?.filter((v) => !assignedVehicleIds.has(v.id)) || [];
-
     setDrivers(availableDrivers);
-    setVehicles(availableVehicles);
+    setVehicles(allVehicles || []);
     setIsLoading(false);
   };
 

@@ -133,6 +133,7 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           estimated_vehicles: number | null
+          exploitatievergunning_nummer: string | null
           id: string
           is_internal: boolean | null
           kbo_number: string
@@ -153,6 +154,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           estimated_vehicles?: number | null
+          exploitatievergunning_nummer?: string | null
           id?: string
           is_internal?: boolean | null
           kbo_number: string
@@ -173,6 +175,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           estimated_vehicles?: number | null
+          exploitatievergunning_nummer?: string | null
           id?: string
           is_internal?: boolean | null
           kbo_number?: string

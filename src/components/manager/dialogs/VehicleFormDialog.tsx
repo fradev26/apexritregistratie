@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { DocumentUpload } from '../DocumentUpload';
 
 interface VehicleFormDialogProps {
   open: boolean;
@@ -102,7 +101,7 @@ export function VehicleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>
             {vehicle ? 'Voertuig Bewerken' : 'Nieuw Voertuig'}
@@ -110,7 +109,7 @@ export function VehicleFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="plate">Nummerplaat *</Label>
               <Input
@@ -141,21 +140,10 @@ export function VehicleFormDialog({
             </div>
           </div>
 
-          <Button type="submit" disabled={isSaving}>
+          <Button type="submit" disabled={isSaving} className="w-full">
             {isSaving ? 'Opslaan...' : 'Opslaan'}
           </Button>
         </form>
-
-        {vehicle && (
-          <div className="mt-6 pt-6 border-t">
-            <h3 className="font-semibold mb-4">Documenten</h3>
-            <DocumentUpload
-              entityType="vehicle"
-              entityId={vehicle.id}
-              documentTypes={['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning']}
-            />
-          </div>
-        )}
       </DialogContent>
     </Dialog>
   );

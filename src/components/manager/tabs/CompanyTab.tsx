@@ -6,7 +6,6 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { DocumentUpload } from '../DocumentUpload';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { Save, Building2 } from 'lucide-react';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
@@ -27,11 +26,7 @@ interface Company {
   contact_email: string;
   contact_phone: string | null;
   status: string;
-}
-
-interface CompanyDocument {
-  id: string;
-  document_type: string;
+  exploitatievergunning_nummer: string | null;
 }
 
 // Mock company for dev mode
@@ -43,12 +38,12 @@ const MOCK_COMPANY: Company = {
   contact_email: 'info@demotaxi.be',
   contact_phone: '+32 123 45 67 89',
   status: 'active',
+  exploitatievergunning_nummer: 'EV-2024-001234',
 };
 
 export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: CompanyTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [company, setCompany] = useState<Company | null>(isDevMode ? MOCK_COMPANY : null);
-  const [documents, setDocuments] = useState<CompanyDocument[]>([]);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -59,18 +54,17 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
   }, [companyId, isDevMode]);
 
   const fetchData = async () => {
-    const [companyResult, docsResult] = await Promise.all([
-      supabase.from('companies').select('*').eq('id', companyId).single(),
-      supabase.from('company_documents').select('id, document_type').eq('company_id', companyId),
-    ]);
+    const { data, error } = await supabase
+      .from('companies')
+      .select('*')
+      .eq('id', companyId)
+      .single();
 
-    if (companyResult.error) {
+    if (error) {
       toast.error('Kon bedrijfsgegevens niet laden');
     } else {
-      setCompany(companyResult.data);
+      setCompany(data);
     }
-    
-    setDocuments(docsResult.data || []);
     setIsLoading(false);
   };
 
@@ -91,6 +85,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
         kbo_number: company.kbo_number,
         contact_email: company.contact_email,
         contact_phone: company.contact_phone,
+        exploitatievergunning_nummer: company.exploitatievergunning_nummer,
       })
       .eq('id', companyId);
 
@@ -101,11 +96,6 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
       onStepComplete?.();
     }
     setIsSaving(false);
-  };
-
-  const handleDocumentUploaded = () => {
-    fetchData();
-    onStepComplete?.();
   };
 
   const getStatusColor = (status: string) => {
@@ -128,7 +118,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
   // Checklist for onboarding card
   const hasName = !!company.name;
   const hasKbo = !!company.kbo_number;
-  const hasExploitatievergunning = documents.some(d => d.document_type === 'exploitatievergunning');
+  const hasExploitatievergunning = !!company.exploitatievergunning_nummer;
   const isStepComplete = hasName && hasKbo && hasExploitatievergunning;
 
   return (
@@ -143,7 +133,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           checklist={[
             { label: 'Bedrijfsnaam ingevuld', isComplete: hasName },
             { label: 'KBO nummer ingevuld', isComplete: hasKbo },
-            { label: 'Exploitatievergunning geüpload', isComplete: hasExploitatievergunning },
+            { label: 'Exploitatievergunning nummer ingevuld', isComplete: hasExploitatievergunning },
           ]}
           isComplete={isStepComplete}
           onNextStep={onNextStep}
@@ -169,7 +159,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Bedrijfsnaam</Label>
+              <Label htmlFor="name">Bedrijfsnaam *</Label>
               <Input
                 id="name"
                 value={company.name}
@@ -177,11 +167,20 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="kbo">KBO Nummer</Label>
+              <Label htmlFor="kbo">KBO Nummer *</Label>
               <Input
                 id="kbo"
                 value={company.kbo_number}
                 onChange={(e) => setCompany({ ...company, kbo_number: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="exploitatievergunning">Exploitatievergunning Nummer *</Label>
+              <Input
+                id="exploitatievergunning"
+                value={company.exploitatievergunning_nummer || ''}
+                onChange={(e) => setCompany({ ...company, exploitatievergunning_nummer: e.target.value })}
+                placeholder="EV-2024-001234"
               />
             </div>
             <div className="space-y-2">
@@ -215,21 +214,6 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
             <Save className="h-4 w-4 mr-2" />
             {isSaving ? 'Opslaan...' : 'Opslaan'}
           </Button>
-        </CardContent>
-      </Card>
-
-      {/* Documents Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Documenten</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <DocumentUpload
-            entityType="company"
-            entityId={companyId}
-            documentTypes={['exploitatievergunning']}
-            onUploadComplete={handleDocumentUploaded}
-          />
         </CardContent>
       </Card>
     </div>

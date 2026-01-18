@@ -2,14 +2,11 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Car, Edit, ChevronDown, FileText, AlertTriangle } from 'lucide-react';
+import { Plus, Car, Edit, AlertTriangle } from 'lucide-react';
 import { VehicleFormDialog } from '../dialogs/VehicleFormDialog';
-import { DocumentUpload } from '../DocumentUpload';
-import { MockDocumentUpload } from '../MockDocumentUpload';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
 
@@ -30,21 +27,12 @@ interface Vehicle {
   status: string;
 }
 
-interface VehicleDocument {
-  id: string;
-  vehicle_id: string;
-  document_type: string;
-}
-
 // Mock vehicles for dev mode
 const MOCK_VEHICLES: Vehicle[] = [
   { id: '1', nummerplaat: '1-ABC-123', brand: 'Mercedes', model: 'E-Class', status: 'active' },
   { id: '2', nummerplaat: '1-DEF-456', brand: 'BMW', model: '5 Series', status: 'active' },
-  { id: '3', nummerplaat: '1-GHI-789', brand: 'Audi', model: 'A6', status: 'pending_validation' },
+  { id: '3', nummerplaat: '1-GHI-789', brand: 'Audi', model: 'A6', status: 'draft' },
 ];
-
-// Vehicle document types required
-const VEHICLE_DOCUMENT_TYPES = ['keuringsbewijs', 'papieren_wagen', 'exploitatievergunning'];
 
 export function VehiclesTab({ 
   companyId, 
@@ -56,11 +44,9 @@ export function VehiclesTab({
 }: VehiclesTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [vehicles, setVehicles] = useState<Vehicle[]>(isDevMode ? MOCK_VEHICLES : []);
-  const [vehicleDocs, setVehicleDocs] = useState<VehicleDocument[]>([]);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
-  const [expandedVehicle, setExpandedVehicle] = useState<string | null>(null);
   const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
   const [isInternal, setIsInternal] = useState(false);
 
@@ -71,9 +57,8 @@ export function VehiclesTab({
   }, [companyId, isDevMode]);
 
   const fetchData = async () => {
-    const [vehiclesResult, docsResult, companyResult] = await Promise.all([
+    const [vehiclesResult, companyResult] = await Promise.all([
       supabase.from('vehicles').select('*').eq('company_id', companyId).order('nummerplaat'),
-      supabase.from('vehicle_documents').select('id, vehicle_id, document_type').eq('status', 'pending_validation'),
       supabase.from('companies').select('estimated_vehicles, is_internal').eq('id', companyId).single(),
     ]);
 
@@ -83,15 +68,9 @@ export function VehiclesTab({
       setVehicles(vehiclesResult.data || []);
     }
     
-    setVehicleDocs(docsResult.data || []);
     setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
     setIsInternal(companyResult.data?.is_internal || false);
     setIsLoading(false);
-  };
-
-  const handleDocumentUploaded = () => {
-    fetchData();
-    onStepComplete?.();
   };
 
   const handleVehicleAdded = () => {
@@ -122,11 +101,8 @@ export function VehiclesTab({
     }
   };
 
-  // Check if any vehicle has all required documents
-  const hasVehicleWithAllDocs = vehicles.some(v => {
-    const vDocs = vehicleDocs.filter(d => d.vehicle_id === v.id);
-    return VEHICLE_DOCUMENT_TYPES.every(type => vDocs.some(d => d.document_type === type));
-  });
+  // Check if any vehicle has a nummerplaat
+  const hasVehicleWithPlate = vehicles.some(v => v.nummerplaat);
 
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
@@ -156,15 +132,11 @@ export function VehiclesTab({
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Minstens 1 voertuig toegevoegd', isComplete: vehicles.length > 0 },
-            { label: 'Keuringsbewijs geüpload', isComplete: vehicleDocs.some(d => d.document_type === 'keuringsbewijs') },
-            { label: 'Inschrijvingsbewijs geüpload', isComplete: vehicleDocs.some(d => d.document_type === 'papieren_wagen') },
-            { label: 'Exploitatievergunning geüpload', isComplete: vehicleDocs.some(d => d.document_type === 'exploitatievergunning') },
+            { label: 'Minstens 1 voertuig met nummerplaat toegevoegd', isComplete: hasVehicleWithPlate },
           ]}
-          isComplete={hasVehicleWithAllDocs}
+          isComplete={hasVehicleWithPlate}
           onNextStep={onNextStep}
           nextStepLabel="Ga naar Personeel"
-          tip="Klap een voertuig open om documenten te uploaden."
         />
       )}
 
@@ -211,63 +183,32 @@ export function VehiclesTab({
       ) : (
         <div className="grid gap-4">
           {vehicles.map((vehicle) => (
-            <Collapsible
-              key={vehicle.id}
-              open={expandedVehicle === vehicle.id}
-              onOpenChange={(open) => setExpandedVehicle(open ? vehicle.id : null)}
-            >
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold font-mono text-lg">{vehicle.nummerplaat}</h3>
-                      {(vehicle.brand || vehicle.model) && (
-                        <p className="text-sm text-muted-foreground">
-                          {[vehicle.brand, vehicle.model].filter(Boolean).join(' ')}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge className={getStatusColor(vehicle.status)}>
-                        {getStatusLabel(vehicle.status)}
-                      </Badge>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setEditingVehicle(vehicle)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <CollapsibleTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                          <FileText className="h-4 w-4 mr-2" />
-                          Documenten
-                          <ChevronDown className={`h-4 w-4 ml-2 transition-transform ${expandedVehicle === vehicle.id ? 'rotate-180' : ''}`} />
-                        </Button>
-                      </CollapsibleTrigger>
-                    </div>
-                  </div>
-                </CardContent>
-                <CollapsibleContent>
-                  <div className="border-t px-4 py-4">
-                    <h4 className="font-medium mb-3 flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      Verplichte Documenten
-                    </h4>
-                    {isDevMode ? (
-                      <MockDocumentUpload documentTypes={VEHICLE_DOCUMENT_TYPES} />
-                    ) : (
-                      <DocumentUpload
-                        entityType="vehicle"
-                        entityId={vehicle.id}
-                        documentTypes={VEHICLE_DOCUMENT_TYPES}
-                        onUploadComplete={handleDocumentUploaded}
-                      />
+            <Card key={vehicle.id}>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold font-mono text-lg">{vehicle.nummerplaat}</h3>
+                    {(vehicle.brand || vehicle.model) && (
+                      <p className="text-sm text-muted-foreground">
+                        {[vehicle.brand, vehicle.model].filter(Boolean).join(' ')}
+                      </p>
                     )}
                   </div>
-                </CollapsibleContent>
-              </Card>
-            </Collapsible>
+                  <div className="flex items-center gap-2">
+                    <Badge className={getStatusColor(vehicle.status)}>
+                      {getStatusLabel(vehicle.status)}
+                    </Badge>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setEditingVehicle(vehicle)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
