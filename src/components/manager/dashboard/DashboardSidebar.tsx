@@ -1,4 +1,4 @@
-import { LayoutDashboard, Route, Users, Car, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Route, Users, Car, Link2, Settings, LogOut } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -27,6 +27,7 @@ const menuItems = [
   { id: 'rides', title: 'Ritten', icon: Route },
   { id: 'drivers', title: 'Chauffeurs', icon: Users },
   { id: 'vehicles', title: 'Voertuigen', icon: Car },
+  { id: 'assignments', title: 'Toewijzingen', icon: Link2 },
   { id: 'settings', title: 'Instellingen', icon: Settings },
 ];
 
