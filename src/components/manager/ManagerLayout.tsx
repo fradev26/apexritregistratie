@@ -108,11 +108,12 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   const fetchPlanStatus = async () => {
     const { data } = await supabase
       .from('companies')
-      .select('selected_plan_id')
+      .select('selected_plan_id, is_internal')
       .eq('id', companyId)
       .single();
 
-    setHasSelectedPlan(!!data?.selected_plan_id);
+    // Internal accounts have unlimited access without needing a plan
+    setHasSelectedPlan(!!data?.selected_plan_id || !!data?.is_internal);
     setIsLoadingPlan(false);
   };
 
