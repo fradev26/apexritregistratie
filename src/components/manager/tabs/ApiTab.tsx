@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink } from 'lucide-react';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
 
@@ -204,12 +204,12 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Chiron credentials opgeslagen', isComplete: isCredentialsSaved },
-            { label: 'Testfase voltooid (10 berichten)', isComplete: isTestPhaseComplete },
-            { label: 'Productie geactiveerd', isComplete: isTestPhaseComplete && chironCredential?.environment === 'production' },
+            { label: 'Chiron test-credentials opgeslagen', isComplete: isCredentialsSaved },
+            { label: 'Testfase voltooid (20 berichten)', isComplete: isTestPhaseComplete },
+            { label: 'Productie-credentials ingesteld', isComplete: isTestPhaseComplete && chironCredential?.environment === 'production' },
           ]}
           isComplete={isTestPhaseComplete && chironCredential?.environment === 'production'}
-          tip="U moet eerst 10 testberichten succesvol versturen voordat u productie kunt activeren."
+          tip="Na het voltooien van de testfase moet u nieuwe productie-credentials invoeren."
           onNextStep={onNextStep}
           nextStepLabel="Ga naar Abonnement"
         />
@@ -222,7 +222,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Plug className="h-5 w-5" />
-                Stap 1: Chiron Credentials
+                Stap 1: Chiron TEST Credentials
                 {isCredentialsSaved && (
                   <Badge className="bg-green-500/20 text-green-500">
                     <CheckCircle2 className="h-3 w-3 mr-1" />
@@ -231,7 +231,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 )}
               </CardTitle>
               <CardDescription>
-                Vlaamse Overheid - Taxirit registratie API
+                Vlaamse Overheid - Taxirit registratie API (Testomgeving)
               </CardDescription>
             </div>
             {connectionStatus === 'success' && (
@@ -243,6 +243,17 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          {currentPhase === 'credentials' && (
+            <Button
+              variant="outline"
+              className="gap-2 w-full justify-start"
+              onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
+            >
+              <ExternalLink className="h-4 w-4" />
+              Open Chiron Testplatform (chiron-acc.vlaanderen.be)
+            </Button>
+          )}
+
           <div className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="chiron-client-id">Client ID</Label>

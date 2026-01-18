@@ -19,6 +19,7 @@ const credentialsSchema = z.object({
   webhookUrl: z.string().optional().nullable(),
   environment: z.enum(['test', 'production']).default('test'),
   isActive: z.boolean().default(true),
+  testPhaseCompletedAt: z.string().optional().nullable(), // ISO date string
 });
 
 serve(async (req) => {
@@ -106,7 +107,7 @@ serve(async (req) => {
       .eq('display_name', input.displayName || null)
       .maybeSingle();
 
-    const credentialData = {
+    const credentialData: Record<string, unknown> = {
       company_id: input.companyId,
       provider: input.provider,
       display_name: input.displayName || null,
@@ -118,6 +119,11 @@ serve(async (req) => {
       is_active: input.isActive,
       updated_at: new Date().toISOString(),
     };
+
+    // Only include test_phase_completed_at if it was provided
+    if (input.testPhaseCompletedAt !== undefined) {
+      credentialData.test_phase_completed_at = input.testPhaseCompletedAt;
+    }
 
     if (existing) {
       // Update existing
