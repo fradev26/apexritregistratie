@@ -56,12 +56,12 @@ export function AssignmentFormDialog({
   const fetchData = async () => {
     setIsLoading(true);
 
-    // Fetch active drivers without current assignments
+    // Fetch drivers without current assignments (exclude suspended/rejected)
     const { data: allDrivers } = await supabase
       .from('drivers')
       .select('id, name')
       .eq('company_id', companyId)
-      .eq('status', 'active');
+      .not('status', 'in', '("suspended","rejected")');
 
     // Fetch active assignments to exclude assigned drivers
     const { data: activeAssignments } = await supabase
@@ -72,12 +72,12 @@ export function AssignmentFormDialog({
     const assignedDriverIds = new Set(activeAssignments?.map((a) => a.driver_id));
     const availableDrivers = allDrivers?.filter((d) => !assignedDriverIds.has(d.id)) || [];
 
-    // Fetch active vehicles without current assignments
+    // Fetch vehicles without current assignments (exclude suspended/rejected)
     const { data: allVehicles } = await supabase
       .from('vehicles')
       .select('id, nummerplaat')
       .eq('company_id', companyId)
-      .eq('status', 'active');
+      .not('status', 'in', '("suspended","rejected")');
 
     const { data: vehicleAssignments } = await supabase
       .from('assignments')
@@ -154,7 +154,7 @@ export function AssignmentFormDialog({
               </Select>
               {drivers.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Alle actieve chauffeurs hebben al een toewijzing
+                  Geen beschikbare chauffeurs gevonden
                 </p>
               )}
             </div>
@@ -181,7 +181,7 @@ export function AssignmentFormDialog({
               </Select>
               {vehicles.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Alle actieve voertuigen zijn al toegewezen
+                  Geen beschikbare voertuigen gevonden
                 </p>
               )}
             </div>
