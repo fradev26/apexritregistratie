@@ -1,3 +1,4 @@
+import { useMemo, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import DriverApp from '@/pages/DriverApp';
 import ManagerDashboard from '@/pages/ManagerDashboard';
@@ -52,7 +53,16 @@ const getAppType = (): AppType => {
 };
 
 export const SubdomainRouter = () => {
-  const appType = getAppType();
+  // Calculate appType once on mount to prevent recalculation on re-renders
+  const appType = useMemo(() => {
+    const type = getAppType();
+    console.log('[SubdomainRouter] Calculated appType:', type);
+    return type;
+  }, []);
+
+  useEffect(() => {
+    console.log('[SubdomainRouter] Rendering with appType:', appType, 'path:', window.location.pathname);
+  }, [appType]);
 
   if (appType === 'driver') {
     return (

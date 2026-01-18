@@ -177,19 +177,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     // Set up auth state listener FIRST - this is the primary source of truth
-    // INITIAL_SESSION is the reliable event that fires when Supabase client is fully initialized
+    // CRITICAL: Do NOT use async callback - it causes race conditions and deadlocks
+    // Use setTimeout(0) to defer Supabase RPC calls
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       console.log('[AuthContext] onAuthStateChange:', event, session?.user?.email);
-
-      // Handle INITIAL_SESSION - this is the most reliable event for initial state
-      if (event === 'INITIAL_SESSION') {
-        console.log('[AuthContext] Processing INITIAL_SESSION');
-        initialSessionHandled = true;
-        await updateAuthState(session, 'onAuthStateChange:INITIAL_SESSION');
-        return;
-      }
 
       // Skip TOKEN_REFRESHED as it doesn't change auth info
       if (event === 'TOKEN_REFRESHED') {
@@ -197,12 +190,70 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // For SIGNED_OUT, clear cache
+      // For SIGNED_OUT, clear cache and state immediately (synchronous)
       if (event === 'SIGNED_OUT') {
         authInfoCache = null;
+        if (isMounted) {
+          setAuthState({
+            user: null,
+            session: null,
+            role: null,
+            companyId: null,
+            driverId: null,
+            isLoading: false,
+          });
+        }
+        return;
       }
 
-      await updateAuthState(session, `onAuthStateChange:${event}`);
+      // Handle INITIAL_SESSION flag
+      if (event === 'INITIAL_SESSION') {
+        console.log('[AuthContext] Processing INITIAL_SESSION');
+        initialSessionHandled = true;
+      }
+
+      // Synchronous state update for user/session
+      if (session?.user && isMounted) {
+        setAuthState(prev => ({
+          ...prev,
+          user: session.user,
+          session: session,
+          // Keep loading true until we fetch auth info
+        }));
+
+        // Defer Supabase RPC call with setTimeout(0) to prevent deadlock
+        setTimeout(() => {
+          if (isMounted) {
+            fetchAuthInfo(session.user).then(authInfo => {
+              if (isMounted) {
+                console.log('[AuthContext] Setting auth state from', event, ':', {
+                  email: session.user.email,
+                  role: authInfo.role,
+                });
+                setAuthState({
+                  user: session.user,
+                  session: session,
+                  role: authInfo.role,
+                  companyId: authInfo.companyId,
+                  driverId: authInfo.driverId,
+                  isLoading: false,
+                });
+              }
+            });
+          }
+        }, 0);
+      } else if (!session && isMounted) {
+        // No session - clear state
+        authInfoCache = null;
+        setAuthState({
+          user: null,
+          session: null,
+          role: null,
+          companyId: null,
+          driverId: null,
+          isLoading: false,
+        });
+      }
     });
 
     // Fallback: If INITIAL_SESSION doesn't fire within 3 seconds, use getSession

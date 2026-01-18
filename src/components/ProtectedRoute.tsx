@@ -1,5 +1,6 @@
-import { ReactNode } from 'react';
-import { useAuthContext, AppRole } from '@/contexts/AuthContext';
+import { ReactNode, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useAuthContext, AppRole, invalidateAuthCache } from '@/contexts/AuthContext';
 import { AccessDenied } from '@/components/AccessDenied';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
@@ -10,6 +11,17 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, requiredRoles, loginComponent }: ProtectedRouteProps) {
+  const location = useLocation();
+  
+  // Invalidate auth cache when navigating to role-specific routes
+  // This ensures fresh auth info is fetched for each protected route
+  useEffect(() => {
+    const roleRoutes = ['/manager', '/driver', '/admin'];
+    if (roleRoutes.some(route => location.pathname.startsWith(route))) {
+      console.log('[ProtectedRoute] Invalidating auth cache for route:', location.pathname);
+      invalidateAuthCache();
+    }
+  }, [location.pathname]);
   const { user, role, isLoading, signOut } = useAuthContext();
 
   // Show loading state
