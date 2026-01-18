@@ -49,15 +49,24 @@ export function Dashboard({ config, onLogout }: DashboardProps) {
     }
   }, [isOnline, toast]);
 
-  // Update pending count
+  // Update pending count with cleanup to prevent memory leaks
   useEffect(() => {
+    let isMounted = true;
+    
     const updateCount = async () => {
       const count = await getPendingTripsCount();
-      setPendingCount(count);
+      if (isMounted) {
+        setPendingCount(count);
+      }
     };
+    
     updateCount();
     const interval = setInterval(updateCount, 5000);
-    return () => clearInterval(interval);
+    
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, []);
 
   const handleStart = useCallback(async () => {

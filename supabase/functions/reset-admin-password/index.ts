@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-key',
 }
 
 interface TestAccount {
@@ -30,6 +30,23 @@ Deno.serve(async (req) => {
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
+
+    // SECURITY: Additional API key verification for extra protection
+    const adminKey = Deno.env.get('ADMIN_FUNCTION_KEY')
+    if (adminKey) {
+      const providedKey = req.headers.get('x-admin-key')
+      if (!providedKey || providedKey !== adminKey) {
+        console.warn('Invalid or missing admin key for reset-admin-password')
+        return new Response(
+          JSON.stringify({ 
+            error: 'Unauthorized: Invalid or missing admin key',
+            hint: 'Provide the correct X-Admin-Key header'
+          }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+    }
+
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     

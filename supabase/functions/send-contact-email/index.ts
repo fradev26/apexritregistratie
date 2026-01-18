@@ -10,6 +10,46 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Rate limiting: Track submissions per IP
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_MAX = 5; // Max 5 submissions
+const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour in milliseconds
+
+function checkRateLimit(ip: string): { allowed: boolean; remaining: number; resetIn: number } {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+
+  // Clean up expired entries periodically
+  if (rateLimitMap.size > 1000) {
+    for (const [key, value] of rateLimitMap.entries()) {
+      if (now > value.resetTime) {
+        rateLimitMap.delete(key);
+      }
+    }
+  }
+
+  if (!record || now > record.resetTime) {
+    // New window
+    rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
+    return { allowed: true, remaining: RATE_LIMIT_MAX - 1, resetIn: RATE_LIMIT_WINDOW };
+  }
+
+  if (record.count >= RATE_LIMIT_MAX) {
+    return { 
+      allowed: false, 
+      remaining: 0, 
+      resetIn: record.resetTime - now 
+    };
+  }
+
+  record.count++;
+  return { 
+    allowed: true, 
+    remaining: RATE_LIMIT_MAX - record.count, 
+    resetIn: record.resetTime - now 
+  };
+}
+
 // Server-side validation schema
 const contactSchema = z.object({
   name: z.string()
@@ -57,6 +97,36 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
+    // Extract IP for rate limiting
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() 
+      || req.headers.get("cf-connecting-ip") 
+      || req.headers.get("x-real-ip") 
+      || "unknown";
+
+    // Check rate limit
+    const rateLimit = checkRateLimit(clientIp);
+    
+    if (!rateLimit.allowed) {
+      console.warn(`[send-contact-email] Rate limit exceeded for IP: ${clientIp}`);
+      const resetMinutes = Math.ceil(rateLimit.resetIn / 60000);
+      return new Response(
+        JSON.stringify({ 
+          error: `Te veel verzoeken. Probeer het over ${resetMinutes} minuten opnieuw.`,
+          retryAfter: Math.ceil(rateLimit.resetIn / 1000)
+        }),
+        {
+          status: 429,
+          headers: { 
+            "Content-Type": "application/json",
+            "Retry-After": String(Math.ceil(rateLimit.resetIn / 1000)),
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": String(Math.ceil(rateLimit.resetIn / 1000)),
+            ...corsHeaders 
+          },
+        }
+      );
+    }
+
     // Parse and validate input
     const rawBody = await req.json();
     const parseResult = contactSchema.safeParse(rawBody);
@@ -196,10 +266,14 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("[send-contact-email] Confirmation email sent successfully");
 
-    return new Response(JSON.stringify({ success: true }), {
+    return new Response(JSON.stringify({ 
+      success: true,
+      rateLimitRemaining: rateLimit.remaining
+    }), {
       status: 200,
       headers: {
         "Content-Type": "application/json",
+        "X-RateLimit-Remaining": String(rateLimit.remaining),
         ...corsHeaders,
       },
     });
