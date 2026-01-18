@@ -18,6 +18,7 @@ const MOCK_DRIVER_CONFIG: DriverConfig = {
   driverId: 'mock-driver-id',
   vehicleId: 'mock-vehicle-id',
   companyId: 'mock-company-id',
+  hasVehicleAssignment: true,
 };
 
 const DriverContent = () => {
@@ -71,6 +72,7 @@ const DriverContent = () => {
             driverId: driverId,
             vehicleId: assignment?.vehicle_id || '',
             companyId: companyId,
+            hasVehicleAssignment: hasAssignment || isTestAccount,
           });
         }
       } catch (error) {

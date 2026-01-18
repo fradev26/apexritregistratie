@@ -38,6 +38,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
       driverId: '',
       vehicleId: '',
       companyId: '',
+      hasVehicleAssignment: true, // Assume true for legacy login
     });
   };
 
