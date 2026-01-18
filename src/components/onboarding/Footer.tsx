@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Car, LayoutDashboard, ArrowRight, Mail, Cookie } from "lucide-react";
 import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useTranslation } from "react-i18next";
 import apexLogo from '@/assets/apex-logo.png';
 
 interface FooterProps {
@@ -10,6 +11,8 @@ interface FooterProps {
 }
 
 const Footer = ({ onScrollToForm }: FooterProps) => {
+  const { t } = useTranslation();
+
   return (
     <footer className="px-6 py-12 border-t border-border/50">
       <div className="max-w-6xl mx-auto">
@@ -17,17 +20,17 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
         {onScrollToForm && (
           <div className="text-center py-8 mb-8 border-b border-border/30">
             <h3 className="text-2xl font-bold text-foreground mb-4">
-              Klaar om compliant te worden?
+              {t('footer.ctaTitle')}
             </h3>
             <div className="flex flex-wrap justify-center gap-4">
               <Button size="lg" onClick={onScrollToForm} className="gap-2">
-                Registreer nu
+                {t('footer.registerNow')}
                 <ArrowRight className="w-4 h-4" />
               </Button>
               <Button variant="outline" size="lg" className="gap-2" asChild>
                 <Link to="/contact">
                   <Mail className="w-4 h-4" />
-                  Neem contact op
+                  {t('footer.contactUs')}
                 </Link>
               </Button>
             </div>
@@ -41,7 +44,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             <div>
               <h4 className="text-2xl font-bold text-primary">APEX Tracker</h4>
           <p className="text-muted-foreground text-sm">
-                Automatische Chiron ritregistratie
+                {t('hero.tagline')}
               </p>
             </div>
           </div>
@@ -81,36 +84,36 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
               to="/contact" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              Contact
+              {t('footer.contact')}
             </Link>
             <Link 
               to="/algemene-voorwaarden" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              Algemene Voorwaarden
+              {t('footer.terms')}
             </Link>
             <Link 
               to="/privacybeleid" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              Privacybeleid
+              {t('footer.privacy')}
             </Link>
             <Link 
               to="/cookiebeleid" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              Cookiebeleid
+              {t('footer.cookies')}
             </Link>
             <button
               onClick={showCookieConsentBanner}
               className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
             >
               <Cookie className="w-3 h-3" />
-              Cookie-voorkeuren
+              {t('footer.cookiePrefs')}
             </button>
           </div>
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
+            © {new Date().getFullYear()} APEX Tracker. {t('footer.copyright')}
           </p>
         </div>
       </div>

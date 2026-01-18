@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Shield, ArrowRight, Zap, Users, LayoutDashboard, Car } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import apexLogo from '@/assets/apex-logo.png';
 import ProductHeroVisual from "./ProductHeroVisual";
 
@@ -8,13 +9,15 @@ interface HeroSectionProps {
   onScrollToForm: () => void;
 }
 
-const trustIndicators = [
-  { icon: Shield, text: "100% Chiron API compliant" },
-  { icon: Zap, text: "Geen technische kennis nodig" },
-  { icon: Users, text: "Persoonlijke ondersteuning" }
-];
-
 const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
+  const { t } = useTranslation();
+
+  const trustIndicators = [
+    { icon: Shield, text: t('trustIndicators.compliant') },
+    { icon: Zap, text: t('trustIndicators.noTechKnowledge') },
+    { icon: Users, text: t('trustIndicators.personalSupport') }
+  ];
+
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center px-6 py-24 pt-safe overflow-hidden">
       {/* Top navigation buttons - with safe area padding for iOS */}
@@ -42,23 +45,22 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16" />
           <div className="text-left">
             <h2 className="text-3xl font-bold text-primary">APEX Tracker</h2>
-            <p className="text-muted-foreground">Automatische Chiron ritregistratie</p>
+            <p className="text-muted-foreground">{t('hero.tagline')}</p>
           </div>
         </div>
         
 
         {/* Headline */}
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-          Nooit meer stress over{" "}
-          <span className="text-primary">ritregistratie</span>
+          {t('hero.headline1')}{" "}
+          <span className="text-primary">{t('hero.headline2')}</span>
           <br />
-          <span className="text-muted-foreground">Automatisch compliant met Chiron</span>
+          <span className="text-muted-foreground">{t('hero.headline3')}</span>
         </h1>
 
         {/* Subtext */}
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          Stop met handmatig invoeren. Voorkom boetes. APEX Tracker registreert elke rit 
-          automatisch en foutloos bij de Vlaamse overheid.
+          {t('hero.subtext')}
         </p>
 
         {/* CTA Buttons */}
@@ -68,7 +70,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
             onClick={onScrollToForm}
             className="text-lg px-8 py-6 gap-2"
           >
-            Start nu met APEX Tracker
+            {t('hero.ctaPrimary')}
             <ArrowRight className="w-5 h-5" />
           </Button>
           <Button 
@@ -79,7 +81,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
               document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
             }}
           >
-            Bekijk hoe het werkt
+            {t('hero.ctaSecondary')}
           </Button>
         </div>
 
@@ -99,13 +101,13 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
         {/* Pricing teaser */}
         <div className="mt-8 text-center">
           <p className="text-muted-foreground text-sm">
-            Vanaf <span className="text-primary font-bold text-lg">€39,95</span>/voertuig/maand
+            {t('hero.pricingTeaser')} <span className="text-primary font-bold text-lg">€39,95</span>{t('hero.perVehicleMonth')}
           </p>
           <button
             onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}
             className="text-primary text-sm underline underline-offset-4 hover:text-primary/80 transition-colors mt-1"
           >
-            Bekijk alle prijzen →
+            {t('hero.viewAllPrices')}
           </button>
         </div>
       </div>

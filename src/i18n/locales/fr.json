@@ -66,6 +66,307 @@
     "invalidCredentials": "Identifiants invalides",
     "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
   },
+  "hero": {
+    "tagline": "Enregistrement automatique des trajets Chiron",
+    "headline1": "Plus jamais de stress pour",
+    "headline2": "l'enregistrement des trajets",
+    "headline3": "Automatiquement conforme avec Chiron",
+    "subtext": "Arrêtez la saisie manuelle. Évitez les amendes. APEX Tracker enregistre chaque trajet automatiquement et sans erreur auprès du gouvernement flamand.",
+    "ctaPrimary": "Commencez avec APEX Tracker",
+    "ctaSecondary": "Voir comment ça marche",
+    "pricingTeaser": "À partir de",
+    "perVehicleMonth": "/véhicule/mois",
+    "viewAllPrices": "Voir tous les prix →"
+  },
+  "trustIndicators": {
+    "compliant": "100% conforme API Chiron",
+    "noTechKnowledge": "Aucune connaissance technique requise",
+    "personalSupport": "Support personnalisé"
+  },
+  "problem": {
+    "title": "Ça vous parle ?",
+    "subtitle": "Ces problèmes vous coûtent de l'argent et votre tranquillité d'esprit",
+    "items": [
+      "Des heures perdues en saisie manuelle",
+      "Erreurs d'enregistrement = avertissements officiels",
+      "Stress à chaque contrôle",
+      "Chaos dans votre administration des trajets",
+      "Chauffeurs qui 'oublient' des trajets",
+      "Pas de vue d'ensemble, pas de contrôle"
+    ],
+    "consequencesTitle": "Que se passe-t-il si un trajet n'est pas correctement enregistré ?",
+    "consequences": [
+      "Amendes administratives jusqu'à 500€ par infraction",
+      "Suspension possible de votre licence d'exploitation",
+      "Correspondance chronophage avec les autorités",
+      "Atteinte à la réputation lors des contrôles"
+    ]
+  },
+  "solution": {
+    "badge": "La solution",
+    "title": "APEX Tracker résout tout cela",
+    "subtitle": "Une plateforme qui enregistre les trajets automatiquement, en temps réel et sans erreur auprès de Chiron. Sans que vous ou vos chauffeurs n'ayez rien à faire.",
+    "pillars": [
+      {
+        "title": "Enregistrement automatique des trajets",
+        "description": "Chaque trajet est transmis directement et en temps réel à Chiron. Pas de travail manuel, pas d'erreurs."
+      },
+      {
+        "title": "Mode hors ligne",
+        "description": "Pas de connexion Internet ? Pas de problème. Les trajets sont stockés localement et synchronisés automatiquement."
+      },
+      {
+        "title": "Tableau de bord central",
+        "description": "Tous les véhicules, chauffeurs et trajets en un seul endroit. Vue complète, toujours et partout."
+      }
+    ]
+  },
+  "benefits": {
+    "title": "Pourquoi les entreprises de taxi choisissent APEX Tracker",
+    "subtitle": "Tout ce dont vous avez besoin pour un enregistrement des trajets sans erreur",
+    "items": [
+      "Plus besoin de saisie manuelle des trajets",
+      "0% d'erreurs d'enregistrement, 100% conforme",
+      "Aperçu en temps réel de tous les trajets",
+      "Aucune connaissance technique requise",
+      "Fonctionne sur tous les smartphones",
+      "Rappels automatiques des documents"
+    ]
+  },
+  "pricing": {
+    "badge": "Prix transparents",
+    "title": "Choisissez votre abonnement",
+    "subtitle": "Pas de frais cachés. Commencez aujourd'hui et économisez du temps et de l'argent sur l'enregistrement de vos trajets.",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "savePercent": "Économisez 17%",
+    "perVehicle": "/véhicule/mois",
+    "startNow": "Commencer",
+    "recommended": "Recommandé",
+    "vehicleCount": "véhicules",
+    "vehicleSingular": "véhicule",
+    "calculate": "Calculez votre prix",
+    "calculateSubtitle": "Ajustez le nombre de véhicules pour voir vos coûts mensuels",
+    "numberOfVehicles": "Nombre de véhicules",
+    "monthlyTotal": "Mensuel",
+    "yearlyTotal": "Annuel",
+    "savePerYear": "Économisez €{{amount}}/an",
+    "startWith": "Commencer avec {{count}} véhicule",
+    "startWithPlural": "Commencer avec {{count}} véhicules",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "vehicles": "1",
+        "features": [
+          "1 véhicule",
+          "Sync Chiron automatique",
+          "Tableau de bord basique",
+          "Support par e-mail"
+        ]
+      },
+      "team": {
+        "name": "Team",
+        "vehicles": "2-5",
+        "features": [
+          "2-5 véhicules",
+          "Sync Chiron automatique",
+          "Tableau de bord étendu",
+          "Application chauffeur",
+          "Support prioritaire"
+        ]
+      },
+      "professional": {
+        "name": "Professional",
+        "vehicles": "6-10",
+        "features": [
+          "6-10 véhicules",
+          "Sync Chiron automatique",
+          "Tableau de bord avancé",
+          "Application chauffeur",
+          "Accès API",
+          "Support téléphonique"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "vehicles": "11+",
+        "features": [
+          "Véhicules illimités",
+          "Sync Chiron automatique",
+          "Tableau de bord complet",
+          "Application chauffeur",
+          "Accès API",
+          "Support dédié",
+          "Intégrations personnalisées"
+        ]
+      }
+    }
+  },
+  "steps": {
+    "title": "Comment ça marche",
+    "subtitle": "De l'inscription à l'enregistrement conforme — nous vous guidons à chaque étape",
+    "items": [
+      {
+        "title": "S'inscrire",
+        "description": "Remplissez vos informations d'entreprise et téléchargez votre licence d'exploitation."
+      },
+      {
+        "title": "Connecter l'API",
+        "description": "Entrez vos identifiants API Chiron. Nous sommes là pour vous aider."
+      },
+      {
+        "title": "Choisir un plan",
+        "description": "Choisissez le nombre de véhicules pour votre flotte."
+      },
+      {
+        "title": "Configurer la flotte",
+        "description": "Ajoutez des véhicules avec les documents requis."
+      },
+      {
+        "title": "Personnel",
+        "description": "Enregistrez les chauffeurs avec leurs documents."
+      },
+      {
+        "title": "Activer & Payer",
+        "description": "Créez des comptes chauffeurs et activez votre abonnement."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "subtitle": "Tout ce que vous devez savoir sur APEX Tracker",
+    "items": [
+      {
+        "question": "L'enregistrement des trajets via Chiron est-il obligatoire ?",
+        "answer": "Oui, chaque exploitant de taxi flamand est légalement tenu d'enregistrer les trajets via l'API Chiron. Ceci est stipulé dans le décret flamand relatif au transport individuel rémunéré de personnes."
+      },
+      {
+        "question": "La mise en place d'APEX Tracker prend-elle beaucoup de temps ?",
+        "answer": "La configuration consiste en quelques étapes simples : inscription, liaison API et ajout de véhicules et de chauffeurs. Nous vous guidons à chaque étape et sommes prêts à vous aider."
+      },
+      {
+        "question": "Combien coûte APEX Tracker ?",
+        "answer": "APEX Tracker fonctionne avec un abonnement mensuel par véhicule. Le prix de base est de 69,95€ HT par véhicule. Pour plusieurs véhicules, des remises échelonnées s'appliquent : 2-5 véhicules 59,95€, 6-10 véhicules 49,95€, et 11+ véhicules 39,95€ par véhicule. Plusieurs chauffeurs peuvent partager le même véhicule sans frais supplémentaires."
+      },
+      {
+        "question": "Mes données sont-elles sécurisées ?",
+        "answer": "Absolument. Nous utilisons un chiffrement de niveau bancaire (AES-256) et respectons toutes les exigences RGPD. Vos données sont stockées dans des centres de données européens sécurisés."
+      },
+      {
+        "question": "Que se passe-t-il s'il n'y a pas de connexion Internet ?",
+        "answer": "L'application APEX Tracker fonctionne entièrement hors ligne. Les trajets sont stockés localement sur l'appareil du chauffeur et synchronisés automatiquement dès que la connexion est rétablie."
+      },
+      {
+        "question": "Puis-je d'abord essayer APEX Tracker ?",
+        "answer": "Oui ! Après l'inscription, vous pouvez commencer immédiatement et explorer la plateforme. Nous vous guidons à chaque étape de la configuration."
+      }
+    ]
+  },
+  "registration": {
+    "title": "Commencez aujourd'hui",
+    "subtitle": "Créez votre compte maintenant et commencez",
+    "labels": {
+      "companyName": "Nom de l'entreprise",
+      "kboNumber": "Numéro KBO",
+      "btwNumber": "Numéro TVA",
+      "contactName": "Personne de contact",
+      "contactEmail": "Adresse e-mail",
+      "contactPhone": "Numéro de téléphone",
+      "acceptTerms": "J'accepte les",
+      "termsLink": "Conditions Générales",
+      "and": "et la",
+      "privacyLink": "Politique de Confidentialité"
+    },
+    "placeholders": {
+      "companyName": "Votre Taxi SPRL",
+      "kboNumber": "0123456789",
+      "btwNumber": "BE0123456789",
+      "contactName": "Jean Dupont",
+      "contactEmail": "info@votretaxi.be",
+      "contactPhone": "+32 123 45 67 89"
+    },
+    "validation": {
+      "companyNameMin": "Le nom de l'entreprise doit contenir au moins 2 caractères",
+      "kboFormat": "Le numéro KBO doit contenir exactement 10 chiffres",
+      "kboFormatAlt": "Format KBO invalide",
+      "btwFormat": "Le numéro TVA doit avoir le format BE + 10 chiffres",
+      "contactNameMin": "Le nom de contact doit contenir au moins 2 caractères",
+      "emailInvalid": "Adresse e-mail invalide",
+      "phoneMin": "Le numéro de téléphone doit contenir au moins 9 chiffres",
+      "acceptTermsRequired": "Vous devez accepter les conditions"
+    },
+    "submit": "Créer mon compte",
+    "submitting": "Création du compte...",
+    "securityNote": "Vos données sont sécurisées et ne sont pas partagées",
+    "success": {
+      "title": "Votre compte a été créé !",
+      "checkEmail": "Vérifiez votre e-mail pour les prochaines étapes",
+      "emailSent": "Nous vous avons envoyé un e-mail avec un lien pour définir votre mot de passe. Ensuite, vous pourrez commencer immédiatement avec votre tableau de bord.",
+      "noEmail": "Vous n'avez pas reçu d'e-mail ? Vérifiez votre dossier spam ou contactez-nous."
+    }
+  },
+  "footer": {
+    "ctaTitle": "Prêt à devenir conforme ?",
+    "registerNow": "S'inscrire maintenant",
+    "contactUs": "Contactez-nous",
+    "terms": "Conditions Générales",
+    "privacy": "Politique de Confidentialité",
+    "cookies": "Politique des Cookies",
+    "cookiePrefs": "Préférences cookies",
+    "copyright": "Tous droits réservés",
+    "contact": "Contact"
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "subtitle": "Vous avez des questions sur APEX Tracker ou nos services ? Nous sommes là pour vous aider.",
+    "labels": {
+      "name": "Nom",
+      "email": "Adresse e-mail",
+      "company": "Nom de l'entreprise",
+      "phone": "Numéro de téléphone",
+      "subject": "Sujet",
+      "message": "Message"
+    },
+    "placeholders": {
+      "name": "Votre nom",
+      "email": "votre@email.be",
+      "company": "Votre entreprise (optionnel)",
+      "phone": "+32 123 45 67 89",
+      "subject": "Sélectionnez un sujet",
+      "message": "Décrivez votre question ou remarque..."
+    },
+    "subjects": {
+      "general": "Question générale",
+      "pricing": "Informations sur les prix",
+      "technical": "Support technique",
+      "demo": "Demander une démo",
+      "billing": "Facturation",
+      "other": "Autre"
+    },
+    "validation": {
+      "nameMin": "Le nom doit contenir au moins 2 caractères",
+      "emailInvalid": "Adresse e-mail invalide",
+      "subjectRequired": "Sélectionnez un sujet",
+      "messageMin": "Le message doit contenir au moins 10 caractères"
+    },
+    "submit": "Envoyer le message",
+    "submitting": "Envoi en cours...",
+    "sendMessage": "Envoyez-nous un message",
+    "formSubtitle": "Remplissez le formulaire et nous vous contacterons dès que possible.",
+    "responseTime": "Nous nous efforçons de répondre à votre message dans un délai de 1 à 2 jours ouvrables.",
+    "success": {
+      "title": "Merci pour votre message !",
+      "message": "Nous avons reçu votre message et vous contacterons dès que possible. Vous recevrez une confirmation par e-mail.",
+      "newMessage": "Envoyer un nouveau message"
+    },
+    "info": {
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "hours": "Lun-Ven : 9h00 - 17h00",
+      "location": "Bruxelles, Belgique"
+    }
+  },
   "landing": {
     "hero": {
       "title": "Enregistrement des trajets pour la Flandre",

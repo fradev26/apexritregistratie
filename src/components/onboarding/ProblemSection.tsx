@@ -1,50 +1,28 @@
 import { AlertTriangle, Clock, Eye, FileX, Users, XCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-const problems = [
-  {
-    icon: Clock,
-    text: "Uren kwijt aan handmatige invoer"
-  },
-  {
-    icon: XCircle,
-    text: "Registratiefouten = officiële waarschuwingen"
-  },
-  {
-    icon: AlertTriangle,
-    text: "Stress bij elke controle"
-  },
-  {
-    icon: FileX,
-    text: "Chaos in uw rittenadministratie"
-  },
-  {
-    icon: Users,
-    text: "Chauffeurs die ritten 'vergeten'"
-  },
-  {
-    icon: Eye,
-    text: "Geen overzicht, geen controle"
-  }
-];
-
-const consequences = [
-  "Administratieve boetes tot €500 per overtreding",
-  "Mogelijke schorsing van uw exploitatievergunning",
-  "Tijdrovende correspondentie met de overheid",
-  "Reputatieschade bij controles"
-];
+const problemIcons = [Clock, XCircle, AlertTriangle, FileX, Users, Eye];
 
 const ProblemSection = () => {
+  const { t } = useTranslation();
+
+  const problems = (t('problem.items', { returnObjects: true }) as string[]).map((text, index) => ({
+    icon: problemIcons[index],
+    text
+  }));
+
+  const consequences = t('problem.consequences', { returnObjects: true }) as string[];
+
   return (
     <section className="px-6 py-24 bg-muted/30">
       <div className="max-w-6xl mx-auto">
         {/* Section header */}
         <div className="text-center mb-16 space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-            Herkenbaar?
+            {t('problem.title')}
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Deze problemen kosten u geld én uw gemoedsrust
+            {t('problem.subtitle')}
           </p>
         </div>
 
@@ -68,7 +46,7 @@ const ProblemSection = () => {
           <div className="flex items-center gap-3 mb-6">
             <AlertTriangle className="w-6 h-6 text-destructive" />
             <h3 className="text-xl font-bold text-foreground">
-              Wat als een rit niet correct wordt geregistreerd?
+              {t('problem.consequencesTitle')}
             </h3>
           </div>
           <ul className="space-y-3">
