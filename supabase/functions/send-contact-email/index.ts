@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -9,13 +10,45 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-interface ContactEmailRequest {
-  name: string;
-  email: string;
-  company?: string;
-  phone?: string;
-  subject: string;
-  message: string;
+// Server-side validation schema
+const contactSchema = z.object({
+  name: z.string()
+    .trim()
+    .min(2, "Naam moet minimaal 2 karakters bevatten")
+    .max(100, "Naam mag maximaal 100 karakters bevatten"),
+  email: z.string()
+    .trim()
+    .email("Ongeldig e-mailadres")
+    .max(255, "E-mail mag maximaal 255 karakters bevatten"),
+  company: z.string()
+    .trim()
+    .max(100, "Bedrijfsnaam mag maximaal 100 karakters bevatten")
+    .optional()
+    .nullable(),
+  phone: z.string()
+    .trim()
+    .max(20, "Telefoonnummer mag maximaal 20 karakters bevatten")
+    .regex(/^[+\d\s()-]*$/, "Ongeldig telefoonnummer formaat")
+    .optional()
+    .nullable(),
+  subject: z.string()
+    .trim()
+    .min(1, "Onderwerp is verplicht")
+    .max(200, "Onderwerp mag maximaal 200 karakters bevatten"),
+  message: z.string()
+    .trim()
+    .min(10, "Bericht moet minimaal 10 karakters bevatten")
+    .max(5000, "Bericht mag maximaal 5000 karakters bevatten"),
+});
+
+// Sanitize HTML to prevent XSS in email content
+function sanitizeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -24,14 +57,43 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { name, email, company, phone, subject, message }: ContactEmailRequest = await req.json();
+    // Parse and validate input
+    const rawBody = await req.json();
+    const parseResult = contactSchema.safeParse(rawBody);
+    
+    if (!parseResult.success) {
+      console.error("[send-contact-email] Validation failed:", parseResult.error.issues);
+      return new Response(
+        JSON.stringify({ 
+          error: "Ongeldige invoer", 
+          details: parseResult.error.issues.map(i => ({
+            field: i.path.join('.'),
+            message: i.message
+          }))
+        }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
+    }
+
+    const { name, email, company, phone, subject, message } = parseResult.data;
+
+    // Sanitize all user inputs for HTML email content
+    const safeName = sanitizeHtml(name);
+    const safeEmail = sanitizeHtml(email);
+    const safeCompany = company ? sanitizeHtml(company) : null;
+    const safePhone = phone ? sanitizeHtml(phone) : null;
+    const safeSubject = sanitizeHtml(subject);
+    const safeMessage = sanitizeHtml(message);
 
     // Send notification email to APEX Tracker team
     const notificationResponse = await resend.emails.send({
       from: "APEX Tracker <noreply@apextracker.be>",
       to: ["noreply@apextracker.be"],
       reply_to: email,
-      subject: `Nieuw contactformulier: ${subject}`,
+      subject: `Nieuw contactformulier: ${safeSubject}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -48,20 +110,20 @@ const handler = async (req: Request): Promise<Response> => {
               
               <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
                 <h3 style="color: #18181b; margin: 0 0 15px 0;">Afzender details</h3>
-                <p style="color: #3f3f46; margin: 5px 0;"><strong>Naam:</strong> ${name}</p>
-                <p style="color: #3f3f46; margin: 5px 0;"><strong>E-mail:</strong> ${email}</p>
-                ${company ? `<p style="color: #3f3f46; margin: 5px 0;"><strong>Bedrijf:</strong> ${company}</p>` : ''}
-                ${phone ? `<p style="color: #3f3f46; margin: 5px 0;"><strong>Telefoon:</strong> ${phone}</p>` : ''}
+                <p style="color: #3f3f46; margin: 5px 0;"><strong>Naam:</strong> ${safeName}</p>
+                <p style="color: #3f3f46; margin: 5px 0;"><strong>E-mail:</strong> ${safeEmail}</p>
+                ${safeCompany ? `<p style="color: #3f3f46; margin: 5px 0;"><strong>Bedrijf:</strong> ${safeCompany}</p>` : ''}
+                ${safePhone ? `<p style="color: #3f3f46; margin: 5px 0;"><strong>Telefoon:</strong> ${safePhone}</p>` : ''}
               </div>
               
               <div style="margin-bottom: 25px;">
                 <h3 style="color: #18181b; margin: 0 0 10px 0;">Onderwerp</h3>
-                <p style="color: #3f3f46; background-color: #fef3c7; padding: 10px 15px; border-radius: 6px; margin: 0;">${subject}</p>
+                <p style="color: #3f3f46; background-color: #fef3c7; padding: 10px 15px; border-radius: 6px; margin: 0;">${safeSubject}</p>
               </div>
               
               <div>
                 <h3 style="color: #18181b; margin: 0 0 10px 0;">Bericht</h3>
-                <p style="color: #3f3f46; line-height: 1.6; background-color: #f4f4f5; padding: 15px; border-radius: 8px; margin: 0; white-space: pre-wrap;">${message}</p>
+                <p style="color: #3f3f46; line-height: 1.6; background-color: #f4f4f5; padding: 15px; border-radius: 8px; margin: 0; white-space: pre-wrap;">${safeMessage}</p>
               </div>
               
               <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
@@ -76,7 +138,7 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Notification email sent:", notificationResponse);
+    console.log("[send-contact-email] Notification email sent successfully");
 
     // Send confirmation email to the sender
     const confirmationResponse = await resend.emails.send({
@@ -97,7 +159,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
               </div>
               
-              <h2 style="color: #18181b; margin-bottom: 20px;">Beste ${name},</h2>
+              <h2 style="color: #18181b; margin-bottom: 20px;">Beste ${safeName},</h2>
               
               <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
                 Bedankt voor uw bericht! Wij hebben uw vraag ontvangen en zullen zo snel mogelijk contact met u opnemen.
@@ -105,8 +167,8 @@ const handler = async (req: Request): Promise<Response> => {
               
               <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
                 <h3 style="color: #18181b; margin: 0 0 10px 0;">Uw bericht:</h3>
-                <p style="color: #71717a; font-size: 14px; margin: 5px 0;"><strong>Onderwerp:</strong> ${subject}</p>
-                <p style="color: #71717a; font-size: 14px; margin: 5px 0; white-space: pre-wrap;">${message}</p>
+                <p style="color: #71717a; font-size: 14px; margin: 5px 0;"><strong>Onderwerp:</strong> ${safeSubject}</p>
+                <p style="color: #71717a; font-size: 14px; margin: 5px 0; white-space: pre-wrap;">${safeMessage}</p>
               </div>
               
               <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
@@ -132,7 +194,7 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Confirmation email sent:", confirmationResponse);
+    console.log("[send-contact-email] Confirmation email sent successfully");
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
@@ -141,10 +203,11 @@ const handler = async (req: Request): Promise<Response> => {
         ...corsHeaders,
       },
     });
-  } catch (error: any) {
-    console.error("Error in send-contact-email function:", error);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("[send-contact-email] Error:", errorMessage);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "Er is een fout opgetreden bij het verzenden van uw bericht" }),
       {
         status: 500,
         headers: { "Content-Type": "application/json", ...corsHeaders },
