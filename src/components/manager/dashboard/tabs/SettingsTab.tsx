@@ -14,10 +14,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Building2, CreditCard, Plug, LogOut, ExternalLink, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Building2, CreditCard, Plug, LogOut, ExternalLink, AlertTriangle, CheckCircle2, Pencil } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { EditCredentialsDialog } from './EditCredentialsDialog';
 
 interface SettingsTabProps {
   companyId: string;
@@ -44,6 +45,7 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const [companyData, setCompanyData] = useState<CompanyData | null>(null);
   const [apiCredentials, setApiCredentials] = useState<ApiCredential[]>([]);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [editingEnvironment, setEditingEnvironment] = useState<'test' | 'production' | null>(null);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
@@ -179,15 +181,26 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                       Actief
                     </Badge>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-100/50 dark:border-blue-700 dark:text-blue-400 dark:hover:bg-blue-900/30"
-                    onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
-                  >
-                    <ExternalLink className="h-3 w-3" />
-                    Open Testplatform
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-100/50 dark:border-blue-700 dark:text-blue-400 dark:hover:bg-blue-900/30"
+                      onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Open Testplatform
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-100/50 dark:border-blue-700 dark:text-blue-400 dark:hover:bg-blue-900/30"
+                      onClick={() => setEditingEnvironment('test')}
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Bewerken
+                    </Button>
+                  </div>
                 </div>
               )}
 
@@ -206,15 +219,26 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                       Actief
                     </Badge>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2 border-amber-200 text-amber-700 hover:bg-amber-100/50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-900/30"
-                    onClick={() => window.open('https://chiron.vlaanderen.be', '_blank')}
-                  >
-                    <ExternalLink className="h-3 w-3" />
-                    Open Productieplatform
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 border-amber-200 text-amber-700 hover:bg-amber-100/50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-900/30"
+                      onClick={() => window.open('https://chiron.vlaanderen.be', '_blank')}
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Open Productieplatform
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 border-amber-200 text-amber-700 hover:bg-amber-100/50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-900/30"
+                      onClick={() => setEditingEnvironment('production')}
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Bewerken
+                    </Button>
+                  </div>
                 </div>
               )}
 
@@ -228,6 +252,17 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
           )}
         </CardContent>
       </Card>
+
+      {/* Edit Credentials Dialog */}
+      {editingEnvironment && (
+        <EditCredentialsDialog
+          open={!!editingEnvironment}
+          onOpenChange={(open) => !open && setEditingEnvironment(null)}
+          companyId={companyId}
+          environment={editingEnvironment}
+          onSaved={fetchData}
+        />
+      )}
 
       {/* Subscription */}
       <Card>
