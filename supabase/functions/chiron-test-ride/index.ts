@@ -182,89 +182,55 @@ serve(async (req) => {
       );
     }
 
-    // Build Chiron payload according to technical specification
-    // Structure: top-level fields + nested rit.* object
+    // Build Chiron payload - using FLAT structure with lowercase 'kbonummer'
+    // Based on error message "CH0101: kbonummer is niet ingevuld"
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
     // KBO number - clean and pad to 10 digits, no dots/special chars
     const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
-    const registratie = rawKbo.padStart(10, '0');
+    const kbonummer = rawKbo.padStart(10, '0');
     
-    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", registratie="${registratie}"`);
+    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", kbonummer="${kbonummer}"`);
 
     if (type === 'vertrek') {
       chironPayload = {
-        // Top-level fields (verplicht)
+        // Flat structure with lowercase field names
         status: 'vertrek',
         ritnummer: finalRitnummer,
         broncreatiedatum: now.toISOString(),
-        // Nested rit object
-        rit: {
-          taxibedrijf: {
-            aanbieder: {
-              registratie: registratie,  // KBO-nummer zonder punten, max 10 cijfers
-              naam: company.name || 'Test Taxibedrijf',
-            }
-          },
-          voertuig: {
-            nummerplaat: '1TEST123',
-          },
-          uitvoerder: {
-            bestuurderspasnummer: '0000000001',
-          },
-          vertrektijdstip: now.toISOString(),
-          vertrekpunt: {
-            lengtegraad: 4.35170,  // max 5 decimalen
-            breedtegraad: 50.85030,
-          },
-        },
+        kbonummer: kbonummer,  // lowercase, at root level
+        nummerplaatvoertuig: '1TEST123',  // lowercase
+        bestuurderspasnummer: '0000000001',
+        vertrektijdstip: now.toISOString(),
+        vertrekpuntlengtegraad: 4.35170,  // lowercase, flat
+        vertrekpuntbreedtegraad: 50.85030,
       };
     } else {
       // Aankomst - add 20 minutes to simulate trip
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
-        // Top-level fields (verplicht)
+        // Flat structure with lowercase field names
         status: 'aankomst',
         ritnummer: finalRitnummer,
         broncreatiedatum: now.toISOString(),
-        // Nested rit object
-        rit: {
-          taxibedrijf: {
-            aanbieder: {
-              registratie: registratie,
-              naam: company.name || 'Test Taxibedrijf',
-            }
-          },
-          voertuig: {
-            nummerplaat: '1TEST123',
-          },
-          uitvoerder: {
-            bestuurderspasnummer: '0000000001',
-          },
-          vertrektijdstip: now.toISOString(),  // verplicht bij aankomst
-          vertrekpunt: {
-            lengtegraad: 4.35170,
-            breedtegraad: 50.85030,
-          },
-          aankomsttijdstip: arrivalTime.toISOString(),
-          aankomstpunt: {
-            lengtegraad: 3.71740,
-            breedtegraad: 51.05430,
-          },
-          afstand: {
-            waarde: 56.500,  // 3 decimalen, km
-          },
-          kostprijs: {
-            waarde: 85.00,  // 2 decimalen, EUR
-          },
-        },
+        kbonummer: kbonummer,  // lowercase, at root level
+        nummerplaatvoertuig: '1TEST123',
+        bestuurderspasnummer: '0000000001',
+        vertrektijdstip: now.toISOString(),
+        vertrekpuntlengtegraad: 4.35170,
+        vertrekpuntbreedtegraad: 50.85030,
+        aankomsttijdstip: arrivalTime.toISOString(),
+        aankomstpuntlengtegraad: 3.71740,
+        aankomstpuntbreedtegraad: 51.05430,
+        afstand: 56.500,  // km, 3 decimalen
+        kostprijs: 85.00,  // EUR, 2 decimalen
       };
     }
 
-    console.log('Sending Chiron payload:', JSON.stringify(chironPayload, null, 2));
-
-    console.log(`Sending ${type} to Chiron:`, JSON.stringify(chironPayload));
+    console.log('=== CHIRON PAYLOAD (FLAT FORMAT) ===');
+    console.log(JSON.stringify(chironPayload, null, 2));
+    console.log('=====================================');
 
     // Send to Chiron TEST API
     let chironSuccess = false;
