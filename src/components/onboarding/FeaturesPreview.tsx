@@ -13,25 +13,10 @@ import {
   Smartphone
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import managerScreenshot from "@/assets/manager-rides-screenshot.png";
 import managerMobileScreenshot from "@/assets/manager-mobile-screenshot.jpeg";
 import driverScreenshot from "@/assets/driver-app-screenshot.png";
-
-const managerFeatures = [
-  { icon: BarChart3, label: "Real-time statistieken" },
-  { icon: Users, label: "Chauffeursbeheer" },
-  { icon: Car, label: "Voertuigregistratie" },
-  { icon: FileText, label: "Documenten upload" },
-  { icon: Bell, label: "Meldingen" },
-  { icon: Settings, label: "Instellingen" },
-];
-
-const driverFeatures = [
-  { icon: Play, label: "Start/Stop ritten" },
-  { icon: MapPin, label: "GPS tracking" },
-  { icon: Clock, label: "Live rijtijd" },
-  { icon: FileText, label: "Rithistorie" },
-];
 
 // Laptop Mockup Component
 const LaptopMockup = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
@@ -69,7 +54,13 @@ const LaptopMockup = ({ children, className = "" }: { children: React.ReactNode;
 );
 
 // Phone Mockup Component
-const PhoneMockup = ({ children, className = "", placeholder = false }: { children?: React.ReactNode; className?: string; placeholder?: boolean }) => (
+const PhoneMockup = ({ children, className = "", placeholder = false, placeholderTitle = "", placeholderSubtitle = "" }: { 
+  children?: React.ReactNode; 
+  className?: string; 
+  placeholder?: boolean;
+  placeholderTitle?: string;
+  placeholderSubtitle?: string;
+}) => (
   <div className={`relative ${className}`}>
     {/* Phone Frame */}
     <div className="relative bg-gradient-to-b from-gray-800 to-gray-900 rounded-[2.5rem] p-2 shadow-2xl">
@@ -84,8 +75,8 @@ const PhoneMockup = ({ children, className = "", placeholder = false }: { childr
               <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-4">
                 <Smartphone className="w-8 h-8 text-primary" />
               </div>
-              <p className="text-sm font-medium text-white mb-1">Mobiele Versie</p>
-              <p className="text-xs text-gray-400">Binnenkort beschikbaar</p>
+              <p className="text-sm font-medium text-white mb-1">{placeholderTitle}</p>
+              <p className="text-xs text-gray-400">{placeholderSubtitle}</p>
             </div>
           ) : (
             children
@@ -99,16 +90,34 @@ const PhoneMockup = ({ children, className = "", placeholder = false }: { childr
 );
 
 const FeaturesPreview = () => {
+  const { t } = useTranslation();
+
+  const managerFeatures = [
+    { icon: BarChart3, label: t('featuresPreview.manager.features.stats') },
+    { icon: Users, label: t('featuresPreview.manager.features.drivers') },
+    { icon: Car, label: t('featuresPreview.manager.features.vehicles') },
+    { icon: FileText, label: t('featuresPreview.manager.features.documents') },
+    { icon: Bell, label: t('featuresPreview.manager.features.notifications') },
+    { icon: Settings, label: t('featuresPreview.manager.features.settings') },
+  ];
+
+  const driverFeatures = [
+    { icon: Play, label: t('featuresPreview.driver.features.startStop') },
+    { icon: MapPin, label: t('featuresPreview.driver.features.gps') },
+    { icon: Clock, label: t('featuresPreview.driver.features.liveTime') },
+    { icon: FileText, label: t('featuresPreview.driver.features.history') },
+  ];
+
   return (
     <section className="py-24 bg-gradient-to-b from-background to-muted/30">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Bekijk Onze Applicaties
+            {t('featuresPreview.title')}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Een krachtig Manager Dashboard voor beheer en een eenvoudige Driver App voor uw chauffeurs
+            {t('featuresPreview.subtitle')}
           </p>
         </div>
 
@@ -119,14 +128,13 @@ const FeaturesPreview = () => {
             <div className="order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium mb-4">
                 <BarChart3 className="w-4 h-4" />
-                Manager Dashboard
+                {t('featuresPreview.manager.badge')}
               </div>
               <h3 className="text-2xl md:text-3xl font-bold mb-4">
-                Volledig Overzicht van Uw Vloot
+                {t('featuresPreview.manager.title')}
               </h3>
               <p className="text-muted-foreground mb-6">
-                Beheer al uw chauffeurs, voertuigen en ritten vanuit één centraal dashboard. 
-                Real-time statistieken, documentbeheer en automatische Chiron API synchronisatie.
+                {t('featuresPreview.manager.description')}
               </p>
               
               {/* Features Grid */}
@@ -143,7 +151,7 @@ const FeaturesPreview = () => {
 
               <Button asChild size="lg" className="bg-primary hover:bg-primary/90">
                 <Link to="/manager">
-                  Open Manager Dashboard
+                  {t('featuresPreview.manager.button')}
                 </Link>
               </Button>
             </div>
@@ -193,14 +201,13 @@ const FeaturesPreview = () => {
             <div>
               <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium mb-4">
                 <Smartphone className="w-4 h-4" />
-                Driver App
+                {t('featuresPreview.driver.badge')}
               </div>
               <h3 className="text-2xl md:text-3xl font-bold mb-4">
-                Eenvoudig voor Uw Chauffeurs
+                {t('featuresPreview.driver.title')}
               </h3>
               <p className="text-muted-foreground mb-6">
-                Uw chauffeurs hoeven alleen te starten en stoppen. De app registreert automatisch 
-                GPS-locatie, rijtijd en synchroniseert alles met Chiron. Geen gedoe, geen fouten.
+                {t('featuresPreview.driver.description')}
               </p>
               
               {/* Features Grid */}
@@ -217,7 +224,7 @@ const FeaturesPreview = () => {
 
               <Button asChild size="lg" className="bg-primary hover:bg-primary/90">
                 <Link to="/driver">
-                  Open Driver App
+                  {t('featuresPreview.driver.button')}
                 </Link>
               </Button>
             </div>
@@ -228,14 +235,13 @@ const FeaturesPreview = () => {
         <Card className="mt-20 border-primary/20 bg-gradient-to-r from-primary/5 to-primary/10">
           <CardContent className="p-8 text-center">
             <h3 className="text-2xl font-bold mb-2">
-              Klaar om te starten?
+              {t('featuresPreview.cta.title')}
             </h3>
             <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-              Registreer vandaag en krijg toegang tot beide applicaties. 
-              Gratis proefperiode beschikbaar.
+              {t('featuresPreview.cta.description')}
             </p>
             <Button asChild size="lg" className="bg-primary hover:bg-primary/90">
-              <a href="#register">Start Nu Gratis</a>
+              <a href="#register">{t('featuresPreview.cta.button')}</a>
             </Button>
           </CardContent>
         </Card>

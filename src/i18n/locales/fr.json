@@ -367,6 +367,63 @@
       "location": "Bruxelles, Belgique"
     }
   },
+  "socialProof": {
+    "stats": {
+      "compliant": "Conforme Chiron",
+      "manualEntry": "Saisie manuelle",
+      "offline": "Disponible hors ligne"
+    },
+    "badges": {
+      "chironPartner": "Partenaire API Chiron",
+      "gdpr": "Conforme RGPD",
+      "ssl": "Sécurisé SSL"
+    }
+  },
+  "featuresPreview": {
+    "title": "Découvrez Nos Applications",
+    "subtitle": "Un puissant tableau de bord Manager pour la gestion et une application Driver simple pour vos chauffeurs",
+    "manager": {
+      "badge": "Tableau de bord Manager",
+      "title": "Vue Complète de Votre Flotte",
+      "description": "Gérez tous vos chauffeurs, véhicules et trajets depuis un tableau de bord central. Statistiques en temps réel, gestion des documents et synchronisation automatique avec l'API Chiron.",
+      "button": "Ouvrir le Tableau de bord Manager",
+      "features": {
+        "stats": "Statistiques en temps réel",
+        "drivers": "Gestion des chauffeurs",
+        "vehicles": "Enregistrement des véhicules",
+        "documents": "Téléchargement de documents",
+        "notifications": "Notifications",
+        "settings": "Paramètres"
+      }
+    },
+    "driver": {
+      "badge": "Application Chauffeur",
+      "title": "Simple pour Vos Chauffeurs",
+      "description": "Vos chauffeurs n'ont qu'à démarrer et arrêter. L'application enregistre automatiquement la position GPS, le temps de conduite et synchronise tout avec Chiron. Pas de tracas, pas d'erreurs.",
+      "button": "Ouvrir l'Application Chauffeur",
+      "features": {
+        "startStop": "Démarrer/Arrêter trajets",
+        "gps": "Suivi GPS",
+        "liveTime": "Temps de conduite en direct",
+        "history": "Historique des trajets"
+      }
+    },
+    "cta": {
+      "title": "Prêt à commencer ?",
+      "description": "Inscrivez-vous aujourd'hui et accédez aux deux applications. Période d'essai gratuite disponible.",
+      "button": "Commencer Gratuitement"
+    },
+    "phonePlaceholder": {
+      "title": "Version Mobile",
+      "subtitle": "Bientôt disponible"
+    }
+  },
+  "urgency": {
+    "title": "Attention : La législation flamande sur les taxis exige un enregistrement correct des trajets",
+    "description": "Chaque trajet non enregistré ou mal enregistré peut entraîner des sanctions administratives. N'attendez pas le prochain contrôle.",
+    "highlight": "Protégez votre entreprise dès aujourd'hui.",
+    "button": "Commencez aujourd'hui"
+  },
   "landing": {
     "hero": {
       "title": "Enregistrement des trajets pour la Flandre",

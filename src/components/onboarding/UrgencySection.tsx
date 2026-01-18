@@ -1,11 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface UrgencySectionProps {
   onScrollToForm: () => void;
 }
 
 const UrgencySection = ({ onScrollToForm }: UrgencySectionProps) => {
+  const { t } = useTranslation();
+
   return (
     <section className="px-6 py-16">
       <div className="max-w-4xl mx-auto">
@@ -16,14 +19,13 @@ const UrgencySection = ({ onScrollToForm }: UrgencySectionProps) => {
             </div>
             <div>
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-                Let op: Vlaamse taxiwetgeving vereist correcte ritregistratie
+                {t('urgency.title')}
               </h2>
             </div>
           </div>
           
           <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-            Elke niet-geregistreerde of foutief geregistreerde rit kan leiden tot administratieve sancties. 
-            Wacht niet tot de volgende controle. <strong className="text-foreground">Bescherm uw bedrijf vandaag nog.</strong>
+            {t('urgency.description')} <strong className="text-foreground">{t('urgency.highlight')}</strong>
           </p>
 
           <Button 
@@ -31,7 +33,7 @@ const UrgencySection = ({ onScrollToForm }: UrgencySectionProps) => {
             onClick={onScrollToForm}
             className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 gap-2"
           >
-            Start vandaag nog
+            {t('urgency.button')}
             <ArrowRight className="w-5 h-5 flex-shrink-0" />
           </Button>
         </div>

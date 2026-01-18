@@ -1,18 +1,21 @@
-import { Shield, Lock, Award, Quote } from "lucide-react";
-
-const stats = [
-  { value: "100%", label: "Chiron compliant" },
-  { value: "0", label: "Handmatige invoer" },
-  { value: "✓", label: "Offline beschikbaar" }
-];
-
-const badges = [
-  { icon: Shield, text: "Chiron API Partner" },
-  { icon: Lock, text: "GDPR Compliant" },
-  { icon: Award, text: "SSL Beveiligd" }
-];
+import { Shield, Lock, Award } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const SocialProofSection = () => {
+  const { t } = useTranslation();
+
+  const stats = [
+    { value: "100%", label: t('socialProof.stats.compliant') },
+    { value: "0", label: t('socialProof.stats.manualEntry') },
+    { value: "✓", label: t('socialProof.stats.offline') }
+  ];
+
+  const badges = [
+    { icon: Shield, text: t('socialProof.badges.chironPartner') },
+    { icon: Lock, text: t('socialProof.badges.gdpr') },
+    { icon: Award, text: t('socialProof.badges.ssl') }
+  ];
+
   return (
     <section className="px-6 py-24 bg-muted/30">
       <div className="max-w-6xl mx-auto">
