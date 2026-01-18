@@ -16,8 +16,8 @@ const steps = [
   {
     number: "3",
     icon: CreditCard,
-    title: "Abonnement",
-    description: "Kies het aantal voertuigen en profiteer van staffelkorting."
+    title: "Plan Kiezen",
+    description: "Kies het aantal voertuigen voor uw vloot."
   },
   {
     number: "4",
@@ -34,8 +34,8 @@ const steps = [
   {
     number: "6",
     icon: Rocket,
-    title: "Activeren",
-    description: "Maak driver accounts aan. Klaar om te rijden."
+    title: "Activeren & Betalen",
+    description: "Maak driver accounts aan en activeer uw abonnement."
   }
 ];
 
