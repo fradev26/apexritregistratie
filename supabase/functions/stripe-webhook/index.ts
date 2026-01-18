@@ -283,7 +283,7 @@ async function handleSubscriptionChange(
                 </div>
                 
                 <div style="text-align: center; margin: 30px 0;">
-                  <a href="https://apexritregistratie.lovable.app/manager" 
+                  <a href="https://apextracker.be/manager" 
                      style="display: inline-block; background-color: #16a34a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
                     Naar Uw Dashboard →
                   </a>
@@ -419,7 +419,7 @@ async function handleSubscriptionDeleted(
               </p>
               
               <div style="text-align: center; margin: 30px 0;">
-                <a href="https://apexritregistratie.lovable.app/manager" 
+                <a href="https://apextracker.be/manager" 
                    style="display: inline-block; background-color: #18181b; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
                   Opnieuw Abonneren →
                 </a>
@@ -547,7 +547,7 @@ async function handlePaymentFailed(
                 ` : ''}
                 
                 <div style="text-align: center; margin: 30px 0;">
-                  <a href="https://apexritregistratie.lovable.app/manager" 
+                  <a href="https://apextracker.be/manager" 
                      style="display: inline-block; background-color: #18181b; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
                     Naar Dashboard →
                   </a>
@@ -708,7 +708,7 @@ async function handleUpcomingInvoice(
               </p>
               
               <div style="text-align: center; margin: 30px 0;">
-                <a href="https://apexritregistratie.lovable.app/manager" 
+                <a href="https://apextracker.be/manager" 
                    style="display: inline-block; background-color: #3b82f6; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
                   Abonnement Beheren →
                 </a>

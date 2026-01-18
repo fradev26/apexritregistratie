@@ -116,7 +116,7 @@ serve(async (req: Request): Promise<Response> => {
       type: "recovery",
       email,
       options: {
-        redirectTo: `${Deno.env.get("SUPABASE_URL")?.replace('.supabase.co', '.lovable.app') || 'https://apexritregistratie.lovable.app'}/reset-password`,
+        redirectTo: "https://apextracker.be/reset-password",
       },
     });
 
