@@ -5,7 +5,7 @@ import { useAuthContext } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig } from '@/types/driver';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
-
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 // Development mode - set to false for production
 const DEV_MODE = false;
 
@@ -93,10 +93,7 @@ const DriverContent = () => {
   if (configLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-primary mb-2">APEX</h1>
-          <p className="text-muted-foreground">Laden...</p>
-        </div>
+        <LoadingSpinner size="lg" text="Laden..." />
       </div>
     );
   }
