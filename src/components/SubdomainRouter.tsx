@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import DriverApp from '@/pages/DriverApp';
 import ManagerDashboard from '@/pages/ManagerDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
@@ -53,12 +52,12 @@ const getAppType = (): AppType => {
 };
 
 export const SubdomainRouter = () => {
-  const appType = useMemo(() => getAppType(), []);
+  const location = useLocation();
+  const appType = getAppType();
 
-  // Driver app
   if (appType === 'driver') {
     return (
-      <Routes>
+      <Routes key={`driver-${location.pathname}`}>
         <Route path="/activate-driver" element={<ActivateDriverPage />} />
         <Route path="/activate-manager" element={<ActivateManagerPage />} />
         <Route path="/activate-admin" element={<ActivateAdminPage />} />
@@ -71,10 +70,9 @@ export const SubdomainRouter = () => {
     );
   }
 
-  // Manager dashboard
   if (appType === 'manager') {
     return (
-      <Routes>
+      <Routes key={`manager-${location.pathname}`}>
         <Route path="/activate-driver" element={<ActivateDriverPage />} />
         <Route path="/activate-manager" element={<ActivateManagerPage />} />
         <Route path="/activate-admin" element={<ActivateAdminPage />} />
@@ -87,10 +85,9 @@ export const SubdomainRouter = () => {
     );
   }
 
-  // Admin dashboard
   if (appType === 'admin') {
     return (
-      <Routes>
+      <Routes key={`admin-${location.pathname}`}>
         <Route path="/activate-driver" element={<ActivateDriverPage />} />
         <Route path="/activate-manager" element={<ActivateManagerPage />} />
         <Route path="/activate-admin" element={<ActivateAdminPage />} />
@@ -103,9 +100,8 @@ export const SubdomainRouter = () => {
     );
   }
 
-  // Hoofddomein: publieke pagina's + activatie routes + dashboard routes
   return (
-    <Routes>
+    <Routes key={`main-${location.pathname}`}>
       <Route path="/activate-driver" element={<ActivateDriverPage />} />
       <Route path="/activate-manager" element={<ActivateManagerPage />} />
       <Route path="/activate-admin" element={<ActivateAdminPage />} />
