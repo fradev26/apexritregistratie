@@ -182,23 +182,30 @@ serve(async (req) => {
       );
     }
 
-    // Build Chiron payload
+    // Build Chiron payload according to technical specification
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
-    // KBO number must be padded to 10 digits and use lowercase field name
+    // KBO number - clean and pad to proper format
     const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
-    const kboNummer = rawKbo.padStart(10, '0');
+    const registratie = rawKbo.padStart(10, '0');
     
-    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", padded="${kboNummer}"`);
+    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", registratie="${registratie}"`);
+
+    // Common fields for all statuses per Chiron spec
+    const taxibedrijf = {
+      registratie: registratie,  // KBO-nummer in taxibedrijf object
+      naam: 'Test Taxibedrijf',  // ondernemingsnaam
+    };
 
     if (type === 'vertrek') {
       chironPayload = {
+        broncreatiedatum: now.toISOString(),  // ISO 8601 UTC timestamp
         ritnummer: finalRitnummer,
+        taxibedrijf: taxibedrijf,
         status: 'vertrek',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kboNummer: kboNummer,  // camelCase per Chiron API spec
         vertrektijdstip: now.toISOString(),
         vertrekpuntLengtegraad: 4.3517,
         vertrekpuntBreedtegraad: 50.8503,
@@ -207,11 +214,12 @@ serve(async (req) => {
       // Aankomst - add 20 minutes to simulate trip
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
+        broncreatiedatum: now.toISOString(),  // ISO 8601 UTC timestamp
         ritnummer: finalRitnummer,
+        taxibedrijf: taxibedrijf,
         status: 'aankomst',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kboNummer: kboNummer,  // camelCase per Chiron API spec
         aankomsttijdstip: arrivalTime.toISOString(),
         aankomstpuntLengtegraad: 3.7174,
         aankomstpuntBreedtegraad: 51.0543,
