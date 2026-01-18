@@ -198,7 +198,7 @@ serve(async (req) => {
         status: 'vertrek',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kbonummer: kboNummer,  // lowercase per Chiron API spec
+        kboNummer: kboNummer,  // camelCase per Chiron API spec
         vertrektijdstip: now.toISOString(),
         vertrekpuntLengtegraad: 4.3517,
         vertrekpuntBreedtegraad: 50.8503,
@@ -211,7 +211,7 @@ serve(async (req) => {
         status: 'aankomst',
         nummerplaatVoertuig: '1TEST123',
         bestuurderspasnummer: '0000000001',
-        kbonummer: kboNummer,  // lowercase per Chiron API spec
+        kboNummer: kboNummer,  // camelCase per Chiron API spec
         aankomsttijdstip: arrivalTime.toISOString(),
         aankomstpuntLengtegraad: 3.7174,
         aankomstpuntBreedtegraad: 51.0543,
