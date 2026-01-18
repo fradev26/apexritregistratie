@@ -1,0 +1,245 @@
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { TestRideProgress } from './TestRideProgress';
+import { useChironTestPhase } from '@/hooks/useChironTestPhase';
+import { Loader2, Play, CheckCircle2, RotateCcw, Rocket, AlertCircle } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
+interface ChironTestPhaseProps {
+  companyId: string;
+  onProductionActivated?: () => void;
+}
+
+export function ChironTestPhase({ companyId, onProductionActivated }: ChironTestPhaseProps) {
+  const { progress, isLoading, isSending, sendTestRide, activateProduction, resetTestPhase } =
+    useChironTestPhase(companyId);
+  const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
+
+  const handleSendVertrek = async () => {
+    const result = await sendTestRide('vertrek');
+    if (result.success && result.ritnummer) {
+      setPendingRitnummer(result.ritnummer);
+    }
+  };
+
+  const handleSendAankomst = async () => {
+    if (!pendingRitnummer) return;
+    await sendTestRide('aankomst', pendingRitnummer);
+    setPendingRitnummer(null);
+  };
+
+  const handleActivateProduction = async () => {
+    const success = await activateProduction();
+    if (success && onProductionActivated) {
+      onProductionActivated();
+    }
+  };
+
+  // Find the next ride that needs an aankomst
+  const nextRideNeedingAankomst = progress.rides.find(
+    (r) => r.vertrekSuccess === true && r.aankomstSuccess === null
+  );
+
+  // Determine if we can send more vertrek messages (max 5 complete rides = 10 messages)
+  const completeRides = progress.rides.filter(
+    (r) => r.vertrekSuccess === true && r.aankomstSuccess === true
+  ).length;
+  const canSendMoreVertrek = completeRides < 5 && !pendingRitnummer && !nextRideNeedingAankomst;
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="flex items-center justify-center py-8">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Test phase completed
+  if (progress.completedAt) {
+    return (
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CardTitle className="text-lg">Testfase Voltooid</CardTitle>
+          </div>
+          <CardDescription>
+            De Chiron API is succesvol getest en productie is geactiveerd.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-2">
+            <Badge variant="default" className="bg-green-600">
+              Productie Actief
+            </Badge>
+            <span className="text-sm text-muted-foreground">
+              sinds {new Date(progress.completedAt).toLocaleDateString('nl-BE')}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Ready for production
+  if (progress.successfulMessages >= 10) {
+    return (
+      <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CardTitle className="text-lg">Testfase Voltooid!</CardTitle>
+          </div>
+          <CardDescription>
+            Alle 10 testberichten zijn succesvol verzonden. U kunt nu overschakelen naar de
+            productie-omgeving.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <TestRideProgress
+            successfulMessages={progress.successfulMessages}
+            totalRequired={10}
+            rides={progress.rides}
+          />
+
+          <div className="flex gap-2">
+            <Button onClick={handleActivateProduction} className="gap-2">
+              <Rocket className="h-4 w-4" />
+              Activeer Productie
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <RotateCcw className="h-4 w-4" />
+                  Reset
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                  <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Active test phase
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">Chiron Testfase</CardTitle>
+        <CardDescription>
+          Verstuur 10 testberichten (5 ritten met vertrek + aankomst) naar de Chiron TEST omgeving
+          voordat u productie kunt activeren.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <TestRideProgress
+          successfulMessages={progress.successfulMessages}
+          totalRequired={10}
+          rides={progress.rides}
+        />
+
+        {pendingRitnummer && (
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Wacht op aankomst</AlertTitle>
+            <AlertDescription>
+              Verstuur nu het aankomst bericht voor rit{' '}
+              <span className="font-mono">{pendingRitnummer}</span>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {nextRideNeedingAankomst && !pendingRitnummer && (
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Aankomst vereist</AlertTitle>
+            <AlertDescription>
+              Verstuur het aankomst bericht voor rit{' '}
+              <span className="font-mono">{nextRideNeedingAankomst.ritnummer}</span>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <div className="flex gap-2">
+          <Button
+            onClick={handleSendVertrek}
+            disabled={!canSendMoreVertrek || isSending}
+            variant="outline"
+            className="gap-2"
+          >
+            {isSending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Play className="h-4 w-4" />
+            )}
+            Verstuur Test Vertrek
+          </Button>
+          <Button
+            onClick={handleSendAankomst}
+            disabled={(!pendingRitnummer && !nextRideNeedingAankomst) || isSending}
+            className="gap-2"
+          >
+            {isSending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4" />
+            )}
+            Verstuur Test Aankomst
+          </Button>
+        </div>
+
+        {progress.totalMessages > 0 && (
+          <div className="pt-2">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground">
+                  <RotateCcw className="h-3 w-3" />
+                  Reset testfase
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                  <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

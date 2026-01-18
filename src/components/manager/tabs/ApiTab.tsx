@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { OnboardingStepCard } from '../OnboardingStepCard';
+import { ChironTestPhase } from './api/ChironTestPhase';
 
 interface ApiTabProps {
   companyId: string;
@@ -27,6 +28,7 @@ interface ApiCredential {
   webhook_url: string | null;
   is_active: boolean;
   environment: 'test' | 'production';
+  test_phase_completed_at: string | null;
 }
 
 // Mock credentials for dev mode
@@ -41,8 +43,11 @@ const MOCK_CREDENTIALS: ApiCredential[] = [
     webhook_url: null,
     is_active: true,
     environment: 'test',
+    test_phase_completed_at: null,
   },
 ];
+
+type ConfigPhase = 'credentials' | 'testing' | 'production';
 
 export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: ApiTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
@@ -51,13 +56,24 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Form state for Chiron
   const [chironForm, setChironForm] = useState({
     client_id: '',
     client_secret: '',
-    environment: 'test' as 'test' | 'production',
   });
+
+  // Determine current phase
+  const chironCredential = credentials.find(c => c.provider === 'chiron');
+  
+  const getCurrentPhase = (): ConfigPhase => {
+    if (!chironCredential?.is_active) return 'credentials';
+    if (chironCredential.test_phase_completed_at) return 'production';
+    return 'testing';
+  };
+
+  const currentPhase = getCurrentPhase();
 
   useEffect(() => {
     if (!isDevMode) {
@@ -72,7 +88,6 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       setChironForm({
         client_id: chiron.client_id || '',
         client_secret: chiron.client_secret || '',
-        environment: chiron.environment,
       });
     }
   }, [credentials]);
@@ -87,7 +102,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     if (error) {
       toast.error('Kon API credentials niet laden');
     } else {
-      setCredentials(data || []);
+      setCredentials((data as ApiCredential[]) || []);
     }
     setIsLoading(false);
   };
@@ -98,6 +113,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       return;
     }
 
+    setIsSaving(true);
     try {
       // Use the encrypt-credentials edge function to securely save credentials
       const { data: result, error } = await supabase.functions.invoke('encrypt-credentials', {
@@ -109,7 +125,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           clientSecret: chironForm.client_secret,
           apiKey: null,
           webhookUrl: null,
-          environment: chironForm.environment,
+          environment: 'test', // Always start in test environment
           isActive: true,
         },
       });
@@ -120,12 +136,13 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         throw new Error(result.error || 'Failed to save credentials');
       }
 
-      toast.success('Chiron credentials versleuteld en opgeslagen');
+      toast.success('Chiron credentials opgeslagen - Start nu de testfase');
       fetchCredentials();
-      onStepComplete?.();
     } catch (error) {
       console.error('Save error:', error);
       toast.error('Kon credentials niet opslaan');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -165,11 +182,17 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     }
   };
 
+  const handleProductionActivated = () => {
+    fetchCredentials();
+    onStepComplete?.();
+  };
+
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
   }
 
-  const chironCredential = credentials.find(c => c.provider === 'chiron');
+  const isCredentialsSaved = !!chironCredential?.is_active;
+  const isTestPhaseComplete = !!chironCredential?.test_phase_completed_at;
 
   return (
     <div className="space-y-6">
@@ -181,30 +204,34 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Chiron Client ID ingevuld', isComplete: !!chironForm.client_id || !!chironCredential?.client_id },
-            { label: 'Chiron Client Secret ingevuld', isComplete: !!chironForm.client_secret || !!chironCredential?.client_secret },
-            { label: 'Chiron verbinding actief', isComplete: !!chironCredential?.is_active },
+            { label: 'Chiron credentials opgeslagen', isComplete: isCredentialsSaved },
+            { label: 'Testfase voltooid (10 berichten)', isComplete: isTestPhaseComplete },
+            { label: 'Productie geactiveerd', isComplete: isTestPhaseComplete && chironCredential?.environment === 'production' },
           ]}
-          isComplete={!!chironCredential?.is_active}
-          tip="Vraag uw Chiron credentials aan via de Vlaamse overheid."
+          isComplete={isTestPhaseComplete && chironCredential?.environment === 'production'}
+          tip="U moet eerst 10 testberichten succesvol versturen voordat u productie kunt activeren."
           onNextStep={onNextStep}
           nextStepLabel="Ga naar Abonnement"
         />
       )}
 
-      <Card>
+      {/* Phase 1: Credentials Input */}
+      <Card className={currentPhase !== 'credentials' ? 'opacity-60' : ''}>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Plug className="h-5 w-5" />
-                Chiron API
-                {chironCredential?.is_active && (
-                  <Badge className="bg-green-500/20 text-green-500">Actief</Badge>
+                Stap 1: Chiron Credentials
+                {isCredentialsSaved && (
+                  <Badge className="bg-green-500/20 text-green-500">
+                    <CheckCircle2 className="h-3 w-3 mr-1" />
+                    Opgeslagen
+                  </Badge>
                 )}
               </CardTitle>
               <CardDescription>
-                Vlaamse Overheid - Taxirit registratie
+                Vlaamse Overheid - Taxirit registratie API
               </CardDescription>
             </div>
             {connectionStatus === 'success' && (
@@ -224,6 +251,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 value={chironForm.client_id}
                 onChange={(e) => setChironForm({ ...chironForm, client_id: e.target.value })}
                 placeholder="Uw Chiron Client ID"
+                disabled={currentPhase !== 'credentials'}
               />
             </div>
 
@@ -236,6 +264,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                   value={chironForm.client_secret}
                   onChange={(e) => setChironForm({ ...chironForm, client_secret: e.target.value })}
                   placeholder="Uw Chiron Client Secret"
+                  disabled={currentPhase !== 'credentials'}
                 />
                 <Button
                   type="button"
@@ -248,58 +277,55 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 </Button>
               </div>
             </div>
+          </div>
 
-            <div className="grid gap-2">
-              <Label>Omgeving</Label>
-              <div className="flex gap-4">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="chiron-env"
-                    checked={chironForm.environment === 'test'}
-                    onChange={() => setChironForm({ ...chironForm, environment: 'test' })}
-                    className="w-4 h-4"
-                  />
-                  <span>Test (ACC)</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="chiron-env"
-                    checked={chironForm.environment === 'production'}
-                    onChange={() => setChironForm({ ...chironForm, environment: 'production' })}
-                    className="w-4 h-4"
-                  />
-                  <span>Productie</span>
-                </label>
-              </div>
+          {currentPhase === 'credentials' && (
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={testConnection}
+                disabled={testingConnection || !chironForm.client_id || !chironForm.client_secret}
+              >
+                {testingConnection ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Testen...
+                  </>
+                ) : (
+                  'Test Verbinding'
+                )}
+              </Button>
+              <Button
+                onClick={saveCredential}
+                disabled={!chironForm.client_id || !chironForm.client_secret || isSaving}
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Opslaan...
+                  </>
+                ) : (
+                  'Opslaan & Start Testfase'
+                )}
+              </Button>
             </div>
-          </div>
+          )}
 
-          <div className="flex gap-2 pt-4">
-            <Button
-              variant="outline"
-              onClick={testConnection}
-              disabled={testingConnection || !chironForm.client_id || !chironForm.client_secret}
-            >
-              {testingConnection ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Testen...
-                </>
-              ) : (
-                'Test Verbinding'
-              )}
-            </Button>
-            <Button
-              onClick={saveCredential}
-              disabled={!chironForm.client_id || !chironForm.client_secret}
-            >
-              Opslaan
-            </Button>
-          </div>
+          {currentPhase !== 'credentials' && (
+            <p className="text-sm text-muted-foreground">
+              Credentials zijn opgeslagen. Ga naar de testfase hieronder.
+            </p>
+          )}
         </CardContent>
       </Card>
+
+      {/* Phase 2 & 3: Test Phase & Production */}
+      {isCredentialsSaved && (
+        <ChironTestPhase
+          companyId={companyId}
+          onProductionActivated={handleProductionActivated}
+        />
+      )}
     </div>
   );
 }

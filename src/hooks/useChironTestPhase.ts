@@ -1,0 +1,238 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+export interface TestRide {
+  ritnummer: string;
+  vertrekSuccess: boolean | null;
+  vertrekSentAt: string | null;
+  vertrekError: string | null;
+  aankomstSuccess: boolean | null;
+  aankomstSentAt: string | null;
+  aankomstError: string | null;
+}
+
+export interface TestPhaseProgress {
+  totalMessages: number;
+  successfulMessages: number;
+  rides: TestRide[];
+  isComplete: boolean;
+  completedAt: string | null;
+}
+
+export function useChironTestPhase(companyId: string | undefined) {
+  const [progress, setProgress] = useState<TestPhaseProgress>({
+    totalMessages: 0,
+    successfulMessages: 0,
+    rides: [],
+    isComplete: false,
+    completedAt: null,
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const { toast } = useToast();
+
+  const fetchTestRides = useCallback(async () => {
+    if (!companyId) return;
+
+    setIsLoading(true);
+    try {
+      // Fetch test rides
+      const { data: testRides, error: ridesError } = await supabase
+        .from('chiron_test_rides')
+        .select('*')
+        .eq('company_id', companyId)
+        .order('created_at', { ascending: true });
+
+      if (ridesError) throw ridesError;
+
+      // Fetch credentials to check if test phase is complete
+      const { data: credentials, error: credError } = await supabase
+        .from('company_api_credentials')
+        .select('test_phase_completed_at')
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron')
+        .single();
+
+      if (credError && credError.code !== 'PGRST116') throw credError;
+
+      // Group rides by ritnummer
+      const rideMap = new Map<string, TestRide>();
+      
+      testRides?.forEach((ride) => {
+        const existing = rideMap.get(ride.ritnummer) || {
+          ritnummer: ride.ritnummer,
+          vertrekSuccess: null,
+          vertrekSentAt: null,
+          vertrekError: null,
+          aankomstSuccess: null,
+          aankomstSentAt: null,
+          aankomstError: null,
+        };
+
+        if (ride.status === 'vertrek') {
+          existing.vertrekSuccess = ride.success;
+          existing.vertrekSentAt = ride.sent_at;
+          existing.vertrekError = ride.error_message;
+        } else if (ride.status === 'aankomst') {
+          existing.aankomstSuccess = ride.success;
+          existing.aankomstSentAt = ride.sent_at;
+          existing.aankomstError = ride.error_message;
+        }
+
+        rideMap.set(ride.ritnummer, existing);
+      });
+
+      const rides = Array.from(rideMap.values());
+      const successfulMessages = testRides?.filter((r) => r.success).length || 0;
+
+      setProgress({
+        totalMessages: testRides?.length || 0,
+        successfulMessages,
+        rides,
+        isComplete: successfulMessages >= 10,
+        completedAt: credentials?.test_phase_completed_at || null,
+      });
+    } catch (error) {
+      console.error('Error fetching test rides:', error);
+      toast({
+        title: 'Fout',
+        description: 'Kon testrit gegevens niet ophalen.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [companyId, toast]);
+
+  useEffect(() => {
+    fetchTestRides();
+  }, [fetchTestRides]);
+
+  const sendTestRide = async (type: 'vertrek' | 'aankomst', ritnummer?: string) => {
+    if (!companyId) return { success: false, error: 'Geen bedrijf ID' };
+
+    setIsSending(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('chiron-test-ride', {
+        body: {
+          companyId,
+          type,
+          ritnummer,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        toast({
+          title: 'Succes',
+          description: `Test ${type} bericht succesvol verzonden.`,
+        });
+        await fetchTestRides();
+        return { success: true, ritnummer: data.ritnummer };
+      } else {
+        toast({
+          title: 'Fout',
+          description: data.error || 'Onbekende fout bij verzenden.',
+          variant: 'destructive',
+        });
+        await fetchTestRides();
+        return { success: false, error: data.error };
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Onbekende fout';
+      toast({
+        title: 'Fout',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+      return { success: false, error: errorMessage };
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const activateProduction = async () => {
+    if (!companyId || progress.successfulMessages < 10) return false;
+
+    try {
+      const { error } = await supabase
+        .from('company_api_credentials')
+        .update({
+          environment: 'production',
+          test_phase_completed_at: new Date().toISOString(),
+        })
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron');
+
+      if (error) throw error;
+
+      toast({
+        title: 'Productie Geactiveerd',
+        description: 'Chiron API is nu in productie modus.',
+      });
+
+      await fetchTestRides();
+      return true;
+    } catch (error) {
+      toast({
+        title: 'Fout',
+        description: 'Kon productie niet activeren.',
+        variant: 'destructive',
+      });
+      return false;
+    }
+  };
+
+  const resetTestPhase = async () => {
+    if (!companyId) return false;
+
+    try {
+      // Delete all test rides
+      const { error: deleteError } = await supabase
+        .from('chiron_test_rides')
+        .delete()
+        .eq('company_id', companyId);
+
+      if (deleteError) throw deleteError;
+
+      // Reset test_phase_completed_at
+      const { error: updateError } = await supabase
+        .from('company_api_credentials')
+        .update({
+          test_phase_completed_at: null,
+          environment: 'test',
+        })
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron');
+
+      if (updateError) throw updateError;
+
+      toast({
+        title: 'Testfase Gereset',
+        description: 'Alle testritten zijn verwijderd.',
+      });
+
+      await fetchTestRides();
+      return true;
+    } catch (error) {
+      toast({
+        title: 'Fout',
+        description: 'Kon testfase niet resetten.',
+        variant: 'destructive',
+      });
+      return false;
+    }
+  };
+
+  return {
+    progress,
+    isLoading,
+    isSending,
+    sendTestRide,
+    activateProduction,
+    resetTestPhase,
+    refetch: fetchTestRides,
+  };
+}

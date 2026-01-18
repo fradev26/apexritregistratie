@@ -124,6 +124,50 @@ export type Database = {
           },
         ]
       }
+      chiron_test_rides: {
+        Row: {
+          chiron_response: Json | null
+          company_id: string
+          created_at: string
+          error_message: string | null
+          id: string
+          ritnummer: string
+          sent_at: string
+          status: string
+          success: boolean
+        }
+        Insert: {
+          chiron_response?: Json | null
+          company_id: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          ritnummer: string
+          sent_at?: string
+          status: string
+          success?: boolean
+        }
+        Update: {
+          chiron_response?: Json | null
+          company_id?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          ritnummer?: string
+          sent_at?: string
+          status?: string
+          success?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chiron_test_rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           admin_notes: string | null
@@ -219,6 +263,7 @@ export type Database = {
           id: string
           is_active: boolean
           provider: Database["public"]["Enums"]["api_provider"]
+          test_phase_completed_at: string | null
           updated_at: string
           webhook_url: string | null
         }
@@ -233,6 +278,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           provider: Database["public"]["Enums"]["api_provider"]
+          test_phase_completed_at?: string | null
           updated_at?: string
           webhook_url?: string | null
         }
@@ -247,6 +293,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           provider?: Database["public"]["Enums"]["api_provider"]
+          test_phase_completed_at?: string | null
           updated_at?: string
           webhook_url?: string | null
         }

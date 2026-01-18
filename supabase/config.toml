@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.create-driver-user]
 verify_jwt = false
+
+[functions.chiron-test-ride]
+verify_jwt = false
