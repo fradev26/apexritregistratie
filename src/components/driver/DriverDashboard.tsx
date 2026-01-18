@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 interface DriverDashboardProps {
   config: DriverConfig;
@@ -256,6 +257,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
 
       {/* Minimal Header with iOS safe area support */}
       <header className="flex items-center justify-end gap-3 p-4 pt-safe" role="banner">
+        <LanguageSwitcher />
         <OnlineIndicator />
         <div 
           className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? 'text-primary' : 'text-destructive'}`}

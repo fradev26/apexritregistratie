@@ -1,5 +1,6 @@
 import { WifiOff } from 'lucide-react';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A banner that appears at the top of the screen when the user is offline.
@@ -7,6 +8,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
  */
 export function OfflineIndicator() {
   const isOnline = useOnlineStatus();
+  const { t } = useTranslation();
 
   if (isOnline) return null;
 
@@ -18,7 +20,7 @@ export function OfflineIndicator() {
     >
       <WifiOff className="h-4 w-4" aria-hidden="true" />
       <span>
-        Je bent offline. Wijzigingen worden opgeslagen en gesynchroniseerd wanneer je weer online bent.
+        {t('offline.message')} - {t('offline.description')}
       </span>
     </div>
   );

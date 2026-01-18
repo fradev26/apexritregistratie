@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Car, LayoutDashboard, ArrowRight, Mail, Cookie } from "lucide-react";
 import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import apexLogo from '@/assets/apex-logo.png';
 
 interface FooterProps {
@@ -47,6 +48,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
 
           {/* Quick links */}
           <div className="flex flex-wrap items-center justify-center gap-4">
+            <LanguageSwitcher variant="outline" showLabel />
             <Button 
               variant="ghost" 
               size="sm"
