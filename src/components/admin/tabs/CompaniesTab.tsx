@@ -16,6 +16,7 @@ import {
   Trash2,
   AlertTriangle
 } from 'lucide-react';
+import { ChironTestPhaseSection } from './ChironTestPhaseSection';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -503,6 +504,12 @@ export function CompaniesTab() {
                   </div>
                 )}
               </div>
+
+              {/* Chiron Test Phase Section */}
+              <ChironTestPhaseSection 
+                companyId={selectedCompany.id} 
+                companyName={selectedCompany.name}
+              />
 
               {/* Delete Button */}
               <div className="border-t pt-4">
