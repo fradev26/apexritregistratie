@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { OnlineIndicator } from '@/components/OnlineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
+import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -227,6 +228,11 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       currentPosition.longitude
     );
   }, [activeTrip?.startLocation, currentPosition]);
+
+  // Show blocking screen if driver has no vehicle assignment
+  if (!config.hasVehicleAssignment) {
+    return <NoVehicleScreen onLogout={onLogout} />;
+  }
 
   // SVG arc parameters
   const size = 280;

@@ -8,6 +8,8 @@ export interface DriverConfig {
   driverId: string;
   vehicleId: string;
   companyId: string;
+  // Whether driver has an active vehicle assignment
+  hasVehicleAssignment: boolean;
 }
 
 export interface ActiveTrip {
