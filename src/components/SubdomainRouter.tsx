@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import DriverApp from '@/pages/DriverApp';
 import ManagerDashboard from '@/pages/ManagerDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
@@ -52,12 +52,11 @@ const getAppType = (): AppType => {
 };
 
 export const SubdomainRouter = () => {
-  const location = useLocation();
   const appType = getAppType();
 
   if (appType === 'driver') {
     return (
-      <Routes key={`driver-${location.pathname}`}>
+      <Routes key="driver-routes">
         <Route path="/activate-driver" element={<ActivateDriverPage />} />
         <Route path="/activate-manager" element={<ActivateManagerPage />} />
         <Route path="/activate-admin" element={<ActivateAdminPage />} />
@@ -72,7 +71,7 @@ export const SubdomainRouter = () => {
 
   if (appType === 'manager') {
     return (
-      <Routes key={`manager-${location.pathname}`}>
+      <Routes key="manager-routes">
         <Route path="/activate-driver" element={<ActivateDriverPage />} />
         <Route path="/activate-manager" element={<ActivateManagerPage />} />
         <Route path="/activate-admin" element={<ActivateAdminPage />} />
@@ -87,7 +86,7 @@ export const SubdomainRouter = () => {
 
   if (appType === 'admin') {
     return (
-      <Routes key={`admin-${location.pathname}`}>
+      <Routes key="admin-routes">
         <Route path="/activate-driver" element={<ActivateDriverPage />} />
         <Route path="/activate-manager" element={<ActivateManagerPage />} />
         <Route path="/activate-admin" element={<ActivateAdminPage />} />
@@ -101,7 +100,7 @@ export const SubdomainRouter = () => {
   }
 
   return (
-    <Routes key={`main-${location.pathname}`}>
+    <Routes key="main-routes">
       <Route path="/activate-driver" element={<ActivateDriverPage />} />
       <Route path="/activate-manager" element={<ActivateManagerPage />} />
       <Route path="/activate-admin" element={<ActivateAdminPage />} />
