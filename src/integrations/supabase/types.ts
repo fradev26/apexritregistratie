@@ -733,6 +733,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_registration_rate_limit: { Args: never; Returns: boolean }
       get_admin_company_details: {
         Args: { company_uuid: string }
         Returns: Json
