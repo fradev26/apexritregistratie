@@ -66,7 +66,7 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
 ];
 
-export function useOnboardingProgress(companyId: string): OnboardingProgress {
+export function useOnboardingProgress(companyId: string, onComplete?: () => void): OnboardingProgress {
   const isDevMode = companyId === 'DEV_MODE';
   const [steps, setSteps] = useState<OnboardingStep[]>(
     ONBOARDING_STEPS.map(s => ({ ...s, isComplete: false }))
@@ -180,6 +180,9 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
           vehicles.length,
           drivers.length
         );
+
+        // Trigger callback to notify parent component
+        onComplete?.();
       }
 
       previouslyComplete.current = allComplete;
@@ -193,7 +196,7 @@ export function useOnboardingProgress(companyId: string): OnboardingProgress {
     } finally {
       setIsLoading(false);
     }
-  }, [companyId, isDevMode, sendOnboardingCompleteEmail]);
+  }, [companyId, isDevMode, sendOnboardingCompleteEmail, onComplete]);
 
   const dismissTour = useCallback(async () => {
     if (isDevMode) {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Building2, Users, Car, Link2, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
@@ -43,6 +43,11 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   const [onboardingCompletedAt, setOnboardingCompletedAt] = useState<string | null>(null);
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(!isDevMode);
 
+  // Callback when onboarding completes - updates state to trigger dashboard render
+  const handleOnboardingComplete = useCallback(() => {
+    setOnboardingCompletedAt(new Date().toISOString());
+  }, []);
+
   const { 
     steps, 
     currentStep, 
@@ -51,7 +56,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
     isLoading: isLoadingOnboarding,
     refreshProgress,
     dismissTour 
-  } = useOnboardingProgress(companyId);
+  } = useOnboardingProgress(companyId, handleOnboardingComplete);
 
   useEffect(() => {
     if (!isDevMode) {
