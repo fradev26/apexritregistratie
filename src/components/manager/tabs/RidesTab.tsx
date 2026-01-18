@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -11,9 +11,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Route, Search, Download, TrendingUp, Clock, Car, Euro, Radio } from 'lucide-react';
+import { Route, Search, Download, TrendingUp, Clock, Car, Euro, Radio, RefreshCw } from 'lucide-react';
 
 interface RidesTabProps {
   companyId: string;
@@ -38,18 +39,78 @@ const MOCK_RIDES: Ride[] = [
   { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, distance: null, cost: null, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' } },
 ];
 
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+
 export function RidesTab({ companyId }: RidesTabProps) {
   const isDevMode = companyId === 'DEV_MODE';
   const [rides, setRides] = useState<Ride[]>(isDevMode ? MOCK_RIDES : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [searchTerm, setSearchTerm] = useState('');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [totalCount, setTotalCount] = useState(0);
+
+  // Debounced search
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setCurrentPage(1); // Reset to first page on search
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  const fetchRides = useCallback(async () => {
+    if (isDevMode) return;
+    
+    setIsLoading(true);
+    
+    try {
+      const from = (currentPage - 1) * pageSize;
+      const to = from + pageSize - 1;
+
+      let query = supabase
+        .from('rides')
+        .select(`
+          *,
+          drivers(name),
+          vehicles(nummerplaat)
+        `, { count: 'exact' })
+        .eq('company_id', companyId);
+
+      // Apply search filter if present
+      if (debouncedSearch) {
+        query = query.or(`ritnummer.ilike.%${debouncedSearch}%`);
+      }
+
+      const { data, error, count } = await query
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      if (error) {
+        toast.error('Kon ritten niet laden');
+        console.error('Error fetching rides:', error);
+      } else {
+        setRides(data || []);
+        setTotalCount(count || 0);
+      }
+    } catch (err) {
+      console.error('Unexpected error fetching rides:', err);
+      toast.error('Onverwachte fout bij laden ritten');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [companyId, currentPage, pageSize, debouncedSearch, isDevMode]);
 
   useEffect(() => {
     if (!isDevMode) {
       fetchRides();
     }
-  }, [companyId, isDevMode]);
+  }, [fetchRides, isDevMode]);
 
   // Set up realtime subscription
   useEffect(() => {
@@ -112,25 +173,6 @@ export function RidesTab({ companyId }: RidesTabProps) {
     };
   }, [companyId, isDevMode]);
 
-  const fetchRides = async () => {
-    const { data, error } = await supabase
-      .from('rides')
-      .select(`
-        *,
-        drivers(name),
-        vehicles(nummerplaat)
-      `)
-      .eq('company_id', companyId)
-      .order('created_at', { ascending: false })
-      .limit(100);
-
-    if (error) {
-      toast.error('Kon ritten niet laden');
-    } else {
-      setRides(data || []);
-    }
-    setIsLoading(false);
-  };
 
   // Calculate statistics
   const stats = useMemo(() => {
@@ -147,7 +189,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
     const monthRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= thisMonth);
 
     return {
-      total: rides.length,
+      total: totalCount,
       completed: completedRides.length,
       inProgress: rides.filter(r => r.chiron_status === 'vertrek').length,
       todayCount: todayRides.length,
@@ -156,16 +198,18 @@ export function RidesTab({ companyId }: RidesTabProps) {
       monthRevenue: monthRides.reduce((sum, r) => sum + (r.cost || 0), 0),
       totalDistance: completedRides.reduce((sum, r) => sum + (r.distance || 0), 0),
     };
-  }, [rides]);
+  }, [rides, totalCount]);
 
-  const filteredRides = rides.filter((ride) => {
-    const searchLower = searchTerm.toLowerCase();
-    return (
-      ride.ritnummer.toLowerCase().includes(searchLower) ||
-      ride.drivers?.name.toLowerCase().includes(searchLower) ||
-      ride.vehicles?.nummerplaat.toLowerCase().includes(searchLower)
-    );
-  });
+  const totalPages = Math.ceil(totalCount / pageSize);
+
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  }, []);
 
   const getChironStatusBadge = (status: string | null) => {
     switch (status) {
@@ -178,30 +222,59 @@ export function RidesTab({ companyId }: RidesTabProps) {
     }
   };
 
-  const exportToCSV = () => {
-    const headers = ['Ritnummer', 'Chauffeur', 'Voertuig', 'Start', 'Einde', 'Afstand (km)', 'Bedrag', 'Status'];
-    const csvContent = [
-      headers.join(','),
-      ...filteredRides.map((ride) =>
-        [
-          ride.ritnummer,
-          ride.drivers?.name || '',
-          ride.vehicles?.nummerplaat || '',
-          ride.start_time ? new Date(ride.start_time).toLocaleString('nl-BE') : '',
-          ride.end_time ? new Date(ride.end_time).toLocaleString('nl-BE') : '',
-          ride.distance?.toFixed(2) || '',
-          ride.cost?.toFixed(2) || '',
-          ride.chiron_status || '',
-        ].join(',')
-      ),
-    ].join('\n');
+  const exportToCSV = useCallback(async () => {
+    // For export, fetch all rides (up to 10000 for safety)
+    try {
+      toast.info('Exportbestand wordt voorbereid...');
+      
+      let query = supabase
+        .from('rides')
+        .select(`
+          *,
+          drivers(name),
+          vehicles(nummerplaat)
+        `)
+        .eq('company_id', companyId);
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `ritten_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-  };
+      if (debouncedSearch) {
+        query = query.or(`ritnummer.ilike.%${debouncedSearch}%`);
+      }
+
+      const { data: exportRides, error } = await query
+        .order('created_at', { ascending: false })
+        .range(0, 9999);
+
+      if (error) throw error;
+
+      const headers = ['Ritnummer', 'Chauffeur', 'Voertuig', 'Start', 'Einde', 'Afstand (km)', 'Bedrag', 'Status'];
+      const csvContent = [
+        headers.join(','),
+        ...(exportRides || []).map((ride: any) =>
+          [
+            ride.ritnummer,
+            ride.drivers?.name || '',
+            ride.vehicles?.nummerplaat || '',
+            ride.start_time ? new Date(ride.start_time).toLocaleString('nl-BE') : '',
+            ride.end_time ? new Date(ride.end_time).toLocaleString('nl-BE') : '',
+            ride.distance?.toFixed(2) || '',
+            ride.cost?.toFixed(2) || '',
+            ride.chiron_status || '',
+          ].join(',')
+        ),
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `ritten_${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+      
+      toast.success(`${(exportRides || []).length} ritten geëxporteerd`);
+    } catch (err) {
+      console.error('Export error:', err);
+      toast.error('Fout bij exporteren');
+    }
+  }, [companyId, debouncedSearch]);
 
   if (isLoading) {
     return <div className="text-center py-8">Laden...</div>;
@@ -270,7 +343,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-semibold flex items-center gap-2">
               <Route className="h-5 w-5" />
-              Ritgeschiedenis ({rides.length})
+              Ritgeschiedenis ({totalCount})
             </h2>
             {isRealtimeConnected && (
               <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 gap-1">
@@ -279,23 +352,35 @@ export function RidesTab({ companyId }: RidesTabProps) {
               </Badge>
             )}
           </div>
-          <Button variant="outline" onClick={exportToCSV}>
-            <Download className="h-4 w-4 mr-2" />
-            Exporteren
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              size="icon"
+              onClick={fetchRides}
+              disabled={isLoading}
+              aria-label="Vernieuwen"
+            >
+              <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </Button>
+            <Button variant="outline" onClick={exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Exporteren
+            </Button>
+          </div>
         </div>
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Zoek op ritnummer, chauffeur of voertuig..."
+            placeholder="Zoek op ritnummer..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
+            aria-label="Zoek ritten"
           />
         </div>
 
-        {filteredRides.length === 0 ? (
+        {rides.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center text-muted-foreground">
               <Car className="h-12 w-12 mx-auto mb-2 opacity-50" />
@@ -320,7 +405,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredRides.map((ride) => (
+                  {rides.map((ride) => (
                     <TableRow key={ride.id}>
                       <TableCell className="font-mono text-sm">{ride.ritnummer}</TableCell>
                       <TableCell>{ride.drivers?.name || '-'}</TableCell>
@@ -358,6 +443,18 @@ export function RidesTab({ companyId }: RidesTabProps) {
                   ))}
                 </TableBody>
               </Table>
+              
+              {/* Pagination Controls */}
+              <PaginationControls
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                pageSize={pageSize}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
+                isLoading={isLoading}
+              />
             </CardContent>
           </Card>
         )}
