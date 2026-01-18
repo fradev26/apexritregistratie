@@ -100,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let isMounted = true;
-    let isInitialized = false;
+    let initialSessionHandled = false;
 
     const updateAuthState = async (session: Session | null, source: string) => {
       if (!isMounted) {
@@ -141,40 +141,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    // Check for existing session
-    console.log('[AuthContext] Checking for existing session...');
-    supabase.auth
-      .getSession()
-      .then(async ({ data: { session } }) => {
-        console.log('[AuthContext] getSession result:', session?.user?.email || 'no session');
-        await updateAuthState(session, 'getSession');
-        isInitialized = true;
-      })
-      .catch((err) => {
-        console.error('[AuthContext] getSession error:', err);
-        if (isMounted) {
-          setAuthState((prev) => ({ ...prev, isLoading: false }));
-        }
-        isInitialized = true;
-      });
-
-    // Set up auth state listener for future changes ONLY
+    // Set up auth state listener FIRST - this is the primary source of truth
+    // INITIAL_SESSION is the reliable event that fires when Supabase client is fully initialized
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('[AuthContext] onAuthStateChange:', event, session?.user?.email, 'isInitialized:', isInitialized);
+      console.log('[AuthContext] onAuthStateChange:', event, session?.user?.email);
 
-      // Skip all events until we've finished initial getSession
-      // This prevents duplicate processing
-      if (!isInitialized) {
-        console.log('[AuthContext] Skipping event before initialization');
+      // Handle INITIAL_SESSION - this is the most reliable event for initial state
+      if (event === 'INITIAL_SESSION') {
+        console.log('[AuthContext] Processing INITIAL_SESSION');
+        initialSessionHandled = true;
+        await updateAuthState(session, 'onAuthStateChange:INITIAL_SESSION');
         return;
       }
 
-      // Skip INITIAL_SESSION as getSession handles it
       // Skip TOKEN_REFRESHED as it doesn't change auth info
-      if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
-        console.log('[AuthContext] Skipping event:', event);
+      if (event === 'TOKEN_REFRESHED') {
+        console.log('[AuthContext] Skipping TOKEN_REFRESHED event');
         return;
       }
 
@@ -186,8 +170,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await updateAuthState(session, `onAuthStateChange:${event}`);
     });
 
+    // Fallback: If INITIAL_SESSION doesn't fire within 3 seconds, use getSession
+    // This handles edge cases where the event might not trigger
+    const fallbackTimeout = setTimeout(async () => {
+      if (!initialSessionHandled && isMounted) {
+        console.log('[AuthContext] Fallback: INITIAL_SESSION not received, using getSession');
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!initialSessionHandled && isMounted) {
+          await updateAuthState(session, 'getSession:fallback');
+        }
+      }
+    }, 3000);
+
     return () => {
       isMounted = false;
+      clearTimeout(fallbackTimeout);
       subscription.unsubscribe();
     };
   }, []);
