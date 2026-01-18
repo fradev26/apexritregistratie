@@ -1,19 +1,5 @@
 @import "tailwindcss";
 
-/* APEX Logo spinning animation */
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 1.5s linear infinite;
-}
-
 /* Safe area padding for PWA */
 .safe-area-top {
   padding-top: env(safe-area-inset-top);

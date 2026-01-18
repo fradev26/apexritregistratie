@@ -6,7 +6,6 @@ import { CompanyTab } from './tabs/CompanyTab';
 import { PersonnelTab } from './tabs/PersonnelTab';
 import { VehiclesTab } from './tabs/VehiclesTab';
 import { AssignmentsTab } from './tabs/AssignmentsTab';
-
 import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { OnboardingProgress } from './OnboardingProgress';
@@ -17,6 +16,7 @@ import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface ManagerLayoutProps {
@@ -166,10 +166,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   if (isCheckingOnboarding) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Laden...</p>
-        </div>
+        <LoadingSpinner size="lg" text="Laden..." />
       </div>
     );
   }
