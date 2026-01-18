@@ -64,7 +64,27 @@
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "invalidCredentials": "Invalid credentials",
-    "sessionExpired": "Your session has expired. Please sign in again."
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "back": "Back",
+    "fillAllFields": "Please fill in all fields",
+    "errorOccurred": "An error occurred",
+    "loggingIn": "Signing in...",
+    "manager": {
+      "subtitle": "Sign in with your manager account",
+      "placeholder": "manager@company.be"
+    },
+    "driver": {
+      "subtitle": "Sign in with your driver account",
+      "placeholder": "driver@company.be"
+    },
+    "admin": {
+      "title": "APEX Tracker Admin",
+      "subtitle": "Sign in with your administrator account",
+      "placeholder": "admin@example.be",
+      "button": "Sign in as Administrator",
+      "loggingIn": "Signing in...",
+      "errorOccurred": "Something went wrong. Please try again."
+    }
   },
   "hero": {
     "tagline": "Automatic Chiron trip registration",

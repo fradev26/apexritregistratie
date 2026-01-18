@@ -64,7 +64,27 @@
     "noAccount": "Nog geen account?",
     "hasAccount": "Heeft u al een account?",
     "invalidCredentials": "Ongeldige inloggegevens",
-    "sessionExpired": "Uw sessie is verlopen. Log opnieuw in."
+    "sessionExpired": "Uw sessie is verlopen. Log opnieuw in.",
+    "back": "Terug",
+    "fillAllFields": "Vul alle velden in",
+    "errorOccurred": "Er is een fout opgetreden",
+    "loggingIn": "Inloggen...",
+    "manager": {
+      "subtitle": "Log in met uw manager account",
+      "placeholder": "manager@bedrijf.be"
+    },
+    "driver": {
+      "subtitle": "Log in met uw chauffeur account",
+      "placeholder": "chauffeur@bedrijf.be"
+    },
+    "admin": {
+      "title": "APEX Tracker Admin",
+      "subtitle": "Log in met je administrator account",
+      "placeholder": "admin@voorbeeld.be",
+      "button": "Inloggen als Administrator",
+      "loggingIn": "Bezig met inloggen...",
+      "errorOccurred": "Er ging iets mis. Probeer opnieuw."
+    }
   },
   "hero": {
     "tagline": "Automatische Chiron ritregistratie",

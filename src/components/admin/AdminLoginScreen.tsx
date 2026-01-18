@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +9,7 @@ import { Mail, Lock, AlertCircle } from 'lucide-react';
 import apexLogo from '@/assets/apex-logo.png';
 
 export function AdminLoginScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,7 +21,7 @@ export function AdminLoginScreen() {
     setError('');
     
     if (!email || !password) {
-      setError('Vul alle velden in');
+      setError(t('auth.fillAllFields'));
       return;
     }
 
@@ -28,11 +30,11 @@ export function AdminLoginScreen() {
       const { error: signInError } = await signIn(email, password);
       if (signInError) {
         console.error('Admin login error:', signInError);
-        setError('Ongeldige inloggegevens');
+        setError(t('auth.invalidCredentials'));
       }
     } catch (err) {
       console.error('Unexpected error:', err);
-      setError('Er ging iets mis. Probeer opnieuw.');
+      setError(t('auth.admin.errorOccurred'));
     } finally {
       setIsLoading(false);
     }
@@ -43,9 +45,9 @@ export function AdminLoginScreen() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-2" />
-          <CardTitle className="text-2xl font-bold">APEX Tracker Admin</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t('auth.admin.title')}</CardTitle>
           <CardDescription>
-            Log in met je administrator account
+            {t('auth.admin.subtitle')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -58,13 +60,13 @@ export function AdminLoginScreen() {
             )}
             
             <div className="space-y-2">
-              <Label htmlFor="email">E-mailadres</Label>
+              <Label htmlFor="email">{t('common.email')}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@voorbeeld.be"
+                  placeholder={t('auth.admin.placeholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -74,7 +76,7 @@ export function AdminLoginScreen() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Wachtwoord</Label>
+              <Label htmlFor="password">{t('common.password')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
@@ -90,7 +92,7 @@ export function AdminLoginScreen() {
             </div>
 
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Bezig met inloggen...' : 'Inloggen als Administrator'}
+              {isLoading ? t('auth.admin.loggingIn') : t('auth.admin.button')}
             </Button>
           </form>
         </CardContent>
