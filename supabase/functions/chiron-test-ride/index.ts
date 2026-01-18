@@ -31,7 +31,7 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const encryptionKey = Deno.env.get('ENCRYPTION_KEY');
+    const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -66,6 +66,7 @@ serve(async (req) => {
       .select('*')
       .eq('company_id', companyId)
       .eq('provider', 'chiron')
+      .eq('is_active', true)
       .single();
 
     if (credError || !credentials) {
