@@ -137,6 +137,7 @@
     "ctaSecondary": "Bekijk hoe het werkt",
     "pricingTeaser": "Vanaf",
     "perVehicleMonth": "/voertuig/maand",
+    "pricingTeaserSuffix": "— onbeperkt chauffeurs inbegrepen",
     "viewAllPrices": "Bekijk alle prijzen →"
   },
   "trustIndicators": {
@@ -198,6 +199,24 @@
     "badge": "Transparante prijzen",
     "title": "Kies uw abonnement",
     "subtitle": "Geen verborgen kosten. Start vandaag nog en bespaar tijd en geld op uw ritregistratie.",
+    "uspHighlight": {
+      "title": "Per voertuig, niet per chauffeur",
+      "description": "Bij APEX Tracker betaalt u per voertuig — niet per chauffeur. Eén wagen, meerdere chauffeurs? Geen extra kosten.",
+      "feature": "Onbeperkt chauffeurs per voertuig inbegrepen"
+    },
+    "comparison": {
+      "title": "Vergelijk uw besparing",
+      "scenario": "Scenario: 1 voertuig + {{drivers}} chauffeurs",
+      "perDriver": "Prijs per chauffeur",
+      "perDriverSubtitle": "(andere systemen)",
+      "perVehicleTitle": "Prijs per voertuig",
+      "perVehicleSubtitle": "(APEX Tracker)",
+      "calculation": "{{count}} × €40 = €{{total}}/mnd",
+      "ourPrice": "1 × €69,95/mnd",
+      "savings": "Bespaar €{{amount}}+/maand",
+      "with3Drivers": "Met 3 chauffeurs: bespaar €50+/maand",
+      "with4Drivers": "Met 4 chauffeurs: bespaar €90+/maand"
+    },
     "monthly": "Maandelijks",
     "yearly": "Jaarlijks",
     "savePercent": "Bespaar 17%",
@@ -219,9 +238,10 @@
         "name": "Starter",
         "vehicles": "1",
         "features": [
-          "1 voertuig",
+          "Onbeperkt chauffeurs inbegrepen",
           "Automatische Chiron sync",
-          "Basis dashboard",
+          "Volledig dashboard",
+          "Geen verborgen kosten",
           "Email support"
         ]
       },
@@ -229,10 +249,11 @@
         "name": "Team",
         "vehicles": "2-5",
         "features": [
-          "2-5 voertuigen",
+          "Onbeperkt chauffeurs inbegrepen",
           "Automatische Chiron sync",
-          "Uitgebreid dashboard",
+          "Volledig dashboard",
           "Chauffeur app",
+          "Geen verborgen kosten",
           "Prioriteit support"
         ]
       },
@@ -240,11 +261,11 @@
         "name": "Professional",
         "vehicles": "6-10",
         "features": [
-          "6-10 voertuigen",
+          "Onbeperkt chauffeurs inbegrepen",
           "Automatische Chiron sync",
           "Geavanceerd dashboard",
           "Chauffeur app",
-          "API toegang",
+          "Geen verborgen kosten",
           "Telefoon support"
         ]
       },
@@ -252,13 +273,12 @@
         "name": "Enterprise",
         "vehicles": "11+",
         "features": [
-          "Onbeperkt voertuigen",
+          "Onbeperkt chauffeurs inbegrepen",
           "Automatische Chiron sync",
-          "Volledig dashboard",
+          "Volledig dashboard met API",
           "Chauffeur app",
-          "API toegang",
-          "Dedicated support",
-          "Custom integraties"
+          "Geen verborgen kosten",
+          "Dedicated support"
         ]
       }
     }
@@ -298,6 +318,10 @@
     "subtitle": "Alles wat u moet weten over APEX Tracker",
     "items": [
       {
+        "question": "Waarom is prijs per voertuig voordeliger dan prijs per chauffeur?",
+        "answer": "Bij APEX Tracker betaalt u een vast bedrag per voertuig, ongeacht hoeveel chauffeurs ermee rijden. Dit is voordeliger voor bedrijven met wisselende chauffeurs of meerdere shifts. Bij systemen die per chauffeur factureren, stijgen uw kosten bij elke extra chauffeur — bij ons niet. Eén voertuig met 3 chauffeurs? U betaalt hetzelfde als met 1 chauffeur."
+      },
+      {
         "question": "Is ritregistratie via Chiron verplicht?",
         "answer": "Ja, elke Vlaamse taxiexploitant is wettelijk verplicht om ritten te registreren via de Chiron API. Dit is vastgelegd in het Vlaams Decreet betreffende het individueel bezoldigd personenvervoer."
       },
@@ -307,7 +331,11 @@
       },
       {
         "question": "Wat kost APEX Tracker?",
-        "answer": "APEX Tracker werkt met een maandelijks abonnement per voertuig. De basisprijs is €69,95 excl. BTW per voertuig. Bij meerdere voertuigen geldt staffelkorting: 2-5 voertuigen €59,95, 6-10 voertuigen €49,95, en 11+ voertuigen €39,95 per voertuig. Meerdere chauffeurs kunnen hetzelfde voertuig delen zonder extra kosten."
+        "answer": "APEX Tracker werkt met een maandelijks abonnement per voertuig. De basisprijs is €69,95 excl. BTW per voertuig. Bij meerdere voertuigen geldt staffelkorting: 2-5 voertuigen €59,95, 6-10 voertuigen €49,95, en 11+ voertuigen €39,95 per voertuig. Onbeperkt chauffeurs per voertuig zonder extra kosten!"
+      },
+      {
+        "question": "Zijn er verborgen kosten?",
+        "answer": "Nee, bij APEX Tracker zijn er geen verborgen kosten. De prijs die u ziet is de prijs die u betaalt. Geen extra kosten voor meerdere chauffeurs, geen setup fees, geen verrassingen."
       },
       {
         "question": "Is mijn data veilig?",
@@ -316,10 +344,6 @@
       {
         "question": "Wat als er geen internetverbinding is?",
         "answer": "De APEX Tracker app werkt volledig offline. Ritten worden lokaal opgeslagen op het toestel van de chauffeur en automatisch gesynchroniseerd zodra er weer verbinding is."
-      },
-      {
-        "question": "Kan ik APEX Tracker eerst uitproberen?",
-        "answer": "Ja! Na registratie kunt u direct aan de slag en het platform verkennen. We begeleiden u bij elke stap van de setup."
       }
     ]
   },

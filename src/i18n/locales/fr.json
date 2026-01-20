@@ -137,6 +137,7 @@
     "ctaSecondary": "Voir comment ça marche",
     "pricingTeaser": "À partir de",
     "perVehicleMonth": "/véhicule/mois",
+    "pricingTeaserSuffix": "— chauffeurs illimités inclus",
     "viewAllPrices": "Voir tous les prix →"
   },
   "trustIndicators": {
@@ -198,6 +199,24 @@
     "badge": "Prix transparents",
     "title": "Choisissez votre abonnement",
     "subtitle": "Pas de frais cachés. Commencez aujourd'hui et économisez du temps et de l'argent sur l'enregistrement de vos trajets.",
+    "uspHighlight": {
+      "title": "Par véhicule, pas par chauffeur",
+      "description": "Avec APEX Tracker, vous payez par véhicule — pas par chauffeur. Un véhicule, plusieurs chauffeurs ? Pas de frais supplémentaires.",
+      "feature": "Chauffeurs illimités par véhicule inclus"
+    },
+    "comparison": {
+      "title": "Comparez vos économies",
+      "scenario": "Scénario : 1 véhicule + {{drivers}} chauffeurs",
+      "perDriver": "Prix par chauffeur",
+      "perDriverSubtitle": "(autres systèmes)",
+      "perVehicleTitle": "Prix par véhicule",
+      "perVehicleSubtitle": "(APEX Tracker)",
+      "calculation": "{{count}} × 40€ = {{total}}€/mois",
+      "ourPrice": "1 × 69,95€/mois",
+      "savings": "Économisez {{amount}}€+/mois",
+      "with3Drivers": "Avec 3 chauffeurs : économisez 50€+/mois",
+      "with4Drivers": "Avec 4 chauffeurs : économisez 90€+/mois"
+    },
     "monthly": "Mensuel",
     "yearly": "Annuel",
     "savePercent": "Économisez 17%",
@@ -219,9 +238,10 @@
         "name": "Starter",
         "vehicles": "1",
         "features": [
-          "1 véhicule",
+          "Chauffeurs illimités inclus",
           "Sync Chiron automatique",
-          "Tableau de bord basique",
+          "Tableau de bord complet",
+          "Pas de frais cachés",
           "Support par e-mail"
         ]
       },
@@ -229,10 +249,11 @@
         "name": "Team",
         "vehicles": "2-5",
         "features": [
-          "2-5 véhicules",
+          "Chauffeurs illimités inclus",
           "Sync Chiron automatique",
-          "Tableau de bord étendu",
+          "Tableau de bord complet",
           "Application chauffeur",
+          "Pas de frais cachés",
           "Support prioritaire"
         ]
       },
@@ -240,11 +261,11 @@
         "name": "Professional",
         "vehicles": "6-10",
         "features": [
-          "6-10 véhicules",
+          "Chauffeurs illimités inclus",
           "Sync Chiron automatique",
           "Tableau de bord avancé",
           "Application chauffeur",
-          "Accès API",
+          "Pas de frais cachés",
           "Support téléphonique"
         ]
       },
@@ -252,13 +273,12 @@
         "name": "Enterprise",
         "vehicles": "11+",
         "features": [
-          "Véhicules illimités",
+          "Chauffeurs illimités inclus",
           "Sync Chiron automatique",
-          "Tableau de bord complet",
+          "Tableau de bord complet avec API",
           "Application chauffeur",
-          "Accès API",
-          "Support dédié",
-          "Intégrations personnalisées"
+          "Pas de frais cachés",
+          "Support dédié"
         ]
       }
     }
@@ -298,6 +318,10 @@
     "subtitle": "Tout ce que vous devez savoir sur APEX Tracker",
     "items": [
       {
+        "question": "Pourquoi le prix par véhicule est-il plus avantageux que le prix par chauffeur ?",
+        "answer": "Avec APEX Tracker, vous payez un montant fixe par véhicule, quel que soit le nombre de chauffeurs qui l'utilisent. C'est plus rentable pour les entreprises avec des chauffeurs en rotation ou plusieurs équipes. Avec les systèmes qui facturent par chauffeur, vos coûts augmentent avec chaque chauffeur supplémentaire — pas avec nous. Un véhicule avec 3 chauffeurs ? Vous payez le même prix qu'avec 1 chauffeur."
+      },
+      {
         "question": "L'enregistrement des trajets via Chiron est-il obligatoire ?",
         "answer": "Oui, chaque exploitant de taxi flamand est légalement tenu d'enregistrer les trajets via l'API Chiron. Ceci est stipulé dans le décret flamand relatif au transport individuel rémunéré de personnes."
       },
@@ -307,7 +331,11 @@
       },
       {
         "question": "Combien coûte APEX Tracker ?",
-        "answer": "APEX Tracker fonctionne avec un abonnement mensuel par véhicule. Le prix de base est de 69,95€ HT par véhicule. Pour plusieurs véhicules, des remises échelonnées s'appliquent : 2-5 véhicules 59,95€, 6-10 véhicules 49,95€, et 11+ véhicules 39,95€ par véhicule. Plusieurs chauffeurs peuvent partager le même véhicule sans frais supplémentaires."
+        "answer": "APEX Tracker fonctionne avec un abonnement mensuel par véhicule. Le prix de base est de 69,95€ HT par véhicule. Pour plusieurs véhicules, des remises échelonnées s'appliquent : 2-5 véhicules 59,95€, 6-10 véhicules 49,95€, et 11+ véhicules 39,95€ par véhicule. Chauffeurs illimités par véhicule sans frais supplémentaires !"
+      },
+      {
+        "question": "Y a-t-il des frais cachés ?",
+        "answer": "Non, avec APEX Tracker il n'y a pas de frais cachés. Le prix que vous voyez est le prix que vous payez. Pas de frais supplémentaires pour plusieurs chauffeurs, pas de frais d'installation, pas de surprises."
       },
       {
         "question": "Mes données sont-elles sécurisées ?",
@@ -316,10 +344,6 @@
       {
         "question": "Que se passe-t-il s'il n'y a pas de connexion Internet ?",
         "answer": "L'application APEX Tracker fonctionne entièrement hors ligne. Les trajets sont stockés localement sur l'appareil du chauffeur et synchronisés automatiquement dès que la connexion est rétablie."
-      },
-      {
-        "question": "Puis-je d'abord essayer APEX Tracker ?",
-        "answer": "Oui ! Après l'inscription, vous pouvez commencer immédiatement et explorer la plateforme. Nous vous guidons à chaque étape de la configuration."
       }
     ]
   },
