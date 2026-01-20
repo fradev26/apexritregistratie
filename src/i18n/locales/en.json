@@ -137,6 +137,7 @@
     "ctaSecondary": "See how it works",
     "pricingTeaser": "From",
     "perVehicleMonth": "/vehicle/month",
+    "pricingTeaserSuffix": "— unlimited drivers included",
     "viewAllPrices": "View all prices →"
   },
   "trustIndicators": {
@@ -198,6 +199,24 @@
     "badge": "Transparent pricing",
     "title": "Choose your plan",
     "subtitle": "No hidden costs. Start today and save time and money on your trip registration.",
+    "uspHighlight": {
+      "title": "Per vehicle, not per driver",
+      "description": "With APEX Tracker you pay per vehicle — not per driver. One vehicle, multiple drivers? No extra costs.",
+      "feature": "Unlimited drivers per vehicle included"
+    },
+    "comparison": {
+      "title": "Compare your savings",
+      "scenario": "Scenario: 1 vehicle + {{drivers}} drivers",
+      "perDriver": "Price per driver",
+      "perDriverSubtitle": "(other systems)",
+      "perVehicleTitle": "Price per vehicle",
+      "perVehicleSubtitle": "(APEX Tracker)",
+      "calculation": "{{count}} × €40 = €{{total}}/mo",
+      "ourPrice": "1 × €69.95/mo",
+      "savings": "Save €{{amount}}+/month",
+      "with3Drivers": "With 3 drivers: save €50+/month",
+      "with4Drivers": "With 4 drivers: save €90+/month"
+    },
     "monthly": "Monthly",
     "yearly": "Yearly",
     "savePercent": "Save 17%",
@@ -219,9 +238,10 @@
         "name": "Starter",
         "vehicles": "1",
         "features": [
-          "1 vehicle",
+          "Unlimited drivers included",
           "Automatic Chiron sync",
-          "Basic dashboard",
+          "Full dashboard",
+          "No hidden costs",
           "Email support"
         ]
       },
@@ -229,10 +249,11 @@
         "name": "Team",
         "vehicles": "2-5",
         "features": [
-          "2-5 vehicles",
+          "Unlimited drivers included",
           "Automatic Chiron sync",
-          "Extended dashboard",
+          "Full dashboard",
           "Driver app",
+          "No hidden costs",
           "Priority support"
         ]
       },
@@ -240,11 +261,11 @@
         "name": "Professional",
         "vehicles": "6-10",
         "features": [
-          "6-10 vehicles",
+          "Unlimited drivers included",
           "Automatic Chiron sync",
           "Advanced dashboard",
           "Driver app",
-          "API access",
+          "No hidden costs",
           "Phone support"
         ]
       },
@@ -252,13 +273,12 @@
         "name": "Enterprise",
         "vehicles": "11+",
         "features": [
-          "Unlimited vehicles",
+          "Unlimited drivers included",
           "Automatic Chiron sync",
-          "Full dashboard",
+          "Full dashboard with API",
           "Driver app",
-          "API access",
-          "Dedicated support",
-          "Custom integrations"
+          "No hidden costs",
+          "Dedicated support"
         ]
       }
     }
@@ -298,6 +318,10 @@
     "subtitle": "Everything you need to know about APEX Tracker",
     "items": [
       {
+        "question": "Why is pricing per vehicle better than per driver?",
+        "answer": "With APEX Tracker you pay a fixed amount per vehicle, regardless of how many drivers use it. This is more cost-effective for companies with rotating drivers or multiple shifts. With systems that charge per driver, your costs increase with each additional driver — with us they don't. One vehicle with 3 drivers? You pay the same as with 1 driver."
+      },
+      {
         "question": "Is trip registration via Chiron mandatory?",
         "answer": "Yes, every Flemish taxi operator is legally required to register trips via the Chiron API. This is stipulated in the Flemish Decree on individual paid passenger transport."
       },
@@ -307,7 +331,11 @@
       },
       {
         "question": "How much does APEX Tracker cost?",
-        "answer": "APEX Tracker works with a monthly subscription per vehicle. The base price is €69.95 excl. VAT per vehicle. For multiple vehicles, volume discounts apply: 2-5 vehicles €59.95, 6-10 vehicles €49.95, and 11+ vehicles €39.95 per vehicle. Multiple drivers can share the same vehicle at no extra cost."
+        "answer": "APEX Tracker works with a monthly subscription per vehicle. The base price is €69.95 excl. VAT per vehicle. For multiple vehicles, volume discounts apply: 2-5 vehicles €59.95, 6-10 vehicles €49.95, and 11+ vehicles €39.95 per vehicle. Unlimited drivers per vehicle at no extra cost!"
+      },
+      {
+        "question": "Are there any hidden costs?",
+        "answer": "No, with APEX Tracker there are no hidden costs. The price you see is the price you pay. No extra costs for multiple drivers, no setup fees, no surprises."
       },
       {
         "question": "Is my data secure?",
@@ -316,10 +344,6 @@
       {
         "question": "What if there's no internet connection?",
         "answer": "The APEX Tracker app works fully offline. Trips are stored locally on the driver's device and automatically synchronized when the connection is restored."
-      },
-      {
-        "question": "Can I try APEX Tracker first?",
-        "answer": "Yes! After registration, you can start immediately and explore the platform. We guide you through each step of the setup."
       }
     ]
   },

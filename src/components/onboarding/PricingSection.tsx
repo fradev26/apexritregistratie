@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Check, Sparkles, ArrowRight } from "lucide-react";
+import { Check, Sparkles, ArrowRight, Users, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface PricingSectionProps {
@@ -14,6 +14,89 @@ interface PricingSectionProps {
 const planKeys = ['starter', 'team', 'professional', 'enterprise'] as const;
 const planPrices = [69.95, 59.95, 49.95, 39.95];
 const planRecommended = [false, true, false, false];
+
+// USP Highlight Banner Component
+const USPHighlightBanner = () => {
+  const { t } = useTranslation();
+  
+  return (
+    <div className="bg-primary/10 border border-primary/20 rounded-xl p-6 mb-8">
+      <div className="flex items-start gap-4">
+        <div className="bg-primary/20 rounded-full p-3 flex-shrink-0">
+          <Users className="w-6 h-6 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-lg font-bold text-primary mb-1">
+            💡 {t('pricing.uspHighlight.title')}
+          </h3>
+          <p className="text-foreground/80">
+            {t('pricing.uspHighlight.description')}
+          </p>
+          <div className="flex items-center gap-2 mt-3 text-sm text-primary font-medium">
+            <Check className="w-4 h-4" />
+            <span>{t('pricing.uspHighlight.feature')}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Comparison Block Component
+const ComparisonBlock = () => {
+  const { t } = useTranslation();
+  
+  return (
+    <div className="bg-muted/50 border border-border rounded-xl p-6 mb-8">
+      <div className="flex items-center gap-2 mb-4">
+        <ShieldCheck className="w-5 h-5 text-primary" />
+        <h3 className="text-lg font-bold">{t('pricing.comparison.title')}</h3>
+      </div>
+      
+      <p className="text-sm text-muted-foreground mb-4">
+        {t('pricing.comparison.scenario', { drivers: 2 })}
+      </p>
+      
+      <div className="grid grid-cols-2 gap-4 mb-4">
+        {/* Per Driver Column */}
+        <div className="bg-background border border-border rounded-lg p-4 text-center">
+          <p className="text-sm font-medium text-muted-foreground mb-1">
+            {t('pricing.comparison.perDriver')}
+          </p>
+          <p className="text-xs text-muted-foreground mb-2">
+            {t('pricing.comparison.perDriverSubtitle')}
+          </p>
+          <p className="text-xl font-bold text-foreground">
+            {t('pricing.comparison.calculation', { count: 2, total: 80 })}
+          </p>
+        </div>
+        
+        {/* Per Vehicle Column */}
+        <div className="bg-primary/10 border-2 border-primary rounded-lg p-4 text-center relative">
+          <div className="absolute -top-2 left-1/2 -translate-x-1/2">
+            <Badge className="bg-primary text-primary-foreground text-xs">
+              ✓ {t('pricing.comparison.savings', { amount: 10 })}
+            </Badge>
+          </div>
+          <p className="text-sm font-medium text-primary mb-1 mt-2">
+            {t('pricing.comparison.perVehicleTitle')}
+          </p>
+          <p className="text-xs text-muted-foreground mb-2">
+            {t('pricing.comparison.perVehicleSubtitle')}
+          </p>
+          <p className="text-xl font-bold text-primary">
+            {t('pricing.comparison.ourPrice')}
+          </p>
+        </div>
+      </div>
+      
+      <div className="text-sm text-muted-foreground space-y-1">
+        <p>• {t('pricing.comparison.with3Drivers')}</p>
+        <p>• {t('pricing.comparison.with4Drivers')}</p>
+      </div>
+    </div>
+  );
+};
 
 const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
   const { t } = useTranslation();
@@ -63,40 +146,43 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
     <section id="pricing" className="py-24 px-6 bg-gradient-to-b from-background to-muted/30">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-12 section-highlight">
+        <div className="text-center mb-8 section-highlight">
           <Badge variant="outline" className="mb-4">
             {t('pricing.badge')}
           </Badge>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
             {t('pricing.title')}
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto mb-8">
+          <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
             {t('pricing.subtitle')}
           </p>
-          
-          {/* Yearly toggle */}
-          <div className="flex items-center justify-center gap-3">
-            <span className={`text-sm ${!isYearly ? "text-foreground font-medium" : "text-muted-foreground"}`}>
-              {t('pricing.monthly')}
-            </span>
-            <Switch
-              checked={isYearly}
-              onCheckedChange={setIsYearly}
-              className="data-[state=checked]:bg-primary"
-            />
-            <span className={`text-sm ${isYearly ? "text-foreground font-medium" : "text-muted-foreground"}`}>
-              {t('pricing.yearly')}
-            </span>
-            {isYearly && (
-              <Badge className="bg-primary/10 text-primary border-primary/20">
-                {t('pricing.savePercent')}
-              </Badge>
-            )}
-          </div>
+        </div>
+
+        {/* USP Highlight Banner */}
+        <USPHighlightBanner />
+        
+        {/* Yearly toggle */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+          <span className={`text-sm ${!isYearly ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+            {t('pricing.monthly')}
+          </span>
+          <Switch
+            checked={isYearly}
+            onCheckedChange={setIsYearly}
+            className="data-[state=checked]:bg-primary"
+          />
+          <span className={`text-sm ${isYearly ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+            {t('pricing.yearly')}
+          </span>
+          {isYearly && (
+            <Badge className="bg-primary/10 text-primary border-primary/20">
+              {t('pricing.savePercent')}
+            </Badge>
+          )}
         </div>
 
         {/* Pricing cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {plans.map((plan, index) => (
             <Card
               key={plan.name}
@@ -156,6 +242,9 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
             </Card>
           ))}
         </div>
+
+        {/* Comparison Block */}
+        <ComparisonBlock />
 
         {/* Price calculator */}
         <Card className="max-w-2xl mx-auto section-highlight">
