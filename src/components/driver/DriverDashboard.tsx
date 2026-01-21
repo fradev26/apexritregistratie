@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { OnlineIndicator } from '@/components/OnlineIndicator';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
 import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
@@ -260,7 +259,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       {/* Minimal Header with iOS safe area support */}
       <header className="flex items-center justify-end gap-3 p-4 pt-safe" role="banner">
         <LanguageSwitcher />
-        <OnlineIndicator />
         <div 
           className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? 'text-primary' : 'text-destructive'}`}
           role="status"
