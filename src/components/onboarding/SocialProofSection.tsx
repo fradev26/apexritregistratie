@@ -1,4 +1,4 @@
-import { Shield, Lock, Award } from "lucide-react";
+import { Lock, Award } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const SocialProofSection = () => {
