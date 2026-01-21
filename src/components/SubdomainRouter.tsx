@@ -12,6 +12,7 @@ import CookiePolicyPage from '@/pages/CookiePolicyPage';
 import ContactPage from '@/pages/ContactPage';
 import SlaPage from '@/pages/SlaPage';
 import DpaPage from '@/pages/DpaPage';
+import StatusPage from '@/pages/StatusPage';
 import NotFound from '@/pages/NotFound';
 import ActivateDriverPage from '@/pages/ActivateDriverPage';
 import ActivateManagerPage from '@/pages/ActivateManagerPage';
@@ -128,6 +129,7 @@ export const SubdomainRouter = () => {
       <Route path="/cookiebeleid" element={<CookiePolicyPage />} />
       <Route path="/sla" element={<SlaPage />} />
       <Route path="/verwerkersovereenkomst" element={<DpaPage />} />
+      <Route path="/status" element={<StatusPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

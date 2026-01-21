@@ -401,7 +401,8 @@
     "copyright": "Tous droits réservés",
     "contact": "Contact",
     "sla": "SLA",
-    "dpa": "Accord de Traitement des Données"
+    "dpa": "Accord de Traitement des Données",
+    "status": "État du Système"
   },
   "contact": {
     "title": "Contactez-nous",
@@ -769,5 +770,40 @@
     "toggleTheme": "Changer de thème",
     "darkMode": "Mode sombre",
     "lightMode": "Mode clair"
+  },
+  "status": {
+    "title": "État du Système",
+    "subtitle": "Surveillance en direct de tous les services",
+    "overall": {
+      "operational": "Tous les systèmes opérationnels",
+      "degraded": "Performances dégradées",
+      "outage": "Panne détectée"
+    },
+    "lastUpdated": "Dernière mise à jour",
+    "refresh": "Actualiser",
+    "uptime30d": "Disponibilité (30 jours)",
+    "responseTime": "Temps de Réponse",
+    "avgResponseTime": "Temps de réponse API moyen",
+    "slaCompliant": "✓ Conforme à la garantie SLA (99.5%)",
+    "slaBelowTarget": "⚠ En dessous de l'objectif SLA",
+    "components": "Composants",
+    "componentNames": {
+      "webapp": "Application Web",
+      "api": "Services API",
+      "database": "Base de Données",
+      "authentication": "Authentification"
+    },
+    "componentStatus": {
+      "operational": "Opérationnel",
+      "degraded": "Dégradé",
+      "outage": "Indisponible"
+    },
+    "slaInfo": "Garanties SLA",
+    "slaDescription": "APEX Tracker garantit une haute disponibilité conformément à notre Accord de Niveau de Service. Vous pouvez réclamer un crédit de service en cas de sous-performance.",
+    "uptimeGuarantee": "Garantie de disponibilité",
+    "criticalResponse": "Réponse aux problèmes critiques",
+    "monitoring": "Surveillance",
+    "viewFullSla": "Voir le SLA complet",
+    "autoRefresh": "La page de statut s'actualise automatiquement toutes les 30 secondes."
   }
 }

@@ -401,7 +401,8 @@
     "copyright": "All rights reserved",
     "contact": "Contact",
     "sla": "SLA",
-    "dpa": "Data Processing Agreement"
+    "dpa": "Data Processing Agreement",
+    "status": "System Status"
   },
   "contact": {
     "title": "Contact us",
@@ -769,5 +770,40 @@
     "toggleTheme": "Toggle theme",
     "darkMode": "Dark mode",
     "lightMode": "Light mode"
+  },
+  "status": {
+    "title": "System Status",
+    "subtitle": "Live monitoring of all services",
+    "overall": {
+      "operational": "All systems operational",
+      "degraded": "Degraded performance",
+      "outage": "Outage detected"
+    },
+    "lastUpdated": "Last updated",
+    "refresh": "Refresh",
+    "uptime30d": "Uptime (30 days)",
+    "responseTime": "Response Time",
+    "avgResponseTime": "Average API response time",
+    "slaCompliant": "✓ Meeting SLA guarantee (99.5%)",
+    "slaBelowTarget": "⚠ Below SLA target",
+    "components": "Components",
+    "componentNames": {
+      "webapp": "Web Application",
+      "api": "API Services",
+      "database": "Database",
+      "authentication": "Authentication"
+    },
+    "componentStatus": {
+      "operational": "Operational",
+      "degraded": "Degraded",
+      "outage": "Unavailable"
+    },
+    "slaInfo": "SLA Guarantees",
+    "slaDescription": "APEX Tracker guarantees high availability in accordance with our Service Level Agreement. You can claim service credit for underperformance.",
+    "uptimeGuarantee": "Uptime guarantee",
+    "criticalResponse": "Critical issue response",
+    "monitoring": "Monitoring",
+    "viewFullSla": "View full SLA",
+    "autoRefresh": "Status page refreshes automatically every 30 seconds."
   }
 }
