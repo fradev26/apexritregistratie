@@ -399,7 +399,9 @@
     "cookies": "Politique des Cookies",
     "cookiePrefs": "Préférences cookies",
     "copyright": "Tous droits réservés",
-    "contact": "Contact"
+    "contact": "Contact",
+    "sla": "SLA",
+    "dpa": "Accord de Traitement des Données"
   },
   "contact": {
     "title": "Contactez-nous",

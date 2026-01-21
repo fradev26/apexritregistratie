@@ -399,7 +399,9 @@
     "cookies": "Cookiebeleid",
     "cookiePrefs": "Cookie-voorkeuren",
     "copyright": "Alle rechten voorbehouden",
-    "contact": "Contact"
+    "contact": "Contact",
+    "sla": "SLA",
+    "dpa": "Verwerkersovereenkomst"
   },
   "contact": {
     "title": "Neem contact met ons op",

@@ -104,6 +104,18 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             >
               {t('footer.cookies')}
             </Link>
+            <Link 
+              to="/sla" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.sla')}
+            </Link>
+            <Link 
+              to="/verwerkersovereenkomst" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.dpa')}
+            </Link>
             <button
               onClick={showCookieConsentBanner}
               className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
