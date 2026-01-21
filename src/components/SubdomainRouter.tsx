@@ -10,6 +10,8 @@ import TermsPage from '@/pages/TermsPage';
 import PrivacyPage from '@/pages/PrivacyPage';
 import CookiePolicyPage from '@/pages/CookiePolicyPage';
 import ContactPage from '@/pages/ContactPage';
+import SlaPage from '@/pages/SlaPage';
+import DpaPage from '@/pages/DpaPage';
 import NotFound from '@/pages/NotFound';
 import ActivateDriverPage from '@/pages/ActivateDriverPage';
 import ActivateManagerPage from '@/pages/ActivateManagerPage';
@@ -124,6 +126,8 @@ export const SubdomainRouter = () => {
       <Route path="/algemene-voorwaarden" element={<TermsPage />} />
       <Route path="/privacybeleid" element={<PrivacyPage />} />
       <Route path="/cookiebeleid" element={<CookiePolicyPage />} />
+      <Route path="/sla" element={<SlaPage />} />
+      <Route path="/verwerkersovereenkomst" element={<DpaPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
