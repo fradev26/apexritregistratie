@@ -116,6 +116,12 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             >
               {t('footer.dpa')}
             </Link>
+            <Link 
+              to="/status" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.status')}
+            </Link>
             <button
               onClick={showCookieConsentBanner}
               className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1"

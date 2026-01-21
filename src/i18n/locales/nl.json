@@ -401,7 +401,8 @@
     "copyright": "Alle rechten voorbehouden",
     "contact": "Contact",
     "sla": "SLA",
-    "dpa": "Verwerkersovereenkomst"
+    "dpa": "Verwerkersovereenkomst",
+    "status": "Systeemstatus"
   },
   "contact": {
     "title": "Neem contact met ons op",
@@ -769,5 +770,40 @@
     "toggleTheme": "Thema wisselen",
     "darkMode": "Donkere modus",
     "lightMode": "Lichte modus"
+  },
+  "status": {
+    "title": "Systeemstatus",
+    "subtitle": "Live monitoring van alle services",
+    "overall": {
+      "operational": "Alle systemen operationeel",
+      "degraded": "Beperkte prestaties",
+      "outage": "Storing gedetecteerd"
+    },
+    "lastUpdated": "Laatst bijgewerkt",
+    "refresh": "Vernieuwen",
+    "uptime30d": "Uptime (30 dagen)",
+    "responseTime": "Responstijd",
+    "avgResponseTime": "Gemiddelde API responstijd",
+    "slaCompliant": "✓ Voldoet aan SLA garantie (99.5%)",
+    "slaBelowTarget": "⚠ Onder SLA doelstelling",
+    "components": "Componenten",
+    "componentNames": {
+      "webapp": "Web Applicatie",
+      "api": "API Services",
+      "database": "Database",
+      "authentication": "Authenticatie"
+    },
+    "componentStatus": {
+      "operational": "Operationeel",
+      "degraded": "Vertraagd",
+      "outage": "Niet beschikbaar"
+    },
+    "slaInfo": "SLA Garanties",
+    "slaDescription": "APEX Tracker garandeert een hoge beschikbaarheid conform onze Service Level Agreement. Bij onderprestatie kunt u servicekrediet claimen.",
+    "uptimeGuarantee": "Uptime garantie",
+    "criticalResponse": "Kritieke issues respons",
+    "monitoring": "Monitoring",
+    "viewFullSla": "Bekijk volledige SLA",
+    "autoRefresh": "Statuspagina ververst automatisch elke 30 seconden."
   }
 }
