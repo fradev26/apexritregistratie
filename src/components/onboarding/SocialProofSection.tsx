@@ -11,7 +11,6 @@ const SocialProofSection = () => {
   ];
 
   const badges = [
-    { icon: Shield, text: t('socialProof.badges.chironPartner') },
     { icon: Lock, text: t('socialProof.badges.gdpr') },
     { icon: Award, text: t('socialProof.badges.ssl') }
   ];
