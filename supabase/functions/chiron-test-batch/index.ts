@@ -118,33 +118,41 @@ serve(async (req) => {
       }
     }
 
-    // Get OAuth token (reuse for all 10 rides)
-    console.log('Fetching OAuth token...');
-    const authHeader = btoa(`${credentials.client_id}:${clientSecret}`);
-    const tokenResponse = await fetch(CHIRON_TEST_TOKEN_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Authorization: `Basic ${authHeader}`,
-      },
-      body: 'grant_type=client_credentials',
-    });
+    // Check for DEMO mode
+    const isDemoMode = credentials.client_id?.startsWith('DEMO-') || credentials.client_id?.startsWith('TEST-');
+    console.log(`Demo mode: ${isDemoMode}`);
 
-    if (!tokenResponse.ok) {
-      const errorText = await tokenResponse.text();
-      console.error('OAuth token error:', errorText);
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: `OAuth authentication failed: ${tokenResponse.status}` 
-        }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    let accessToken = 'DEMO-TOKEN';
+
+    if (!isDemoMode) {
+      // Get OAuth token (reuse for all 10 rides) - only for real credentials
+      console.log('Fetching OAuth token...');
+      const authHeader = btoa(`${credentials.client_id}:${clientSecret}`);
+      const tokenResponse = await fetch(CHIRON_TEST_TOKEN_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${authHeader}`,
+        },
+        body: 'grant_type=client_credentials',
+      });
+
+      if (!tokenResponse.ok) {
+        const errorText = await tokenResponse.text();
+        console.error('OAuth token error:', errorText);
+        return new Response(
+          JSON.stringify({ 
+            success: false, 
+            error: `OAuth authentication failed: ${tokenResponse.status}` 
+          }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const tokenData = await tokenResponse.json();
+      accessToken = tokenData.access_token;
+      console.log('OAuth token obtained successfully');
     }
-
-    const tokenData = await tokenResponse.json();
-    const accessToken = tokenData.access_token;
-    console.log('OAuth token obtained successfully');
 
     // Format KBO number (ensure 10 digits)
     let kboNumber = company.kbo_number?.replace(/\D/g, '') || '';
@@ -196,33 +204,51 @@ serve(async (req) => {
       };
 
       try {
-        const vertrekResponse = await fetch(CHIRON_TEST_API_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify(vertrekPayload),
-        });
+        if (isDemoMode) {
+          // Simulate successful response for demo mode
+          await new Promise(resolve => setTimeout(resolve, 100));
+          rideResult.vertrekSuccess = true;
 
-        const vertrekData = await vertrekResponse.text();
-        rideResult.vertrekSuccess = vertrekResponse.ok || vertrekResponse.status === 201;
+          // Log to database with simulated response
+          await supabase.from('chiron_test_rides').insert({
+            company_id: companyId,
+            ritnummer,
+            status: 'vertrek',
+            success: true,
+            sent_at: new Date().toISOString(),
+            request_payload: vertrekPayload,
+            response_payload: { demo: true, message: 'Simulated success' },
+            error_message: null,
+          });
+        } else {
+          const vertrekResponse = await fetch(CHIRON_TEST_API_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify(vertrekPayload),
+          });
 
-        if (!rideResult.vertrekSuccess) {
-          rideResult.vertrekError = `${vertrekResponse.status}: ${vertrekData.substring(0, 200)}`;
+          const vertrekData = await vertrekResponse.text();
+          rideResult.vertrekSuccess = vertrekResponse.ok || vertrekResponse.status === 201;
+
+          if (!rideResult.vertrekSuccess) {
+            rideResult.vertrekError = `${vertrekResponse.status}: ${vertrekData.substring(0, 200)}`;
+          }
+
+          // Log to database
+          await supabase.from('chiron_test_rides').insert({
+            company_id: companyId,
+            ritnummer,
+            status: 'vertrek',
+            success: rideResult.vertrekSuccess,
+            sent_at: new Date().toISOString(),
+            request_payload: vertrekPayload,
+            response_payload: vertrekData ? JSON.parse(vertrekData) : null,
+            error_message: rideResult.vertrekError,
+          });
         }
-
-        // Log to database
-        await supabase.from('chiron_test_rides').insert({
-          company_id: companyId,
-          ritnummer,
-          status: 'vertrek',
-          success: rideResult.vertrekSuccess,
-          sent_at: new Date().toISOString(),
-          request_payload: vertrekPayload,
-          response_payload: vertrekData ? JSON.parse(vertrekData) : null,
-          error_message: rideResult.vertrekError,
-        });
 
       } catch (error) {
         rideResult.vertrekError = error instanceof Error ? error.message : 'Unknown error';
@@ -267,33 +293,51 @@ serve(async (req) => {
         };
 
         try {
-          const aankomstResponse = await fetch(CHIRON_TEST_API_URL, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify(aankomstPayload),
-          });
+          if (isDemoMode) {
+            // Simulate successful response for demo mode
+            await new Promise(resolve => setTimeout(resolve, 100));
+            rideResult.aankomstSuccess = true;
 
-          const aankomstData = await aankomstResponse.text();
-          rideResult.aankomstSuccess = aankomstResponse.ok || aankomstResponse.status === 201;
+            // Log to database with simulated response
+            await supabase.from('chiron_test_rides').insert({
+              company_id: companyId,
+              ritnummer,
+              status: 'aankomst',
+              success: true,
+              sent_at: new Date().toISOString(),
+              request_payload: aankomstPayload,
+              response_payload: { demo: true, message: 'Simulated success' },
+              error_message: null,
+            });
+          } else {
+            const aankomstResponse = await fetch(CHIRON_TEST_API_URL, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify(aankomstPayload),
+            });
 
-          if (!rideResult.aankomstSuccess) {
-            rideResult.aankomstError = `${aankomstResponse.status}: ${aankomstData.substring(0, 200)}`;
+            const aankomstData = await aankomstResponse.text();
+            rideResult.aankomstSuccess = aankomstResponse.ok || aankomstResponse.status === 201;
+
+            if (!rideResult.aankomstSuccess) {
+              rideResult.aankomstError = `${aankomstResponse.status}: ${aankomstData.substring(0, 200)}`;
+            }
+
+            // Log to database
+            await supabase.from('chiron_test_rides').insert({
+              company_id: companyId,
+              ritnummer,
+              status: 'aankomst',
+              success: rideResult.aankomstSuccess,
+              sent_at: new Date().toISOString(),
+              request_payload: aankomstPayload,
+              response_payload: aankomstData ? JSON.parse(aankomstData) : null,
+              error_message: rideResult.aankomstError,
+            });
           }
-
-          // Log to database
-          await supabase.from('chiron_test_rides').insert({
-            company_id: companyId,
-            ritnummer,
-            status: 'aankomst',
-            success: rideResult.aankomstSuccess,
-            sent_at: new Date().toISOString(),
-            request_payload: aankomstPayload,
-            response_payload: aankomstData ? JSON.parse(aankomstData) : null,
-            error_message: rideResult.aankomstError,
-          });
 
         } catch (error) {
           rideResult.aankomstError = error instanceof Error ? error.message : 'Unknown error';
