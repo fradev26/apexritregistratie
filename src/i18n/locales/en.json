@@ -662,7 +662,25 @@
       "welcome": "Welcome to APEX Tracker! Complete the setup to get started",
       "stepsCompleted": "{{completed}} of {{total}} steps completed",
       "apiConnected": "API connected",
-      "optional": "optional"
+      "optional": "optional",
+      "steps": {
+        "company": {
+          "title": "Company Details",
+          "description": "Fill in your company details and operating license number."
+        },
+        "subscription": {
+          "title": "Subscription",
+          "description": "Choose your plan and activate your subscription."
+        },
+        "fleet": {
+          "title": "Fleet & Personnel",
+          "description": "Add your vehicles and drivers."
+        },
+        "api": {
+          "title": "Connect API",
+          "description": "Connect your Chiron credentials for Flemish trip registration."
+        }
+      }
     },
     "completionModal": {
       "title": "Congratulations!",

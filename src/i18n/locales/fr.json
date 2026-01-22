@@ -662,7 +662,25 @@
       "welcome": "Bienvenue sur APEX Tracker ! Terminez la configuration pour commencer",
       "stepsCompleted": "{{completed}} sur {{total}} étapes terminées",
       "apiConnected": "API connectée",
-      "optional": "optionnel"
+      "optional": "optionnel",
+      "steps": {
+        "company": {
+          "title": "Coordonnées de l'entreprise",
+          "description": "Remplissez vos coordonnées d'entreprise et numéro de licence d'exploitation."
+        },
+        "subscription": {
+          "title": "Abonnement",
+          "description": "Choisissez votre plan et activez votre abonnement."
+        },
+        "fleet": {
+          "title": "Flotte & Personnel",
+          "description": "Ajoutez vos véhicules et chauffeurs."
+        },
+        "api": {
+          "title": "Connecter l'API",
+          "description": "Connectez vos identifiants Chiron pour l'enregistrement des trajets flamands."
+        }
+      }
     },
     "completionModal": {
       "title": "Félicitations !",
