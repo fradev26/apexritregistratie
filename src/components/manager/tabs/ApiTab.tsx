@@ -74,6 +74,9 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   };
 
   const currentPhase = getCurrentPhase();
+  
+  // Allow editing credentials until test phase is complete (20 successful messages)
+  const canEditCredentials = currentPhase === 'credentials' || currentPhase === 'testing';
 
   useEffect(() => {
     if (!isDevMode) {
@@ -215,8 +218,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         />
       )}
 
-      {/* Phase 1: Credentials Input */}
-      <Card className={currentPhase !== 'credentials' ? 'opacity-60' : ''}>
+      {/* Phase 1: Credentials Input - editable until test phase complete */}
+      <Card className={currentPhase === 'production' ? 'opacity-60' : ''}>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -260,7 +263,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 value={chironForm.client_id}
                 onChange={(e) => setChironForm({ ...chironForm, client_id: e.target.value })}
                 placeholder="Uw Chiron Client ID"
-                disabled={currentPhase !== 'credentials'}
+                disabled={!canEditCredentials}
               />
             </div>
 
@@ -273,7 +276,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                   value={chironForm.client_secret}
                   onChange={(e) => setChironForm({ ...chironForm, client_secret: e.target.value })}
                   placeholder="Uw Chiron Client Secret"
-                  disabled={currentPhase !== 'credentials'}
+                  disabled={!canEditCredentials}
                 />
                 <Button
                   type="button"
@@ -288,7 +291,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             </div>
           </div>
 
-          {currentPhase === 'credentials' && (
+          {canEditCredentials && (
             <div className="flex gap-2 pt-4">
               <Button
                 variant="outline"
@@ -313,6 +316,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     Opslaan...
                   </>
+                ) : currentPhase === 'testing' ? (
+                  'Credentials Bijwerken'
                 ) : (
                   'Opslaan & Start Testfase'
                 )}
@@ -320,9 +325,9 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             </div>
           )}
 
-          {currentPhase !== 'credentials' && (
+          {currentPhase === 'production' && (
             <p className="text-sm text-muted-foreground">
-              Credentials zijn opgeslagen. Ga naar de testfase hieronder.
+              Testfase voltooid. Credentials kunnen niet meer worden gewijzigd.
             </p>
           )}
         </CardContent>

@@ -6,8 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { TestRideProgress } from './TestRideProgress';
 import { ProductionCredentialsForm } from './ProductionCredentialsForm';
 import { useChironTestPhase } from '@/hooks/useChironTestPhase';
-import { EditCredentialsDialog } from '@/components/manager/dashboard/tabs/EditCredentialsDialog';
-import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp, FlaskConical, Settings } from 'lucide-react';
+import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp, FlaskConical } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +32,6 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
   const [showManualControls, setShowManualControls] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
-  const [showEditCredentials, setShowEditCredentials] = useState(false);
 
   // Check if we're in demo mode (client_id starts with DEMO- or TEST-)
   useEffect(() => {
@@ -52,25 +50,6 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
     }
     checkDemoMode();
   }, [companyId]);
-
-  const handleCredentialsSaved = () => {
-    setShowEditCredentials(false);
-    // Re-check demo mode after credentials change
-    supabase
-      .from('company_api_credentials')
-      .select('client_id')
-      .eq('company_id', companyId)
-      .eq('provider', 'chiron')
-      .eq('is_active', true)
-      .single()
-      .then(({ data }) => {
-        setIsDemoMode(data?.client_id?.startsWith('DEMO-') || data?.client_id?.startsWith('TEST-') || false);
-      });
-    refetch();
-  };
-
-  // Can edit credentials if test phase hasn't completed (less than 20 successful messages)
-  const canEditCredentials = progress.successfulMessages < 20 && !progress.completedAt;
 
   const handleSendVertrek = async () => {
     const result = await sendTestRide('vertrek');
@@ -223,21 +202,6 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
           batchProgress={batchProgress}
         />
 
-        {/* Edit Credentials Button - shown when test phase not completed */}
-        {canEditCredentials && (
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowEditCredentials(true)}
-              className="gap-2"
-            >
-              <Settings className="h-4 w-4" />
-              Credentials Aanpassen
-            </Button>
-          </div>
-        )}
-
         {/* Primary: Automatic Test Button */}
         {progress.successfulMessages < 20 && !batchProgress.isRunning && (
           <Button
@@ -352,15 +316,6 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
           </div>
         )}
       </CardContent>
-
-      {/* Edit Credentials Dialog */}
-      <EditCredentialsDialog
-        open={showEditCredentials}
-        onOpenChange={setShowEditCredentials}
-        companyId={companyId}
-        environment="test"
-        onSaved={handleCredentialsSaved}
-      />
     </Card>
   );
 }
