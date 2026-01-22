@@ -611,6 +611,10 @@
       "totalRides": "Total rides",
       "onTheRoad": "currently on the road"
     },
+    "onboarding": {
+      "stepOf": "Step {{current}} of {{total}}",
+      "goToNextStep": "Go to next step"
+    },
     "rides": {
       "title": "Ride history",
       "rideNumber": "Ride number",

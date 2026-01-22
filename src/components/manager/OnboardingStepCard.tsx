@@ -1,4 +1,5 @@
 import { Check, Circle, ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -28,9 +29,11 @@ export function OnboardingStepCard({
   checklist,
   isComplete,
   onNextStep,
-  nextStepLabel = 'Ga naar volgende stap',
+  nextStepLabel,
   tip,
 }: OnboardingStepCardProps) {
+  const { t } = useTranslation();
+  
   return (
     <Card className={cn(
       "border-2 transition-colors mb-6",
@@ -49,7 +52,7 @@ export function OnboardingStepCard({
           </div>
           <div>
             <p className="text-xs text-muted-foreground">
-              Stap {stepNumber} van {totalSteps}
+              {t('manager.onboarding.stepOf', { current: stepNumber, total: totalSteps })}
             </p>
             <h4 className="font-semibold text-foreground">{title}</h4>
           </div>
@@ -93,7 +96,7 @@ export function OnboardingStepCard({
             onClick={onNextStep}
             className="w-full"
           >
-            {nextStepLabel}
+            {nextStepLabel || t('manager.onboarding.goToNextStep')}
             <ArrowRight className="h-4 w-4 ml-2" />
           </Button>
         )}

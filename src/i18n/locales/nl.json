@@ -611,6 +611,10 @@
       "totalRides": "Totaal ritten",
       "onTheRoad": "momenteel onderweg"
     },
+    "onboarding": {
+      "stepOf": "Stap {{current}} van {{total}}",
+      "goToNextStep": "Ga naar volgende stap"
+    },
     "rides": {
       "title": "Ritgeschiedenis",
       "rideNumber": "Ritnummer",
