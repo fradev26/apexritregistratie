@@ -712,6 +712,20 @@
       "setupCompleted": "Assignments setup completed!",
       "statusUpdated": "Status updated"
     },
+    "personnel": {
+      "title": "Drivers",
+      "addDriver": "Add Driver",
+      "noDrivers": "No drivers added yet",
+      "selectPlanFirst": "Please select a plan first to add drivers.",
+      "deleted": "Driver deleted",
+      "deleteError": "Could not delete driver",
+      "loadError": "Could not load drivers",
+      "confirmDelete": "Delete driver?",
+      "deleteWarning": "Are you sure you want to delete {{name}}? This will also delete all assignments.",
+      "generateCredentials": "Generate login",
+      "resendEmail": "Resend email",
+      "emailResent": "Email resent"
+    },
     "payment": {
       "readyToStart": "Ready to start!",
       "readyToStartDesc": "All steps are completed. Activate your subscription to start trip registration.",

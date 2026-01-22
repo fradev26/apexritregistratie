@@ -719,6 +719,7 @@
       "selectPlanFirst": "Selecteer eerst een abonnement om chauffeurs toe te voegen.",
       "deleted": "Chauffeur verwijderd",
       "deleteError": "Kon chauffeur niet verwijderen",
+      "loadError": "Kon chauffeurs niet laden",
       "confirmDelete": "Chauffeur verwijderen?",
       "deleteWarning": "Weet u zeker dat u {{name}} wilt verwijderen? Dit verwijdert ook alle toewijzingen.",
       "generateCredentials": "Login genereren",
