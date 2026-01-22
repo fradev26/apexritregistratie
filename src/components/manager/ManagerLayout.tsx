@@ -1,11 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building2, Users, Car, Link2, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
+import { Building2, Truck, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
-import { PersonnelTab } from './tabs/PersonnelTab';
-import { VehiclesTab } from './tabs/VehiclesTab';
-import { AssignmentsTab } from './tabs/AssignmentsTab';
+import { FleetTab } from './tabs/FleetTab';
 import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { OnboardingProgress } from './OnboardingProgress';
@@ -147,9 +145,9 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
     dismissTour();
   };
 
-  // Navigate to next logical tab - new optimized order
+  // Navigate to next logical tab - 4 tabs: company -> subscription -> fleet -> api
   const navigateToNextTab = (currentTab: string) => {
-    const tabOrder = ['company', 'subscription', 'vehicles', 'personnel', 'api', 'assignments'];
+    const tabOrder = ['company', 'subscription', 'fleet', 'api'];
     const currentIndex = tabOrder.indexOf(currentTab);
     if (currentIndex < tabOrder.length - 1) {
       setActiveTab(tabOrder[currentIndex + 1]);
@@ -221,8 +219,8 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          {/* Reordered tabs: Bedrijf -> Abonnement -> Voertuigen -> Personeel -> API -> Toewijzingen */}
-          <TabsList className="grid w-full grid-cols-6">
+          {/* 4 tabs: Bedrijf -> Abonnement -> Vloot -> API */}
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Bedrijf</span>
@@ -233,23 +231,15 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
               <span className="hidden sm:inline">Abonnement</span>
               <TabCompletionIndicator isComplete={isTabComplete('subscription')} />
             </TabsTrigger>
-            <TabsTrigger value="vehicles" className="flex items-center gap-1.5">
-              <Car className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Voertuigen</span>
-              <TabCompletionIndicator isComplete={isTabComplete('vehicles')} />
-            </TabsTrigger>
-            <TabsTrigger value="personnel" className="flex items-center gap-1.5">
-              <Users className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Personeel</span>
+            <TabsTrigger value="fleet" className="flex items-center gap-1.5">
+              <Truck className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Vloot</span>
+              <TabCompletionIndicator isComplete={isTabComplete('fleet')} />
             </TabsTrigger>
             <TabsTrigger value="api" className="flex items-center gap-1.5">
               <Plug className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">API</span>
               <TabCompletionIndicator isComplete={isTabComplete('api')} />
-            </TabsTrigger>
-            <TabsTrigger value="assignments" className="flex items-center gap-1.5">
-              <Link2 className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Toewijzingen</span>
             </TabsTrigger>
           </TabsList>
 
@@ -275,23 +265,12 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
             />
           </TabsContent>
 
-          <TabsContent value="vehicles">
-            <VehiclesTab 
+          <TabsContent value="fleet">
+            <FleetTab 
               companyId={companyId} 
               hasSelectedPlan={hasSelectedPlan}
               onStepComplete={refreshProgress}
-              onNextStep={() => navigateToNextTab('vehicles')}
-              showOnboardingCard={!tourDismissed && !isComplete}
-              step={steps.find(s => s.key === 'fleet')}
-            />
-          </TabsContent>
-
-          <TabsContent value="personnel">
-            <PersonnelTab 
-              companyId={companyId} 
-              hasSelectedPlan={hasSelectedPlan}
-              onStepComplete={refreshProgress}
-              onNextStep={() => navigateToNextTab('personnel')}
+              onNextStep={() => navigateToNextTab('fleet')}
               showOnboardingCard={!tourDismissed && !isComplete}
               step={steps.find(s => s.key === 'fleet')}
             />
@@ -305,10 +284,6 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
               showOnboardingCard={!tourDismissed && !isComplete}
               step={steps.find(s => s.key === 'api')}
             />
-          </TabsContent>
-
-          <TabsContent value="assignments">
-            <AssignmentsTab companyId={companyId} />
           </TabsContent>
         </Tabs>
       </main>
