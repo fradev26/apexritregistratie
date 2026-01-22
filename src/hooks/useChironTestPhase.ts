@@ -20,6 +20,12 @@ export interface TestPhaseProgress {
   completedAt: string | null;
 }
 
+export interface BatchProgress {
+  isRunning: boolean;
+  currentRide: number;
+  totalRides: number;
+}
+
 export function useChironTestPhase(companyId: string | undefined) {
   const [progress, setProgress] = useState<TestPhaseProgress>({
     totalMessages: 0,
@@ -30,6 +36,11 @@ export function useChironTestPhase(companyId: string | undefined) {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [batchProgress, setBatchProgress] = useState<BatchProgress>({
+    isRunning: false,
+    currentRide: 0,
+    totalRides: 10,
+  });
   const { toast } = useToast();
 
   const fetchTestRides = useCallback(async () => {
@@ -226,13 +237,61 @@ export function useChironTestPhase(companyId: string | undefined) {
     }
   };
 
+  const runAutomaticTest = async () => {
+    if (!companyId) return { success: false, error: 'Geen bedrijf ID' };
+
+    setBatchProgress({ isRunning: true, currentRide: 0, totalRides: 10 });
+
+    try {
+      const { data, error } = await supabase.functions.invoke('chiron-test-batch', {
+        body: { companyId },
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        toast({
+          title: 'Testfase Voltooid! 🎉',
+          description: `Alle ${data.successfulRides} testritten zijn succesvol verzonden.`,
+        });
+      } else if (data.successfulRides > 0) {
+        toast({
+          title: 'Gedeeltelijk Voltooid',
+          description: `${data.successfulRides}/${data.totalRides} ritten succesvol. ${data.failedRides} gefaald.`,
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Test Gefaald',
+          description: data.error || 'Geen testritten konden worden verzonden.',
+          variant: 'destructive',
+        });
+      }
+
+      await fetchTestRides();
+      return { success: data.success, data };
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Onbekende fout';
+      toast({
+        title: 'Fout',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+      return { success: false, error: errorMessage };
+    } finally {
+      setBatchProgress({ isRunning: false, currentRide: 0, totalRides: 10 });
+    }
+  };
+
   return {
     progress,
     isLoading,
     isSending,
+    batchProgress,
     sendTestRide,
     activateProduction,
     resetTestPhase,
+    runAutomaticTest,
     refetch: fetchTestRides,
   };
 }
