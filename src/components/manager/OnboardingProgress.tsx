@@ -19,7 +19,9 @@ export function OnboardingProgress({
   isComplete 
 }: OnboardingProgressProps) {
   const completedCount = steps.filter(s => s.isComplete).length;
-  const progressPercent = (completedCount / steps.length) * 100;
+  // First 3 steps are required, step 4 is optional
+  const requiredSteps = 3;
+  const progressPercent = Math.min((completedCount / requiredSteps) * 100, 100);
 
   if (isComplete) {
     return null; // Don't show when complete - modal will show instead
@@ -43,7 +45,8 @@ export function OnboardingProgress({
           Welkom bij APEX Tracker! Voltooi de setup om te beginnen
         </h3>
         <p className="text-sm text-muted-foreground">
-          {completedCount} van {steps.length} stappen voltooid
+          {Math.min(completedCount, requiredSteps)} van {requiredSteps} stappen voltooid
+          {completedCount >= requiredSteps && steps[3]?.isComplete && ' + API gekoppeld'}
         </p>
       </div>
 
@@ -60,13 +63,14 @@ export function OnboardingProgress({
         {steps.map((step, index) => {
           const isActive = step.id === currentStep;
           const isPast = step.isComplete;
+          const isOptional = index === 3; // API step is optional
           
           return (
             <button
               key={step.id}
               onClick={() => onStepClick(step.tab)}
               className={cn(
-                "flex flex-col items-center min-w-[80px] p-2 rounded-lg transition-colors",
+                "flex flex-col items-center min-w-[90px] p-2 rounded-lg transition-colors",
                 "hover:bg-muted/50",
                 isActive && "bg-primary/10"
               )}
@@ -76,7 +80,8 @@ export function OnboardingProgress({
                 "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium mb-1 transition-colors",
                 isPast && "bg-primary text-primary-foreground",
                 isActive && !isPast && "bg-primary/20 text-primary border-2 border-primary",
-                !isPast && !isActive && "bg-muted text-muted-foreground"
+                !isPast && !isActive && "bg-muted text-muted-foreground",
+                isOptional && !isPast && "border-dashed"
               )}>
                 {isPast ? <Check className="h-4 w-4" /> : step.id}
               </div>
@@ -87,6 +92,7 @@ export function OnboardingProgress({
                 isActive ? "text-primary font-medium" : "text-muted-foreground"
               )}>
                 {step.title}
+                {isOptional && <span className="block text-[10px] opacity-70">(optioneel)</span>}
               </span>
             </button>
           );

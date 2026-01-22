@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
-import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown } from 'lucide-react';
+import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PricingPlanSelector } from '../PricingPlanSelector';
+import { Switch } from '@/components/ui/switch';
+import { Slider } from '@/components/ui/slider';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { nl } from 'date-fns/locale';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { Check, Users } from 'lucide-react';
 
 interface OnboardingStep {
   id: number;
@@ -17,6 +21,14 @@ interface OnboardingStep {
   description: string;
   tab: string;
   isComplete: boolean;
+}
+
+interface PricingPlan {
+  id: string;
+  name: string;
+  min_vehicles: number;
+  max_vehicles: number | null;
+  price_per_vehicle: number;
 }
 
 interface SubscriptionTabProps {
@@ -30,6 +42,17 @@ interface SubscriptionTabProps {
   step?: OnboardingStep;
 }
 
+// Mock pricing plans for dev mode
+const MOCK_PRICING_PLANS: PricingPlan[] = [
+  { id: '1', name: 'Starter', min_vehicles: 1, max_vehicles: 1, price_per_vehicle: 69.95 },
+  { id: '2', name: 'Team', min_vehicles: 2, max_vehicles: 5, price_per_vehicle: 59.95 },
+  { id: '3', name: 'Professional', min_vehicles: 6, max_vehicles: 10, price_per_vehicle: 49.95 },
+  { id: '4', name: 'Enterprise', min_vehicles: 11, max_vehicles: null, price_per_vehicle: 39.95 },
+];
+
+const BTW_RATE = 0.21;
+const YEARLY_DISCOUNT = 0.17;
+
 export function SubscriptionTab({
   companyId,
   hasSelectedPlan,
@@ -40,47 +63,150 @@ export function SubscriptionTab({
   showOnboardingCard,
   step,
 }: SubscriptionTabProps) {
-  const [showPlanSelector, setShowPlanSelector] = useState(false);
+  const isDevMode = companyId === 'DEV_MODE';
+  const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
+  const [vehicleCount, setVehicleCount] = useState(1);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [isLoadingPlans, setIsLoadingPlans] = useState(!isDevMode);
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const { 
     isLoading: isCheckingSubscription, 
     subscribed, 
     tierName, 
-    vehicleCount, 
+    vehicleCount: subVehicleCount, 
     subscriptionEnd,
     openCustomerPortal,
     checkSubscription,
     isInternal
   } = useSubscription();
 
-  const handlePlanSelected = () => {
-    setShowPlanSelector(false);
-    onPlanSelected();
-    onStepComplete?.();
-    setTimeout(() => {
-      checkSubscription();
-    }, 2000);
+  useEffect(() => {
+    if (!isDevMode) {
+      fetchPlans();
+      fetchCompanyVehicleCount();
+    }
+  }, [isDevMode, companyId]);
+
+  const fetchPlans = async () => {
+    const { data, error } = await supabase
+      .from('pricing_plans')
+      .select('*')
+      .eq('is_active', true)
+      .order('min_vehicles');
+
+    if (!error && data) {
+      setPlans(data);
+    }
+    setIsLoadingPlans(false);
   };
 
-  const handleResetPlan = () => {
-    setShowPlanSelector(true);
+  const fetchCompanyVehicleCount = async () => {
+    const { data } = await supabase
+      .from('companies')
+      .select('estimated_vehicles')
+      .eq('id', companyId)
+      .single();
+
+    if (data?.estimated_vehicles) {
+      setVehicleCount(data.estimated_vehicles);
+    }
   };
 
-  // If checking subscription or has an active Stripe subscription
-  const showActiveSubscription = subscribed || (hasSelectedPlan && !showPlanSelector);
+  const getSelectedPlan = (): PricingPlan | undefined => {
+    return plans.find(plan => {
+      if (plan.max_vehicles === null) {
+        return vehicleCount >= plan.min_vehicles;
+      }
+      return vehicleCount >= plan.min_vehicles && vehicleCount <= plan.max_vehicles;
+    });
+  };
+
+  const selectedPlan = getSelectedPlan();
+  const monthlyTotal = selectedPlan ? vehicleCount * selectedPlan.price_per_vehicle : 0;
+  const monthlyTotalWithBTW = monthlyTotal * (1 + BTW_RATE);
+  const yearlyTotal = monthlyTotal * 12;
+  const yearlyTotalWithDiscount = yearlyTotal * (1 - YEARLY_DISCOUNT);
+  const yearlyTotalWithBTW = yearlyTotalWithDiscount * (1 + BTW_RATE);
+  const yearlySavings = (yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE);
+
+  const handleCheckout = async () => {
+    if (!selectedPlan) return;
+
+    if (isDevMode) {
+      toast.success('Abonnement geactiveerd (demo modus)');
+      onPlanSelected();
+      onStepComplete?.();
+      return;
+    }
+
+    setIsProcessing(true);
+    
+    try {
+      // First save the plan selection
+      await supabase.from('companies').update({
+        selected_plan_id: selectedPlan.id,
+        estimated_vehicles: vehicleCount,
+        plan_selected_at: new Date().toISOString()
+      }).eq('id', companyId);
+
+      // Then create checkout session
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { vehicleCount, companyId, billingCycle },
+      });
+
+      if (error) throw new Error(error.message);
+
+      if (data?.url) {
+        window.open(data.url, '_blank');
+        toast.info('Stripe checkout geopend in een nieuw tabblad');
+        onPlanSelected();
+        onStepComplete?.();
+        
+        // Check subscription status after delay
+        setTimeout(() => {
+          checkSubscription();
+        }, 3000);
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      toast.error('Kon checkout niet starten. Probeer het opnieuw.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Loading state
+  if (isCheckingSubscription || isLoadingPlans) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-2">
+          <CreditCard className="h-5 w-5" />
+          <h2 className="text-xl font-semibold">Abonnement</h2>
+        </div>
+        <Card>
+          <CardContent className="py-8 text-center">
+            <Loader2 className="h-6 w-6 animate-spin mx-auto" />
+            <p className="mt-2 text-muted-foreground">Laden...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       {/* Onboarding Step Card */}
-      {showOnboardingCard && step && !step.isComplete && !showActiveSubscription && (
+      {showOnboardingCard && step && !step.isComplete && !subscribed && !isInternal && (
         <OnboardingStepCard
           stepNumber={step.id}
-          totalSteps={6}
+          totalSteps={4}
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Abonnement gekozen', isComplete: hasSelectedPlan || subscribed },
+            { label: 'Abonnement geactiveerd', isComplete: subscribed || hasSelectedPlan },
           ]}
-          isComplete={hasSelectedPlan || subscribed}
+          isComplete={subscribed || hasSelectedPlan}
           onNextStep={onNextStep}
           nextStepLabel="Ga naar Voertuigen"
         />
@@ -91,15 +217,8 @@ export function SubscriptionTab({
         <h2 className="text-xl font-semibold">Abonnement</h2>
       </div>
 
-      {isCheckingSubscription ? (
-        <Card>
-          <CardContent className="py-8 text-center">
-            <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-            <p className="mt-2 text-muted-foreground">Abonnement controleren...</p>
-          </CardContent>
-        </Card>
-      ) : isInternal ? (
-        // Special card for internal companies
+      {/* Internal Account */}
+      {isInternal ? (
         <Card className="border-amber-500/30 bg-amber-500/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -111,32 +230,14 @@ export function SubscriptionTab({
               Dit is een intern bedrijfsaccount met onbeperkte toegang. Geen facturatie vereist.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                <Car className="h-5 w-5 text-amber-500" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Voertuigen</p>
-                  <p className="font-semibold">Unlimited</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                <Crown className="h-5 w-5 text-amber-500" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Account Type</p>
-                  <p className="font-semibold">Internal</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-3 pt-4">
-              <Button variant="ghost" onClick={checkSubscription}>
-                Status vernieuwen
-              </Button>
-            </div>
+          <CardContent>
+            <Button variant="ghost" onClick={checkSubscription}>
+              Status vernieuwen
+            </Button>
           </CardContent>
         </Card>
       ) : subscribed ? (
+        /* Active Subscription */
         <Card className="border-green-500/30 bg-green-500/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -145,7 +246,7 @@ export function SubscriptionTab({
               <Badge className="ml-2 bg-green-500">{tierName}</Badge>
             </CardTitle>
             <CardDescription>
-              Uw abonnement is actief en wordt automatisch maandelijks gefactureerd via Stripe.
+              Uw abonnement is actief en wordt automatisch gefactureerd via Stripe.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -154,7 +255,7 @@ export function SubscriptionTab({
                 <Car className="h-5 w-5 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Voertuigen</p>
-                  <p className="font-semibold">{vehicleCount}</p>
+                  <p className="font-semibold">{subVehicleCount}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
@@ -187,124 +288,189 @@ export function SubscriptionTab({
                 Status vernieuwen
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      ) : (
+        /* Pricing Selector with Integrated Checkout */
+        <Card className="border-primary/30 bg-primary/5">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Rocket className="h-5 w-5 text-primary" />
+              <CardTitle>Kies uw abonnement</CardTitle>
+            </div>
+            <CardDescription>
+              Selecteer het aantal voertuigen en kies uw facturatie cyclus.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Billing Cycle Toggle */}
+            <div className="flex items-center justify-center gap-4 p-4 rounded-lg bg-muted/50">
+              <span className={cn("text-sm font-medium", billingCycle === 'monthly' && "text-primary")}>
+                Maandelijks
+              </span>
+              <Switch
+                checked={billingCycle === 'yearly'}
+                onCheckedChange={(checked) => setBillingCycle(checked ? 'yearly' : 'monthly')}
+              />
+              <span className={cn("text-sm font-medium", billingCycle === 'yearly' && "text-primary")}>
+                Jaarlijks
+                <Badge className="ml-2 bg-green-500 text-white">-17%</Badge>
+              </span>
+            </div>
 
-            <p className="text-xs text-muted-foreground">
-              Via het klantportaal kunt u uw betaalmethode wijzigen, facturen bekijken of uw abonnement opzeggen.
+            {/* Vehicle Slider */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium flex items-center gap-2">
+                  <Car className="h-4 w-4" />
+                  Hoeveel voertuigen heeft u?
+                </label>
+                <span className="text-2xl font-bold text-primary">
+                  {vehicleCount} {vehicleCount === 1 ? 'voertuig' : 'voertuigen'}
+                </span>
+              </div>
+              <Slider
+                value={[vehicleCount]}
+                onValueChange={(value) => setVehicleCount(value[0])}
+                min={1}
+                max={100}
+                step={1}
+                className="py-4"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>1</span>
+                <span>25</span>
+                <span>50</span>
+                <span>75</span>
+                <span>100</span>
+              </div>
+            </div>
+
+            {/* Pricing Tiers */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {plans.map((plan) => {
+                const isSelected = selectedPlan?.id === plan.id;
+                const tierLabel = plan.max_vehicles 
+                  ? plan.min_vehicles === plan.max_vehicles 
+                    ? `${plan.min_vehicles} voertuig`
+                    : `${plan.min_vehicles}-${plan.max_vehicles} voertuigen`
+                  : `${plan.min_vehicles}+ voertuigen`;
+
+                return (
+                  <div
+                    key={plan.id}
+                    className={cn(
+                      "relative rounded-lg border-2 p-4 transition-all",
+                      isSelected
+                        ? "border-primary bg-primary/10 shadow-lg"
+                        : "border-border bg-card opacity-60"
+                    )}
+                  >
+                    {isSelected && (
+                      <Badge className="absolute -top-2 -right-2 bg-primary">
+                        <Check className="h-3 w-3 mr-1" />
+                        Actief
+                      </Badge>
+                    )}
+                    <h4 className="font-semibold text-sm">{plan.name}</h4>
+                    <p className="text-xs text-muted-foreground mt-1">{tierLabel}</p>
+                    <p className="text-lg font-bold mt-2">
+                      €{plan.price_per_vehicle.toFixed(2)}
+                      <span className="text-xs font-normal text-muted-foreground">/voertuig</span>
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Cost Calculation */}
+            {selectedPlan && (
+              <div className={cn(
+                "rounded-lg p-4 space-y-3",
+                billingCycle === 'yearly' ? "bg-green-500/10 border border-green-500/20" : "bg-muted/50"
+              )}>
+                <h4 className="font-medium">Uw kosten:</h4>
+                
+                {billingCycle === 'monthly' ? (
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-sm text-muted-foreground">
+                      {vehicleCount} × €{selectedPlan.price_per_vehicle.toFixed(2)} + BTW
+                    </span>
+                    <span className="text-2xl font-bold">
+                      €{monthlyTotalWithBTW.toFixed(2)}
+                      <span className="text-sm font-normal text-muted-foreground ml-1">/maand</span>
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-sm text-muted-foreground">
+                        {vehicleCount} × €{selectedPlan.price_per_vehicle.toFixed(2)} × 12 maanden
+                      </span>
+                      <span className="text-sm line-through text-muted-foreground">
+                        €{(yearlyTotal * (1 + BTW_RATE)).toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-sm text-green-600 font-medium">
+                        17% jaarkorting besparing
+                      </span>
+                      <span className="text-sm text-green-600 font-medium">
+                        -€{yearlySavings.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-baseline border-t pt-2">
+                      <span className="font-medium">Totaal per jaar (incl. BTW)</span>
+                      <span className="text-2xl font-bold text-primary">
+                        €{yearlyTotalWithBTW.toFixed(2)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground text-center">
+                      = €{(yearlyTotalWithBTW / 12).toFixed(2)}/maand
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Info Note */}
+            <div className="flex items-start gap-2 text-sm text-muted-foreground bg-muted/30 rounded-lg p-3">
+              <Users className="h-4 w-4 mt-0.5 shrink-0" />
+              <p>
+                <strong>Tip:</strong> Meerdere chauffeurs kunnen hetzelfde voertuig delen zonder extra kosten. 
+                U betaalt alleen per voertuig, niet per chauffeur.
+              </p>
+            </div>
+
+            {/* Checkout Button */}
+            <Button
+              onClick={handleCheckout}
+              disabled={!selectedPlan || isProcessing}
+              className="w-full"
+              size="lg"
+            >
+              {isProcessing ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Checkout voorbereiden...
+                </>
+              ) : (
+                <>
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Activeer Abonnement - €{billingCycle === 'monthly' 
+                    ? monthlyTotalWithBTW.toFixed(2) + '/maand'
+                    : yearlyTotalWithBTW.toFixed(2) + '/jaar'
+                  }
+                </>
+              )}
+            </Button>
+
+            <p className="text-xs text-center text-muted-foreground">
+              Veilige betaling via Stripe. U kunt op elk moment opzeggen.
             </p>
           </CardContent>
         </Card>
-      ) : hasSelectedPlan && !showPlanSelector ? (
-        <PlanSelectedCard 
-          companyId={companyId}
-          onChangePlan={handleResetPlan}
-        />
-      ) : (
-        <PricingPlanSelector 
-          companyId={companyId}
-          onPlanSelected={handlePlanSelected}
-        />
       )}
     </div>
-  );
-}
-
-// Separate component for showing selected plan info
-function PlanSelectedCard({ companyId, onChangePlan }: { companyId: string; onChangePlan: () => void }) {
-  const [planInfo, setPlanInfo] = useState<{ name: string; vehicleCount: number; pricePerVehicle: number } | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchPlanInfo();
-  }, [companyId]);
-
-  const fetchPlanInfo = async () => {
-    const { data: company } = await supabase
-      .from('companies')
-      .select('selected_plan_id, estimated_vehicles')
-      .eq('id', companyId)
-      .single();
-
-    if (company?.selected_plan_id) {
-      const { data: plan } = await supabase
-        .from('pricing_plans')
-        .select('name, price_per_vehicle')
-        .eq('id', company.selected_plan_id)
-        .single();
-
-      if (plan) {
-        setPlanInfo({
-          name: plan.name,
-          vehicleCount: company.estimated_vehicles || 0,
-          pricePerVehicle: plan.price_per_vehicle
-        });
-      }
-    }
-    setIsLoading(false);
-  };
-
-  const monthlyTotal = planInfo ? planInfo.vehicleCount * planInfo.pricePerVehicle : 0;
-  const monthlyTotalWithBTW = monthlyTotal * 1.21;
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardContent className="py-8 text-center">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="border-blue-500/30 bg-blue-500/5">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 text-blue-500" />
-          Plan Geselecteerd
-          {planInfo && <Badge className="ml-2 bg-blue-500">{planInfo.name}</Badge>}
-        </CardTitle>
-        <CardDescription>
-          Uw plan is geselecteerd. Voeg voertuigen en chauffeurs toe, en activeer uw abonnement in de Personeel tab.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {planInfo && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-              <Car className="h-5 w-5 text-blue-500" />
-              <div>
-                <p className="text-sm text-muted-foreground">Voertuigen</p>
-                <p className="font-semibold">{planInfo.vehicleCount}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-              <CreditCard className="h-5 w-5 text-blue-500" />
-              <div>
-                <p className="text-sm text-muted-foreground">Per voertuig</p>
-                <p className="font-semibold">€{planInfo.pricePerVehicle.toFixed(2)}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-              <Calendar className="h-5 w-5 text-blue-500" />
-              <div>
-                <p className="text-sm text-muted-foreground">Maandelijks</p>
-                <p className="font-semibold">€{monthlyTotalWithBTW.toFixed(2)} incl. BTW</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="flex gap-3 pt-4">
-          <Button variant="outline" onClick={onChangePlan}>
-            <Settings className="h-4 w-4 mr-2" />
-            Wijzig Plan
-          </Button>
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          De betaling vindt plaats als laatste stap in de Personeel tab, nadat u chauffeur logins heeft aangemaakt.
-        </p>
-      </CardContent>
-    </Card>
   );
 }

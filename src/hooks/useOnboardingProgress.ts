@@ -21,6 +21,7 @@ interface OnboardingProgress {
   getStepForTab: (tab: string) => OnboardingStep | undefined;
 }
 
+// Geoptimaliseerde 4-stappen flow
 const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   {
     id: 1,
@@ -31,38 +32,24 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
   {
     id: 2,
+    key: 'subscription',
+    title: 'Abonnement',
+    description: 'Kies uw plan en activeer uw abonnement.',
+    tab: 'subscription',
+  },
+  {
+    id: 3,
+    key: 'fleet',
+    title: 'Vloot & Personeel',
+    description: 'Voeg uw voertuigen en chauffeurs toe.',
+    tab: 'vehicles',
+  },
+  {
+    id: 4,
     key: 'api',
     title: 'API Koppelen',
     description: 'Verbind uw Chiron credentials voor de Vlaamse ritregistratie.',
     tab: 'api',
-  },
-  {
-    id: 3,
-    key: 'plan',
-    title: 'Plan Kiezen',
-    description: 'Kies het aantal voertuigen voor uw vloot.',
-    tab: 'subscription',
-  },
-  {
-    id: 4,
-    key: 'vehicles',
-    title: 'Voertuigen',
-    description: 'Voeg uw voertuigen toe en bevestig wanneer klaar.',
-    tab: 'vehicles',
-  },
-  {
-    id: 5,
-    key: 'personnel',
-    title: 'Personeel',
-    description: 'Registreer chauffeurs en bevestig wanneer klaar.',
-    tab: 'personnel',
-  },
-  {
-    id: 6,
-    key: 'activate',
-    title: 'Activeren & Betalen',
-    description: 'Maak driver app logins aan en activeer uw abonnement.',
-    tab: 'personnel',
   },
 ];
 
@@ -105,7 +92,7 @@ export function useOnboardingProgress(companyId: string, onComplete?: () => void
   const checkStepCompletion = useCallback(async () => {
     if (isDevMode) {
       // In dev mode, simulate some progress
-      setSteps(ONBOARDING_STEPS.map((s, i) => ({ ...s, isComplete: i < 2 })));
+      setSteps(ONBOARDING_STEPS.map((s, i) => ({ ...s, isComplete: i < 1 })));
       setIsLoading(false);
       return;
     }
@@ -118,10 +105,10 @@ export function useOnboardingProgress(companyId: string, onComplete?: () => void
         vehiclesResult,
         driversResult,
       ] = await Promise.all([
-        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal, exploitatievergunning_nummer, vehicles_setup_complete, drivers_setup_complete').eq('id', companyId).single(),
+        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal, exploitatievergunning_nummer').eq('id', companyId).single(),
         supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
-        supabase.from('vehicles').select('id, nummerplaat').eq('company_id', companyId),
-        supabase.from('drivers').select('id, user_id, bestuurderspasnummer').eq('company_id', companyId),
+        supabase.from('vehicles').select('id').eq('company_id', companyId),
+        supabase.from('drivers').select('id, user_id').eq('company_id', companyId),
       ]);
 
       const company = companyResult.data;
@@ -135,36 +122,31 @@ export function useOnboardingProgress(companyId: string, onComplete?: () => void
       // Step 1: Company - name, KBO, and exploitatievergunning nummer filled
       const step1Complete = !!(company?.name && company?.kbo_number && company?.exploitatievergunning_nummer);
 
-      // Step 2: API - Chiron credentials connected and active
+      // Step 2: Subscription - Plan selected AND (internal OR has active subscription)
+      // For now, we check if plan is selected. The subscription check happens in the UI
+      const step2Complete = !!company?.selected_plan_id || !!company?.is_internal;
+
+      // Step 3: Fleet & Personnel - At least 1 vehicle AND 1 driver with login
+      const hasVehicles = vehicles.length > 0;
+      const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
+      const step3Complete = hasVehicles && hasDriverWithLogin;
+
+      // Step 4: API - Chiron credentials connected and active (optional for completion)
       const chironActive = apiCreds.some(c => c.provider === 'chiron' && c.is_active);
-      const step2Complete = chironActive;
-
-      // Step 3: Plan selected OR internal account (bypasses Stripe)
-      const step3Complete = !!company?.selected_plan_id || !!company?.is_internal;
-
-      // Step 4: User has manually confirmed vehicles setup is complete
-      const step4Complete = !!company?.vehicles_setup_complete;
-
-      // Step 5: User has manually confirmed drivers setup is complete
-      const step5Complete = !!company?.drivers_setup_complete;
-
-      // Step 6: At least one driver has login (user_id)
-      const driversWithLogin = drivers.filter(d => d.user_id !== null);
-      const step6Complete = driversWithLogin.length > 0;
+      const step4Complete = chironActive;
 
       const completionStatus = [
         step1Complete,
         step2Complete,
         step3Complete,
         step4Complete,
-        step5Complete,
-        step6Complete,
       ];
 
-      const allComplete = completionStatus.every(Boolean);
+      // Onboarding is complete when first 3 steps are done (API is optional)
+      const allRequiredComplete = step1Complete && step2Complete && step3Complete;
 
-      // Send completion email only once when transitioning to complete state (and not already sent before)
-      if (allComplete && !previouslyComplete.current && !hasTriggeredCompletionEmail.current && company?.contact_email && !company?.onboarding_completed_at) {
+      // Send completion email only once when transitioning to complete state
+      if (allRequiredComplete && !previouslyComplete.current && !hasTriggeredCompletionEmail.current && company?.contact_email && !company?.onboarding_completed_at) {
         hasTriggeredCompletionEmail.current = true;
         
         // Update onboarding_completed_at in database
@@ -185,7 +167,7 @@ export function useOnboardingProgress(companyId: string, onComplete?: () => void
         onComplete?.();
       }
 
-      previouslyComplete.current = allComplete;
+      previouslyComplete.current = allRequiredComplete;
 
       setSteps(ONBOARDING_STEPS.map((s, i) => ({
         ...s,
@@ -222,8 +204,8 @@ export function useOnboardingProgress(companyId: string, onComplete?: () => void
   // Find current step (first incomplete step)
   const currentStep = steps.findIndex(s => !s.isComplete) + 1 || steps.length;
 
-  // Check if all steps complete
-  const isComplete = steps.every(s => s.isComplete);
+  // Check if required steps complete (first 3 steps)
+  const isComplete = steps.slice(0, 3).every(s => s.isComplete);
 
   // Get step for a specific tab
   const getStepForTab = (tab: string) => {

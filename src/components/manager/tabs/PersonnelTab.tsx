@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Edit, Key, Trash2, CreditCard, Loader2, Rocket, CheckCircle2, Mail } from 'lucide-react';
+import { Plus, Users, Edit, Key, Trash2, Loader2, CheckCircle2, Mail, ArrowRight } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
@@ -29,7 +28,7 @@ interface PersonnelTabProps {
   onStepComplete?: () => void;
   onNextStep?: () => void;
   showOnboardingCard?: boolean;
-  steps?: OnboardingStep[];
+  step?: OnboardingStep;
 }
 
 interface Driver {
@@ -54,7 +53,7 @@ export function PersonnelTab({
   onStepComplete, 
   onNextStep, 
   showOnboardingCard, 
-  steps 
+  step 
 }: PersonnelTabProps) {
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
@@ -65,21 +64,11 @@ export function PersonnelTab({
   const [deletingDriver, setDeletingDriver] = useState<Driver | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [generatingFor, setGeneratingFor] = useState<Driver | null>(null);
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
-  const [pricePerVehicle, setPricePerVehicle] = useState<number | null>(null);
   const [isInternal, setIsInternal] = useState(false);
-  const [driversSetupComplete, setDriversSetupComplete] = useState(false);
-  const [isSavingSetup, setIsSavingSetup] = useState(false);
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [resendingEmailFor, setResendingEmailFor] = useState<string | null>(null);
   const [companyName, setCompanyName] = useState<string>('');
 
-  const { subscribed, checkSubscription } = useSubscription();
-
-  // Get the personnel and activate steps
-  const personnelStep = steps?.find(s => s.key === 'personnel');
-  const activateStep = steps?.find(s => s.key === 'activate');
+  const { subscribed } = useSubscription();
 
   useEffect(() => {
     if (!isDevMode) {
@@ -90,7 +79,7 @@ export function PersonnelTab({
   const fetchData = async () => {
     const [driversResult, companyResult] = await Promise.all([
       supabase.from('drivers').select('*').eq('company_id', companyId).order('name'),
-      supabase.from('companies').select('name, estimated_vehicles, selected_plan_id, is_internal, drivers_setup_complete').eq('id', companyId).single(),
+      supabase.from('companies').select('name, is_internal').eq('id', companyId).single(),
     ]);
 
     if (driversResult.error) {
@@ -100,20 +89,7 @@ export function PersonnelTab({
     }
     
     setCompanyName(companyResult.data?.name || '');
-    setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
     setIsInternal(companyResult.data?.is_internal || false);
-    setDriversSetupComplete(companyResult.data?.drivers_setup_complete || false);
-
-    // Get price per vehicle from selected plan
-    if (companyResult.data?.selected_plan_id) {
-      const { data: planData } = await supabase
-        .from('pricing_plans')
-        .select('price_per_vehicle')
-        .eq('id', companyResult.data.selected_plan_id)
-        .single();
-      setPricePerVehicle(planData?.price_per_vehicle || null);
-    }
-
     setIsLoading(false);
   };
 
@@ -164,33 +140,6 @@ export function PersonnelTab({
     } finally {
       setIsDeleting(false);
       setDeletingDriver(null);
-    }
-  };
-
-  const handleSetupCompleteChange = async (checked: boolean) => {
-    if (isDevMode) {
-      setDriversSetupComplete(checked);
-      toast.success(checked ? t('manager.drivers.setupCompleted') : t('manager.drivers.setupUpdated'));
-      return;
-    }
-
-    setIsSavingSetup(true);
-    try {
-      const { error } = await supabase
-        .from('companies')
-        .update({ drivers_setup_complete: checked })
-        .eq('id', companyId);
-
-      if (error) throw error;
-
-      setDriversSetupComplete(checked);
-      toast.success(checked ? t('manager.drivers.setupCompleted') : t('manager.drivers.setupUpdated'));
-      onStepComplete?.();
-    } catch (error) {
-      console.error('Error updating setup status:', error);
-      toast.error(t('errors.generic'));
-    } finally {
-      setIsSavingSetup(false);
     }
   };
 
@@ -254,55 +203,6 @@ export function PersonnelTab({
   const hasDrivers = drivers.length > 0;
   const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
 
-  // Calculate monthly and yearly totals for payment
-  const monthlyTotal = estimatedVehicles && pricePerVehicle 
-    ? estimatedVehicles * pricePerVehicle 
-    : 0;
-  const BTW_RATE = 0.21;
-  const YEARLY_DISCOUNT = 0.17; // 17% korting voor jaarlijkse betaling
-  const monthlyTotalWithBTW = monthlyTotal * (1 + BTW_RATE);
-  const yearlyTotal = monthlyTotal * 12;
-  const yearlyTotalWithDiscount = yearlyTotal * (1 - YEARLY_DISCOUNT);
-  const yearlyTotalWithBTW = yearlyTotalWithDiscount * (1 + BTW_RATE);
-  const yearlySavings = (yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE);
-
-  // Handle payment checkout
-  const handlePaymentCheckout = async () => {
-    if (isDevMode) {
-      toast.success('Betaling voltooid (demo modus)');
-      return;
-    }
-
-    setIsProcessingPayment(true);
-    
-    try {
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        body: { vehicleCount: estimatedVehicles, companyId, billingCycle },
-      });
-
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      if (data?.url) {
-        window.open(data.url, '_blank');
-        toast.info(t('manager.payment.checkoutOpened'));
-        // Refresh subscription status after a delay
-        setTimeout(() => {
-          checkSubscription();
-        }, 2000);
-      }
-    } catch (error) {
-      console.error('Checkout error:', error);
-      toast.error(t('manager.payment.checkoutError'));
-    } finally {
-      setIsProcessingPayment(false);
-    }
-  };
-
-  // Show payment card only when driver has login and not yet subscribed
-  const showPaymentCard = hasDriverWithLogin && !subscribed && !isInternal && estimatedVehicles;
-
   if (isLoading) {
     return <div className="text-center py-8">{t('common.loading')}</div>;
   }
@@ -323,137 +223,20 @@ export function PersonnelTab({
 
   return (
     <div className="space-y-4">
-      {/* Onboarding Step Card - Personnel */}
-      {showOnboardingCard && personnelStep && !personnelStep.isComplete && (
+      {/* Onboarding Step Card */}
+      {showOnboardingCard && step && !step.isComplete && (
         <OnboardingStepCard
-          stepNumber={personnelStep.id}
-          totalSteps={6}
-          title={personnelStep.title}
-          description={personnelStep.description}
+          stepNumber={step.id}
+          totalSteps={4}
+          title={step.title}
+          description="Voeg chauffeurs toe en maak minstens 1 login aan om de onboarding te voltooien."
           checklist={[
             { label: t('manager.drivers.atLeast1Driver'), isComplete: hasDrivers },
-            { label: t('manager.drivers.confirmAllDrivers'), isComplete: driversSetupComplete },
-          ]}
-          isComplete={driversSetupComplete}
-        />
-      )}
-
-      {/* Onboarding Step Card - Activate */}
-      {showOnboardingCard && activateStep && personnelStep?.isComplete && !activateStep.isComplete && (
-        <OnboardingStepCard
-          stepNumber={activateStep.id}
-          totalSteps={6}
-          title={activateStep.title}
-          description={activateStep.description}
-          checklist={[
             { label: t('manager.drivers.atLeast1Login'), isComplete: hasDriverWithLogin },
-            { label: t('manager.drivers.subscriptionActivated'), isComplete: subscribed || isInternal },
           ]}
-          isComplete={hasDriverWithLogin && (subscribed || isInternal)}
-          tip={t('manager.drivers.createLogin')}
+          isComplete={hasDriverWithLogin}
+          tip="Klik op 'Maak Login' bij een actieve chauffeur om een app-login te genereren."
         />
-      )}
-
-      {/* Payment Card - Final Step */}
-      {showPaymentCard && (
-        <Card className="border-primary/30 bg-primary/5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Rocket className="h-5 w-5 text-primary" />
-              {t('manager.payment.readyToStart')}
-            </CardTitle>
-            <CardDescription>
-              {t('manager.payment.readyToStartDesc')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Billing Cycle Toggle */}
-            <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-lg">
-              <button
-                type="button"
-                onClick={() => setBillingCycle('monthly')}
-                className={`py-2.5 px-4 rounded-md text-sm font-medium transition-all ${
-                  billingCycle === 'monthly'
-                    ? 'bg-background shadow-sm text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {t('manager.payment.monthly')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle('yearly')}
-                className={`py-2.5 px-4 rounded-md text-sm font-medium transition-all ${
-                  billingCycle === 'yearly'
-                    ? 'bg-background shadow-sm text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {t('manager.payment.yearly')}
-                <span className="ml-1.5 text-xs text-green-600 font-semibold">-17%</span>
-              </button>
-            </div>
-
-            {/* Price Display */}
-            <div className={`rounded-lg p-4 text-center ${billingCycle === 'yearly' ? 'bg-primary/10 border border-primary/20' : 'bg-muted/50'}`}>
-              {billingCycle === 'monthly' ? (
-                <>
-                  <p className="text-3xl font-bold">€{monthlyTotalWithBTW.toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground">{t('manager.payment.perMonth')}</p>
-                </>
-              ) : (
-                <>
-                  <p className="text-3xl font-bold text-primary">€{(yearlyTotalWithBTW / 12).toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground">{t('manager.payment.perMonth')}</p>
-                  <p className="text-sm text-green-600 font-medium mt-1">
-                    {t('manager.payment.savePerYear', { amount: yearlySavings.toFixed(2) })}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    €{yearlyTotalWithBTW.toFixed(2)} {t('manager.payment.billedYearly')}
-                  </p>
-                </>
-              )}
-            </div>
-
-            {/* Price Breakdown */}
-            <div className="rounded-lg bg-muted/30 p-3 text-sm space-y-1">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">
-                  {estimatedVehicles} {estimatedVehicles === 1 ? t('manager.payment.vehicle') : t('manager.payment.vehicles')} × €{pricePerVehicle?.toFixed(2)}
-                </span>
-                <span>€{monthlyTotal.toFixed(2)} {t('manager.payment.exclBTW')}</span>
-              </div>
-              {billingCycle === 'yearly' && (
-                <div className="flex justify-between text-green-600">
-                  <span>{t('manager.payment.yearlyDiscount')}</span>
-                  <span>-€{((yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE)).toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-
-            <Button
-              onClick={handlePaymentCheckout}
-              disabled={isProcessingPayment}
-              className="w-full"
-              size="lg"
-            >
-              {isProcessingPayment ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  {t('manager.payment.preparing')}
-                </>
-              ) : (
-                <>
-                  <CreditCard className="h-4 w-4 mr-2" />
-                  {t('manager.payment.activate')} €{billingCycle === 'monthly' 
-                    ? monthlyTotalWithBTW.toFixed(2)
-                    : yearlyTotalWithBTW.toFixed(2)
-                  }/{billingCycle === 'monthly' ? t('manager.payment.monthly').toLowerCase() : t('manager.payment.yearly').toLowerCase()}
-                </>
-              )}
-            </Button>
-          </CardContent>
-        </Card>
       )}
 
       <div className="flex items-center justify-between">
@@ -545,24 +328,24 @@ export function PersonnelTab({
         </div>
       )}
 
-      {/* Setup Complete Confirmation */}
-      {hasDrivers && (
-        <Card className={driversSetupComplete ? 'border-green-500/30 bg-green-500/5' : 'border-primary/30 bg-primary/5'}>
+      {/* Onboarding Complete CTA */}
+      {hasDriverWithLogin && onNextStep && (
+        <Card className="border-green-500/30 bg-green-500/5">
           <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <Checkbox 
-                id="drivers-complete"
-                checked={driversSetupComplete}
-                onCheckedChange={handleSetupCompleteChange}
-                disabled={isSavingSetup}
-              />
-              <label 
-                htmlFor="drivers-complete" 
-                className="flex items-center gap-2 cursor-pointer text-sm font-medium"
-              >
-                {driversSetupComplete && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-                {t('manager.drivers.setupComplete')}
-              </label>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-green-500" />
+                <div>
+                  <span className="font-medium">Onboarding bijna voltooid!</span>
+                  <p className="text-sm text-muted-foreground">
+                    De API koppeling is optioneel en kan later worden ingesteld.
+                  </p>
+                </div>
+              </div>
+              <Button variant="outline" onClick={onNextStep}>
+                API Koppelen (optioneel)
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
             </div>
           </CardContent>
         </Card>
