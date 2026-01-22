@@ -712,6 +712,31 @@
       "setupCompleted": "Configuration des affectations terminée !",
       "statusUpdated": "Statut mis à jour"
     },
+    "personnel": {
+      "title": "Chauffeurs",
+      "addDriver": "Ajouter un Chauffeur",
+      "noDrivers": "Aucun chauffeur ajouté",
+      "selectPlanFirst": "Veuillez d'abord sélectionner un abonnement pour ajouter des chauffeurs.",
+      "deleted": "Chauffeur supprimé",
+      "deleteError": "Impossible de supprimer le chauffeur",
+      "loadError": "Impossible de charger les chauffeurs",
+      "confirmDelete": "Supprimer le chauffeur ?",
+      "deleteWarning": "Êtes-vous sûr de vouloir supprimer {{name}} ? Cela supprimera également toutes les affectations.",
+      "generateCredentials": "Générer un login",
+      "resendEmail": "Renvoyer l'e-mail",
+      "emailResent": "E-mail renvoyé"
+    },
+    "fleet": {
+      "title": "Flotte",
+      "vehicles": "Véhicules",
+      "personnel": "Chauffeurs",
+      "assignments": "Affectations",
+      "selectPlanFirst": "Veuillez d'abord sélectionner un abonnement pour gérer votre flotte.",
+      "addVehicle": "Au moins 1 véhicule ajouté",
+      "addDriverWithLogin": "Au moins 1 chauffeur avec login d'application",
+      "createAssignment": "Affectation chauffeur-véhicule créée",
+      "goToApi": "Aller à la connexion API"
+    },
     "payment": {
       "readyToStart": "Prêt à démarrer !",
       "readyToStartDesc": "Toutes les étapes sont terminées. Activez votre abonnement pour commencer l'enregistrement des trajets.",
