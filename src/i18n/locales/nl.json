@@ -629,6 +629,12 @@
       "stepOf": "Stap {{current}} van {{total}}",
       "goToNextStep": "Ga naar volgende stap"
     },
+    "onboardingProgress": {
+      "welcome": "Welkom bij APEX Tracker! Voltooi de setup om te beginnen",
+      "stepsCompleted": "{{completed}} van {{total}} stappen voltooid",
+      "apiConnected": "API gekoppeld",
+      "optional": "optioneel"
+    },
     "rides": {
       "title": "Ritgeschiedenis",
       "rideNumber": "Ritnummer",

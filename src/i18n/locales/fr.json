@@ -629,6 +629,12 @@
       "stepOf": "Étape {{current}} sur {{total}}",
       "goToNextStep": "Aller à l'étape suivante"
     },
+    "onboardingProgress": {
+      "welcome": "Bienvenue sur APEX Tracker ! Terminez la configuration pour commencer",
+      "stepsCompleted": "{{completed}} sur {{total}} étapes terminées",
+      "apiConnected": "API connectée",
+      "optional": "optionnel"
+    },
     "rides": {
       "title": "Historique des trajets",
       "rideNumber": "Numéro de trajet",
