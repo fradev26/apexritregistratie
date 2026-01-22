@@ -611,6 +611,10 @@
       "totalRides": "Total des trajets",
       "onTheRoad": "actuellement en route"
     },
+    "onboarding": {
+      "stepOf": "Étape {{current}} sur {{total}}",
+      "goToNextStep": "Aller à l'étape suivante"
+    },
     "rides": {
       "title": "Historique des trajets",
       "rideNumber": "Numéro de trajet",
