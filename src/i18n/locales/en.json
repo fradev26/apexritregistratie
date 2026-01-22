@@ -650,7 +650,9 @@
         "vehicles": "Vehicles",
         "assignments": "Assignments",
         "settings": "Settings"
-      }
+      },
+      "skipToContent": "Skip to main content",
+      "fleet": "Fleet"
     },
     "onboarding": {
       "stepOf": "Step {{current}} of {{total}}",

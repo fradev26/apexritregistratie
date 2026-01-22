@@ -650,7 +650,9 @@
         "vehicles": "Véhicules",
         "assignments": "Affectations",
         "settings": "Paramètres"
-      }
+      },
+      "skipToContent": "Aller au contenu principal",
+      "fleet": "Flotte"
     },
     "onboarding": {
       "stepOf": "Étape {{current}} sur {{total}}",

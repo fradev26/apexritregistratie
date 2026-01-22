@@ -650,7 +650,9 @@
         "vehicles": "Voertuigen",
         "assignments": "Toewijzingen",
         "settings": "Instellingen"
-      }
+      },
+      "skipToContent": "Ga naar hoofdinhoud",
+      "fleet": "Vloot"
     },
     "onboarding": {
       "stepOf": "Stap {{current}} van {{total}}",
