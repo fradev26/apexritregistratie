@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -29,6 +30,7 @@ export function EditCredentialsDialog({
   environment,
   onSaved,
 }: EditCredentialsDialogProps) {
+  const { t } = useTranslation();
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
@@ -41,7 +43,6 @@ export function EditCredentialsDialog({
 
   const isTest = environment === 'test';
   const platformUrl = isTest ? 'https://chiron-acc.vlaanderen.be' : 'https://chiron.vlaanderen.be';
-  const platformName = isTest ? 'Testplatform' : 'Productieplatform';
 
   const handleClose = () => {
     setForm({ client_id: '', client_secret: '' });
@@ -52,7 +53,7 @@ export function EditCredentialsDialog({
 
   const testConnection = async () => {
     if (!form.client_id || !form.client_secret) {
-      toast.error('Vul Client ID en Secret in');
+      toast.error(t('manager.editCredentials.fillBoth'));
       return;
     }
 
@@ -74,15 +75,15 @@ export function EditCredentialsDialog({
 
       if (data.success) {
         setConnectionStatus('success');
-        toast.success('Credentials zijn geldig!');
+        toast.success(t('manager.editCredentials.credentialsValid'));
       } else {
         setConnectionStatus('error');
-        toast.error(data.error || 'Credentials zijn ongeldig');
+        toast.error(data.error || t('manager.editCredentials.credentialsInvalid'));
       }
     } catch (error) {
       console.error('Test error:', error);
       setConnectionStatus('error');
-      toast.error('Kon verbinding niet testen');
+      toast.error(t('manager.editCredentials.testError'));
     } finally {
       setTestingConnection(false);
     }
@@ -90,12 +91,12 @@ export function EditCredentialsDialog({
 
   const saveCredentials = async () => {
     if (!form.client_id || !form.client_secret) {
-      toast.error('Vul Client ID en Secret in');
+      toast.error(t('manager.editCredentials.fillBoth'));
       return;
     }
 
     if (connectionStatus !== 'success') {
-      toast.error('Test eerst de verbinding');
+      toast.error(t('manager.editCredentials.testFirst'));
       return;
     }
 
@@ -122,12 +123,12 @@ export function EditCredentialsDialog({
         throw new Error(result.error || 'Failed to save credentials');
       }
 
-      toast.success('Credentials succesvol bijgewerkt!');
+      toast.success(t('manager.editCredentials.saved'));
       onSaved();
       handleClose();
     } catch (error) {
       console.error('Save error:', error);
-      toast.error('Kon credentials niet opslaan');
+      toast.error(t('manager.editCredentials.saveError'));
     } finally {
       setIsSaving(false);
     }
@@ -138,10 +139,10 @@ export function EditCredentialsDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isTest ? 'Test' : 'Productie'} Credentials Bewerken
+            {t(`manager.editCredentials.title.${environment}`)}
           </DialogTitle>
           <DialogDescription>
-            Voer nieuwe credentials in voor de {isTest ? 'test' : 'productie'}-omgeving.
+            {t(`manager.editCredentials.description.${environment}`)}
           </DialogDescription>
         </DialogHeader>
 
@@ -152,12 +153,12 @@ export function EditCredentialsDialog({
             onClick={() => window.open(platformUrl, '_blank')}
           >
             <ExternalLink className="h-4 w-4" />
-            Open Chiron {platformName}
+            {t(`manager.editCredentials.openPlatform.${environment}`)}
           </Button>
 
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="edit-client-id">Client ID</Label>
+              <Label htmlFor="edit-client-id">{t('manager.credentials.clientId')}</Label>
               <Input
                 id="edit-client-id"
                 value={form.client_id}
@@ -165,12 +166,12 @@ export function EditCredentialsDialog({
                   setForm({ ...form, client_id: e.target.value });
                   setConnectionStatus(null);
                 }}
-                placeholder="Uw Client ID"
+                placeholder={t('manager.editCredentials.clientIdPlaceholder')}
               />
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="edit-client-secret">Client Secret</Label>
+              <Label htmlFor="edit-client-secret">{t('manager.credentials.clientSecret')}</Label>
               <div className="relative">
                 <Input
                   id="edit-client-secret"
@@ -180,7 +181,7 @@ export function EditCredentialsDialog({
                     setForm({ ...form, client_secret: e.target.value });
                     setConnectionStatus(null);
                   }}
-                  placeholder="Uw Client Secret"
+                  placeholder={t('manager.editCredentials.clientSecretPlaceholder')}
                 />
                 <Button
                   type="button"
@@ -199,7 +200,7 @@ export function EditCredentialsDialog({
             <Alert className="border-green-300 bg-green-100/50 dark:border-green-800 dark:bg-green-900/20">
               <CheckCircle2 className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-800 dark:text-green-200">
-                Credentials zijn geverifieerd!
+                {t('manager.editCredentials.verified')}
               </AlertDescription>
             </Alert>
           )}
@@ -208,7 +209,7 @@ export function EditCredentialsDialog({
             <Alert className="border-destructive bg-destructive/10">
               <XCircle className="h-4 w-4 text-destructive" />
               <AlertDescription className="text-destructive">
-                Credentials zijn ongeldig. Controleer uw gegevens.
+                {t('manager.editCredentials.invalidCheck')}
               </AlertDescription>
             </Alert>
           )}
@@ -223,10 +224,10 @@ export function EditCredentialsDialog({
               {testingConnection ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Testen...
+                  {t('manager.editCredentials.testing')}
                 </>
               ) : (
-                'Test Verbinding'
+                t('manager.editCredentials.testConnection')
               )}
             </Button>
             <Button
@@ -242,10 +243,10 @@ export function EditCredentialsDialog({
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Opslaan...
+                  {t('common.saving')}
                 </>
               ) : (
-                'Opslaan'
+                t('common.save')
               )}
             </Button>
           </div>

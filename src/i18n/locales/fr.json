@@ -768,7 +768,36 @@
       "copiedBtn": "Copié",
       "close": "Fermer",
       "hidePassword": "Masquer le mot de passe",
-      "showPassword": "Afficher le mot de passe"
+      "showPassword": "Afficher le mot de passe",
+      "clientId": "Client ID",
+      "clientSecret": "Client Secret"
+    },
+    "editCredentials": {
+      "title": {
+        "test": "Modifier les identifiants de test",
+        "production": "Modifier les identifiants de production"
+      },
+      "description": {
+        "test": "Entrez de nouveaux identifiants pour l'environnement de test.",
+        "production": "Entrez de nouveaux identifiants pour l'environnement de production."
+      },
+      "openPlatform": {
+        "test": "Ouvrir la plateforme de test Chiron",
+        "production": "Ouvrir la plateforme de production Chiron"
+      },
+      "clientIdPlaceholder": "Votre Client ID",
+      "clientSecretPlaceholder": "Votre Client Secret",
+      "fillBoth": "Veuillez remplir Client ID et Secret",
+      "credentialsValid": "Les identifiants sont valides !",
+      "credentialsInvalid": "Les identifiants sont invalides",
+      "testError": "Impossible de tester la connexion",
+      "testFirst": "Veuillez d'abord tester la connexion",
+      "saved": "Identifiants mis à jour avec succès !",
+      "saveError": "Impossible d'enregistrer les identifiants",
+      "verified": "Les identifiants sont vérifiés !",
+      "invalidCheck": "Les identifiants sont invalides. Veuillez vérifier vos informations.",
+      "testing": "Test en cours...",
+      "testConnection": "Tester la connexion"
     },
     "fleet": {
       "title": "Flotte",
