@@ -21,34 +21,34 @@ interface OnboardingProgress {
   getStepForTab: (tab: string) => OnboardingStep | undefined;
 }
 
-// Geoptimaliseerde 4-stappen flow
+// Optimized 4-step flow with i18n keys
 const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   {
     id: 1,
     key: 'company',
-    title: 'Bedrijfsgegevens',
-    description: 'Vul uw bedrijfsgegevens en exploitatievergunning nummer in.',
+    title: 'manager.onboardingProgress.steps.company.title',
+    description: 'manager.onboardingProgress.steps.company.description',
     tab: 'company',
   },
   {
     id: 2,
     key: 'subscription',
-    title: 'Abonnement',
-    description: 'Kies uw plan en activeer uw abonnement.',
+    title: 'manager.onboardingProgress.steps.subscription.title',
+    description: 'manager.onboardingProgress.steps.subscription.description',
     tab: 'subscription',
   },
   {
     id: 3,
     key: 'fleet',
-    title: 'Vloot & Personeel',
-    description: 'Voeg uw voertuigen en chauffeurs toe.',
+    title: 'manager.onboardingProgress.steps.fleet.title',
+    description: 'manager.onboardingProgress.steps.fleet.description',
     tab: 'fleet',
   },
   {
     id: 4,
     key: 'api',
-    title: 'API Koppelen',
-    description: 'Verbind uw Chiron credentials voor de Vlaamse ritregistratie.',
+    title: 'manager.onboardingProgress.steps.api.title',
+    description: 'manager.onboardingProgress.steps.api.description',
     tab: 'api',
   },
 ];
