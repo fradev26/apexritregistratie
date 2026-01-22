@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,7 @@ export function GenerateCredentialsDialog({
   onSuccess,
   driver,
 }: GenerateCredentialsDialogProps) {
+  const { t } = useTranslation();
   const [password, setPassword] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
@@ -58,7 +60,7 @@ export function GenerateCredentialsDialog({
 
   const handleGenerate = async () => {
     if (!driver || !password) {
-      toast.error('Voer een wachtwoord in');
+      toast.error(t('manager.credentials.passwordRequired'));
       return;
     }
 
@@ -88,10 +90,10 @@ export function GenerateCredentialsDialog({
       // Check if email was sent
       setEmailSent(data?.emailSent === true);
 
-      toast.success('Login aangemaakt en email verzonden naar chauffeur');
+      toast.success(t('manager.credentials.created'));
     } catch (error: any) {
       console.error('Generate error:', error);
-      toast.error(error.message || 'Kon login niet aanmaken');
+      toast.error(error.message || t('manager.credentials.createError'));
     } finally {
       setIsGenerating(false);
     }
@@ -100,11 +102,11 @@ export function GenerateCredentialsDialog({
   const handleCopy = useCallback(async () => {
     if (!credentials) return;
     
-    const text = `APEX Tracker Login\nE-mail: ${credentials.email}\nWachtwoord: ${credentials.password}`;
+    const text = `APEX Tracker Login\n${t('manager.personnel.email')}: ${credentials.email}\n${t('manager.credentials.password')}: ${credentials.password}`;
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    toast.success('Gekopieerd naar klembord');
+    toast.success(t('manager.credentials.copied'));
     
     // Security: Clear clipboard after 30 seconds
     if (clipboardTimeout) {
@@ -113,13 +115,13 @@ export function GenerateCredentialsDialog({
     const timeout = setTimeout(async () => {
       try {
         await navigator.clipboard.writeText('');
-        toast.info('Klembord gewist voor veiligheid');
+        toast.info(t('manager.credentials.clipboardCleared'));
       } catch {
         // Clipboard API might not be available
       }
     }, 30000);
     setClipboardTimeout(timeout);
-  }, [credentials, clipboardTimeout]);
+  }, [credentials, clipboardTimeout, t]);
 
   const handleClose = useCallback(() => {
     setPassword('');
@@ -145,42 +147,42 @@ export function GenerateCredentialsDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Key className="h-5 w-5" />
-            Login Aanmaken
+            {t('manager.credentials.title')}
           </DialogTitle>
           <DialogDescription>
-            Maak inloggegevens aan voor {driver.name}
+            {t('manager.credentials.createFor', { name: driver.name })}
           </DialogDescription>
         </DialogHeader>
 
         {!credentials ? (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>E-mail</Label>
+              <Label>{t('manager.personnel.email')}</Label>
               <Input value={driver.email} disabled />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Wachtwoord</Label>
+              <Label htmlFor="password">{t('manager.credentials.password')}</Label>
               <div className="flex gap-2">
                 <Input
                   id="password"
                   type="text"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Voer wachtwoord in"
+                  placeholder={t('manager.credentials.enterPassword')}
                 />
                 <Button type="button" variant="outline" onClick={generatePassword}>
-                  Genereer
+                  {t('manager.credentials.generate')}
                 </Button>
               </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={handleClose}>
-                Annuleren
+                {t('common.cancel')}
               </Button>
               <Button onClick={handleGenerate} disabled={isGenerating || !password}>
-                {isGenerating ? 'Aanmaken...' : 'Login Aanmaken'}
+                {isGenerating ? t('manager.credentials.creating') : t('manager.credentials.create')}
               </Button>
             </div>
           </div>
@@ -190,18 +192,18 @@ export function GenerateCredentialsDialog({
               <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 flex items-start gap-3">
                 <Mail className="h-5 w-5 text-green-600 mt-0.5" />
                 <div>
-                  <p className="font-medium text-green-600">Email verzonden!</p>
+                  <p className="font-medium text-green-600">{t('manager.credentials.emailSent')}</p>
                   <p className="text-sm text-muted-foreground">
-                    De inloggegevens zijn automatisch naar {credentials.email} gestuurd.
+                    {t('manager.credentials.emailSentDesc', { email: credentials.email })}
                   </p>
                 </div>
               </div>
             )}
             
             <div className="bg-muted rounded-lg p-4 space-y-2">
-              <p className="text-sm text-muted-foreground">E-mail:</p>
+              <p className="text-sm text-muted-foreground">{t('manager.personnel.email')}:</p>
               <p className="font-mono">{credentials.email}</p>
-              <p className="text-sm text-muted-foreground mt-2">Wachtwoord:</p>
+              <p className="text-sm text-muted-foreground mt-2">{t('manager.credentials.password')}:</p>
               <div className="flex items-center gap-2">
                 <p className="font-mono flex-1">
                   {showPassword ? credentials.password : '••••••••••••'}
@@ -210,7 +212,7 @@ export function GenerateCredentialsDialog({
                   variant="ghost"
                   size="icon"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Verberg wachtwoord' : 'Toon wachtwoord'}
+                  aria-label={showPassword ? t('manager.credentials.hidePassword') : t('manager.credentials.showPassword')}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
@@ -218,7 +220,7 @@ export function GenerateCredentialsDialog({
             </div>
 
             <p className="text-sm text-yellow-600 dark:text-yellow-500">
-              ⚠️ Het wachtwoord wordt hier eenmalig getoond voor uw administratie.
+              ⚠️ {t('manager.credentials.passwordWarning')}
             </p>
 
             <div className="flex justify-end gap-2">
@@ -226,16 +228,16 @@ export function GenerateCredentialsDialog({
                 {copied ? (
                   <>
                     <Check className="h-4 w-4 mr-2" />
-                    Gekopieerd
+                    {t('manager.credentials.copiedBtn')}
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4 mr-2" />
-                    Kopiëren
+                    {t('manager.credentials.copy')}
                   </>
                 )}
               </Button>
-              <Button onClick={handleClose}>Sluiten</Button>
+              <Button onClick={handleClose}>{t('manager.credentials.close')}</Button>
             </div>
           </div>
         )}

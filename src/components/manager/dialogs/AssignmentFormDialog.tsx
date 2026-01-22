@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -40,6 +41,7 @@ export function AssignmentFormDialog({
   onSuccess,
   companyId,
 }: AssignmentFormDialogProps) {
+  const { t } = useTranslation();
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedDriver, setSelectedDriver] = useState('');
@@ -86,7 +88,7 @@ export function AssignmentFormDialog({
 
   const handleSubmit = async () => {
     if (!selectedDriver || !selectedVehicle) {
-      toast.error('Selecteer een chauffeur en voertuig');
+      toast.error(t('manager.assignments.selectBoth'));
       return;
     }
 
@@ -101,13 +103,13 @@ export function AssignmentFormDialog({
 
       if (error) throw error;
 
-      toast.success('Toewijzing aangemaakt');
+      toast.success(t('manager.assignments.created'));
       setSelectedDriver('');
       setSelectedVehicle('');
       onSuccess();
     } catch (error) {
       console.error('Save error:', error);
-      toast.error('Kon toewijzing niet aanmaken');
+      toast.error(t('manager.assignments.createError'));
     } finally {
       setIsSaving(false);
     }
@@ -117,23 +119,23 @@ export function AssignmentFormDialog({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nieuwe Toewijzing</DialogTitle>
+          <DialogTitle>{t('manager.assignments.newAssignment')}</DialogTitle>
         </DialogHeader>
 
         {isLoading ? (
-          <div className="py-8 text-center">Laden...</div>
+          <div className="py-8 text-center">{t('common.loading')}</div>
         ) : (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Chauffeur</Label>
+              <Label>{t('manager.personnel.title')}</Label>
               <Select value={selectedDriver} onValueChange={setSelectedDriver}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer een chauffeur" />
+                  <SelectValue placeholder={t('manager.assignments.selectDriver')} />
                 </SelectTrigger>
                 <SelectContent>
                   {drivers.length === 0 ? (
                     <SelectItem value="none" disabled>
-                      Geen beschikbare chauffeurs
+                      {t('manager.assignments.noAvailableDrivers')}
                     </SelectItem>
                   ) : (
                     drivers.map((driver) => (
@@ -146,21 +148,21 @@ export function AssignmentFormDialog({
               </Select>
               {drivers.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Geen beschikbare chauffeurs gevonden
+                  {t('manager.assignments.noAvailableDrivers')}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label>Voertuig</Label>
+              <Label>{t('manager.vehicles.title')}</Label>
               <Select value={selectedVehicle} onValueChange={setSelectedVehicle}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer een voertuig" />
+                  <SelectValue placeholder={t('manager.assignments.selectVehicle')} />
                 </SelectTrigger>
                 <SelectContent>
                   {vehicles.length === 0 ? (
                     <SelectItem value="none" disabled>
-                      Geen beschikbare voertuigen
+                      {t('manager.assignments.noAvailableVehicles')}
                     </SelectItem>
                   ) : (
                     vehicles.map((vehicle) => (
@@ -173,20 +175,20 @@ export function AssignmentFormDialog({
               </Select>
               {vehicles.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Geen beschikbare voertuigen gevonden
+                  {t('manager.assignments.noAvailableVehicles')}
                 </p>
               )}
             </div>
 
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={onClose}>
-                Annuleren
+                {t('common.cancel')}
               </Button>
               <Button
                 onClick={handleSubmit}
                 disabled={isSaving || !selectedDriver || !selectedVehicle}
               >
-                {isSaving ? 'Aanmaken...' : 'Toewijzing Aanmaken'}
+                {isSaving ? t('common.saving') : t('manager.assignments.addAssignment')}
               </Button>
             </div>
           </div>

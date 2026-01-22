@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ export function DriverFormDialog({
   companyId,
   driver,
 }: DriverFormDialogProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [bestuurderspasnummer, setBestuurderspasnummer] = useState('');
@@ -52,7 +54,7 @@ export function DriverFormDialog({
     e.preventDefault();
     
     if (!name || !email || !bestuurderspasnummer) {
-      toast.error('Vul naam, e-mail en bestuurderspasnummer in');
+      toast.error(t('manager.personnel.requiredFields'));
       return;
     }
 
@@ -70,7 +72,7 @@ export function DriverFormDialog({
           .eq('id', driver.id);
 
         if (error) throw error;
-        toast.success('Chauffeur bijgewerkt');
+        toast.success(t('manager.personnel.updated'));
       } else {
         const { error } = await supabase
           .from('drivers')
@@ -83,13 +85,13 @@ export function DriverFormDialog({
           });
 
         if (error) throw error;
-        toast.success('Chauffeur toegevoegd');
+        toast.success(t('manager.personnel.added'));
       }
 
       onSuccess();
     } catch (error) {
       console.error('Save error:', error);
-      toast.error('Kon chauffeur niet opslaan');
+      toast.error(t('manager.personnel.saveError'));
     } finally {
       setIsSaving(false);
     }
@@ -100,14 +102,14 @@ export function DriverFormDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {driver ? 'Chauffeur Bewerken' : 'Nieuwe Chauffeur'}
+            {driver ? t('manager.personnel.editDriver') : t('manager.personnel.newDriver')}
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Naam *</Label>
+              <Label htmlFor="name">{t('manager.personnel.name')} *</Label>
               <Input
                 id="name"
                 value={name}
@@ -116,7 +118,7 @@ export function DriverFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail *</Label>
+              <Label htmlFor="email">{t('manager.personnel.email')} *</Label>
               <Input
                 id="email"
                 type="email"
@@ -126,7 +128,7 @@ export function DriverFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pass">Bestuurderspasnummer *</Label>
+              <Label htmlFor="pass">{t('manager.personnel.driverPass')} *</Label>
               <Input
                 id="pass"
                 value={bestuurderspasnummer}
@@ -138,7 +140,7 @@ export function DriverFormDialog({
           </div>
 
           <Button type="submit" disabled={isSaving} className="w-full">
-            {isSaving ? 'Opslaan...' : 'Opslaan'}
+            {isSaving ? t('common.saving') : t('common.save')}
           </Button>
         </form>
       </DialogContent>
