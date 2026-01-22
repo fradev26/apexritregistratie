@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +27,7 @@ export function ProductionCredentialsForm({
   companyId, 
   onProductionActivated 
 }: ProductionCredentialsFormProps) {
+  const { t } = useTranslation();
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
@@ -38,7 +40,7 @@ export function ProductionCredentialsForm({
 
   const testConnection = async () => {
     if (!form.client_id || !form.client_secret) {
-      toast.error('Vul Client ID en Secret in');
+      toast.error(t('manager.production.errors.fillBoth'));
       return;
     }
 
@@ -61,15 +63,15 @@ export function ProductionCredentialsForm({
 
       if (data.success) {
         setConnectionStatus('success');
-        toast.success('Productie credentials zijn geldig!');
+        toast.success(t('manager.production.toasts.credentialsValid'));
       } else {
         setConnectionStatus('error');
-        toast.error(data.error || 'Credentials zijn ongeldig');
+        toast.error(data.error || t('manager.production.toasts.credentialsInvalid'));
       }
     } catch (error) {
       console.error('Test error:', error);
       setConnectionStatus('error');
-      toast.error('Kon verbinding niet testen');
+      toast.error(t('manager.production.errors.testConnection'));
     } finally {
       setTestingConnection(false);
     }
@@ -77,12 +79,12 @@ export function ProductionCredentialsForm({
 
   const activateProduction = async () => {
     if (!form.client_id || !form.client_secret) {
-      toast.error('Vul Client ID en Secret in');
+      toast.error(t('manager.production.errors.fillBoth'));
       return;
     }
 
     if (connectionStatus !== 'success') {
-      toast.error('Test eerst de verbinding');
+      toast.error(t('manager.production.errors.testFirst'));
       return;
     }
 
@@ -110,11 +112,11 @@ export function ProductionCredentialsForm({
         throw new Error(result.error || 'Failed to save credentials');
       }
 
-      toast.success('Productie geactiveerd! Uw ritten worden nu naar Chiron verzonden.');
+      toast.success(t('manager.production.toasts.activated'));
       onProductionActivated();
     } catch (error) {
       console.error('Save error:', error);
-      toast.error('Kon productie niet activeren');
+      toast.error(t('manager.production.errors.activateFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -125,18 +127,17 @@ export function ProductionCredentialsForm({
       <CardHeader>
         <div className="flex items-center gap-2">
           <Rocket className="h-5 w-5 text-amber-600" />
-          <CardTitle className="text-lg">Stap 3: Productie Credentials</CardTitle>
+          <CardTitle className="text-lg">{t('manager.production.title')}</CardTitle>
         </div>
         <CardDescription>
-          Voer uw productie-credentials in om over te schakelen naar de productie-omgeving.
+          {t('manager.production.description')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Alert className="border-amber-300 bg-amber-100/50 dark:border-amber-800 dark:bg-amber-900/20">
           <AlertTriangle className="h-4 w-4 text-amber-600" />
           <AlertDescription className="text-amber-800 dark:text-amber-200">
-            <strong>Let op:</strong> U heeft NIEUWE credentials nodig voor de productie-omgeving. 
-            Uw test-credentials werken NIET in productie!
+            <strong>{t('manager.production.warning.title')}</strong> {t('manager.production.warning.message')}
           </AlertDescription>
         </Alert>
 
@@ -146,12 +147,12 @@ export function ProductionCredentialsForm({
           onClick={() => window.open('https://chiron.vlaanderen.be', '_blank')}
         >
           <ExternalLink className="h-4 w-4" />
-          Open Chiron Productieplatform (chiron.vlaanderen.be)
+          {t('manager.production.openPlatform')}
         </Button>
 
         <div className="grid gap-4 pt-2">
           <div className="grid gap-2">
-            <Label htmlFor="prod-client-id">Productie Client ID</Label>
+            <Label htmlFor="prod-client-id">{t('manager.production.clientId')}</Label>
             <Input
               id="prod-client-id"
               value={form.client_id}
@@ -159,12 +160,12 @@ export function ProductionCredentialsForm({
                 setForm({ ...form, client_id: e.target.value });
                 setConnectionStatus(null);
               }}
-              placeholder="Uw productie Client ID"
+              placeholder={t('manager.production.clientIdPlaceholder')}
             />
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="prod-client-secret">Productie Client Secret</Label>
+            <Label htmlFor="prod-client-secret">{t('manager.production.clientSecret')}</Label>
             <div className="relative">
               <Input
                 id="prod-client-secret"
@@ -174,7 +175,7 @@ export function ProductionCredentialsForm({
                   setForm({ ...form, client_secret: e.target.value });
                   setConnectionStatus(null);
                 }}
-                placeholder="Uw productie Client Secret"
+                placeholder={t('manager.production.clientSecretPlaceholder')}
               />
               <Button
                 type="button"
@@ -193,7 +194,7 @@ export function ProductionCredentialsForm({
           <Alert className="border-green-300 bg-green-100/50 dark:border-green-800 dark:bg-green-900/20">
             <CheckCircle2 className="h-4 w-4 text-green-600" />
             <AlertDescription className="text-green-800 dark:text-green-200">
-              Productie credentials zijn geverifieerd!
+              {t('manager.production.verified')}
             </AlertDescription>
           </Alert>
         )}
@@ -202,7 +203,7 @@ export function ProductionCredentialsForm({
           <Alert className="border-destructive bg-destructive/10">
             <XCircle className="h-4 w-4 text-destructive" />
             <AlertDescription className="text-destructive">
-              Credentials zijn ongeldig. Controleer of u de juiste productie-credentials gebruikt.
+              {t('manager.production.invalidCredentials')}
             </AlertDescription>
           </Alert>
         )}
@@ -216,10 +217,10 @@ export function ProductionCredentialsForm({
             {testingConnection ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Testen...
+                {t('manager.production.testing')}
               </>
             ) : (
-              'Test Productie Verbinding'
+              t('manager.production.testConnection')
             )}
           </Button>
           <Button
@@ -235,12 +236,12 @@ export function ProductionCredentialsForm({
             {isSaving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Activeren...
+                {t('manager.production.activating')}
               </>
             ) : (
               <>
                 <Rocket className="h-4 w-4" />
-                Activeer Productie
+                {t('manager.production.activateProduction')}
               </>
             )}
           </Button>
