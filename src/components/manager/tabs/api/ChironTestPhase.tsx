@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { TestRideProgress } from './TestRideProgress';
 import { ProductionCredentialsForm } from './ProductionCredentialsForm';
 import { useChironTestPhase } from '@/hooks/useChironTestPhase';
-import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp } from 'lucide-react';
+import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp, FlaskConical } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ChironTestPhaseProps {
   companyId: string;
@@ -30,6 +31,25 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
     useChironTestPhase(companyId);
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
   const [showManualControls, setShowManualControls] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+
+  // Check if we're in demo mode (client_id starts with DEMO- or TEST-)
+  useEffect(() => {
+    async function checkDemoMode() {
+      const { data } = await supabase
+        .from('company_api_credentials')
+        .select('client_id')
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron')
+        .eq('is_active', true)
+        .single();
+
+      if (data?.client_id?.startsWith('DEMO-') || data?.client_id?.startsWith('TEST-')) {
+        setIsDemoMode(true);
+      }
+    }
+    checkDemoMode();
+  }, [companyId]);
 
   const handleSendVertrek = async () => {
     const result = await sendTestRide('vertrek');
@@ -157,10 +177,21 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Chiron Testfase</CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg">Chiron Testfase</CardTitle>
+          {isDemoMode && (
+            <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-300">
+              <FlaskConical className="h-3 w-3 mr-1" />
+              Demo Mode
+            </Badge>
+          )}
+        </div>
         <CardDescription>
-          Verstuur 20 testberichten (10 ritten met vertrek + aankomst) naar de Chiron TEST omgeving
-          voordat u productie kunt activeren.
+          {isDemoMode ? (
+            'Demo mode actief - responses worden gesimuleerd zonder echte Chiron API calls.'
+          ) : (
+            'Verstuur 20 testberichten (10 ritten met vertrek + aankomst) naar de Chiron TEST omgeving voordat u productie kunt activeren.'
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

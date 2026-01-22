@@ -143,43 +143,50 @@ serve(async (req) => {
       );
     }
 
-    // Get OAuth token
-    let accessToken: string;
-    try {
-      const basicAuth = btoa(`${credentials.client_id}:${clientSecret}`);
-      const tokenResponse = await fetch(CHIRON_TEST_TOKEN_URL, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Basic ${basicAuth}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: 'grant_type=client_credentials',
-      });
+    // Check for DEMO mode
+    const isDemoMode = credentials.client_id?.startsWith('DEMO-') || credentials.client_id?.startsWith('TEST-');
+    console.log(`Demo mode: ${isDemoMode}`);
 
-      if (!tokenResponse.ok) {
-        const errorText = await tokenResponse.text();
-        console.error('Token error:', errorText);
-        throw new Error(`Token request failed: ${tokenResponse.status}`);
+    // Get OAuth token (skip for demo mode)
+    let accessToken: string = 'DEMO-TOKEN';
+
+    if (!isDemoMode) {
+      try {
+        const basicAuth = btoa(`${credentials.client_id}:${clientSecret}`);
+        const tokenResponse = await fetch(CHIRON_TEST_TOKEN_URL, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Basic ${basicAuth}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: 'grant_type=client_credentials',
+        });
+
+        if (!tokenResponse.ok) {
+          const errorText = await tokenResponse.text();
+          console.error('Token error:', errorText);
+          throw new Error(`Token request failed: ${tokenResponse.status}`);
+        }
+
+        const tokenData = await tokenResponse.json();
+        accessToken = tokenData.access_token;
+      } catch (tokenError) {
+        console.error('OAuth token error:', tokenError);
+        
+        // Save failed attempt
+        await supabase.from('chiron_test_rides').insert({
+          company_id: companyId,
+          ritnummer: finalRitnummer,
+          status: type,
+          success: false,
+          error_message: 'OAuth authenticatie mislukt',
+        });
+
+        return new Response(
+          JSON.stringify({ success: false, error: 'OAuth authenticatie mislukt', ritnummer: finalRitnummer }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
-
-      const tokenData = await tokenResponse.json();
-      accessToken = tokenData.access_token;
-    } catch (tokenError) {
-      console.error('OAuth token error:', tokenError);
-      
-      // Save failed attempt
-      await supabase.from('chiron_test_rides').insert({
-        company_id: companyId,
-        ritnummer: finalRitnummer,
-        status: type,
-        success: false,
-        error_message: 'OAuth authenticatie mislukt',
-      });
-
-      return new Response(
-        JSON.stringify({ success: false, error: 'OAuth authenticatie mislukt', ritnummer: finalRitnummer }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
     }
 
     // Build Chiron payload - using NESTED structure as required by Chiron API
@@ -262,46 +269,54 @@ serve(async (req) => {
     console.log(JSON.stringify(chironPayload, null, 2));
     console.log('==========================================');
 
-    // Send to Chiron TEST API
+    // Send to Chiron TEST API (or simulate for demo mode)
     let chironSuccess = false;
     let chironResponse: unknown = null;
     let errorMessage: string | null = null;
 
-    try {
-      const apiResponse = await fetch(CHIRON_TEST_API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify(chironPayload),
-      });
-
-      const responseText = await apiResponse.text();
-      console.log(`Chiron response (${apiResponse.status}):`, responseText);
-
-      // Try to parse as JSON
+    if (isDemoMode) {
+      // Simulate successful response for demo mode
+      await new Promise(resolve => setTimeout(resolve, 150));
+      chironSuccess = true;
+      chironResponse = { demo: true, message: 'Simulated success', ritnummer: finalRitnummer };
+      console.log('Demo mode: simulated successful response');
+    } else {
       try {
-        chironResponse = JSON.parse(responseText);
-      } catch {
-        chironResponse = { raw: responseText };
-      }
+        const apiResponse = await fetch(CHIRON_TEST_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify(chironPayload),
+        });
 
-      // Chiron returns 201 for success
-      if (apiResponse.status === 201 || apiResponse.status === 200) {
-        chironSuccess = true;
-      } else {
-        errorMessage = `Chiron API fout: ${apiResponse.status}`;
-        if (typeof chironResponse === 'object' && chironResponse !== null) {
-          const resp = chironResponse as Record<string, unknown>;
-          if (resp.message) errorMessage = String(resp.message);
-          if (resp.error) errorMessage = String(resp.error);
+        const responseText = await apiResponse.text();
+        console.log(`Chiron response (${apiResponse.status}):`, responseText);
+
+        // Try to parse as JSON
+        try {
+          chironResponse = JSON.parse(responseText);
+        } catch {
+          chironResponse = { raw: responseText };
         }
+
+        // Chiron returns 201 for success
+        if (apiResponse.status === 201 || apiResponse.status === 200) {
+          chironSuccess = true;
+        } else {
+          errorMessage = `Chiron API fout: ${apiResponse.status}`;
+          if (typeof chironResponse === 'object' && chironResponse !== null) {
+            const resp = chironResponse as Record<string, unknown>;
+            if (resp.message) errorMessage = String(resp.message);
+            if (resp.error) errorMessage = String(resp.error);
+          }
+        }
+      } catch (apiError) {
+        console.error('Chiron API error:', apiError);
+        errorMessage = apiError instanceof Error ? apiError.message : 'Onbekende API fout';
+        chironResponse = { error: errorMessage };
       }
-    } catch (apiError) {
-      console.error('Chiron API error:', apiError);
-      errorMessage = apiError instanceof Error ? apiError.message : 'Onbekende API fout';
-      chironResponse = { error: errorMessage };
     }
 
     // Save test ride result

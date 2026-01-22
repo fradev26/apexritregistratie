@@ -144,9 +144,15 @@ async function validateChiron(credentials: {
   client_id: string | null;
   client_secret: string | null;
   environment: 'test' | 'production';
-}): Promise<{ success: boolean; error?: string }> {
+}): Promise<{ success: boolean; error?: string; demo?: boolean }> {
   if (!credentials.client_id || !credentials.client_secret) {
     return { success: false, error: 'Client ID en Secret zijn vereist' };
+  }
+
+  // Check for DEMO mode - accept demo credentials as valid
+  if (credentials.client_id.startsWith('DEMO-') || credentials.client_id.startsWith('TEST-')) {
+    console.log('Demo mode detected - accepting credentials as valid');
+    return { success: true, demo: true };
   }
 
   const tokenUrl = credentials.environment === 'production'

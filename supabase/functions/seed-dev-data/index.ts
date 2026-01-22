@@ -158,6 +158,20 @@ Deno.serve(async (req) => {
 
     if (assignmentError) throw new Error(`Assignment creation failed: ${assignmentError.message}`)
 
+    // 8. Create Demo Chiron API Credentials
+    const { error: credentialsError } = await supabase
+      .from('company_api_credentials')
+      .insert({
+        company_id: company.id,
+        provider: 'chiron',
+        client_id: 'DEMO-CLIENT-ID',
+        client_secret: 'DEMO-CLIENT-SECRET',
+        is_active: true,
+        environment: 'test'
+      })
+
+    if (credentialsError) throw new Error(`Credentials creation failed: ${credentialsError.message}`)
+
     return new Response(
       JSON.stringify({
         success: true,
