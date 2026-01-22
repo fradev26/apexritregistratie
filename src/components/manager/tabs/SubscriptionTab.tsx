@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,7 @@ import { OnboardingStepCard } from '../OnboardingStepCard';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
-import { nl } from 'date-fns/locale';
+import { nl, enGB, fr } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Check, Users } from 'lucide-react';
@@ -63,12 +64,19 @@ export function SubscriptionTab({
   showOnboardingCard,
   step,
 }: SubscriptionTabProps) {
+  const { t, i18n } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
   const [vehicleCount, setVehicleCount] = useState(1);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [isLoadingPlans, setIsLoadingPlans] = useState(!isDevMode);
   const [isProcessing, setIsProcessing] = useState(false);
+
+  const getDateLocale = () => {
+    if (i18n.language === 'fr') return fr;
+    if (i18n.language === 'en') return enGB;
+    return nl;
+  };
 
   const { 
     isLoading: isCheckingSubscription, 
@@ -134,7 +142,7 @@ export function SubscriptionTab({
     if (!selectedPlan) return;
 
     if (isDevMode) {
-      toast.success('Abonnement geactiveerd (demo modus)');
+      toast.success(t('manager.subscription.activatedDemo'));
       onPlanSelected();
       onStepComplete?.();
       return;
@@ -159,7 +167,7 @@ export function SubscriptionTab({
 
       if (data?.url) {
         window.open(data.url, '_blank');
-        toast.info('Stripe checkout geopend in een nieuw tabblad');
+        toast.info(t('manager.subscription.checkoutOpened'));
         onPlanSelected();
         onStepComplete?.();
         
@@ -170,7 +178,7 @@ export function SubscriptionTab({
       }
     } catch (error) {
       console.error('Checkout error:', error);
-      toast.error('Kon checkout niet starten. Probeer het opnieuw.');
+      toast.error(t('manager.subscription.checkoutError'));
     } finally {
       setIsProcessing(false);
     }
@@ -182,12 +190,12 @@ export function SubscriptionTab({
       <div className="space-y-6">
         <div className="flex items-center gap-2">
           <CreditCard className="h-5 w-5" />
-          <h2 className="text-xl font-semibold">Abonnement</h2>
+          <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
         </div>
         <Card>
           <CardContent className="py-8 text-center">
             <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-            <p className="mt-2 text-muted-foreground">Laden...</p>
+            <p className="mt-2 text-muted-foreground">{t('common.loading')}</p>
           </CardContent>
         </Card>
       </div>
@@ -204,17 +212,17 @@ export function SubscriptionTab({
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Abonnement geactiveerd', isComplete: subscribed || hasSelectedPlan },
+            { label: t('manager.subscription.checklistActivated'), isComplete: subscribed || hasSelectedPlan },
           ]}
           isComplete={subscribed || hasSelectedPlan}
           onNextStep={onNextStep}
-          nextStepLabel="Ga naar Voertuigen"
+          nextStepLabel={t('manager.subscription.goToVehicles')}
         />
       )}
 
       <div className="flex items-center gap-2">
         <CreditCard className="h-5 w-5" />
-        <h2 className="text-xl font-semibold">Abonnement</h2>
+        <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
       </div>
 
       {/* Internal Account */}
@@ -223,16 +231,16 @@ export function SubscriptionTab({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-amber-500" />
-              Internal Account
-              <Badge className="ml-2 bg-amber-500 text-amber-950">Unlimited</Badge>
+              {t('manager.subscription.internalAccount')}
+              <Badge className="ml-2 bg-amber-500 text-amber-950">{t('manager.subscription.unlimited')}</Badge>
             </CardTitle>
             <CardDescription>
-              Dit is een intern bedrijfsaccount met onbeperkte toegang. Geen facturatie vereist.
+              {t('manager.subscription.internalDescription')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button variant="ghost" onClick={checkSubscription}>
-              Status vernieuwen
+              {t('manager.subscription.refreshStatus')}
             </Button>
           </CardContent>
         </Card>
@@ -242,11 +250,11 @@ export function SubscriptionTab({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-500" />
-              Abonnement Actief
+              {t('manager.subscription.subscriptionActive')}
               <Badge className="ml-2 bg-green-500">{tierName}</Badge>
             </CardTitle>
             <CardDescription>
-              Uw abonnement is actief en wordt automatisch gefactureerd via Stripe.
+              {t('manager.subscription.activeDescription')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -254,24 +262,24 @@ export function SubscriptionTab({
               <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
                 <Car className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Voertuigen</p>
+                  <p className="text-sm text-muted-foreground">{t('manager.subscription.vehicles')}</p>
                   <p className="font-semibold">{subVehicleCount}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
                 <CreditCard className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Plan</p>
+                  <p className="text-sm text-muted-foreground">{t('manager.subscription.plan')}</p>
                   <p className="font-semibold">{tierName}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
                 <Calendar className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Volgende facturatie</p>
+                  <p className="text-sm text-muted-foreground">{t('manager.subscription.nextBilling')}</p>
                   <p className="font-semibold">
                     {subscriptionEnd 
-                      ? format(new Date(subscriptionEnd), 'd MMMM yyyy', { locale: nl })
+                      ? format(new Date(subscriptionEnd), 'd MMMM yyyy', { locale: getDateLocale() })
                       : '-'
                     }
                   </p>
@@ -282,10 +290,10 @@ export function SubscriptionTab({
             <div className="flex gap-3 pt-4">
               <Button variant="outline" onClick={openCustomerPortal}>
                 <Settings className="h-4 w-4 mr-2" />
-                Beheer Abonnement
+                {t('manager.subscription.manageSubscription')}
               </Button>
               <Button variant="ghost" onClick={checkSubscription}>
-                Status vernieuwen
+                {t('manager.subscription.refreshStatus')}
               </Button>
             </div>
           </CardContent>
@@ -296,24 +304,24 @@ export function SubscriptionTab({
           <CardHeader>
             <div className="flex items-center gap-2">
               <Rocket className="h-5 w-5 text-primary" />
-              <CardTitle>Kies uw abonnement</CardTitle>
+              <CardTitle>{t('manager.subscription.chooseSubscription')}</CardTitle>
             </div>
             <CardDescription>
-              Selecteer het aantal voertuigen en kies uw facturatie cyclus.
+              {t('manager.subscription.selectDescription')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Billing Cycle Toggle */}
             <div className="flex items-center justify-center gap-4 p-4 rounded-lg bg-muted/50">
               <span className={cn("text-sm font-medium", billingCycle === 'monthly' && "text-primary")}>
-                Maandelijks
+                {t('manager.subscription.monthly')}
               </span>
               <Switch
                 checked={billingCycle === 'yearly'}
                 onCheckedChange={(checked) => setBillingCycle(checked ? 'yearly' : 'monthly')}
               />
               <span className={cn("text-sm font-medium", billingCycle === 'yearly' && "text-primary")}>
-                Jaarlijks
+                {t('manager.subscription.yearly')}
                 <Badge className="ml-2 bg-green-500 text-white">-17%</Badge>
               </span>
             </div>
@@ -323,10 +331,10 @@ export function SubscriptionTab({
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium flex items-center gap-2">
                   <Car className="h-4 w-4" />
-                  Hoeveel voertuigen heeft u?
+                  {t('manager.pricing.howManyVehicles')}
                 </label>
                 <span className="text-2xl font-bold text-primary">
-                  {vehicleCount} {vehicleCount === 1 ? 'voertuig' : 'voertuigen'}
+                  {t('manager.pricing.vehicleCount', { count: vehicleCount })}
                 </span>
               </div>
               <Slider
@@ -352,9 +360,9 @@ export function SubscriptionTab({
                 const isSelected = selectedPlan?.id === plan.id;
                 const tierLabel = plan.max_vehicles 
                   ? plan.min_vehicles === plan.max_vehicles 
-                    ? `${plan.min_vehicles} voertuig`
-                    : `${plan.min_vehicles}-${plan.max_vehicles} voertuigen`
-                  : `${plan.min_vehicles}+ voertuigen`;
+                    ? t('manager.pricing.vehiclesSingular', { count: plan.min_vehicles })
+                    : t('manager.pricing.vehiclesRange', { min: plan.min_vehicles, max: plan.max_vehicles })
+                  : t('manager.pricing.vehiclesPlus', { min: plan.min_vehicles });
 
                 return (
                   <div
@@ -369,14 +377,14 @@ export function SubscriptionTab({
                     {isSelected && (
                       <Badge className="absolute -top-2 -right-2 bg-primary">
                         <Check className="h-3 w-3 mr-1" />
-                        Actief
+                        {t('manager.pricing.active')}
                       </Badge>
                     )}
                     <h4 className="font-semibold text-sm">{plan.name}</h4>
                     <p className="text-xs text-muted-foreground mt-1">{tierLabel}</p>
                     <p className="text-lg font-bold mt-2">
                       €{plan.price_per_vehicle.toFixed(2)}
-                      <span className="text-xs font-normal text-muted-foreground">/voertuig</span>
+                      <span className="text-xs font-normal text-muted-foreground">/{t('manager.pricing.perVehicle')}</span>
                     </p>
                   </div>
                 );
@@ -389,23 +397,23 @@ export function SubscriptionTab({
                 "rounded-lg p-4 space-y-3",
                 billingCycle === 'yearly' ? "bg-green-500/10 border border-green-500/20" : "bg-muted/50"
               )}>
-                <h4 className="font-medium">Uw kosten:</h4>
+                <h4 className="font-medium">{t('manager.subscription.yourCosts')}</h4>
                 
                 {billingCycle === 'monthly' ? (
                   <div className="flex justify-between items-baseline">
                     <span className="text-sm text-muted-foreground">
-                      {vehicleCount} × €{selectedPlan.price_per_vehicle.toFixed(2)} + BTW
+                      {vehicleCount} × €{selectedPlan.price_per_vehicle.toFixed(2)} + {t('manager.subscription.vat')}
                     </span>
                     <span className="text-2xl font-bold">
                       €{monthlyTotalWithBTW.toFixed(2)}
-                      <span className="text-sm font-normal text-muted-foreground ml-1">/maand</span>
+                      <span className="text-sm font-normal text-muted-foreground ml-1">/{t('manager.subscription.monthShort')}</span>
                     </span>
                   </div>
                 ) : (
                   <>
                     <div className="flex justify-between items-baseline">
                       <span className="text-sm text-muted-foreground">
-                        {vehicleCount} × €{selectedPlan.price_per_vehicle.toFixed(2)} × 12 maanden
+                        {vehicleCount} × €{selectedPlan.price_per_vehicle.toFixed(2)} × 12 {t('manager.subscription.months')}
                       </span>
                       <span className="text-sm line-through text-muted-foreground">
                         €{(yearlyTotal * (1 + BTW_RATE)).toFixed(2)}
@@ -413,20 +421,20 @@ export function SubscriptionTab({
                     </div>
                     <div className="flex justify-between items-baseline">
                       <span className="text-sm text-green-600 font-medium">
-                        17% jaarkorting besparing
+                        {t('manager.subscription.yearlyDiscountSaving')}
                       </span>
                       <span className="text-sm text-green-600 font-medium">
                         -€{yearlySavings.toFixed(2)}
                       </span>
                     </div>
                     <div className="flex justify-between items-baseline border-t pt-2">
-                      <span className="font-medium">Totaal per jaar (incl. BTW)</span>
+                      <span className="font-medium">{t('manager.subscription.totalPerYear')}</span>
                       <span className="text-2xl font-bold text-primary">
                         €{yearlyTotalWithBTW.toFixed(2)}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground text-center">
-                      = €{(yearlyTotalWithBTW / 12).toFixed(2)}/maand
+                      = €{(yearlyTotalWithBTW / 12).toFixed(2)}/{t('manager.subscription.monthShort')}
                     </p>
                   </>
                 )}
@@ -437,8 +445,7 @@ export function SubscriptionTab({
             <div className="flex items-start gap-2 text-sm text-muted-foreground bg-muted/30 rounded-lg p-3">
               <Users className="h-4 w-4 mt-0.5 shrink-0" />
               <p>
-                <strong>Tip:</strong> Meerdere chauffeurs kunnen hetzelfde voertuig delen zonder extra kosten. 
-                U betaalt alleen per voertuig, niet per chauffeur.
+                <strong>{t('manager.pricing.tipLabel')}</strong> {t('manager.pricing.tipText')}
               </p>
             </div>
 
@@ -452,21 +459,21 @@ export function SubscriptionTab({
               {isProcessing ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Checkout voorbereiden...
+                  {t('manager.subscription.preparingCheckout')}
                 </>
               ) : (
                 <>
                   <CreditCard className="h-4 w-4 mr-2" />
-                  Activeer Abonnement - €{billingCycle === 'monthly' 
-                    ? monthlyTotalWithBTW.toFixed(2) + '/maand'
-                    : yearlyTotalWithBTW.toFixed(2) + '/jaar'
+                  {t('manager.subscription.activateSubscription')} - €{billingCycle === 'monthly' 
+                    ? monthlyTotalWithBTW.toFixed(2) + '/' + t('manager.subscription.monthShort')
+                    : yearlyTotalWithBTW.toFixed(2) + '/' + t('manager.subscription.yearShort')
                   }
                 </>
               )}
             </Button>
 
             <p className="text-xs text-center text-muted-foreground">
-              Veilige betaling via Stripe. U kunt op elk moment opzeggen.
+              {t('manager.subscription.securePayment')}
             </p>
           </CardContent>
         </Card>
