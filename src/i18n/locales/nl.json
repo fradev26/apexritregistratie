@@ -611,6 +611,23 @@
       "totalRides": "Totaal ritten",
       "onTheRoad": "momenteel onderweg"
     },
+    "home": {
+      "welcome": "Welkom",
+      "subtitle": "Hier is een overzicht van je bedrijfsactiviteit",
+      "live": "Live",
+      "totalRides": "Totaal Ritten",
+      "todayCount": "{{count}} vandaag",
+      "ridesCount": "{{count}} ritten",
+      "revenueThisWeek": "Omzet Deze Week",
+      "revenueThisMonth": "Omzet Deze Maand",
+      "activeRides": "Actieve Ritten",
+      "vsPreviousWeek": "vs vorige week",
+      "vsPreviousMonth": "vs vorige maand",
+      "yearOverview": "Jaaroverzicht",
+      "totalRevenueYear": "Totale omzet {{year}}",
+      "revenueToday": "Omzet vandaag",
+      "averagePerRide": "Gemiddeld per rit"
+    },
     "layout": {
       "demoCompany": "Demo Bedrijf",
       "toggleSidebar": "Open of sluit zijmenu",

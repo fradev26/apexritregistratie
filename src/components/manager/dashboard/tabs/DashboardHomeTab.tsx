@@ -1,7 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Route, Euro, TrendingUp, TrendingDown, Clock, Calendar, Activity, Radio } from 'lucide-react';
+import { Route, Euro, TrendingUp, TrendingDown, Calendar, Activity, Radio } from 'lucide-react';
 import { useManagerDashboardStats } from '@/hooks/useManagerDashboardStats';
 import { RevenueChart } from '../charts/RevenueChart';
 import { MonthlyRevenueChart } from '../charts/MonthlyRevenueChart';
@@ -51,7 +51,10 @@ function StatCard({ title, value, subtitle, icon, trend, trendLabel, highlight }
 }
 
 export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabProps) {
+  const { t, i18n } = useTranslation();
   const stats = useManagerDashboardStats(companyId);
+  
+  const locale = i18n.language === 'nl' ? 'nl-BE' : i18n.language === 'fr' ? 'fr-BE' : 'en-GB';
 
   if (stats.isLoading) {
     return (
@@ -75,16 +78,16 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">
-            Welkom{companyName ? `, ${companyName}` : ''}
+            {t('manager.home.welcome')}{companyName ? `, ${companyName}` : ''}
           </h1>
           <p className="text-muted-foreground">
-            Hier is een overzicht van je bedrijfsactiviteit
+            {t('manager.home.subtitle')}
           </p>
         </div>
         {stats.isRealtimeConnected && (
           <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 gap-1.5">
             <Radio className="h-3 w-3 animate-pulse" />
-            Live
+            {t('manager.home.live')}
           </Badge>
         )}
       </div>
@@ -92,31 +95,31 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="Totaal Ritten"
-          value={stats.totalRides.toLocaleString('nl-BE')}
-          subtitle={`${stats.ridesToday} vandaag`}
+          title={t('manager.home.totalRides')}
+          value={stats.totalRides.toLocaleString(locale)}
+          subtitle={t('manager.home.todayCount', { count: stats.ridesToday })}
           icon={<Route className="h-4 w-4 text-muted-foreground" />}
         />
         <StatCard
-          title="Omzet Deze Week"
-          value={`€${stats.revenueThisWeek.toLocaleString('nl-BE', { minimumFractionDigits: 2 })}`}
-          subtitle={`${stats.ridesThisWeek} ritten`}
+          title={t('manager.home.revenueThisWeek')}
+          value={`€${stats.revenueThisWeek.toLocaleString(locale, { minimumFractionDigits: 2 })}`}
+          subtitle={t('manager.home.ridesCount', { count: stats.ridesThisWeek })}
           icon={<Euro className="h-4 w-4 text-green-600" />}
           trend={stats.trends.weekTrend}
-          trendLabel="vs vorige week"
+          trendLabel={t('manager.home.vsPreviousWeek')}
         />
         <StatCard
-          title="Omzet Deze Maand"
-          value={`€${stats.revenueThisMonth.toLocaleString('nl-BE', { minimumFractionDigits: 2 })}`}
-          subtitle={`${stats.ridesThisMonth} ritten`}
+          title={t('manager.home.revenueThisMonth')}
+          value={`€${stats.revenueThisMonth.toLocaleString(locale, { minimumFractionDigits: 2 })}`}
+          subtitle={t('manager.home.ridesCount', { count: stats.ridesThisMonth })}
           icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
           trend={stats.trends.monthTrend}
-          trendLabel="vs vorige maand"
+          trendLabel={t('manager.home.vsPreviousMonth')}
         />
         <StatCard
-          title="Actieve Ritten"
+          title={t('manager.home.activeRides')}
           value={stats.activeRides}
-          subtitle="momenteel onderweg"
+          subtitle={t('manager.dashboard.onTheRoad')}
           icon={<Activity className="h-4 w-4 text-blue-500 animate-pulse" />}
           highlight={stats.activeRides > 0}
         />
@@ -137,27 +140,27 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <TrendingUp className="h-5 w-5" />
-              Jaaroverzicht
+              {t('manager.home.yearOverview')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-              <span className="text-muted-foreground">Totale omzet {new Date().getFullYear()}</span>
+              <span className="text-muted-foreground">{t('manager.home.totalRevenueYear', { year: new Date().getFullYear() })}</span>
               <span className="font-bold text-lg text-green-600">
-                €{stats.revenueThisYear.toLocaleString('nl-BE', { minimumFractionDigits: 2 })}
+                €{stats.revenueThisYear.toLocaleString(locale, { minimumFractionDigits: 2 })}
               </span>
             </div>
             <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-              <span className="text-muted-foreground">Omzet vandaag</span>
+              <span className="text-muted-foreground">{t('manager.home.revenueToday')}</span>
               <span className="font-semibold">
-                €{stats.revenueToday.toLocaleString('nl-BE', { minimumFractionDigits: 2 })}
+                €{stats.revenueToday.toLocaleString(locale, { minimumFractionDigits: 2 })}
               </span>
             </div>
             <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-              <span className="text-muted-foreground">Gemiddeld per rit</span>
+              <span className="text-muted-foreground">{t('manager.home.averagePerRide')}</span>
               <span className="font-semibold">
                 €{stats.totalRides > 0 
-                  ? (stats.revenueThisYear / stats.totalRides).toLocaleString('nl-BE', { minimumFractionDigits: 2 }) 
+                  ? (stats.revenueThisYear / stats.totalRides).toLocaleString(locale, { minimumFractionDigits: 2 }) 
                   : '0.00'}
               </span>
             </div>

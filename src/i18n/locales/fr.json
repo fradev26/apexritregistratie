@@ -611,6 +611,23 @@
       "totalRides": "Total des trajets",
       "onTheRoad": "actuellement en route"
     },
+    "home": {
+      "welcome": "Bienvenue",
+      "subtitle": "Voici un aperçu de l'activité de votre entreprise",
+      "live": "En direct",
+      "totalRides": "Total Trajets",
+      "todayCount": "{{count}} aujourd'hui",
+      "ridesCount": "{{count}} trajets",
+      "revenueThisWeek": "CA Cette Semaine",
+      "revenueThisMonth": "CA Ce Mois",
+      "activeRides": "Trajets Actifs",
+      "vsPreviousWeek": "vs semaine précédente",
+      "vsPreviousMonth": "vs mois précédent",
+      "yearOverview": "Aperçu Annuel",
+      "totalRevenueYear": "CA total {{year}}",
+      "revenueToday": "CA aujourd'hui",
+      "averagePerRide": "Moyenne par trajet"
+    },
     "layout": {
       "demoCompany": "Entreprise Démo",
       "toggleSidebar": "Ouvrir ou fermer le menu latéral",
