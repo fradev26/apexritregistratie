@@ -57,19 +57,31 @@ export function VehiclesSection({ companyId, hasSelectedPlan = true, onVehicleAd
   }, [companyId, isDevMode]);
 
   const fetchData = async () => {
-    const [vehiclesResult, companyResult] = await Promise.all([
-      supabase.from('vehicles').select('*').eq('company_id', companyId).order('created_at', { ascending: false }),
-      supabase.from('companies').select('estimated_vehicles, is_internal').eq('id', companyId).single()
-    ]);
-    
-    if (vehiclesResult.data) {
-      setVehicles(vehiclesResult.data);
+    try {
+      const [vehiclesResult, companyResult] = await Promise.all([
+        supabase.from('vehicles').select('*').eq('company_id', companyId).order('created_at', { ascending: false }),
+        supabase.from('companies').select('estimated_vehicles, is_internal').eq('id', companyId).single()
+      ]);
+      
+      if (vehiclesResult.error) {
+        console.error('Vehicles fetch error:', vehiclesResult.error);
+        toast.error(t('manager.vehicles.loadError'));
+      } else {
+        setVehicles(vehiclesResult.data || []);
+      }
+
+      if (companyResult.error) {
+        console.error('Company fetch error:', companyResult.error);
+      } else if (companyResult.data) {
+        setEstimatedVehicles(companyResult.data.estimated_vehicles);
+        setIsInternal(companyResult.data.is_internal || false);
+      }
+    } catch (error) {
+      console.error('Fetch data error:', error);
+      toast.error(t('errors.generic'));
+    } finally {
+      setIsLoading(false);
     }
-    if (companyResult.data) {
-      setEstimatedVehicles(companyResult.data.estimated_vehicles);
-      setIsInternal(companyResult.data.is_internal || false);
-    }
-    setIsLoading(false);
   };
 
   const handleVehicleAdded = () => {
