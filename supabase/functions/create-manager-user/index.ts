@@ -7,7 +7,18 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const createManagerUserSchema = z.object({
+// Schema for full registration (creates company + manager)
+const fullRegistrationSchema = z.object({
+  companyName: z.string().min(1, "Bedrijfsnaam is verplicht"),
+  kboNumber: z.string().min(1, "KBO nummer is verplicht"),
+  btwNumber: z.string().optional().nullable(),
+  contactName: z.string().min(1, "Naam is verplicht"),
+  contactEmail: z.string().email("Ongeldig e-mailadres"),
+  contactPhone: z.string().optional().nullable(),
+});
+
+// Legacy schema for backwards compatibility (when companyId is provided)
+const legacySchema = z.object({
   companyId: z.string().uuid("Ongeldig company ID formaat"),
   email: z.string().email("Ongeldig e-mailadres"),
   contactName: z.string().min(1, "Naam is verplicht"),
@@ -22,18 +33,7 @@ serve(async (req: Request): Promise<Response> => {
 
   try {
     const body = await req.json();
-    
-    // Validate input
-    const validationResult = createManagerUserSchema.safeParse(body);
-    if (!validationResult.success) {
-      const errors = validationResult.error.errors.map(e => e.message).join(", ");
-      return new Response(
-        JSON.stringify({ error: `Validatiefout: ${errors}` }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const { companyId, email, contactName, companyName } = validationResult.data;
+    console.log("📥 Received request body:", JSON.stringify(body, null, 2));
 
     // Create Supabase admin client
     const supabaseAdmin = createClient(
@@ -42,7 +42,93 @@ serve(async (req: Request): Promise<Response> => {
       { auth: { autoRefreshToken: false, persistSession: false } }
     );
 
+    let companyId: string;
+    let email: string;
+    let contactName: string;
+    let companyName: string;
+
+    // Check if this is a full registration (no companyId) or legacy call (with companyId)
+    if (body.companyId) {
+      // Legacy mode: company already exists
+      console.log("📋 Legacy mode: using existing company ID");
+      const validationResult = legacySchema.safeParse(body);
+      if (!validationResult.success) {
+        const errors = validationResult.error.errors.map(e => e.message).join(", ");
+        return new Response(
+          JSON.stringify({ error: `Validatiefout: ${errors}` }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      companyId = validationResult.data.companyId;
+      email = validationResult.data.email;
+      contactName = validationResult.data.contactName;
+      companyName = validationResult.data.companyName;
+    } else {
+      // Full registration mode: create company first
+      console.log("🏢 Full registration mode: creating company atomically");
+      const validationResult = fullRegistrationSchema.safeParse(body);
+      if (!validationResult.success) {
+        const errors = validationResult.error.errors.map(e => e.message).join(", ");
+        return new Response(
+          JSON.stringify({ error: `Validatiefout: ${errors}` }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const data = validationResult.data;
+      email = data.contactEmail;
+      contactName = data.contactName;
+      companyName = data.companyName;
+
+      // Clean KBO number
+      const cleanKbo = data.kboNumber.replace(/\./g, "");
+
+      // Create company using SECURITY DEFINER function
+      console.log("🔐 Calling create_registration_company function...");
+      const { data: newCompanyId, error: companyError } = await supabaseAdmin.rpc(
+        'create_registration_company',
+        {
+          p_name: companyName,
+          p_kbo_number: cleanKbo,
+          p_btw_number: data.btwNumber || '',
+          p_contact_email: email,
+          p_contact_phone: data.contactPhone || '',
+        }
+      );
+
+      if (companyError || !newCompanyId) {
+        console.error("❌ Company creation failed:", companyError);
+        return new Response(
+          JSON.stringify({ error: `Fout bij aanmaken bedrijf: ${companyError?.message || 'Onbekende fout'}` }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      companyId = newCompanyId;
+      console.log("✅ Company created with ID:", companyId);
+
+      // Also insert registration record for tracking
+      console.log("📝 Inserting registration record...");
+      const { error: regError } = await supabaseAdmin
+        .from("company_registrations")
+        .insert({
+          company_name: companyName,
+          kbo_number: cleanKbo,
+          btw_number: data.btwNumber || null,
+          contact_name: contactName,
+          contact_email: email,
+          contact_phone: data.contactPhone || null,
+          status: 'auto_approved',
+        });
+
+      if (regError) {
+        console.warn("⚠️ Registration record insert failed (non-critical):", regError);
+        // Continue anyway - the company was created successfully
+      }
+    }
+
     // Check if user already exists
+    console.log("🔍 Checking for existing user...");
     const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
     const existingUser = existingUsers?.users?.find(u => u.email?.toLowerCase() === email.toLowerCase());
     
@@ -67,9 +153,11 @@ serve(async (req: Request): Promise<Response> => {
 
     if (existingUser) {
       // User exists but doesn't have manager role - add the role
+      console.log("👤 User exists, adding manager role...");
       userId = existingUser.id;
     } else {
       // Create new auth user with email confirmed
+      console.log("👤 Creating new auth user...");
       const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
         email,
         email_confirm: true,
@@ -80,7 +168,7 @@ serve(async (req: Request): Promise<Response> => {
       });
 
       if (createError) {
-        console.error("Error creating auth user:", createError);
+        console.error("❌ Error creating auth user:", createError);
         return new Response(
           JSON.stringify({ error: `Fout bij aanmaken gebruiker: ${createError.message}` }),
           { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -91,6 +179,7 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     // Create user_roles record
+    console.log("🔑 Creating user role...");
     const { error: roleError } = await supabaseAdmin
       .from("user_roles")
       .insert({
@@ -100,7 +189,7 @@ serve(async (req: Request): Promise<Response> => {
       });
 
     if (roleError) {
-      console.error("Error creating user role:", roleError);
+      console.error("❌ Error creating user role:", roleError);
       // If we created a new user, we should clean up
       if (!existingUser) {
         await supabaseAdmin.auth.admin.deleteUser(userId);
@@ -111,18 +200,19 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    console.log(`Manager user created successfully for ${email}, userId: ${userId}`);
+    console.log(`✅ Manager user created successfully for ${email}, userId: ${userId}, companyId: ${companyId}`);
 
     return new Response(
       JSON.stringify({
         success: true,
         userId,
+        companyId,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 
   } catch (error) {
-    console.error("Unexpected error:", error);
+    console.error("❌ Unexpected error:", error);
     return new Response(
       JSON.stringify({ error: "Er is een onverwachte fout opgetreden" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

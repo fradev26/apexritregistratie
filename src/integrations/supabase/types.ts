@@ -870,6 +870,16 @@ export type Database = {
     }
     Functions: {
       check_registration_rate_limit: { Args: never; Returns: boolean }
+      create_registration_company: {
+        Args: {
+          p_btw_number: string
+          p_contact_email: string
+          p_contact_phone: string
+          p_kbo_number: string
+          p_name: string
+        }
+        Returns: string
+      }
       get_admin_company_details: {
         Args: { company_uuid: string }
         Returns: Json
