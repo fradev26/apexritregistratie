@@ -958,6 +958,42 @@
         "testConnection": "Kon verbinding niet testen"
       }
     },
+    "testPhase": {
+      "title": "Chiron Testfase",
+      "completed": "Testfase Voltooid",
+      "completedDescription": "De Chiron API is succesvol getest en productie is geactiveerd.",
+      "productionActive": "Productie Actief",
+      "since": "sinds",
+      "step2Completed": "Stap 2: Testfase Voltooid!",
+      "allMessagesSuccess": "Alle 20 testberichten zijn succesvol verzonden naar de test-omgeving.",
+      "reset": "Reset",
+      "resetTestPhase": "Reset testfase",
+      "resetTitle": "Testfase Resetten?",
+      "resetDescription": "Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?",
+      "demoMode": "Demo Mode",
+      "demoModeDescription": "Demo mode actief - responses worden gesimuleerd zonder echte Chiron API calls.",
+      "description": "Verstuur 20 testberichten (10 ritten met vertrek + aankomst) naar de Chiron TEST omgeving voordat u productie kunt activeren.",
+      "startAutoTest": "Start Automatische Test (10 ritten)",
+      "autoTestActive": "Automatische Test Actief",
+      "autoTestRunning": "De 10 testritten worden nu automatisch verzonden. Dit duurt ongeveer 30 seconden...",
+      "advanced": "Geavanceerd (handmatige controle)",
+      "waitingArrival": "Wacht op aankomst",
+      "arrivalRequired": "Aankomst vereist",
+      "sendArrivalFor": "Verstuur nu het aankomst bericht voor rit",
+      "sendDeparture": "Verstuur Test Vertrek",
+      "sendArrival": "Verstuur Test Aankomst",
+      "clickToStart": "Klik op de knop hierboven om de testfase automatisch te doorlopen.",
+      "progress": {
+        "title": "Voortgang",
+        "autoTestRunning": "Automatische test bezig...",
+        "messagesSuccess": "{{success}}/{{total}} berichten succesvol",
+        "sendingRides": "10 testritten worden verzonden naar de Chiron TEST omgeving...",
+        "testRides": "Testritten",
+        "departure": "Vertrek",
+        "arrival": "Aankomst",
+        "noRidesYet": "Nog geen testritten verzonden. Klik op de knop hierboven om te starten."
+      }
+    },
     "fleet": {
       "title": "Vloot",
       "vehicles": "Voertuigen",

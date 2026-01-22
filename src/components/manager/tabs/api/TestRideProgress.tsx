@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle2, Circle, XCircle, Loader2 } from 'lucide-react';
 import { TestRide, BatchProgress } from '@/hooks/useChironTestPhase';
@@ -10,6 +11,7 @@ interface TestRideProgressProps {
 }
 
 export function TestRideProgress({ successfulMessages, totalRequired, rides, batchProgress }: TestRideProgressProps) {
+  const { t } = useTranslation();
   const percentage = Math.min((successfulMessages / totalRequired) * 100, 100);
   const isRunningBatch = batchProgress?.isRunning ?? false;
 
@@ -28,10 +30,10 @@ export function TestRideProgress({ successfulMessages, totalRequired, rides, bat
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
           <span className="font-medium">
-            {isRunningBatch ? 'Automatische test bezig...' : 'Voortgang'}
+            {isRunningBatch ? t('manager.testPhase.progress.autoTestRunning') : t('manager.testPhase.progress.title')}
           </span>
           <span className="text-muted-foreground">
-            {successfulMessages}/{totalRequired} berichten succesvol
+            {t('manager.testPhase.progress.messagesSuccess', { success: successfulMessages, total: totalRequired })}
           </span>
         </div>
         <div className="relative">
@@ -47,13 +49,13 @@ export function TestRideProgress({ successfulMessages, totalRequired, rides, bat
       {isRunningBatch && rides.length === 0 && (
         <div className="flex items-center gap-2 rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <span>10 testritten worden verzonden naar de Chiron TEST omgeving...</span>
+          <span>{t('manager.testPhase.progress.sendingRides')}</span>
         </div>
       )}
 
       {rides.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-sm font-medium">Testritten</h4>
+          <h4 className="text-sm font-medium">{t('manager.testPhase.progress.testRides')}</h4>
           <div className="space-y-1.5 max-h-64 overflow-y-auto">
             {rides.map((ride) => (
               <div
@@ -64,11 +66,11 @@ export function TestRideProgress({ successfulMessages, totalRequired, rides, bat
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
                     {getStatusIcon(ride.vertrekSuccess)}
-                    <span className="text-xs text-muted-foreground">Vertrek</span>
+                    <span className="text-xs text-muted-foreground">{t('manager.testPhase.progress.departure')}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {getStatusIcon(ride.aankomstSuccess)}
-                    <span className="text-xs text-muted-foreground">Aankomst</span>
+                    <span className="text-xs text-muted-foreground">{t('manager.testPhase.progress.arrival')}</span>
                   </div>
                 </div>
               </div>
@@ -79,7 +81,7 @@ export function TestRideProgress({ successfulMessages, totalRequired, rides, bat
 
       {rides.length === 0 && !isRunningBatch && (
         <p className="text-sm text-muted-foreground">
-          Nog geen testritten verzonden. Klik op de knop hierboven om te starten.
+          {t('manager.testPhase.progress.noRidesYet')}
         </p>
       )}
     </div>
