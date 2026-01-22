@@ -121,20 +121,21 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
       console.log('✅ Registration complete:', result);
 
-      // Send credentials email (links to forgot-password page)
+      // Send credentials email with direct reset link
       console.log('📧 Sending credentials email...');
       const { error: credentialsEmailError } = await supabase.functions.invoke('send-manager-credentials-email', {
         body: {
           email: data.contact_email,
           contactName: data.contact_name,
           companyName: data.company_name,
+          resetLink: result.resetLink, // Direct password reset link from Supabase Admin API
         },
       });
 
       if (credentialsEmailError) {
         console.warn('⚠️ Failed to send credentials email:', credentialsEmailError);
       } else {
-        console.log('✅ Credentials email sent');
+        console.log('✅ Credentials email sent with direct reset link');
       }
 
       // Send admin notification (non-blocking)

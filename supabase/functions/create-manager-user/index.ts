@@ -200,6 +200,25 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
+    // Generate password reset link for immediate use
+    console.log("🔗 Generating password reset link...");
+    const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
+      type: 'recovery',
+      email: email,
+      options: {
+        redirectTo: 'https://apextracker.be/reset-password',
+      },
+    });
+
+    let resetLink: string | null = null;
+    if (linkError) {
+      console.warn("⚠️ Could not generate reset link:", linkError);
+      // Non-fatal - continue without the link
+    } else {
+      resetLink = linkData?.properties?.action_link || null;
+      console.log("✅ Reset link generated successfully");
+    }
+
     console.log(`✅ Manager user created successfully for ${email}, userId: ${userId}, companyId: ${companyId}`);
 
     return new Response(
@@ -207,6 +226,7 @@ serve(async (req: Request): Promise<Response> => {
         success: true,
         userId,
         companyId,
+        resetLink,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
