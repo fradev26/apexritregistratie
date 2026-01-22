@@ -55,15 +55,23 @@ export function FleetTab({
   }, [companyId, isDevMode]);
 
   const fetchCounts = async () => {
-    const [vehiclesResult, driversResult, assignmentsResult] = await Promise.all([
-      supabase.from('vehicles').select('id', { count: 'exact' }).eq('company_id', companyId),
-      supabase.from('drivers').select('id', { count: 'exact' }).eq('company_id', companyId).not('user_id', 'is', null),
-      supabase.from('assignments').select('id', { count: 'exact' }).eq('is_active', true)
-    ]);
+    try {
+      const [vehiclesResult, driversResult, assignmentsResult] = await Promise.all([
+        supabase.from('vehicles').select('id', { count: 'exact' }).eq('company_id', companyId),
+        supabase.from('drivers').select('id', { count: 'exact' }).eq('company_id', companyId).not('user_id', 'is', null),
+        supabase
+          .from('assignments')
+          .select('id, drivers!inner(company_id)', { count: 'exact' })
+          .eq('is_active', true)
+          .eq('drivers.company_id', companyId)
+      ]);
 
-    setVehicleCount(vehiclesResult.count || 0);
-    setDriverWithLoginCount(driversResult.count || 0);
-    setAssignmentCount(assignmentsResult.count || 0);
+      setVehicleCount(vehiclesResult.count || 0);
+      setDriverWithLoginCount(driversResult.count || 0);
+      setAssignmentCount(assignmentsResult.count || 0);
+    } catch (error) {
+      console.error('Fleet counts fetch error:', error);
+    }
   };
 
   const handleVehicleAdded = () => {

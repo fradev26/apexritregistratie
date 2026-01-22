@@ -216,8 +216,7 @@ serve(async (req) => {
             status: 'vertrek',
             success: true,
             sent_at: new Date().toISOString(),
-            request_payload: vertrekPayload,
-            response_payload: { demo: true, message: 'Simulated success' },
+            chiron_response: { demo: true, message: 'Simulated success' },
             error_message: null,
           });
         } else {
@@ -238,14 +237,20 @@ serve(async (req) => {
           }
 
           // Log to database
+          let parsedResponse = null;
+          try {
+            parsedResponse = vertrekData ? JSON.parse(vertrekData) : null;
+          } catch {
+            parsedResponse = { raw: vertrekData };
+          }
+
           await supabase.from('chiron_test_rides').insert({
             company_id: companyId,
             ritnummer,
             status: 'vertrek',
             success: rideResult.vertrekSuccess,
             sent_at: new Date().toISOString(),
-            request_payload: vertrekPayload,
-            response_payload: vertrekData ? JSON.parse(vertrekData) : null,
+            chiron_response: parsedResponse,
             error_message: rideResult.vertrekError,
           });
         }
@@ -305,8 +310,7 @@ serve(async (req) => {
               status: 'aankomst',
               success: true,
               sent_at: new Date().toISOString(),
-              request_payload: aankomstPayload,
-              response_payload: { demo: true, message: 'Simulated success' },
+              chiron_response: { demo: true, message: 'Simulated success' },
               error_message: null,
             });
           } else {
@@ -327,14 +331,20 @@ serve(async (req) => {
             }
 
             // Log to database
+            let parsedResponse = null;
+            try {
+              parsedResponse = aankomstData ? JSON.parse(aankomstData) : null;
+            } catch {
+              parsedResponse = { raw: aankomstData };
+            }
+
             await supabase.from('chiron_test_rides').insert({
               company_id: companyId,
               ritnummer,
               status: 'aankomst',
               success: rideResult.aankomstSuccess,
               sent_at: new Date().toISOString(),
-              request_payload: aankomstPayload,
-              response_payload: aankomstData ? JSON.parse(aankomstData) : null,
+              chiron_response: parsedResponse,
               error_message: rideResult.aankomstError,
             });
           }

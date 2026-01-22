@@ -45,22 +45,30 @@ export function AssignmentsSection({ companyId, onAssignmentAdded }: Assignments
   }, [companyId, isDevMode]);
 
   const fetchAssignments = async () => {
-    const { data, error } = await supabase
-      .from('assignments')
-      .select(`
-        *,
-        drivers(name),
-        vehicles(nummerplaat)
-      `)
-      .order('is_active', { ascending: false })
-      .order('start_date', { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from('assignments')
+        .select(`
+          *,
+          drivers!inner(name, company_id),
+          vehicles(nummerplaat)
+        `)
+        .eq('drivers.company_id', companyId)
+        .order('is_active', { ascending: false })
+        .order('start_date', { ascending: false });
 
-    if (error) {
+      if (error) {
+        console.error('Assignments fetch error:', error);
+        toast.error(t('manager.assignments.loadError'));
+      } else {
+        setAssignments(data || []);
+      }
+    } catch (error) {
+      console.error('Assignments fetch error:', error);
       toast.error(t('manager.assignments.loadError'));
-    } else {
-      setAssignments(data || []);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const handleDeactivate = async (assignmentId: string) => {

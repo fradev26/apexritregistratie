@@ -24,9 +24,10 @@ import { supabase } from '@/integrations/supabase/client';
 interface ChironTestPhaseProps {
   companyId: string;
   onProductionActivated?: () => void;
+  credentialsVersion?: number;
 }
 
-export function ChironTestPhase({ companyId, onProductionActivated }: ChironTestPhaseProps) {
+export function ChironTestPhase({ companyId, onProductionActivated, credentialsVersion = 0 }: ChironTestPhaseProps) {
   const { progress, isLoading, isSending, batchProgress, sendTestRide, resetTestPhase, runAutomaticTest, refetch } =
     useChironTestPhase(companyId);
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
@@ -44,12 +45,11 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
         .eq('is_active', true)
         .single();
 
-      if (data?.client_id?.startsWith('DEMO-') || data?.client_id?.startsWith('TEST-')) {
-        setIsDemoMode(true);
-      }
+      const isDemo = data?.client_id?.startsWith('DEMO-') || data?.client_id?.startsWith('TEST-');
+      setIsDemoMode(!!isDemo);
     }
     checkDemoMode();
-  }, [companyId]);
+  }, [companyId, credentialsVersion]);
 
   const handleSendVertrek = async () => {
     const result = await sendTestRide('vertrek');

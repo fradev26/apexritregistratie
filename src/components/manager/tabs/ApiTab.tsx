@@ -57,6 +57,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [credentialsVersion, setCredentialsVersion] = useState(0);
 
   // Form state for Chiron
   const [chironForm, setChironForm] = useState({
@@ -141,6 +142,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
 
       toast.success('Chiron credentials opgeslagen - Start nu de testfase');
       fetchCredentials();
+      setCredentialsVersion(v => v + 1); // Trigger ChironTestPhase to re-check demo mode
     } catch (error) {
       console.error('Save error:', error);
       toast.error('Kon credentials niet opslaan');
@@ -203,7 +205,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       {showOnboardingCard && step && !step.isComplete && (
         <OnboardingStepCard
           stepNumber={step.id}
-          totalSteps={6}
+          totalSteps={4}
           title={step.title}
           description={step.description}
           checklist={[
@@ -338,6 +340,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         <ChironTestPhase
           companyId={companyId}
           onProductionActivated={handleProductionActivated}
+          credentialsVersion={credentialsVersion}
         />
       )}
     </div>
