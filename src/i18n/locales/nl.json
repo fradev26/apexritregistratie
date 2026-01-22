@@ -861,6 +861,40 @@
       "testing": "Testen...",
       "testConnection": "Test Verbinding"
     },
+    "api": {
+      "step1Title": "Stap 1: Chiron TEST Credentials",
+      "step1Description": "Vlaamse Overheid - Taxirit registratie API (Testomgeving)",
+      "saved": "Opgeslagen",
+      "openTestPlatform": "Open Chiron Testplatform (chiron-acc.vlaanderen.be)",
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Uw Chiron Client ID",
+      "clientSecret": "Client Secret",
+      "clientSecretPlaceholder": "Uw Chiron Client Secret",
+      "testConnection": "Test Verbinding",
+      "testing": "Testen...",
+      "updateCredentials": "Credentials Bijwerken",
+      "saveAndStartTest": "Opslaan & Start Testfase",
+      "testPhaseCompletedLocked": "Testfase voltooid. Credentials kunnen niet meer worden gewijzigd.",
+      "tip": "Na het voltooien van de testfase moet u nieuwe productie-credentials invoeren.",
+      "nextStep": "Ga naar Abonnement",
+      "checklist": {
+        "credentialsSaved": "Chiron test-credentials opgeslagen",
+        "testPhaseComplete": "Testfase voltooid (20 berichten)",
+        "productionCredentials": "Productie-credentials ingesteld"
+      },
+      "toasts": {
+        "savedDevMode": "Chiron credentials opgeslagen (dev mode)",
+        "savedStartTest": "Chiron credentials opgeslagen - Start nu de testfase",
+        "connectionSuccess": "Verbinding succesvol!",
+        "connectionSuccessDevMode": "Verbinding succesvol (dev mode)",
+        "connectionFailed": "Verbinding mislukt"
+      },
+      "errors": {
+        "loadCredentials": "Kon API credentials niet laden",
+        "saveCredentials": "Kon credentials niet opslaan",
+        "testConnection": "Kon verbinding niet testen"
+      }
+    },
     "fleet": {
       "title": "Vloot",
       "vehicles": "Voertuigen",

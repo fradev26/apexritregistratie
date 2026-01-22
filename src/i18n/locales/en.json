@@ -861,6 +861,40 @@
       "testing": "Testing...",
       "testConnection": "Test Connection"
     },
+    "api": {
+      "step1Title": "Step 1: Chiron TEST Credentials",
+      "step1Description": "Flemish Government - Taxi trip registration API (Test environment)",
+      "saved": "Saved",
+      "openTestPlatform": "Open Chiron Test Platform (chiron-acc.vlaanderen.be)",
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Your Chiron Client ID",
+      "clientSecret": "Client Secret",
+      "clientSecretPlaceholder": "Your Chiron Client Secret",
+      "testConnection": "Test Connection",
+      "testing": "Testing...",
+      "updateCredentials": "Update Credentials",
+      "saveAndStartTest": "Save & Start Test Phase",
+      "testPhaseCompletedLocked": "Test phase completed. Credentials can no longer be changed.",
+      "tip": "After completing the test phase, you must enter new production credentials.",
+      "nextStep": "Go to Subscription",
+      "checklist": {
+        "credentialsSaved": "Chiron test credentials saved",
+        "testPhaseComplete": "Test phase completed (20 messages)",
+        "productionCredentials": "Production credentials configured"
+      },
+      "toasts": {
+        "savedDevMode": "Chiron credentials saved (dev mode)",
+        "savedStartTest": "Chiron credentials saved - Start the test phase now",
+        "connectionSuccess": "Connection successful!",
+        "connectionSuccessDevMode": "Connection successful (dev mode)",
+        "connectionFailed": "Connection failed"
+      },
+      "errors": {
+        "loadCredentials": "Could not load API credentials",
+        "saveCredentials": "Could not save credentials",
+        "testConnection": "Could not test connection"
+      }
+    },
     "fleet": {
       "title": "Fleet",
       "vehicles": "Vehicles",
