@@ -673,6 +673,69 @@
       },
       "goToDashboard": "Go to Dashboard"
     },
+    "chat": {
+      "title": "APEX Onboarding Assistant",
+      "openAssistant": "Open chat assistant",
+      "clearHistoryTitle": "Clear chat history?",
+      "clearHistoryDescription": "This will permanently delete all messages. This cannot be undone.",
+      "clear": "Clear",
+      "greeting": "Hello!",
+      "helpText": "I'm here to help you set up your APEX Tracker account. Ask a question or choose a quick action below.",
+      "typing": "Typing...",
+      "inputPlaceholder": "Ask a question...",
+      "you": "You",
+      "assistant": "APEX Assistant",
+      "quickActions": {
+        "company": {
+          "dataNeeded": "What data do I need?",
+          "dataNeededMessage": "What company data do I need to fill in for registration?",
+          "uploadPermit": "Upload operating license",
+          "uploadPermitMessage": "How do I upload my operating license?"
+        },
+        "api": {
+          "whereCredentials": "Where do I find my credentials?",
+          "whereCredentialsMessage": "Where can I find my Chiron API Client ID and Client Secret?",
+          "testVsProduction": "Test vs Production",
+          "testVsProductionMessage": "What is the difference between the test and production environment?",
+          "connectionFailed": "Connection failed",
+          "connectionFailedMessage": "My API connection is failing. What can I do?"
+        },
+        "subscription": {
+          "whichPlan": "Which plan suits me?",
+          "whichPlanMessage": "Which subscription is best for my company?",
+          "canUpgrade": "Can I upgrade later?",
+          "canUpgradeMessage": "Can I change or upgrade my subscription later?"
+        },
+        "vehicles": {
+          "documentsNeeded": "What documents are needed?",
+          "documentsNeededMessage": "What documents do I need for my vehicles?",
+          "addMultiple": "Add multiple vehicles",
+          "addMultipleMessage": "How do I add multiple vehicles?"
+        },
+        "personnel": {
+          "driverDocuments": "Driver documents",
+          "driverDocumentsMessage": "What documents are required for drivers?",
+          "createLogins": "Create logins",
+          "createLoginsMessage": "How do I create logins for my drivers?"
+        },
+        "assignments": {
+          "assignDriver": "Assign driver",
+          "assignDriverMessage": "How do I assign a driver to a vehicle?"
+        },
+        "rides": {
+          "viewRides": "View rides",
+          "viewRidesMessage": "How can I view the registered rides?"
+        },
+        "default": {
+          "howOnboarding": "How does onboarding work?",
+          "howOnboardingMessage": "Can you explain how the onboarding works?",
+          "chironExplain": "Chiron API explanation",
+          "chironExplainMessage": "What is the Chiron API and why do I need it?",
+          "contactSupport": "Contact support",
+          "contactSupportMessage": "How can I contact support?"
+        }
+      }
+    },
     "rides": {
       "title": "Ride history",
       "rideNumber": "Ride number",

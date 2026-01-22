@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Send, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,7 @@ export function OnboardingChatPanel({
   onClearHistory,
   currentTab,
 }: OnboardingChatPanelProps) {
+  const { t } = useTranslation();
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,7 +72,7 @@ export function OnboardingChatPanel({
       <div className="flex items-center justify-between p-3 border-b bg-primary text-primary-foreground">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          <h3 className="font-semibold text-sm">APEX Onboarding Assistent</h3>
+          <h3 className="font-semibold text-sm">{t('manager.chat.title')}</h3>
         </div>
         <div className="flex items-center gap-1">
           <AlertDialog>
@@ -86,15 +88,15 @@ export function OnboardingChatPanel({
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Chatgeschiedenis wissen?</AlertDialogTitle>
+                <AlertDialogTitle>{t('manager.chat.clearHistoryTitle')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Dit verwijdert alle berichten permanent. Dit kan niet ongedaan worden gemaakt.
+                  {t('manager.chat.clearHistoryDescription')}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                 <AlertDialogAction onClick={onClearHistory}>
-                  Wissen
+                  {t('manager.chat.clear')}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -114,10 +116,9 @@ export function OnboardingChatPanel({
       <ScrollArea className="flex-1 p-3" ref={scrollRef}>
         {messages.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
-            <p className="text-sm mb-2">👋 Hallo!</p>
+            <p className="text-sm mb-2">👋 {t('manager.chat.greeting')}</p>
             <p className="text-xs">
-              Ik help je graag met het instellen van je APEX Tracker account.
-              Stel een vraag of kies een snelle actie hieronder.
+              {t('manager.chat.helpText')}
             </p>
           </div>
         ) : (
@@ -133,7 +134,7 @@ export function OnboardingChatPanel({
             {isLoading && messages[messages.length - 1]?.role === 'user' && (
               <div className="flex items-center gap-2 text-muted-foreground text-sm p-3">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Aan het typen...</span>
+                <span>{t('manager.chat.typing')}</span>
               </div>
             )}
           </div>
@@ -154,7 +155,7 @@ export function OnboardingChatPanel({
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Stel een vraag..."
+            placeholder={t('manager.chat.inputPlaceholder')}
             disabled={isLoading}
             className="flex-1"
           />

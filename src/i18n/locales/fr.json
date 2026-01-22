@@ -673,6 +673,69 @@
       },
       "goToDashboard": "Aller au Tableau de bord"
     },
+    "chat": {
+      "title": "Assistant d'Onboarding APEX",
+      "openAssistant": "Ouvrir l'assistant de chat",
+      "clearHistoryTitle": "Effacer l'historique du chat ?",
+      "clearHistoryDescription": "Ceci supprimera tous les messages de façon permanente. Cette action est irréversible.",
+      "clear": "Effacer",
+      "greeting": "Bonjour !",
+      "helpText": "Je suis là pour vous aider à configurer votre compte APEX Tracker. Posez une question ou choisissez une action rapide ci-dessous.",
+      "typing": "En train d'écrire...",
+      "inputPlaceholder": "Posez une question...",
+      "you": "Vous",
+      "assistant": "Assistant APEX",
+      "quickActions": {
+        "company": {
+          "dataNeeded": "De quelles données ai-je besoin ?",
+          "dataNeededMessage": "Quelles informations d'entreprise dois-je remplir pour l'inscription ?",
+          "uploadPermit": "Télécharger le permis d'exploitation",
+          "uploadPermitMessage": "Comment télécharger mon permis d'exploitation ?"
+        },
+        "api": {
+          "whereCredentials": "Où trouver mes identifiants ?",
+          "whereCredentialsMessage": "Où puis-je trouver mon Client ID et Client Secret Chiron API ?",
+          "testVsProduction": "Test vs Production",
+          "testVsProductionMessage": "Quelle est la différence entre l'environnement de test et de production ?",
+          "connectionFailed": "Échec de connexion",
+          "connectionFailedMessage": "Ma connexion API échoue. Que puis-je faire ?"
+        },
+        "subscription": {
+          "whichPlan": "Quel abonnement me convient ?",
+          "whichPlanMessage": "Quel abonnement est le meilleur pour mon entreprise ?",
+          "canUpgrade": "Puis-je upgrader plus tard ?",
+          "canUpgradeMessage": "Puis-je modifier ou upgrader mon abonnement plus tard ?"
+        },
+        "vehicles": {
+          "documentsNeeded": "Quels documents sont nécessaires ?",
+          "documentsNeededMessage": "De quels documents ai-je besoin pour mes véhicules ?",
+          "addMultiple": "Ajouter plusieurs véhicules",
+          "addMultipleMessage": "Comment ajouter plusieurs véhicules ?"
+        },
+        "personnel": {
+          "driverDocuments": "Documents chauffeur",
+          "driverDocumentsMessage": "Quels documents sont requis pour les chauffeurs ?",
+          "createLogins": "Créer des logins",
+          "createLoginsMessage": "Comment créer des logins pour mes chauffeurs ?"
+        },
+        "assignments": {
+          "assignDriver": "Affecter un chauffeur",
+          "assignDriverMessage": "Comment affecter un chauffeur à un véhicule ?"
+        },
+        "rides": {
+          "viewRides": "Voir les trajets",
+          "viewRidesMessage": "Comment voir les trajets enregistrés ?"
+        },
+        "default": {
+          "howOnboarding": "Comment fonctionne l'onboarding ?",
+          "howOnboardingMessage": "Pouvez-vous expliquer comment fonctionne l'onboarding ?",
+          "chironExplain": "Explication de l'API Chiron",
+          "chironExplainMessage": "Qu'est-ce que l'API Chiron et pourquoi en ai-je besoin ?",
+          "contactSupport": "Contacter le support",
+          "contactSupportMessage": "Comment puis-je contacter le support ?"
+        }
+      }
+    },
     "rides": {
       "title": "Historique des trajets",
       "rideNumber": "Numéro de trajet",

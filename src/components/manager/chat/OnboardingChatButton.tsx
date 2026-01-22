@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -9,6 +10,8 @@ interface OnboardingChatButtonProps {
 }
 
 export function OnboardingChatButton({ onClick, isOpen, showPulse = false }: OnboardingChatButtonProps) {
+  const { t } = useTranslation();
+  
   if (isOpen) return null;
 
   return (
@@ -22,7 +25,7 @@ export function OnboardingChatButton({ onClick, isOpen, showPulse = false }: Onb
       )}
     >
       <MessageCircle className="h-6 w-6" />
-      <span className="sr-only">Open chat assistent</span>
+      <span className="sr-only">{t('manager.chat.openAssistant')}</span>
     </Button>
   );
 }
