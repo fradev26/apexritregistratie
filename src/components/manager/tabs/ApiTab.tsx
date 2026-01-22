@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,6 @@ import { toast } from 'sonner';
 import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink } from 'lucide-react';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
-
 interface ApiTabProps {
   companyId: string;
   onStepComplete?: () => void;
@@ -50,6 +50,7 @@ const MOCK_CREDENTIALS: ApiCredential[] = [
 type ConfigPhase = 'credentials' | 'testing' | 'production';
 
 export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: ApiTabProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -104,7 +105,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       .eq('provider', 'chiron');
 
     if (error) {
-      toast.error('Kon API credentials niet laden');
+      toast.error(t('manager.api.errors.loadCredentials'));
     } else {
       setCredentials((data as ApiCredential[]) || []);
     }
@@ -113,7 +114,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
 
   const saveCredential = async () => {
     if (isDevMode) {
-      toast.success('Chiron credentials opgeslagen (dev mode)');
+      toast.success(t('manager.api.toasts.savedDevMode'));
       return;
     }
 
@@ -140,12 +141,12 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         throw new Error(result.error || 'Failed to save credentials');
       }
 
-      toast.success('Chiron credentials opgeslagen - Start nu de testfase');
+      toast.success(t('manager.api.toasts.savedStartTest'));
       fetchCredentials();
       setCredentialsVersion(v => v + 1); // Trigger ChironTestPhase to re-check demo mode
     } catch (error) {
       console.error('Save error:', error);
-      toast.error('Kon credentials niet opslaan');
+      toast.error(t('manager.api.errors.saveCredentials'));
     } finally {
       setIsSaving(false);
     }
@@ -160,7 +161,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       await new Promise(resolve => setTimeout(resolve, 1500));
       setConnectionStatus('success');
       setTestingConnection(false);
-      toast.success('Verbinding succesvol (dev mode)');
+      toast.success(t('manager.api.toasts.connectionSuccessDevMode'));
       return;
     }
 
@@ -173,15 +174,15 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
 
       if (data.success) {
         setConnectionStatus('success');
-        toast.success('Verbinding succesvol!');
+        toast.success(t('manager.api.toasts.connectionSuccess'));
       } else {
         setConnectionStatus('error');
-        toast.error(data.error || 'Verbinding mislukt');
+        toast.error(data.error || t('manager.api.toasts.connectionFailed'));
       }
     } catch (error) {
       console.error('Test error:', error);
       setConnectionStatus('error');
-      toast.error('Kon verbinding niet testen');
+      toast.error(t('manager.api.errors.testConnection'));
     } finally {
       setTestingConnection(false);
     }
@@ -193,7 +194,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   };
 
   if (isLoading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{t('common.loading')}</div>;
   }
 
   const isCredentialsSaved = !!chironCredential?.is_active;
@@ -209,14 +210,14 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Chiron test-credentials opgeslagen', isComplete: isCredentialsSaved },
-            { label: 'Testfase voltooid (20 berichten)', isComplete: isTestPhaseComplete },
-            { label: 'Productie-credentials ingesteld', isComplete: isTestPhaseComplete && chironCredential?.environment === 'production' },
+            { label: t('manager.api.checklist.credentialsSaved'), isComplete: isCredentialsSaved },
+            { label: t('manager.api.checklist.testPhaseComplete'), isComplete: isTestPhaseComplete },
+            { label: t('manager.api.checklist.productionCredentials'), isComplete: isTestPhaseComplete && chironCredential?.environment === 'production' },
           ]}
           isComplete={isTestPhaseComplete && chironCredential?.environment === 'production'}
-          tip="Na het voltooien van de testfase moet u nieuwe productie-credentials invoeren."
+          tip={t('manager.api.tip')}
           onNextStep={onNextStep}
-          nextStepLabel="Ga naar Abonnement"
+          nextStepLabel={t('manager.api.nextStep')}
         />
       )}
 
@@ -227,16 +228,16 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Plug className="h-5 w-5" />
-                Stap 1: Chiron TEST Credentials
+                {t('manager.api.step1Title')}
                 {isCredentialsSaved && (
                   <Badge className="bg-green-500/20 text-green-500">
                     <CheckCircle2 className="h-3 w-3 mr-1" />
-                    Opgeslagen
+                    {t('manager.api.saved')}
                   </Badge>
                 )}
               </CardTitle>
               <CardDescription>
-                Vlaamse Overheid - Taxirit registratie API (Testomgeving)
+                {t('manager.api.step1Description')}
               </CardDescription>
             </div>
             {connectionStatus === 'success' && (
@@ -254,30 +255,30 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
           >
             <ExternalLink className="h-4 w-4" />
-            Open Chiron Testplatform (chiron-acc.vlaanderen.be)
+            {t('manager.api.openTestPlatform')}
           </Button>
 
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="chiron-client-id">Client ID</Label>
+              <Label htmlFor="chiron-client-id">{t('manager.api.clientId')}</Label>
               <Input
                 id="chiron-client-id"
                 value={chironForm.client_id}
                 onChange={(e) => setChironForm({ ...chironForm, client_id: e.target.value })}
-                placeholder="Uw Chiron Client ID"
+                placeholder={t('manager.api.clientIdPlaceholder')}
                 disabled={!canEditCredentials}
               />
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="chiron-client-secret">Client Secret</Label>
+              <Label htmlFor="chiron-client-secret">{t('manager.api.clientSecret')}</Label>
               <div className="relative">
                 <Input
                   id="chiron-client-secret"
                   type={showSecret ? 'text' : 'password'}
                   value={chironForm.client_secret}
                   onChange={(e) => setChironForm({ ...chironForm, client_secret: e.target.value })}
-                  placeholder="Uw Chiron Client Secret"
+                  placeholder={t('manager.api.clientSecretPlaceholder')}
                   disabled={!canEditCredentials}
                 />
                 <Button
@@ -303,10 +304,10 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 {testingConnection ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Testen...
+                    {t('manager.api.testing')}
                   </>
                 ) : (
-                  'Test Verbinding'
+                  t('manager.api.testConnection')
                 )}
               </Button>
               <Button
@@ -316,12 +317,12 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 {isSaving ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Opslaan...
+                    {t('common.saving')}
                   </>
                 ) : currentPhase === 'testing' ? (
-                  'Credentials Bijwerken'
+                  t('manager.api.updateCredentials')
                 ) : (
-                  'Opslaan & Start Testfase'
+                  t('manager.api.saveAndStartTest')
                 )}
               </Button>
             </div>
@@ -329,7 +330,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
 
           {currentPhase === 'production' && (
             <p className="text-sm text-muted-foreground">
-              Testfase voltooid. Credentials kunnen niet meer worden gewijzigd.
+              {t('manager.api.testPhaseCompletedLocked')}
             </p>
           )}
         </CardContent>

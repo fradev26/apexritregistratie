@@ -861,6 +861,40 @@
       "testing": "Test en cours...",
       "testConnection": "Tester la connexion"
     },
+    "api": {
+      "step1Title": "Étape 1 : Identifiants Chiron TEST",
+      "step1Description": "Gouvernement Flamand - API d'enregistrement de trajets taxi (Environnement de test)",
+      "saved": "Enregistré",
+      "openTestPlatform": "Ouvrir la plateforme de test Chiron (chiron-acc.vlaanderen.be)",
+      "clientId": "Client ID",
+      "clientIdPlaceholder": "Votre Client ID Chiron",
+      "clientSecret": "Client Secret",
+      "clientSecretPlaceholder": "Votre Client Secret Chiron",
+      "testConnection": "Tester la connexion",
+      "testing": "Test en cours...",
+      "updateCredentials": "Mettre à jour les identifiants",
+      "saveAndStartTest": "Enregistrer et démarrer la phase de test",
+      "testPhaseCompletedLocked": "Phase de test terminée. Les identifiants ne peuvent plus être modifiés.",
+      "tip": "Après avoir terminé la phase de test, vous devez entrer de nouveaux identifiants de production.",
+      "nextStep": "Aller à Abonnement",
+      "checklist": {
+        "credentialsSaved": "Identifiants de test Chiron enregistrés",
+        "testPhaseComplete": "Phase de test terminée (20 messages)",
+        "productionCredentials": "Identifiants de production configurés"
+      },
+      "toasts": {
+        "savedDevMode": "Identifiants Chiron enregistrés (mode démo)",
+        "savedStartTest": "Identifiants Chiron enregistrés - Démarrez la phase de test maintenant",
+        "connectionSuccess": "Connexion réussie !",
+        "connectionSuccessDevMode": "Connexion réussie (mode démo)",
+        "connectionFailed": "Échec de la connexion"
+      },
+      "errors": {
+        "loadCredentials": "Impossible de charger les identifiants API",
+        "saveCredentials": "Impossible d'enregistrer les identifiants",
+        "testConnection": "Impossible de tester la connexion"
+      }
+    },
     "fleet": {
       "title": "Flotte",
       "vehicles": "Véhicules",
