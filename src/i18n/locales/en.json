@@ -768,7 +768,36 @@
       "copiedBtn": "Copied",
       "close": "Close",
       "hidePassword": "Hide password",
-      "showPassword": "Show password"
+      "showPassword": "Show password",
+      "clientId": "Client ID",
+      "clientSecret": "Client Secret"
+    },
+    "editCredentials": {
+      "title": {
+        "test": "Edit Test Credentials",
+        "production": "Edit Production Credentials"
+      },
+      "description": {
+        "test": "Enter new credentials for the test environment.",
+        "production": "Enter new credentials for the production environment."
+      },
+      "openPlatform": {
+        "test": "Open Chiron Test Platform",
+        "production": "Open Chiron Production Platform"
+      },
+      "clientIdPlaceholder": "Your Client ID",
+      "clientSecretPlaceholder": "Your Client Secret",
+      "fillBoth": "Please fill in Client ID and Secret",
+      "credentialsValid": "Credentials are valid!",
+      "credentialsInvalid": "Credentials are invalid",
+      "testError": "Could not test connection",
+      "testFirst": "Please test the connection first",
+      "saved": "Credentials successfully updated!",
+      "saveError": "Could not save credentials",
+      "verified": "Credentials are verified!",
+      "invalidCheck": "Credentials are invalid. Please check your details.",
+      "testing": "Testing...",
+      "testConnection": "Test Connection"
     },
     "fleet": {
       "title": "Fleet",

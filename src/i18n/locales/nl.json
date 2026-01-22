@@ -768,7 +768,36 @@
       "copiedBtn": "Gekopieerd",
       "close": "Sluiten",
       "hidePassword": "Verberg wachtwoord",
-      "showPassword": "Toon wachtwoord"
+      "showPassword": "Toon wachtwoord",
+      "clientId": "Client ID",
+      "clientSecret": "Client Secret"
+    },
+    "editCredentials": {
+      "title": {
+        "test": "Test Credentials Bewerken",
+        "production": "Productie Credentials Bewerken"
+      },
+      "description": {
+        "test": "Voer nieuwe credentials in voor de test-omgeving.",
+        "production": "Voer nieuwe credentials in voor de productie-omgeving."
+      },
+      "openPlatform": {
+        "test": "Open Chiron Testplatform",
+        "production": "Open Chiron Productieplatform"
+      },
+      "clientIdPlaceholder": "Uw Client ID",
+      "clientSecretPlaceholder": "Uw Client Secret",
+      "fillBoth": "Vul Client ID en Secret in",
+      "credentialsValid": "Credentials zijn geldig!",
+      "credentialsInvalid": "Credentials zijn ongeldig",
+      "testError": "Kon verbinding niet testen",
+      "testFirst": "Test eerst de verbinding",
+      "saved": "Credentials succesvol bijgewerkt!",
+      "saveError": "Kon credentials niet opslaan",
+      "verified": "Credentials zijn geverifieerd!",
+      "invalidCheck": "Credentials zijn ongeldig. Controleer uw gegevens.",
+      "testing": "Testen...",
+      "testConnection": "Test Verbinding"
     },
     "fleet": {
       "title": "Vloot",
