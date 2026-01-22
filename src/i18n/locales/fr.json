@@ -611,6 +611,20 @@
       "totalRides": "Total des trajets",
       "onTheRoad": "actuellement en route"
     },
+    "layout": {
+      "demoCompany": "Entreprise Démo",
+      "toggleSidebar": "Ouvrir ou fermer le menu latéral",
+      "contentArea": "Aperçu {{view}}",
+      "menuLabel": "Menu",
+      "menu": {
+        "overview": "Aperçu",
+        "rides": "Trajets",
+        "drivers": "Chauffeurs",
+        "vehicles": "Véhicules",
+        "assignments": "Affectations",
+        "settings": "Paramètres"
+      }
+    },
     "onboarding": {
       "stepOf": "Étape {{current}} sur {{total}}",
       "goToNextStep": "Aller à l'étape suivante"

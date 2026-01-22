@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
 import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardHomeTab } from './tabs/DashboardHomeTab';
@@ -17,6 +18,7 @@ interface ManagerDashboardLayoutProps {
 }
 
 export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboardLayoutProps) {
+  const { t } = useTranslation();
   const [activeView, setActiveView] = useState('home');
   const [companyName, setCompanyName] = useState<string | undefined>();
 
@@ -24,9 +26,9 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
     if (companyId && companyId !== 'DEV_MODE') {
       fetchCompanyName();
     } else if (companyId === 'DEV_MODE') {
-      setCompanyName('Demo Bedrijf');
+      setCompanyName(t('manager.layout.demoCompany'));
     }
-  }, [companyId]);
+  }, [companyId, t]);
 
   const fetchCompanyName = async () => {
     const { data } = await supabase
@@ -40,6 +42,18 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
     }
   };
 
+  const getViewLabel = (view: string) => {
+    const labels: Record<string, string> = {
+      home: t('manager.layout.menu.overview'),
+      rides: t('manager.layout.menu.rides'),
+      drivers: t('manager.layout.menu.drivers'),
+      vehicles: t('manager.layout.menu.vehicles'),
+      assignments: t('manager.layout.menu.assignments'),
+      settings: t('manager.layout.menu.settings'),
+    };
+    return labels[view] || view;
+  };
+
   const renderContent = () => {
     switch (activeView) {
       case 'home':
@@ -49,21 +63,21 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
       case 'drivers':
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold">Chauffeurs</h2>
+            <h2 className="text-2xl font-bold">{t('manager.layout.menu.drivers')}</h2>
             <PersonnelSection companyId={companyId} hasSelectedPlan={true} />
           </div>
         );
       case 'vehicles':
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold">Voertuigen</h2>
+            <h2 className="text-2xl font-bold">{t('manager.layout.menu.vehicles')}</h2>
             <VehiclesSection companyId={companyId} hasSelectedPlan={true} />
           </div>
         );
       case 'assignments':
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold">Toewijzingen</h2>
+            <h2 className="text-2xl font-bold">{t('manager.layout.menu.assignments')}</h2>
             <AssignmentsSection companyId={companyId} />
           </div>
         );
@@ -82,7 +96,7 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
           href="#dashboard-main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
         >
-          Ga naar hoofdinhoud
+          {t('accessibility.skipToMain')}
         </a>
 
         <DashboardSidebar
@@ -94,14 +108,14 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
         <SidebarInset className="flex-1 pt-safe">
           {/* Header with iOS safe area support */}
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4" role="banner">
-            <SidebarTrigger className="-ml-1" aria-label="Open of sluit zijmenu" />
+            <SidebarTrigger className="-ml-1" aria-label={t('manager.layout.toggleSidebar')} />
             <div className="flex-1" />
             <LanguageSwitcher />
             <ThemeToggle />
           </header>
 
           {/* Main Content */}
-          <main id="dashboard-main" className="flex-1 p-6" role="main" aria-label={`${activeView} overzicht`}>
+          <main id="dashboard-main" className="flex-1 p-6" role="main" aria-label={t('manager.layout.contentArea', { view: getViewLabel(activeView) })}>
             {renderContent()}
           </main>
         </SidebarInset>

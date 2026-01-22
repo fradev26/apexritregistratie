@@ -611,6 +611,20 @@
       "totalRides": "Totaal ritten",
       "onTheRoad": "momenteel onderweg"
     },
+    "layout": {
+      "demoCompany": "Demo Bedrijf",
+      "toggleSidebar": "Open of sluit zijmenu",
+      "contentArea": "{{view}} overzicht",
+      "menuLabel": "Menu",
+      "menu": {
+        "overview": "Overzicht",
+        "rides": "Ritten",
+        "drivers": "Chauffeurs",
+        "vehicles": "Voertuigen",
+        "assignments": "Toewijzingen",
+        "settings": "Instellingen"
+      }
+    },
     "onboarding": {
       "stepOf": "Stap {{current}} van {{total}}",
       "goToNextStep": "Ga naar volgende stap"

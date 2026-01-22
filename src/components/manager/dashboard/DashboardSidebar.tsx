@@ -1,4 +1,5 @@
 import { LayoutDashboard, Route, Users, Car, Link2, Settings, LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   Sidebar,
   SidebarContent,
@@ -22,18 +23,19 @@ interface DashboardSidebarProps {
   onLogout: () => void;
 }
 
-const menuItems = [
-  { id: 'home', title: 'Overzicht', icon: LayoutDashboard },
-  { id: 'rides', title: 'Ritten', icon: Route },
-  { id: 'drivers', title: 'Chauffeurs', icon: Users },
-  { id: 'vehicles', title: 'Voertuigen', icon: Car },
-  { id: 'assignments', title: 'Toewijzingen', icon: Link2 },
-  { id: 'settings', title: 'Instellingen', icon: Settings },
-];
-
 export function DashboardSidebar({ activeView, onViewChange, companyName, onLogout }: DashboardSidebarProps) {
+  const { t } = useTranslation();
   const { state } = useSidebar();
   const isCollapsed = state === 'collapsed';
+
+  const menuItems = [
+    { id: 'home', title: t('manager.layout.menu.overview'), icon: LayoutDashboard },
+    { id: 'rides', title: t('manager.layout.menu.rides'), icon: Route },
+    { id: 'drivers', title: t('manager.layout.menu.drivers'), icon: Users },
+    { id: 'vehicles', title: t('manager.layout.menu.vehicles'), icon: Car },
+    { id: 'assignments', title: t('manager.layout.menu.assignments'), icon: Link2 },
+    { id: 'settings', title: t('manager.layout.menu.settings'), icon: Settings },
+  ];
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
@@ -53,7 +55,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('manager.layout.menuLabel')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -81,7 +83,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
           className="w-full justify-start gap-2"
         >
           <LogOut className="h-4 w-4" />
-          {!isCollapsed && <span>Uitloggen</span>}
+          {!isCollapsed && <span>{t('auth.logout')}</span>}
         </Button>
       </SidebarFooter>
     </Sidebar>
