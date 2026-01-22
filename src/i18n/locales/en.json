@@ -611,6 +611,23 @@
       "totalRides": "Total rides",
       "onTheRoad": "currently on the road"
     },
+    "home": {
+      "welcome": "Welcome",
+      "subtitle": "Here's an overview of your business activity",
+      "live": "Live",
+      "totalRides": "Total Rides",
+      "todayCount": "{{count}} today",
+      "ridesCount": "{{count}} rides",
+      "revenueThisWeek": "Revenue This Week",
+      "revenueThisMonth": "Revenue This Month",
+      "activeRides": "Active Rides",
+      "vsPreviousWeek": "vs previous week",
+      "vsPreviousMonth": "vs previous month",
+      "yearOverview": "Year Overview",
+      "totalRevenueYear": "Total revenue {{year}}",
+      "revenueToday": "Revenue today",
+      "averagePerRide": "Average per ride"
+    },
     "layout": {
       "demoCompany": "Demo Company",
       "toggleSidebar": "Open or close sidebar",
