@@ -4,7 +4,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,7 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Car, Edit, Trash2, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Plus, Car, Edit, Trash2, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
 import { VehicleFormDialog } from '../dialogs/VehicleFormDialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
@@ -64,8 +63,6 @@ export function VehiclesTab({
   const [isDeleting, setIsDeleting] = useState(false);
   const [estimatedVehicles, setEstimatedVehicles] = useState<number | null>(null);
   const [isInternal, setIsInternal] = useState(false);
-  const [vehiclesSetupComplete, setVehiclesSetupComplete] = useState(false);
-  const [isSavingSetup, setIsSavingSetup] = useState(false);
 
   useEffect(() => {
     if (!isDevMode) {
@@ -76,7 +73,7 @@ export function VehiclesTab({
   const fetchData = async () => {
     const [vehiclesResult, companyResult] = await Promise.all([
       supabase.from('vehicles').select('*').eq('company_id', companyId).order('nummerplaat'),
-      supabase.from('companies').select('estimated_vehicles, is_internal, vehicles_setup_complete').eq('id', companyId).single(),
+      supabase.from('companies').select('estimated_vehicles, is_internal').eq('id', companyId).single(),
     ]);
 
     if (vehiclesResult.error) {
@@ -87,7 +84,6 @@ export function VehiclesTab({
     
     setEstimatedVehicles(companyResult.data?.estimated_vehicles || null);
     setIsInternal(companyResult.data?.is_internal || false);
-    setVehiclesSetupComplete(companyResult.data?.vehicles_setup_complete || false);
     setIsLoading(false);
   };
 
@@ -132,33 +128,6 @@ export function VehiclesTab({
     } finally {
       setIsDeleting(false);
       setDeletingVehicle(null);
-    }
-  };
-
-  const handleSetupCompleteChange = async (checked: boolean) => {
-    if (isDevMode) {
-      setVehiclesSetupComplete(checked);
-      toast.success(checked ? t('manager.vehicles.setupCompleted') : t('manager.vehicles.setupUpdated'));
-      return;
-    }
-
-    setIsSavingSetup(true);
-    try {
-      const { error } = await supabase
-        .from('companies')
-        .update({ vehicles_setup_complete: checked })
-        .eq('id', companyId);
-
-      if (error) throw error;
-
-      setVehiclesSetupComplete(checked);
-      toast.success(checked ? t('manager.vehicles.setupCompleted') : t('manager.vehicles.setupUpdated'));
-      onStepComplete?.();
-    } catch (error) {
-      console.error('Error updating setup status:', error);
-      toast.error(t('errors.generic'));
-    } finally {
-      setIsSavingSetup(false);
     }
   };
 
@@ -210,16 +179,15 @@ export function VehiclesTab({
       {showOnboardingCard && step && !step.isComplete && (
         <OnboardingStepCard
           stepNumber={step.id}
-          totalSteps={6}
+          totalSteps={4}
           title={step.title}
-          description={step.description}
+          description="Voeg minstens 1 voertuig toe en maak daarna een chauffeur login aan."
           checklist={[
             { label: t('manager.vehicles.atLeast1Vehicle'), isComplete: hasVehicles },
-            { label: t('manager.vehicles.confirmAllVehicles'), isComplete: vehiclesSetupComplete },
           ]}
-          isComplete={vehiclesSetupComplete}
+          isComplete={hasVehicles}
           onNextStep={onNextStep}
-          nextStepLabel={t('manager.vehicles.nextStep')}
+          nextStepLabel="Ga naar Personeel"
         />
       )}
 
@@ -303,24 +271,19 @@ export function VehiclesTab({
         </div>
       )}
 
-      {/* Setup Complete Confirmation */}
-      {hasVehicles && (
-        <Card className={vehiclesSetupComplete ? 'border-green-500/30 bg-green-500/5' : 'border-primary/30 bg-primary/5'}>
+      {/* Next Step CTA when vehicles are added */}
+      {hasVehicles && onNextStep && (
+        <Card className="border-primary/30 bg-primary/5">
           <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <Checkbox 
-                id="vehicles-complete"
-                checked={vehiclesSetupComplete}
-                onCheckedChange={handleSetupCompleteChange}
-                disabled={isSavingSetup}
-              />
-              <label 
-                htmlFor="vehicles-complete" 
-                className="flex items-center gap-2 cursor-pointer text-sm font-medium"
-              >
-                {vehiclesSetupComplete && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-                {t('manager.vehicles.setupComplete')}
-              </label>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-green-500" />
+                <span className="font-medium">Voertuig toegevoegd! Ga verder met chauffeurs.</span>
+              </div>
+              <Button onClick={onNextStep}>
+                Ga naar Personeel
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
             </div>
           </CardContent>
         </Card>

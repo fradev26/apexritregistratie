@@ -147,19 +147,19 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
     dismissTour();
   };
 
-  // Navigate to next logical tab
+  // Navigate to next logical tab - new optimized order
   const navigateToNextTab = (currentTab: string) => {
-    const tabOrder = ['company', 'api', 'subscription', 'vehicles', 'personnel', 'assignments'];
+    const tabOrder = ['company', 'subscription', 'vehicles', 'personnel', 'api', 'assignments'];
     const currentIndex = tabOrder.indexOf(currentTab);
     if (currentIndex < tabOrder.length - 1) {
       setActiveTab(tabOrder[currentIndex + 1]);
     }
   };
 
-  // Check if all steps for a tab are complete
+  // Check if step for a tab is complete
   const isTabComplete = (tabName: string): boolean => {
-    const tabSteps = steps.filter(s => s.tab === tabName);
-    return tabSteps.length > 0 && tabSteps.every(s => s.isComplete);
+    const step = steps.find(s => s.tab === tabName);
+    return step?.isComplete ?? false;
   };
 
   // Show loading state while checking onboarding status
@@ -221,17 +221,12 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          {/* Reordered tabs for logical onboarding flow */}
+          {/* Reordered tabs: Bedrijf -> Abonnement -> Voertuigen -> Personeel -> API -> Toewijzingen */}
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Bedrijf</span>
               <TabCompletionIndicator isComplete={isTabComplete('company')} />
-            </TabsTrigger>
-            <TabsTrigger value="api" className="flex items-center gap-1.5">
-              <Plug className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">API</span>
-              <TabCompletionIndicator isComplete={isTabComplete('api')} />
             </TabsTrigger>
             <TabsTrigger value="subscription" className="flex items-center gap-1.5">
               <CreditCard className="h-4 w-4 shrink-0" />
@@ -246,7 +241,11 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
             <TabsTrigger value="personnel" className="flex items-center gap-1.5">
               <Users className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Personeel</span>
-              <TabCompletionIndicator isComplete={isTabComplete('personnel')} />
+            </TabsTrigger>
+            <TabsTrigger value="api" className="flex items-center gap-1.5">
+              <Plug className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">API</span>
+              <TabCompletionIndicator isComplete={isTabComplete('api')} />
             </TabsTrigger>
             <TabsTrigger value="assignments" className="flex items-center gap-1.5">
               <Link2 className="h-4 w-4 shrink-0" />
@@ -264,16 +263,6 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
             />
           </TabsContent>
 
-          <TabsContent value="api">
-            <ApiTab 
-              companyId={companyId} 
-              onStepComplete={refreshProgress}
-              onNextStep={() => navigateToNextTab('api')}
-              showOnboardingCard={!tourDismissed && !isComplete}
-              step={steps.find(s => s.key === 'api')}
-            />
-          </TabsContent>
-
           <TabsContent value="subscription">
             <SubscriptionTab 
               companyId={companyId}
@@ -282,7 +271,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('subscription')}
               showOnboardingCard={!tourDismissed && !isComplete}
-              step={steps.find(s => s.key === 'plan')}
+              step={steps.find(s => s.key === 'subscription')}
             />
           </TabsContent>
 
@@ -293,7 +282,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('vehicles')}
               showOnboardingCard={!tourDismissed && !isComplete}
-              step={steps.find(s => s.key === 'vehicles')}
+              step={steps.find(s => s.key === 'fleet')}
             />
           </TabsContent>
 
@@ -304,7 +293,17 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('personnel')}
               showOnboardingCard={!tourDismissed && !isComplete}
-              steps={steps.filter(s => s.tab === 'personnel')}
+              step={steps.find(s => s.key === 'fleet')}
+            />
+          </TabsContent>
+
+          <TabsContent value="api">
+            <ApiTab 
+              companyId={companyId} 
+              onStepComplete={refreshProgress}
+              onNextStep={() => navigateToNextTab('api')}
+              showOnboardingCard={!tourDismissed && !isComplete}
+              step={steps.find(s => s.key === 'api')}
             />
           </TabsContent>
 
