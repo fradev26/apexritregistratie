@@ -951,6 +951,28 @@
       "suspended": "Suspendu",
       "expired": "Expiré",
       "draft": "Brouillon"
+    },
+    "pricing": {
+      "title": "Choisissez votre abonnement",
+      "description": "Sélectionnez le nombre de véhicules pour votre flotte. Le paiement suit après l'ajout de vos véhicules et chauffeurs.",
+      "howManyVehicles": "Combien de véhicules avez-vous ?",
+      "vehicleCount_one": "{{count}} véhicule",
+      "vehicleCount_other": "{{count}} véhicules",
+      "vehiclesSingular": "{{count}} véhicule",
+      "vehiclesRange": "{{min}}-{{max}} véhicules",
+      "vehiclesPlus": "{{min}}+ véhicules",
+      "active": "Actif",
+      "perVehicle": "véhicule",
+      "estimatedCosts": "Vos coûts mensuels estimés :",
+      "exclVat": "hors TVA",
+      "inclVat": "TVA 21% incluse",
+      "tipLabel": "Conseil :",
+      "tipText": "Plusieurs chauffeurs peuvent partager le même véhicule sans frais supplémentaires. Vous ne payez que par véhicule, pas par chauffeur.",
+      "selectPlan": "Sélectionner le Plan",
+      "loadError": "Impossible de charger les plans tarifaires",
+      "planSelectedDemo": "Plan sélectionné (mode démo)",
+      "planSelected": "Plan sélectionné ! Vous pouvez maintenant ajouter des véhicules.",
+      "saveError": "Impossible d'enregistrer le plan. Veuillez réessayer."
     }
   },
   "pagination": {
