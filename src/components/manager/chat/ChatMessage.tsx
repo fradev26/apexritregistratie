@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Bot, User } from 'lucide-react';
 
@@ -8,7 +9,18 @@ interface ChatMessageProps {
 }
 
 export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
+  const { t, i18n } = useTranslation();
   const isUser = role === 'user';
+
+  // Get locale for date formatting
+  const getLocale = () => {
+    switch (i18n.language) {
+      case 'nl': return 'nl-BE';
+      case 'fr': return 'fr-BE';
+      case 'en': return 'en-GB';
+      default: return 'nl-BE';
+    }
+  };
 
   return (
     <div
@@ -28,11 +40,11 @@ export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-medium">
-            {isUser ? 'Jij' : 'APEX Assistent'}
+            {isUser ? t('manager.chat.you') : t('manager.chat.assistant')}
           </span>
           {timestamp && (
             <span className="text-xs text-muted-foreground">
-              {new Date(timestamp).toLocaleTimeString('nl-BE', {
+              {new Date(timestamp).toLocaleTimeString(getLocale(), {
                 hour: '2-digit',
                 minute: '2-digit',
               })}

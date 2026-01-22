@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 
 interface QuickActionsProps {
@@ -6,46 +7,51 @@ interface QuickActionsProps {
   disabled?: boolean;
 }
 
-const QUICK_ACTIONS: Record<string, Array<{ label: string; message: string }>> = {
-  company: [
-    { label: 'Welke gegevens heb ik nodig?', message: 'Welke bedrijfsgegevens moet ik invullen voor de registratie?' },
-    { label: 'Exploitatievergunning uploaden', message: 'Hoe upload ik mijn exploitatievergunning?' },
-  ],
-  api: [
-    { label: 'Waar vind ik mijn credentials?', message: 'Waar kan ik mijn Chiron API Client ID en Client Secret vinden?' },
-    { label: 'Test vs Productie', message: 'Wat is het verschil tussen de test en productie omgeving?' },
-    { label: 'Verbinding mislukt', message: 'Mijn API verbinding mislukt. Wat kan ik doen?' },
-  ],
-  subscription: [
-    { label: 'Welk abonnement past bij mij?', message: 'Welk abonnement is het beste voor mijn bedrijf?' },
-    { label: 'Kan ik later upgraden?', message: 'Kan ik later mijn abonnement wijzigen of upgraden?' },
-  ],
-  vehicles: [
-    { label: 'Welke documenten nodig?', message: 'Welke documenten heb ik nodig voor mijn voertuigen?' },
-    { label: 'Meerdere voertuigen toevoegen', message: 'Hoe voeg ik meerdere voertuigen toe?' },
-  ],
-  personnel: [
-    { label: 'Chauffeursdocumenten', message: 'Welke documenten zijn vereist voor chauffeurs?' },
-    { label: 'Logins aanmaken', message: 'Hoe maak ik logins aan voor mijn chauffeurs?' },
-  ],
-  assignments: [
-    { label: 'Chauffeur toewijzen', message: 'Hoe wijs ik een chauffeur toe aan een voertuig?' },
-  ],
-  rides: [
-    { label: 'Ritten bekijken', message: 'Hoe kan ik de geregistreerde ritten bekijken?' },
-  ],
-};
-
-const DEFAULT_ACTIONS = [
-  { label: 'Hoe werkt de onboarding?', message: 'Kun je uitleggen hoe de onboarding werkt?' },
-  { label: 'Chiron API uitleg', message: 'Wat is de Chiron API en waarom heb ik die nodig?' },
-  { label: 'Contact opnemen', message: 'Hoe kan ik contact opnemen met support?' },
-];
-
 export function QuickActions({ currentTab, onAction, disabled }: QuickActionsProps) {
-  const actions = currentTab && QUICK_ACTIONS[currentTab] 
-    ? QUICK_ACTIONS[currentTab] 
-    : DEFAULT_ACTIONS;
+  const { t } = useTranslation();
+
+  // Get quick actions based on current tab
+  const getQuickActions = () => {
+    const actions: Record<string, Array<{ labelKey: string; messageKey: string }>> = {
+      company: [
+        { labelKey: 'manager.chat.quickActions.company.dataNeeded', messageKey: 'manager.chat.quickActions.company.dataNeededMessage' },
+        { labelKey: 'manager.chat.quickActions.company.uploadPermit', messageKey: 'manager.chat.quickActions.company.uploadPermitMessage' },
+      ],
+      api: [
+        { labelKey: 'manager.chat.quickActions.api.whereCredentials', messageKey: 'manager.chat.quickActions.api.whereCredentialsMessage' },
+        { labelKey: 'manager.chat.quickActions.api.testVsProduction', messageKey: 'manager.chat.quickActions.api.testVsProductionMessage' },
+        { labelKey: 'manager.chat.quickActions.api.connectionFailed', messageKey: 'manager.chat.quickActions.api.connectionFailedMessage' },
+      ],
+      subscription: [
+        { labelKey: 'manager.chat.quickActions.subscription.whichPlan', messageKey: 'manager.chat.quickActions.subscription.whichPlanMessage' },
+        { labelKey: 'manager.chat.quickActions.subscription.canUpgrade', messageKey: 'manager.chat.quickActions.subscription.canUpgradeMessage' },
+      ],
+      vehicles: [
+        { labelKey: 'manager.chat.quickActions.vehicles.documentsNeeded', messageKey: 'manager.chat.quickActions.vehicles.documentsNeededMessage' },
+        { labelKey: 'manager.chat.quickActions.vehicles.addMultiple', messageKey: 'manager.chat.quickActions.vehicles.addMultipleMessage' },
+      ],
+      personnel: [
+        { labelKey: 'manager.chat.quickActions.personnel.driverDocuments', messageKey: 'manager.chat.quickActions.personnel.driverDocumentsMessage' },
+        { labelKey: 'manager.chat.quickActions.personnel.createLogins', messageKey: 'manager.chat.quickActions.personnel.createLoginsMessage' },
+      ],
+      assignments: [
+        { labelKey: 'manager.chat.quickActions.assignments.assignDriver', messageKey: 'manager.chat.quickActions.assignments.assignDriverMessage' },
+      ],
+      rides: [
+        { labelKey: 'manager.chat.quickActions.rides.viewRides', messageKey: 'manager.chat.quickActions.rides.viewRidesMessage' },
+      ],
+    };
+
+    const defaultActions = [
+      { labelKey: 'manager.chat.quickActions.default.howOnboarding', messageKey: 'manager.chat.quickActions.default.howOnboardingMessage' },
+      { labelKey: 'manager.chat.quickActions.default.chironExplain', messageKey: 'manager.chat.quickActions.default.chironExplainMessage' },
+      { labelKey: 'manager.chat.quickActions.default.contactSupport', messageKey: 'manager.chat.quickActions.default.contactSupportMessage' },
+    ];
+
+    return currentTab && actions[currentTab] ? actions[currentTab] : defaultActions;
+  };
+
+  const actions = getQuickActions();
 
   return (
     <div className="flex flex-wrap gap-2 p-3 border-t bg-muted/30">
@@ -54,11 +60,11 @@ export function QuickActions({ currentTab, onAction, disabled }: QuickActionsPro
           key={index}
           variant="outline"
           size="sm"
-          onClick={() => onAction(action.message)}
+          onClick={() => onAction(t(action.messageKey))}
           disabled={disabled}
           className="text-xs h-7"
         >
-          {action.label}
+          {t(action.labelKey)}
         </Button>
       ))}
     </div>
