@@ -59,16 +59,25 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
   }, [companyId, isDevMode]);
 
   const fetchData = async () => {
-    const { data, error } = await supabase
-      .from('drivers')
-      .select('*')
-      .eq('company_id', companyId)
-      .order('created_at', { ascending: false });
-    
-    if (data) {
-      setDrivers(data);
+    try {
+      const { data, error } = await supabase
+        .from('drivers')
+        .select('*')
+        .eq('company_id', companyId)
+        .order('created_at', { ascending: false });
+      
+      if (error) {
+        console.error('Drivers fetch error:', error);
+        toast.error(t('manager.personnel.loadError'));
+      } else {
+        setDrivers(data || []);
+      }
+    } catch (error) {
+      console.error('Fetch data error:', error);
+      toast.error(t('errors.generic'));
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const handleDriverAdded = () => {
