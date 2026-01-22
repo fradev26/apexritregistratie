@@ -726,6 +726,17 @@
       "resendEmail": "Resend email",
       "emailResent": "Email resent"
     },
+    "fleet": {
+      "title": "Fleet",
+      "vehicles": "Vehicles",
+      "personnel": "Drivers",
+      "assignments": "Assignments",
+      "selectPlanFirst": "Please select a plan first to manage your fleet.",
+      "addVehicle": "At least 1 vehicle added",
+      "addDriverWithLogin": "At least 1 driver with driver app login",
+      "createAssignment": "Driver-vehicle assignment created",
+      "goToApi": "Go to API connection"
+    },
     "payment": {
       "readyToStart": "Ready to start!",
       "readyToStartDesc": "All steps are completed. Activate your subscription to start trip registration.",
