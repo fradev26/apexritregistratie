@@ -42,7 +42,7 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
     key: 'fleet',
     title: 'Vloot & Personeel',
     description: 'Voeg uw voertuigen en chauffeurs toe.',
-    tab: 'vehicles',
+    tab: 'fleet',
   },
   {
     id: 4,

@@ -1,0 +1,242 @@
+import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+import { Car, Users, Link2, Check, ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { VehiclesSection } from './VehiclesSection';
+import { PersonnelSection } from './PersonnelSection';
+import { AssignmentsSection } from './AssignmentsSection';
+import { OnboardingStep } from '@/hooks/useOnboardingProgress';
+import { OnboardingStepCard } from '../OnboardingStepCard';
+
+interface FleetTabProps {
+  companyId: string;
+  hasSelectedPlan?: boolean;
+  onStepComplete?: () => void;
+  onNextStep?: () => void;
+  showOnboardingCard?: boolean;
+  step?: OnboardingStep;
+}
+
+type FleetStep = 'vehicles' | 'personnel' | 'assignments';
+
+const FLEET_STEPS: { key: FleetStep; icon: typeof Car; labelKey: string }[] = [
+  { key: 'vehicles', icon: Car, labelKey: 'manager.fleet.vehicles' },
+  { key: 'personnel', icon: Users, labelKey: 'manager.fleet.personnel' },
+  { key: 'assignments', icon: Link2, labelKey: 'manager.fleet.assignments' },
+];
+
+export function FleetTab({ 
+  companyId, 
+  hasSelectedPlan = true, 
+  onStepComplete, 
+  onNextStep,
+  showOnboardingCard,
+  step 
+}: FleetTabProps) {
+  const { t } = useTranslation();
+  const isDevMode = companyId === 'DEV_MODE';
+  const [activeStep, setActiveStep] = useState<FleetStep>('vehicles');
+  const [vehicleCount, setVehicleCount] = useState(0);
+  const [driverWithLoginCount, setDriverWithLoginCount] = useState(0);
+  const [assignmentCount, setAssignmentCount] = useState(0);
+
+  useEffect(() => {
+    if (!isDevMode) {
+      fetchCounts();
+    } else {
+      // Dev mode: set mock counts
+      setVehicleCount(3);
+      setDriverWithLoginCount(1);
+      setAssignmentCount(2);
+    }
+  }, [companyId, isDevMode]);
+
+  const fetchCounts = async () => {
+    const [vehiclesResult, driversResult, assignmentsResult] = await Promise.all([
+      supabase.from('vehicles').select('id', { count: 'exact' }).eq('company_id', companyId),
+      supabase.from('drivers').select('id', { count: 'exact' }).eq('company_id', companyId).not('user_id', 'is', null),
+      supabase.from('assignments').select('id', { count: 'exact' }).eq('is_active', true)
+    ]);
+
+    setVehicleCount(vehiclesResult.count || 0);
+    setDriverWithLoginCount(driversResult.count || 0);
+    setAssignmentCount(assignmentsResult.count || 0);
+  };
+
+  const handleVehicleAdded = () => {
+    fetchCounts();
+    // Auto-advance to personnel if first vehicle added
+    if (vehicleCount === 0) {
+      setTimeout(() => setActiveStep('personnel'), 500);
+    }
+  };
+
+  const handleDriverAdded = () => {
+    fetchCounts();
+    onStepComplete?.();
+    // Auto-advance to assignments if first driver with login added
+    if (driverWithLoginCount === 0) {
+      setTimeout(() => setActiveStep('assignments'), 500);
+    }
+  };
+
+  const handleAssignmentAdded = () => {
+    fetchCounts();
+  };
+
+  const isStepComplete = (stepKey: FleetStep) => {
+    switch (stepKey) {
+      case 'vehicles': return vehicleCount > 0;
+      case 'personnel': return driverWithLoginCount > 0;
+      case 'assignments': return assignmentCount > 0;
+    }
+  };
+
+  const getStepStatus = (stepKey: FleetStep) => {
+    const stepIndex = FLEET_STEPS.findIndex(s => s.key === stepKey);
+    const activeIndex = FLEET_STEPS.findIndex(s => s.key === activeStep);
+    
+    if (isStepComplete(stepKey)) return 'complete';
+    if (stepIndex === activeIndex) return 'active';
+    if (stepIndex < activeIndex) return 'incomplete';
+    return 'upcoming';
+  };
+
+  // Build checklist for onboarding card
+  const checklist = [
+    { label: t('manager.fleet.addVehicle'), isComplete: vehicleCount > 0 },
+    { label: t('manager.fleet.addDriverWithLogin'), isComplete: driverWithLoginCount > 0 },
+    { label: t('manager.fleet.createAssignment'), isComplete: assignmentCount > 0 },
+  ];
+
+  const allComplete = vehicleCount > 0 && driverWithLoginCount > 0;
+
+  if (!hasSelectedPlan) {
+    return (
+      <Card>
+        <CardContent className="py-8 text-center text-muted-foreground">
+          {t('manager.fleet.selectPlanFirst')}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Onboarding Card */}
+      {showOnboardingCard && step && (
+        <OnboardingStepCard
+          stepNumber={step.id}
+          totalSteps={4}
+          title={step.title}
+          description={step.description}
+          isComplete={allComplete}
+          checklist={checklist}
+          onNextStep={allComplete ? onNextStep : undefined}
+          nextStepLabel={t('manager.fleet.goToApi')}
+        />
+      )}
+
+      {/* Sub-navigation Stepper */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-wrap gap-2">
+            {FLEET_STEPS.map((fleetStep, index) => {
+              const Icon = fleetStep.icon;
+              const status = getStepStatus(fleetStep.key);
+              const isActive = activeStep === fleetStep.key;
+              const isComplete = status === 'complete';
+              
+              return (
+                <div key={fleetStep.key} className="flex items-center">
+                  <Button
+                    variant={isActive ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setActiveStep(fleetStep.key)}
+                    className={cn(
+                      'gap-2 transition-all',
+                      isComplete && !isActive && 'border-green-500/50 text-green-600 hover:text-green-700'
+                    )}
+                  >
+                    {isComplete ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <Icon className="h-4 w-4" />
+                    )}
+                    <span className="hidden sm:inline">{index + 1}.</span>
+                    {t(fleetStep.labelKey)}
+                  </Button>
+                  {index < FLEET_STEPS.length - 1 && (
+                    <ChevronRight className="h-4 w-4 mx-1 text-muted-foreground hidden sm:block" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Active Section Content */}
+      <div className="min-h-[300px]">
+        {activeStep === 'vehicles' && (
+          <VehiclesSection
+            companyId={companyId}
+            hasSelectedPlan={hasSelectedPlan}
+            onVehicleAdded={handleVehicleAdded}
+          />
+        )}
+        {activeStep === 'personnel' && (
+          <PersonnelSection
+            companyId={companyId}
+            hasSelectedPlan={hasSelectedPlan}
+            onDriverAdded={handleDriverAdded}
+          />
+        )}
+        {activeStep === 'assignments' && (
+          <AssignmentsSection
+            companyId={companyId}
+            onAssignmentAdded={handleAssignmentAdded}
+          />
+        )}
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className="flex justify-between">
+        <Button
+          variant="outline"
+          onClick={() => {
+            const currentIndex = FLEET_STEPS.findIndex(s => s.key === activeStep);
+            if (currentIndex > 0) {
+              setActiveStep(FLEET_STEPS[currentIndex - 1].key);
+            }
+          }}
+          disabled={activeStep === 'vehicles'}
+        >
+          {t('common.previous')}
+        </Button>
+        
+        {activeStep !== 'assignments' ? (
+          <Button
+            onClick={() => {
+              const currentIndex = FLEET_STEPS.findIndex(s => s.key === activeStep);
+              if (currentIndex < FLEET_STEPS.length - 1) {
+                setActiveStep(FLEET_STEPS[currentIndex + 1].key);
+              }
+            }}
+          >
+            {t('common.next')}
+            <ChevronRight className="h-4 w-4 ml-1" />
+          </Button>
+        ) : allComplete && onNextStep ? (
+          <Button onClick={onNextStep}>
+            {t('manager.fleet.goToApi')}
+            <ChevronRight className="h-4 w-4 ml-1" />
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}

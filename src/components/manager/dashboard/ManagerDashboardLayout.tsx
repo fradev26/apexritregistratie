@@ -4,9 +4,9 @@ import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardHomeTab } from './tabs/DashboardHomeTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import { RidesTab } from '../tabs/RidesTab';
-import { PersonnelTab } from '../tabs/PersonnelTab';
-import { VehiclesTab } from '../tabs/VehiclesTab';
-import { AssignmentsTab } from '../tabs/AssignmentsTab';
+import { VehiclesSection } from '../tabs/VehiclesSection';
+import { PersonnelSection } from '../tabs/PersonnelSection';
+import { AssignmentsSection } from '../tabs/AssignmentsSection';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { supabase } from '@/integrations/supabase/client';
@@ -47,11 +47,26 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
       case 'rides':
         return <RidesTab companyId={companyId} />;
       case 'drivers':
-        return <PersonnelTab companyId={companyId} hasSelectedPlan={true} />;
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold">Chauffeurs</h2>
+            <PersonnelSection companyId={companyId} hasSelectedPlan={true} />
+          </div>
+        );
       case 'vehicles':
-        return <VehiclesTab companyId={companyId} hasSelectedPlan={true} />;
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold">Voertuigen</h2>
+            <VehiclesSection companyId={companyId} hasSelectedPlan={true} />
+          </div>
+        );
       case 'assignments':
-        return <AssignmentsTab companyId={companyId} />;
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold">Toewijzingen</h2>
+            <AssignmentsSection companyId={companyId} />
+          </div>
+        );
       case 'settings':
         return <SettingsTab companyId={companyId} onLogout={onLogout} />;
       default:
