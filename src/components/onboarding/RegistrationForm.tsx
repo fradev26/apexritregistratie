@@ -85,98 +85,45 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       // Clean KBO number (remove dots if present)
       const cleanKbo = data.kbo_number.replace(/\./g, "");
       
-      // 1. Insert registration record (for tracking)
-      console.log('📝 Step 1: Inserting registration record...');
-      const { error: regError } = await supabase
-        .from("company_registrations")
-        .insert({
-          company_name: data.company_name,
-          kbo_number: cleanKbo,
-          btw_number: data.btw_number || null,
-          contact_name: data.contact_name,
-          contact_email: data.contact_email,
-          contact_phone: data.contact_phone || null,
-          status: 'auto_approved',
-        });
-
-      if (regError) {
-        console.error("❌ Step 1 failed - Registration insert error:", regError);
-        toast.error(`${t('errors.generic')}: ${regError.message}`);
-        clearTimeout(timeoutId);
-        return;
-      }
-      console.log('✅ Step 1 complete: Registration record inserted');
-
-      // 2. Create company record (split insert and select for RLS timing)
-      console.log('🏢 Step 2: Creating company record...');
-      const { error: companyInsertError } = await supabase
-        .from("companies")
-        .insert({
-          name: data.company_name,
-          kbo_number: cleanKbo,
-          btw_number: data.btw_number || null,
-          contact_email: data.contact_email,
-          contact_phone: data.contact_phone || null,
-          status: 'active',
-          onboarding_step: 1,
-          admin_verification_status: 'verified',
-        });
-
-      if (companyInsertError) {
-        console.error("❌ Step 2 failed - Company insert error:", companyInsertError);
-        toast.error(`${t('errors.generic')}: ${companyInsertError.message}`);
-        clearTimeout(timeoutId);
-        return;
-      }
-      console.log('✅ Step 2a: Company record inserted, waiting for RLS...');
-
-      // Wait briefly for RLS policy timing
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Fetch the company using the safe view that only exposes id, status, created_at
-      // This prevents exposure of sensitive fields like contact_email, kbo_number, etc.
-      console.log('🔍 Step 2b: Fetching company record from safe view...');
-      const { data: company, error: companySelectError } = await supabase
-        .from("companies_registration_confirmation")
-        .select('id, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
-
-      if (companySelectError || !company) {
-        console.error("❌ Step 2b failed - Company select error:", companySelectError);
-        toast.error(t('errors.generic'));
-        clearTimeout(timeoutId);
-        return;
-      }
-      console.log('✅ Step 2 complete: Company created with ID:', company.id);
-
-      // 3. Create manager user account
-      console.log('👤 Step 3: Creating manager user account...');
-      const { data: managerData, error: managerError } = await supabase.functions.invoke('create-manager-user', {
+      // Single Edge Function call handles everything:
+      // 1. Creates company (via SECURITY DEFINER function)
+      // 2. Creates registration record
+      // 3. Creates auth user
+      // 4. Creates user_roles record
+      console.log('🏢 Calling create-manager-user Edge Function...');
+      const { data: result, error: createError } = await supabase.functions.invoke('create-manager-user', {
         body: {
-          companyId: company.id,
-          email: data.contact_email,
-          contactName: data.contact_name,
           companyName: data.company_name,
+          kboNumber: cleanKbo,
+          btwNumber: data.btw_number || null,
+          contactName: data.contact_name,
+          contactEmail: data.contact_email,
+          contactPhone: data.contact_phone || null,
         },
       });
 
-      if (managerError) {
-        console.error('❌ Step 3 failed - Manager user creation error:', managerError);
-        console.error('Manager data (may contain error details):', managerData);
-        
-        // Extract the actual error message from the response body if available
-        const errorMessage = managerData?.error || managerError.message || t('errors.generic');
+      if (createError) {
+        console.error('❌ Registration failed:', createError);
+        const errorMessage = result?.error || createError.message || t('errors.generic');
         toast.error(errorMessage);
         clearTimeout(timeoutId);
+        setIsSubmitting(false);
         return;
       }
-      console.log('✅ Step 3 complete: Manager user created', managerData);
 
-      // 4. Send credentials email (links to forgot-password page)
-      console.log('📧 Step 4: Sending credentials email...');
-      const { data: credentialsEmailData, error: credentialsEmailError } = await supabase.functions.invoke('send-manager-credentials-email', {
+      if (!result?.success) {
+        console.error('❌ Registration failed:', result?.error);
+        toast.error(result?.error || t('errors.generic'));
+        clearTimeout(timeoutId);
+        setIsSubmitting(false);
+        return;
+      }
+
+      console.log('✅ Registration complete:', result);
+
+      // Send credentials email (links to forgot-password page)
+      console.log('📧 Sending credentials email...');
+      const { error: credentialsEmailError } = await supabase.functions.invoke('send-manager-credentials-email', {
         body: {
           email: data.contact_email,
           contactName: data.contact_name,
@@ -185,14 +132,13 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       });
 
       if (credentialsEmailError) {
-        console.warn('⚠️ Step 4 warning - Failed to send credentials email:', credentialsEmailError);
-        console.warn('Email error details:', JSON.stringify(credentialsEmailError));
+        console.warn('⚠️ Failed to send credentials email:', credentialsEmailError);
       } else {
-        console.log('✅ Step 4 complete: Credentials email sent', credentialsEmailData);
+        console.log('✅ Credentials email sent');
       }
 
-      // 5. Send admin notification (non-blocking)
-      console.log('📨 Step 5: Sending admin notification...');
+      // Send admin notification (non-blocking)
+      console.log('📨 Sending admin notification...');
       try {
         await supabase.functions.invoke("send-registration-notification", {
           body: {
@@ -204,10 +150,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             contactPhone: data.contact_phone || null,
           },
         });
-        console.log('✅ Step 5 complete: Admin notification sent');
+        console.log('✅ Admin notification sent');
       } catch (notificationError) {
-        console.warn("⚠️ Step 5 warning - Failed to send admin notification:", notificationError);
-        // Non-blocking: registration succeeds even if notification fails
+        console.warn("⚠️ Failed to send admin notification:", notificationError);
       }
 
       console.log('🎉 Registration complete!');
