@@ -958,6 +958,42 @@
         "testConnection": "Impossible de tester la connexion"
       }
     },
+    "testPhase": {
+      "title": "Phase de Test Chiron",
+      "completed": "Phase de Test Terminée",
+      "completedDescription": "L'API Chiron a été testée avec succès et la production est activée.",
+      "productionActive": "Production Active",
+      "since": "depuis",
+      "step2Completed": "Étape 2 : Phase de Test Terminée !",
+      "allMessagesSuccess": "Les 20 messages de test ont été envoyés avec succès vers l'environnement de test.",
+      "reset": "Réinitialiser",
+      "resetTestPhase": "Réinitialiser la phase de test",
+      "resetTitle": "Réinitialiser la Phase de Test ?",
+      "resetDescription": "Ceci supprimera tous les trajets de test et vous devrez recommencer. Êtes-vous sûr ?",
+      "demoMode": "Mode Démo",
+      "demoModeDescription": "Mode démo actif - les réponses sont simulées sans véritables appels API Chiron.",
+      "description": "Envoyez 20 messages de test (10 trajets avec départ + arrivée) vers l'environnement de TEST Chiron avant de pouvoir activer la production.",
+      "startAutoTest": "Démarrer le Test Automatique (10 trajets)",
+      "autoTestActive": "Test Automatique Actif",
+      "autoTestRunning": "Les 10 trajets de test sont maintenant envoyés automatiquement. Cela prend environ 30 secondes...",
+      "advanced": "Avancé (contrôle manuel)",
+      "waitingArrival": "En attente d'arrivée",
+      "arrivalRequired": "Arrivée requise",
+      "sendArrivalFor": "Envoyez le message d'arrivée pour le trajet",
+      "sendDeparture": "Envoyer Départ Test",
+      "sendArrival": "Envoyer Arrivée Test",
+      "clickToStart": "Cliquez sur le bouton ci-dessus pour exécuter automatiquement la phase de test.",
+      "progress": {
+        "title": "Progression",
+        "autoTestRunning": "Test automatique en cours...",
+        "messagesSuccess": "{{success}}/{{total}} messages réussis",
+        "sendingRides": "10 trajets de test sont envoyés vers l'environnement de TEST Chiron...",
+        "testRides": "Trajets de Test",
+        "departure": "Départ",
+        "arrival": "Arrivée",
+        "noRidesYet": "Aucun trajet de test envoyé. Cliquez sur le bouton ci-dessus pour commencer."
+      }
+    },
     "fleet": {
       "title": "Flotte",
       "vehicles": "Véhicules",

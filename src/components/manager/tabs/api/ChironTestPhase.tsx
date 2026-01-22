@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -28,11 +29,22 @@ interface ChironTestPhaseProps {
 }
 
 export function ChironTestPhase({ companyId, onProductionActivated, credentialsVersion = 0 }: ChironTestPhaseProps) {
+  const { t, i18n } = useTranslation();
   const { progress, isLoading, isSending, batchProgress, sendTestRide, resetTestPhase, runAutomaticTest, refetch } =
     useChironTestPhase(companyId);
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
   const [showManualControls, setShowManualControls] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
+
+  // Get locale for date formatting
+  const getLocale = () => {
+    switch (i18n.language) {
+      case 'nl': return 'nl-BE';
+      case 'fr': return 'fr-BE';
+      case 'en': return 'en-GB';
+      default: return 'nl-BE';
+    }
+  };
 
   // Check if we're in demo mode (client_id starts with DEMO- or TEST-)
   useEffect(() => {
@@ -98,19 +110,19 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         <CardHeader>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-green-600" />
-            <CardTitle className="text-lg">Testfase Voltooid</CardTitle>
+            <CardTitle className="text-lg">{t('manager.testPhase.completed')}</CardTitle>
           </div>
           <CardDescription>
-            De Chiron API is succesvol getest en productie is geactiveerd.
+            {t('manager.testPhase.completedDescription')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-2">
             <Badge variant="default" className="bg-green-600">
-              Productie Actief
+              {t('manager.testPhase.productionActive')}
             </Badge>
             <span className="text-sm text-muted-foreground">
-              sinds {new Date(progress.completedAt).toLocaleDateString('nl-BE')}
+              {t('manager.testPhase.since')} {new Date(progress.completedAt).toLocaleDateString(getLocale())}
             </span>
           </div>
         </CardContent>
@@ -128,31 +140,31 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
-                <CardTitle className="text-lg">Stap 2: Testfase Voltooid!</CardTitle>
+                <CardTitle className="text-lg">{t('manager.testPhase.step2Completed')}</CardTitle>
               </div>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground">
                     <RotateCcw className="h-3 w-3" />
-                    Reset
+                    {t('manager.testPhase.reset')}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
+                    <AlertDialogTitle>{t('manager.testPhase.resetTitle')}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
+                      {t('manager.testPhase.resetDescription')}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Annuleren</AlertDialogCancel>
-                    <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
+                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={resetTestPhase}>{t('manager.testPhase.reset')}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             </div>
             <CardDescription>
-              Alle 20 testberichten zijn succesvol verzonden naar de test-omgeving.
+              {t('manager.testPhase.allMessagesSuccess')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -178,20 +190,19 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">Chiron Testfase</CardTitle>
+          <CardTitle className="text-lg">{t('manager.testPhase.title')}</CardTitle>
           {isDemoMode && (
             <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-300">
               <FlaskConical className="h-3 w-3 mr-1" />
-              Demo Mode
+              {t('manager.testPhase.demoMode')}
             </Badge>
           )}
         </div>
         <CardDescription>
-          {isDemoMode ? (
-            'Demo mode actief - responses worden gesimuleerd zonder echte Chiron API calls.'
-          ) : (
-            'Verstuur 20 testberichten (10 ritten met vertrek + aankomst) naar de Chiron TEST omgeving voordat u productie kunt activeren.'
-          )}
+          {isDemoMode
+            ? t('manager.testPhase.demoModeDescription')
+            : t('manager.testPhase.description')
+          }
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -211,16 +222,16 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
             className="w-full gap-2"
           >
             <Rocket className="h-5 w-5" />
-            Start Automatische Test (10 ritten)
+            {t('manager.testPhase.startAutoTest')}
           </Button>
         )}
 
         {batchProgress.isRunning && (
           <Alert className="border-primary/50 bg-primary/5">
             <Loader2 className="h-4 w-4 animate-spin" />
-            <AlertTitle>Automatische Test Actief</AlertTitle>
+            <AlertTitle>{t('manager.testPhase.autoTestActive')}</AlertTitle>
             <AlertDescription>
-              De 10 testritten worden nu automatisch verzonden. Dit duurt ongeveer 30 seconden...
+              {t('manager.testPhase.autoTestRunning')}
             </AlertDescription>
           </Alert>
         )}
@@ -231,16 +242,16 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
             <CollapsibleTrigger asChild>
               <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground w-full justify-center">
                 {showManualControls ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                Geavanceerd (handmatige controle)
+                {t('manager.testPhase.advanced')}
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-4 pt-4">
               {pendingRitnummer && (
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Wacht op aankomst</AlertTitle>
+                  <AlertTitle>{t('manager.testPhase.waitingArrival')}</AlertTitle>
                   <AlertDescription>
-                    Verstuur nu het aankomst bericht voor rit{' '}
+                    {t('manager.testPhase.sendArrivalFor')}{' '}
                     <span className="font-mono">{pendingRitnummer}</span>
                   </AlertDescription>
                 </Alert>
@@ -249,9 +260,9 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
               {nextRideNeedingAankomst && !pendingRitnummer && (
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Aankomst vereist</AlertTitle>
+                  <AlertTitle>{t('manager.testPhase.arrivalRequired')}</AlertTitle>
                   <AlertDescription>
-                    Verstuur het aankomst bericht voor rit{' '}
+                    {t('manager.testPhase.sendArrivalFor')}{' '}
                     <span className="font-mono">{nextRideNeedingAankomst.ritnummer}</span>
                   </AlertDescription>
                 </Alert>
@@ -269,7 +280,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
                   ) : (
                     <Play className="h-4 w-4" />
                   )}
-                  Verstuur Test Vertrek
+                  {t('manager.testPhase.sendDeparture')}
                 </Button>
                 <Button
                   onClick={handleSendAankomst}
@@ -281,7 +292,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
                   ) : (
                     <CheckCircle2 className="h-4 w-4" />
                   )}
-                  Verstuur Test Aankomst
+                  {t('manager.testPhase.sendArrival')}
                 </Button>
               </div>
 
@@ -289,19 +300,19 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
                 <AlertDialogTrigger asChild>
                   <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground">
                     <RotateCcw className="h-3 w-3" />
-                    Reset testfase
+                    {t('manager.testPhase.resetTestPhase')}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
+                    <AlertDialogTitle>{t('manager.testPhase.resetTitle')}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
+                      {t('manager.testPhase.resetDescription')}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Annuleren</AlertDialogCancel>
-                    <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
+                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={resetTestPhase}>{t('manager.testPhase.reset')}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -312,7 +323,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         {/* Reset button when no messages yet */}
         {progress.totalMessages === 0 && (
           <div className="text-center text-sm text-muted-foreground">
-            Klik op de knop hierboven om de testfase automatisch te doorlopen.
+            {t('manager.testPhase.clickToStart')}
           </div>
         )}
       </CardContent>

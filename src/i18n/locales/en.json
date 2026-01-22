@@ -958,6 +958,42 @@
         "testConnection": "Could not test connection"
       }
     },
+    "testPhase": {
+      "title": "Chiron Test Phase",
+      "completed": "Test Phase Completed",
+      "completedDescription": "The Chiron API has been successfully tested and production is activated.",
+      "productionActive": "Production Active",
+      "since": "since",
+      "step2Completed": "Step 2: Test Phase Completed!",
+      "allMessagesSuccess": "All 20 test messages have been successfully sent to the test environment.",
+      "reset": "Reset",
+      "resetTestPhase": "Reset test phase",
+      "resetTitle": "Reset Test Phase?",
+      "resetDescription": "This will delete all test rides and you will have to start over. Are you sure?",
+      "demoMode": "Demo Mode",
+      "demoModeDescription": "Demo mode active - responses are simulated without real Chiron API calls.",
+      "description": "Send 20 test messages (10 rides with departure + arrival) to the Chiron TEST environment before you can activate production.",
+      "startAutoTest": "Start Automatic Test (10 rides)",
+      "autoTestActive": "Automatic Test Active",
+      "autoTestRunning": "The 10 test rides are now being sent automatically. This takes about 30 seconds...",
+      "advanced": "Advanced (manual control)",
+      "waitingArrival": "Waiting for arrival",
+      "arrivalRequired": "Arrival required",
+      "sendArrivalFor": "Send the arrival message for ride",
+      "sendDeparture": "Send Test Departure",
+      "sendArrival": "Send Test Arrival",
+      "clickToStart": "Click the button above to automatically run through the test phase.",
+      "progress": {
+        "title": "Progress",
+        "autoTestRunning": "Automatic test running...",
+        "messagesSuccess": "{{success}}/{{total}} messages successful",
+        "sendingRides": "10 test rides are being sent to the Chiron TEST environment...",
+        "testRides": "Test Rides",
+        "departure": "Departure",
+        "arrival": "Arrival",
+        "noRidesYet": "No test rides sent yet. Click the button above to start."
+      }
+    },
     "fleet": {
       "title": "Fleet",
       "vehicles": "Vehicles",
