@@ -611,6 +611,20 @@
       "totalRides": "Total rides",
       "onTheRoad": "currently on the road"
     },
+    "layout": {
+      "demoCompany": "Demo Company",
+      "toggleSidebar": "Open or close sidebar",
+      "contentArea": "{{view}} overview",
+      "menuLabel": "Menu",
+      "menu": {
+        "overview": "Overview",
+        "rides": "Rides",
+        "drivers": "Drivers",
+        "vehicles": "Vehicles",
+        "assignments": "Assignments",
+        "settings": "Settings"
+      }
+    },
     "onboarding": {
       "stepOf": "Step {{current}} of {{total}}",
       "goToNextStep": "Go to next step"
