@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Trophy, Medal, Award, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface DriverLeaderboardEntry {
   driverId: string;
@@ -40,19 +41,21 @@ function getRankBadge(rank: number) {
 }
 
 export function DriverLeaderboard({ drivers }: DriverLeaderboardProps) {
+  const { t } = useTranslation();
+
   if (drivers.length === 0) {
     return (
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
             <Trophy className="h-5 w-5" />
-            Top Chauffeurs
+            {t('manager.charts.topDrivers')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
             <User className="h-12 w-12 mb-2 opacity-50" />
-            <p>Nog geen ritten geregistreerd</p>
+            <p>{t('manager.charts.noRidesYet')}</p>
           </div>
         </CardContent>
       </Card>
@@ -64,7 +67,7 @@ export function DriverLeaderboard({ drivers }: DriverLeaderboardProps) {
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
           <Trophy className="h-5 w-5" />
-          Top Chauffeurs
+          {t('manager.charts.topDrivers')}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -80,7 +83,7 @@ export function DriverLeaderboard({ drivers }: DriverLeaderboardProps) {
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{driver.name}</p>
                 <p className="text-sm text-muted-foreground">
-                  {driver.rideCount} ritten
+                  {t('manager.charts.ridesCount', { count: driver.rideCount })}
                 </p>
               </div>
               <div className="text-right">

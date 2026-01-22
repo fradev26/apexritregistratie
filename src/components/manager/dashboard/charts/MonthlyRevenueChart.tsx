@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { useTranslation } from 'react-i18next';
 
 interface MonthlyRevenue {
   month: string;
@@ -12,11 +13,13 @@ interface MonthlyRevenueChartProps {
   title?: string;
 }
 
-export function MonthlyRevenueChart({ data, title = "Omzet per Maand (12 maanden)" }: MonthlyRevenueChartProps) {
+export function MonthlyRevenueChart({ data, title }: MonthlyRevenueChartProps) {
+  const { t } = useTranslation();
+  const chartTitle = title || t('manager.charts.revenuePerMonth');
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle className="text-lg">{chartTitle}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
@@ -38,10 +41,10 @@ export function MonthlyRevenueChart({ data, title = "Omzet per Maand (12 maanden
               />
               <Tooltip 
                 formatter={(value: number, name: string) => {
-                  if (name === 'revenue') return [`€${value.toFixed(2)}`, 'Omzet'];
+                  if (name === 'revenue') return [`€${value.toFixed(2)}`, t('manager.charts.revenue')];
                   return [value, name];
                 }}
-                labelFormatter={(label) => `Maand: ${label}`}
+                labelFormatter={(label) => `${t('manager.charts.month')}: ${label}`}
                 contentStyle={{
                   backgroundColor: 'hsl(var(--card))',
                   border: '1px solid hsl(var(--border))',
