@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,7 @@ const MOCK_COMPANY: Company = {
 };
 
 export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: CompanyTabProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [company, setCompany] = useState<Company | null>(isDevMode ? MOCK_COMPANY : null);
   const [isLoading, setIsLoading] = useState(!isDevMode);
@@ -61,7 +63,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
       .single();
 
     if (error) {
-      toast.error('Kon bedrijfsgegevens niet laden');
+      toast.error(t('manager.company.loadError'));
     } else {
       setCompany(data);
     }
@@ -72,30 +74,32 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
     if (!company) return;
 
     if (isDevMode) {
-      toast.success('Bedrijfsgegevens opgeslagen (dev mode)');
+      toast.success(t('manager.company.saved'));
       return;
     }
 
     setIsSaving(true);
-    const { error } = await supabase
-      .from('companies')
-      .update({
-        name: company.name,
-        btw_number: company.btw_number,
-        kbo_number: company.kbo_number,
-        contact_email: company.contact_email,
-        contact_phone: company.contact_phone,
-        exploitatievergunning_nummer: company.exploitatievergunning_nummer,
-      })
-      .eq('id', companyId);
+    try {
+      const { error } = await supabase
+        .from('companies')
+        .update({
+          name: company.name,
+          btw_number: company.btw_number,
+          kbo_number: company.kbo_number,
+          contact_email: company.contact_email,
+          contact_phone: company.contact_phone,
+          exploitatievergunning_nummer: company.exploitatievergunning_nummer,
+        })
+        .eq('id', companyId);
 
-    if (error) {
-      toast.error('Kon wijzigingen niet opslaan');
-    } else {
-      toast.success('Bedrijfsgegevens opgeslagen');
+      if (error) throw error;
+      toast.success(t('manager.company.saved'));
       onStepComplete?.();
+    } catch (error) {
+      toast.error(t('manager.company.saveError'));
+    } finally {
+      setIsSaving(false);
     }
-    setIsSaving(false);
   };
 
   const getStatusColor = (status: string) => {
@@ -108,11 +112,11 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
   };
 
   if (isLoading) {
-    return <div className="text-center py-8">Laden...</div>;
+    return <div className="text-center py-8">{t('common.loading')}</div>;
   }
 
   if (!company) {
-    return <div className="text-center py-8 text-destructive">Bedrijf niet gevonden</div>;
+    return <div className="text-center py-8 text-destructive">{t('manager.company.notFound')}</div>;
   }
 
   // Checklist for onboarding card
@@ -131,13 +135,13 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           title={step.title}
           description={step.description}
           checklist={[
-            { label: 'Bedrijfsnaam ingevuld', isComplete: hasName },
-            { label: 'KBO nummer ingevuld', isComplete: hasKbo },
-            { label: 'Exploitatievergunning nummer ingevuld', isComplete: hasExploitatievergunning },
+            { label: t('manager.company.checklistName'), isComplete: hasName },
+            { label: t('manager.company.checklistKbo'), isComplete: hasKbo },
+            { label: t('manager.company.checklistExploitatie'), isComplete: hasExploitatievergunning },
           ]}
           isComplete={isStepComplete}
           onNextStep={onNextStep}
-          nextStepLabel="Ga naar API Koppelen"
+          nextStepLabel={t('manager.company.goToApi')}
         />
       )}
 
@@ -147,19 +151,17 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <Building2 className="h-5 w-5" />
-              Bedrijfsgegevens
+              {t('manager.company.title')}
             </CardTitle>
             <Badge className={getStatusColor(company.status)}>
-              {company.status === 'active' ? 'Actief' : 
-               company.status === 'pending_validation' ? 'In behandeling' :
-               company.status === 'suspended' ? 'Opgeschort' : company.status}
+              {t(`manager.company.status.${company.status}`)}
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Bedrijfsnaam *</Label>
+              <Label htmlFor="name">{t('manager.company.companyName')} *</Label>
               <Input
                 id="name"
                 value={company.name}
@@ -167,7 +169,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="kbo">KBO Nummer *</Label>
+              <Label htmlFor="kbo">{t('manager.company.kboNumber')} *</Label>
               <Input
                 id="kbo"
                 value={company.kbo_number}
@@ -175,16 +177,16 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="exploitatievergunning">Exploitatievergunning Nummer *</Label>
+              <Label htmlFor="exploitatievergunning">{t('manager.company.exploitatieNumber')} *</Label>
               <Input
                 id="exploitatievergunning"
                 value={company.exploitatievergunning_nummer || ''}
                 onChange={(e) => setCompany({ ...company, exploitatievergunning_nummer: e.target.value })}
-                placeholder="EV-2024-001234"
+                placeholder={t('manager.company.exploitatiePlaceholder')}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="btw">BTW Nummer</Label>
+              <Label htmlFor="btw">{t('manager.company.vatNumber')}</Label>
               <Input
                 id="btw"
                 value={company.btw_number || ''}
@@ -192,7 +194,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Contact E-mail</Label>
+              <Label htmlFor="email">{t('manager.company.contactEmail')}</Label>
               <Input
                 id="email"
                 type="email"
@@ -201,7 +203,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Telefoonnummer</Label>
+              <Label htmlFor="phone">{t('manager.company.contactPhone')}</Label>
               <Input
                 id="phone"
                 type="tel"
@@ -212,7 +214,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           </div>
           <Button onClick={handleSave} disabled={isSaving} className="mt-4">
             <Save className="h-4 w-4 mr-2" />
-            {isSaving ? 'Opslaan...' : 'Opslaan'}
+            {isSaving ? t('common.saving') : t('common.save')}
           </Button>
         </CardContent>
       </Card>

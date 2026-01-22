@@ -798,6 +798,32 @@
       "vehicle": "véhicule",
       "vehicles": "véhicules"
     },
+    "company": {
+      "title": "Informations de l'entreprise",
+      "loadError": "Impossible de charger les données de l'entreprise",
+      "saveError": "Impossible d'enregistrer les modifications",
+      "saved": "Informations de l'entreprise enregistrées",
+      "notFound": "Entreprise non trouvée",
+      "companyName": "Nom de l'entreprise",
+      "kboNumber": "Numéro KBO",
+      "exploitatieNumber": "Numéro de licence d'exploitation",
+      "exploitatiePlaceholder": "EV-2024-001234",
+      "vatNumber": "Numéro de TVA",
+      "contactEmail": "Email de contact",
+      "contactPhone": "Numéro de téléphone",
+      "checklistName": "Nom de l'entreprise rempli",
+      "checklistKbo": "Numéro KBO rempli",
+      "checklistExploitatie": "Numéro de licence d'exploitation rempli",
+      "goToApi": "Aller à la connexion API",
+      "status": {
+        "active": "Actif",
+        "pending_validation": "En attente de validation",
+        "suspended": "Suspendu",
+        "draft": "Brouillon",
+        "expired": "Expiré",
+        "rejected": "Rejeté"
+      }
+    },
     "status": {
       "active": "Actif",
       "pending": "En attente",

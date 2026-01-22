@@ -798,6 +798,32 @@
       "vehicle": "vehicle",
       "vehicles": "vehicles"
     },
+    "company": {
+      "title": "Company Details",
+      "loadError": "Could not load company data",
+      "saveError": "Could not save changes",
+      "saved": "Company details saved",
+      "notFound": "Company not found",
+      "companyName": "Company Name",
+      "kboNumber": "KBO Number",
+      "exploitatieNumber": "Operating License Number",
+      "exploitatiePlaceholder": "EV-2024-001234",
+      "vatNumber": "VAT Number",
+      "contactEmail": "Contact Email",
+      "contactPhone": "Phone Number",
+      "checklistName": "Company name filled in",
+      "checklistKbo": "KBO number filled in",
+      "checklistExploitatie": "Operating license number filled in",
+      "goToApi": "Go to API Connection",
+      "status": {
+        "active": "Active",
+        "pending_validation": "Pending Validation",
+        "suspended": "Suspended",
+        "draft": "Draft",
+        "expired": "Expired",
+        "rejected": "Rejected"
+      }
+    },
     "status": {
       "active": "Active",
       "pending": "Pending",
