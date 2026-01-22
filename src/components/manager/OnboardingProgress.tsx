@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
@@ -18,6 +19,7 @@ export function OnboardingProgress({
   onDismiss,
   isComplete 
 }: OnboardingProgressProps) {
+  const { t } = useTranslation();
   const completedCount = steps.filter(s => s.isComplete).length;
   // First 3 steps are required, step 4 is optional
   const requiredSteps = 3;
@@ -35,6 +37,7 @@ export function OnboardingProgress({
         size="icon"
         className="absolute top-2 right-2 h-6 w-6"
         onClick={onDismiss}
+        aria-label={t('common.close')}
       >
         <X className="h-4 w-4" />
       </Button>
@@ -42,11 +45,14 @@ export function OnboardingProgress({
       {/* Header */}
       <div className="mb-4 pr-8">
         <h3 className="font-semibold text-foreground">
-          Welkom bij APEX Tracker! Voltooi de setup om te beginnen
+          {t('manager.onboardingProgress.welcome')}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {Math.min(completedCount, requiredSteps)} van {requiredSteps} stappen voltooid
-          {completedCount >= requiredSteps && steps[3]?.isComplete && ' + API gekoppeld'}
+          {t('manager.onboardingProgress.stepsCompleted', { 
+            completed: Math.min(completedCount, requiredSteps), 
+            total: requiredSteps 
+          })}
+          {completedCount >= requiredSteps && steps[3]?.isComplete && ` + ${t('manager.onboardingProgress.apiConnected')}`}
         </p>
       </div>
 
@@ -92,7 +98,7 @@ export function OnboardingProgress({
                 isActive ? "text-primary font-medium" : "text-muted-foreground"
               )}>
                 {step.title}
-                {isOptional && <span className="block text-[10px] opacity-70">(optioneel)</span>}
+                {isOptional && <span className="block text-[10px] opacity-70">({t('manager.onboardingProgress.optional')})</span>}
               </span>
             </button>
           );
