@@ -798,6 +798,32 @@
       "vehicle": "voertuig",
       "vehicles": "voertuigen"
     },
+    "company": {
+      "title": "Bedrijfsgegevens",
+      "loadError": "Kon bedrijfsgegevens niet laden",
+      "saveError": "Kon wijzigingen niet opslaan",
+      "saved": "Bedrijfsgegevens opgeslagen",
+      "notFound": "Bedrijf niet gevonden",
+      "companyName": "Bedrijfsnaam",
+      "kboNumber": "KBO Nummer",
+      "exploitatieNumber": "Exploitatievergunning Nummer",
+      "exploitatiePlaceholder": "EV-2024-001234",
+      "vatNumber": "BTW Nummer",
+      "contactEmail": "Contact E-mail",
+      "contactPhone": "Telefoonnummer",
+      "checklistName": "Bedrijfsnaam ingevuld",
+      "checklistKbo": "KBO nummer ingevuld",
+      "checklistExploitatie": "Exploitatievergunning nummer ingevuld",
+      "goToApi": "Ga naar API Koppelen",
+      "status": {
+        "active": "Actief",
+        "pending_validation": "In behandeling",
+        "suspended": "Opgeschort",
+        "draft": "Concept",
+        "expired": "Verlopen",
+        "rejected": "Afgewezen"
+      }
+    },
     "status": {
       "active": "Actief",
       "pending": "In behandeling",
