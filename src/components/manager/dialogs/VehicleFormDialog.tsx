@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ export function VehicleFormDialog({
   companyId,
   vehicle,
 }: VehicleFormDialogProps) {
+  const { t } = useTranslation();
   const [nummerplaat, setNummerplaat] = useState('');
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -52,7 +54,7 @@ export function VehicleFormDialog({
     e.preventDefault();
     
     if (!nummerplaat) {
-      toast.error('Vul de nummerplaat in');
+      toast.error(t('manager.vehicles.plateRequired'));
       return;
     }
 
@@ -70,7 +72,7 @@ export function VehicleFormDialog({
           .eq('id', vehicle.id);
 
         if (error) throw error;
-        toast.success('Voertuig bijgewerkt');
+        toast.success(t('manager.vehicles.updated'));
       } else {
         const { error } = await supabase
           .from('vehicles')
@@ -83,16 +85,16 @@ export function VehicleFormDialog({
           });
 
         if (error) throw error;
-        toast.success('Voertuig toegevoegd');
+        toast.success(t('manager.vehicles.added'));
       }
 
       onSuccess();
     } catch (error: any) {
       console.error('Save error:', error);
       if (error.code === '23505') {
-        toast.error('Deze nummerplaat bestaat al');
+        toast.error(t('manager.vehicles.plateExists'));
       } else {
-        toast.error('Kon voertuig niet opslaan');
+        toast.error(t('manager.vehicles.saveError'));
       }
     } finally {
       setIsSaving(false);
@@ -104,14 +106,14 @@ export function VehicleFormDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {vehicle ? 'Voertuig Bewerken' : 'Nieuw Voertuig'}
+            {vehicle ? t('manager.vehicles.editVehicle') : t('manager.vehicles.newVehicle')}
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="plate">Nummerplaat *</Label>
+              <Label htmlFor="plate">{t('manager.vehicles.licensePlate')} *</Label>
               <Input
                 id="plate"
                 value={nummerplaat}
@@ -121,7 +123,7 @@ export function VehicleFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="brand">Merk</Label>
+              <Label htmlFor="brand">{t('manager.vehicles.brand')}</Label>
               <Input
                 id="brand"
                 value={brand}
@@ -130,7 +132,7 @@ export function VehicleFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="model">Model</Label>
+              <Label htmlFor="model">{t('manager.vehicles.model')}</Label>
               <Input
                 id="model"
                 value={model}
@@ -141,7 +143,7 @@ export function VehicleFormDialog({
           </div>
 
           <Button type="submit" disabled={isSaving} className="w-full">
-            {isSaving ? 'Opslaan...' : 'Opslaan'}
+            {isSaving ? t('common.saving') : t('common.save')}
           </Button>
         </form>
       </DialogContent>
