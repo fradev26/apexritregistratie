@@ -996,6 +996,36 @@
         "noRidesYet": "No test rides sent yet. Click the button above to start."
       }
     },
+    "production": {
+      "title": "Step 3: Production Credentials",
+      "description": "Enter your production credentials to switch to the production environment.",
+      "warning": {
+        "title": "Note:",
+        "message": "You need NEW credentials for the production environment. Your test credentials will NOT work in production!"
+      },
+      "openPlatform": "Open Chiron Production Platform (chiron.vlaanderen.be)",
+      "clientId": "Production Client ID",
+      "clientIdPlaceholder": "Your production Client ID",
+      "clientSecret": "Production Client Secret",
+      "clientSecretPlaceholder": "Your production Client Secret",
+      "verified": "Production credentials are verified!",
+      "invalidCredentials": "Credentials are invalid. Check if you are using the correct production credentials.",
+      "testConnection": "Test Production Connection",
+      "testing": "Testing...",
+      "activateProduction": "Activate Production",
+      "activating": "Activating...",
+      "toasts": {
+        "credentialsValid": "Production credentials are valid!",
+        "credentialsInvalid": "Credentials are invalid",
+        "activated": "Production activated! Your rides are now being sent to Chiron."
+      },
+      "errors": {
+        "fillBoth": "Please fill in Client ID and Secret",
+        "testConnection": "Could not test connection",
+        "testFirst": "Please test the connection first",
+        "activateFailed": "Could not activate production"
+      }
+    },
     "fleet": {
       "title": "Fleet",
       "vehicles": "Vehicles",

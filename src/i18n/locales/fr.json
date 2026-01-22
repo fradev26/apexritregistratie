@@ -996,6 +996,36 @@
         "noRidesYet": "Aucun trajet de test envoyé. Cliquez sur le bouton ci-dessus pour commencer."
       }
     },
+    "production": {
+      "title": "Étape 3 : Identifiants de Production",
+      "description": "Entrez vos identifiants de production pour passer à l'environnement de production.",
+      "warning": {
+        "title": "Attention :",
+        "message": "Vous avez besoin de NOUVEAUX identifiants pour l'environnement de production. Vos identifiants de test ne fonctionneront PAS en production !"
+      },
+      "openPlatform": "Ouvrir la plateforme de production Chiron (chiron.vlaanderen.be)",
+      "clientId": "Client ID de Production",
+      "clientIdPlaceholder": "Votre Client ID de production",
+      "clientSecret": "Client Secret de Production",
+      "clientSecretPlaceholder": "Votre Client Secret de production",
+      "verified": "Les identifiants de production sont vérifiés !",
+      "invalidCredentials": "Les identifiants sont invalides. Vérifiez que vous utilisez les bons identifiants de production.",
+      "testConnection": "Tester la connexion de production",
+      "testing": "Test en cours...",
+      "activateProduction": "Activer la Production",
+      "activating": "Activation...",
+      "toasts": {
+        "credentialsValid": "Les identifiants de production sont valides !",
+        "credentialsInvalid": "Les identifiants sont invalides",
+        "activated": "Production activée ! Vos trajets sont maintenant envoyés à Chiron."
+      },
+      "errors": {
+        "fillBoth": "Veuillez remplir Client ID et Secret",
+        "testConnection": "Impossible de tester la connexion",
+        "testFirst": "Veuillez d'abord tester la connexion",
+        "activateFailed": "Impossible d'activer la production"
+      }
+    },
     "fleet": {
       "title": "Flotte",
       "vehicles": "Véhicules",

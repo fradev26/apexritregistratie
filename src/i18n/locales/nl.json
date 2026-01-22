@@ -996,6 +996,36 @@
         "noRidesYet": "Nog geen testritten verzonden. Klik op de knop hierboven om te starten."
       }
     },
+    "production": {
+      "title": "Stap 3: Productie Credentials",
+      "description": "Voer uw productie-credentials in om over te schakelen naar de productie-omgeving.",
+      "warning": {
+        "title": "Let op:",
+        "message": "U heeft NIEUWE credentials nodig voor de productie-omgeving. Uw test-credentials werken NIET in productie!"
+      },
+      "openPlatform": "Open Chiron Productieplatform (chiron.vlaanderen.be)",
+      "clientId": "Productie Client ID",
+      "clientIdPlaceholder": "Uw productie Client ID",
+      "clientSecret": "Productie Client Secret",
+      "clientSecretPlaceholder": "Uw productie Client Secret",
+      "verified": "Productie credentials zijn geverifieerd!",
+      "invalidCredentials": "Credentials zijn ongeldig. Controleer of u de juiste productie-credentials gebruikt.",
+      "testConnection": "Test Productie Verbinding",
+      "testing": "Testen...",
+      "activateProduction": "Activeer Productie",
+      "activating": "Activeren...",
+      "toasts": {
+        "credentialsValid": "Productie credentials zijn geldig!",
+        "credentialsInvalid": "Credentials zijn ongeldig",
+        "activated": "Productie geactiveerd! Uw ritten worden nu naar Chiron verzonden."
+      },
+      "errors": {
+        "fillBoth": "Vul Client ID en Secret in",
+        "testConnection": "Kon verbinding niet testen",
+        "testFirst": "Test eerst de verbinding",
+        "activateFailed": "Kon productie niet activeren"
+      }
+    },
     "fleet": {
       "title": "Vloot",
       "vehicles": "Voertuigen",
