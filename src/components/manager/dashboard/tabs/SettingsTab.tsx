@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -41,6 +42,7 @@ interface ApiCredential {
 }
 
 export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
+  const { t, i18n } = useTranslation();
   const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading } = useSubscription();
   const [companyData, setCompanyData] = useState<CompanyData | null>(null);
   const [apiCredentials, setApiCredentials] = useState<ApiCredential[]>([]);
@@ -86,19 +88,19 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const handleCancelSubscription = async () => {
     setIsCancelling(true);
     try {
-      // Open customer portal directly - Stripe handles cancellation there
       await openCustomerPortal();
-      toast.info('Je wordt doorgestuurd naar het abonnementsbeheer...');
+      toast.info(t('manager.settings.redirectingToPortal'));
     } catch (error) {
-      toast.error('Kon abonnementsbeheer niet openen');
+      toast.error(t('manager.settings.portalError'));
     } finally {
       setIsCancelling(false);
     }
   };
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'Onbekend';
-    return new Date(dateString).toLocaleDateString('nl-BE', {
+    if (!dateString) return t('manager.settings.unknown');
+    const locale = i18n.language === 'nl' ? 'nl-BE' : i18n.language === 'fr' ? 'fr-BE' : 'en-GB';
+    return new Date(dateString).toLocaleDateString(locale, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -112,42 +114,42 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5" />
-            Bedrijfsgegevens
+            {t('manager.settings.companyInfo')}
           </CardTitle>
           <CardDescription>
-            Overzicht van je bedrijfsinformatie
+            {t('manager.settings.companyInfoDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {companyData ? (
             <div className="grid gap-3">
               <div className="flex justify-between py-2 border-b border-border">
-                <span className="text-muted-foreground">Bedrijfsnaam</span>
+                <span className="text-muted-foreground">{t('manager.company.companyName')}</span>
                 <span className="font-medium">{companyData.name}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-border">
-                <span className="text-muted-foreground">KBO Nummer</span>
+                <span className="text-muted-foreground">{t('manager.company.kboNumber')}</span>
                 <span className="font-mono">{companyData.kbo_number}</span>
               </div>
               {companyData.btw_number && (
                 <div className="flex justify-between py-2 border-b border-border">
-                  <span className="text-muted-foreground">BTW Nummer</span>
+                  <span className="text-muted-foreground">{t('manager.company.vatNumber')}</span>
                   <span className="font-mono">{companyData.btw_number}</span>
                 </div>
               )}
               <div className="flex justify-between py-2 border-b border-border">
-                <span className="text-muted-foreground">Contact Email</span>
+                <span className="text-muted-foreground">{t('manager.company.contactEmail')}</span>
                 <span>{companyData.contact_email}</span>
               </div>
               {companyData.contact_phone && (
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">Telefoon</span>
+                  <span className="text-muted-foreground">{t('manager.company.contactPhone')}</span>
                   <span>{companyData.contact_phone}</span>
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-muted-foreground">Laden...</p>
+            <p className="text-muted-foreground">{t('common.loading')}</p>
           )}
         </CardContent>
       </Card>
@@ -157,10 +159,10 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Plug className="h-5 w-5" />
-            API Connecties
+            {t('manager.settings.apiConnections')}
           </CardTitle>
           <CardDescription>
-            Status van je Chiron API koppeling
+            {t('manager.settings.apiConnectionsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -171,14 +173,14 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                 <div className="border border-blue-200 bg-blue-50/30 dark:border-blue-800 dark:bg-blue-950/20 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">Chiron Test</span>
+                      <span className="font-medium">{t('manager.settings.chironTest')}</span>
                       <Badge variant="outline" className="border-blue-300 text-blue-700 dark:border-blue-700 dark:text-blue-400">
-                        testomgeving
+                        {t('manager.settings.testEnvironment')}
                       </Badge>
                     </div>
                     <Badge className="bg-green-500/10 text-green-600 border-green-500/20">
                       <CheckCircle2 className="h-3 w-3 mr-1" />
-                      Actief
+                      {t('manager.settings.statusActive')}
                     </Badge>
                   </div>
                   <div className="flex gap-2">
@@ -189,7 +191,7 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                       onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
                     >
                       <ExternalLink className="h-3 w-3" />
-                      Open Testplatform
+                      {t('manager.settings.openTestPlatform')}
                     </Button>
                     <Button
                       variant="outline"
@@ -198,7 +200,7 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                       onClick={() => setEditingEnvironment('test')}
                     >
                       <Pencil className="h-3 w-3" />
-                      Bewerken
+                      {t('common.edit')}
                     </Button>
                   </div>
                 </div>
@@ -209,14 +211,14 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                 <div className="border border-amber-200 bg-amber-50/30 dark:border-amber-800 dark:bg-amber-950/20 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">Chiron Productie</span>
+                      <span className="font-medium">{t('manager.settings.chironProduction')}</span>
                       <Badge variant="outline" className="border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-400">
-                        productie
+                        {t('manager.settings.productionEnvironment')}
                       </Badge>
                     </div>
                     <Badge className="bg-green-500/10 text-green-600 border-green-500/20">
                       <CheckCircle2 className="h-3 w-3 mr-1" />
-                      Actief
+                      {t('manager.settings.statusActive')}
                     </Badge>
                   </div>
                   <div className="flex gap-2">
@@ -227,7 +229,7 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                       onClick={() => window.open('https://chiron.vlaanderen.be', '_blank')}
                     >
                       <ExternalLink className="h-3 w-3" />
-                      Open Productieplatform
+                      {t('manager.settings.openProductionPlatform')}
                     </Button>
                     <Button
                       variant="outline"
@@ -236,7 +238,7 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                       onClick={() => setEditingEnvironment('production')}
                     >
                       <Pencil className="h-3 w-3" />
-                      Bewerken
+                      {t('common.edit')}
                     </Button>
                   </div>
                 </div>
@@ -244,11 +246,11 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
 
               {/* Show message if no credentials for an environment */}
               {!apiCredentials.find(c => c.environment === 'test') && !apiCredentials.find(c => c.environment === 'production') && (
-                <p className="text-muted-foreground">Geen actieve API connecties gevonden</p>
+                <p className="text-muted-foreground">{t('manager.settings.noActiveConnections')}</p>
               )}
             </>
           ) : (
-            <p className="text-muted-foreground">Geen API connecties geconfigureerd</p>
+            <p className="text-muted-foreground">{t('manager.settings.noConnections')}</p>
           )}
         </CardContent>
       </Card>
@@ -269,30 +271,30 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5" />
-            Abonnement
+            {t('manager.settings.subscription')}
           </CardTitle>
           <CardDescription>
-            Beheer je APEX Tracker abonnement
+            {t('manager.settings.subscriptionDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {isLoading ? (
-            <p className="text-muted-foreground">Laden...</p>
+            <p className="text-muted-foreground">{t('common.loading')}</p>
           ) : subscribed ? (
             <>
               <div className="grid gap-3">
                 <div className="flex justify-between py-2 border-b border-border">
-                  <span className="text-muted-foreground">Plan</span>
+                  <span className="text-muted-foreground">{t('manager.settings.plan')}</span>
                   <span className="font-medium">{tierName || 'APEX Plan'}</span>
                 </div>
                 {vehicleCount && (
                   <div className="flex justify-between py-2 border-b border-border">
-                    <span className="text-muted-foreground">Voertuigen</span>
+                    <span className="text-muted-foreground">{t('manager.settings.vehicles')}</span>
                     <span>{vehicleCount}</span>
                   </div>
                 )}
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">Verlenging</span>
+                  <span className="text-muted-foreground">{t('manager.settings.renewal')}</span>
                   <span>{formatDate(subscriptionEnd)}</span>
                 </div>
               </div>
@@ -302,33 +304,31 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button onClick={openCustomerPortal} variant="outline" className="flex-1">
                   <ExternalLink className="h-4 w-4 mr-2" />
-                  Beheer Abonnement
+                  {t('manager.settings.manageSubscription')}
                 </Button>
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant="destructive" className="flex-1">
                       <AlertTriangle className="h-4 w-4 mr-2" />
-                      Abonnement Opzeggen
+                      {t('manager.settings.cancelSubscription')}
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Weet je het zeker?</AlertDialogTitle>
+                      <AlertDialogTitle>{t('manager.settings.cancelConfirmTitle')}</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Als je je abonnement opzegt, verlies je toegang tot APEX Tracker 
-                        aan het einde van je huidige factureringsperiode ({formatDate(subscriptionEnd)}).
-                        Je kunt later altijd opnieuw abonneren.
+                        {t('manager.settings.cancelConfirmDesc', { date: formatDate(subscriptionEnd) })}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                      <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={handleCancelSubscription}
                         disabled={isCancelling}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
-                        {isCancelling ? 'Laden...' : 'Ja, opzeggen'}
+                        {isCancelling ? t('common.loading') : t('manager.settings.yesCancel')}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -338,7 +338,7 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
           ) : (
             <div className="text-center py-4">
               <p className="text-muted-foreground mb-4">
-                Je hebt momenteel geen actief abonnement
+                {t('manager.settings.noActiveSubscription')}
               </p>
             </div>
           )}
@@ -350,13 +350,13 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LogOut className="h-5 w-5" />
-            Account
+            {t('manager.settings.account')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <Button onClick={onLogout} variant="outline">
             <LogOut className="h-4 w-4 mr-2" />
-            Uitloggen
+            {t('auth.logout')}
           </Button>
         </CardContent>
       </Card>
