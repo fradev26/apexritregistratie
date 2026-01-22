@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { useTranslation } from 'react-i18next';
 
 interface DailyRevenue {
   date: string;
@@ -12,11 +13,13 @@ interface RevenueChartProps {
   title?: string;
 }
 
-export function RevenueChart({ data, title = "Omzet per Dag (30 dagen)" }: RevenueChartProps) {
+export function RevenueChart({ data, title }: RevenueChartProps) {
+  const { t } = useTranslation();
+  const chartTitle = title || t('manager.charts.revenuePerDay');
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle className="text-lg">{chartTitle}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
@@ -43,8 +46,8 @@ export function RevenueChart({ data, title = "Omzet per Dag (30 dagen)" }: Reven
                 width={60}
               />
               <Tooltip 
-                formatter={(value: number) => [`€${value.toFixed(2)}`, 'Omzet']}
-                labelFormatter={(label) => `Datum: ${label}`}
+                formatter={(value: number) => [`€${value.toFixed(2)}`, t('manager.charts.revenue')]}
+                labelFormatter={(label) => `${t('manager.charts.date')}: ${label}`}
                 contentStyle={{
                   backgroundColor: 'hsl(var(--card))',
                   border: '1px solid hsl(var(--border))',

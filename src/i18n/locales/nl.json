@@ -628,6 +628,16 @@
       "revenueToday": "Omzet vandaag",
       "averagePerRide": "Gemiddeld per rit"
     },
+    "charts": {
+      "revenuePerDay": "Omzet per Dag (30 dagen)",
+      "revenuePerMonth": "Omzet per Maand (12 maanden)",
+      "revenue": "Omzet",
+      "date": "Datum",
+      "month": "Maand",
+      "topDrivers": "Top Chauffeurs",
+      "noRidesYet": "Nog geen ritten geregistreerd",
+      "ridesCount": "{{count}} ritten"
+    },
     "layout": {
       "demoCompany": "Demo Bedrijf",
       "toggleSidebar": "Open of sluit zijmenu",

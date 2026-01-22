@@ -628,6 +628,16 @@
       "revenueToday": "Revenue today",
       "averagePerRide": "Average per ride"
     },
+    "charts": {
+      "revenuePerDay": "Revenue per Day (30 days)",
+      "revenuePerMonth": "Revenue per Month (12 months)",
+      "revenue": "Revenue",
+      "date": "Date",
+      "month": "Month",
+      "topDrivers": "Top Drivers",
+      "noRidesYet": "No rides registered yet",
+      "ridesCount": "{{count}} rides"
+    },
     "layout": {
       "demoCompany": "Demo Company",
       "toggleSidebar": "Open or close sidebar",

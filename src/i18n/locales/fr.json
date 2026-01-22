@@ -628,6 +628,16 @@
       "revenueToday": "CA aujourd'hui",
       "averagePerRide": "Moyenne par trajet"
     },
+    "charts": {
+      "revenuePerDay": "Chiffre d'affaires par Jour (30 jours)",
+      "revenuePerMonth": "Chiffre d'affaires par Mois (12 mois)",
+      "revenue": "Chiffre d'affaires",
+      "date": "Date",
+      "month": "Mois",
+      "topDrivers": "Meilleurs Chauffeurs",
+      "noRidesYet": "Aucun trajet enregistré",
+      "ridesCount": "{{count}} trajets"
+    },
     "layout": {
       "demoCompany": "Entreprise Démo",
       "toggleSidebar": "Ouvrir ou fermer le menu latéral",
