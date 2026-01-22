@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { TestRideProgress } from './TestRideProgress';
 import { ProductionCredentialsForm } from './ProductionCredentialsForm';
 import { useChironTestPhase } from '@/hooks/useChironTestPhase';
-import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, ExternalLink } from 'lucide-react';
+import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface ChironTestPhaseProps {
   companyId: string;
@@ -25,9 +26,10 @@ interface ChironTestPhaseProps {
 }
 
 export function ChironTestPhase({ companyId, onProductionActivated }: ChironTestPhaseProps) {
-  const { progress, isLoading, isSending, sendTestRide, resetTestPhase, refetch } =
+  const { progress, isLoading, isSending, batchProgress, sendTestRide, resetTestPhase, runAutomaticTest, refetch } =
     useChironTestPhase(companyId);
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
+  const [showManualControls, setShowManualControls] = useState(false);
 
   const handleSendVertrek = async () => {
     const result = await sendTestRide('vertrek');
@@ -166,80 +168,120 @@ export function ChironTestPhase({ companyId, onProductionActivated }: ChironTest
           successfulMessages={progress.successfulMessages}
           totalRequired={20}
           rides={progress.rides}
+          batchProgress={batchProgress}
         />
 
-        {pendingRitnummer && (
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Wacht op aankomst</AlertTitle>
+        {/* Primary: Automatic Test Button */}
+        {progress.successfulMessages < 20 && !batchProgress.isRunning && (
+          <Button
+            onClick={runAutomaticTest}
+            disabled={batchProgress.isRunning || progress.successfulMessages >= 20}
+            size="lg"
+            className="w-full gap-2"
+          >
+            <Rocket className="h-5 w-5" />
+            Start Automatische Test (10 ritten)
+          </Button>
+        )}
+
+        {batchProgress.isRunning && (
+          <Alert className="border-primary/50 bg-primary/5">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <AlertTitle>Automatische Test Actief</AlertTitle>
             <AlertDescription>
-              Verstuur nu het aankomst bericht voor rit{' '}
-              <span className="font-mono">{pendingRitnummer}</span>
+              De 10 testritten worden nu automatisch verzonden. Dit duurt ongeveer 30 seconden...
             </AlertDescription>
           </Alert>
         )}
 
-        {nextRideNeedingAankomst && !pendingRitnummer && (
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Aankomst vereist</AlertTitle>
-            <AlertDescription>
-              Verstuur het aankomst bericht voor rit{' '}
-              <span className="font-mono">{nextRideNeedingAankomst.ritnummer}</span>
-            </AlertDescription>
-          </Alert>
-        )}
+        {/* Collapsible Manual Controls */}
+        {progress.totalMessages > 0 && progress.successfulMessages < 20 && !batchProgress.isRunning && (
+          <Collapsible open={showManualControls} onOpenChange={setShowManualControls}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground w-full justify-center">
+                {showManualControls ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                Geavanceerd (handmatige controle)
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-4 pt-4">
+              {pendingRitnummer && (
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Wacht op aankomst</AlertTitle>
+                  <AlertDescription>
+                    Verstuur nu het aankomst bericht voor rit{' '}
+                    <span className="font-mono">{pendingRitnummer}</span>
+                  </AlertDescription>
+                </Alert>
+              )}
 
-        <div className="flex gap-2">
-          <Button
-            onClick={handleSendVertrek}
-            disabled={!canSendMoreVertrek || isSending}
-            variant="outline"
-            className="gap-2"
-          >
-            {isSending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Play className="h-4 w-4" />
-            )}
-            Verstuur Test Vertrek
-          </Button>
-          <Button
-            onClick={handleSendAankomst}
-            disabled={(!pendingRitnummer && !nextRideNeedingAankomst) || isSending}
-            className="gap-2"
-          >
-            {isSending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4" />
-            )}
-            Verstuur Test Aankomst
-          </Button>
-        </div>
+              {nextRideNeedingAankomst && !pendingRitnummer && (
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Aankomst vereist</AlertTitle>
+                  <AlertDescription>
+                    Verstuur het aankomst bericht voor rit{' '}
+                    <span className="font-mono">{nextRideNeedingAankomst.ritnummer}</span>
+                  </AlertDescription>
+                </Alert>
+              )}
 
-        {progress.totalMessages > 0 && (
-          <div className="pt-2">
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground">
-                  <RotateCcw className="h-3 w-3" />
-                  Reset testfase
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleSendVertrek}
+                  disabled={!canSendMoreVertrek || isSending}
+                  variant="outline"
+                  className="gap-2"
+                >
+                  {isSending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Play className="h-4 w-4" />
+                  )}
+                  Verstuur Test Vertrek
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Annuleren</AlertDialogCancel>
-                  <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                <Button
+                  onClick={handleSendAankomst}
+                  disabled={(!pendingRitnummer && !nextRideNeedingAankomst) || isSending}
+                  className="gap-2"
+                >
+                  {isSending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" />
+                  )}
+                  Verstuur Test Aankomst
+                </Button>
+              </div>
+
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground">
+                    <RotateCcw className="h-3 w-3" />
+                    Reset testfase
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Testfase Resetten?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                    <AlertDialogAction onClick={resetTestPhase}>Reset</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </CollapsibleContent>
+          </Collapsible>
+        )}
+
+        {/* Reset button when no messages yet */}
+        {progress.totalMessages === 0 && (
+          <div className="text-center text-sm text-muted-foreground">
+            Klik op de knop hierboven om de testfase automatisch te doorlopen.
           </div>
         )}
       </CardContent>

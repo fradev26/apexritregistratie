@@ -36,5 +36,8 @@ verify_jwt = false
 [functions.chiron-test-ride]
 verify_jwt = false
 
+[functions.chiron-test-batch]
+verify_jwt = false
+
 [functions.resend-driver-credentials-email]
 verify_jwt = false

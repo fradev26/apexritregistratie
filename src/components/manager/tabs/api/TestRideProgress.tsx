@@ -1,15 +1,17 @@
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle2, Circle, XCircle } from 'lucide-react';
-import { TestRide } from '@/hooks/useChironTestPhase';
+import { CheckCircle2, Circle, XCircle, Loader2 } from 'lucide-react';
+import { TestRide, BatchProgress } from '@/hooks/useChironTestPhase';
 
 interface TestRideProgressProps {
   successfulMessages: number;
   totalRequired: number;
   rides: TestRide[];
+  batchProgress?: BatchProgress;
 }
 
-export function TestRideProgress({ successfulMessages, totalRequired, rides }: TestRideProgressProps) {
+export function TestRideProgress({ successfulMessages, totalRequired, rides, batchProgress }: TestRideProgressProps) {
   const percentage = Math.min((successfulMessages / totalRequired) * 100, 100);
+  const isRunningBatch = batchProgress?.isRunning ?? false;
 
   const getStatusIcon = (success: boolean | null) => {
     if (success === null) {
@@ -25,18 +27,34 @@ export function TestRideProgress({ successfulMessages, totalRequired, rides }: T
     <div className="space-y-4">
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium">Voortgang</span>
+          <span className="font-medium">
+            {isRunningBatch ? 'Automatische test bezig...' : 'Voortgang'}
+          </span>
           <span className="text-muted-foreground">
             {successfulMessages}/{totalRequired} berichten succesvol
           </span>
         </div>
-        <Progress value={percentage} className="h-2" />
+        <div className="relative">
+          <Progress value={percentage} className="h-2" />
+          {isRunningBatch && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="h-2 w-full animate-pulse rounded-full bg-primary/30" />
+            </div>
+          )}
+        </div>
       </div>
+
+      {isRunningBatch && rides.length === 0 && (
+        <div className="flex items-center gap-2 rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          <span>10 testritten worden verzonden naar de Chiron TEST omgeving...</span>
+        </div>
+      )}
 
       {rides.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-sm font-medium">Testritten</h4>
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 max-h-64 overflow-y-auto">
             {rides.map((ride) => (
               <div
                 key={ride.ritnummer}
@@ -59,9 +77,9 @@ export function TestRideProgress({ successfulMessages, totalRequired, rides }: T
         </div>
       )}
 
-      {rides.length === 0 && (
+      {rides.length === 0 && !isRunningBatch && (
         <p className="text-sm text-muted-foreground">
-          Nog geen testritten verzonden. Start met een vertrek bericht.
+          Nog geen testritten verzonden. Klik op de knop hierboven om te starten.
         </p>
       )}
     </div>
