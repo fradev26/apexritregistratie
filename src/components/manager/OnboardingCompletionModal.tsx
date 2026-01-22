@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Check, PartyPopper, Rocket } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface OnboardingCompletionModalProps {
   open: boolean;
@@ -9,6 +10,7 @@ interface OnboardingCompletionModalProps {
 }
 
 export function OnboardingCompletionModal({ open, onClose }: OnboardingCompletionModalProps) {
+  const { t } = useTranslation();
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
@@ -57,11 +59,11 @@ export function OnboardingCompletionModal({ open, onClose }: OnboardingCompletio
           </div>
 
           <DialogTitle className="text-2xl">
-            🎉 Gefeliciteerd!
+            🎉 {t('manager.completionModal.title')}
           </DialogTitle>
           
           <DialogDescription className="text-base">
-            Uw APEX Tracker account is volledig geconfigureerd. U bent klaar om compliant taxiritten te registreren.
+            {t('manager.completionModal.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -70,26 +72,26 @@ export function OnboardingCompletionModal({ open, onClose }: OnboardingCompletio
           <div className="bg-muted/50 rounded-lg p-4 text-left space-y-2">
             <h4 className="font-semibold text-sm flex items-center gap-2">
               <Rocket className="h-4 w-4 text-primary" />
-              Wat u nu kunt doen:
+              {t('manager.completionModal.whatYouCanDo')}
             </h4>
             <ul className="text-sm text-muted-foreground space-y-1">
               <li className="flex items-center gap-2">
                 <Check className="h-3 w-3 text-primary" />
-                Chauffeurs kunnen inloggen op de driver app
+                {t('manager.completionModal.features.driverLogin')}
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-3 w-3 text-primary" />
-                Ritten worden automatisch geregistreerd bij Chiron
+                {t('manager.completionModal.features.autoRegister')}
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-3 w-3 text-primary" />
-                Bekijk ritoverzichten in het Ritten tabblad
+                {t('manager.completionModal.features.viewRides')}
               </li>
             </ul>
           </div>
 
           <Button onClick={onClose} className="w-full">
-            Naar het Dashboard
+            {t('manager.completionModal.goToDashboard')}
           </Button>
         </div>
       </DialogContent>

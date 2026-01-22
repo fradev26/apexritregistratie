@@ -662,6 +662,17 @@
       "apiConnected": "API connected",
       "optional": "optional"
     },
+    "completionModal": {
+      "title": "Congratulations!",
+      "description": "Your APEX Tracker account is fully configured. You're ready to register compliant taxi rides.",
+      "whatYouCanDo": "What you can do now:",
+      "features": {
+        "driverLogin": "Drivers can log in to the driver app",
+        "autoRegister": "Rides are automatically registered with Chiron",
+        "viewRides": "View ride overviews in the Rides tab"
+      },
+      "goToDashboard": "Go to Dashboard"
+    },
     "rides": {
       "title": "Ride history",
       "rideNumber": "Ride number",

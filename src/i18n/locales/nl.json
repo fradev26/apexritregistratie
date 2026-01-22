@@ -662,6 +662,17 @@
       "apiConnected": "API gekoppeld",
       "optional": "optioneel"
     },
+    "completionModal": {
+      "title": "Gefeliciteerd!",
+      "description": "Uw APEX Tracker account is volledig geconfigureerd. U bent klaar om compliant taxiritten te registreren.",
+      "whatYouCanDo": "Wat u nu kunt doen:",
+      "features": {
+        "driverLogin": "Chauffeurs kunnen inloggen op de driver app",
+        "autoRegister": "Ritten worden automatisch geregistreerd bij Chiron",
+        "viewRides": "Bekijk ritoverzichten in het Ritten tabblad"
+      },
+      "goToDashboard": "Naar het Dashboard"
+    },
     "rides": {
       "title": "Ritgeschiedenis",
       "rideNumber": "Ritnummer",

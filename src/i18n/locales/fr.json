@@ -662,6 +662,17 @@
       "apiConnected": "API connectée",
       "optional": "optionnel"
     },
+    "completionModal": {
+      "title": "Félicitations !",
+      "description": "Votre compte APEX Tracker est entièrement configuré. Vous êtes prêt à enregistrer des trajets taxi conformes.",
+      "whatYouCanDo": "Ce que vous pouvez faire maintenant :",
+      "features": {
+        "driverLogin": "Les chauffeurs peuvent se connecter à l'application",
+        "autoRegister": "Les trajets sont automatiquement enregistrés chez Chiron",
+        "viewRides": "Consultez les aperçus des trajets dans l'onglet Trajets"
+      },
+      "goToDashboard": "Aller au Tableau de bord"
+    },
     "rides": {
       "title": "Historique des trajets",
       "rideNumber": "Numéro de trajet",
