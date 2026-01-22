@@ -951,6 +951,28 @@
       "suspended": "Suspended",
       "expired": "Expired",
       "draft": "Draft"
+    },
+    "pricing": {
+      "title": "Choose your subscription",
+      "description": "Select the number of vehicles for your fleet. Payment follows after adding your vehicles and drivers.",
+      "howManyVehicles": "How many vehicles do you have?",
+      "vehicleCount_one": "{{count}} vehicle",
+      "vehicleCount_other": "{{count}} vehicles",
+      "vehiclesSingular": "{{count}} vehicle",
+      "vehiclesRange": "{{min}}-{{max}} vehicles",
+      "vehiclesPlus": "{{min}}+ vehicles",
+      "active": "Active",
+      "perVehicle": "vehicle",
+      "estimatedCosts": "Your estimated monthly costs:",
+      "exclVat": "excl. VAT",
+      "inclVat": "Incl. 21% VAT",
+      "tipLabel": "Tip:",
+      "tipText": "Multiple drivers can share the same vehicle at no extra cost. You only pay per vehicle, not per driver.",
+      "selectPlan": "Select Plan",
+      "loadError": "Could not load pricing plans",
+      "planSelectedDemo": "Plan selected (demo mode)",
+      "planSelected": "Plan selected! You can now add vehicles.",
+      "saveError": "Could not save plan. Please try again."
     }
   },
   "pagination": {

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -32,6 +33,7 @@ const MOCK_PRICING_PLANS: PricingPlan[] = [
 const BTW_RATE = 0.21;
 
 export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSelectorProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
   const [vehicleCount, setVehicleCount] = useState(1);
@@ -52,7 +54,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
       .order('min_vehicles');
 
     if (error) {
-      toast.error('Kon prijsplannen niet laden');
+      toast.error(t('manager.pricing.loadError'));
     } else {
       setPlans(data || []);
     }
@@ -76,7 +78,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
     if (!selectedPlan) return;
 
     if (isDevMode) {
-      toast.success('Plan geselecteerd (demo modus)');
+      toast.success(t('manager.pricing.planSelectedDemo'));
       onPlanSelected();
       return;
     }
@@ -95,11 +97,11 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
         throw new Error(error.message);
       }
 
-      toast.success('Plan geselecteerd! U kunt nu voertuigen toevoegen.');
+      toast.success(t('manager.pricing.planSelected'));
       onPlanSelected();
     } catch (error) {
       console.error('Plan selection error:', error);
-      toast.error('Kon plan niet opslaan. Probeer het opnieuw.');
+      toast.error(t('manager.pricing.saveError'));
     } finally {
       setIsProcessing(false);
     }
@@ -110,7 +112,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
       <Card className="mt-6">
         <CardContent className="py-8 text-center">
           <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-          <p className="mt-2">Laden...</p>
+          <p className="mt-2">{t('common.loading')}</p>
         </CardContent>
       </Card>
     );
@@ -121,11 +123,10 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
       <CardHeader>
         <div className="flex items-center gap-2">
           <CreditCard className="h-5 w-5 text-primary" />
-          <CardTitle>Kies uw abonnement</CardTitle>
+          <CardTitle>{t('manager.pricing.title')}</CardTitle>
         </div>
         <CardDescription>
-          Selecteer het aantal voertuigen voor uw vloot.
-          Betaling volgt na het toevoegen van uw voertuigen en chauffeurs.
+          {t('manager.pricing.description')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -134,10 +135,10 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
           <div className="flex items-center justify-between">
             <label className="text-sm font-medium flex items-center gap-2">
               <Car className="h-4 w-4" />
-              Hoeveel voertuigen heeft u?
+              {t('manager.pricing.howManyVehicles')}
             </label>
             <span className="text-2xl font-bold text-primary">
-              {vehicleCount} {vehicleCount === 1 ? 'voertuig' : 'voertuigen'}
+              {t('manager.pricing.vehicleCount', { count: vehicleCount })}
             </span>
           </div>
           <Slider
@@ -163,9 +164,9 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
             const isSelected = selectedPlan?.id === plan.id;
             const tierLabel = plan.max_vehicles 
               ? plan.min_vehicles === plan.max_vehicles 
-                ? `${plan.min_vehicles} voertuig`
-                : `${plan.min_vehicles}-${plan.max_vehicles} voertuigen`
-              : `${plan.min_vehicles}+ voertuigen`;
+                ? t('manager.pricing.vehiclesSingular', { count: plan.min_vehicles })
+                : t('manager.pricing.vehiclesRange', { min: plan.min_vehicles, max: plan.max_vehicles })
+              : t('manager.pricing.vehiclesPlus', { min: plan.min_vehicles });
 
             return (
               <div
@@ -180,14 +181,14 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
                 {isSelected && (
                   <Badge className="absolute -top-2 -right-2 bg-primary">
                     <Check className="h-3 w-3 mr-1" />
-                    Actief
+                    {t('manager.pricing.active')}
                   </Badge>
                 )}
                 <h4 className="font-semibold text-sm">{plan.name}</h4>
                 <p className="text-xs text-muted-foreground mt-1">{tierLabel}</p>
                 <p className="text-lg font-bold mt-2">
                   €{plan.price_per_vehicle.toFixed(2)}
-                  <span className="text-xs font-normal text-muted-foreground">/voertuig</span>
+                  <span className="text-xs font-normal text-muted-foreground">/{t('manager.pricing.perVehicle')}</span>
                 </p>
               </div>
             );
@@ -197,18 +198,18 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
         {/* Cost Calculation */}
         {selectedPlan && (
           <div className="rounded-lg bg-muted/50 p-4 space-y-2">
-            <h4 className="font-medium">Uw geschatte maandelijkse kosten:</h4>
+            <h4 className="font-medium">{t('manager.pricing.estimatedCosts')}</h4>
             <div className="flex justify-between items-baseline">
               <span className="text-sm text-muted-foreground">
-                {vehicleCount} {vehicleCount === 1 ? 'voertuig' : 'voertuigen'} × €{selectedPlan.price_per_vehicle.toFixed(2)}
+                {t('manager.pricing.vehicleCount', { count: vehicleCount })} × €{selectedPlan.price_per_vehicle.toFixed(2)}
               </span>
               <span className="text-xl font-bold">
                 €{monthlyTotal.toFixed(2)}
-                <span className="text-sm font-normal text-muted-foreground ml-1">excl. BTW</span>
+                <span className="text-sm font-normal text-muted-foreground ml-1">{t('manager.pricing.exclVat')}</span>
               </span>
             </div>
             <div className="flex justify-between items-baseline border-t pt-2 mt-2">
-              <span className="text-sm text-muted-foreground">Incl. 21% BTW</span>
+              <span className="text-sm text-muted-foreground">{t('manager.pricing.inclVat')}</span>
               <span className="text-lg font-semibold text-muted-foreground">
                 €{monthlyTotalWithBTW.toFixed(2)}
               </span>
@@ -220,8 +221,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
         <div className="flex items-start gap-2 text-sm text-muted-foreground bg-muted/30 rounded-lg p-3">
           <Users className="h-4 w-4 mt-0.5 shrink-0" />
           <p>
-            <strong>Tip:</strong> Meerdere chauffeurs kunnen hetzelfde voertuig delen zonder extra kosten. 
-            U betaalt alleen per voertuig, niet per chauffeur.
+            <strong>{t('manager.pricing.tipLabel')}</strong> {t('manager.pricing.tipText')}
           </p>
         </div>
 
@@ -235,12 +235,12 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
           {isProcessing ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Opslaan...
+              {t('common.saving')}
             </>
           ) : (
             <>
               <Check className="h-4 w-4 mr-2" />
-              Plan Selecteren
+              {t('manager.pricing.selectPlan')}
             </>
           )}
         </Button>

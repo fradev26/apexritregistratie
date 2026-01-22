@@ -951,6 +951,28 @@
       "suspended": "Opgeschort",
       "expired": "Verlopen",
       "draft": "Concept"
+    },
+    "pricing": {
+      "title": "Kies uw abonnement",
+      "description": "Selecteer het aantal voertuigen voor uw vloot. Betaling volgt na het toevoegen van uw voertuigen en chauffeurs.",
+      "howManyVehicles": "Hoeveel voertuigen heeft u?",
+      "vehicleCount_one": "{{count}} voertuig",
+      "vehicleCount_other": "{{count}} voertuigen",
+      "vehiclesSingular": "{{count}} voertuig",
+      "vehiclesRange": "{{min}}-{{max}} voertuigen",
+      "vehiclesPlus": "{{min}}+ voertuigen",
+      "active": "Actief",
+      "perVehicle": "voertuig",
+      "estimatedCosts": "Uw geschatte maandelijkse kosten:",
+      "exclVat": "excl. BTW",
+      "inclVat": "Incl. 21% BTW",
+      "tipLabel": "Tip:",
+      "tipText": "Meerdere chauffeurs kunnen hetzelfde voertuig delen zonder extra kosten. U betaalt alleen per voertuig, niet per chauffeur.",
+      "selectPlan": "Plan Selecteren",
+      "loadError": "Kon prijsplannen niet laden",
+      "planSelectedDemo": "Plan geselecteerd (demo modus)",
+      "planSelected": "Plan geselecteerd! U kunt nu voertuigen toevoegen.",
+      "saveError": "Kon plan niet opslaan. Probeer het opnieuw."
     }
   },
   "pagination": {
