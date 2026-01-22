@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Building2, Truck, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
@@ -31,6 +32,7 @@ const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
 };
 
 export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
+  const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [activeTab, setActiveTab] = useState('company');
   const [hasSelectedPlan, setHasSelectedPlan] = useState(isDevMode ? false : false);
@@ -164,7 +166,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
   if (isCheckingOnboarding) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <LoadingSpinner size="lg" text="Laden..." />
+        <LoadingSpinner size="lg" text={t('common.loading')} />
       </div>
     );
   }
@@ -185,7 +187,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
         href="#manager-main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
       >
-        Ga naar hoofdinhoud
+        {t('manager.layout.skipToContent')}
       </a>
 
       {/* Header */}
@@ -198,7 +200,7 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
             <ThemeToggle />
-            <Button variant="ghost" size="icon" onClick={onLogout} aria-label="Uitloggen">
+            <Button variant="ghost" size="icon" onClick={onLogout} aria-label={t('common.logout')}>
               <LogOut className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
@@ -223,22 +225,22 @@ export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Bedrijf</span>
+              <span className="hidden sm:inline">{t('nav.company')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('company')} />
             </TabsTrigger>
             <TabsTrigger value="subscription" className="flex items-center gap-1.5">
               <CreditCard className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Abonnement</span>
+              <span className="hidden sm:inline">{t('nav.subscription')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('subscription')} />
             </TabsTrigger>
             <TabsTrigger value="fleet" className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Vloot</span>
+              <span className="hidden sm:inline">{t('manager.layout.fleet')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('fleet')} />
             </TabsTrigger>
             <TabsTrigger value="api" className="flex items-center gap-1.5">
               <Plug className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">API</span>
+              <span className="hidden sm:inline">{t('nav.api')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('api')} />
             </TabsTrigger>
           </TabsList>
