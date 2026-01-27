@@ -21,30 +21,16 @@ const getAppType = (): AppType => {
   const hostname = window.location.hostname;
   const urlParams = new URLSearchParams(window.location.search);
   
-  // 1. Check URL parameter ?app= (voor PWA start_url)
-  const appParam = urlParams.get('app');
-  if (appParam === 'driver' || appParam === 'manager' || appParam === 'admin') {
-    localStorage.setItem('apex_app_type', appParam);
-    return appParam;
-  }
-  
-  // 2. Development/preview: ALLEEN ?subdomain= parameter gebruiken
+  // 1. Development/preview: ?subdomain= parameter gebruiken
   if (hostname === 'localhost' || hostname.includes('lovable.app')) {
     const forceSubdomain = urlParams.get('subdomain');
     if (forceSubdomain === 'driver') return 'driver';
     if (forceSubdomain === 'manager') return 'manager';
     if (forceSubdomain === 'admin') return 'admin';
-    // GEEN localStorage check in development - altijd main
     return 'main';
   }
   
-  // 3. Productie: Check localStorage (voor PWA navigatie)
-  const storedAppType = localStorage.getItem('apex_app_type');
-  if (storedAppType === 'driver' || storedAppType === 'manager' || storedAppType === 'admin') {
-    return storedAppType;
-  }
-  
-  // 4. Productie subdomain detectie
+  // 2. Productie subdomain detectie
   if (hostname.startsWith('driver.')) return 'driver';
   if (hostname.startsWith('manager.')) return 'manager';
   if (hostname.startsWith('admin.')) return 'admin';
