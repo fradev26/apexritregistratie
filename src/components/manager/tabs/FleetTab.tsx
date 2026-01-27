@@ -151,7 +151,7 @@ export function FleetTab({
       {/* Sub-navigation Stepper */}
       <Card>
         <CardContent className="p-4">
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2">
             {FLEET_STEPS.map((fleetStep, index) => {
               const Icon = fleetStep.icon;
               const status = getStepStatus(fleetStep.key);
@@ -159,28 +159,23 @@ export function FleetTab({
               const isComplete = status === 'complete';
               
               return (
-                <div key={fleetStep.key} className="flex items-center">
-                  <Button
-                    variant={isActive ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setActiveStep(fleetStep.key)}
-                    className={cn(
-                      'gap-2 transition-all',
-                      isComplete && !isActive && 'border-green-500/50 text-green-600 hover:text-green-700'
-                    )}
-                  >
-                    {isComplete ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      <Icon className="h-4 w-4" />
-                    )}
-                    <span className="hidden sm:inline">{index + 1}.</span>
-                    {t(fleetStep.labelKey)}
-                  </Button>
-                  {index < FLEET_STEPS.length - 1 && (
-                    <ChevronRight className="h-4 w-4 mx-1 text-muted-foreground hidden sm:block" />
+                <Button
+                  key={fleetStep.key}
+                  variant={isActive ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setActiveStep(fleetStep.key)}
+                  className={cn(
+                    'gap-1.5 transition-all text-xs sm:text-sm px-2 sm:px-3',
+                    isComplete && !isActive && 'border-green-500/50 text-green-600 hover:text-green-700'
                   )}
-                </div>
+                >
+                  {isComplete ? (
+                    <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                  ) : (
+                    <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                  )}
+                  <span className="truncate">{t(fleetStep.labelKey)}</span>
+                </Button>
               );
             })}
           </div>
