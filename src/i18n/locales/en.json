@@ -154,15 +154,123 @@
   },
   "hero": {
     "tagline": "Automatic Chiron trip registration",
-    "headline1": "Chiron trip registration is mandatory.",
-    "headline2": "We ensure you're compliant.",
-    "subtext": "Every Flemish taxi operator must register trips via Chiron. APEX Tracker automates this completely — validated, reliable, no manual work.",
-    "ctaPrimary": "Start free trial",
+    "targetAudience": "For business owners, planners and fleet managers",
+    "headline1": "Trip registration is mandatory.",
+    "headline2": "Inspection fines are avoidable.",
+    "subtext": "APEX Tracker automates your legal Chiron registration. No manual work, no errors, no stress during inspections.",
+    "ctaPrimary": "Make your registration inspection-proof",
     "ctaSecondary": "+32 495 81 60 06",
     "warning": {
       "prefix": "Warning:",
-      "content": "Non-compliance risks fines up to €500 per trip and suspension of your operating license."
+      "content": "Without correct registration: €250-€500 per trip, possible suspension of your license."
     }
+  },
+  "trustBar": {
+    "belgian": "Belgian company",
+    "gdpr": "GDPR Compliant",
+    "sla": "99.5% SLA",
+    "chiron": "Chiron API",
+    "encryption": "AES-256",
+    "rides": "trips registered",
+    "sanctions": "sanctions for customers",
+    "vehicles": "active vehicles"
+  },
+  "targetAudience": {
+    "label": "APEX Tracker is built for",
+    "owner": "Business owners",
+    "ownerDesc": "who want compliance without hassle",
+    "planner": "Planners",
+    "plannerDesc": "who need oversight",
+    "fleet": "Fleet managers",
+    "fleetDesc": "who want control"
+  },
+  "managerWorkflow": {
+    "badge": "Manager Dashboard",
+    "title": "Your Dashboard, Your Control",
+    "subtitle": "Everything you need to stay compliant and efficiently manage your fleet",
+    "button": "View Manager Dashboard",
+    "screenshotAlt": "APEX Tracker Manager Dashboard",
+    "features": {
+      "realtime": {
+        "title": "Real-time overview",
+        "description": "See all trips live, including status"
+      },
+      "personnel": {
+        "title": "Personnel management",
+        "description": "Add drivers, assign vehicles"
+      },
+      "audit": {
+        "title": "Audit-ready export",
+        "description": "Download trip list for inspections"
+      },
+      "alerts": {
+        "title": "Alerts & notifications",
+        "description": "Get notified about forgotten stops"
+      },
+      "revenue": {
+        "title": "Revenue reporting",
+        "description": "Daily and weekly insights"
+      },
+      "documents": {
+        "title": "Document management",
+        "description": "Automatic expiry notifications"
+      }
+    }
+  },
+  "driverApp": {
+    "badge": "Driver App",
+    "title": "Simple for your drivers",
+    "description": "The driver app is deliberately minimalist. Your drivers only need to tap. We do the rest.",
+    "button": "View Driver App",
+    "screenshotAlt": "APEX Tracker Driver App",
+    "reassurance": "Your drivers only need to tap. We do the rest.",
+    "features": {
+      "oneButton": "Large START/STOP button",
+      "offline": "Works fully offline",
+      "gps": "Automatic GPS tracking",
+      "noTraining": "No training needed"
+    }
+  },
+  "caseStudy": {
+    "title": "Results from our customers",
+    "subtitle": "Concrete results after 3 months of use",
+    "quote": "From 4 hours of manual entry per week to fully automatic. No more stress during inspections.",
+    "author": "Ahmed K.",
+    "role": "Business owner, Taxi Brussels",
+    "results": {
+      "fines": "fines during inspections",
+      "hours": "hours/month saved",
+      "savings": "in fines avoided"
+    }
+  },
+  "whyApex": {
+    "title": "Why APEX Tracker?",
+    "subtitle": "Compare and discover the difference",
+    "tableHeader": {
+      "feature": "Feature",
+      "others": "Other systems"
+    },
+    "features": {
+      "pricing": "Pricing model",
+      "dashboard": "Dashboard",
+      "support": "Support",
+      "offline": "Offline mode",
+      "driverApp": "Driver app",
+      "startPrice": "Starting price"
+    },
+    "comparison": {
+      "perDriver": "Per driver",
+      "perVehicle": "Per vehicle",
+      "registrationOnly": "Registration only",
+      "fullDashboard": "Full management",
+      "basicSupport": "Basic support",
+      "belgianSupport": "Belgian support",
+      "noOffline": "Not available",
+      "fullOffline": "Full offline",
+      "complex": "Complex",
+      "simple": "1 button interface"
+    },
+    "note": "* Comparison with common alternatives in the Flemish market"
   },
   "navbar": {
     "howItWorks": "How it works",

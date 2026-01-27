@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, ArrowRight, Phone } from "lucide-react";
+import { AlertTriangle, ArrowRight, Phone, Building2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
 import apexLogo from '@/assets/apex-logo.png';
+import { Badge } from "@/components/ui/badge";
 
 interface HeroSectionProps {
   onScrollToForm: () => void;
@@ -18,8 +19,14 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
       <div className="absolute inset-0 bg-gradient-to-b from-muted/20 to-transparent" />
       
       <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6 md:space-y-8">
+        {/* Target Audience Badge - NEW */}
+        <Badge variant="outline" className="gap-2 px-4 py-2 text-sm border-primary/30 bg-primary/5">
+          <Building2 className="w-4 h-4 text-primary" />
+          {t('hero.targetAudience', 'Voor zaakvoerders, planners en fleet managers')}
+        </Badge>
+
         {/* Logo with branding - compact on mobile */}
-        <div className="flex items-center justify-center gap-2 md:gap-3 mb-2">
+        <div className="flex items-center justify-center gap-2 md:gap-3">
           <img src={apexLogo} alt="APEX Tracker" className="w-10 h-10 md:w-14 md:h-14" />
           <div className="text-left">
             <h2 className="text-xl md:text-2xl font-bold text-foreground">APEX Tracker</h2>
@@ -27,24 +34,15 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
           </div>
         </div>
 
-        {/* Main headline - shorter on mobile */}
+        {/* Main headline - Updated copy */}
         <div className="space-y-3 md:space-y-4">
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-            {isMobile ? (
-              <>
-                {t('hero.headline1')}{" "}
-                <span className="text-primary">{t('hero.headline2')}</span>
-              </>
-            ) : (
-              <>
-                {t('hero.headline1')}{" "}
-                <span className="text-primary">{t('hero.headline2')}</span>
-              </>
-            )}
+            {t('hero.headline1', 'Ritregistratie is verplicht.')}{" "}
+            <span className="text-primary">{t('hero.headline2', 'Inspectie-boetes zijn vermijdbaar.')}</span>
           </h1>
-          {/* Subtext - hidden on mobile, visible on tablet+ */}
-          <p className="hidden sm:block text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            {t('hero.subtext')}
+          {/* Subtext - visible on all devices now */}
+          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            {t('hero.subtext', 'APEX Tracker automatiseert uw wettelijke Chiron-registratie. Geen handwerk, geen fouten, geen stress bij controles.')}
           </p>
         </div>
 
@@ -57,17 +55,17 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
           </p>
         </div>
 
-        {/* Primary CTA - single on mobile, two on desktop */}
+        {/* Primary CTA - Updated text */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4 pt-2 md:pt-4">
           <Button 
             size="lg" 
             onClick={onScrollToForm}
             className="w-full sm:w-auto text-base md:text-lg px-6 md:px-8 py-5 md:py-6 gap-2"
           >
-            {t('hero.ctaPrimary')}
+            {t('hero.ctaPrimary', 'Maak uw registratie inspectie-proof')}
             <ArrowRight className="w-5 h-5" />
           </Button>
-          {/* Secondary CTA - hidden on mobile, visible on sm+ */}
+          {/* Secondary CTA - visible on sm+ */}
           <Button 
             variant="outline" 
             size="lg"
@@ -76,7 +74,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
           >
             <a href="tel:+32495816006">
               <Phone className="w-4 h-4" />
-              {t('hero.ctaSecondary')}
+              {t('hero.ctaSecondary', '+32 495 81 60 06')}
             </a>
           </Button>
         </div>
