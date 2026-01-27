@@ -647,6 +647,81 @@ export type Database = {
           },
         ]
       }
+      site_settings: {
+        Row: {
+          id: string
+          key: string
+          updated_at: string | null
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          id?: string
+          key: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: Json
+        }
+        Update: {
+          id?: string
+          key?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          company_name: string
+          created_at: string | null
+          display_order: number | null
+          external_url: string | null
+          id: string
+          is_visible: boolean | null
+          location: string
+          quote_en: string
+          quote_fr: string
+          quote_nl: string
+          rating: number | null
+          role: string
+          source: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          company_name: string
+          created_at?: string | null
+          display_order?: number | null
+          external_url?: string | null
+          id?: string
+          is_visible?: boolean | null
+          location: string
+          quote_en: string
+          quote_fr: string
+          quote_nl: string
+          rating?: number | null
+          role: string
+          source?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          company_name?: string
+          created_at?: string | null
+          display_order?: number | null
+          external_url?: string | null
+          id?: string
+          is_visible?: boolean | null
+          location?: string
+          quote_en?: string
+          quote_fr?: string
+          quote_nl?: string
+          rating?: number | null
+          role?: string
+          source?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           company_id: string | null
