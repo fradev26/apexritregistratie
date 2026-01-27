@@ -125,6 +125,12 @@
         "digit": "Le mot de passe doit contenir au moins un chiffre",
         "mismatch": "Les mots de passe ne correspondent pas"
       },
+      "requirements": {
+        "minLength": "Au moins 8 caractères",
+        "uppercase": "Au moins une majuscule",
+        "lowercase": "Au moins une minuscule",
+        "digit": "Au moins un chiffre"
+      },
       "error": "Une erreur s'est produite lors de la réinitialisation de votre mot de passe"
     }
   },

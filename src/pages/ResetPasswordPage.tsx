@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { PasswordRequirements } from '@/components/ui/password-requirements';
 import apexLogo from '@/assets/apex-logo.png';
 
 export default function ResetPasswordPage() {
@@ -188,9 +189,7 @@ export default function ResetPasswordPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {t('auth.resetPasswordPage.passwordHint')}
-              </p>
+              <PasswordRequirements password={password} />
             </div>
 
             <div className="space-y-2">
