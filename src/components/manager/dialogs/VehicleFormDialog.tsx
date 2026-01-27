@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -102,51 +103,53 @@ export function VehicleFormDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>
+    <Drawer open={open} onOpenChange={onClose}>
+      <DrawerContent className="max-h-[85vh]">
+        <DrawerHeader>
+          <DrawerTitle>
             {vehicle ? t('manager.vehicles.editVehicle') : t('manager.vehicles.newVehicle')}
-          </DialogTitle>
-        </DialogHeader>
+          </DrawerTitle>
+        </DrawerHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="plate">{t('manager.vehicles.licensePlate')} *</Label>
-              <Input
-                id="plate"
-                value={nummerplaat}
-                onChange={(e) => setNummerplaat(e.target.value.toUpperCase())}
-                placeholder="1-ABC-123"
-                required
-              />
+        <ScrollArea className="px-4 pb-6 max-h-[calc(85vh-80px)]">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="plate">{t('manager.vehicles.licensePlate')} *</Label>
+                <Input
+                  id="plate"
+                  value={nummerplaat}
+                  onChange={(e) => setNummerplaat(e.target.value.toUpperCase())}
+                  placeholder="1-ABC-123"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="brand">{t('manager.vehicles.brand')}</Label>
+                <Input
+                  id="brand"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                  placeholder="Mercedes"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="model">{t('manager.vehicles.model')}</Label>
+                <Input
+                  id="model"
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  placeholder="E-Klasse"
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="brand">{t('manager.vehicles.brand')}</Label>
-              <Input
-                id="brand"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-                placeholder="Mercedes"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="model">{t('manager.vehicles.model')}</Label>
-              <Input
-                id="model"
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                placeholder="E-Klasse"
-              />
-            </div>
-          </div>
 
-          <Button type="submit" disabled={isSaving} className="w-full">
-            {isSaving ? t('common.saving') : t('common.save')}
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <Button type="submit" disabled={isSaving} className="w-full">
+              {isSaving ? t('common.saving') : t('common.save')}
+            </Button>
+          </form>
+        </ScrollArea>
+      </DrawerContent>
+    </Drawer>
   );
 }
