@@ -351,6 +351,22 @@
       {
         "question": "Que se passe-t-il s'il n'y a pas de connexion Internet ?",
         "answer": "L'application APEX Tracker fonctionne entièrement hors ligne. Les trajets sont stockés localement sur l'appareil du chauffeur et synchronisés automatiquement dès que la connexion est rétablie."
+      },
+      {
+        "question": "Que se passe-t-il si l'API Chiron est indisponible ?",
+        "answer": "APEX Tracker dispose d'un mécanisme de réessai robuste. Lorsque l'API Chiron est temporairement indisponible, les messages sont mis en file d'attente et renvoyés automatiquement pendant 72 heures maximum. Nous surveillons cela 24h/24 et 7j/7 et vous informons des pannes prolongées."
+      },
+      {
+        "question": "Qui est responsable en cas d'erreur d'enregistrement ?",
+        "answer": "APEX Tracker valide toutes les données de trajet avant de les envoyer à Chiron. Nous offrons un SLA de disponibilité de 99,5% avec crédit de service en cas de sous-performance. Nos conditions de responsabilité complètes se trouvent dans nos Conditions Générales et notre SLA."
+      },
+      {
+        "question": "Que se passe-t-il si un chauffeur enregistre un trajet hors ligne ?",
+        "answer": "Les trajets démarrés ou terminés hors ligne sont stockés localement avec horodatage et coordonnées GPS. Dès que le chauffeur est de nouveau en ligne, tous les trajets en attente sont automatiquement envoyés à Chiron dans le bon ordre."
+      },
+      {
+        "question": "Combien de temps mes données sont-elles conservées ?",
+        "answer": "Les données de trajet sont conservées pendant 5 ans conformément à la période de conservation légale. Les données fiscales sont conservées pendant 7 ans. Après cette période, les données sont automatiquement et en toute sécurité supprimées. Tous les détails se trouvent dans notre Accord de Traitement des Données (DPA)."
       }
     ]
   },
@@ -409,7 +425,8 @@
     "contact": "Contact",
     "sla": "SLA",
     "dpa": "Accord de Traitement des Données",
-    "status": "État du Système"
+    "status": "État du Système",
+    "belgianCompany": "Entreprise belge"
   },
   "contact": {
     "title": "Contactez-nous",
@@ -1264,5 +1281,126 @@
     "monitoring": "Surveillance",
     "viewFullSla": "Voir le SLA complet",
     "autoRefresh": "La page de statut s'actualise automatiquement toutes les 30 secondes."
+  },
+  "companyInfo": {
+    "name": "APEX Tracker BV",
+    "address": "Bruxelles, Belgique",
+    "kbo": "BCE",
+    "btw": "TVA",
+    "sla": "SLA 99,5%",
+    "dpa": "RGPD"
+  },
+  "trustBadges": {
+    "belgian": "Entreprise belge",
+    "belgianDesc": "Établie et enregistrée en Belgique",
+    "gdpr": "Conforme RGPD",
+    "gdprDesc": "Conformité totale avec la législation européenne sur la vie privée",
+    "encryption": "Chiffrement AES-256",
+    "encryptionDesc": "Chiffrement de niveau bancaire pour toutes vos données",
+    "uptime": "SLA 99,5% Disponibilité",
+    "uptimeDesc": "Disponibilité garantie avec crédit de service en cas de sous-performance",
+    "chiron": "API Chiron",
+    "chironDesc": "Intégration certifiée avec l'API Chiron flamande"
+  },
+  "socialProof": {
+    "liveStats": {
+      "rides": "Trajets enregistrés",
+      "vehicles": "Véhicules actifs",
+      "companies": "Entreprises nous font confiance"
+    },
+    "stats": {
+      "compliant": "Conforme Chiron",
+      "manualEntry": "Saisie manuelle",
+      "offline": "Disponible hors ligne"
+    },
+    "badges": {
+      "chironPartner": "Partenaire API Chiron",
+      "gdpr": "Conforme RGPD",
+      "ssl": "Sécurisé SSL"
+    }
+  },
+  "chironExplainer": {
+    "badge": "Transparence Technique",
+    "title": "Comment fonctionne l'intégration Chiron ?",
+    "subtitle": "Chaque trajet est automatiquement enregistré auprès du gouvernement flamand conformément à la loi. Voici comment cela fonctionne :",
+    "steps": {
+      "driverApp": "App Chauffeur",
+      "driverAppDesc": "Démarrer/arrêter trajet",
+      "apexApi": "API APEX",
+      "apexApiDesc": "Validation & traitement",
+      "chironApi": "API Chiron",
+      "chironApiDesc": "Portail gouvernemental",
+      "government": "Gouvernement Flamand",
+      "governmentDesc": "Enregistrement terminé"
+    },
+    "messageTypes": {
+      "departure": {
+        "title": "Message de départ",
+        "description": "Au démarrage d'un trajet, la localisation GPS, l'horodatage et les données du véhicule sont envoyés immédiatement.",
+        "data": "GPS • Horodatage • Véhicule • Chauffeur"
+      },
+      "arrival": {
+        "title": "Message d'arrivée",
+        "description": "À la fin d'un trajet, la localisation finale, la distance et le coût du trajet sont enregistrés.",
+        "data": "Localisation finale • Distance • Prix • Numéro de trajet"
+      }
+    },
+    "guarantees": {
+      "validation": {
+        "title": "Validation automatique",
+        "description": "Chaque trajet est validé pour sa complétude et sa correction avant d'être envoyé à Chiron."
+      },
+      "retry": {
+        "title": "Réessai automatique",
+        "description": "En cas de pannes temporaires de l'API, les messages sont automatiquement renvoyés pendant 72 heures maximum."
+      },
+      "offline": {
+        "title": "Mode hors ligne",
+        "description": "Pas d'internet ? Les trajets sont stockés localement et synchronisés dès que la connexion revient."
+      }
+    },
+    "legalNote": "APEX Tracker enregistre les trajets conformément au décret flamand relatif au transport individuel rémunéré de personnes. Consultez nos documents juridiques complets :",
+    "viewSla": "Accord de Niveau de Service →",
+    "viewDpa": "Accord de Traitement des Données →"
+  },
+  "testimonials": {
+    "title": "Ce que disent nos clients",
+    "subtitle": "Des entreprises de taxi dans toute la Flandre utilisent APEX Tracker",
+    "items": [
+      {
+        "quote": "Depuis que nous utilisons APEX Tracker, je n'ai plus de stress lors des contrôles. Tout est automatiquement enregistré correctement.",
+        "company": "Entreprise de taxi",
+        "location": "Anvers",
+        "role": "Propriétaire"
+      },
+      {
+        "quote": "La configuration a pris moins d'une heure. Mes chauffeurs l'ont trouvé immédiatement clair. Pas de tracas, ça marche.",
+        "company": "Entreprise de taxi",
+        "location": "Gand",
+        "role": "Manager"
+      },
+      {
+        "quote": "Enfin un système qui facture par véhicule. Avec 4 chauffeurs par voiture, j'économise maintenant considérablement.",
+        "company": "Entreprise de taxi",
+        "location": "Bruxelles",
+        "role": "Propriétaire"
+      }
+    ],
+    "privacyNote": "Les noms des clients sont anonymisés sur demande. Références disponibles sur demande."
+  },
+  "footer": {
+    "ctaTitle": "Prêt à devenir conforme ?",
+    "registerNow": "S'inscrire maintenant",
+    "contactUs": "Contactez-nous",
+    "terms": "Conditions Générales",
+    "privacy": "Politique de Confidentialité",
+    "cookies": "Politique des Cookies",
+    "cookiePrefs": "Préférences cookies",
+    "copyright": "Tous droits réservés",
+    "contact": "Contact",
+    "sla": "SLA",
+    "dpa": "Accord de Traitement des Données",
+    "status": "État du Système",
+    "belgianCompany": "Entreprise belge"
   }
 }

@@ -351,6 +351,22 @@
       {
         "question": "What if there's no internet connection?",
         "answer": "The APEX Tracker app works fully offline. Trips are stored locally on the driver's device and automatically synchronized when the connection is restored."
+      },
+      {
+        "question": "What happens if the Chiron API is unavailable?",
+        "answer": "APEX Tracker has a robust retry mechanism. When the Chiron API is temporarily unavailable, messages are queued and automatically resent for up to 72 hours. We monitor this 24/7 and inform you of prolonged outages."
+      },
+      {
+        "question": "Who is liable for a registration error?",
+        "answer": "APEX Tracker validates all trip data before sending to Chiron. We offer a 99.5% uptime SLA with service credit for underperformance. Our full liability terms can be found in our Terms and Conditions and SLA."
+      },
+      {
+        "question": "What if a driver registers a trip offline?",
+        "answer": "Trips started or ended offline are stored locally with timestamp and GPS coordinates. As soon as the driver is back online, all pending trips are automatically sent to Chiron in the correct order."
+      },
+      {
+        "question": "How long is my data retained?",
+        "answer": "Trip data is retained for 5 years in accordance with the legal retention period. Fiscal data is retained for 7 years. After this period, data is automatically and securely deleted. All details can be found in our Data Processing Agreement (DPA)."
       }
     ]
   },
@@ -409,7 +425,8 @@
     "contact": "Contact",
     "sla": "SLA",
     "dpa": "Data Processing Agreement",
-    "status": "System Status"
+    "status": "System Status",
+    "belgianCompany": "Belgian company"
   },
   "contact": {
     "title": "Contact us",
@@ -1264,5 +1281,126 @@
     "monitoring": "Monitoring",
     "viewFullSla": "View full SLA",
     "autoRefresh": "Status page refreshes automatically every 30 seconds."
+  },
+  "companyInfo": {
+    "name": "APEX Tracker BV",
+    "address": "Brussels, Belgium",
+    "kbo": "KBO",
+    "btw": "VAT",
+    "sla": "99.5% SLA",
+    "dpa": "GDPR"
+  },
+  "trustBadges": {
+    "belgian": "Belgian company",
+    "belgianDesc": "Established and registered in Belgium",
+    "gdpr": "GDPR Compliant",
+    "gdprDesc": "Full compliance with European privacy legislation",
+    "encryption": "AES-256 Encryption",
+    "encryptionDesc": "Bank-grade encryption for all your data",
+    "uptime": "99.5% Uptime SLA",
+    "uptimeDesc": "Guaranteed availability with service credit for underperformance",
+    "chiron": "Chiron API",
+    "chironDesc": "Certified integration with the Flemish Chiron API"
+  },
+  "socialProof": {
+    "liveStats": {
+      "rides": "Trips registered",
+      "vehicles": "Active vehicles",
+      "companies": "Companies trust us"
+    },
+    "stats": {
+      "compliant": "Chiron compliant",
+      "manualEntry": "Manual entry",
+      "offline": "Available offline"
+    },
+    "badges": {
+      "chironPartner": "Chiron API Partner",
+      "gdpr": "GDPR Compliant",
+      "ssl": "SSL Secured"
+    }
+  },
+  "chironExplainer": {
+    "badge": "Technical Transparency",
+    "title": "How does the Chiron integration work?",
+    "subtitle": "Every trip is automatically registered with the Flemish government in compliance with the law. Here's how it works:",
+    "steps": {
+      "driverApp": "Driver App",
+      "driverAppDesc": "Start/stop trip",
+      "apexApi": "APEX API",
+      "apexApiDesc": "Validation & processing",
+      "chironApi": "Chiron API",
+      "chironApiDesc": "Government portal",
+      "government": "Flemish Government",
+      "governmentDesc": "Registration complete"
+    },
+    "messageTypes": {
+      "departure": {
+        "title": "Departure message",
+        "description": "When a trip starts, GPS location, timestamp and vehicle data are sent immediately.",
+        "data": "GPS • Timestamp • Vehicle • Driver"
+      },
+      "arrival": {
+        "title": "Arrival message",
+        "description": "When a trip ends, end location, distance and trip cost are registered.",
+        "data": "End location • Distance • Price • Trip number"
+      }
+    },
+    "guarantees": {
+      "validation": {
+        "title": "Automatic validation",
+        "description": "Every trip is validated for completeness and correctness before being sent to Chiron."
+      },
+      "retry": {
+        "title": "Automatic retry",
+        "description": "In case of temporary API outages, messages are automatically resent for up to 72 hours."
+      },
+      "offline": {
+        "title": "Offline mode",
+        "description": "No internet? Trips are stored locally and synchronized when connection returns."
+      }
+    },
+    "legalNote": "APEX Tracker registers trips in accordance with the Flemish Decree on individual paid passenger transport. View our complete legal documents:",
+    "viewSla": "Service Level Agreement →",
+    "viewDpa": "Data Processing Agreement →"
+  },
+  "testimonials": {
+    "title": "What our customers say",
+    "subtitle": "Taxi companies across Flanders use APEX Tracker",
+    "items": [
+      {
+        "quote": "Since we started using APEX Tracker, I no longer stress about inspections. Everything is automatically registered correctly.",
+        "company": "Taxi company",
+        "location": "Antwerp",
+        "role": "Owner"
+      },
+      {
+        "quote": "Setup took less than an hour. My drivers found it immediately clear. No hassle, it just works.",
+        "company": "Taxi company",
+        "location": "Ghent",
+        "role": "Manager"
+      },
+      {
+        "quote": "Finally a system that charges per vehicle. With 4 drivers per car, I'm now saving significantly.",
+        "company": "Taxi company",
+        "location": "Brussels",
+        "role": "Owner"
+      }
+    ],
+    "privacyNote": "Customer names are anonymized upon request. References available on request."
+  },
+  "footer": {
+    "ctaTitle": "Ready to become compliant?",
+    "registerNow": "Register now",
+    "contactUs": "Contact us",
+    "terms": "Terms and Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "cookiePrefs": "Cookie preferences",
+    "copyright": "All rights reserved",
+    "contact": "Contact",
+    "sla": "SLA",
+    "dpa": "Data Processing Agreement",
+    "status": "System Status",
+    "belgianCompany": "Belgian company"
   }
 }

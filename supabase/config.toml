@@ -41,3 +41,6 @@ verify_jwt = false
 
 [functions.resend-driver-credentials-email]
 verify_jwt = false
+
+[functions.get-public-stats]
+verify_jwt = false
