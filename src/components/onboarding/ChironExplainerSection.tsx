@@ -1,4 +1,5 @@
-import { ArrowRight, Smartphone, Server, Building2, Shield, Wifi, WifiOff, RefreshCw } from "lucide-react";
+import { Fragment } from "react";
+import { ArrowRight, Smartphone, Server, Building2, Shield, WifiOff, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -59,11 +60,11 @@ const ChironExplainerSection = () => {
 
         {/* Flow Diagram */}
         <div className="mb-16">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-2">
+          <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6">
             {steps.map((step, index) => (
-              <div key={index} className="flex flex-col md:flex-row items-center gap-4 md:gap-2 w-full md:w-auto">
+              <Fragment key={index}>
                 {/* Step Card */}
-                <div className="flex flex-col items-center p-6 bg-card rounded-xl border border-border/50 shadow-sm min-w-[160px]">
+                <div className="flex flex-col items-center p-6 bg-card rounded-xl border border-border/50 shadow-sm min-w-[160px] w-full md:w-auto md:flex-1 max-w-[200px]">
                   <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
                     <step.icon className="w-6 h-6 text-primary" />
                   </div>
@@ -79,7 +80,7 @@ const ChironExplainerSection = () => {
                 {index < steps.length - 1 && (
                   <ArrowRight className="w-6 h-6 text-muted-foreground rotate-90 md:rotate-0 flex-shrink-0" />
                 )}
-              </div>
+              </Fragment>
             ))}
           </div>
         </div>
