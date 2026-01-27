@@ -14,9 +14,6 @@ import SlaPage from '@/pages/SlaPage';
 import DpaPage from '@/pages/DpaPage';
 import StatusPage from '@/pages/StatusPage';
 import NotFound from '@/pages/NotFound';
-import ActivateDriverPage from '@/pages/ActivateDriverPage';
-import ActivateManagerPage from '@/pages/ActivateManagerPage';
-import ActivateAdminPage from '@/pages/ActivateAdminPage';
 import ResetDevicePage from '@/pages/ResetDevicePage';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
@@ -70,9 +67,6 @@ export const SubdomainRouter = () => {
   if (appType === 'driver') {
     return (
       <Routes key="driver-routes">
-        <Route path="/activate-driver" element={<ActivateDriverPage />} />
-        <Route path="/activate-manager" element={<ActivateManagerPage />} />
-        <Route path="/activate-admin" element={<ActivateAdminPage />} />
         <Route path="/reset-device" element={<ResetDevicePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -85,9 +79,6 @@ export const SubdomainRouter = () => {
   if (appType === 'manager') {
     return (
       <Routes key="manager-routes">
-        <Route path="/activate-driver" element={<ActivateDriverPage />} />
-        <Route path="/activate-manager" element={<ActivateManagerPage />} />
-        <Route path="/activate-admin" element={<ActivateAdminPage />} />
         <Route path="/reset-device" element={<ResetDevicePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -100,9 +91,6 @@ export const SubdomainRouter = () => {
   if (appType === 'admin') {
     return (
       <Routes key="admin-routes">
-        <Route path="/activate-driver" element={<ActivateDriverPage />} />
-        <Route path="/activate-manager" element={<ActivateManagerPage />} />
-        <Route path="/activate-admin" element={<ActivateAdminPage />} />
         <Route path="/reset-device" element={<ResetDevicePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -114,9 +102,6 @@ export const SubdomainRouter = () => {
 
   return (
     <Routes key="main-routes">
-      <Route path="/activate-driver" element={<ActivateDriverPage />} />
-      <Route path="/activate-manager" element={<ActivateManagerPage />} />
-      <Route path="/activate-admin" element={<ActivateAdminPage />} />
       <Route path="/reset-device" element={<ResetDevicePage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
