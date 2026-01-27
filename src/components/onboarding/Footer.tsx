@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Car, LayoutDashboard, ArrowRight, Mail, Cookie } from "lucide-react";
+import { Car, LayoutDashboard, ArrowRight, Mail, Cookie, Phone, Building2, Shield, Clock } from "lucide-react";
 import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
@@ -77,24 +77,67 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </div>
         </div>
 
-        {/* Company Details */}
+        {/* Company Details - Credentials Bar */}
         <div className="mt-8 pt-8 border-t border-border/30">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-center md:text-left">
-              <p className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">Frades BV</span>
-                <span className="mx-2">•</span>
-                Gent, België
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                KBO: 1022.876.282 • BTW: BE1022876282
-              </p>
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+            {/* Company Info with Flag */}
+            <div className="flex items-center gap-4">
+            {/* Belgian Flag */}
+            <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center overflow-hidden flex-shrink-0">
+              <div className="flex h-full w-full">
+                <div className="w-1/3 h-full" style={{ backgroundColor: '#000' }}></div>
+                <div className="w-1/3 h-full" style={{ backgroundColor: '#FDDA24' }}></div>
+                <div className="w-1/3 h-full" style={{ backgroundColor: '#EF3340' }}></div>
+              </div>
             </div>
+              
+              {/* Company Name & Credentials */}
+              <div>
+                <div className="flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-muted-foreground" />
+                  <span className="font-semibold text-foreground">Frades BV</span>
+                </div>
+                <p className="text-sm text-muted-foreground">Gent, België</p>
+                <p className="text-xs text-muted-foreground">
+                  KBO: 1022.876.282 &nbsp; BTW: BE1022876282
+                </p>
+              </div>
+            </div>
+
+            {/* Contact Info */}
+            <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
+              <a 
+                href="mailto:info@apextracker.be" 
+                className="flex items-center gap-1.5 hover:text-primary transition-colors"
+              >
+                <Mail className="w-4 h-4" />
+                info@apextracker.be
+              </a>
+              <a 
+                href="tel:+32495816006" 
+                className="flex items-center gap-1.5 hover:text-primary transition-colors"
+              >
+                <Phone className="w-4 h-4" />
+                +32 495 81 60 06
+              </a>
+            </div>
+
+            {/* Trust Badges */}
             <div className="flex items-center gap-2">
-              <span className="text-lg">🇧🇪</span>
-              <span className="text-sm font-medium text-muted-foreground">
-                {t('footer.belgianCompany')}
-              </span>
+              <Link 
+                to="/sla"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/50 bg-muted/30 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors"
+              >
+                <Clock className="w-3 h-3" />
+                99,5% SLA
+              </Link>
+              <Link 
+                to="/privacybeleid"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/50 bg-muted/30 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors"
+              >
+                <Shield className="w-3 h-3" />
+                GDPR
+              </Link>
             </div>
           </div>
         </div>
