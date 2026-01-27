@@ -115,36 +115,56 @@ serve(async (req) => {
     const customerId = customers.data[0].id;
     logStep("Found Stripe customer", { customerId });
 
+    // Fetch all subscriptions and filter for active or trialing
     const subscriptions = await stripe.subscriptions.list({
       customer: customerId,
-      status: "active",
-      limit: 1,
+      limit: 10,
     });
     
-    const hasActiveSub = subscriptions.data.length > 0;
+    // Find a valid subscription (active or trialing)
+    const validSubscription = subscriptions.data.find(
+      (sub: Stripe.Subscription) => sub.status === 'active' || sub.status === 'trialing'
+    );
+    
+    const hasValidSub = !!validSubscription;
     let productId = null;
     let tierName = null;
     let subscriptionEnd = null;
     let vehicleCount = null;
     let subscriptionId = null;
+    let isTrialing = false;
+    let trialEnd = null;
 
-    if (hasActiveSub) {
-      const subscription = subscriptions.data[0];
-      subscriptionId = subscription.id;
-      subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-      logStep("Active subscription found", { subscriptionId, endDate: subscriptionEnd });
+    if (hasValidSub && validSubscription) {
+      subscriptionId = validSubscription.id;
+      subscriptionEnd = new Date(validSubscription.current_period_end * 1000).toISOString();
+      isTrialing = validSubscription.status === 'trialing';
       
-      productId = subscription.items.data[0].price.product as string;
+      if (validSubscription.trial_end) {
+        trialEnd = new Date(validSubscription.trial_end * 1000).toISOString();
+      }
+      
+      logStep("Valid subscription found", { 
+        subscriptionId, 
+        status: validSubscription.status,
+        isTrialing,
+        trialEnd,
+        endDate: subscriptionEnd 
+      });
+      
+      productId = validSubscription.items.data[0].price.product as string;
       tierName = PRODUCT_TO_TIER[productId] || "Unknown";
-      vehicleCount = subscription.items.data[0].quantity || 1;
+      vehicleCount = validSubscription.items.data[0].quantity || 1;
       
       logStep("Subscription details", { productId, tierName, vehicleCount });
     } else {
-      logStep("No active subscription found");
+      logStep("No active or trialing subscription found");
     }
 
     return new Response(JSON.stringify({
-      subscribed: hasActiveSub,
+      subscribed: hasValidSub,
+      is_trialing: isTrialing,
+      trial_end: trialEnd,
       product_id: productId,
       tier_name: tierName,
       vehicle_count: vehicleCount,

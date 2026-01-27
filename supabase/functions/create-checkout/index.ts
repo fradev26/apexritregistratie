@@ -147,7 +147,7 @@ serve(async (req) => {
       logStep("Found existing customer", { customerId });
     }
 
-    // Create checkout session with the appropriate price
+    // Create checkout session with the appropriate price and 7-day trial
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
@@ -158,6 +158,7 @@ serve(async (req) => {
         },
       ],
       mode: "subscription",
+      payment_method_collection: 'always',
       success_url: `${req.headers.get("origin")}/manager?payment=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}/manager?payment=canceled`,
       metadata: {
@@ -167,6 +168,7 @@ serve(async (req) => {
         billing_cycle: billingCycle,
       },
       subscription_data: {
+        trial_period_days: 7,
         metadata: {
           company_id: companyId,
           vehicle_count: vehicleCount.toString(),
