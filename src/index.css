@@ -118,20 +118,20 @@
   }
 }
 
-/* Gauge glow effects */
+/* Gauge glow effects - Driver App only */
 .gauge-glow-start {
-  box-shadow: 0 0 60px rgba(34, 197, 94, 0.4), 0 0 120px rgba(34, 197, 94, 0.2);
+  box-shadow: 0 0 40px rgba(34, 197, 94, 0.3), 0 0 80px rgba(34, 197, 94, 0.15);
 }
 
 .gauge-glow-stop {
-  box-shadow: 0 0 60px rgba(239, 68, 68, 0.4), 0 0 120px rgba(239, 68, 68, 0.2);
+  box-shadow: 0 0 40px rgba(239, 68, 68, 0.3), 0 0 80px rgba(239, 68, 68, 0.15);
 }
 
-/* Apple-style section highlight animations */
+/* Section highlight animations - subtle for professional feel */
 .section-highlight {
   opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(20px);
+  transition: all 0.6s ease-out;
 }
 
 .section-highlight.in-view {
@@ -141,14 +141,14 @@
 
 /* Glass effect for overlays */
 .glass-effect {
-  backdrop-filter: blur(20px);
-  background: hsl(var(--background) / 0.8);
+  backdrop-filter: blur(16px);
+  background: hsl(var(--background) / 0.9);
 }
 
-/* Plan recommended glow */
+/* Plan recommended - subtle highlight */
 .plan-recommended {
   border-color: hsl(var(--primary));
-  box-shadow: 0 0 30px hsl(var(--primary) / 0.2);
+  box-shadow: 0 0 20px hsl(var(--primary) / 0.15);
 }
 
 /* Smooth scroll behavior */
@@ -156,7 +156,7 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Hero gradient background */
-.hero-gradient {
-  background: radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.15), transparent);
+/* Professional typography adjustments */
+h1, h2, h3 {
+  letter-spacing: -0.02em;
 }

@@ -1,9 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Shield, ArrowRight, Zap, Users, LayoutDashboard, Car } from "lucide-react";
-import { Link } from "react-router-dom";
+import { AlertTriangle, ArrowRight, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import apexLogo from '@/assets/apex-logo.png';
-import ProductHeroVisual from "./ProductHeroVisual";
 
 interface HeroSectionProps {
   onScrollToForm: () => void;
@@ -12,58 +10,42 @@ interface HeroSectionProps {
 const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
   const { t } = useTranslation();
 
-  const trustIndicators = [
-    { icon: Shield, text: t('trustIndicators.compliant') },
-    { icon: Zap, text: t('trustIndicators.noTechKnowledge') },
-    { icon: Users, text: t('trustIndicators.personalSupport') }
-  ];
-
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-6 py-24 pt-safe overflow-hidden">
-      {/* Top navigation buttons - with safe area padding for iOS */}
-      <div className="absolute top-4 mt-safe left-4 right-4 flex justify-between z-20">
-        <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md" asChild>
-          <Link to="/manager">
-            <LayoutDashboard className="w-4 h-4" />
-            Manager
-          </Link>
-        </Button>
-        <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md" asChild>
-          <Link to="/driver">
-            <Car className="w-4 h-4" />
-            Driver
-          </Link>
-        </Button>
-      </div>
-
-      {/* Background gradient */}
-      <div className="absolute inset-0 hero-gradient" />
+    <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 py-24 pt-24">
+      {/* Subtle background - removed gradient animation */}
+      <div className="absolute inset-0 bg-gradient-to-b from-muted/20 to-transparent" />
       
-      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8 mt-16">
+      <div className="relative z-10 max-w-3xl mx-auto text-center space-y-8">
         {/* Logo with branding */}
-        <div className="flex items-center justify-center gap-4">
-          <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16" />
+        <div className="flex items-center justify-center gap-3 mb-2">
+          <img src={apexLogo} alt="APEX Tracker" className="w-14 h-14" />
           <div className="text-left">
-            <h2 className="text-3xl font-bold text-primary">APEX Tracker</h2>
-            <p className="text-muted-foreground">{t('hero.tagline')}</p>
+            <h2 className="text-2xl font-bold text-foreground">APEX Tracker</h2>
+            <p className="text-sm text-muted-foreground">{t('hero.tagline')}</p>
           </div>
         </div>
-        
 
-        {/* Headline */}
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-          {t('hero.headline1')}{" "}
-          <span className="text-primary">{t('hero.headline2')}</span>
-          <br />
-          <span className="text-muted-foreground">{t('hero.headline3')}</span>
-        </h1>
+        {/* Main headline - Legal problem first */}
+        <div className="space-y-4">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
+            {t('hero.headline1')}{" "}
+            <span className="text-primary">{t('hero.headline2')}</span>
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            {t('hero.subtext')}
+          </p>
+        </div>
 
-        {/* Subtext */}
-        <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          {t('hero.subtext')}
-        </p>
+        {/* Legal risk warning */}
+        <div className="flex items-center justify-center gap-3 py-4 px-6 bg-amber-500/10 border border-amber-500/30 rounded-lg max-w-xl mx-auto">
+          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
+          <p className="text-sm text-foreground">
+            <span className="font-semibold">{t('hero.warning.prefix')}</span>{' '}
+            {t('hero.warning.content')}
+          </p>
+        </div>
 
-        {/* CTA Buttons */}
+        {/* Single primary CTA */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
           <Button 
             size="lg" 
@@ -76,27 +58,26 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
           <Button 
             variant="outline" 
             size="lg"
-            className="text-lg px-8 py-6"
-            onClick={() => {
-              document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
-            }}
+            className="text-lg px-8 py-6 gap-2"
+            asChild
           >
-            {t('hero.ctaSecondary')}
+            <a href="tel:+32495816006">
+              <Phone className="w-4 h-4" />
+              {t('hero.ctaSecondary')}
+            </a>
           </Button>
         </div>
 
-        {/* Trust indicators */}
-        <div className="flex flex-wrap justify-center gap-6 pt-8">
-          {trustIndicators.map((indicator, index) => (
-            <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
-              <indicator.icon className="w-4 h-4 text-primary" />
-              <span>{indicator.text}</span>
-            </div>
-          ))}
+        {/* Company credentials */}
+        <div className="pt-8 border-t border-border/30 max-w-md mx-auto">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Frades BV</span>
+            <span className="mx-2">•</span>
+            Gent, België
+            <span className="mx-2">•</span>
+            KBO 1022.876.282
+          </p>
         </div>
-
-        {/* Product Visual - Laptop Mockup */}
-        <ProductHeroVisual />
       </div>
     </section>
   );

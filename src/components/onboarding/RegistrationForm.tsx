@@ -171,53 +171,47 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
   if (isSubmitted) {
     return (
-      <section ref={formRef} className="px-6 py-24">
-        <div className="max-w-xl mx-auto">
-          <Card className="bg-card border-primary/20">
-            <CardContent className="p-8 md:p-12 text-center space-y-6">
-              <div className="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
-                <CheckCircle2 className="w-10 h-10 text-primary" />
-              </div>
-              <h3 className="text-2xl font-bold text-foreground">
-                {t('registration.success.title')}
-              </h3>
-              <div className="flex items-center justify-center gap-3 text-muted-foreground">
-                <Mail className="w-5 h-5" />
-                <p className="text-lg">{t('registration.success.checkEmail')}</p>
-              </div>
-              <p className="text-muted-foreground leading-relaxed">
-                {t('registration.success.emailSent')}
-              </p>
-              <p className="text-sm text-muted-foreground pt-4 border-t">
-                {t('registration.success.noEmail')}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+      <Card className="bg-card border-primary/20">
+        <CardContent className="p-8 md:p-12 text-center space-y-6">
+          <div className="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+            <CheckCircle2 className="w-10 h-10 text-primary" />
+          </div>
+          <h3 className="text-2xl font-bold text-foreground">
+            {t('registration.success.title')}
+          </h3>
+          <div className="flex items-center justify-center gap-3 text-muted-foreground">
+            <Mail className="w-5 h-5" />
+            <p className="text-lg">{t('registration.success.checkEmail')}</p>
+          </div>
+          <p className="text-muted-foreground leading-relaxed">
+            {t('registration.success.emailSent')}
+          </p>
+          <p className="text-sm text-muted-foreground pt-4 border-t">
+            {t('registration.success.noEmail')}
+          </p>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <section ref={formRef} className="px-6 py-24">
-      <div className="max-w-xl mx-auto">
-        <Card className="bg-card border-border/50">
-          <CardHeader className="text-center pb-2">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Building2 className="w-7 h-7 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">{t('registration.title')}</CardTitle>
-            <CardDescription className="text-base">
-              {t('registration.subtitle')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-6 md:p-8">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                <FormField
-                  control={form.control}
-                  name="company_name"
-                  render={({ field }) => (
+    <Card className="bg-card border-border/50">
+      <CardHeader className="text-center pb-2">
+        <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
+          <Building2 className="w-7 h-7 text-primary" />
+        </div>
+        <CardTitle className="text-2xl">{t('registration.title')}</CardTitle>
+        <CardDescription className="text-base">
+          {t('registration.subtitle')}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-6 md:p-8">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <FormField
+              control={form.control}
+              name="company_name"
+              render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('registration.labels.companyName')} *</FormLabel>
                       <FormControl>
@@ -362,9 +356,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             </Form>
           </CardContent>
         </Card>
-      </div>
-    </section>
-  );
-};
-
-export default RegistrationForm;
+      );
+    };
+    
+    export default RegistrationForm;

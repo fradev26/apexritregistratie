@@ -1,20 +1,20 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
+import Navbar from "@/components/onboarding/Navbar";
 import HeroSection from "@/components/onboarding/HeroSection";
-import CompanyInfoSection from "@/components/onboarding/CompanyInfoSection";
-import TrustBadgesBar from "@/components/onboarding/TrustBadgesBar";
-import SocialProofSection from "@/components/onboarding/SocialProofSection";
+import InspectionTimeline from "@/components/onboarding/InspectionTimeline";
 import ProblemSection from "@/components/onboarding/ProblemSection";
 import SolutionSection from "@/components/onboarding/SolutionSection";
 import ChironExplainerSection from "@/components/onboarding/ChironExplainerSection";
-import TestimonialsSection from "@/components/onboarding/TestimonialsSection";
-import BenefitsSection from "@/components/onboarding/BenefitsSection";
+import WhatHappensWhenSection from "@/components/onboarding/WhatHappensWhenSection";
+import ResponsibilitySection from "@/components/onboarding/ResponsibilitySection";
 import StepsSection from "@/components/onboarding/StepsSection";
+import TestimonialsSection from "@/components/onboarding/TestimonialsSection";
 import FeaturesPreview from "@/components/onboarding/FeaturesPreview";
 import FAQSection from "@/components/onboarding/FAQSection";
-import UrgencySection from "@/components/onboarding/UrgencySection";
+import PricingSection from "@/components/onboarding/PricingSection";
+import DemoRequestForm from "@/components/onboarding/DemoRequestForm";
 import RegistrationForm from "@/components/onboarding/RegistrationForm";
 import Footer from "@/components/onboarding/Footer";
-import PricingSection from "@/components/onboarding/PricingSection";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { useScrollHighlight } from "@/hooks/useScrollHighlight";
 
@@ -22,9 +22,17 @@ const OnboardingPage = () => {
   const formRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const { observe } = useScrollHighlight();
+  const [showFullForm, setShowFullForm] = useState(false);
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   useEffect(() => {
@@ -33,46 +41,59 @@ const OnboardingPage = () => {
 
   return (
     <div ref={pageRef} className="min-h-screen bg-background">
-      {/* 1. Hero - Simplified, focus on value prop */}
+      {/* Fixed Navigation */}
+      <Navbar onScrollToSection={scrollToSection} />
+      
+      {/* 1. Hero - Legal problem first, company credentials */}
       <HeroSection onScrollToForm={scrollToForm} />
       
-      {/* 2. Company Info + Trust Badges - Authority & legitimacy */}
-      <CompanyInfoSection />
-      <TrustBadgesBar />
+      {/* 2. Inspection Timeline - What happens at control */}
+      <InspectionTimeline />
       
-      {/* 3. Live Statistics - Social proof with real numbers */}
-      <SocialProofSection />
-      
-      {/* 4. Problem Section - Pain points */}
+      {/* 3. Problem Section - Pain points with scenarios */}
       <ProblemSection />
       
-      {/* 5. Solution + Chiron Explainer - Technical transparency */}
+      {/* 4. Solution Section */}
       <SolutionSection />
+      
+      {/* 5. Technical Transparency - Chiron explainer */}
       <ChironExplainerSection />
       
-      {/* 6. Testimonials - Social proof from customers */}
-      <TestimonialsSection />
+      {/* 6. What happens when... scenarios */}
+      <WhatHappensWhenSection />
       
-      {/* 7. How It Works - Process clarity */}
+      {/* 7. Responsibility boundaries */}
+      <ResponsibilitySection />
+      
+      {/* 8. How It Works - Process steps */}
       <StepsSection />
       
-      {/* 8. Benefits - Feature highlights */}
-      <BenefitsSection />
+      {/* 9. Testimonials - Professional compliance outcomes */}
+      <TestimonialsSection />
       
-      {/* 9. Features Preview - Visual demo */}
+      {/* 10. Features Preview - Outcome-focused */}
       <FeaturesPreview />
       
-      {/* 10. Pricing - Transparent costs */}
+      {/* 11. Pricing - Simplified */}
       <PricingSection onScrollToForm={scrollToForm} />
       
-      {/* 11. FAQ - Extended with edge cases */}
-      <FAQSection />
+      {/* 12. FAQ - Extended with edge cases */}
+      <section id="faq">
+        <FAQSection />
+      </section>
       
-      {/* 12. Urgency + Registration */}
-      <UrgencySection onScrollToForm={scrollToForm} />
-      <RegistrationForm formRef={formRef} />
+      {/* 13. Demo Request / Full Registration */}
+      <section ref={formRef} className="px-6 py-24">
+        <div className="max-w-xl mx-auto">
+          {showFullForm ? (
+            <RegistrationForm formRef={formRef} />
+          ) : (
+            <DemoRequestForm onSwitchToFullForm={() => setShowFullForm(true)} />
+          )}
+        </div>
+      </section>
       
-      {/* 13. Footer - Extended with company details */}
+      {/* 14. Footer - Company credentials, legal links */}
       <Footer onScrollToForm={scrollToForm} />
       
       <WhatsAppButton />

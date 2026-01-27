@@ -137,21 +137,154 @@
   },
   "hero": {
     "tagline": "Enregistrement automatique des trajets Chiron",
-    "headline1": "Plus jamais de stress pour",
-    "headline2": "l'enregistrement des trajets",
-    "headline3": "Automatiquement conforme avec Chiron",
-    "subtext": "Arrêtez la saisie manuelle. Évitez les amendes. APEX Tracker enregistre chaque trajet automatiquement et sans erreur auprès du gouvernement flamand.",
-    "ctaPrimary": "Commencez avec APEX Tracker",
-    "ctaSecondary": "Voir comment ça marche",
-    "pricingTeaser": "À partir de",
-    "perVehicleMonth": "/véhicule/mois",
-    "pricingTeaserSuffix": "— chauffeurs illimités inclus",
-    "viewAllPrices": "Voir tous les prix →"
+    "headline1": "L'enregistrement Chiron est obligatoire.",
+    "headline2": "Nous garantissons votre conformité.",
+    "subtext": "Chaque exploitant de taxi flamand doit enregistrer ses trajets via Chiron. APEX Tracker automatise tout — validé, fiable, sans travail manuel.",
+    "ctaPrimary": "Demander une démo",
+    "ctaSecondary": "+32 495 81 60 06",
+    "warning": {
+      "prefix": "Attention :",
+      "content": "La non-conformité risque des amendes jusqu'à 500€ par trajet et la suspension de votre licence."
+    }
+  },
+  "navbar": {
+    "howItWorks": "Comment ça marche",
+    "pricing": "Tarifs",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "login": "Connexion",
+    "managerLogin": "Tableau de bord Manager",
+    "driverLogin": "Application Chauffeur"
+  },
+  "inspection": {
+    "title": "Que se passe-t-il lors d'un contrôle ?",
+    "subtitle": "Comprenez la procédure et protégez votre entreprise",
+    "steps": {
+      "request": {
+        "title": "Log Chiron demandé",
+        "description": "L'inspecteur demande vos données de trajet via le système Chiron"
+      },
+      "missing": {
+        "title": "Trajets manquants → PV",
+        "description": "Chaque trajet non enregistré ou incorrect est noté"
+      },
+      "fine": {
+        "title": "250€-500€ par infraction",
+        "description": "Amendes administratives par enregistrement manquant"
+      },
+      "suspension": {
+        "title": "Suspension de licence",
+        "description": "En cas d'infractions répétées : suspension temporaire ou permanente"
+      }
+    },
+    "note": {
+      "prefix": "Statistique :",
+      "content": "Avec l'enregistrement manuel, nous constatons des erreurs dans 4 contrôles sur 10. Avec APEX Tracker : 0 sanction pour nos clients."
+    }
+  },
+  "demoRequest": {
+    "title": "Demander une démo",
+    "subtitle": "Découvrez APEX Tracker sans engagement",
+    "labels": {
+      "name": "Votre nom",
+      "email": "Adresse e-mail",
+      "phone": "Numéro de téléphone (optionnel)",
+      "fleetSize": "Nombre de véhicules"
+    },
+    "placeholders": {
+      "name": "Jean Dupont",
+      "email": "info@votretaxi.be",
+      "phone": "+32 495 81 60 06",
+      "fleetSize": "Sélectionner..."
+    },
+    "fleetSizes": {
+      "small": "1-3 véhicules",
+      "medium": "4-10 véhicules",
+      "large": "11+ véhicules"
+    },
+    "validation": {
+      "nameMin": "Veuillez entrer votre nom",
+      "emailInvalid": "Adresse e-mail invalide",
+      "fleetSizeRequired": "Sélectionnez la taille de votre flotte"
+    },
+    "submit": "Demander une démo",
+    "submitting": "Envoi...",
+    "afterNote": "Après la démo, vous pouvez commencer immédiatement — nous vous guidons à chaque étape.",
+    "skipToRegistration": "Je veux m'inscrire directement →",
+    "success": {
+      "title": "Merci pour votre demande !",
+      "description": "Nous vous contacterons dans les 24 heures pour planifier une démo.",
+      "toast": "Demande de démo envoyée !",
+      "registerNow": "S'inscrire maintenant"
+    }
+  },
+  "whatHappensWhen": {
+    "title": "Et si quelque chose ne va pas ?",
+    "subtitle": "Transparence sur chaque scénario — pour que vous sachiez à quoi vous attendre",
+    "offline": {
+      "question": "Et s'il n'y a pas d'internet ?",
+      "answer": "Les trajets sont stockés localement sur l'appareil et synchronisés automatiquement lorsque la connexion est rétablie. Aucune donnée n'est perdue."
+    },
+    "apiDown": {
+      "question": "Et si l'API Chiron est indisponible ?",
+      "answer": "Les messages sont mis en file d'attente et renvoyés automatiquement pendant 72 heures. Vous recevez une notification en cas de panne prolongée."
+    },
+    "incomplete": {
+      "question": "Et si un trajet est incomplet ?",
+      "answer": "Notre validation empêche les envois invalides. Vous êtes averti si des données manquent avant que le trajet ne soit envoyé à Chiron."
+    },
+    "forgot": {
+      "question": "Et si un chauffeur oublie d'arrêter ?",
+      "answer": "Le tableau de bord affiche les trajets actifs avec des avertissements. Les managers reçoivent des alertes pour les trajets trop longs."
+    }
+  },
+  "responsibility": {
+    "title": "Responsabilités claires",
+    "subtitle": "Transparent sur ce que nous garantissons et quel est votre rôle",
+    "weGuarantee": {
+      "title": "Nous garantissons",
+      "items": [
+        "Données validées avant envoi",
+        "Réessai automatique en cas d'échec API",
+        "99,5% de disponibilité avec crédit de service",
+        "File d'attente de 72 heures en cas de panne",
+        "Surveillance 24/7 des systèmes"
+      ]
+    },
+    "youAreResponsible": {
+      "title": "Vous êtes responsable de",
+      "items": [
+        "Identifiants API Chiron corrects",
+        "Formation des chauffeurs",
+        "Données véhicules et personnel à jour"
+      ]
+    },
+    "shared": {
+      "title": "Responsabilité partagée",
+      "items": [
+        "Précision des données dépend de la qualité GPS",
+        "Saisie en temps opportun par les chauffeurs"
+      ]
+    }
+  },
+  "socialProof": {
+    "liveStats": {
+      "rides": "trajets enregistrés",
+      "ridesSub": "0 sanction pour les clients",
+      "vehicles": "véhicules actifs",
+      "vehiclesSub": "en Flandre"
+    },
+    "activeSince": "Actif en Flandre depuis 2024",
+    "badges": {
+      "gdpr": "Conforme RGPD",
+      "ssl": "SSL Sécurisé",
+      "sla": "SLA 99,5%"
+    }
   },
   "trustIndicators": {
-    "compliant": "100% conforme API Chiron",
-    "noTechKnowledge": "Aucune connaissance technique requise",
-    "personalSupport": "Support personnalisé"
+    "compliant": "Enregistrement Chiron validé",
+    "noTechKnowledge": "Accompagnement à la configuration",
+    "personalSupport": "Support belge"
   },
   "problem": {
     "title": "Ça vous parle ?",
