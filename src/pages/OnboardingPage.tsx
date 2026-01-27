@@ -14,7 +14,7 @@ import ManagerWorkflowSection from "@/components/onboarding/ManagerWorkflowSecti
 import DriverAppSection from "@/components/onboarding/DriverAppSection";
 import StepsSection from "@/components/onboarding/StepsSection";
 import TestimonialsSection from "@/components/onboarding/TestimonialsSection";
-import CaseStudySection from "@/components/onboarding/CaseStudySection";
+
 import WhyApexSection from "@/components/onboarding/WhyApexSection";
 import FAQSection from "@/components/onboarding/FAQSection";
 import PricingSection from "@/components/onboarding/PricingSection";
@@ -90,10 +90,7 @@ const OnboardingPage = () => {
         {/* 12. How It Works - Process steps */}
         <StepsSection />
         
-        {/* 13. Case Study / Success Story */}
-        <CaseStudySection />
-        
-        {/* 14. Testimonials - Professional compliance outcomes */}
+        {/* 13. Testimonials - Professional compliance outcomes */}
         <TestimonialsSection />
         
         {/* 15. Why APEX - Vergelijkingstabel */}
