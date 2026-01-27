@@ -905,6 +905,8 @@
       "confirmDelete": "Chauffeur verwijderen?",
       "deleteWarning": "Weet u zeker dat u {{name}} wilt verwijderen? Dit verwijdert ook alle toewijzingen.",
       "generateCredentials": "Login genereren",
+      "createLogin": "Login Aanmaken",
+      "sendEmail": "Verstuur Email",
       "resendEmail": "Opnieuw versturen",
       "emailResent": "E-mail opnieuw verzonden",
       "newDriver": "Nieuwe Chauffeur",

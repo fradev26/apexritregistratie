@@ -193,22 +193,23 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3">
           {drivers.map((driver) => (
             <Card key={driver.id} className="hover:border-primary/50 transition-colors">
               <CardContent className="p-4">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-1">
-                    <p className="font-semibold">{driver.name}</p>
-                    <p className="text-sm text-muted-foreground">{driver.email}</p>
-                    {driver.bestuurderspasnummer && (
-                      <p className="text-xs text-muted-foreground font-mono">
-                        {driver.bestuurderspasnummer}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <div className="flex items-center gap-1">
+                <div className="flex flex-col gap-3">
+                  {/* Driver info and status */}
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <p className="font-semibold truncate">{driver.name}</p>
+                      <p className="text-sm text-muted-foreground truncate">{driver.email}</p>
+                      {driver.bestuurderspasnummer && (
+                        <p className="text-xs text-muted-foreground font-mono">
+                          {driver.bestuurderspasnummer}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
                       <Badge className={getStatusColor(driver.status)}>
                         {getStatusLabel(driver.status)}
                       </Badge>
@@ -219,43 +220,49 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
                         </Badge>
                       )}
                     </div>
-                    <div className="flex items-center gap-1">
-                      {canGenerateCredentials(driver) && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setCredentialsDriver(driver)}
-                          title={t('manager.personnel.generateCredentials')}
-                        >
-                          <Key className="h-4 w-4 text-primary" />
-                        </Button>
-                      )}
-                      {driver.user_id && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleResendEmail(driver)}
-                          disabled={resendingEmail === driver.id}
-                          title={t('manager.personnel.resendEmail')}
-                        >
-                          <RefreshCw className={`h-4 w-4 ${resendingEmail === driver.id ? 'animate-spin' : ''}`} />
-                        </Button>
-                      )}
+                  </div>
+                  
+                  {/* Action buttons */}
+                  <div className="flex items-center justify-end gap-2 border-t pt-3">
+                    {canGenerateCredentials(driver) && (
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setEditingDriver(driver)}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCredentialsDriver(driver)}
+                        className="text-primary border-primary/50 hover:bg-primary/10"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Key className="h-4 w-4 mr-1.5" />
+                        <span className="text-xs sm:text-sm">{t('manager.personnel.createLogin')}</span>
                       </Button>
+                    )}
+                    {driver.user_id && (
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setDeletingDriver(driver)}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleResendEmail(driver)}
+                        disabled={resendingEmail === driver.id}
+                        title={t('manager.personnel.resendEmail')}
                       >
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <RefreshCw className={`h-4 w-4 mr-1.5 ${resendingEmail === driver.id ? 'animate-spin' : ''}`} />
+                        <span className="text-xs sm:text-sm">{t('manager.personnel.sendEmail')}</span>
                       </Button>
-                    </div>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setEditingDriver(driver)}
+                      title={t('common.edit')}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDeletingDriver(driver)}
+                      title={t('common.delete')}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
                   </div>
                 </div>
               </CardContent>

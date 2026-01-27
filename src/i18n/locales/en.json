@@ -905,6 +905,8 @@
       "confirmDelete": "Delete driver?",
       "deleteWarning": "Are you sure you want to delete {{name}}? This will also delete all assignments.",
       "generateCredentials": "Generate login",
+      "createLogin": "Create Login",
+      "sendEmail": "Send Email",
       "resendEmail": "Resend email",
       "emailResent": "Email resent",
       "newDriver": "New Driver",
