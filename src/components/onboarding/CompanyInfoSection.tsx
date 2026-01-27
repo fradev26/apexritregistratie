@@ -24,8 +24,8 @@ const CompanyInfoSection = () => {
                 {t('companyInfo.address')}
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-muted-foreground">
-                <span>{t('companyInfo.kbo')}: 1012.345.678</span>
-                <span>{t('companyInfo.btw')}: BE1012.345.678</span>
+                <span>{t('companyInfo.kbo')}: 1022.876.282</span>
+                <span>{t('companyInfo.btw')}: BE1022876282</span>
               </div>
             </div>
           </div>
@@ -40,11 +40,11 @@ const CompanyInfoSection = () => {
               info@apextracker.be
             </a>
             <a 
-              href="tel:+32471234567" 
+              href="tel:+32495816006" 
               className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
             >
               <Phone className="w-4 h-4" />
-              +32 471 23 45 67
+              +32 495 81 60 06
             </a>
           </div>
 

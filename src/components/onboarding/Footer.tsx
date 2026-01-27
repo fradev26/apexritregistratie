@@ -82,12 +82,12 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
               <p className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">APEX Tracker BV</span>
+                <span className="font-medium text-foreground">Frades BV</span>
                 <span className="mx-2">•</span>
-                Brussel, België
+                Gent, België
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                KBO: 1012.345.678 • BTW: BE1012.345.678
+                KBO: 1022.876.282 • BTW: BE1022876282
               </p>
             </div>
             <div className="flex items-center gap-2">
