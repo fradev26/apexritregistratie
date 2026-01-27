@@ -50,39 +50,38 @@ const PRICING_TIERS_MONTHLY = {
 };
 
 // Pricing tiers mapping based on vehicle count - Yearly prices (10% discount)
-// NOTE: These price_id's are for TEST mode. Update with LIVE price_id's before production.
 const PRICING_TIERS_YEARLY = {
   starter: {
-    price_id: "price_1SqkehJr9hwWIyJDUHZbQx7K", // TODO: Replace with live price_id
-    product_id: "prod_ToNPDPXE7z4r4D",
+    price_id: "price_1SuBwKJr9hwWIyJDECcFp1u0",
+    product_id: "prod_TrvnXjb54mWeH2",
     name: "Starter Yearly",
     min_vehicles: 1,
     max_vehicles: 1,
-    price_per_vehicle: 62.96, // 69.95 * 0.90 (10% discount)
+    price_per_vehicle: 62.96, // 69.95 * 0.90 (10% discount) = €755.46/year
   },
   team: {
-    price_id: "price_1SqkesJr9hwWIyJDfXYfVcod", // TODO: Replace with live price_id
-    product_id: "prod_ToNPN3iAHHYNyN",
+    price_id: "price_1SuC1rJr9hwWIyJDbOIcGN9M",
+    product_id: "prod_TrvtbPkM4hFubQ",
     name: "Team Yearly",
     min_vehicles: 2,
     max_vehicles: 5,
-    price_per_vehicle: 53.96, // 59.95 * 0.90 (10% discount)
+    price_per_vehicle: 53.96, // 59.95 * 0.90 (10% discount) = €647.46/year
   },
   professional: {
-    price_id: "price_1Sqkf4Jr9hwWIyJDNWoZvbMN", // TODO: Replace with live price_id
-    product_id: "prod_ToNPpDmZHrhKc1",
+    price_id: "price_1SuC27Jr9hwWIyJD7nKMeel4",
+    product_id: "prod_TrvtvDyfZIOYFi",
     name: "Professional Yearly",
     min_vehicles: 6,
     max_vehicles: 10,
-    price_per_vehicle: 44.96, // 49.95 * 0.90 (10% discount)
+    price_per_vehicle: 44.96, // 49.95 * 0.90 (10% discount) = €539.46/year
   },
   enterprise: {
-    price_id: "price_1SqkfrJr9hwWIyJDtZmupgWC", // TODO: Replace with live price_id
-    product_id: "prod_ToNQliwkpQyYRK",
+    price_id: "price_1SuC2yJr9hwWIyJDnYF9NXOI",
+    product_id: "prod_TrvuIbcwQOEU0M",
     name: "Enterprise Yearly",
     min_vehicles: 11,
     max_vehicles: null,
-    price_per_vehicle: 35.96, // 39.95 * 0.90 (10% discount)
+    price_per_vehicle: 35.96, // 39.95 * 0.90 (10% discount) = €431.46/year
   },
 };
 
