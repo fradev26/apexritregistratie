@@ -13,7 +13,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
   const isMobile = useIsMobile();
 
   return (
-    <section className="relative min-h-[85vh] md:min-h-[80vh] flex flex-col items-center justify-center px-4 sm:px-6 py-20 pt-24">
+    <section className="relative min-h-[85vh] md:min-h-[80vh] flex flex-col items-center justify-center px-4 sm:px-6 py-20 pt-20">
       {/* Subtle background */}
       <div className="absolute inset-0 bg-gradient-to-b from-muted/20 to-transparent" />
       

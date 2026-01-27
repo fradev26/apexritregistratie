@@ -43,7 +43,7 @@ const Navbar = ({ onScrollToSection }: NavbarProps) => {
   return (
     <>
       <nav 
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 pt-safe transition-all duration-300 ${
           isScrolled 
             ? 'bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm' 
             : 'bg-transparent'
