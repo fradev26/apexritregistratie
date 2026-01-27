@@ -43,6 +43,14 @@
     "step": "Step",
     "of": "of"
   },
+  "formSection": {
+    "title": "Choose your starting point",
+    "subtitle": "Request a free demo or start registering directly",
+    "tabs": {
+      "demo": "Demo",
+      "register": "Register"
+    }
+  },
   "nav": {
     "home": "Home",
     "dashboard": "Dashboard",
