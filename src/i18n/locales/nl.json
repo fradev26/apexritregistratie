@@ -43,13 +43,10 @@
     "step": "Stap",
     "of": "van"
   },
-  "formSection": {
-    "title": "Kies uw startpunt",
-    "subtitle": "Vraag een vrijblijvende demo aan of start direct met registreren",
-    "tabs": {
-      "demo": "Demo",
-      "register": "Registreren"
-    }
+  "freeTrial": {
+    "badge": "7 dagen gratis uitproberen",
+    "title": "Start uw gratis proefperiode",
+    "subtitle": "Geen betaalgegevens nodig. Volledige toegang gedurende 7 dagen."
   },
   "nav": {
     "home": "Home",
@@ -151,7 +148,7 @@
     "headline1": "Chiron-ritregistratie is verplicht.",
     "headline2": "Wij zorgen dat u compliant bent.",
     "subtext": "Elke Vlaamse taxiexploitant moet ritten registreren via Chiron. APEX Tracker automatiseert dit volledig — gevalideerd, betrouwbaar, zonder handwerk.",
-    "ctaPrimary": "Vraag een demo aan",
+    "ctaPrimary": "Start gratis proefperiode",
     "ctaSecondary": "+32 495 81 60 06",
     "warning": {
       "prefix": "Let op:",
@@ -191,42 +188,6 @@
     "note": {
       "prefix": "Statistiek:",
       "content": "Bij handmatige registratie zien wij fouten bij 4 op de 10 controles. Met APEX Tracker: 0 sancties bij onze klanten."
-    }
-  },
-  "demoRequest": {
-    "title": "Vraag een demo aan",
-    "subtitle": "Vrijblijvend kennismaken met APEX Tracker",
-    "labels": {
-      "name": "Uw naam",
-      "email": "E-mailadres",
-      "phone": "Telefoonnummer (optioneel)",
-      "fleetSize": "Aantal voertuigen"
-    },
-    "placeholders": {
-      "name": "Jan Janssen",
-      "email": "info@uwtaxi.be",
-      "phone": "+32 495 81 60 06",
-      "fleetSize": "Selecteer..."
-    },
-    "fleetSizes": {
-      "small": "1-3 voertuigen",
-      "medium": "4-10 voertuigen",
-      "large": "11+ voertuigen"
-    },
-    "validation": {
-      "nameMin": "Vul uw naam in",
-      "emailInvalid": "Ongeldig e-mailadres",
-      "fleetSizeRequired": "Selecteer uw vlootgrootte"
-    },
-    "submit": "Demo aanvragen",
-    "submitting": "Verzenden...",
-    "afterNote": "Na de demo kunt u direct starten — wij begeleiden u bij elke stap.",
-    "skipToRegistration": "Ik wil direct registreren →",
-    "success": {
-      "title": "Bedankt voor uw aanvraag!",
-      "description": "Wij nemen binnen 24 uur contact met u op om een demo in te plannen.",
-      "toast": "Demo aanvraag verzonden!",
-      "registerNow": "Direct registreren"
     }
   },
   "whatHappensWhen": {

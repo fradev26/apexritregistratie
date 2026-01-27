@@ -43,13 +43,10 @@
     "step": "Step",
     "of": "of"
   },
-  "formSection": {
-    "title": "Choose your starting point",
-    "subtitle": "Request a free demo or start registering directly",
-    "tabs": {
-      "demo": "Demo",
-      "register": "Register"
-    }
+  "freeTrial": {
+    "badge": "7-day free trial",
+    "title": "Start your free trial",
+    "subtitle": "No payment details required. Full access for 7 days."
   },
   "nav": {
     "home": "Home",
@@ -151,7 +148,7 @@
     "headline1": "Chiron trip registration is mandatory.",
     "headline2": "We ensure you're compliant.",
     "subtext": "Every Flemish taxi operator must register trips via Chiron. APEX Tracker automates this completely — validated, reliable, no manual work.",
-    "ctaPrimary": "Request a demo",
+    "ctaPrimary": "Start free trial",
     "ctaSecondary": "+32 495 81 60 06",
     "warning": {
       "prefix": "Warning:",
@@ -191,42 +188,6 @@
     "note": {
       "prefix": "Statistic:",
       "content": "With manual registration, we see errors in 4 out of 10 inspections. With APEX Tracker: 0 sanctions for our customers."
-    }
-  },
-  "demoRequest": {
-    "title": "Request a demo",
-    "subtitle": "Get to know APEX Tracker without obligation",
-    "labels": {
-      "name": "Your name",
-      "email": "Email address",
-      "phone": "Phone number (optional)",
-      "fleetSize": "Number of vehicles"
-    },
-    "placeholders": {
-      "name": "John Smith",
-      "email": "info@yourtaxi.be",
-      "phone": "+32 495 81 60 06",
-      "fleetSize": "Select..."
-    },
-    "fleetSizes": {
-      "small": "1-3 vehicles",
-      "medium": "4-10 vehicles",
-      "large": "11+ vehicles"
-    },
-    "validation": {
-      "nameMin": "Please enter your name",
-      "emailInvalid": "Invalid email address",
-      "fleetSizeRequired": "Select your fleet size"
-    },
-    "submit": "Request demo",
-    "submitting": "Sending...",
-    "afterNote": "After the demo, you can start immediately — we guide you every step.",
-    "skipToRegistration": "I want to register directly →",
-    "success": {
-      "title": "Thank you for your request!",
-      "description": "We will contact you within 24 hours to schedule a demo.",
-      "toast": "Demo request sent!",
-      "registerNow": "Register now"
     }
   },
   "whatHappensWhen": {
