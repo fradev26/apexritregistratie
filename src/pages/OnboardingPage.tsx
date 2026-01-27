@@ -14,7 +14,6 @@ import ManagerWorkflowSection from "@/components/onboarding/ManagerWorkflowSecti
 import DriverAppSection from "@/components/onboarding/DriverAppSection";
 import StepsSection from "@/components/onboarding/StepsSection";
 import TestimonialsSection from "@/components/onboarding/TestimonialsSection";
-
 import WhyApexSection from "@/components/onboarding/WhyApexSection";
 import FAQSection from "@/components/onboarding/FAQSection";
 import PricingSection from "@/components/onboarding/PricingSection";
