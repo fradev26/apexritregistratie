@@ -49,39 +49,40 @@ const PRICING_TIERS_MONTHLY = {
   },
 };
 
-// Pricing tiers mapping based on vehicle count - Yearly prices (17% discount)
+// Pricing tiers mapping based on vehicle count - Yearly prices (10% discount)
+// NOTE: These price_id's are for TEST mode. Update with LIVE price_id's before production.
 const PRICING_TIERS_YEARLY = {
   starter: {
-    price_id: "price_1SqkehJr9hwWIyJDUHZbQx7K",
+    price_id: "price_1SqkehJr9hwWIyJDUHZbQx7K", // TODO: Replace with live price_id
     product_id: "prod_ToNPDPXE7z4r4D",
     name: "Starter Yearly",
     min_vehicles: 1,
     max_vehicles: 1,
-    price_per_vehicle: 69.72, // 69.95 * 12 * 0.83 / 12
+    price_per_vehicle: 62.96, // 69.95 * 0.90 (10% discount)
   },
   team: {
-    price_id: "price_1SqkesJr9hwWIyJDfXYfVcod",
+    price_id: "price_1SqkesJr9hwWIyJDfXYfVcod", // TODO: Replace with live price_id
     product_id: "prod_ToNPN3iAHHYNyN",
     name: "Team Yearly",
     min_vehicles: 2,
     max_vehicles: 5,
-    price_per_vehicle: 59.71, // 59.95 * 12 * 0.83 / 12
+    price_per_vehicle: 53.96, // 59.95 * 0.90 (10% discount)
   },
   professional: {
-    price_id: "price_1Sqkf4Jr9hwWIyJDNWoZvbMN",
+    price_id: "price_1Sqkf4Jr9hwWIyJDNWoZvbMN", // TODO: Replace with live price_id
     product_id: "prod_ToNPpDmZHrhKc1",
     name: "Professional Yearly",
     min_vehicles: 6,
     max_vehicles: 10,
-    price_per_vehicle: 49.71, // 49.95 * 12 * 0.83 / 12
+    price_per_vehicle: 44.96, // 49.95 * 0.90 (10% discount)
   },
   enterprise: {
-    price_id: "price_1SqkfrJr9hwWIyJDtZmupgWC",
+    price_id: "price_1SqkfrJr9hwWIyJDtZmupgWC", // TODO: Replace with live price_id
     product_id: "prod_ToNQliwkpQyYRK",
     name: "Enterprise Yearly",
     min_vehicles: 11,
     max_vehicles: null,
-    price_per_vehicle: 39.80, // 39.95 * 12 * 0.83 / 12
+    price_per_vehicle: 35.96, // 39.95 * 0.90 (10% discount)
   },
 };
 

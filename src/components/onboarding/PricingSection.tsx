@@ -103,7 +103,7 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
   const [isYearly, setIsYearly] = useState(false);
   const [vehicleCount, setVehicleCount] = useState([5]);
 
-  const yearlyDiscount = 0.17; // 17% discount
+  const yearlyDiscount = 0.10; // 10% discount
 
   const getPrice = (monthlyPrice: number) => {
     if (isYearly) {
