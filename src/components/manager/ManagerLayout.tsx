@@ -56,6 +56,23 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     }, 300);
   }, []);
 
+  // Navigate to next logical tab - 4 tabs: company -> subscription -> fleet -> api
+  const navigateToNextTab = useCallback((currentTab: string) => {
+    const tabOrder = ['company', 'subscription', 'fleet', 'api'];
+    const currentIndex = tabOrder.indexOf(currentTab);
+    if (currentIndex < tabOrder.length - 1) {
+      setActiveTab(tabOrder[currentIndex + 1]);
+    }
+  }, []);
+
+  // Callback when a step is completed - auto-navigate to next tab
+  const handleStepCompleted = useCallback((stepKey: string) => {
+    // Small delay so user sees success feedback before navigation
+    setTimeout(() => {
+      navigateToNextTab(stepKey);
+    }, 500);
+  }, [navigateToNextTab]);
+
   const { 
     steps, 
     currentStep, 
@@ -64,7 +81,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     isLoading: isLoadingOnboarding,
     refreshProgress,
     dismissTour 
-  } = useOnboardingProgress(companyId, handleOnboardingComplete);
+  } = useOnboardingProgress(companyId, handleOnboardingComplete, handleStepCompleted);
 
   useEffect(() => {
     if (!isDevMode) {
@@ -148,14 +165,6 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     dismissTour();
   };
 
-  // Navigate to next logical tab - 4 tabs: company -> subscription -> fleet -> api
-  const navigateToNextTab = (currentTab: string) => {
-    const tabOrder = ['company', 'subscription', 'fleet', 'api'];
-    const currentIndex = tabOrder.indexOf(currentTab);
-    if (currentIndex < tabOrder.length - 1) {
-      setActiveTab(tabOrder[currentIndex + 1]);
-    }
-  };
 
   // Check if step for a tab is complete
   const isTabComplete = (tabName: string): boolean => {
