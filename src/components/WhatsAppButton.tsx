@@ -31,7 +31,7 @@ const WhatsAppButton = () => {
       {/* Button with pulse animation */}
       <button
         onClick={handleClick}
-        className="h-14 w-14 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 animate-pulse-subtle flex items-center justify-center p-0"
+        className="h-14 w-14 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 flex items-center justify-center p-0"
         aria-label="Chat via WhatsApp"
       >
         <WhatsAppIcon className="h-7 w-7" />
