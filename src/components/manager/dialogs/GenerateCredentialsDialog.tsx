@@ -10,6 +10,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { PasswordRequirements } from '@/components/ui/password-requirements';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Copy, Check, Key, Mail, Eye, EyeOff } from 'lucide-react';
@@ -175,6 +176,7 @@ export function GenerateCredentialsDialog({
                   {t('manager.credentials.generate')}
                 </Button>
               </div>
+              <PasswordRequirements password={password} className="mt-2" />
             </div>
 
             <div className="flex justify-end gap-2 pt-4">

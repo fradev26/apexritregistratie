@@ -125,6 +125,12 @@
         "digit": "Wachtwoord moet minimaal één cijfer bevatten",
         "mismatch": "Wachtwoorden komen niet overeen"
       },
+      "requirements": {
+        "minLength": "Minimaal 8 tekens",
+        "uppercase": "Minimaal één hoofdletter",
+        "lowercase": "Minimaal één kleine letter",
+        "digit": "Minimaal één cijfer"
+      },
       "error": "Er is een fout opgetreden bij het resetten van uw wachtwoord"
     }
   },

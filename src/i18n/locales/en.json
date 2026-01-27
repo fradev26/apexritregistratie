@@ -125,6 +125,12 @@
         "digit": "Password must contain at least one digit",
         "mismatch": "Passwords do not match"
       },
+      "requirements": {
+        "minLength": "At least 8 characters",
+        "uppercase": "At least one uppercase letter",
+        "lowercase": "At least one lowercase letter",
+        "digit": "At least one digit"
+      },
       "error": "An error occurred while resetting your password"
     }
   },
