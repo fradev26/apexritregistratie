@@ -356,20 +356,6 @@
       ]
     }
   },
-  "socialProof": {
-    "liveStats": {
-      "rides": "trips registered",
-      "ridesSub": "0 sanctions for customers",
-      "vehicles": "active vehicles",
-      "vehiclesSub": "in Flanders"
-    },
-    "activeSince": "Active in Flanders since 2024",
-    "badges": {
-      "gdpr": "GDPR Compliant",
-      "ssl": "SSL Secured",
-      "sla": "99.5% SLA"
-    }
-  },
   "trustIndicators": {
     "compliant": "Validated Chiron registration",
     "noTechKnowledge": "Setup guidance included",
@@ -649,7 +635,8 @@
     "sla": "SLA",
     "dpa": "Data Processing Agreement",
     "status": "System Status",
-    "belgianCompany": "Belgian company"
+    "belgianCompany": "Belgian company",
+    "chiron": "Chiron Legislation"
   },
   "contact": {
     "title": "Contact us",
@@ -700,18 +687,6 @@
       "address": "Address",
       "hours": "Mon-Fri: 9:00 AM - 5:00 PM",
       "location": "Brussels, Belgium"
-    }
-  },
-  "socialProof": {
-    "stats": {
-      "compliant": "Chiron compliant",
-      "manualEntry": "Manual entry",
-      "offline": "Available offline"
-    },
-    "badges": {
-      "chironPartner": "Chiron API Partner",
-      "gdpr": "GDPR Compliant",
-      "ssl": "SSL Secured"
     }
   },
   "featuresPreview": {
@@ -1535,9 +1510,12 @@
   "socialProof": {
     "liveStats": {
       "rides": "Trips registered",
+      "ridesSub": "0 sanctions for customers",
       "vehicles": "Active vehicles",
+      "vehiclesSub": "in Flanders",
       "companies": "Companies trust us"
     },
+    "activeSince": "Active in Flanders since 2024",
     "stats": {
       "compliant": "Chiron compliant",
       "manualEntry": "Manual entry",
@@ -1546,7 +1524,8 @@
     "badges": {
       "chironPartner": "Chiron API Partner",
       "gdpr": "GDPR Compliant",
-      "ssl": "SSL Secured"
+      "ssl": "SSL Secured",
+      "sla": "99.5% SLA"
     }
   },
   "chironExplainer": {
@@ -1617,22 +1596,6 @@
       }
     ],
     "privacyNote": "Customer names are anonymized upon request. References available on request."
-  },
-  "footer": {
-    "ctaTitle": "Ready to become compliant?",
-    "registerNow": "Register now",
-    "contactUs": "Contact us",
-    "terms": "Terms and Conditions",
-    "privacy": "Privacy Policy",
-    "cookies": "Cookie Policy",
-    "cookiePrefs": "Cookie preferences",
-    "copyright": "All rights reserved",
-    "contact": "Contact",
-    "sla": "SLA",
-    "dpa": "Data Processing Agreement",
-    "status": "System Status",
-    "belgianCompany": "Belgian company",
-    "chiron": "Chiron Legislation"
   },
   "chiron": {
     "backToTop": "Back to top",

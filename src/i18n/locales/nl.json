@@ -356,20 +356,6 @@
       ]
     }
   },
-  "socialProof": {
-    "liveStats": {
-      "rides": "ritten geregistreerd",
-      "ridesSub": "0 sancties bij klanten",
-      "vehicles": "actieve voertuigen",
-      "vehiclesSub": "in Vlaanderen"
-    },
-    "activeSince": "Actief in Vlaanderen sinds 2024",
-    "badges": {
-      "gdpr": "GDPR Compliant",
-      "ssl": "SSL Beveiligd",
-      "sla": "99,5% SLA"
-    }
-  },
   "trustIndicators": {
     "compliant": "Gevalideerde Chiron-registratie",
     "noTechKnowledge": "Begeleiding bij setup",
@@ -701,18 +687,6 @@
       "address": "Adres",
       "hours": "Ma-Vr: 9:00 - 17:00",
       "location": "Brussel, België"
-    }
-  },
-  "socialProof": {
-    "stats": {
-      "compliant": "Chiron compliant",
-      "manualEntry": "Handmatige invoer",
-      "offline": "Offline beschikbaar"
-    },
-    "badges": {
-      "chironPartner": "Chiron API Partner",
-      "gdpr": "GDPR Compliant",
-      "ssl": "SSL Beveiligd"
     }
   },
   "featuresPreview": {
@@ -1536,9 +1510,12 @@
   "socialProof": {
     "liveStats": {
       "rides": "Ritten geregistreerd",
+      "ridesSub": "0 sancties bij klanten",
       "vehicles": "Actieve voertuigen",
+      "vehiclesSub": "in Vlaanderen",
       "companies": "Bedrijven vertrouwen ons"
     },
+    "activeSince": "Actief in Vlaanderen sinds 2024",
     "stats": {
       "compliant": "Chiron compliant",
       "manualEntry": "Handmatige invoer",
@@ -1547,7 +1524,8 @@
     "badges": {
       "chironPartner": "Chiron API Partner",
       "gdpr": "GDPR Compliant",
-      "ssl": "SSL Beveiligd"
+      "ssl": "SSL Beveiligd",
+      "sla": "99,5% SLA"
     }
   },
   "chironExplainer": {
@@ -1618,22 +1596,6 @@
       }
     ],
     "privacyNote": "Klantnamen zijn geanonimiseerd op verzoek. Referenties beschikbaar op aanvraag."
-  },
-  "footer": {
-    "ctaTitle": "Klaar om compliant te worden?",
-    "registerNow": "Registreer nu",
-    "contactUs": "Neem contact op",
-    "terms": "Algemene Voorwaarden",
-    "privacy": "Privacybeleid",
-    "cookies": "Cookiebeleid",
-    "cookiePrefs": "Cookie-voorkeuren",
-    "copyright": "Alle rechten voorbehouden",
-    "contact": "Contact",
-    "sla": "SLA",
-    "dpa": "Verwerkersovereenkomst",
-    "status": "Systeemstatus",
-    "belgianCompany": "Belgisch bedrijf",
-    "chiron": "Chiron Wetgeving"
   },
   "chiron": {
     "backToTop": "Naar boven",

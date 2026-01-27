@@ -356,20 +356,6 @@
       ]
     }
   },
-  "socialProof": {
-    "liveStats": {
-      "rides": "trajets enregistrés",
-      "ridesSub": "0 sanction pour les clients",
-      "vehicles": "véhicules actifs",
-      "vehiclesSub": "en Flandre"
-    },
-    "activeSince": "Actif en Flandre depuis 2024",
-    "badges": {
-      "gdpr": "Conforme RGPD",
-      "ssl": "SSL Sécurisé",
-      "sla": "SLA 99,5%"
-    }
-  },
   "trustIndicators": {
     "compliant": "Enregistrement Chiron validé",
     "noTechKnowledge": "Accompagnement à la configuration",
@@ -649,7 +635,8 @@
     "sla": "SLA",
     "dpa": "Accord de Traitement des Données",
     "status": "État du Système",
-    "belgianCompany": "Entreprise belge"
+    "belgianCompany": "Entreprise belge",
+    "chiron": "Législation Chiron"
   },
   "contact": {
     "title": "Contactez-nous",
@@ -700,18 +687,6 @@
       "address": "Adresse",
       "hours": "Lun-Ven : 9h00 - 17h00",
       "location": "Bruxelles, Belgique"
-    }
-  },
-  "socialProof": {
-    "stats": {
-      "compliant": "Conforme Chiron",
-      "manualEntry": "Saisie manuelle",
-      "offline": "Disponible hors ligne"
-    },
-    "badges": {
-      "chironPartner": "Partenaire API Chiron",
-      "gdpr": "Conforme RGPD",
-      "ssl": "Sécurisé SSL"
     }
   },
   "featuresPreview": {
@@ -1535,9 +1510,12 @@
   "socialProof": {
     "liveStats": {
       "rides": "Trajets enregistrés",
+      "ridesSub": "0 sanction pour les clients",
       "vehicles": "Véhicules actifs",
+      "vehiclesSub": "en Flandre",
       "companies": "Entreprises nous font confiance"
     },
+    "activeSince": "Actif en Flandre depuis 2024",
     "stats": {
       "compliant": "Conforme Chiron",
       "manualEntry": "Saisie manuelle",
@@ -1546,7 +1524,8 @@
     "badges": {
       "chironPartner": "Partenaire API Chiron",
       "gdpr": "Conforme RGPD",
-      "ssl": "Sécurisé SSL"
+      "ssl": "Sécurisé SSL",
+      "sla": "SLA 99,5%"
     }
   },
   "chironExplainer": {
@@ -1617,22 +1596,6 @@
       }
     ],
     "privacyNote": "Les noms des clients sont anonymisés sur demande. Références disponibles sur demande."
-  },
-  "footer": {
-    "ctaTitle": "Prêt à devenir conforme ?",
-    "registerNow": "S'inscrire maintenant",
-    "contactUs": "Contactez-nous",
-    "terms": "Conditions Générales",
-    "privacy": "Politique de Confidentialité",
-    "cookies": "Politique des Cookies",
-    "cookiePrefs": "Préférences cookies",
-    "copyright": "Tous droits réservés",
-    "contact": "Contact",
-    "sla": "SLA",
-    "dpa": "Accord de Traitement des Données",
-    "status": "État du Système",
-    "belgianCompany": "Entreprise belge",
-    "chiron": "Législation Chiron"
   },
   "chiron": {
     "backToTop": "Retour en haut",
