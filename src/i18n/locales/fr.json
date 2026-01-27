@@ -905,6 +905,8 @@
       "confirmDelete": "Supprimer le chauffeur ?",
       "deleteWarning": "Êtes-vous sûr de vouloir supprimer {{name}} ? Cela supprimera également toutes les affectations.",
       "generateCredentials": "Générer un login",
+      "createLogin": "Créer Login",
+      "sendEmail": "Envoyer Email",
       "resendEmail": "Renvoyer l'e-mail",
       "emailResent": "E-mail renvoyé",
       "newDriver": "Nouveau Chauffeur",
