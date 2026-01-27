@@ -75,10 +75,13 @@ export function useTestimonials() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Only show section if visibility is confirmed true (not during loading)
+  const isVisible = visibilityQuery.isSuccess ? visibilityQuery.data : false;
+
   return {
     testimonials: testimonialsQuery.data || [],
-    isLoading: testimonialsQuery.isLoading,
-    isVisible: visibilityQuery.data ?? true,
+    isLoading: testimonialsQuery.isLoading || visibilityQuery.isLoading,
+    isVisible,
     isEmpty: !testimonialsQuery.isLoading && (testimonialsQuery.data?.length ?? 0) === 0,
   };
 }
