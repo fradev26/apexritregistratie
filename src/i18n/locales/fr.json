@@ -154,15 +154,123 @@
   },
   "hero": {
     "tagline": "Enregistrement automatique des trajets Chiron",
-    "headline1": "L'enregistrement Chiron est obligatoire.",
-    "headline2": "Nous garantissons votre conformité.",
-    "subtext": "Chaque exploitant de taxi flamand doit enregistrer ses trajets via Chiron. APEX Tracker automatise tout — validé, fiable, sans travail manuel.",
-    "ctaPrimary": "Démarrer l'essai gratuit",
+    "targetAudience": "Pour les gérants, planificateurs et gestionnaires de flotte",
+    "headline1": "L'enregistrement des trajets est obligatoire.",
+    "headline2": "Les amendes d'inspection sont évitables.",
+    "subtext": "APEX Tracker automatise votre enregistrement Chiron légal. Pas de travail manuel, pas d'erreurs, pas de stress lors des contrôles.",
+    "ctaPrimary": "Rendez votre enregistrement à l'épreuve des contrôles",
     "ctaSecondary": "+32 495 81 60 06",
     "warning": {
       "prefix": "Attention :",
-      "content": "La non-conformité risque des amendes jusqu'à 500€ par trajet et la suspension de votre licence."
+      "content": "Sans enregistrement correct : 250€-500€ par trajet, suspension possible de votre licence."
     }
+  },
+  "trustBar": {
+    "belgian": "Entreprise belge",
+    "gdpr": "Conforme RGPD",
+    "sla": "SLA 99,5%",
+    "chiron": "API Chiron",
+    "encryption": "AES-256",
+    "rides": "trajets enregistrés",
+    "sanctions": "sanctions pour clients",
+    "vehicles": "véhicules actifs"
+  },
+  "targetAudience": {
+    "label": "APEX Tracker est conçu pour",
+    "owner": "Gérants",
+    "ownerDesc": "qui veulent la conformité sans tracas",
+    "planner": "Planificateurs",
+    "plannerDesc": "qui ont besoin de visibilité",
+    "fleet": "Gestionnaires de flotte",
+    "fleetDesc": "qui veulent le contrôle"
+  },
+  "managerWorkflow": {
+    "badge": "Tableau de bord Manager",
+    "title": "Votre Tableau de Bord, Votre Contrôle",
+    "subtitle": "Tout ce dont vous avez besoin pour rester conforme et gérer efficacement votre flotte",
+    "button": "Voir le Tableau de Bord Manager",
+    "screenshotAlt": "Tableau de bord APEX Tracker Manager",
+    "features": {
+      "realtime": {
+        "title": "Aperçu en temps réel",
+        "description": "Voyez tous les trajets en direct, statut inclus"
+      },
+      "personnel": {
+        "title": "Gestion du personnel",
+        "description": "Ajoutez des chauffeurs, affectez des véhicules"
+      },
+      "audit": {
+        "title": "Export prêt pour l'audit",
+        "description": "Téléchargez la liste des trajets pour les contrôles"
+      },
+      "alerts": {
+        "title": "Alertes & notifications",
+        "description": "Soyez averti des arrêts oubliés"
+      },
+      "revenue": {
+        "title": "Rapports de revenus",
+        "description": "Insights quotidiens et hebdomadaires"
+      },
+      "documents": {
+        "title": "Gestion des documents",
+        "description": "Notifications d'expiration automatiques"
+      }
+    }
+  },
+  "driverApp": {
+    "badge": "Application Chauffeur",
+    "title": "Simple pour vos chauffeurs",
+    "description": "L'application chauffeur est délibérément minimaliste. Vos chauffeurs n'ont qu'à appuyer. Nous faisons le reste.",
+    "button": "Voir l'Application Chauffeur",
+    "screenshotAlt": "Application APEX Tracker Chauffeur",
+    "reassurance": "Vos chauffeurs n'ont qu'à appuyer. Nous faisons le reste.",
+    "features": {
+      "oneButton": "Grand bouton START/STOP",
+      "offline": "Fonctionne hors ligne",
+      "gps": "Suivi GPS automatique",
+      "noTraining": "Aucune formation nécessaire"
+    }
+  },
+  "caseStudy": {
+    "title": "Résultats chez nos clients",
+    "subtitle": "Résultats concrets après 3 mois d'utilisation",
+    "quote": "De 4 heures de saisie manuelle par semaine à entièrement automatique. Plus de stress lors des contrôles.",
+    "author": "Ahmed K.",
+    "role": "Gérant, Taxi Bruxelles",
+    "results": {
+      "fines": "amendes lors des contrôles",
+      "hours": "heures/mois économisées",
+      "savings": "d'amendes évitées"
+    }
+  },
+  "whyApex": {
+    "title": "Pourquoi APEX Tracker ?",
+    "subtitle": "Comparez et découvrez la différence",
+    "tableHeader": {
+      "feature": "Fonctionnalité",
+      "others": "Autres systèmes"
+    },
+    "features": {
+      "pricing": "Modèle tarifaire",
+      "dashboard": "Tableau de bord",
+      "support": "Support",
+      "offline": "Mode hors ligne",
+      "driverApp": "App chauffeur",
+      "startPrice": "Prix de départ"
+    },
+    "comparison": {
+      "perDriver": "Par chauffeur",
+      "perVehicle": "Par véhicule",
+      "registrationOnly": "Enregistrement seul",
+      "fullDashboard": "Gestion complète",
+      "basicSupport": "Support basique",
+      "belgianSupport": "Support belge",
+      "noOffline": "Non disponible",
+      "fullOffline": "Hors ligne complet",
+      "complex": "Complexe",
+      "simple": "Interface 1 bouton"
+    },
+    "note": "* Comparaison avec les alternatives courantes sur le marché flamand"
   },
   "navbar": {
     "howItWorks": "Comment ça marche",

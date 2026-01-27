@@ -154,15 +154,123 @@
   },
   "hero": {
     "tagline": "Automatische Chiron ritregistratie",
-    "headline1": "Chiron-ritregistratie is verplicht.",
-    "headline2": "Wij zorgen dat u compliant bent.",
-    "subtext": "Elke Vlaamse taxiexploitant moet ritten registreren via Chiron. APEX Tracker automatiseert dit volledig — gevalideerd, betrouwbaar, zonder handwerk.",
-    "ctaPrimary": "Start gratis proefperiode",
+    "targetAudience": "Voor zaakvoerders, planners en fleet managers",
+    "headline1": "Ritregistratie is verplicht.",
+    "headline2": "Inspectie-boetes zijn vermijdbaar.",
+    "subtext": "APEX Tracker automatiseert uw wettelijke Chiron-registratie. Geen handwerk, geen fouten, geen stress bij controles.",
+    "ctaPrimary": "Maak uw registratie inspectie-proof",
     "ctaSecondary": "+32 495 81 60 06",
     "warning": {
       "prefix": "Let op:",
-      "content": "Niet-naleving riskeert boetes tot €500 per rit en schorsing van uw exploitatievergunning."
+      "content": "Zonder correcte registratie: €250-€500 per rit, mogelijke schorsing van uw vergunning."
     }
+  },
+  "trustBar": {
+    "belgian": "Belgisch bedrijf",
+    "gdpr": "GDPR Compliant",
+    "sla": "99,5% SLA",
+    "chiron": "Chiron API",
+    "encryption": "AES-256",
+    "rides": "ritten geregistreerd",
+    "sanctions": "sancties bij klanten",
+    "vehicles": "actieve voertuigen"
+  },
+  "targetAudience": {
+    "label": "APEX Tracker is gebouwd voor",
+    "owner": "Zaakvoerders",
+    "ownerDesc": "die compliance willen zonder gedoe",
+    "planner": "Planners",
+    "plannerDesc": "die overzicht nodig hebben",
+    "fleet": "Fleet managers",
+    "fleetDesc": "die controle willen"
+  },
+  "managerWorkflow": {
+    "badge": "Manager Dashboard",
+    "title": "Uw Dashboard, Uw Controle",
+    "subtitle": "Alles wat u nodig heeft om compliant te blijven en uw vloot efficiënt te beheren",
+    "button": "Bekijk Manager Dashboard",
+    "screenshotAlt": "APEX Tracker Manager Dashboard",
+    "features": {
+      "realtime": {
+        "title": "Real-time overzicht",
+        "description": "Zie alle ritten live, inclusief status"
+      },
+      "personnel": {
+        "title": "Personeelsbeheer",
+        "description": "Voeg chauffeurs toe, wijs voertuigen toe"
+      },
+      "audit": {
+        "title": "Audit-ready export",
+        "description": "Download rittenlijst voor inspecties"
+      },
+      "alerts": {
+        "title": "Alerts & notificaties",
+        "description": "Krijg melding bij vergeten stops"
+      },
+      "revenue": {
+        "title": "Omzetrapportage",
+        "description": "Dagelijkse en wekelijkse inzichten"
+      },
+      "documents": {
+        "title": "Documentbeheer",
+        "description": "Verloopmeldingen automatisch"
+      }
+    }
+  },
+  "driverApp": {
+    "badge": "Chauffeur App",
+    "title": "Simpel voor uw chauffeurs",
+    "description": "De chauffeur app is bewust minimalistisch. Uw chauffeurs hoeven alleen te tikken. Wij doen de rest.",
+    "button": "Bekijk Driver App",
+    "screenshotAlt": "APEX Tracker Driver App",
+    "reassurance": "Uw chauffeurs hoeven alleen te tikken. Wij doen de rest.",
+    "features": {
+      "oneButton": "Grote START/STOP knop",
+      "offline": "Werkt volledig offline",
+      "gps": "Automatische GPS tracking",
+      "noTraining": "Geen training nodig"
+    }
+  },
+  "caseStudy": {
+    "title": "Resultaten bij onze klanten",
+    "subtitle": "Concrete resultaten na 3 maanden gebruik",
+    "quote": "Van 4 uur handmatige invoer per week naar volledig automatisch. Geen stress meer bij controles.",
+    "author": "Ahmed K.",
+    "role": "Zaakvoerder, Taxi Brussel",
+    "results": {
+      "fines": "boetes bij controles",
+      "hours": "uur/maand bespaard",
+      "savings": "aan boetes vermeden"
+    }
+  },
+  "whyApex": {
+    "title": "Waarom APEX Tracker?",
+    "subtitle": "Vergelijk en ontdek het verschil",
+    "tableHeader": {
+      "feature": "Functie",
+      "others": "Andere systemen"
+    },
+    "features": {
+      "pricing": "Prijsmodel",
+      "dashboard": "Dashboard",
+      "support": "Support",
+      "offline": "Offline modus",
+      "driverApp": "Chauffeur app",
+      "startPrice": "Startprijs"
+    },
+    "comparison": {
+      "perDriver": "Per chauffeur",
+      "perVehicle": "Per voertuig",
+      "registrationOnly": "Alleen registratie",
+      "fullDashboard": "Volledig beheer",
+      "basicSupport": "Basis support",
+      "belgianSupport": "Belgische support",
+      "noOffline": "Niet beschikbaar",
+      "fullOffline": "Volledige offline",
+      "complex": "Complex",
+      "simple": "1 knop interface"
+    },
+    "note": "* Vergelijking met gangbare alternatieven in de Vlaamse markt"
   },
   "navbar": {
     "howItWorks": "Hoe het werkt",

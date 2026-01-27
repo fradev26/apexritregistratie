@@ -2,15 +2,20 @@ import { useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Navbar from "@/components/onboarding/Navbar";
 import HeroSection from "@/components/onboarding/HeroSection";
+import TrustBar from "@/components/onboarding/TrustBar";
+import TargetAudienceBadge from "@/components/onboarding/TargetAudienceBadge";
 import InspectionTimeline from "@/components/onboarding/InspectionTimeline";
 import ProblemSection from "@/components/onboarding/ProblemSection";
 import SolutionSection from "@/components/onboarding/SolutionSection";
 import ChironExplainerSection from "@/components/onboarding/ChironExplainerSection";
 import WhatHappensWhenSection from "@/components/onboarding/WhatHappensWhenSection";
 import ResponsibilitySection from "@/components/onboarding/ResponsibilitySection";
+import ManagerWorkflowSection from "@/components/onboarding/ManagerWorkflowSection";
+import DriverAppSection from "@/components/onboarding/DriverAppSection";
 import StepsSection from "@/components/onboarding/StepsSection";
 import TestimonialsSection from "@/components/onboarding/TestimonialsSection";
-import FeaturesPreview from "@/components/onboarding/FeaturesPreview";
+import CaseStudySection from "@/components/onboarding/CaseStudySection";
+import WhyApexSection from "@/components/onboarding/WhyApexSection";
 import FAQSection from "@/components/onboarding/FAQSection";
 import PricingSection from "@/components/onboarding/PricingSection";
 import RegistrationForm from "@/components/onboarding/RegistrationForm";
@@ -49,45 +54,60 @@ const OnboardingPage = () => {
       
       {/* Content wrapper with max-width for desktop readability */}
       <div className="max-w-[1400px] mx-auto">
-        {/* 1. Hero - Legal problem first, company credentials */}
+        {/* 1. Hero - Beslisser-gericht, risicobesef */}
         <HeroSection onScrollToForm={scrollToForm} />
         
-        {/* 2. Inspection Timeline - What happens at control */}
+        {/* 2. Trust Bar - Logo's, certificeringen, live stats */}
+        <TrustBar />
+        
+        {/* 3. Target Audience - Expliciete doelgroep */}
+        <TargetAudienceBadge />
+        
+        {/* 4. Inspection Timeline - Risico visualisatie */}
         <InspectionTimeline />
         
-        {/* 3. Problem Section - Pain points with scenarios */}
+        {/* 5. Problem Section - Pijnpunten */}
         <ProblemSection />
         
-        {/* 4. Solution Section */}
+        {/* 6. Solution Section - APEX als oplossing */}
         <SolutionSection />
         
-        {/* 5. Technical Transparency - Chiron explainer */}
+        {/* 7. Manager Workflow - "Hoe U Controle Krijgt" */}
+        <ManagerWorkflowSection />
+        
+        {/* 8. Driver App - Verkleind, geruststellend */}
+        <DriverAppSection />
+        
+        {/* 9. Technical Transparency - Chiron explainer */}
         <ChironExplainerSection />
         
-        {/* 6. What happens when... scenarios */}
+        {/* 10. What happens when... scenarios */}
         <WhatHappensWhenSection />
         
-        {/* 7. Responsibility boundaries */}
+        {/* 11. Responsibility boundaries */}
         <ResponsibilitySection />
         
-        {/* 8. How It Works - Process steps */}
+        {/* 12. How It Works - Process steps */}
         <StepsSection />
         
-        {/* 9. Testimonials - Professional compliance outcomes */}
+        {/* 13. Case Study / Success Story */}
+        <CaseStudySection />
+        
+        {/* 14. Testimonials - Professional compliance outcomes */}
         <TestimonialsSection />
         
-        {/* 10. Features Preview - Outcome-focused */}
-        <FeaturesPreview />
+        {/* 15. Why APEX - Vergelijkingstabel */}
+        <WhyApexSection />
         
-        {/* 11. Pricing - Simplified */}
+        {/* 16. Pricing - Met differentiatie */}
         <PricingSection onScrollToForm={scrollToForm} />
         
-        {/* 12. FAQ - Extended with edge cases */}
+        {/* 17. FAQ - Uitgebreid met compliance */}
         <section id="faq">
           <FAQSection />
         </section>
         
-        {/* 13. Registration Form with Free Trial Badge */}
+        {/* 18. Registration Form with Free Trial Badge */}
         <section ref={formRef} className="px-4 sm:px-6 py-16 md:py-24">
           <div className="max-w-xl mx-auto">
             {/* Free Trial Banner */}
@@ -109,7 +129,7 @@ const OnboardingPage = () => {
         </section>
       </div>
       
-      {/* 14. Footer - Company credentials, legal links */}
+      {/* 19. Footer - Company credentials, legal links */}
       <Footer onScrollToForm={scrollToForm} />
       
       {/* Mobile Sticky CTA */}
