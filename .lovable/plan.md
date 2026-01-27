@@ -1,109 +1,225 @@
 
-# Plan: Jaarlijkse Korting Wijzigen van 17% naar 10%
 
-## Overzicht
+# Plan: APEX Tracker Landing Page Vertrouwensoptimalisatie
 
-De jaarlijkse prijzen moeten 10% goedkoper zijn dan de maandelijkse prijzen, zowel in de copywriting op de website als in Stripe. Momenteel staat alles op 17%.
+## Samenvatting
 
----
-
-## Prijsberekening (10% korting)
-
-| Tier | Maandelijks | Jaarlijks per maand | Jaarlijks totaal |
-|------|-------------|---------------------|------------------|
-| Starter | €69,95 | €62,955 | €755,46/jaar |
-| Team | €59,95 | €53,955 | €647,46/jaar |
-| Professional | €49,95 | €44,955 | €539,46/jaar |
-| Enterprise | €39,95 | €35,955 | €431,46/jaar |
+Dit plan pakt de 5 kritieke vertrouwensproblemen aan die zijn geidentificeerd: (1) gebrek aan autoriteit/legitimatie, (2) holle marketingclaims, (3) ontbrekende sociale bewijslast, (4) geen zichtbare afzender, en (5) te marketing-gedreven positionering. Het resultaat is een landingspagina die vertrouwen uitstraalt als compliance-partner in plaats van generieke SaaS-tool.
 
 ---
 
-## Onderdeel 1: Copywriting Aanpassingen
+## Fase 1: Bedrijfsidentiteit & Autoriteit Toevoegen
 
-### Bestanden die worden aangepast
+### 1.1 Nieuwe "Over Ons" Sectie Creeren
 
-| Bestand | Wijziging |
-|---------|-----------|
-| `src/components/onboarding/PricingSection.tsx` | `yearlyDiscount = 0.17` → `yearlyDiscount = 0.10` |
-| `src/components/manager/tabs/SubscriptionTab.tsx` | `YEARLY_DISCOUNT = 0.17` → `YEARLY_DISCOUNT = 0.10` en Badge `-17%` → `-10%` |
+**Wat:** Een prominente sectie direct na de hero met:
+- Bedrijfsnaam, adres, KBO-nummer, BTW-nummer
+- Korte beschrijving van het team/oprichters
+- "Gevestigd in Belgie" met Belgische vlag icoon
 
-### i18n Locale Bestanden (NL, EN, FR)
+**Waarom:** Geeft direct antwoord op "wie zit hierachter?" - cruciaal voor een compliance-product.
 
-| Bestand | Key | Oude waarde | Nieuwe waarde |
-|---------|-----|-------------|---------------|
-| `src/i18n/locales/nl.json` | `pricing.savePercent` | "Bespaar 17%" | "Bespaar 10%" |
-| `src/i18n/locales/nl.json` | `manager.payment.yearlyDiscount` | "Jaarlijkse korting (17%)" | "Jaarlijkse korting (10%)" |
-| `src/i18n/locales/nl.json` | `manager.subscription.yearlyDiscountSaving` | "17% jaarkorting besparing" | "10% jaarkorting besparing" |
-| `src/i18n/locales/en.json` | `pricing.savePercent` | "Save 17%" | "Save 10%" |
-| `src/i18n/locales/en.json` | `manager.payment.yearlyDiscount` | "Yearly discount (17%)" | "Yearly discount (10%)" |
-| `src/i18n/locales/en.json` | `manager.subscription.yearlyDiscountSaving` | "17% annual discount saving" | "10% annual discount saving" |
-| `src/i18n/locales/fr.json` | `pricing.savePercent` | "Économisez 17%" | "Économisez 10%" |
-| `src/i18n/locales/fr.json` | `manager.payment.yearlyDiscount` | "Réduction annuelle (17%)" | "Réduction annuelle (10%)" |
-| `src/i18n/locales/fr.json` | `manager.subscription.yearlyDiscountSaving` | "Économie de 17% annuelle" | "Économie de 10% annuelle" |
+**Componenten:**
+- Nieuw bestand: `src/components/onboarding/CompanyInfoSection.tsx`
+- Nieuwe i18n keys in alle locale bestanden
+
+### 1.2 Footer Uitbreiden met Bedrijfsgegevens
+
+**Wat:** Footer aanpassen met:
+- Volledig bedrijfsadres
+- KBO/BTW-nummers
+- "Belgisch bedrijf" badge
 
 ---
 
-## Onderdeel 2: Stripe Prijzen Aanpassen
+## Fase 2: Sociale Bewijslast & Realtime Statistieken
 
-De huidige Stripe prijzen zijn incorrect geconfigureerd. De jaarlijkse `price_id`'s verwijzen naar producten met verkeerde prijzen.
+### 2.1 Live Statistieken Counter Component
 
-### Optie A: Nieuwe Live Producten via Stripe API (Aanbevolen)
+**Wat:** Vervang de huidige statische "100%" en "0" metrics door dynamische, echte cijfers:
 
-Zodra je de **live Stripe secret key** hebt geconfigureerd, maak ik 4 nieuwe jaarlijkse producten aan met de correcte prijzen:
+```
++-------------------+-------------------+-------------------+
+|   19.500+         |   20+             |   4               |
+|   Ritten          |   Voertuigen      |   Bedrijven       |
+|   geregistreerd   |   actief          |   vertrouwen ons  |
++-------------------+-------------------+-------------------+
+```
 
-| Product | Jaarlijkse prijs per voertuig | Berekening |
-|---------|------------------------------|------------|
-| APEX Starter Yearly | €755,46/jaar | €69,95 × 12 × 0.90 |
-| APEX Team Yearly | €647,46/jaar | €59,95 × 12 × 0.90 |
-| APEX Professional Yearly | €539,46/jaar | €49,95 × 12 × 0.90 |
-| APEX Enterprise Yearly | €431,46/jaar | €39,95 × 12 × 0.90 |
+**Technisch:**
+- Nieuwe Edge Function: `get-public-stats` (anoniem toegankelijk, gecached)
+- Hook: `usePublicStats.ts` met React Query
+- Component update: `SocialProofSection.tsx`
 
-### Edge Function Update
+**Waarom:** Echte cijfers zijn 10x overtuigender dan marketing-claims.
 
-Na het aanmaken van de live producten update ik `supabase/functions/create-checkout/index.ts`:
+### 2.2 Testimonials Sectie (Placeholder-ready)
 
-```text
-Regels 52-86: PRICING_TIERS_YEARLY
-- Nieuwe price_id's invoegen
-- Commentaar updaten naar "10% discount"
-- price_per_vehicle waarden bijwerken
+**Wat:** Nieuwe sectie met ruimte voor klantquotes, voorlopig met:
+- 2-3 geanonimiseerde testimonials ("Taxibedrijf in Antwerpen")
+- Quote-stijl met avatar placeholder
+- Later uit te breiden met echte klantlogo's
+
+**Componenten:**
+- Nieuw: `src/components/onboarding/TestimonialsSection.tsx`
+
+---
+
+## Fase 3: Chiron & Compliance Authoriteit
+
+### 3.1 "Hoe Werkt de Chiron-Integratie" Explainer
+
+**Wat:** Technische maar toegankelijke uitleg:
+- Diagram: App -> APEX API -> Chiron API -> Vlaamse Overheid
+- Uitleg van vertrek/aankomst berichten
+- Offline-sync flow visualisatie
+- Foutafhandeling ("Wat als er iets misgaat?")
+
+**Component:** Nieuw `ChironExplainerSection.tsx`
+
+### 3.2 Compliance Garantie Banner
+
+**Wat:** Prominente banner met:
+- "Aansprakelijkheid & Garantie" uitleg
+- Link naar SLA (99,5% uptime)
+- Link naar DPA (GDPR)
+- Encryptie details (AES-256, TLS 1.3)
+
+**Waarom:** Beantwoordt de vraag "wat als dit fout gaat bij een controle?"
+
+---
+
+## Fase 4: Claims Onderbouwen
+
+### 4.1 "100% Compliant" Claim Herformuleren
+
+**Huidige tekst:**
+> "100% Chiron API compliant"
+
+**Nieuwe tekst:**
+> "Elke rit automatisch geregistreerd bij Chiron conform Vlaams Decreet individueel bezoldigd personenvervoer"
+
+### 4.2 Specifieke Features Met Context
+
+| Huidige claim | Nieuwe onderbouwde versie |
+|---------------|---------------------------|
+| "Error-free" | "Automatische validatie van ritgegevens voor verzending" |
+| "No stress" | "Eenvoudige setup in 3 stappen, wij begeleiden u" |
+| "100% compliant" | "Gecertificeerde Chiron API-integratie" |
+
+### 4.3 FAQ Uitbreiden met Edge Cases
+
+Nieuwe vragen toevoegen:
+- "Wat gebeurt er als de Chiron-API onbereikbaar is?"
+- "Wie is aansprakelijk bij een registratiefout?"
+- "Wat als een chauffeur offline een rit registreert?"
+- "Hoe lang worden mijn gegevens bewaard?"
+
+---
+
+## Fase 5: Pagina-Structuur Herorganiseren
+
+### 5.1 Nieuwe Sectie-Volgorde
+
+```
+1. Hero (korter, focus op value prop)
+2. Bedrijfsinfo + Trust Badges (nieuw)
+3. Live Statistieken (herzien)
+4. Probleem Sectie (behouden)
+5. Oplossing + Chiron Uitleg (uitgebreid)
+6. Testimonials (nieuw)
+7. Hoe Het Werkt (behouden)
+8. Pricing (behouden)
+9. FAQ (uitgebreid)
+10. Registratie Formulier
+11. Footer (uitgebreid)
+```
+
+### 5.2 Hero Simplificeren
+
+- Verwijder prijsvermelding uit hero (cognitieve overload)
+- Behoud 1 primaire CTA
+- Voeg bedrijfsidentificatie toe
+
+---
+
+## Fase 6: Visuele Autoriteit
+
+### 6.1 Trust Badges Bar
+
+Nieuwe horizontale bar met:
+- Belgische vlag + "Belgisch bedrijf"
+- GDPR badge
+- SSL/Encryptie badge
+- "99,5% Uptime SLA" badge
+- Chiron API badge (indien officieel)
+
+### 6.2 Documentatie Links Prominenter
+
+Links naar juridische pagina's (SLA, DPA, Privacy) prominenter in:
+- Hero sectie (klein)
+- Footer (al aanwezig)
+- FAQ antwoorden
+
+---
+
+## Technische Implementatie Details
+
+### Nieuwe Bestanden
+
+1. `src/components/onboarding/CompanyInfoSection.tsx`
+2. `src/components/onboarding/TestimonialsSection.tsx`
+3. `src/components/onboarding/ChironExplainerSection.tsx`
+4. `src/components/onboarding/TrustBadgesBar.tsx`
+5. `src/hooks/usePublicStats.ts`
+6. `supabase/functions/get-public-stats/index.ts`
+
+### Bestaande Bestanden Aanpassen
+
+1. `src/pages/OnboardingPage.tsx` - sectievolgorde
+2. `src/components/onboarding/HeroSection.tsx` - simplificeren
+3. `src/components/onboarding/SocialProofSection.tsx` - live stats
+4. `src/components/onboarding/Footer.tsx` - bedrijfsinfo
+5. `src/components/onboarding/FAQSection.tsx` - meer vragen
+6. `src/i18n/locales/nl.json` - nieuwe teksten
+7. `src/i18n/locales/en.json` - nieuwe teksten
+8. `src/i18n/locales/fr.json` - nieuwe teksten
+
+### Edge Function: get-public-stats
+
+```typescript
+// Retourneert publiek zichtbare, gecachede statistieken
+{
+  "total_rides": 19552,
+  "active_vehicles": 21,
+  "active_companies": 4,
+  "last_updated": "2025-01-27T12:00:00Z"
+}
 ```
 
 ---
 
-## Onderdeel 3: Jouw Actie Vereist
+## Prioriteitsvolgorde
 
-### Stap 1: Live Stripe Key
-1. Ga naar https://dashboard.stripe.com
-2. Zorg dat je **NIET** in test-modus bent
-3. Ga naar **Developers → API keys**
-4. Kopieer de **Secret key** (begint met `sk_live_...`)
-5. Geef deze aan mij om de `STRIPE_SECRET_KEY` secret te updaten
-
-### Stap 2: Webhook (optioneel maar aanbevolen)
-1. In Stripe Dashboard → Developers → Webhooks
-2. Endpoint: `https://sbehsnndszeamowstrya.supabase.co/functions/v1/stripe-webhook`
-3. Events selecteren: `customer.subscription.*`, `invoice.*`
-4. Kopieer de webhook signing secret
+| Prioriteit | Item | Impact | Effort |
+|------------|------|--------|--------|
+| 1 | Live statistieken | Hoog | Laag |
+| 2 | Bedrijfsinfo sectie | Hoog | Laag |
+| 3 | FAQ uitbreiden | Hoog | Laag |
+| 4 | Trust badges bar | Gemiddeld | Laag |
+| 5 | Claims herformuleren | Hoog | Laag |
+| 6 | Chiron explainer | Gemiddeld | Gemiddeld |
+| 7 | Testimonials sectie | Gemiddeld | Laag |
+| 8 | Hero simplificeren | Laag | Laag |
 
 ---
 
-## Samenvatting Wijzigingen
+## Resultaat
 
-| Categorie | Bestanden | Actie |
-|-----------|-----------|-------|
-| **Frontend Logica** | 2 componenten | 17% → 10% constante |
-| **i18n Teksten** | 3 locale bestanden | 9 vertalingen bijwerken |
-| **Stripe Producten** | Via API | 4 nieuwe jaarlijkse prijzen |
-| **Edge Function** | 1 bestand | Nieuwe price_id's |
-| **Secrets** | 1-2 secrets | Live keys configureren |
+Na implementatie zal de landingspagina:
+- Direct vertrouwen wekken door echte bedrijfsgegevens
+- Sociale bewijslast tonen met live cijfers
+- Compliance-autoriteit uitstralen door technische transparantie
+- Vragen beantwoorden voordat ze gesteld worden
+- Positioneren als compliance-partner, niet als generieke SaaS
 
----
-
-## Verificatie Na Implementatie
-
-- [ ] Website toont "Bespaar 10%" bij jaarlijkse toggle
-- [ ] Prijscalculator berekent correct met 10% korting
-- [ ] Manager dashboard toont "-10%" badge
-- [ ] Stripe checkout heeft correcte jaarlijkse prijzen
-- [ ] Geen "Sandbox" badge meer zichtbaar in checkout
