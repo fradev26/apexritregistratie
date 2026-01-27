@@ -1337,13 +1337,13 @@
     "messageTypes": {
       "departure": {
         "title": "Message de départ",
-        "description": "Au démarrage d'un trajet, la localisation GPS, l'horodatage et les données du véhicule sont envoyés immédiatement.",
-        "data": "GPS • Horodatage • Véhicule • Chauffeur"
+        "description": "Au démarrage d'un trajet, le numéro de trajet, la localisation GPS, l'horodatage, le véhicule et le chauffeur sont envoyés.",
+        "data": "N° trajet • GPS • Horodatage • Véhicule • Chauffeur"
       },
       "arrival": {
         "title": "Message d'arrivée",
-        "description": "À la fin d'un trajet, la localisation finale, la distance et le coût du trajet sont enregistrés.",
-        "data": "Localisation finale • Distance • Prix • Numéro de trajet"
+        "description": "À la fin d'un trajet, le numéro de trajet, la localisation GPS, l'horodatage, la distance et le coût sont enregistrés.",
+        "data": "N° trajet • GPS • Horodatage • Distance • Prix"
       }
     },
     "guarantees": {

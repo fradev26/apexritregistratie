@@ -13,11 +13,6 @@ const ChironExplainerSection = () => {
     },
     {
       icon: Server,
-      label: t('chironExplainer.steps.apexApi'),
-      description: t('chironExplainer.steps.apexApiDesc'),
-    },
-    {
-      icon: Server,
       label: t('chironExplainer.steps.chironApi'),
       description: t('chironExplainer.steps.chironApiDesc'),
     },
