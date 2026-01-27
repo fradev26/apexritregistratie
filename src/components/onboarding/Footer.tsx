@@ -144,6 +144,12 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             >
               {t('footer.status')}
             </Link>
+            <Link 
+              to="/chiron-wetgeving" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.chiron')}
+            </Link>
             <button
               onClick={showCookieConsentBanner}
               className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1"

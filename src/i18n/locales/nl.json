@@ -1401,6 +1401,95 @@
     "sla": "SLA",
     "dpa": "Verwerkersovereenkomst",
     "status": "Systeemstatus",
-    "belgianCompany": "Belgisch bedrijf"
+    "belgianCompany": "Belgisch bedrijf",
+    "chiron": "Chiron Wetgeving"
+  },
+  "chiron": {
+    "backToTop": "Naar boven",
+    "hero": {
+      "badge": "Vlaamse Wetgeving",
+      "title": "Chiron Ritregistratie: Wat U Moet Weten",
+      "subtitle": "Alles over de wettelijke verplichting voor taxi's en VVB-voertuigen in Vlaanderen om ritten digitaal te registreren via de Chiron API."
+    },
+    "cta": {
+      "register": "Start Registratie",
+      "startNow": "Start Nu Met APEX Tracker",
+      "officialInfo": "Officiële Overheidsinfo",
+      "contact": "Neem Contact Op",
+      "title": "Wordt Compliant Met APEX Tracker",
+      "subtitle": "Automatische Chiron-registratie voor uw volledige vloot. Setup in minder dan een uur."
+    },
+    "whatIs": {
+      "title": "Wat is de Chiron-verplichting?",
+      "description": "Chiron is het digitale platform van de Vlaamse overheid voor het registreren van ritten in het individueel bezoldigd personenvervoer (IBP). Sinds de invoering van het Vlaams Decreet IBP zijn alle taxi- en VVB-exploitanten verplicht om elke rit in realtime te melden aan dit systeem. Dit omvat het verzenden van een vertrekbericht bij aanvang en een aankomstbericht met kostprijs bij beëindiging van elke rit.",
+      "legalBasis": "Wettelijke basis",
+      "decree1": "Decreet van 29 maart 2019 betreffende het individueel bezoldigd personenvervoer",
+      "decree2": "Besluit van de Vlaamse Regering van 8 november 2019 tot uitvoering van het decreet",
+      "decree3": "Ministerieel besluit houdende de technische specificaties voor de Chiron-koppeling"
+    },
+    "whoMust": {
+      "title": "Wie moet voldoen aan de Chiron-verplichting?",
+      "mustComply": "Verplichte registratie voor",
+      "taxi": "Taxibedrijven met Vlaamse vergunning",
+      "vvb": "VVB-exploitanten (Verhuur met Bestuurder)",
+      "uber": "Uber-partners opererend in Vlaanderen",
+      "bolt": "Bolt-chauffeurs en partners",
+      "whatToRegister": "Wat moet geregistreerd worden?",
+      "departure": "Tijdstip en locatie van vertrek",
+      "arrival": "Tijdstip en locatie van aankomst",
+      "location": "GPS-coördinaten (latitude/longitude)",
+      "price": "Eindprijs van de rit"
+    },
+    "consequences": {
+      "title": "Wat gebeurt er bij niet-naleving?",
+      "intro": "De Vlaamse overheid kan bij controles boetes opleggen aan exploitanten die niet voldoen aan de registratieplicht. De sancties zijn progressief:",
+      "firstOffense": "Eerste overtreding",
+      "repeat": "Herhaalde overtredingen",
+      "suspension": "Schorsing",
+      "severe": "Bij ernstige of herhaalde overtredingen"
+    },
+    "howApex": {
+      "title": "Hoe helpt APEX Tracker?",
+      "intro": "APEX Tracker automatiseert de volledige Chiron-compliance zodat u zich kunt focussen op uw kernactiviteit: passagiers vervoeren.",
+      "feature1": {
+        "title": "Eén-klik registratie",
+        "desc": "Chauffeurs tikken alleen op 'Start Rit' en 'Einde Rit'. Alle technische communicatie met Chiron gebeurt automatisch op de achtergrond."
+      },
+      "feature2": {
+        "title": "Gevalideerde berichten",
+        "desc": "Elke rit wordt gevalideerd op volledigheid en correctheid voordat deze naar Chiron wordt verstuurd. Geen ongeldige berichten meer."
+      },
+      "feature3": {
+        "title": "Offline werken",
+        "desc": "Geen internetverbinding? Ritten worden lokaal opgeslagen en automatisch gesynchroniseerd zodra de verbinding terug is."
+      },
+      "feature4": {
+        "title": "Volledige audit trail",
+        "desc": "Elke verstuurde rit is traceerbaar met tijdstempel, Chiron-respons en bevestigingsnummer voor maximale transparantie bij controles."
+      }
+    },
+    "faq": {
+      "title": "Veelgestelde Vragen over Chiron",
+      "q1": {
+        "question": "Moet ik als kleine zelfstandige ook voldoen aan Chiron?",
+        "answer": "Ja, alle exploitanten met een Vlaamse IBP-vergunning moeten voldoen aan de Chiron-registratieplicht, ongeacht de grootte van het bedrijf. Dit geldt voor taxibedrijven, VVB-exploitanten en platformchauffeurs (Uber, Bolt)."
+      },
+      "q2": {
+        "question": "Wat als de Chiron-API tijdelijk onbereikbaar is?",
+        "answer": "APEX Tracker heeft een ingebouwde retry-mechanisme dat automatisch herprobeert tot 72 uur na de rit. Daarnaast slaat de offline-modus ritten lokaal op, zodat geen enkele rit verloren gaat."
+      },
+      "q3": {
+        "question": "Wie is aansprakelijk als een rit niet correct wordt geregistreerd?",
+        "answer": "Als exploitant blijft u eindverantwoordelijk voor correcte registratie. APEX Tracker biedt een 99,5% uptime SLA en volledige audit logs zodat u kunt aantonen dat u alles in het werk stelt om compliant te zijn."
+      },
+      "q4": {
+        "question": "Hoelang worden mijn ritgegevens bewaard?",
+        "answer": "Volgens de Vlaamse wetgeving moeten ritgegevens minimaal 5 jaar bewaard worden. Voor fiscale doeleinden geldt een bewaartermijn van 7 jaar. APEX Tracker houdt zich aan beide vereisten."
+      },
+      "q5": {
+        "question": "Kan ik mijn bestaande dispatch-systeem koppelen aan APEX Tracker?",
+        "answer": "Ja, APEX Tracker biedt een API waarmee uw bestaande systemen automatisch ritten kunnen registreren. Neem contact op voor integratie-ondersteuning."
+      }
+    }
   }
 }
