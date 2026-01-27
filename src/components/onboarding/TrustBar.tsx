@@ -55,16 +55,6 @@ const TrustBar = () => {
                 {t('trustBar.sanctions', 'sancties bij klanten')}
               </p>
             </div>
-            <div className="text-center hidden sm:block">
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-2xl md:text-3xl font-bold text-foreground">
-                  {stats.active_vehicles || '0'}+
-                </span>
-              </div>
-              <p className="text-xs md:text-sm text-muted-foreground mt-1">
-                {t('trustBar.vehicles', 'actieve voertuigen')}
-              </p>
-            </div>
           </div>
         )}
 
