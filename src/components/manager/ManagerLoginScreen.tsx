@@ -5,19 +5,41 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Lock, Mail, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Lock, Mail, AlertCircle, ArrowLeft, Building2, User, Phone, Shield } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
+import { PasswordRequirements } from '@/components/ui/password-requirements';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 import apexLogo from '@/assets/apex-logo.png';
 
 export function ManagerLoginScreen() {
   const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
+  
+  // Login state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { signIn } = useAuthContext();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Registration state
+  const [regData, setRegData] = useState({
+    companyName: '',
+    kboNumber: '',
+    btwNumber: '',
+    contactName: '',
+    contactEmail: '',
+    contactPhone: '',
+    password: '',
+  });
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [regError, setRegError] = useState('');
+  const [isRegistering, setIsRegistering] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     
@@ -39,6 +61,87 @@ export function ManagerLoginScreen() {
     }
   };
 
+  const validatePassword = (pwd: string): boolean => {
+    return pwd.length >= 8 && 
+           /[A-Z]/.test(pwd) && 
+           /[a-z]/.test(pwd) && 
+           /[0-9]/.test(pwd);
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRegError('');
+
+    // Validation
+    if (!regData.companyName || !regData.kboNumber || !regData.contactName || !regData.contactEmail || !regData.password) {
+      setRegError(t('auth.fillAllFields'));
+      return;
+    }
+
+    if (!validatePassword(regData.password)) {
+      setRegError(t('auth.resetPasswordPage.validation.minLength'));
+      return;
+    }
+
+    if (!termsAccepted) {
+      setRegError(t('auth.manager.acceptTerms'));
+      return;
+    }
+
+    setIsRegistering(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-manager-user', {
+        body: {
+          companyName: regData.companyName,
+          kboNumber: regData.kboNumber,
+          btwNumber: regData.btwNumber || null,
+          contactName: regData.contactName,
+          contactEmail: regData.contactEmail,
+          contactPhone: regData.contactPhone || null,
+          password: regData.password,
+        },
+      });
+
+      if (error) {
+        console.error('Registration error:', error);
+        setRegError(error.message || t('auth.errorOccurred'));
+        return;
+      }
+
+      if (data?.error) {
+        setRegError(data.error);
+        return;
+      }
+
+      // Success - show toast and switch to login tab
+      toast({
+        title: t('auth.manager.registrationSuccess'),
+        description: t('auth.manager.registrationSuccessDesc'),
+      });
+
+      // Pre-fill email in login form
+      setEmail(regData.contactEmail);
+      setActiveTab('login');
+
+      // Reset registration form
+      setRegData({
+        companyName: '',
+        kboNumber: '',
+        btwNumber: '',
+        contactName: '',
+        contactEmail: '',
+        contactPhone: '',
+        password: '',
+      });
+      setTermsAccepted(false);
+    } catch (err) {
+      console.error('Registration error:', err);
+      setRegError(t('auth.errorOccurred'));
+    } finally {
+      setIsRegistering(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
       <div className="absolute top-12 mt-safe left-4">
@@ -56,58 +159,216 @@ export function ManagerLoginScreen() {
           <p className="text-muted-foreground mt-2">{t('auth.manager.subtitle')}</p>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">{t('common.email')}</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder={t('auth.manager.placeholder')}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'login' | 'register')}>
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="login">{t('auth.manager.tabLogin')}</TabsTrigger>
+              <TabsTrigger value="register">{t('auth.manager.tabRegister')}</TabsTrigger>
+            </TabsList>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">{t('common.password')}</Label>
-                <Link 
-                  to="/forgot-password?return=/manager" 
-                  className="text-sm text-primary hover:underline"
-                >
-                  {t('auth.forgotPassword')}
-                </Link>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
+            <TabsContent value="login">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="login-email">{t('common.email')}</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="login-email"
+                      type="email"
+                      placeholder={t('auth.manager.placeholder')}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="pl-10"
+                      disabled={isLoading}
+                    />
+                  </div>
+                </div>
 
-            {error && (
-              <div className="flex items-center gap-2 text-destructive text-sm">
-                <AlertCircle className="h-4 w-4" />
-                <span>{error}</span>
-              </div>
-            )}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="login-password">{t('common.password')}</Label>
+                    <Link 
+                      to="/forgot-password?return=/manager" 
+                      className="text-sm text-primary hover:underline"
+                    >
+                      {t('auth.forgotPassword')}
+                    </Link>
+                  </div>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="login-password"
+                      type="password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="pl-10"
+                      disabled={isLoading}
+                    />
+                  </div>
+                </div>
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? t('auth.loggingIn') : t('auth.signIn')}
-            </Button>
-          </form>
+                {error && (
+                  <div className="flex items-center gap-2 text-destructive text-sm">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? t('auth.loggingIn') : t('auth.signIn')}
+                </Button>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="register">
+              <form onSubmit={handleRegister} className="space-y-4">
+                {/* Company Info */}
+                <div className="space-y-2">
+                  <Label htmlFor="reg-company">{t('registration.companyName')} *</Label>
+                  <div className="relative">
+                    <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="reg-company"
+                      type="text"
+                      placeholder={t('registration.companyNamePlaceholder')}
+                      value={regData.companyName}
+                      onChange={(e) => setRegData({ ...regData, companyName: e.target.value })}
+                      className="pl-10"
+                      disabled={isRegistering}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="reg-kbo">{t('registration.kboNumber')} *</Label>
+                    <Input
+                      id="reg-kbo"
+                      type="text"
+                      placeholder="0123.456.789"
+                      value={regData.kboNumber}
+                      onChange={(e) => setRegData({ ...regData, kboNumber: e.target.value })}
+                      disabled={isRegistering}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="reg-btw">{t('registration.btwNumber')}</Label>
+                    <Input
+                      id="reg-btw"
+                      type="text"
+                      placeholder="BE0123.456.789"
+                      value={regData.btwNumber}
+                      onChange={(e) => setRegData({ ...regData, btwNumber: e.target.value })}
+                      disabled={isRegistering}
+                    />
+                  </div>
+                </div>
+
+                {/* Contact Info */}
+                <div className="space-y-2">
+                  <Label htmlFor="reg-name">{t('registration.contactName')} *</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="reg-name"
+                      type="text"
+                      placeholder={t('registration.contactNamePlaceholder')}
+                      value={regData.contactName}
+                      onChange={(e) => setRegData({ ...regData, contactName: e.target.value })}
+                      className="pl-10"
+                      disabled={isRegistering}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-email">{t('common.email')} *</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="reg-email"
+                      type="email"
+                      placeholder={t('auth.manager.placeholder')}
+                      value={regData.contactEmail}
+                      onChange={(e) => setRegData({ ...regData, contactEmail: e.target.value })}
+                      className="pl-10"
+                      disabled={isRegistering}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-phone">{t('common.phone')}</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="reg-phone"
+                      type="tel"
+                      placeholder="+32 495 12 34 56"
+                      value={regData.contactPhone}
+                      onChange={(e) => setRegData({ ...regData, contactPhone: e.target.value })}
+                      className="pl-10"
+                      disabled={isRegistering}
+                    />
+                  </div>
+                </div>
+
+                {/* Password */}
+                <div className="space-y-2">
+                  <Label htmlFor="reg-password">{t('common.password')} *</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="reg-password"
+                      type="password"
+                      placeholder="••••••••"
+                      value={regData.password}
+                      onChange={(e) => setRegData({ ...regData, password: e.target.value })}
+                      className="pl-10"
+                      disabled={isRegistering}
+                    />
+                  </div>
+                  <PasswordRequirements password={regData.password} className="mt-2" />
+                </div>
+
+                {/* Terms */}
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="reg-terms"
+                    checked={termsAccepted}
+                    onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                    disabled={isRegistering}
+                  />
+                  <label htmlFor="reg-terms" className="text-sm text-muted-foreground leading-tight">
+                    {t('registration.termsPrefix')}{' '}
+                    <Link to="/terms" className="text-primary hover:underline" target="_blank">
+                      {t('registration.termsLink')}
+                    </Link>{' '}
+                    {t('registration.termsAnd')}{' '}
+                    <Link to="/privacy" className="text-primary hover:underline" target="_blank">
+                      {t('registration.privacyLink')}
+                    </Link>
+                  </label>
+                </div>
+
+                {regError && (
+                  <div className="flex items-center gap-2 text-destructive text-sm">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>{regError}</span>
+                  </div>
+                )}
+
+                <Button type="submit" className="w-full" disabled={isRegistering}>
+                  {isRegistering ? t('common.saving') : t('auth.manager.registerButton')}
+                </Button>
+
+                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <Shield className="h-3 w-3" />
+                  <span>{t('registration.sslSecure')}</span>
+                </div>
+              </form>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>

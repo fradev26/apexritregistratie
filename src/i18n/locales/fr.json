@@ -80,11 +80,19 @@
     "loggingIn": "Connexion...",
     "manager": {
       "subtitle": "Connectez-vous avec votre compte manager",
-      "placeholder": "manager@entreprise.be"
+      "placeholder": "manager@entreprise.be",
+      "tabLogin": "Connexion",
+      "tabRegister": "S'inscrire",
+      "registerButton": "Créer un compte",
+      "acceptTerms": "Vous devez accepter les conditions",
+      "registrationSuccess": "Compte créé !",
+      "registrationSuccessDesc": "Vous pouvez maintenant vous connecter avec votre e-mail et mot de passe."
     },
     "driver": {
       "subtitle": "Connectez-vous avec votre compte chauffeur",
-      "placeholder": "chauffeur@entreprise.be"
+      "placeholder": "chauffeur@entreprise.be",
+      "noAccountTitle": "Pas encore d'identifiants ?",
+      "noAccountMessage": "Les comptes chauffeur sont créés par votre manager. Contactez l'administrateur de votre entreprise pour obtenir l'accès."
     },
     "admin": {
       "title": "APEX Tracker Admin",

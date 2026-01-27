@@ -80,11 +80,19 @@
     "loggingIn": "Signing in...",
     "manager": {
       "subtitle": "Sign in with your manager account",
-      "placeholder": "manager@company.be"
+      "placeholder": "manager@company.be",
+      "tabLogin": "Login",
+      "tabRegister": "Register",
+      "registerButton": "Create account",
+      "acceptTerms": "You must accept the terms",
+      "registrationSuccess": "Account created!",
+      "registrationSuccessDesc": "You can now log in with your email and password."
     },
     "driver": {
       "subtitle": "Sign in with your driver account",
-      "placeholder": "driver@company.be"
+      "placeholder": "driver@company.be",
+      "noAccountTitle": "No login credentials yet?",
+      "noAccountMessage": "Driver accounts are created by your manager. Contact your company administrator for access."
     },
     "admin": {
       "title": "APEX Tracker Admin",
