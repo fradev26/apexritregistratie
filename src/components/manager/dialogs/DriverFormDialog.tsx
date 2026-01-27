@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -98,52 +99,54 @@ export function DriverFormDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>
+    <Drawer open={open} onOpenChange={onClose}>
+      <DrawerContent className="max-h-[85vh]">
+        <DrawerHeader>
+          <DrawerTitle>
             {driver ? t('manager.personnel.editDriver') : t('manager.personnel.newDriver')}
-          </DialogTitle>
-        </DialogHeader>
+          </DrawerTitle>
+        </DrawerHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">{t('manager.personnel.name')} *</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
+        <ScrollArea className="px-4 pb-6 max-h-[calc(85vh-80px)]">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">{t('manager.personnel.name')} *</Label>
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">{t('manager.personnel.email')} *</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pass">{t('manager.personnel.driverPass')} *</Label>
+                <Input
+                  id="pass"
+                  value={bestuurderspasnummer}
+                  onChange={(e) => setBestuurderspasnummer(e.target.value)}
+                  placeholder="123456789"
+                  required
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">{t('manager.personnel.email')} *</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pass">{t('manager.personnel.driverPass')} *</Label>
-              <Input
-                id="pass"
-                value={bestuurderspasnummer}
-                onChange={(e) => setBestuurderspasnummer(e.target.value)}
-                placeholder="123456789"
-                required
-              />
-            </div>
-          </div>
 
-          <Button type="submit" disabled={isSaving} className="w-full">
-            {isSaving ? t('common.saving') : t('common.save')}
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <Button type="submit" disabled={isSaving} className="w-full">
+              {isSaving ? t('common.saving') : t('common.save')}
+            </Button>
+          </form>
+        </ScrollArea>
+      </DrawerContent>
+    </Drawer>
   );
 }
