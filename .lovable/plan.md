@@ -1,52 +1,79 @@
 
-# iOS PWA Safe Area Glitch Oplossen
 
-## Probleem
+# Verwijder Alle Demo Referenties
 
-Wanneer de landingspagina wordt toegevoegd aan het iPhone thuisscherm (PWA standalone modus), ontstaat er een visuele glitch:
-- Grote lege ruimte tussen de navbar en de hero content
-- De navbar overlapt met de iOS statusbalk (tijd, signaal, batterij)
+## Overzicht
 
-## Oorzaak
+De gebruiker wil alle verwijzingen naar "demo" verwijderen van de landingspagina, inclusief de mobiele sticky CTA-balk onderaan.
 
-1. **Navbar** staat op `fixed top-0` zonder rekening te houden met de iOS safe area inset
-2. **HeroSection** heeft `pt-24` voor navbar-ruimte, maar in PWA modus komt daar de safe area inset (~47px) bovenop
-3. `apple-mobile-web-app-status-bar-style: black-translucent` laat content onder de statusbalk schuiven
+## Te Wijzigen Onderdelen
 
-## Oplossing
+### 1. MobileStickyCTA Component Verwijderen
 
-### 1. Navbar.tsx - Safe area toevoegen
+De mobiele sticky CTA-balk onderaan het scherm (zichtbaar in de screenshot met "demoRequest.submit") wordt volledig verwijderd.
 
-De navbar moet de iOS safe area respecteren zodat deze niet onder de statusbalk valt:
+| Actie | Bestand |
+|-------|---------|
+| Verwijder component | `src/components/onboarding/MobileStickyCTA.tsx` |
+| Verwijder import & gebruik | `src/pages/OnboardingPage.tsx` |
 
-```tsx
-// Voeg pt-safe toe aan de nav element
-<nav 
-  className={`fixed top-0 left-0 right-0 z-40 pt-safe transition-all duration-300 ...`}
->
+### 2. Footer CTA Tekst Aanpassen
+
+De footer bevat "Vraag een demo aan" als CTA tekst.
+
+| Huidige tekst | Nieuwe tekst |
+|---------------|--------------|
+| "Vraag een demo aan" | "Start uw proefperiode" |
+
+### 3. Contact Onderwerp Aanpassen
+
+In het contactformulier staat "Demo aanvragen" als onderwerp optie.
+
+| Huidige tekst | Nieuwe tekst |
+|---------------|--------------|
+| "Demo aanvragen" | "Proefperiode starten" |
+
+## Technische Wijzigingen
+
+### Bestand 1: `src/pages/OnboardingPage.tsx`
+- Verwijder import van `MobileStickyCTA`
+- Verwijder de `<MobileStickyCTA>` component uit de JSX
+
+### Bestand 2: `src/components/onboarding/MobileStickyCTA.tsx`
+- Verwijder het complete bestand (niet meer nodig)
+
+### Bestand 3: `src/i18n/locales/nl.json`
+- Wijzig `footer.registerNow`: "Vraag een demo aan" → "Start uw proefperiode"
+- Wijzig `contact.subjects.demo`: "Demo aanvragen" → "Proefperiode starten"
+
+### Bestand 4: `src/i18n/locales/en.json`
+- Wijzig `footer.registerNow` equivalent
+- Wijzig `contact.subjects.demo` equivalent
+
+### Bestand 5: `src/i18n/locales/fr.json`
+- Wijzig `footer.registerNow` equivalent
+- Wijzig `contact.subjects.demo` equivalent
+
+## Visueel Resultaat
+
+**Voor:**
+```
+┌────────────────────────────────┐
+│  [Pagina content]              │
+├────────────────────────────────┤
+│  [demoRequest.submit →]  [WA]  │  ← Sticky balk
+└────────────────────────────────┘
 ```
 
-### 2. HeroSection.tsx - Padding aanpassen
-
-De hero sectie moet rekening houden met zowel de navbar hoogte als de safe area:
-
-```tsx
-// Wijzig pt-24 naar een waarde die werkt in beide contexten
-// Gebruik pt-20 (80px) als basis, de navbar is 64px + pt-safe zorgt voor safe area
-<section className="relative min-h-[85vh] md:min-h-[80vh] flex flex-col items-center justify-center px-4 sm:px-6 py-20 pt-20">
+**Na:**
+```
+┌────────────────────────────────┐
+│  [Pagina content]              │
+│                          [WA]  │  ← Alleen WhatsApp knop
+└────────────────────────────────┘
 ```
 
-De `pt-safe` op de navbar voegt automatisch de iOS safe area toe (alleen wanneer nodig), dus de hero heeft geen extra compensatie nodig.
+## Opmerking
 
-## Technische Details
+De sticky CTA was bedoeld om mobiele gebruikers naar het registratieformulier te leiden, maar aangezien de strategie nu focust op een directe free trial flow (zie memory), is deze extra CTA niet meer nodig. De primaire CTA in de hero sectie en de WhatsApp button blijven beschikbaar voor conversie.
 
-| Bestand | Wijziging |
-|---------|-----------|
-| `src/components/onboarding/Navbar.tsx` | `pt-safe` toevoegen aan nav element |
-| `src/components/onboarding/HeroSection.tsx` | `pt-24` wijzigen naar `pt-20` |
-
-## Resultaat
-
-- In normale browser: Navbar start op top-0, geen extra padding
-- In iOS PWA: Navbar krijgt automatisch padding voor safe area
-- Hero sectie heeft consistente afstand tot navbar in beide contexten
