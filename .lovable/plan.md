@@ -1,430 +1,248 @@
 
-# Website Optimalisatie APEX Tracker - Beslisser-Gerichte Conversie
+# 7-Daagse Trial Integratie met Stripe
 
-## Analyse Huidige Situatie
+## Overzicht
 
-### Sterke Punten
-- Goede technische basis met i18n ondersteuning
-- Bestaande secties voor inspectie-risico's en compliance
-- Chiron explainer met technische transparantie
-- FAQ en testimonials al aanwezig
-- "Wat als" scenario's voor edge cases
+De 7-daagse gratis proefperiode moet volledig via Stripe worden afgehandeld. Dit betekent:
 
-### Problemen Geïdentificeerd
-1. **Hero spreekt niet expliciet beslissers aan** - Geen "Voor zaakvoerders" targeting
-2. **Features te generiek** - "100% compliant" zonder bewijs
-3. **Driver-app te prominent** - Staat op gelijke voet met manager dashboard
-4. **Onvoldoende social proof** - Alleen live stats, geen case studies of klantlogo's
-5. **CTA's niet onderscheidend** - "Start gratis proefperiode" is standaard
-6. **Geen "Why APEX" differentiatie** - Wat maakt jullie uniek?
-7. **Manager workflow ontbreekt** - Wat doet de manager exact?
+1. **Bij registratie**: Automatisch een Stripe subscription aanmaken met 7 dagen trial
+2. **Tijdens trial**: Gebruiker heeft volledige toegang (subscribed = true, status = "trialing")
+3. **Na trial**: Automatische betaling via eerder opgegeven betalingsmethode, of abonnement geannuleerd als geen betalingsmethode
 
 ---
 
-## Nieuwe Homepage Structuur
+## Huidige Situatie
 
-### Herziene Sectievolgorde
-
-```
-1.  Hero (beslisser-gericht, risicobesef)
-2.  Trust Bar (logo's, certificeringen, stats)
-3.  "Voor Wie" Badge (expliciete doelgroep)
-4.  Inspectie Timeline (risico visualisatie)
-5.  Problem Section (pijnpunten)
-6.  Solution Section (APEX als oplossing)
-7.  "Hoe U Controle Krijgt" (Manager workflow - NIEUW)
-8.  "Hoe Uw Chauffeurs Werken" (Driver app - verkleind)
-9.  Verantwoordelijkheden (wie doet wat)
-10. Case Study / Success Story (NIEUW)
-11. Pricing (met differentiatie)
-12. FAQ (uitgebreid met compliance)
-13. Registratieformulier
-14. Footer
-```
+- `create-checkout` maakt een Stripe checkout sessie ZONDER trial
+- `check-subscription` controleert alleen op `status: "active"`, niet op `status: "trialing"`
+- Webhook handler verwerkt al `"trialing"` status correct (lijn 177)
+- Er is geen automatische subscription bij registratie
 
 ---
 
-## 1. Hero Sectie Optimalisatie
+## Aanpak: Trial bij Checkout
 
-### Huidige Problemen
-- Headline te generiek: "Wij zorgen dat u compliant bent"
-- Geen expliciete doelgroep benoeming
-- Subtext verborgen op mobile
+De meest robuuste aanpak is om een 7-daagse trial toe te voegen aan de Stripe checkout sessie. Dit betekent:
 
-### Nieuwe Copy
+1. Gebruiker registreert → komt in dashboard
+2. Gebruiker selecteert plan → gaat naar Stripe Checkout
+3. Stripe Checkout vraagt betalingsmethode, maar belast pas na 7 dagen
+4. Gebruiker heeft direct toegang tijdens trial periode
 
-**Tagline (boven logo):**
-```
-Voor zaakvoerders, planners en fleet managers
-```
-
-**Nieuwe Headline:**
-```
-Ritregistratie is verplicht.
-Inspectie-boetes zijn vermijdbaar.
-```
-
-**Subtekst:**
-```
-APEX Tracker automatiseert uw wettelijke Chiron-registratie. 
-Geen handwerk, geen fouten, geen stress bij controles.
-```
-
-**Nieuwe Warning Box:**
-```
-⚠️ Zonder correcte registratie: €250-€500 per rit, 
-   mogelijke schorsing van uw vergunning.
-```
-
-**CTA's:**
-- Primair: "Maak uw registratie inspectie-proof" (action-gericht)
-- Secundair: "Plan een demo" (laagdrempelig alternatief)
-
-### Technische Wijzigingen
-- `src/components/onboarding/HeroSection.tsx`: 
-  - Toevoegen doelgroep-badge boven logo
-  - Subtext ook op mobile tonen (verkort)
-  - CTA tekst aanpassen
+### Voordelen
+- Stripe beheert de volledige trial lifecycle
+- Automatische conversie na trial
+- Duidelijke communicatie naar klant
+- Geen custom trial logica nodig
 
 ---
 
-## 2. Nieuwe Trust Bar Sectie
+## Technische Wijzigingen
 
-### Doel
-Direct onder hero sociale bewijslast tonen.
+### 1. Edge Function: `create-checkout/index.ts`
 
-### Inhoud
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  [Logo 1] [Logo 2] [Logo 3]  │  🇧🇪 Belgisch bedrijf           │
-│  "Vertrouwd door 20+ vloten" │  ✓ GDPR Compliant               │
-│                               │  ✓ 99,5% SLA                   │
-│                               │  ✓ Chiron API Gecertificeerd   │
-└─────────────────────────────────────────────────────────────────┘
-```
+Toevoegen van `trial_period_days: 7` aan de checkout session:
 
-### Technische Aanpak
-- `src/components/onboarding/TrustBar.tsx` (NIEUW)
-- Combineert bestaande `TrustBadgesBar.tsx` met klantlogo's
-- Toevoegen aan `OnboardingPage.tsx` direct na Hero
-
----
-
-## 3. "Voor Wie" Badge Sectie
-
-### Doel
-Expliciet maken dat de site zich richt op beslissers, niet chauffeurs.
-
-### Copy
-```
-APEX Tracker is gebouwd voor:
-• Zaakvoerders die compliance willen zonder gedoe
-• Planners die overzicht nodig hebben
-• Fleet managers die controle willen
-```
-
-### Technische Aanpak
-- Compact inline component in bestaande flow
-- Badge-stijl met iconen per doelgroep
-
----
-
-## 4. Manager Workflow Sectie (NIEUW)
-
-### Doel
-Concreet uitleggen wat de manager doet en wat hij te zien krijgt.
-
-### Structuur
-```
-"Uw Dashboard, Uw Controle"
-
-┌─────────────────────────────────────────────────┐
-│ 📊 Real-time overzicht                          │
-│    Zie alle ritten live, inclusief status       │
-│                                                 │
-│ 👥 Personeelsbeheer                             │
-│    Voeg chauffeurs toe, wijs voertuigen toe    │
-│                                                 │
-│ 📑 Audit-ready export                           │
-│    Download rittenlijst voor inspecties         │
-│                                                 │
-│ 🔔 Alerts & notificaties                        │
-│    Krijg melding bij vergeten stops             │
-│                                                 │
-│ 📈 Omzetrapportage                              │
-│    Dagelijkse/wekelijkse omzetinzichten         │
-└─────────────────────────────────────────────────┘
-
-[Screenshot Manager Dashboard]
+```typescript
+const session = await stripe.checkout.sessions.create({
+  customer: customerId,
+  customer_email: customerId ? undefined : user.email,
+  line_items: [
+    {
+      price: tier.price_id,
+      quantity: vehicleCount,
+    },
+  ],
+  mode: "subscription",
+  subscription_data: {
+    trial_period_days: 7, // ← NIEUW: 7 dagen gratis trial
+    metadata: {
+      company_id: companyId,
+      vehicle_count: vehicleCount.toString(),
+      billing_cycle: billingCycle,
+    },
+  },
+  payment_method_collection: 'always', // Betalingsmethode verplicht
+  success_url: `${origin}/manager?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+  cancel_url: `${origin}/manager?payment=canceled`,
+  metadata: {
+    company_id: companyId,
+    vehicle_count: vehicleCount.toString(),
+    tier_name: tier.name,
+    billing_cycle: billingCycle,
+  },
+});
 ```
 
-### Technische Aanpak
-- `src/components/onboarding/ManagerWorkflowSection.tsx` (NIEUW)
-- Hergebruikt FeaturesPreview mockup stijl
-- Focus op uitkomsten, niet features
+### 2. Edge Function: `check-subscription/index.ts`
 
----
+Uitbreiden om ook `trialing` subscriptions te herkennen en trial informatie terug te geven:
 
-## 5. Driver App Sectie - Verkleind & Geruststellend
+```typescript
+// Huidige code: zoekt alleen op "active"
+const subscriptions = await stripe.subscriptions.list({
+  customer: customerId,
+  status: "active", // ← WIJZIGEN naar beide statussen
+  limit: 1,
+});
 
-### Doel
-Positioneren als implementatie-tool, niet als hoofdproduct.
+// Nieuwe code: zoekt op "active" EN "trialing"
+const activeSubscriptions = await stripe.subscriptions.list({
+  customer: customerId,
+  limit: 10,
+});
 
-### Nieuwe Framing
-```
-"Simpel voor uw chauffeurs"
-
-De chauffeur app is bewust minimalistisch:
-• Grote START/STOP knop
-• Werkt offline
-• GPS tracking automatisch
-• Geen training nodig
-
-[Kleine telefoon mockup]
-
-"Uw chauffeurs hoeven alleen te tikken. 
-Wij doen de rest."
+// Filter naar active of trialing
+const validSubscription = activeSubscriptions.data.find(
+  sub => sub.status === 'active' || sub.status === 'trialing'
+);
 ```
 
-### Wijzigingen in `FeaturesPreview.tsx`
-- Driver sectie verkleinen (nu 50% van ruimte → 30%)
-- Manager sectie vergroten en eerst tonen
-- "Simpel voor uw team" framing
-
----
-
-## 6. Nieuwe Case Study Sectie
-
-### Doel
-Concrete resultaten tonen.
-
-### Voorbeeld Format
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  CASE STUDY: Taxi Brussel
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  "Van 4 uur handmatige invoer per week 
-   naar volledig automatisch."
-
-  Resultaat na 3 maanden:
-  ✓ 0 boetes bij 2 controles
-  ✓ 16 uur per maand bespaard
-  ✓ €3.200 aan boetes vermeden
-
-  — Ahmed K., Zaakvoerder
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Toevoegen aan response:
+```typescript
+return new Response(JSON.stringify({
+  subscribed: !!validSubscription,
+  is_trialing: validSubscription?.status === 'trialing', // ← NIEUW
+  trial_end: validSubscription?.trial_end 
+    ? new Date(validSubscription.trial_end * 1000).toISOString() 
+    : null, // ← NIEUW
+  product_id: productId,
+  tier_name: tierName,
+  vehicle_count: vehicleCount,
+  subscription_id: subscriptionId,
+  subscription_end: subscriptionEnd,
+  is_internal: false,
+  is_admin: false
+}), ...);
 ```
 
-### Technische Aanpak
-- `src/components/onboarding/CaseStudySection.tsx` (NIEUW)
-- Data kan komen uit testimonials tabel met extended fields
-- Of statische content initieel
+### 3. Frontend Hook: `useSubscription.ts`
 
----
+Uitbreiden met trial status:
 
-## 7. Pricing Differentiatie
-
-### Huidige Problemen
-- "Per voertuig" USP is goed, maar niet genoeg context
-- Geen vergelijking met alternatieven
-
-### Nieuwe Elementen
-
-**Boven pricing cards:**
-```
-"Waarom APEX Tracker?"
-
-┌────────────────────┬────────────────────┐
-│ Andere systemen    │ APEX Tracker       │
-├────────────────────┼────────────────────┤
-│ Per chauffeur      │ Per voertuig       │
-│ Alleen registratie │ + Dashboard        │
-│ Basis support      │ Belgische support  │
-│ Geen offline       │ Volledige offline  │
-│ €40+/chauffeur     │ €39,95/voertuig    │
-└────────────────────┴────────────────────┘
+```typescript
+interface SubscriptionState {
+  isLoading: boolean;
+  subscribed: boolean;
+  isTrialing: boolean;      // ← NIEUW
+  trialEnd: string | null;  // ← NIEUW
+  tierName: string | null;
+  vehicleCount: number | null;
+  subscriptionEnd: string | null;
+  subscriptionId: string | null;
+  isInternal: boolean;
+  isAdmin: boolean;
+}
 ```
 
-### Technische Wijzigingen
-- Uitbreiding `PricingSection.tsx` met vergelijkingstabel
-- Toevoegen "Inbegrepen bij elk plan" lijst
+### 4. Frontend: `SubscriptionTab.tsx`
 
----
+Trial status visueel weergeven:
 
-## 8. FAQ Uitbreiding - Compliance Focus
-
-### Nieuwe Vragen Toevoegen
-
-```
-Q: Hoe bewijs ik bij een controle dat mijn ritten correct zijn?
-A: Inspecteurs kunnen via Chiron direct uw registraties opvragen. 
-   APEX Tracker biedt daarnaast een audit-export functie waarmee 
-   u zelf een overzicht kunt downloaden met tijdstempels en 
-   GPS-coördinaten.
-
-Q: Wat als de inspecteur twijfelt aan de tijdstempels?
-A: Onze tijdstempels komen van de server, niet van het toestel. 
-   Dit is niet te manipuleren. Bovendien loggen we GPS-coördinaten 
-   die de fysieke locatie bevestigen.
-
-Q: Hoe lang duurt het voordat een rit bij Chiron staat?
-A: Bij normale verbinding: binnen 2 seconden. Bij offline: 
-   automatisch zodra verbinding terugkeert, maximaal 72 uur queue.
-
-Q: Is APEX Tracker goedgekeurd door de overheid?
-A: APEX Tracker gebruikt de officiële Chiron API van de Vlaamse 
-   overheid. Wij zijn geen officieel gecertificeerde partij, maar 
-   onze registraties zijn 100% conform het vereiste formaat.
+```text
+┌─────────────────────────────────────────────────────┐
+│  🎁 Proefperiode Actief                             │
+│  ─────────────────────────────────────────────────  │
+│                                                     │
+│  Plan: Starter             Voertuigen: 3            │
+│                                                     │
+│  ⏰ Uw trial eindigt op: 3 februari 2025            │
+│     Na de trial wordt uw eerste factuur verstuurd   │
+│                                                     │
+│  [ Abonnement beheren ]  [ Status vernieuwen ]      │
+└─────────────────────────────────────────────────────┘
 ```
 
----
+### 5. i18n Updates
 
-## 9. CTA Optimalisatie
-
-### Overal Consistente CTA's
-
-| Locatie | Primaire CTA | Secundaire CTA |
-|---------|--------------|----------------|
-| Hero | Maak uw registratie inspectie-proof | Plan een demo |
-| Na Problem | Start uw gratis proefperiode | Vraag een terugbelmoment |
-| Na Pricing | Direct starten | Bereken uw besparing |
-| Footer | Registreer nu | Bel ons |
-
-### CTA Button Tekst Updates
-- Verwijderen generieke "Start nu"
-- Toevoegen urgentie: "Registreer vóór uw volgende controle"
-
----
-
-## 10. i18n Updates Nodig
-
-### Nieuwe Keys (nl.json)
+Nieuwe vertalingen toevoegen:
 
 ```json
 {
-  "hero": {
-    "targetAudience": "Voor zaakvoerders, planners en fleet managers",
-    "headline1": "Ritregistratie is verplicht.",
-    "headline2": "Inspectie-boetes zijn vermijdbaar.",
-    "subtext": "APEX Tracker automatiseert uw wettelijke Chiron-registratie. Geen handwerk, geen fouten, geen stress bij controles.",
-    "ctaPrimary": "Maak uw registratie inspectie-proof",
-    "ctaSecondary": "Plan een demo"
-  },
-  "trustBar": {
-    "trustedBy": "Vertrouwd door 20+ Vlaamse vloten",
-    "belgianCompany": "Belgisch bedrijf",
-    "chironCertified": "Chiron API Gecertificeerd"
-  },
-  "managerWorkflow": {
-    "title": "Uw Dashboard, Uw Controle",
-    "subtitle": "Alles wat u nodig heeft om compliant te blijven",
-    "features": [
-      {
-        "title": "Real-time overzicht",
-        "description": "Zie alle ritten live, inclusief status"
-      },
-      {
-        "title": "Personeelsbeheer", 
-        "description": "Voeg chauffeurs toe, wijs voertuigen toe"
-      },
-      {
-        "title": "Audit-ready export",
-        "description": "Download rittenlijst voor inspecties"
-      },
-      {
-        "title": "Alerts & notificaties",
-        "description": "Krijg melding bij vergeten stops"
-      }
-    ]
-  },
-  "driverApp": {
-    "sectionTitle": "Simpel voor uw chauffeurs",
-    "sectionSubtitle": "De chauffeur app is bewust minimalistisch",
-    "reassurance": "Uw chauffeurs hoeven alleen te tikken. Wij doen de rest."
-  },
-  "caseStudy": {
-    "title": "Resultaten bij onze klanten",
-    "quote": "Van 4 uur handmatige invoer per week naar volledig automatisch.",
-    "results": {
-      "fines": "0 boetes bij controles",
-      "hours": "16 uur per maand bespaard",
-      "savings": "€3.200 aan boetes vermeden"
-    }
-  },
-  "whyApex": {
-    "title": "Waarom APEX Tracker?",
-    "comparison": {
-      "others": "Andere systemen",
-      "apex": "APEX Tracker",
-      "perDriver": "Per chauffeur",
-      "perVehicle": "Per voertuig",
-      "registrationOnly": "Alleen registratie",
-      "plusDashboard": "+ Volledig dashboard",
-      "basicSupport": "Basis support",
-      "belgianSupport": "Belgische support",
-      "noOffline": "Geen offline modus",
-      "fullOffline": "Volledige offline"
-    }
-  }
+  "manager.subscription.trialActive": "Proefperiode Actief",
+  "manager.subscription.trialEnds": "Uw trial eindigt op",
+  "manager.subscription.trialInfo": "Na de proefperiode wordt uw eerste factuur automatisch verstuurd.",
+  "manager.subscription.trialDaysRemaining": "Nog {{days}} dagen over"
 }
 ```
 
 ---
 
-## Bestanden Te Wijzigen/Creëren
+## Stripe Webhook Updates
 
-### Nieuwe Componenten
-| Bestand | Beschrijving |
-|---------|--------------|
-| `src/components/onboarding/TrustBar.tsx` | Logo's + badges bar |
-| `src/components/onboarding/TargetAudienceBadge.tsx` | "Voor wie" badge |
-| `src/components/onboarding/ManagerWorkflowSection.tsx` | Manager controle uitleg |
-| `src/components/onboarding/CaseStudySection.tsx` | Success story |
-| `src/components/onboarding/WhyApexSection.tsx` | Vergelijkingstabel |
+De bestaande webhook handler (`stripe-webhook/index.ts`) verwerkt al correct de `"trialing"` status op lijn 177:
 
-### Te Wijzigen Componenten
+```typescript
+if (subscription.status === "active" || subscription.status === "trialing") {
+  updateData.status = "active";
+  // ...
+}
+```
+
+Aanvulling nodig voor trial-specifieke emails:
+
+### Nieuwe Email Templates
+
+1. **Trial Start Email** - Wanneer subscription met trial wordt aangemaakt:
+   - Welkomstbericht
+   - Trial einddatum
+   - Uitleg over automatische betaling
+   - Link naar dashboard
+
+2. **Trial Ending Soon Email** (3 dagen voor einde) - Via webhook `customer.subscription.trial_will_end`:
+   - Herinnering dat trial bijna eindigt
+   - Eerste factuur info
+   - CTA om betalingsmethode te controleren
+
+---
+
+## Database Updates
+
+Geen database wijzigingen nodig. De trial status wordt volledig door Stripe beheerd. De bestaande `status = 'active'` in de companies tabel werkt voor zowel trial als betaalde subscriptions.
+
+---
+
+## Bestanden Te Wijzigen
+
 | Bestand | Wijzigingen |
 |---------|-------------|
-| `src/pages/OnboardingPage.tsx` | Nieuwe sectievolgorde |
-| `src/components/onboarding/HeroSection.tsx` | Nieuwe copy, doelgroep badge |
-| `src/components/onboarding/FeaturesPreview.tsx` | Driver sectie verkleinen |
-| `src/components/onboarding/PricingSection.tsx` | Vergelijkingstabel toevoegen |
-| `src/components/onboarding/FAQSection.tsx` | Geen code wijzigingen |
-| `src/i18n/locales/nl.json` | Alle nieuwe keys |
-| `src/i18n/locales/en.json` | Engelse vertalingen |
-| `src/i18n/locales/fr.json` | Franse vertalingen |
+| `supabase/functions/create-checkout/index.ts` | `trial_period_days: 7` toevoegen |
+| `supabase/functions/check-subscription/index.ts` | Trialing status herkennen + teruggeven |
+| `supabase/functions/stripe-webhook/index.ts` | Trial emails + trial_will_end event handler |
+| `src/hooks/useSubscription.ts` | Trial state properties toevoegen |
+| `src/components/manager/tabs/SubscriptionTab.tsx` | Trial UI weergeven |
+| `src/i18n/locales/nl.json` | Trial vertalingen |
+| `src/i18n/locales/en.json` | Trial vertalingen |
+| `src/i18n/locales/fr.json` | Trial vertalingen |
 
 ---
 
-## Quick Wins (Directe Conversie-impact)
+## Flow Diagram
 
-1. **Hero doelgroep badge** - 10 min werk, grote impact
-2. **CTA tekst wijzigen** - "Start nu" → "Maak inspectie-proof"
-3. **Trust stats verplaatsen** - Direct onder hero
-4. **"0 sancties" prominenter** - Kernbewijs van waarde
-5. **Telefoon CTA op mobile** - Direct bellen optie
+```text
+REGISTRATIE               CHECKOUT                  TRIAL PERIODE              BETALING
+    │                         │                           │                        │
+    ▼                         ▼                           ▼                        ▼
+┌─────────┐              ┌─────────┐               ┌────────────┐           ┌───────────┐
+│ Manager │──────────────│ Stripe  │──────────────│ Subscribed │───────────│ Eerste    │
+│ account │  Kies plan   │Checkout │  7 dagen     │ (trialing) │  Dag 8    │ betaling  │
+│ gemaakt │              │ + trial │  gratis      │            │           │           │
+└─────────┘              └─────────┘               └────────────┘           └───────────┘
+                              │                           │
+                              │                           │ Dag 4
+                              │                           ▼
+                              │                    ┌────────────┐
+                              │                    │ Herinnering│
+                              │                    │ email      │
+                              │                    └────────────┘
+```
 
 ---
 
-## Implementatie Volgorde
+## Voordelen van deze Aanpak
 
-### Fase 1: Copy & CTA (Direct)
-- Hero copy aanpassen
-- CTA's updaten
-- Doelgroep badge toevoegen
-
-### Fase 2: Trust Elements
-- TrustBar component maken
-- Case study sectie toevoegen
-- Why APEX vergelijking
-
-### Fase 3: Structuur
-- ManagerWorkflowSection nieuw
-- FeaturesPreview herstructureren
-- Sectievolgorde wijzigen
-
-### Fase 4: Uitbreiding
-- Nieuwe FAQ items
-- Pricing vergelijkingstabel
-- i18n voor EN/FR
+1. **Zero custom trial logic** - Stripe beheert alles
+2. **Automatische conversie** - Geen manuele actie nodig
+3. **Betalingszekerheid** - Kaart wordt bij checkout gevalideerd
+4. **Transparant voor klant** - Duidelijke communicatie over trial einddatum
+5. **Consistente ervaring** - Zelfde checkout flow, met trial bonus
