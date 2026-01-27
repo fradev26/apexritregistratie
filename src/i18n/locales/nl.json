@@ -38,7 +38,10 @@
     "error": "Fout",
     "success": "Gelukt",
     "warning": "Waarschuwing",
-    "info": "Info"
+    "info": "Info",
+    "showMore": "Meer tonen",
+    "step": "Stap",
+    "of": "van"
   },
   "nav": {
     "home": "Home",

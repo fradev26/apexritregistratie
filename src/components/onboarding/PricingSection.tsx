@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Check, Sparkles, ArrowRight, Users, ShieldCheck } from "lucide-react";
+import { Check, Sparkles, ArrowRight, Users, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 interface PricingSectionProps {
   onScrollToForm: () => void;
@@ -20,19 +21,19 @@ const USPHighlightBanner = () => {
   const { t } = useTranslation();
   
   return (
-    <div className="bg-primary/10 border border-primary/20 rounded-xl p-6 mb-8">
-      <div className="flex items-start gap-4">
-        <div className="bg-primary/20 rounded-full p-3 flex-shrink-0">
-          <Users className="w-6 h-6 text-primary" />
+    <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 md:p-6 mb-6 md:mb-8">
+      <div className="flex items-start gap-3 md:gap-4">
+        <div className="bg-primary/20 rounded-full p-2 md:p-3 flex-shrink-0">
+          <Users className="w-5 h-5 md:w-6 md:h-6 text-primary" />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-primary mb-1">
+          <h3 className="text-base md:text-lg font-bold text-primary mb-1">
             💡 {t('pricing.uspHighlight.title')}
           </h3>
-          <p className="text-foreground/80">
+          <p className="text-sm md:text-base text-foreground/80">
             {t('pricing.uspHighlight.description')}
           </p>
-          <div className="flex items-center gap-2 mt-3 text-sm text-primary font-medium">
+          <div className="flex items-center gap-2 mt-2 md:mt-3 text-sm text-primary font-medium">
             <Check className="w-4 h-4" />
             <span>{t('pricing.uspHighlight.feature')}</span>
           </div>
@@ -42,9 +43,12 @@ const USPHighlightBanner = () => {
   );
 };
 
-// Comparison Block Component
+// Comparison Block Component - hidden on mobile
 const ComparisonBlock = () => {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  
+  if (isMobile) return null;
   
   return (
     <div className="bg-muted/50 border border-border rounded-xl p-6 mb-8">
@@ -58,7 +62,6 @@ const ComparisonBlock = () => {
       </p>
       
       <div className="grid grid-cols-2 gap-4 mb-4">
-        {/* Per Driver Column */}
         <div className="bg-background border border-border rounded-lg p-4 text-center">
           <p className="text-sm font-medium text-muted-foreground mb-1">
             {t('pricing.comparison.perDriver')}
@@ -71,7 +74,6 @@ const ComparisonBlock = () => {
           </p>
         </div>
         
-        {/* Per Vehicle Column */}
         <div className="bg-primary/10 border-2 border-primary rounded-lg p-4 text-center relative">
           <div className="absolute -top-2 left-1/2 -translate-x-1/2">
             <Badge className="bg-primary text-primary-foreground text-xs">
@@ -100,10 +102,13 @@ const ComparisonBlock = () => {
 
 const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
   const [isYearly, setIsYearly] = useState(false);
-  const [vehicleCount, setVehicleCount] = useState([5]);
+  const [activePlanIndex, setActivePlanIndex] = useState(1); // Team plan (recommended)
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const yearlyDiscount = 0.10; // 10% discount
+  const yearlyDiscount = 0.10;
 
   const getPrice = (monthlyPrice: number) => {
     if (isYearly) {
@@ -111,28 +116,6 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
     }
     return monthlyPrice;
   };
-
-  const calculateTotalPrice = () => {
-    const count = vehicleCount[0];
-    let pricePerVehicle: number;
-    
-    if (count === 1) pricePerVehicle = 69.95;
-    else if (count <= 5) pricePerVehicle = 59.95;
-    else if (count <= 10) pricePerVehicle = 49.95;
-    else pricePerVehicle = 39.95;
-    
-    const monthlyTotal = pricePerVehicle * count;
-    const yearlyTotal = monthlyTotal * 12 * (1 - yearlyDiscount);
-    
-    return {
-      monthly: monthlyTotal,
-      yearly: yearlyTotal,
-      pricePerVehicle,
-      savings: monthlyTotal * 12 * yearlyDiscount,
-    };
-  };
-
-  const totalPrice = calculateTotalPrice();
 
   const plans = planKeys.map((key, index) => ({
     name: t(`pricing.plans.${key}.name`),
@@ -142,18 +125,25 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
     recommended: planRecommended[index],
   }));
 
+  const scrollToPlan = (direction: 'left' | 'right') => {
+    const newIndex = direction === 'left' 
+      ? Math.max(0, activePlanIndex - 1)
+      : Math.min(plans.length - 1, activePlanIndex + 1);
+    setActivePlanIndex(newIndex);
+  };
+
   return (
-    <section id="pricing" className="py-24 px-6 bg-gradient-to-b from-background to-muted/30">
+    <section id="pricing" className="py-16 md:py-24 px-4 sm:px-6 bg-gradient-to-b from-background to-muted/30">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-8 section-highlight">
-          <Badge variant="outline" className="mb-4">
+        <div className="text-center mb-6 md:mb-8">
+          <Badge variant="outline" className="mb-3 md:mb-4">
             {t('pricing.badge')}
           </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mb-3 md:mb-4">
             {t('pricing.title')}
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
+          <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto mb-4 md:mb-6">
             {t('pricing.subtitle')}
           </p>
         </div>
@@ -162,7 +152,7 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
         <USPHighlightBanner />
         
         {/* Yearly toggle */}
-        <div className="flex items-center justify-center gap-3 mb-8">
+        <div className="flex items-center justify-center gap-3 mb-6 md:mb-8">
           <span className={`text-sm ${!isYearly ? "text-foreground font-medium" : "text-muted-foreground"}`}>
             {t('pricing.monthly')}
           </span>
@@ -182,18 +172,46 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
         </div>
 
         {/* Pricing cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {plans.map((plan, index) => (
-            <Card
-              key={plan.name}
-              className={`relative transition-all duration-300 hover:scale-[1.02] section-highlight ${
-                plan.recommended
-                  ? "border-primary shadow-lg shadow-primary/20 ring-2 ring-primary/20"
-                  : "hover:border-primary/50"
-              }`}
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              {plan.recommended && (
+        {isMobile ? (
+          // Mobile: Single card with navigation
+          <div className="relative mb-8">
+            <div className="flex items-center justify-between mb-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => scrollToPlan('left')}
+                disabled={activePlanIndex === 0}
+                className="h-10 w-10"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </Button>
+              <div className="flex gap-1">
+                {plans.map((_, idx) => (
+                  <div 
+                    key={idx}
+                    className={cn(
+                      "w-2 h-2 rounded-full transition-colors",
+                      idx === activePlanIndex ? "bg-primary" : "bg-muted"
+                    )}
+                  />
+                ))}
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => scrollToPlan('right')}
+                disabled={activePlanIndex === plans.length - 1}
+                className="h-10 w-10"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </Button>
+            </div>
+            
+            <Card className={cn(
+              "relative transition-all duration-300",
+              plans[activePlanIndex].recommended && "border-primary shadow-lg ring-2 ring-primary/20"
+            )}>
+              {plans[activePlanIndex].recommended && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <Badge className="bg-primary text-primary-foreground gap-1">
                     <Sparkles className="w-3 h-3" />
@@ -203,27 +221,27 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
               )}
               
               <CardHeader className="text-center pb-2">
-                <CardTitle className="text-lg">{plan.name}</CardTitle>
+                <CardTitle className="text-lg">{plans[activePlanIndex].name}</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  {plan.vehicles} {plan.vehicles !== "1" ? t('pricing.vehicleCount') : t('pricing.vehicleSingular')}
+                  {plans[activePlanIndex].vehicles} {plans[activePlanIndex].vehicles !== "1" ? t('pricing.vehicleCount') : t('pricing.vehicleSingular')}
                 </p>
               </CardHeader>
               
               <CardContent className="text-center">
                 <div className="mb-6">
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-3xl font-bold">€{getPrice(plan.monthlyPrice).toFixed(2)}</span>
+                    <span className="text-3xl font-bold">€{getPrice(plans[activePlanIndex].monthlyPrice).toFixed(2)}</span>
                     <span className="text-muted-foreground text-sm">{t('pricing.perVehicle')}</span>
                   </div>
                   {isYearly && (
                     <p className="text-sm text-primary mt-1">
-                      {t('pricing.savePerYear', { amount: (plan.monthlyPrice * 12 * yearlyDiscount).toFixed(2) })}
+                      {t('pricing.savePerYear', { amount: (plans[activePlanIndex].monthlyPrice * 12 * yearlyDiscount).toFixed(2) })}
                     </p>
                   )}
                 </div>
                 
                 <ul className="space-y-2 text-left mb-6">
-                  {plan.features.map((feature, i) => (
+                  {plans[activePlanIndex].features.map((feature, i) => (
                     <li key={i} className="flex items-center gap-2 text-sm">
                       <Check className="w-4 h-4 text-primary flex-shrink-0" />
                       <span>{feature}</span>
@@ -233,73 +251,98 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
                 
                 <Button
                   onClick={onScrollToForm}
-                  variant={plan.recommended ? "default" : "outline"}
+                  variant={plans[activePlanIndex].recommended ? "default" : "outline"}
                   className="w-full"
                 >
                   {t('pricing.startNow')}
                 </Button>
               </CardContent>
             </Card>
-          ))}
-        </div>
+          </div>
+        ) : (
+          // Desktop/Tablet: Grid layout
+          <div className={cn(
+            "grid gap-4 md:gap-6 mb-8 md:mb-12",
+            isTablet ? "grid-cols-2" : "grid-cols-4"
+          )}>
+            {plans.map((plan, index) => (
+              <Card
+                key={plan.name}
+                className={cn(
+                  "relative transition-all duration-300 hover:scale-[1.02]",
+                  plan.recommended
+                    ? "border-primary shadow-lg shadow-primary/20 ring-2 ring-primary/20"
+                    : "hover:border-primary/50"
+                )}
+              >
+                {plan.recommended && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge className="bg-primary text-primary-foreground gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      {t('pricing.recommended')}
+                    </Badge>
+                  </div>
+                )}
+                
+                <CardHeader className="text-center pb-2">
+                  <CardTitle className="text-lg">{plan.name}</CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    {plan.vehicles} {plan.vehicles !== "1" ? t('pricing.vehicleCount') : t('pricing.vehicleSingular')}
+                  </p>
+                </CardHeader>
+                
+                <CardContent className="text-center">
+                  <div className="mb-6">
+                    <div className="flex items-baseline justify-center gap-1">
+                      <span className="text-3xl font-bold">€{getPrice(plan.monthlyPrice).toFixed(2)}</span>
+                      <span className="text-muted-foreground text-sm">{t('pricing.perVehicle')}</span>
+                    </div>
+                    {isYearly && (
+                      <p className="text-sm text-primary mt-1">
+                        {t('pricing.savePerYear', { amount: (plan.monthlyPrice * 12 * yearlyDiscount).toFixed(2) })}
+                      </p>
+                    )}
+                  </div>
+                  
+                  <ul className="space-y-2 text-left mb-6">
+                    {plan.features.map((feature, i) => (
+                      <li key={i} className="flex items-center gap-2 text-sm">
+                        <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  
+                  <Button
+                    onClick={onScrollToForm}
+                    variant={plan.recommended ? "default" : "outline"}
+                    className="w-full"
+                  >
+                    {t('pricing.startNow')}
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
 
-        {/* Comparison Block */}
+        {/* Comparison Block - hidden on mobile */}
         <ComparisonBlock />
 
-        {/* Price calculator */}
-        <Card className="max-w-2xl mx-auto section-highlight">
-          <CardHeader className="text-center">
-            <CardTitle className="text-xl">{t('pricing.calculate')}</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {t('pricing.calculateSubtitle')}
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <div className="flex justify-between text-sm">
-                <span>{t('pricing.numberOfVehicles')}</span>
-                <span className="font-bold text-primary">{vehicleCount[0]}</span>
-              </div>
-              <Slider
-                value={vehicleCount}
-                onValueChange={setVehicleCount}
-                min={1}
-                max={100}
-                step={1}
-                className="w-full"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>1</span>
-                <span>100</span>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
-              <div className="text-center p-4 bg-muted/50 rounded-lg">
-                <p className="text-sm text-muted-foreground mb-1">{t('pricing.monthlyTotal')}</p>
-                <p className="text-2xl font-bold">€{totalPrice.monthly.toFixed(2)}</p>
-                <p className="text-xs text-muted-foreground">
-                  €{totalPrice.pricePerVehicle.toFixed(2)}/{t('pricing.vehicleSingular')}
-                </p>
-              </div>
-              <div className="text-center p-4 bg-primary/10 rounded-lg border border-primary/20">
-                <p className="text-sm text-muted-foreground mb-1">{t('pricing.yearlyTotal')}</p>
-                <p className="text-2xl font-bold text-primary">€{totalPrice.yearly.toFixed(2)}</p>
-                <p className="text-xs text-primary">
-                  {t('pricing.savePerYear', { amount: totalPrice.savings.toFixed(2) })}
-                </p>
-              </div>
-            </div>
-            
-            <Button onClick={onScrollToForm} size="lg" className="w-full gap-2">
-              {vehicleCount[0] > 1 
-                ? t('pricing.startWithPlural', { count: vehicleCount[0] })
-                : t('pricing.startWith', { count: vehicleCount[0] })
-              }
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </CardContent>
-        </Card>
+        {/* Simple CTA on mobile instead of calculator */}
+        {isMobile ? (
+          <Card className="max-w-md mx-auto">
+            <CardContent className="p-6 text-center">
+              <p className="text-sm text-muted-foreground mb-4">
+                {t('pricing.uspHighlight.feature')}
+              </p>
+              <Button onClick={onScrollToForm} size="lg" className="w-full gap-2">
+                {t('pricing.startNow')}
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
     </section>
   );
