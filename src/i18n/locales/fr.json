@@ -86,7 +86,8 @@
       "registerButton": "Créer un compte",
       "acceptTerms": "Vous devez accepter les conditions",
       "registrationSuccess": "Compte créé !",
-      "registrationSuccessDesc": "Vous pouvez maintenant vous connecter avec votre e-mail et mot de passe."
+      "registrationSuccessDesc": "Vous pouvez maintenant vous connecter avec votre e-mail et mot de passe.",
+      "redirecting": "Redirection vers votre tableau de bord..."
     },
     "driver": {
       "subtitle": "Connectez-vous avec votre compte chauffeur",

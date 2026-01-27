@@ -113,27 +113,26 @@ export function ManagerLoginScreen() {
         return;
       }
 
-      // Success - show toast and switch to login tab
+      // Success - auto-login and redirect to dashboard
       toast({
         title: t('auth.manager.registrationSuccess'),
-        description: t('auth.manager.registrationSuccessDesc'),
+        description: t('auth.manager.redirecting'),
       });
 
-      // Pre-fill email in login form
-      setEmail(regData.contactEmail);
-      setActiveTab('login');
-
-      // Reset registration form
-      setRegData({
-        companyName: '',
-        kboNumber: '',
-        btwNumber: '',
-        contactName: '',
-        contactEmail: '',
-        contactPhone: '',
-        password: '',
-      });
-      setTermsAccepted(false);
+      // Auto-login with the credentials just used
+      const { error: loginError } = await signIn(regData.contactEmail, regData.password);
+      
+      if (loginError) {
+        // Fallback: if auto-login fails, switch to login tab with pre-filled email
+        console.error('Auto-login failed:', loginError);
+        setEmail(regData.contactEmail);
+        setActiveTab('login');
+        toast({
+          title: t('auth.manager.registrationSuccess'),
+          description: t('auth.manager.registrationSuccessDesc'),
+        });
+      }
+      // If login succeeds, AuthContext will handle the redirect to dashboard
     } catch (err) {
       console.error('Registration error:', err);
       setRegError(t('auth.errorOccurred'));

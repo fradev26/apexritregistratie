@@ -86,7 +86,8 @@
       "registerButton": "Create account",
       "acceptTerms": "You must accept the terms",
       "registrationSuccess": "Account created!",
-      "registrationSuccessDesc": "You can now log in with your email and password."
+      "registrationSuccessDesc": "You can now log in with your email and password.",
+      "redirecting": "Redirecting to your dashboard..."
     },
     "driver": {
       "subtitle": "Sign in with your driver account",
