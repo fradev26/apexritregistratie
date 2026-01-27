@@ -160,3 +160,34 @@ html {
 h1, h2, h3 {
   letter-spacing: -0.02em;
 }
+
+/* Mobile sticky CTA animation */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Touch target optimization */
+@layer utilities {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Responsive prose widths */
+.prose-constrained {
+  max-width: 75ch;
+}
+
+@media (max-width: 768px) {
+  .prose-constrained {
+    max-width: 100%;
+  }
+}

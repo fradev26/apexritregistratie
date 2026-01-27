@@ -38,7 +38,10 @@
     "error": "Erreur",
     "success": "Succès",
     "warning": "Avertissement",
-    "info": "Info"
+    "info": "Info",
+    "showMore": "Afficher plus",
+    "step": "Étape",
+    "of": "sur"
   },
   "nav": {
     "home": "Accueil",
