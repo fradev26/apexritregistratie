@@ -223,13 +223,13 @@ export function ManagerLoginScreen() {
               <form onSubmit={handleRegister} className="space-y-4">
                 {/* Company Info */}
                 <div className="space-y-2">
-                  <Label htmlFor="reg-company">{t('registration.companyName')} *</Label>
+                  <Label htmlFor="reg-company">{t('registration.labels.companyName')} *</Label>
                   <div className="relative">
                     <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="reg-company"
                       type="text"
-                      placeholder={t('registration.companyNamePlaceholder')}
+                      placeholder={t('registration.placeholders.companyName')}
                       value={regData.companyName}
                       onChange={(e) => setRegData({ ...regData, companyName: e.target.value })}
                       className="pl-10"
@@ -240,22 +240,22 @@ export function ManagerLoginScreen() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label htmlFor="reg-kbo">{t('registration.kboNumber')} *</Label>
+                    <Label htmlFor="reg-kbo">{t('registration.labels.kboNumber')} *</Label>
                     <Input
                       id="reg-kbo"
                       type="text"
-                      placeholder="0123.456.789"
+                      placeholder={t('registration.placeholders.kboNumber')}
                       value={regData.kboNumber}
                       onChange={(e) => setRegData({ ...regData, kboNumber: e.target.value })}
                       disabled={isRegistering}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="reg-btw">{t('registration.btwNumber')}</Label>
+                    <Label htmlFor="reg-btw">{t('registration.labels.btwNumber')}</Label>
                     <Input
                       id="reg-btw"
                       type="text"
-                      placeholder="BE0123.456.789"
+                      placeholder={t('registration.placeholders.btwNumber')}
                       value={regData.btwNumber}
                       onChange={(e) => setRegData({ ...regData, btwNumber: e.target.value })}
                       disabled={isRegistering}
@@ -265,13 +265,13 @@ export function ManagerLoginScreen() {
 
                 {/* Contact Info */}
                 <div className="space-y-2">
-                  <Label htmlFor="reg-name">{t('registration.contactName')} *</Label>
+                  <Label htmlFor="reg-name">{t('registration.labels.contactName')} *</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       id="reg-name"
                       type="text"
-                      placeholder={t('registration.contactNamePlaceholder')}
+                      placeholder={t('registration.placeholders.contactName')}
                       value={regData.contactName}
                       onChange={(e) => setRegData({ ...regData, contactName: e.target.value })}
                       className="pl-10"
@@ -339,13 +339,13 @@ export function ManagerLoginScreen() {
                     disabled={isRegistering}
                   />
                   <label htmlFor="reg-terms" className="text-sm text-muted-foreground leading-tight">
-                    {t('registration.termsPrefix')}{' '}
+                    {t('registration.labels.acceptTerms')}{' '}
                     <Link to="/terms" className="text-primary hover:underline" target="_blank">
-                      {t('registration.termsLink')}
+                      {t('registration.labels.termsLink')}
                     </Link>{' '}
-                    {t('registration.termsAnd')}{' '}
+                    {t('registration.labels.and')}{' '}
                     <Link to="/privacy" className="text-primary hover:underline" target="_blank">
-                      {t('registration.privacyLink')}
+                      {t('registration.labels.privacyLink')}
                     </Link>
                   </label>
                 </div>
@@ -363,7 +363,7 @@ export function ManagerLoginScreen() {
 
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                   <Shield className="h-3 w-3" />
-                  <span>{t('registration.sslSecure')}</span>
+                  <span>{t('registration.securityNote')}</span>
                 </div>
               </form>
             </TabsContent>
