@@ -52,7 +52,7 @@ const MOCK_PRICING_PLANS: PricingPlan[] = [
 ];
 
 const BTW_RATE = 0.21;
-const YEARLY_DISCOUNT = 0.17;
+const YEARLY_DISCOUNT = 0.10;
 
 export function SubscriptionTab({
   companyId,
@@ -322,7 +322,7 @@ export function SubscriptionTab({
               />
               <span className={cn("text-sm font-medium", billingCycle === 'yearly' && "text-primary")}>
                 {t('manager.subscription.yearly')}
-                <Badge className="ml-2 bg-green-500 text-white">-17%</Badge>
+                <Badge className="ml-2 bg-green-500 text-white">-10%</Badge>
               </span>
             </div>
 
