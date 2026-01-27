@@ -1,4 +1,4 @@
-import { Shield, User, Users } from "lucide-react";
+import { Shield, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const ResponsibilitySection = () => {
@@ -17,12 +17,6 @@ const ResponsibilitySection = () => {
       color: 'muted',
       items: t('responsibility.youAreResponsible.items', { returnObjects: true }) as string[],
     },
-    {
-      icon: Users,
-      title: t('responsibility.shared.title'),
-      color: 'secondary',
-      items: t('responsibility.shared.items', { returnObjects: true }) as string[],
-    },
   ];
 
   const getColorClasses = (color: string) => {
@@ -33,13 +27,6 @@ const ResponsibilitySection = () => {
           border: 'border-primary/20',
           icon: 'text-primary',
           bullet: 'bg-primary',
-        };
-      case 'secondary':
-        return {
-          bg: 'bg-secondary',
-          border: 'border-secondary-foreground/10',
-          icon: 'text-secondary-foreground',
-          bullet: 'bg-secondary-foreground/50',
         };
       default:
         return {
@@ -53,7 +40,7 @@ const ResponsibilitySection = () => {
 
   return (
     <section className="px-6 py-16">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-10">
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
@@ -64,8 +51,8 @@ const ResponsibilitySection = () => {
           </p>
         </div>
 
-        {/* Three columns */}
-        <div className="grid md:grid-cols-3 gap-6">
+        {/* Two columns */}
+        <div className="grid md:grid-cols-2 gap-6">
           {sections.map((section, index) => {
             const colors = getColorClasses(section.color);
             return (
