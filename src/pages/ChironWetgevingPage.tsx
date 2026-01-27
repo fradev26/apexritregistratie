@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
@@ -17,17 +18,71 @@ import {
 } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { FAQPageSchema, ArticleSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
 import apexLogo from '@/assets/apex-logo.png';
 
 const ChironWetgevingPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const currentLang = i18n.language?.split('-')[0] || 'nl';
+  const baseUrl = 'https://apexritregistratie.lovable.app';
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Prepare FAQ data for structured data
+  const faqs = [1, 2, 3, 4, 5].map((num) => ({
+    question: t(`chiron.faq.q${num}.question`),
+    answer: t(`chiron.faq.q${num}.answer`),
+  }));
+
+  // Get meta content based on language
+  const metaTitle = {
+    nl: 'Chiron Wetgeving België | Ritregistratie Taxibedrijven | APEX Tracker',
+    en: 'Chiron Legislation Belgium | Ride Registration for Taxi Companies | APEX Tracker',
+    fr: 'Législation Chiron Belgique | Enregistrement des Trajets pour Taxis | APEX Tracker',
+  }[currentLang] || 'Chiron Wetgeving België | APEX Tracker';
+
+  const metaDescription = {
+    nl: 'Alles over de Chiron ritregistratieplicht voor taxibedrijven in Vlaanderen. Wettelijke basis, boetes bij overtreding, en hoe APEX Tracker helpt bij compliance.',
+    en: 'Everything about the Chiron ride registration obligation for taxi companies in Flanders. Legal basis, fines for violations, and how APEX Tracker helps with compliance.',
+    fr: 'Tout sur l\'obligation d\'enregistrement des trajets Chiron pour les entreprises de taxi en Flandre. Base légale, amendes, et comment APEX Tracker aide à la conformité.',
+  }[currentLang] || 'Alles over de Chiron ritregistratieplicht voor taxibedrijven in Vlaanderen.';
+
   return (
     <div className="min-h-screen bg-background">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>{metaTitle}</title>
+        <meta name="description" content={metaDescription} />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={`${baseUrl}/chiron-wetgeving`} />
+        <meta property="og:title" content={metaTitle} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={`${baseUrl}/chiron-wetgeving`} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={metaTitle} />
+        <meta name="twitter:description" content={metaDescription} />
+      </Helmet>
+
+      {/* Structured Data */}
+      <FAQPageSchema faqs={faqs} />
+      <ArticleSchema
+        headline={t('chiron.hero.title')}
+        description={metaDescription}
+        datePublished="2024-01-15"
+        dateModified="2025-01-27"
+        author={{ name: 'APEX Tracker BV', url: baseUrl }}
+        publisher={{ name: 'APEX Tracker', logo: `${baseUrl}/apex-logo.png` }}
+        url={`${baseUrl}/chiron-wetgeving`}
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: baseUrl },
+          { name: t('chiron.hero.badge'), url: `${baseUrl}/chiron-wetgeving` },
+        ]}
+      />
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">

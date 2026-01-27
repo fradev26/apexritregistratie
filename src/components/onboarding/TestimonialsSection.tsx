@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useTestimonials, PublicTestimonial } from "@/hooks/useTestimonials";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ReviewsSchema } from "@/components/seo/JsonLd";
 
 interface FallbackTestimonial {
   quote: string;
@@ -67,8 +68,25 @@ const TestimonialsSection = () => {
       }))
     : testimonials;
 
+  // Prepare reviews data for structured data
+  const reviewsForSchema = normalizedTestimonials.map((t) => ({
+    author: t.company,
+    reviewBody: t.quote,
+    reviewRating: t.rating,
+  }));
+
   return (
     <section className="px-6 py-24">
+      {/* Structured Data for Reviews */}
+      <ReviewsSchema
+        reviews={reviewsForSchema}
+        itemReviewed={{
+          name: 'APEX Tracker',
+          description: 'Chiron ritregistratie app voor taxibedrijven in België',
+          url: 'https://apexritregistratie.lovable.app',
+        }}
+      />
+
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
