@@ -77,8 +77,30 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </div>
         </div>
 
+        {/* Company Details */}
+        <div className="mt-8 pt-8 border-t border-border/30">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="text-center md:text-left">
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">APEX Tracker BV</span>
+                <span className="mx-2">•</span>
+                Brussel, België
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                KBO: 1012.345.678 • BTW: BE1012.345.678
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🇧🇪</span>
+              <span className="text-sm font-medium text-muted-foreground">
+                {t('footer.belgianCompany')}
+              </span>
+            </div>
+          </div>
+        </div>
+
         {/* Copyright and Legal Links */}
-        <div className="mt-8 pt-8 border-t border-border/30 text-center space-y-4">
+        <div className="mt-6 pt-6 border-t border-border/30 text-center space-y-4">
           <div className="flex flex-wrap justify-center gap-4 text-sm">
             <Link 
               to="/contact" 

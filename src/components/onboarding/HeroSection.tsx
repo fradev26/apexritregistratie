@@ -97,22 +97,6 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
 
         {/* Product Visual - Laptop Mockup */}
         <ProductHeroVisual />
-
-        {/* Pricing teaser */}
-        <div className="mt-8 text-center">
-          <p className="text-muted-foreground text-sm">
-            {t('hero.pricingTeaser')} <span className="text-primary font-bold text-lg">€39,95</span>{t('hero.perVehicleMonth')}
-          </p>
-          <p className="text-primary text-sm font-medium mt-1">
-            {t('hero.pricingTeaserSuffix')}
-          </p>
-          <button
-            onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}
-            className="text-primary text-sm underline underline-offset-4 hover:text-primary/80 transition-colors mt-2"
-          >
-            {t('hero.viewAllPrices')}
-          </button>
-        </div>
       </div>
     </section>
   );

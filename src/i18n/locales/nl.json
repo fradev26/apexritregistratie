@@ -351,6 +351,22 @@
       {
         "question": "Wat als er geen internetverbinding is?",
         "answer": "De APEX Tracker app werkt volledig offline. Ritten worden lokaal opgeslagen op het toestel van de chauffeur en automatisch gesynchroniseerd zodra er weer verbinding is."
+      },
+      {
+        "question": "Wat gebeurt er als de Chiron-API onbereikbaar is?",
+        "answer": "APEX Tracker heeft een robuust retry-mechanisme. Wanneer de Chiron API tijdelijk onbereikbaar is, worden berichten in een wachtrij geplaatst en automatisch opnieuw verzonden gedurende 72 uur. Wij monitoren dit 24/7 en informeren u bij langdurige storingen."
+      },
+      {
+        "question": "Wie is aansprakelijk bij een registratiefout?",
+        "answer": "APEX Tracker valideert alle ritgegevens vóór verzending naar Chiron. Wij bieden een 99,5% uptime SLA met servicekrediet bij onderprestatie. Onze volledige aansprakelijkheidsvoorwaarden vindt u in onze Algemene Voorwaarden en SLA."
+      },
+      {
+        "question": "Wat als een chauffeur offline een rit registreert?",
+        "answer": "Ritten die offline worden gestart of beëindigd worden lokaal opgeslagen met tijdstempel en GPS-coördinaten. Zodra de chauffeur weer online is, worden alle wachtende ritten automatisch en in de juiste volgorde naar Chiron verzonden."
+      },
+      {
+        "question": "Hoe lang worden mijn gegevens bewaard?",
+        "answer": "Ritgegevens worden 5 jaar bewaard conform de wettelijke bewaartermijn. Fiscale gegevens worden 7 jaar bewaard. Na deze periode worden gegevens automatisch en veilig verwijderd. Alle details vindt u in onze Verwerkersovereenkomst (DPA)."
       }
     ]
   },
@@ -409,7 +425,8 @@
     "contact": "Contact",
     "sla": "SLA",
     "dpa": "Verwerkersovereenkomst",
-    "status": "Systeemstatus"
+    "status": "Systeemstatus",
+    "belgianCompany": "Belgisch bedrijf"
   },
   "contact": {
     "title": "Neem contact met ons op",
@@ -1264,5 +1281,126 @@
     "monitoring": "Monitoring",
     "viewFullSla": "Bekijk volledige SLA",
     "autoRefresh": "Statuspagina ververst automatisch elke 30 seconden."
+  },
+  "companyInfo": {
+    "name": "APEX Tracker BV",
+    "address": "Brussel, België",
+    "kbo": "KBO",
+    "btw": "BTW",
+    "sla": "99,5% SLA",
+    "dpa": "GDPR"
+  },
+  "trustBadges": {
+    "belgian": "Belgisch bedrijf",
+    "belgianDesc": "Gevestigd en geregistreerd in België",
+    "gdpr": "GDPR Compliant",
+    "gdprDesc": "Volledige naleving van de Europese privacywetgeving",
+    "encryption": "AES-256 Encryptie",
+    "encryptionDesc": "Bankwaardige encryptie voor al uw gegevens",
+    "uptime": "99,5% Uptime SLA",
+    "uptimeDesc": "Gegarandeerde beschikbaarheid met servicekrediet bij onderprestatie",
+    "chiron": "Chiron API",
+    "chironDesc": "Gecertificeerde integratie met de Vlaamse Chiron API"
+  },
+  "socialProof": {
+    "liveStats": {
+      "rides": "Ritten geregistreerd",
+      "vehicles": "Actieve voertuigen",
+      "companies": "Bedrijven vertrouwen ons"
+    },
+    "stats": {
+      "compliant": "Chiron compliant",
+      "manualEntry": "Handmatige invoer",
+      "offline": "Offline beschikbaar"
+    },
+    "badges": {
+      "chironPartner": "Chiron API Partner",
+      "gdpr": "GDPR Compliant",
+      "ssl": "SSL Beveiligd"
+    }
+  },
+  "chironExplainer": {
+    "badge": "Technische Transparantie",
+    "title": "Hoe werkt de Chiron-integratie?",
+    "subtitle": "Elke rit wordt automatisch en conform de wet geregistreerd bij de Vlaamse overheid. Zo werkt het:",
+    "steps": {
+      "driverApp": "Chauffeur App",
+      "driverAppDesc": "Start/stop rit",
+      "apexApi": "APEX API",
+      "apexApiDesc": "Validatie & verwerking",
+      "chironApi": "Chiron API",
+      "chironApiDesc": "Overheidsportaal",
+      "government": "Vlaamse Overheid",
+      "governmentDesc": "Registratie voltooid"
+    },
+    "messageTypes": {
+      "departure": {
+        "title": "Vertrek-bericht",
+        "description": "Bij ritstart wordt direct GPS-locatie, tijdstip en voertuiggegevens verstuurd.",
+        "data": "GPS • Tijdstip • Voertuig • Chauffeur"
+      },
+      "arrival": {
+        "title": "Aankomst-bericht",
+        "description": "Bij ritende worden eindlocatie, afstand en ritkosten geregistreerd.",
+        "data": "Eindlocatie • Afstand • Prijs • Ritnummer"
+      }
+    },
+    "guarantees": {
+      "validation": {
+        "title": "Automatische validatie",
+        "description": "Elke rit wordt gevalideerd op volledigheid en correctheid vóór verzending naar Chiron."
+      },
+      "retry": {
+        "title": "Automatische herverzending",
+        "description": "Bij tijdelijke API-storingen worden berichten automatisch opnieuw verzonden tot 72 uur."
+      },
+      "offline": {
+        "title": "Offline-modus",
+        "description": "Geen internet? Ritten worden lokaal opgeslagen en gesynchroniseerd zodra verbinding terugkeert."
+      }
+    },
+    "legalNote": "APEX Tracker registreert ritten conform het Vlaams Decreet betreffende het individueel bezoldigd personenvervoer. Bekijk onze volledige juridische documenten:",
+    "viewSla": "Service Level Agreement →",
+    "viewDpa": "Verwerkersovereenkomst →"
+  },
+  "testimonials": {
+    "title": "Wat onze klanten zeggen",
+    "subtitle": "Taxibedrijven in heel Vlaanderen gebruiken APEX Tracker",
+    "items": [
+      {
+        "quote": "Sinds we APEX Tracker gebruiken heb ik geen stress meer bij controles. Alles staat automatisch correct geregistreerd.",
+        "company": "Taxibedrijf",
+        "location": "Antwerpen",
+        "role": "Eigenaar"
+      },
+      {
+        "quote": "De setup duurde nog geen uur. Mijn chauffeurs vonden het meteen duidelijk. Geen gedoe, gewoon werkt.",
+        "company": "Taxibedrijf",
+        "location": "Gent",
+        "role": "Manager"
+      },
+      {
+        "quote": "Eindelijk een systeem dat per voertuig rekent. Met 4 chauffeurs per wagen bespaar ik nu flink.",
+        "company": "Taxibedrijf",
+        "location": "Brussel",
+        "role": "Eigenaar"
+      }
+    ],
+    "privacyNote": "Klantnamen zijn geanonimiseerd op verzoek. Referenties beschikbaar op aanvraag."
+  },
+  "footer": {
+    "ctaTitle": "Klaar om compliant te worden?",
+    "registerNow": "Registreer nu",
+    "contactUs": "Neem contact op",
+    "terms": "Algemene Voorwaarden",
+    "privacy": "Privacybeleid",
+    "cookies": "Cookiebeleid",
+    "cookiePrefs": "Cookie-voorkeuren",
+    "copyright": "Alle rechten voorbehouden",
+    "contact": "Contact",
+    "sla": "SLA",
+    "dpa": "Verwerkersovereenkomst",
+    "status": "Systeemstatus",
+    "belgianCompany": "Belgisch bedrijf"
   }
 }
