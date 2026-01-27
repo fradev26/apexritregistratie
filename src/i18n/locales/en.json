@@ -100,7 +100,8 @@
       "adminLogin": "admin login",
       "success": {
         "title": "Email Sent",
-        "message": "If an account exists with <strong>{{email}}</strong>, you will receive an email within a few minutes with instructions to reset your password.",
+        "messagePrefix": "If an account exists with ",
+        "messageSuffix": ", you will receive an email within a few minutes with instructions to reset your password.",
         "checkSpam": "Please also check your spam/junk folder if you don't see the email."
       }
     },

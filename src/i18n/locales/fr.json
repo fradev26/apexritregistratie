@@ -100,7 +100,8 @@
       "adminLogin": "connexion admin",
       "success": {
         "title": "E-mail Envoyé",
-        "message": "Si un compte existe avec <strong>{{email}}</strong>, vous recevrez dans quelques minutes un e-mail avec les instructions pour réinitialiser votre mot de passe.",
+        "messagePrefix": "Si un compte existe avec ",
+        "messageSuffix": ", vous recevrez dans quelques minutes un e-mail avec les instructions pour réinitialiser votre mot de passe.",
         "checkSpam": "Vérifiez également votre dossier spam si vous ne voyez pas l'e-mail."
       }
     },
