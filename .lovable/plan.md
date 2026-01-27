@@ -1,123 +1,116 @@
 
+# Plan: Onboarding Terugkeerders en Vertaling Fix
 
-# Plan: Chauffeur Formulier - Van Dialog naar Drawer
+## Probleemanalyse
 
-## Probleem
-Op mobiele apparaten wordt de popup-dialoog (Dialog) voor het toevoegen/bewerken van chauffeurs afgekapt door het toetsenbord. Gebruikers kunnen niet scrollen om alle velden te zien of de opslaan-knop te bereiken.
+### Probleem 1: Vertalingen werken niet in OnboardingStepCard
+In de screenshot zijn de i18n sleutels zichtbaar (bijv. `manager.onboardingProgress.steps.company.title`) in plaats van de vertaalde tekst.
+
+**Oorzaak**: In `OnboardingStepCard.tsx` worden `title` en `description` direct weergegeven zonder de `t()` vertaalfunctie te gebruiken:
+```typescript
+// Regel 57 - Huidige code:
+<h4 className="font-semibold text-foreground">{title}</h4>
+
+// Regel 62 - Huidige code:
+<p className="text-sm text-muted-foreground mb-3">{description}</p>
+```
+
+### Probleem 2: Terugkerende gebruikers landen altijd op eerste tab
+Wanneer een manager opnieuw inlogt na het verlaten van een onvoltooide onboarding, worden ze altijd naar de "Bedrijfsgegevens" tab geleid, zelfs als die stap al voltooid is.
+
+**Oorzaak**: In `ManagerLayout.tsx` wordt `activeTab` altijd geïnitialiseerd op `'company'`:
+```typescript
+// Regel 38:
+const [activeTab, setActiveTab] = useState('company');
+```
+
+---
 
 ## Oplossing
-Vervang de `Dialog` component door een `Drawer` component die van onderaf inschuift. De Drawer is beter geschikt voor mobiele formulieren omdat:
-- Het schuift van onderaf in, wat beter samenwerkt met het mobiele toetsenbord
-- De inhoud is automatisch scrollbaar
-- Gebruikers kunnen eenvoudig wegvegen om te sluiten
 
-## Wijzigingen
+### Fix 1: Vertalingen doorvoeren in OnboardingStepCard.tsx
 
-### Bestand: `src/components/manager/dialogs/DriverFormDialog.tsx`
+**Bestand**: `src/components/manager/OnboardingStepCard.tsx`
 
-**Huidige imports vervangen:**
+Pas de weergave van `title` en `description` aan om de `t()` functie te gebruiken:
+
 ```typescript
-// Verwijder:
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+// Regel 57 - Nieuw:
+<h4 className="font-semibold text-foreground">{t(title)}</h4>
 
-// Toevoegen:
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { ScrollArea } from '@/components/ui/scroll-area';
+// Regel 62 - Nieuw:
+<p className="text-sm text-muted-foreground mb-3">{t(description)}</p>
 ```
 
-**Component structuur aanpassen:**
-```typescript
-return (
-  <Drawer open={open} onOpenChange={onClose}>
-    <DrawerContent className="max-h-[85vh]">
-      <DrawerHeader>
-        <DrawerTitle>
-          {driver ? t('manager.personnel.editDriver') : t('manager.personnel.newDriver')}
-        </DrawerTitle>
-      </DrawerHeader>
-      
-      <ScrollArea className="px-4 pb-4 max-h-[calc(85vh-80px)]">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Bestaande form velden blijven hetzelfde */}
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">{t('manager.personnel.name')} *</Label>
-              <Input ... />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">{t('manager.personnel.email')} *</Label>
-              <Input ... />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pass">{t('manager.personnel.driverPass')} *</Label>
-              <Input ... />
-            </div>
-          </div>
+### Fix 2: Initiële tab baseren op onboarding voortgang
 
-          <Button type="submit" disabled={isSaving} className="w-full">
-            {isSaving ? t('common.saving') : t('common.save')}
-          </Button>
-        </form>
-      </ScrollArea>
-    </DrawerContent>
-  </Drawer>
-);
+**Bestand**: `src/components/manager/ManagerLayout.tsx`
+
+Voeg een `useEffect` toe die de actieve tab instelt op de eerste onvolledige stap zodra de onboarding data geladen is:
+
+```typescript
+// Na de useOnboardingProgress hook (rond regel 84):
+
+// Set initial tab to first incomplete step when returning to onboarding
+useEffect(() => {
+  if (!isLoadingOnboarding && steps.length > 0) {
+    const firstIncompleteStep = steps.find(s => !s.isComplete);
+    if (firstIncompleteStep) {
+      setActiveTab(firstIncompleteStep.tab);
+    }
+  }
+}, [isLoadingOnboarding, steps]);
 ```
 
-## Visuele Verandering
+**Let op**: We gebruiken een `useRef` om te voorkomen dat de tab steeds opnieuw wordt ingesteld bij elke refresh:
+
+```typescript
+// Toevoegen aan bestaande imports/state:
+const hasSetInitialTab = useRef(false);
+
+// De useEffect:
+useEffect(() => {
+  if (!isLoadingOnboarding && steps.length > 0 && !hasSetInitialTab.current) {
+    hasSetInitialTab.current = true;
+    const firstIncompleteStep = steps.find(s => !s.isComplete);
+    if (firstIncompleteStep) {
+      setActiveTab(firstIncompleteStep.tab);
+    }
+  }
+}, [isLoadingOnboarding, steps]);
+```
+
+---
+
+## Visuele Impact
 
 ```text
-┌─────────────────────────────────────────────────────────────────┐
-│  VOOR (Dialog - problematisch op mobiel)                        │
-│                                                                 │
-│     ┌─────────────────────────┐                                 │
-│     │ Nieuwe Chauffeur    X   │  ← Gecentreerd, vaste positie   │
-│     │                         │                                 │
-│     │ Naam *                  │                                 │
-│     │ ┌─────────────────────┐ │                                 │
-│     │ │                     │ │                                 │
-│     │ └─────────────────────┘ │                                 │
-│     │                         │                                 │
-│     │ E-mail *      [TOETSENBORD BLOKKEERT DIT]                │
-│     │ ...                     │                                 │
-│     └─────────────────────────┘                                 │
-└─────────────────────────────────────────────────────────────────┘
+VOOR (Terugkerende gebruiker met voltooide stappen 1 en 2):
+┌─────────────────────────────────────────────────────────────┐
+│  [✓] Bedrijf  [✓] Abonnement  [3] Vloot  [ ] API           │
+│       ↑                                                     │
+│  ACTIEF (maar al voltooid!)                                │
+└─────────────────────────────────────────────────────────────┘
 
-┌─────────────────────────────────────────────────────────────────┐
-│  NA (Drawer - mobiel-vriendelijk)                               │
-│                                                                 │
-│  ┌─────────────────────────────┐                                │
-│  │ [achtergrond vervaagd]     │                                │
-│  │                             │                                │
-│  │                             │                                │
-│  ├─────────────────────────────┤ ← Schuift van onderaf in      │
-│  │ ────── (drag handle) ────── │                                │
-│  │                             │                                │
-│  │ Nieuwe Chauffeur           │                                │
-│  │                             │                                │
-│  │ Naam *                      │  ← ScrollArea maakt            │
-│  │ ┌─────────────────────────┐ │    scrollen mogelijk           │
-│  │ │                         │ │                                │
-│  │ └─────────────────────────┘ │                                │
-│  │                             │                                │
-│  │ [Opslaan]                   │                                │
-│  └─────────────────────────────┘                                │
-└─────────────────────────────────────────────────────────────────┘
+NA (Zelfde gebruiker):
+┌─────────────────────────────────────────────────────────────┐
+│  [✓] Bedrijf  [✓] Abonnement  [3] Vloot  [ ] API           │
+│                                    ↑                        │
+│                               ACTIEF (eerste onvolledige)   │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## Voordelen van Drawer
+---
 
-| Eigenschap | Dialog | Drawer |
-|------------|--------|--------|
-| Mobiel toetsenbord | Blokkeert content | Schuift mee omhoog |
-| Scrollen | Beperkt | Volledig scrollbaar |
-| Sluiten | Alleen X knop | Wegvegen of X |
-| Positie | Gecentreerd | Van onderaf |
-| Touch-vriendelijk | Nee | Ja |
+## Technische Details
 
-## Bestanden die worden gewijzigd
+### Wijzigingen per bestand
 
 | Bestand | Wijziging |
 |---------|-----------|
-| `src/components/manager/dialogs/DriverFormDialog.tsx` | Dialog → Drawer vervangen met ScrollArea |
+| `src/components/manager/OnboardingStepCard.tsx` | `t(title)` en `t(description)` toevoegen op regels 57 en 62 |
+| `src/components/manager/ManagerLayout.tsx` | `useRef` + `useEffect` toevoegen voor initiële tab selectie |
 
+### Imports die toegevoegd moeten worden
+
+**ManagerLayout.tsx**: `useRef` moet worden geïmporteerd (controleren of dit al aanwezig is).
