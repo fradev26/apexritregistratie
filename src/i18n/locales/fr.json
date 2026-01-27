@@ -43,13 +43,10 @@
     "step": "Étape",
     "of": "sur"
   },
-  "formSection": {
-    "title": "Choisissez votre point de départ",
-    "subtitle": "Demandez une démo gratuite ou inscrivez-vous directement",
-    "tabs": {
-      "demo": "Démo",
-      "register": "S'inscrire"
-    }
+  "freeTrial": {
+    "badge": "7 jours d'essai gratuit",
+    "title": "Démarrez votre essai gratuit",
+    "subtitle": "Aucune information de paiement requise. Accès complet pendant 7 jours."
   },
   "nav": {
     "home": "Accueil",
@@ -151,7 +148,7 @@
     "headline1": "L'enregistrement Chiron est obligatoire.",
     "headline2": "Nous garantissons votre conformité.",
     "subtext": "Chaque exploitant de taxi flamand doit enregistrer ses trajets via Chiron. APEX Tracker automatise tout — validé, fiable, sans travail manuel.",
-    "ctaPrimary": "Demander une démo",
+    "ctaPrimary": "Démarrer l'essai gratuit",
     "ctaSecondary": "+32 495 81 60 06",
     "warning": {
       "prefix": "Attention :",
@@ -191,42 +188,6 @@
     "note": {
       "prefix": "Statistique :",
       "content": "Avec l'enregistrement manuel, nous constatons des erreurs dans 4 contrôles sur 10. Avec APEX Tracker : 0 sanction pour nos clients."
-    }
-  },
-  "demoRequest": {
-    "title": "Demander une démo",
-    "subtitle": "Découvrez APEX Tracker sans engagement",
-    "labels": {
-      "name": "Votre nom",
-      "email": "Adresse e-mail",
-      "phone": "Numéro de téléphone (optionnel)",
-      "fleetSize": "Nombre de véhicules"
-    },
-    "placeholders": {
-      "name": "Jean Dupont",
-      "email": "info@votretaxi.be",
-      "phone": "+32 495 81 60 06",
-      "fleetSize": "Sélectionner..."
-    },
-    "fleetSizes": {
-      "small": "1-3 véhicules",
-      "medium": "4-10 véhicules",
-      "large": "11+ véhicules"
-    },
-    "validation": {
-      "nameMin": "Veuillez entrer votre nom",
-      "emailInvalid": "Adresse e-mail invalide",
-      "fleetSizeRequired": "Sélectionnez la taille de votre flotte"
-    },
-    "submit": "Demander une démo",
-    "submitting": "Envoi...",
-    "afterNote": "Après la démo, vous pouvez commencer immédiatement — nous vous guidons à chaque étape.",
-    "skipToRegistration": "Je veux m'inscrire directement →",
-    "success": {
-      "title": "Merci pour votre demande !",
-      "description": "Nous vous contacterons dans les 24 heures pour planifier une démo.",
-      "toast": "Demande de démo envoyée !",
-      "registerNow": "S'inscrire maintenant"
     }
   },
   "whatHappensWhen": {
