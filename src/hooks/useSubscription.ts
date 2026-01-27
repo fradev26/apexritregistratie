@@ -4,6 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 interface SubscriptionState {
   isLoading: boolean;
   subscribed: boolean;
+  isTrialing: boolean;
+  trialEnd: string | null;
   tierName: string | null;
   vehicleCount: number | null;
   subscriptionEnd: string | null;
@@ -16,6 +18,8 @@ export function useSubscription() {
   const [state, setState] = useState<SubscriptionState>({
     isLoading: true,
     subscribed: false,
+    isTrialing: false,
+    trialEnd: null,
     tierName: null,
     vehicleCount: null,
     subscriptionEnd: null,
@@ -48,6 +52,8 @@ export function useSubscription() {
       setState({
         isLoading: false,
         subscribed: data.subscribed || false,
+        isTrialing: data.is_trialing || false,
+        trialEnd: data.trial_end || null,
         tierName: data.tier_name || null,
         vehicleCount: data.vehicle_count || null,
         subscriptionEnd: data.subscription_end || null,

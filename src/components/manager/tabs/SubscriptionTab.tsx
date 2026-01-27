@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket } from 'lucide-react';
+import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket, Gift, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
-import { format } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 import { nl, enGB, fr } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -81,6 +81,8 @@ export function SubscriptionTab({
   const { 
     isLoading: isCheckingSubscription, 
     subscribed, 
+    isTrialing,
+    trialEnd,
     tierName, 
     vehicleCount: subVehicleCount, 
     subscriptionEnd,
@@ -88,6 +90,11 @@ export function SubscriptionTab({
     checkSubscription,
     isInternal
   } = useSubscription();
+
+  // Calculate trial days remaining
+  const trialDaysRemaining = trialEnd 
+    ? Math.max(0, differenceInDays(new Date(trialEnd), new Date()))
+    : 0;
 
   useEffect(() => {
     if (!isDevMode) {
@@ -245,59 +252,126 @@ export function SubscriptionTab({
           </CardContent>
         </Card>
       ) : subscribed ? (
-        /* Active Subscription */
-        <Card className="border-green-500/30 bg-green-500/5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-green-500" />
-              {t('manager.subscription.subscriptionActive')}
-              <Badge className="ml-2 bg-green-500">{tierName}</Badge>
-            </CardTitle>
-            <CardDescription>
-              {t('manager.subscription.activeDescription')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                <Car className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">{t('manager.subscription.vehicles')}</p>
-                  <p className="font-semibold">{subVehicleCount}</p>
+        /* Active Subscription - Check if trialing */
+        isTrialing ? (
+          /* Trial Period Active */
+          <Card className="border-amber-500/30 bg-amber-500/5">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Gift className="h-5 w-5 text-amber-500" />
+                {t('manager.subscription.trialActive')}
+                <Badge className="ml-2 bg-amber-500 text-amber-950">{tierName}</Badge>
+              </CardTitle>
+              <CardDescription>
+                {t('manager.subscription.trialInfo')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Car className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.vehicles')}</p>
+                    <p className="font-semibold">{subVehicleCount}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <CreditCard className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.plan')}</p>
+                    <p className="font-semibold">{tierName}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  <Clock className="h-5 w-5 text-amber-600" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.trialEnds')}</p>
+                    <p className="font-semibold text-amber-700">
+                      {trialEnd 
+                        ? format(new Date(trialEnd), 'd MMMM yyyy', { locale: getDateLocale() })
+                        : '-'
+                      }
+                    </p>
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                <CreditCard className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">{t('manager.subscription.plan')}</p>
-                  <p className="font-semibold">{tierName}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                <Calendar className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">{t('manager.subscription.nextBilling')}</p>
-                  <p className="font-semibold">
-                    {subscriptionEnd 
-                      ? format(new Date(subscriptionEnd), 'd MMMM yyyy', { locale: getDateLocale() })
-                      : '-'
-                    }
-                  </p>
-                </div>
-              </div>
-            </div>
 
-            <div className="flex gap-3 pt-4">
-              <Button variant="outline" onClick={openCustomerPortal}>
-                <Settings className="h-4 w-4 mr-2" />
-                {t('manager.subscription.manageSubscription')}
-              </Button>
-              <Button variant="ghost" onClick={checkSubscription}>
-                {t('manager.subscription.refreshStatus')}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+              {/* Trial days remaining badge */}
+              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 text-center">
+                <p className="text-amber-700 font-medium">
+                  {t('manager.subscription.trialDaysRemaining', { days: trialDaysRemaining })}
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {t('manager.subscription.trialAutoConvert')}
+                </p>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <Button variant="outline" onClick={openCustomerPortal}>
+                  <Settings className="h-4 w-4 mr-2" />
+                  {t('manager.subscription.manageSubscription')}
+                </Button>
+                <Button variant="ghost" onClick={checkSubscription}>
+                  {t('manager.subscription.refreshStatus')}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          /* Regular Active Subscription */
+          <Card className="border-green-500/30 bg-green-500/5">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-green-500" />
+                {t('manager.subscription.subscriptionActive')}
+                <Badge className="ml-2 bg-green-500">{tierName}</Badge>
+              </CardTitle>
+              <CardDescription>
+                {t('manager.subscription.activeDescription')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Car className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.vehicles')}</p>
+                    <p className="font-semibold">{subVehicleCount}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <CreditCard className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.plan')}</p>
+                    <p className="font-semibold">{tierName}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Calendar className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.nextBilling')}</p>
+                    <p className="font-semibold">
+                      {subscriptionEnd 
+                        ? format(new Date(subscriptionEnd), 'd MMMM yyyy', { locale: getDateLocale() })
+                        : '-'
+                      }
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <Button variant="outline" onClick={openCustomerPortal}>
+                  <Settings className="h-4 w-4 mr-2" />
+                  {t('manager.subscription.manageSubscription')}
+                </Button>
+                <Button variant="ghost" onClick={checkSubscription}>
+                  {t('manager.subscription.refreshStatus')}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )
       ) : (
         /* Pricing Selector with Integrated Checkout */
         <Card className="border-primary/30 bg-primary/5">
