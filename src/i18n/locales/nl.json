@@ -80,11 +80,19 @@
     "loggingIn": "Inloggen...",
     "manager": {
       "subtitle": "Log in met uw manager account",
-      "placeholder": "manager@bedrijf.be"
+      "placeholder": "manager@bedrijf.be",
+      "tabLogin": "Inloggen",
+      "tabRegister": "Registreren",
+      "registerButton": "Account aanmaken",
+      "acceptTerms": "U moet de voorwaarden accepteren",
+      "registrationSuccess": "Account aangemaakt!",
+      "registrationSuccessDesc": "U kunt nu inloggen met uw e-mail en wachtwoord."
     },
     "driver": {
       "subtitle": "Log in met uw chauffeur account",
-      "placeholder": "chauffeur@bedrijf.be"
+      "placeholder": "chauffeur@bedrijf.be",
+      "noAccountTitle": "Nog geen inloggegevens?",
+      "noAccountMessage": "Chauffeur accounts worden aangemaakt door uw manager. Neem contact op met uw bedrijfsbeheerder voor toegang."
     },
     "admin": {
       "title": "APEX Tracker Admin",

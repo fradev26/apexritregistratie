@@ -7,7 +7,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Schema for full registration (creates company + manager)
+// Password validation regex
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+// Schema for full registration (creates company + manager) - now with optional password
 const fullRegistrationSchema = z.object({
   companyName: z.string().min(1, "Bedrijfsnaam is verplicht"),
   kboNumber: z.string().min(1, "KBO nummer is verplicht"),
@@ -15,6 +18,7 @@ const fullRegistrationSchema = z.object({
   contactName: z.string().min(1, "Naam is verplicht"),
   contactEmail: z.string().email("Ongeldig e-mailadres"),
   contactPhone: z.string().optional().nullable(),
+  password: z.string().regex(passwordRegex, "Wachtwoord moet minimaal 8 tekens bevatten met hoofdletter, kleine letter en cijfer").optional(),
 });
 
 // Legacy schema for backwards compatibility (when companyId is provided)
@@ -46,6 +50,7 @@ serve(async (req: Request): Promise<Response> => {
     let email: string;
     let contactName: string;
     let companyName: string;
+    let password: string | undefined;
 
     // Check if this is a full registration (no companyId) or legacy call (with companyId)
     if (body.companyId) {
@@ -79,6 +84,7 @@ serve(async (req: Request): Promise<Response> => {
       email = data.contactEmail;
       contactName = data.contactName;
       companyName = data.companyName;
+      password = data.password;
 
       // Clean KBO number
       const cleanKbo = data.kboNumber.replace(/\./g, "");
@@ -156,16 +162,29 @@ serve(async (req: Request): Promise<Response> => {
       console.log("👤 User exists, adding manager role...");
       userId = existingUser.id;
     } else {
-      // Create new auth user with email confirmed
-      console.log("👤 Creating new auth user...");
-      const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
+      // Create new auth user - with password if provided, otherwise email_confirm only
+      console.log("👤 Creating new auth user...", password ? "with password" : "without password");
+      
+      const createUserOptions: {
+        email: string;
+        email_confirm: boolean;
+        user_metadata: { full_name: string; company_name: string };
+        password?: string;
+      } = {
         email,
         email_confirm: true,
         user_metadata: {
           full_name: contactName,
           company_name: companyName,
         },
-      });
+      };
+
+      // Add password if provided
+      if (password) {
+        createUserOptions.password = password;
+      }
+
+      const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser(createUserOptions);
 
       if (createError) {
         console.error("❌ Error creating auth user:", createError);
@@ -200,23 +219,27 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    // Generate password reset link for immediate use
-    console.log("🔗 Generating password reset link...");
-    const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
-      type: 'recovery',
-      email: email,
-      options: {
-        redirectTo: 'https://apextracker.be/reset-password',
-      },
-    });
-
+    // Only generate password reset link if no password was provided
     let resetLink: string | null = null;
-    if (linkError) {
-      console.warn("⚠️ Could not generate reset link:", linkError);
-      // Non-fatal - continue without the link
+    if (!password) {
+      console.log("🔗 Generating password reset link...");
+      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
+        type: 'recovery',
+        email: email,
+        options: {
+          redirectTo: 'https://apextracker.be/reset-password',
+        },
+      });
+
+      if (linkError) {
+        console.warn("⚠️ Could not generate reset link:", linkError);
+        // Non-fatal - continue without the link
+      } else {
+        resetLink = linkData?.properties?.action_link || null;
+        console.log("✅ Reset link generated successfully");
+      }
     } else {
-      resetLink = linkData?.properties?.action_link || null;
-      console.log("✅ Reset link generated successfully");
+      console.log("✅ Password provided, skipping reset link generation");
     }
 
     console.log(`✅ Manager user created successfully for ${email}, userId: ${userId}, companyId: ${companyId}`);
@@ -227,6 +250,7 @@ serve(async (req: Request): Promise<Response> => {
         userId,
         companyId,
         resetLink,
+        hasPassword: !!password,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Lock, Mail, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Lock, Mail, AlertCircle, ArrowLeft, Info } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import apexLogo from '@/assets/apex-logo.png';
 
@@ -55,7 +56,7 @@ export function DriverLoginScreen() {
           <CardTitle className="text-3xl font-bold text-primary">APEX Tracker</CardTitle>
           <p className="text-muted-foreground mt-2">{t('auth.driver.subtitle')}</p>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">{t('common.email')}</Label>
@@ -108,6 +109,17 @@ export function DriverLoginScreen() {
               {isLoading ? t('auth.loggingIn') : t('auth.signIn')}
             </Button>
           </form>
+
+          {/* Info banner for drivers */}
+          <Alert className="border-primary/20 bg-primary/5">
+            <Info className="h-4 w-4 text-primary" />
+            <AlertTitle className="text-sm font-medium">
+              {t('auth.driver.noAccountTitle')}
+            </AlertTitle>
+            <AlertDescription className="text-sm text-muted-foreground">
+              {t('auth.driver.noAccountMessage')}
+            </AlertDescription>
+          </Alert>
         </CardContent>
       </Card>
     </div>
