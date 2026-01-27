@@ -1,4 +1,4 @@
-import { Shield, Server, Lock, CheckCircle, TrendingUp } from "lucide-react";
+import { Shield, CheckCircle, TrendingUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePublicStats } from "@/hooks/usePublicStats";
 
@@ -16,16 +16,8 @@ const TrustBar = () => {
       text: t('trustBar.gdpr', 'GDPR Compliant'),
     },
     { 
-      icon: <Server className="w-4 h-4 text-primary" />, 
-      text: t('trustBar.sla', '99,5% SLA'),
-    },
-    { 
       icon: <CheckCircle className="w-4 h-4 text-primary" />, 
       text: t('trustBar.chiron', 'Chiron API'),
-    },
-    { 
-      icon: <Lock className="w-4 h-4 text-primary" />, 
-      text: t('trustBar.encryption', 'AES-256'),
     },
   ];
 
