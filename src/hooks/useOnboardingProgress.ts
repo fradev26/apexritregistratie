@@ -53,7 +53,11 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
 ];
 
-export function useOnboardingProgress(companyId: string, onComplete?: () => void): OnboardingProgress {
+export function useOnboardingProgress(
+  companyId: string, 
+  onComplete?: () => void,
+  onStepCompleted?: (stepKey: string) => void
+): OnboardingProgress {
   const isDevMode = companyId === 'DEV_MODE';
   const [steps, setSteps] = useState<OnboardingStep[]>(
     ONBOARDING_STEPS.map(s => ({ ...s, isComplete: false }))
@@ -62,6 +66,7 @@ export function useOnboardingProgress(companyId: string, onComplete?: () => void
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const hasTriggeredCompletionEmail = useRef(false);
   const previouslyComplete = useRef(false);
+  const previousStepStatuses = useRef<Record<string, boolean>>({});
 
   const sendOnboardingCompleteEmail = useCallback(async (
     companyName: string,
@@ -169,16 +174,31 @@ export function useOnboardingProgress(companyId: string, onComplete?: () => void
 
       previouslyComplete.current = allRequiredComplete;
 
-      setSteps(ONBOARDING_STEPS.map((s, i) => ({
+      const newSteps = ONBOARDING_STEPS.map((s, i) => ({
         ...s,
         isComplete: completionStatus[i],
-      })));
+      }));
+
+      // Detect newly completed steps and trigger callback
+      newSteps.forEach((step) => {
+        const wasComplete = previousStepStatuses.current[step.key] ?? false;
+        if (step.isComplete && !wasComplete) {
+          onStepCompleted?.(step.key);
+        }
+      });
+
+      // Update previous step statuses for next comparison
+      previousStepStatuses.current = Object.fromEntries(
+        newSteps.map(s => [s.key, s.isComplete])
+      );
+
+      setSteps(newSteps);
     } catch (error) {
       console.error('Error checking onboarding progress:', error);
     } finally {
       setIsLoading(false);
     }
-  }, [companyId, isDevMode, sendOnboardingCompleteEmail, onComplete]);
+  }, [companyId, isDevMode, sendOnboardingCompleteEmail, onComplete, onStepCompleted]);
 
   const dismissTour = useCallback(async () => {
     if (isDevMode) {
