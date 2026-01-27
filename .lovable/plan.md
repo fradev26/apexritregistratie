@@ -1,131 +1,123 @@
 
-# Plan: Automatische Tab Navigatie bij Stap-voltooiing
 
-## Overzicht
-Wanneer een manager een onboarding stap voltooit, moet automatisch het tablad van de volgende stap geopend worden. Dit verbetert de gebruikerservaring door een vloeiende flow door het onboarding-proces.
+# Plan: Chauffeur Formulier - Van Dialog naar Drawer
 
-## Huidige Situatie
-- Elke tab roept `onStepComplete` aan na voltooiing (bijv. na opslaan bedrijfsgegevens, plan selectie, etc.)
-- `onStepComplete` triggert `refreshProgress()` die de stappen opnieuw controleert
-- Er is al een `navigateToNextTab` functie in ManagerLayout, maar deze wordt alleen handmatig aangeroepen
+## Probleem
+Op mobiele apparaten wordt de popup-dialoog (Dialog) voor het toevoegen/bewerken van chauffeurs afgekapt door het toetsenbord. Gebruikers kunnen niet scrollen om alle velden te zien of de opslaan-knop te bereiken.
 
 ## Oplossing
-Uitbreiden van de `useOnboardingProgress` hook met een callback systeem dat detecteert wanneer een stap net voltooid is. De ManagerLayout kan dan automatisch naar de volgende tab navigeren.
+Vervang de `Dialog` component door een `Drawer` component die van onderaf inschuift. De Drawer is beter geschikt voor mobiele formulieren omdat:
+- Het schuift van onderaf in, wat beter samenwerkt met het mobiele toetsenbord
+- De inhoud is automatisch scrollbaar
+- Gebruikers kunnen eenvoudig wegvegen om te sluiten
 
 ## Wijzigingen
 
-### 1. useOnboardingProgress.ts - Stap-voltooiing detectie
+### Bestand: `src/components/manager/dialogs/DriverFormDialog.tsx`
 
-De hook uitbreiden met:
-- Een `onStepCompleted` callback parameter die wordt aangeroepen met de step key wanneer een stap net voltooid is
-- Tracking van vorige stap-statussen om te detecteren wanneer een stap van incomplete naar complete gaat
-
+**Huidige imports vervangen:**
 ```typescript
-export function useOnboardingProgress(
-  companyId: string, 
-  onComplete?: () => void,
-  onStepCompleted?: (stepKey: string) => void  // Nieuwe parameter
-): OnboardingProgress
+// Verwijder:
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+// Toevoegen:
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { ScrollArea } from '@/components/ui/scroll-area';
 ```
 
-De logica:
-1. Bij elke `checkStepCompletion` call, vergelijk nieuwe status met vorige
-2. Als een stap van `false` naar `true` gaat, roep `onStepCompleted(step.key)` aan
-3. Gebruik een ref om de vorige statussen bij te houden
-
-### 2. ManagerLayout.tsx - Automatische navigatie
-
-- Pas de `useOnboardingProgress` aanroep aan met een `onStepCompleted` callback
-- De callback navigeert automatisch naar de volgende tab wanneer een stap voltooid wordt
-
+**Component structuur aanpassen:**
 ```typescript
-const handleStepCompleted = useCallback((stepKey: string) => {
-  // Kleine delay voor smooth UX
-  setTimeout(() => {
-    navigateToNextTab(stepKey);
-  }, 500);
-}, []);
+return (
+  <Drawer open={open} onOpenChange={onClose}>
+    <DrawerContent className="max-h-[85vh]">
+      <DrawerHeader>
+        <DrawerTitle>
+          {driver ? t('manager.personnel.editDriver') : t('manager.personnel.newDriver')}
+        </DrawerTitle>
+      </DrawerHeader>
+      
+      <ScrollArea className="px-4 pb-4 max-h-[calc(85vh-80px)]">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Bestaande form velden blijven hetzelfde */}
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">{t('manager.personnel.name')} *</Label>
+              <Input ... />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">{t('manager.personnel.email')} *</Label>
+              <Input ... />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pass">{t('manager.personnel.driverPass')} *</Label>
+              <Input ... />
+            </div>
+          </div>
 
-const { 
-  steps, 
-  currentStep, 
-  isComplete, 
-  tourDismissed, 
-  isLoading: isLoadingOnboarding,
-  refreshProgress,
-  dismissTour 
-} = useOnboardingProgress(companyId, handleOnboardingComplete, handleStepCompleted);
+          <Button type="submit" disabled={isSaving} className="w-full">
+            {isSaving ? t('common.saving') : t('common.save')}
+          </Button>
+        </form>
+      </ScrollArea>
+    </DrawerContent>
+  </Drawer>
+);
 ```
 
-## Tab Navigatie Flow
+## Visuele Verandering
 
 ```text
 ┌─────────────────────────────────────────────────────────────────┐
-│  Gebruiker vult bedrijfsgegevens in → Klik "Opslaan"           │
-│                        │                                        │
-│                        ▼                                        │
-│  CompanyTab: onStepComplete() → refreshProgress()               │
-│                        │                                        │
-│                        ▼                                        │
-│  useOnboardingProgress: detecteert step1 = true                │
-│  ├── Was step1 al complete? → Nee                               │
-│  └── Roep onStepCompleted('company') aan                       │
-│                        │                                        │
-│                        ▼                                        │
-│  ManagerLayout: handleStepCompleted('company')                  │
-│  └── setTimeout(500ms) → setActiveTab('subscription')          │
+│  VOOR (Dialog - problematisch op mobiel)                        │
+│                                                                 │
+│     ┌─────────────────────────┐                                 │
+│     │ Nieuwe Chauffeur    X   │  ← Gecentreerd, vaste positie   │
+│     │                         │                                 │
+│     │ Naam *                  │                                 │
+│     │ ┌─────────────────────┐ │                                 │
+│     │ │                     │ │                                 │
+│     │ └─────────────────────┘ │                                 │
+│     │                         │                                 │
+│     │ E-mail *      [TOETSENBORD BLOKKEERT DIT]                │
+│     │ ...                     │                                 │
+│     └─────────────────────────┘                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│  NA (Drawer - mobiel-vriendelijk)                               │
+│                                                                 │
+│  ┌─────────────────────────────┐                                │
+│  │ [achtergrond vervaagd]     │                                │
+│  │                             │                                │
+│  │                             │                                │
+│  ├─────────────────────────────┤ ← Schuift van onderaf in      │
+│  │ ────── (drag handle) ────── │                                │
+│  │                             │                                │
+│  │ Nieuwe Chauffeur           │                                │
+│  │                             │                                │
+│  │ Naam *                      │  ← ScrollArea maakt            │
+│  │ ┌─────────────────────────┐ │    scrollen mogelijk           │
+│  │ │                         │ │                                │
+│  │ └─────────────────────────┘ │                                │
+│  │                             │                                │
+│  │ [Opslaan]                   │                                │
+│  └─────────────────────────────┘                                │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+## Voordelen van Drawer
+
+| Eigenschap | Dialog | Drawer |
+|------------|--------|--------|
+| Mobiel toetsenbord | Blokkeert content | Schuift mee omhoog |
+| Scrollen | Beperkt | Volledig scrollbaar |
+| Sluiten | Alleen X knop | Wegvegen of X |
+| Positie | Gecentreerd | Van onderaf |
+| Touch-vriendelijk | Nee | Ja |
 
 ## Bestanden die worden gewijzigd
 
 | Bestand | Wijziging |
 |---------|-----------|
-| `src/hooks/useOnboardingProgress.ts` | Toevoegen `onStepCompleted` callback met detectie logica |
-| `src/components/manager/ManagerLayout.tsx` | Implementeren `handleStepCompleted` callback voor auto-navigatie |
+| `src/components/manager/dialogs/DriverFormDialog.tsx` | Dialog → Drawer vervangen met ScrollArea |
 
-## Technische Details
-
-### Detectie Logica (useOnboardingProgress.ts)
-```typescript
-// Nieuwe ref om vorige statussen bij te houden
-const previousStepStatuses = useRef<Record<string, boolean>>({});
-
-// In checkStepCompletion, na het bepalen van completionStatus:
-const newSteps = ONBOARDING_STEPS.map((s, i) => ({
-  ...s,
-  isComplete: completionStatus[i],
-}));
-
-// Detecteer nieuw voltooide stappen
-newSteps.forEach((step) => {
-  const wasComplete = previousStepStatuses.current[step.key] ?? false;
-  if (step.isComplete && !wasComplete) {
-    onStepCompleted?.(step.key);
-  }
-});
-
-// Update vorige statussen
-previousStepStatuses.current = Object.fromEntries(
-  newSteps.map(s => [s.key, s.isComplete])
-);
-```
-
-### Navigatie Mapping (ManagerLayout.tsx)
-```typescript
-// De bestaande navigateToNextTab functie werkt al correct:
-const navigateToNextTab = (currentTab: string) => {
-  const tabOrder = ['company', 'subscription', 'fleet', 'api'];
-  const currentIndex = tabOrder.indexOf(currentTab);
-  if (currentIndex < tabOrder.length - 1) {
-    setActiveTab(tabOrder[currentIndex + 1]);
-  }
-};
-```
-
-## UX Overwegingen
-
-- **500ms delay**: Kleine vertraging zodat de gebruiker ziet dat de actie succesvol was voordat de navigatie plaatsvindt
-- **Toast feedback**: De bestaande toast notificaties blijven behouden
-- **Geen dubbele navigatie**: De ref voorkomt dat dezelfde stap meerdere keren als "nieuw voltooid" wordt gedetecteerd
-- **API stap**: Als laatste stap is er geen navigatie nodig - de completion modal verschijnt in plaats daarvan
