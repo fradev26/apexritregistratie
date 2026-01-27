@@ -137,21 +137,154 @@
   },
   "hero": {
     "tagline": "Automatische Chiron ritregistratie",
-    "headline1": "Nooit meer stress over",
-    "headline2": "ritregistratie",
-    "headline3": "Automatisch compliant met Chiron",
-    "subtext": "Stop met handmatig invoeren. Voorkom boetes. APEX Tracker registreert elke rit automatisch en foutloos bij de Vlaamse overheid.",
-    "ctaPrimary": "Start nu met APEX Tracker",
-    "ctaSecondary": "Bekijk hoe het werkt",
-    "pricingTeaser": "Vanaf",
-    "perVehicleMonth": "/voertuig/maand",
-    "pricingTeaserSuffix": "— onbeperkt chauffeurs inbegrepen",
-    "viewAllPrices": "Bekijk alle prijzen →"
+    "headline1": "Chiron-ritregistratie is verplicht.",
+    "headline2": "Wij zorgen dat u compliant bent.",
+    "subtext": "Elke Vlaamse taxiexploitant moet ritten registreren via Chiron. APEX Tracker automatiseert dit volledig — gevalideerd, betrouwbaar, zonder handwerk.",
+    "ctaPrimary": "Vraag een demo aan",
+    "ctaSecondary": "+32 495 81 60 06",
+    "warning": {
+      "prefix": "Let op:",
+      "content": "Niet-naleving riskeert boetes tot €500 per rit en schorsing van uw exploitatievergunning."
+    }
+  },
+  "navbar": {
+    "howItWorks": "Hoe het werkt",
+    "pricing": "Prijzen",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "login": "Inloggen",
+    "managerLogin": "Manager Dashboard",
+    "driverLogin": "Chauffeur App"
+  },
+  "inspection": {
+    "title": "Wat gebeurt er bij een controle?",
+    "subtitle": "Begrijp de procedure en bescherm uw bedrijf",
+    "steps": {
+      "request": {
+        "title": "Chiron-log opgevraagd",
+        "description": "Inspecteur vraagt uw ritgegevens op via het Chiron-systeem"
+      },
+      "missing": {
+        "title": "Ontbrekende ritten → PV",
+        "description": "Elke niet-geregistreerde of foutieve rit wordt genoteerd"
+      },
+      "fine": {
+        "title": "€250-€500 per overtreding",
+        "description": "Administratieve boetes per ontbrekende registratie"
+      },
+      "suspension": {
+        "title": "Schorsing vergunning",
+        "description": "Bij herhaalde overtredingen: tijdelijke of permanente schorsing"
+      }
+    },
+    "note": {
+      "prefix": "Statistiek:",
+      "content": "Bij handmatige registratie zien wij fouten bij 4 op de 10 controles. Met APEX Tracker: 0 sancties bij onze klanten."
+    }
+  },
+  "demoRequest": {
+    "title": "Vraag een demo aan",
+    "subtitle": "Vrijblijvend kennismaken met APEX Tracker",
+    "labels": {
+      "name": "Uw naam",
+      "email": "E-mailadres",
+      "phone": "Telefoonnummer (optioneel)",
+      "fleetSize": "Aantal voertuigen"
+    },
+    "placeholders": {
+      "name": "Jan Janssen",
+      "email": "info@uwtaxi.be",
+      "phone": "+32 495 81 60 06",
+      "fleetSize": "Selecteer..."
+    },
+    "fleetSizes": {
+      "small": "1-3 voertuigen",
+      "medium": "4-10 voertuigen",
+      "large": "11+ voertuigen"
+    },
+    "validation": {
+      "nameMin": "Vul uw naam in",
+      "emailInvalid": "Ongeldig e-mailadres",
+      "fleetSizeRequired": "Selecteer uw vlootgrootte"
+    },
+    "submit": "Demo aanvragen",
+    "submitting": "Verzenden...",
+    "afterNote": "Na de demo kunt u direct starten — wij begeleiden u bij elke stap.",
+    "skipToRegistration": "Ik wil direct registreren →",
+    "success": {
+      "title": "Bedankt voor uw aanvraag!",
+      "description": "Wij nemen binnen 24 uur contact met u op om een demo in te plannen.",
+      "toast": "Demo aanvraag verzonden!",
+      "registerNow": "Direct registreren"
+    }
+  },
+  "whatHappensWhen": {
+    "title": "Wat als er iets misgaat?",
+    "subtitle": "Transparantie over elk scenario — zodat u weet wat u kunt verwachten",
+    "offline": {
+      "question": "Wat als er geen internet is?",
+      "answer": "Ritten worden lokaal opgeslagen op het toestel en automatisch gesynchroniseerd zodra er weer verbinding is. Geen data gaat verloren."
+    },
+    "apiDown": {
+      "question": "Wat als de Chiron API onbereikbaar is?",
+      "answer": "Berichten komen in een wachtrij en worden automatisch opnieuw verzonden gedurende 72 uur. U ontvangt een notificatie bij langdurige storingen."
+    },
+    "incomplete": {
+      "question": "Wat als een rit incompleet is?",
+      "answer": "Onze validatie voorkomt ongeldige verzendingen. U wordt gewaarschuwd als gegevens ontbreken vóór de rit naar Chiron gaat."
+    },
+    "forgot": {
+      "question": "Wat als een chauffeur vergeet te stoppen?",
+      "answer": "Het dashboard toont actieve ritten met waarschuwingen. Managers ontvangen alerts bij ritten die te lang openstaan."
+    }
+  },
+  "responsibility": {
+    "title": "Duidelijke verantwoordelijkheden",
+    "subtitle": "Transparant over wat wij garanderen en wat uw rol is",
+    "weGuarantee": {
+      "title": "Wij garanderen",
+      "items": [
+        "Gevalideerde data vóór verzending",
+        "Automatische retry bij API-storingen",
+        "99,5% uptime met servicekrediet",
+        "72-uur wachtrij bij storingen",
+        "24/7 monitoring van systemen"
+      ]
+    },
+    "youAreResponsible": {
+      "title": "U bent verantwoordelijk voor",
+      "items": [
+        "Correcte Chiron API credentials",
+        "Training van chauffeurs",
+        "Actuele voertuig- en personeelsgegevens"
+      ]
+    },
+    "shared": {
+      "title": "Gedeelde verantwoordelijkheid",
+      "items": [
+        "Data-accuraatheid afhankelijk van GPS-kwaliteit",
+        "Tijdige invoer door chauffeurs"
+      ]
+    }
+  },
+  "socialProof": {
+    "liveStats": {
+      "rides": "ritten geregistreerd",
+      "ridesSub": "0 sancties bij klanten",
+      "vehicles": "actieve voertuigen",
+      "vehiclesSub": "in Vlaanderen"
+    },
+    "activeSince": "Actief in Vlaanderen sinds 2024",
+    "badges": {
+      "gdpr": "GDPR Compliant",
+      "ssl": "SSL Beveiligd",
+      "sla": "99,5% SLA"
+    }
   },
   "trustIndicators": {
-    "compliant": "100% Chiron API compliant",
-    "noTechKnowledge": "Geen technische kennis nodig",
-    "personalSupport": "Persoonlijke ondersteuning"
+    "compliant": "Gevalideerde Chiron-registratie",
+    "noTechKnowledge": "Begeleiding bij setup",
+    "personalSupport": "Belgische support"
   },
   "problem": {
     "title": "Herkenbaar?",
@@ -416,8 +549,8 @@
   },
   "footer": {
     "ctaTitle": "Klaar om compliant te worden?",
-    "registerNow": "Registreer nu",
-    "contactUs": "Neem contact op",
+    "registerNow": "Vraag een demo aan",
+    "contactUs": "Bel ons",
     "terms": "Algemene Voorwaarden",
     "privacy": "Privacybeleid",
     "cookies": "Cookiebeleid",
@@ -427,7 +560,8 @@
     "sla": "SLA",
     "dpa": "Verwerkersovereenkomst",
     "status": "Systeemstatus",
-    "belgianCompany": "Belgisch bedrijf"
+    "belgianCompany": "Belgisch bedrijf",
+    "chiron": "Chiron Wetgeving"
   },
   "contact": {
     "title": "Neem contact met ons op",

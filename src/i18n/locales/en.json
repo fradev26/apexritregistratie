@@ -137,21 +137,154 @@
   },
   "hero": {
     "tagline": "Automatic Chiron trip registration",
-    "headline1": "Never stress about",
-    "headline2": "trip registration",
-    "headline3": "Automatically compliant with Chiron",
-    "subtext": "Stop manual data entry. Avoid fines. APEX Tracker automatically registers every trip error-free with the Flemish government.",
-    "ctaPrimary": "Start with APEX Tracker",
-    "ctaSecondary": "See how it works",
-    "pricingTeaser": "From",
-    "perVehicleMonth": "/vehicle/month",
-    "pricingTeaserSuffix": "— unlimited drivers included",
-    "viewAllPrices": "View all prices →"
+    "headline1": "Chiron trip registration is mandatory.",
+    "headline2": "We ensure you're compliant.",
+    "subtext": "Every Flemish taxi operator must register trips via Chiron. APEX Tracker automates this completely — validated, reliable, no manual work.",
+    "ctaPrimary": "Request a demo",
+    "ctaSecondary": "+32 495 81 60 06",
+    "warning": {
+      "prefix": "Warning:",
+      "content": "Non-compliance risks fines up to €500 per trip and suspension of your operating license."
+    }
+  },
+  "navbar": {
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "login": "Login",
+    "managerLogin": "Manager Dashboard",
+    "driverLogin": "Driver App"
+  },
+  "inspection": {
+    "title": "What happens during an inspection?",
+    "subtitle": "Understand the procedure and protect your business",
+    "steps": {
+      "request": {
+        "title": "Chiron log requested",
+        "description": "Inspector requests your trip data via the Chiron system"
+      },
+      "missing": {
+        "title": "Missing trips → Report",
+        "description": "Every unregistered or incorrect trip is noted"
+      },
+      "fine": {
+        "title": "€250-€500 per violation",
+        "description": "Administrative fines per missing registration"
+      },
+      "suspension": {
+        "title": "License suspension",
+        "description": "For repeated violations: temporary or permanent suspension"
+      }
+    },
+    "note": {
+      "prefix": "Statistic:",
+      "content": "With manual registration, we see errors in 4 out of 10 inspections. With APEX Tracker: 0 sanctions for our customers."
+    }
+  },
+  "demoRequest": {
+    "title": "Request a demo",
+    "subtitle": "Get to know APEX Tracker without obligation",
+    "labels": {
+      "name": "Your name",
+      "email": "Email address",
+      "phone": "Phone number (optional)",
+      "fleetSize": "Number of vehicles"
+    },
+    "placeholders": {
+      "name": "John Smith",
+      "email": "info@yourtaxi.be",
+      "phone": "+32 495 81 60 06",
+      "fleetSize": "Select..."
+    },
+    "fleetSizes": {
+      "small": "1-3 vehicles",
+      "medium": "4-10 vehicles",
+      "large": "11+ vehicles"
+    },
+    "validation": {
+      "nameMin": "Please enter your name",
+      "emailInvalid": "Invalid email address",
+      "fleetSizeRequired": "Select your fleet size"
+    },
+    "submit": "Request demo",
+    "submitting": "Sending...",
+    "afterNote": "After the demo, you can start immediately — we guide you every step.",
+    "skipToRegistration": "I want to register directly →",
+    "success": {
+      "title": "Thank you for your request!",
+      "description": "We will contact you within 24 hours to schedule a demo.",
+      "toast": "Demo request sent!",
+      "registerNow": "Register now"
+    }
+  },
+  "whatHappensWhen": {
+    "title": "What if something goes wrong?",
+    "subtitle": "Transparency about every scenario — so you know what to expect",
+    "offline": {
+      "question": "What if there's no internet?",
+      "answer": "Trips are stored locally on the device and automatically synchronized when connection is restored. No data is lost."
+    },
+    "apiDown": {
+      "question": "What if the Chiron API is unavailable?",
+      "answer": "Messages are queued and automatically resent for up to 72 hours. You receive a notification for prolonged outages."
+    },
+    "incomplete": {
+      "question": "What if a trip is incomplete?",
+      "answer": "Our validation prevents invalid submissions. You are warned if data is missing before the trip goes to Chiron."
+    },
+    "forgot": {
+      "question": "What if a driver forgets to stop?",
+      "answer": "The dashboard shows active trips with warnings. Managers receive alerts for trips that remain open too long."
+    }
+  },
+  "responsibility": {
+    "title": "Clear responsibilities",
+    "subtitle": "Transparent about what we guarantee and what your role is",
+    "weGuarantee": {
+      "title": "We guarantee",
+      "items": [
+        "Validated data before submission",
+        "Automatic retry for API failures",
+        "99.5% uptime with service credit",
+        "72-hour queue for outages",
+        "24/7 system monitoring"
+      ]
+    },
+    "youAreResponsible": {
+      "title": "You are responsible for",
+      "items": [
+        "Correct Chiron API credentials",
+        "Driver training",
+        "Up-to-date vehicle and personnel data"
+      ]
+    },
+    "shared": {
+      "title": "Shared responsibility",
+      "items": [
+        "Data accuracy depends on GPS quality",
+        "Timely input by drivers"
+      ]
+    }
+  },
+  "socialProof": {
+    "liveStats": {
+      "rides": "trips registered",
+      "ridesSub": "0 sanctions for customers",
+      "vehicles": "active vehicles",
+      "vehiclesSub": "in Flanders"
+    },
+    "activeSince": "Active in Flanders since 2024",
+    "badges": {
+      "gdpr": "GDPR Compliant",
+      "ssl": "SSL Secured",
+      "sla": "99.5% SLA"
+    }
   },
   "trustIndicators": {
-    "compliant": "100% Chiron API compliant",
-    "noTechKnowledge": "No technical knowledge required",
-    "personalSupport": "Personal support"
+    "compliant": "Validated Chiron registration",
+    "noTechKnowledge": "Setup guidance included",
+    "personalSupport": "Belgian support"
   },
   "problem": {
     "title": "Sound familiar?",
