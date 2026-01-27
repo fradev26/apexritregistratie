@@ -1337,13 +1337,13 @@
     "messageTypes": {
       "departure": {
         "title": "Departure message",
-        "description": "When a trip starts, GPS location, timestamp and vehicle data are sent immediately.",
-        "data": "GPS • Timestamp • Vehicle • Driver"
+        "description": "When a trip starts, trip number, GPS location, timestamp, vehicle and driver are sent.",
+        "data": "Trip number • GPS • Timestamp • Vehicle • Driver"
       },
       "arrival": {
         "title": "Arrival message",
-        "description": "When a trip ends, end location, distance and trip cost are registered.",
-        "data": "End location • Distance • Price • Trip number"
+        "description": "When a trip ends, trip number, GPS location, timestamp, distance and trip cost are registered.",
+        "data": "Trip number • GPS • Timestamp • Distance • Price"
       }
     },
     "guarantees": {

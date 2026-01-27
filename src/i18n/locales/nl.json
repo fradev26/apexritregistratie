@@ -1337,13 +1337,13 @@
     "messageTypes": {
       "departure": {
         "title": "Vertrek-bericht",
-        "description": "Bij ritstart wordt direct GPS-locatie, tijdstip en voertuiggegevens verstuurd.",
-        "data": "GPS • Tijdstip • Voertuig • Chauffeur"
+        "description": "Bij ritstart worden ritnummer, GPS-locatie, tijdstip, voertuig en chauffeur verstuurd.",
+        "data": "Ritnummer • GPS • Tijdstip • Voertuig • Chauffeur"
       },
       "arrival": {
         "title": "Aankomst-bericht",
-        "description": "Bij ritende worden eindlocatie, afstand en ritkosten geregistreerd.",
-        "data": "Eindlocatie • Afstand • Prijs • Ritnummer"
+        "description": "Bij ritende worden ritnummer, GPS-locatie, tijdstip, afstand en ritkosten geregistreerd.",
+        "data": "Ritnummer • GPS • Tijdstip • Afstand • Prijs"
       }
     },
     "guarantees": {
