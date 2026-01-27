@@ -76,12 +76,11 @@ export default function ForgotPasswordPage() {
               <CheckCircle2 className="h-6 w-6 text-green-600" />
             </div>
             <CardTitle className="text-2xl font-bold">{t('auth.forgotPasswordPage.success.title')}</CardTitle>
-            <CardDescription 
-              className="mt-2"
-              dangerouslySetInnerHTML={{ 
-                __html: t('auth.forgotPasswordPage.success.message', { email }) 
-              }}
-            />
+            <CardDescription className="mt-2">
+              {t('auth.forgotPasswordPage.success.messagePrefix')}
+              <strong>{email}</strong>
+              {t('auth.forgotPasswordPage.success.messageSuffix')}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground text-center">
