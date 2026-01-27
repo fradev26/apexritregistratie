@@ -54,12 +54,12 @@ export function OnboardingStepCard({
             <p className="text-xs text-muted-foreground">
               {t('manager.onboarding.stepOf', { current: stepNumber, total: totalSteps })}
             </p>
-            <h4 className="font-semibold text-foreground">{title}</h4>
+            <h4 className="font-semibold text-foreground">{t(title)}</h4>
           </div>
         </div>
 
         {/* Description */}
-        <p className="text-sm text-muted-foreground mb-3">{description}</p>
+        <p className="text-sm text-muted-foreground mb-3">{t(description)}</p>
 
         {/* Checklist */}
         {checklist && checklist.length > 0 && (

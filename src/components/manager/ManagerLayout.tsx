@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -82,6 +82,20 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     refreshProgress,
     dismissTour 
   } = useOnboardingProgress(companyId, handleOnboardingComplete, handleStepCompleted);
+
+  // Track if initial tab has been set to prevent re-setting on every refresh
+  const hasSetInitialTab = useRef(false);
+
+  // Set initial tab to first incomplete step when returning to onboarding
+  useEffect(() => {
+    if (!isLoadingOnboarding && steps.length > 0 && !hasSetInitialTab.current) {
+      hasSetInitialTab.current = true;
+      const firstIncompleteStep = steps.find(s => !s.isComplete);
+      if (firstIncompleteStep) {
+        setActiveTab(firstIncompleteStep.tab);
+      }
+    }
+  }, [isLoadingOnboarding, steps]);
 
   useEffect(() => {
     if (!isDevMode) {
