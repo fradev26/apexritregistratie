@@ -9,6 +9,7 @@ interface SubscriptionState {
   subscriptionEnd: string | null;
   subscriptionId: string | null;
   isInternal: boolean;
+  isAdmin: boolean;
 }
 
 export function useSubscription() {
@@ -20,6 +21,7 @@ export function useSubscription() {
     subscriptionEnd: null,
     subscriptionId: null,
     isInternal: false,
+    isAdmin: false,
   });
 
   const checkSubscription = useCallback(async () => {
@@ -51,6 +53,7 @@ export function useSubscription() {
         subscriptionEnd: data.subscription_end || null,
         subscriptionId: data.subscription_id || null,
         isInternal: data.is_internal || false,
+        isAdmin: data.is_admin || false,
       });
     } catch (error) {
       console.error('Error checking subscription:', error);

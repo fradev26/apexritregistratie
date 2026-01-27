@@ -68,7 +68,33 @@ serve(async (req) => {
         subscription_end: null,
         subscription_id: null,
         product_id: null,
-        is_internal: true
+        is_internal: true,
+        is_admin: false
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    }
+
+    // Check if user is a platform admin (they don't need subscriptions)
+    const { data: adminRole } = await supabaseClient
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'platform_admin')
+      .maybeSingle();
+
+    if (adminRole) {
+      logStep("Platform admin detected - returning unlimited access", { email: user.email });
+      return new Response(JSON.stringify({
+        subscribed: true,
+        tier_name: "Admin",
+        vehicle_count: null,
+        subscription_end: null,
+        subscription_id: null,
+        product_id: null,
+        is_internal: false,
+        is_admin: true
       }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
@@ -124,7 +150,8 @@ serve(async (req) => {
       vehicle_count: vehicleCount,
       subscription_id: subscriptionId,
       subscription_end: subscriptionEnd,
-      is_internal: false
+      is_internal: false,
+      is_admin: false
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,

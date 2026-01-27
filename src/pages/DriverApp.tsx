@@ -6,6 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig } from '@/types/driver';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
+
 // Development mode - set to false for production
 const DEV_MODE = false;
 
@@ -21,12 +23,35 @@ const MOCK_DRIVER_CONFIG: DriverConfig = {
   hasVehicleAssignment: true,
 };
 
+// Preview config for admins
+const ADMIN_PREVIEW_CONFIG: DriverConfig = {
+  chauffeurNaam: 'Admin Preview',
+  bestuurderspasnummer: 'BP-ADMIN-001',
+  nummerplaat: '1-ADMIN-000',
+  kboNummer: '0000000000',
+  bedrijfsnaam: 'Preview Mode',
+  driverId: 'admin-preview-id',
+  vehicleId: 'admin-preview-vehicle',
+  companyId: 'admin-preview-company',
+  hasVehicleAssignment: true,
+};
+
 const DriverContent = () => {
-  const { driverId, companyId, signOut } = useAuthContext();
+  const { driverId, companyId, role, signOut } = useAuthContext();
   const [driverConfig, setDriverConfig] = useState<DriverConfig | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
+  
+  // Check if admin is previewing (no driver ID means they're not actually a driver)
+  const isAdminPreview = role === 'platform_admin' && !driverId;
 
   useEffect(() => {
+    // If admin is previewing, use mock data
+    if (isAdminPreview) {
+      setDriverConfig(ADMIN_PREVIEW_CONFIG);
+      setConfigLoading(false);
+      return;
+    }
+    
     const fetchDriverConfig = async () => {
       if (!driverId || !companyId) {
         setConfigLoading(false);
@@ -83,7 +108,7 @@ const DriverContent = () => {
     };
 
     fetchDriverConfig();
-  }, [driverId, companyId]);
+  }, [driverId, companyId, isAdminPreview]);
 
   const handleLogout = async () => {
     await signOut();
@@ -117,6 +142,16 @@ const DriverContent = () => {
     );
   }
 
+  // Show admin preview banner when admin is viewing
+  if (isAdminPreview) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <AdminPreviewBanner viewingAs="driver" />
+        <DriverDashboard config={driverConfig} onLogout={handleLogout} />
+      </div>
+    );
+  }
+
   return <DriverDashboard config={driverConfig} onLogout={handleLogout} />;
 };
 
@@ -128,7 +163,7 @@ const DriverApp = () => {
 
   return (
     <ProtectedRoute
-      requiredRoles={['driver']}
+      requiredRoles={['driver', 'platform_admin']}
       loginComponent={<DriverLoginScreen />}
     >
       <DriverContent />
