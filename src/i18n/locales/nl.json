@@ -86,7 +86,8 @@
       "registerButton": "Account aanmaken",
       "acceptTerms": "U moet de voorwaarden accepteren",
       "registrationSuccess": "Account aangemaakt!",
-      "registrationSuccessDesc": "U kunt nu inloggen met uw e-mail en wachtwoord."
+      "registrationSuccessDesc": "U kunt nu inloggen met uw e-mail en wachtwoord.",
+      "redirecting": "U wordt doorgestuurd naar uw dashboard..."
     },
     "driver": {
       "subtitle": "Log in met uw chauffeur account",
