@@ -43,6 +43,14 @@
     "step": "Étape",
     "of": "sur"
   },
+  "formSection": {
+    "title": "Choisissez votre point de départ",
+    "subtitle": "Demandez une démo gratuite ou inscrivez-vous directement",
+    "tabs": {
+      "demo": "Démo",
+      "register": "S'inscrire"
+    }
+  },
   "nav": {
     "home": "Accueil",
     "dashboard": "Tableau de bord",

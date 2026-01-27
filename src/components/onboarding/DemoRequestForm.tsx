@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { CheckCircle2, Loader2, Calendar, ArrowRight, ArrowLeft, Lock } from "lucide-react";
+import { CheckCircle2, Loader2, Calendar, ArrowLeft, Lock } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +21,7 @@ type DemoFormValues = {
   fleet_size: string;
 };
 
-interface DemoRequestFormProps {
-  onSwitchToFullForm: () => void;
-}
-
-const DemoRequestForm = ({ onSwitchToFullForm }: DemoRequestFormProps) => {
+const DemoRequestForm = () => {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,10 +91,6 @@ const DemoRequestForm = ({ onSwitchToFullForm }: DemoRequestFormProps) => {
           <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
             {t('demoRequest.success.description')}
           </p>
-          <Button variant="outline" onClick={onSwitchToFullForm} className="gap-2">
-            {t('demoRequest.success.registerNow')}
-            <ArrowRight className="w-4 h-4" />
-          </Button>
         </CardContent>
       </Card>
     );
@@ -181,7 +173,6 @@ const DemoRequestForm = ({ onSwitchToFullForm }: DemoRequestFormProps) => {
                     className="w-full py-5 mt-2 gap-2"
                   >
                     {t('common.next')}
-                    <ArrowRight className="w-4 h-4" />
                   </Button>
 
                   <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground pt-2">
@@ -264,16 +255,6 @@ const DemoRequestForm = ({ onSwitchToFullForm }: DemoRequestFormProps) => {
               )}
             </form>
           </Form>
-
-          <div className="pt-4 mt-4 border-t border-border/50 text-center">
-            <button
-              type="button"
-              onClick={onSwitchToFullForm}
-              className="text-sm text-primary hover:underline"
-            >
-              {t('demoRequest.skipToRegistration')}
-            </button>
-          </div>
         </CardContent>
       </Card>
     );
@@ -377,16 +358,6 @@ const DemoRequestForm = ({ onSwitchToFullForm }: DemoRequestFormProps) => {
             <p className="text-center text-sm text-muted-foreground pt-2">
               {t('demoRequest.afterNote')}
             </p>
-
-            <div className="pt-4 border-t border-border/50 text-center">
-              <button
-                type="button"
-                onClick={onSwitchToFullForm}
-                className="text-sm text-primary hover:underline"
-              >
-                {t('demoRequest.skipToRegistration')}
-              </button>
-            </div>
           </form>
         </Form>
       </CardContent>

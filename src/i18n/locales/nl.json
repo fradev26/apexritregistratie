@@ -43,6 +43,14 @@
     "step": "Stap",
     "of": "van"
   },
+  "formSection": {
+    "title": "Kies uw startpunt",
+    "subtitle": "Vraag een vrijblijvende demo aan of start direct met registreren",
+    "tabs": {
+      "demo": "Demo",
+      "register": "Registreren"
+    }
+  },
   "nav": {
     "home": "Home",
     "dashboard": "Dashboard",
