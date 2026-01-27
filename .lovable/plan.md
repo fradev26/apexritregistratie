@@ -1,225 +1,303 @@
 
 
-# Plan: APEX Tracker Landing Page Vertrouwensoptimalisatie
+# Plan: Admin Recensie Management Systeem
 
 ## Samenvatting
 
-Dit plan pakt de 5 kritieke vertrouwensproblemen aan die zijn geidentificeerd: (1) gebrek aan autoriteit/legitimatie, (2) holle marketingclaims, (3) ontbrekende sociale bewijslast, (4) geen zichtbare afzender, en (5) te marketing-gedreven positionering. Het resultaat is een landingspagina die vertrouwen uitstraalt als compliance-partner in plaats van generieke SaaS-tool.
+Dit plan implementeert een volledig beheersbaar recensiesysteem waarmee platform-admins via het admin dashboard:
+1. De testimonials sectie zichtbaar/onzichtbaar kunnen maken op de landing page
+2. Recensies kunnen toevoegen, bewerken en verwijderen
+3. De volgorde van recensies kunnen aanpassen via drag-and-drop
+4. Externe recensieplatforms kunnen koppelen (Google Reviews, Trustpilot)
+5. Per recensie de zichtbaarheid kunnen beheren
 
 ---
 
-## Fase 1: Bedrijfsidentiteit & Autoriteit Toevoegen
+## Fase 1: Database Structuur
 
-### 1.1 Nieuwe "Over Ons" Sectie Creeren
+### 1.1 Nieuwe Tabellen
 
-**Wat:** Een prominente sectie direct na de hero met:
-- Bedrijfsnaam, adres, KBO-nummer, BTW-nummer
-- Korte beschrijving van het team/oprichters
-- "Gevestigd in Belgie" met Belgische vlag icoon
-
-**Waarom:** Geeft direct antwoord op "wie zit hierachter?" - cruciaal voor een compliance-product.
-
-**Componenten:**
-- Nieuw bestand: `src/components/onboarding/CompanyInfoSection.tsx`
-- Nieuwe i18n keys in alle locale bestanden
-
-### 1.2 Footer Uitbreiden met Bedrijfsgegevens
-
-**Wat:** Footer aanpassen met:
-- Volledig bedrijfsadres
-- KBO/BTW-nummers
-- "Belgisch bedrijf" badge
-
----
-
-## Fase 2: Sociale Bewijslast & Realtime Statistieken
-
-### 2.1 Live Statistieken Counter Component
-
-**Wat:** Vervang de huidige statische "100%" en "0" metrics door dynamische, echte cijfers:
-
-```
-+-------------------+-------------------+-------------------+
-|   19.500+         |   20+             |   4               |
-|   Ritten          |   Voertuigen      |   Bedrijven       |
-|   geregistreerd   |   actief          |   vertrouwen ons  |
-+-------------------+-------------------+-------------------+
+**Tabel: `testimonials`**
+```text
++---------------------+------------------------+----------------------------------+
+| Kolom               | Type                   | Beschrijving                     |
++---------------------+------------------------+----------------------------------+
+| id                  | uuid (PK)              | Unieke identifier                |
+| quote_nl            | text                   | Quote in Nederlands              |
+| quote_en            | text                   | Quote in Engels                  |
+| quote_fr            | text                   | Quote in Frans                   |
+| company_name        | text                   | Bedrijfsnaam (geanonimiseerd)    |
+| location            | text                   | Locatie (stad)                   |
+| role                | text                   | Rol (Eigenaar, Manager, etc.)    |
+| source              | text (nullable)        | Bron: 'manual', 'google', etc.   |
+| external_url        | text (nullable)        | Link naar originele review       |
+| rating              | integer (nullable)     | Sterren (1-5, optioneel)         |
+| is_visible          | boolean                | Zichtbaar op website             |
+| display_order       | integer                | Volgorde in weergave             |
+| created_at          | timestamptz            | Aangemaakt op                    |
+| updated_at          | timestamptz            | Laatst gewijzigd                 |
++---------------------+------------------------+----------------------------------+
 ```
 
-**Technisch:**
-- Nieuwe Edge Function: `get-public-stats` (anoniem toegankelijk, gecached)
-- Hook: `usePublicStats.ts` met React Query
-- Component update: `SocialProofSection.tsx`
-
-**Waarom:** Echte cijfers zijn 10x overtuigender dan marketing-claims.
-
-### 2.2 Testimonials Sectie (Placeholder-ready)
-
-**Wat:** Nieuwe sectie met ruimte voor klantquotes, voorlopig met:
-- 2-3 geanonimiseerde testimonials ("Taxibedrijf in Antwerpen")
-- Quote-stijl met avatar placeholder
-- Later uit te breiden met echte klantlogo's
-
-**Componenten:**
-- Nieuw: `src/components/onboarding/TestimonialsSection.tsx`
-
----
-
-## Fase 3: Chiron & Compliance Authoriteit
-
-### 3.1 "Hoe Werkt de Chiron-Integratie" Explainer
-
-**Wat:** Technische maar toegankelijke uitleg:
-- Diagram: App -> APEX API -> Chiron API -> Vlaamse Overheid
-- Uitleg van vertrek/aankomst berichten
-- Offline-sync flow visualisatie
-- Foutafhandeling ("Wat als er iets misgaat?")
-
-**Component:** Nieuw `ChironExplainerSection.tsx`
-
-### 3.2 Compliance Garantie Banner
-
-**Wat:** Prominente banner met:
-- "Aansprakelijkheid & Garantie" uitleg
-- Link naar SLA (99,5% uptime)
-- Link naar DPA (GDPR)
-- Encryptie details (AES-256, TLS 1.3)
-
-**Waarom:** Beantwoordt de vraag "wat als dit fout gaat bij een controle?"
-
----
-
-## Fase 4: Claims Onderbouwen
-
-### 4.1 "100% Compliant" Claim Herformuleren
-
-**Huidige tekst:**
-> "100% Chiron API compliant"
-
-**Nieuwe tekst:**
-> "Elke rit automatisch geregistreerd bij Chiron conform Vlaams Decreet individueel bezoldigd personenvervoer"
-
-### 4.2 Specifieke Features Met Context
-
-| Huidige claim | Nieuwe onderbouwde versie |
-|---------------|---------------------------|
-| "Error-free" | "Automatische validatie van ritgegevens voor verzending" |
-| "No stress" | "Eenvoudige setup in 3 stappen, wij begeleiden u" |
-| "100% compliant" | "Gecertificeerde Chiron API-integratie" |
-
-### 4.3 FAQ Uitbreiden met Edge Cases
-
-Nieuwe vragen toevoegen:
-- "Wat gebeurt er als de Chiron-API onbereikbaar is?"
-- "Wie is aansprakelijk bij een registratiefout?"
-- "Wat als een chauffeur offline een rit registreert?"
-- "Hoe lang worden mijn gegevens bewaard?"
-
----
-
-## Fase 5: Pagina-Structuur Herorganiseren
-
-### 5.1 Nieuwe Sectie-Volgorde
-
-```
-1. Hero (korter, focus op value prop)
-2. Bedrijfsinfo + Trust Badges (nieuw)
-3. Live Statistieken (herzien)
-4. Probleem Sectie (behouden)
-5. Oplossing + Chiron Uitleg (uitgebreid)
-6. Testimonials (nieuw)
-7. Hoe Het Werkt (behouden)
-8. Pricing (behouden)
-9. FAQ (uitgebreid)
-10. Registratie Formulier
-11. Footer (uitgebreid)
+**Tabel: `site_settings`**
+```text
++---------------------+------------------------+----------------------------------+
+| Kolom               | Type                   | Beschrijving                     |
++---------------------+------------------------+----------------------------------+
+| id                  | uuid (PK)              | Unieke identifier                |
+| key                 | text (unique)          | Setting naam                     |
+| value               | jsonb                  | Setting waarde                   |
+| updated_at          | timestamptz            | Laatst gewijzigd                 |
+| updated_by          | uuid (FK)              | Admin die wijzigde               |
++---------------------+------------------------+----------------------------------+
 ```
 
-### 5.2 Hero Simplificeren
+### 1.2 RLS Policies
 
-- Verwijder prijsvermelding uit hero (cognitieve overload)
-- Behoud 1 primaire CTA
-- Voeg bedrijfsidentificatie toe
-
----
-
-## Fase 6: Visuele Autoriteit
-
-### 6.1 Trust Badges Bar
-
-Nieuwe horizontale bar met:
-- Belgische vlag + "Belgisch bedrijf"
-- GDPR badge
-- SSL/Encryptie badge
-- "99,5% Uptime SLA" badge
-- Chiron API badge (indien officieel)
-
-### 6.2 Documentatie Links Prominenter
-
-Links naar juridische pagina's (SLA, DPA, Privacy) prominenter in:
-- Hero sectie (klein)
-- Footer (al aanwezig)
-- FAQ antwoorden
+- **SELECT op testimonials**: Publiek toegankelijk (voor landing page)
+- **INSERT/UPDATE/DELETE op testimonials**: Alleen platform_admin
+- **site_settings**: SELECT publiek voor specifieke keys, alle mutaties alleen platform_admin
 
 ---
 
-## Technische Implementatie Details
+## Fase 2: Admin Dashboard - Recensies Tab
+
+### 2.1 Nieuwe Tab Toevoegen
+
+**Bestand:** `src/components/admin/AdminLayout.tsx`
+
+Toevoegen van een 5e tab "Recensies" met MessageSquareQuote icoon.
+
+### 2.2 Recensies Tab Component
+
+**Nieuw bestand:** `src/components/admin/tabs/TestimonialsTab.tsx`
+
+**Inhoud:**
+- **Master Toggle**: Schakelaar om testimonials sectie globaal aan/uit te zetten
+- **Recensie Lijst**: Tabel met alle recensies, sorteerbaar via drag-and-drop
+- **Acties per recensie**: Bewerken, Zichtbaarheid toggle, Verwijderen
+- **Toevoegen knop**: Opent dialog voor nieuwe recensie
+
+```text
++----------------------------------------------------------------+
+| 📝 Recensies Beheer                                             |
++----------------------------------------------------------------+
+| [🔘 Testimonials Sectie Tonen]  [+ Nieuwe Recensie]            |
++----------------------------------------------------------------+
+| Platform Koppeling: [Google Reviews ▼] [Koppelen]              |
++----------------------------------------------------------------+
+|                                                                |
+| ≡ | Quote (NL)              | Bedrijf  | Locatie | Zichtbaar |☰|
+|---|-------------------------|----------|---------|-----------|--|
+| ⋮ | "Sinds we APEX..."     | Taxi ABC | Antwerp | ✓         |🗑|
+| ⋮ | "De setup duurde..."   | Taxi XYZ | Gent    | ✓         |🗑|
+| ⋮ | "Eindelijk een..."     | Taxi 123 | Brussel | ○         |🗑|
++----------------------------------------------------------------+
+```
+
+### 2.3 Recensie Form Dialog
+
+**Nieuw bestand:** `src/components/admin/dialogs/TestimonialFormDialog.tsx`
+
+Formulier met velden:
+- Quote (NL/EN/FR) - 3 tekstgebieden met tabs
+- Bedrijfsnaam
+- Locatie (dropdown of vrij tekst)
+- Rol (Eigenaar, Manager, Chauffeur, etc.)
+- Bron (Handmatig, Google, Trustpilot)
+- Externe URL (optioneel)
+- Beoordeling (1-5 sterren, optioneel)
+- Zichtbaar (toggle)
+
+---
+
+## Fase 3: Platform Integratie (Externe Reviews)
+
+### 3.1 Google Reviews / Trustpilot UI
+
+**Component:** Binnen TestimonialsTab
+
+- Dropdown met ondersteunde platforms: Google, Trustpilot
+- Instructie-tekst hoe een widget-URL of Place ID te verkrijgen
+- Input veld voor configuratie
+- Opslaan in `site_settings` tabel
+
+**Opmerking:** Volledige API-integratie (automatisch reviews ophalen) vereist API keys en valt buiten deze fase. Dit biedt een handmatige workflow waar admins externe reviews kunnen kopiëren.
+
+---
+
+## Fase 4: Frontend Aanpassingen
+
+### 4.1 Hook voor Testimonials
+
+**Nieuw bestand:** `src/hooks/useTestimonials.ts`
+
+```text
+Functionaliteit:
+- Haalt zichtbare testimonials op uit database
+- Fallback naar i18n als database leeg is
+- Haalt site_settings op voor visibility toggle
+- Caching via React Query
+```
+
+### 4.2 TestimonialsSection Update
+
+**Bestand:** `src/components/onboarding/TestimonialsSection.tsx`
+
+Wijzigingen:
+- Gebruik `useTestimonials` hook in plaats van i18n
+- Render niets als sectie uitgeschakeld is via site_settings
+- Ondersteuning voor rating sterren (indien aanwezig)
+- Ondersteuning voor externe bron badge
+
+---
+
+## Fase 5: Edge Function voor Publieke Data
+
+### 5.1 Update get-public-stats of Nieuwe Endpoint
+
+**Bestand:** `supabase/functions/get-public-stats/index.ts`
+
+Toevoegen aan response (of apart endpoint):
+```text
+{
+  "testimonials_visible": true,
+  "testimonials": [
+    {
+      "quote": "...",
+      "company": "...",
+      "location": "...",
+      "role": "...",
+      "rating": 5,
+      "source": "google"
+    }
+  ]
+}
+```
+
+---
+
+## Technische Details
 
 ### Nieuwe Bestanden
 
-1. `src/components/onboarding/CompanyInfoSection.tsx`
-2. `src/components/onboarding/TestimonialsSection.tsx`
-3. `src/components/onboarding/ChironExplainerSection.tsx`
-4. `src/components/onboarding/TrustBadgesBar.tsx`
-5. `src/hooks/usePublicStats.ts`
-6. `supabase/functions/get-public-stats/index.ts`
+| Bestand | Beschrijving |
+|---------|-------------|
+| `src/components/admin/tabs/TestimonialsTab.tsx` | Hoofdtab voor recensiebeheer |
+| `src/components/admin/dialogs/TestimonialFormDialog.tsx` | Formulier voor toevoegen/bewerken |
+| `src/hooks/useTestimonials.ts` | Hook voor frontend testimonials data |
+| `src/hooks/useAdminTestimonials.ts` | Hook voor admin CRUD operaties |
 
 ### Bestaande Bestanden Aanpassen
 
-1. `src/pages/OnboardingPage.tsx` - sectievolgorde
-2. `src/components/onboarding/HeroSection.tsx` - simplificeren
-3. `src/components/onboarding/SocialProofSection.tsx` - live stats
-4. `src/components/onboarding/Footer.tsx` - bedrijfsinfo
-5. `src/components/onboarding/FAQSection.tsx` - meer vragen
-6. `src/i18n/locales/nl.json` - nieuwe teksten
-7. `src/i18n/locales/en.json` - nieuwe teksten
-8. `src/i18n/locales/fr.json` - nieuwe teksten
+| Bestand | Wijziging |
+|---------|-----------|
+| `src/components/admin/AdminLayout.tsx` | 5e tab toevoegen |
+| `src/components/onboarding/TestimonialsSection.tsx` | Database-driven maken |
+| `supabase/functions/get-public-stats/index.ts` | Testimonials toevoegen |
 
-### Edge Function: get-public-stats
+### Database Migratie
 
-```typescript
-// Retourneert publiek zichtbare, gecachede statistieken
-{
-  "total_rides": 19552,
-  "active_vehicles": 21,
-  "active_companies": 4,
-  "last_updated": "2025-01-27T12:00:00Z"
-}
+```sql
+-- Testimonials tabel
+CREATE TABLE public.testimonials (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  quote_nl TEXT NOT NULL,
+  quote_en TEXT NOT NULL,
+  quote_fr TEXT NOT NULL,
+  company_name TEXT NOT NULL,
+  location TEXT NOT NULL,
+  role TEXT NOT NULL,
+  source TEXT DEFAULT 'manual',
+  external_url TEXT,
+  rating INTEGER CHECK (rating >= 1 AND rating <= 5),
+  is_visible BOOLEAN DEFAULT true,
+  display_order INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Site settings tabel
+CREATE TABLE public.site_settings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  key TEXT UNIQUE NOT NULL,
+  value JSONB NOT NULL DEFAULT '{}',
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  updated_by UUID REFERENCES auth.users(id)
+);
+
+-- RLS Policies
+ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+-- Publiek lezen testimonials
+CREATE POLICY "Public can view visible testimonials"
+  ON public.testimonials FOR SELECT
+  USING (is_visible = true);
+
+-- Admin volledig beheer
+CREATE POLICY "Admins can manage testimonials"
+  ON public.testimonials FOR ALL
+  USING (has_role(auth.uid(), 'platform_admin'));
+
+-- Site settings policies
+CREATE POLICY "Public can read specific settings"
+  ON public.site_settings FOR SELECT
+  USING (key IN ('testimonials_visible', 'review_platform'));
+
+CREATE POLICY "Admins can manage settings"
+  ON public.site_settings FOR ALL
+  USING (has_role(auth.uid(), 'platform_admin'));
+```
+
+---
+
+## Drag-and-Drop Volgorde
+
+De volgorde wordt beheerd via het `display_order` veld:
+- Bij drag-and-drop: update display_order van alle gewijzigde items
+- Nieuwe items krijgen hoogste order + 1
+- Optioneel: debounced save naar database
+
+---
+
+## Seed Data
+
+Initiële data uit huidige i18n wordt gemigreerd naar database:
+
+```sql
+INSERT INTO public.testimonials (quote_nl, quote_en, quote_fr, company_name, location, role, display_order)
+VALUES 
+  ('Sinds we APEX Tracker gebruiken...', 'Since we started using APEX Tracker...', 'Depuis que nous utilisons APEX Tracker...', 'Taxibedrijf', 'Antwerpen', 'Eigenaar', 1),
+  ('De setup duurde nog geen uur...', 'Setup took less than an hour...', 'La configuration a pris moins...', 'Taxibedrijf', 'Gent', 'Manager', 2),
+  ('Eindelijk een systeem...', 'Finally a system...', 'Enfin un système...', 'Taxibedrijf', 'Brussel', 'Eigenaar', 3);
+
+INSERT INTO public.site_settings (key, value)
+VALUES ('testimonials_visible', '{"enabled": true}');
 ```
 
 ---
 
 ## Prioriteitsvolgorde
 
-| Prioriteit | Item | Impact | Effort |
-|------------|------|--------|--------|
-| 1 | Live statistieken | Hoog | Laag |
-| 2 | Bedrijfsinfo sectie | Hoog | Laag |
-| 3 | FAQ uitbreiden | Hoog | Laag |
-| 4 | Trust badges bar | Gemiddeld | Laag |
-| 5 | Claims herformuleren | Hoog | Laag |
-| 6 | Chiron explainer | Gemiddeld | Gemiddeld |
-| 7 | Testimonials sectie | Gemiddeld | Laag |
-| 8 | Hero simplificeren | Laag | Laag |
+| # | Item | Impact | Effort |
+|---|------|--------|--------|
+| 1 | Database tabellen + RLS | Hoog | Laag |
+| 2 | TestimonialsTab in admin | Hoog | Gemiddeld |
+| 3 | Testimonial Form Dialog | Hoog | Gemiddeld |
+| 4 | Visibility toggle (master) | Hoog | Laag |
+| 5 | Frontend hook + component update | Hoog | Laag |
+| 6 | Drag-and-drop volgorde | Gemiddeld | Gemiddeld |
+| 7 | Platform koppeling UI | Laag | Laag |
 
 ---
 
 ## Resultaat
 
-Na implementatie zal de landingspagina:
-- Direct vertrouwen wekken door echte bedrijfsgegevens
-- Sociale bewijslast tonen met live cijfers
-- Compliance-autoriteit uitstralen door technische transparantie
-- Vragen beantwoorden voordat ze gesteld worden
-- Positioneren als compliance-partner, niet als generieke SaaS
+Na implementatie kan een platform admin:
+- Met één klik de testimonials sectie in/uitschakelen
+- Recensies toevoegen met meertalige quotes
+- Per recensie de zichtbaarheid beheren
+- De volgorde aanpassen via drag-and-drop
+- Externe reviewplatforms configureren voor toekomstige integratie
 
