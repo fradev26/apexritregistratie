@@ -638,7 +638,7 @@
   },
   "footer": {
     "ctaTitle": "Klaar om compliant te worden?",
-    "registerNow": "Vraag een demo aan",
+    "registerNow": "Start uw proefperiode",
     "contactUs": "Bel ons",
     "terms": "Algemene Voorwaarden",
     "privacy": "Privacybeleid",
@@ -675,7 +675,7 @@
       "general": "Algemene vraag",
       "pricing": "Prijs informatie",
       "technical": "Technische ondersteuning",
-      "demo": "Demo aanvragen",
+      "demo": "Proefperiode starten",
       "billing": "Facturatie",
       "other": "Anders"
     },

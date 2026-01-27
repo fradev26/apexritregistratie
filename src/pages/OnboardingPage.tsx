@@ -21,7 +21,7 @@ import PricingSection from "@/components/onboarding/PricingSection";
 import RegistrationForm from "@/components/onboarding/RegistrationForm";
 import Footer from "@/components/onboarding/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import MobileStickyCTA from "@/components/onboarding/MobileStickyCTA";
+
 import { useScrollHighlight } from "@/hooks/useScrollHighlight";
 import { Badge } from "@/components/ui/badge";
 import { Gift } from "lucide-react";
@@ -132,8 +132,6 @@ const OnboardingPage = () => {
       {/* 19. Footer - Company credentials, legal links */}
       <Footer onScrollToForm={scrollToForm} />
       
-      {/* Mobile Sticky CTA */}
-      <MobileStickyCTA onScrollToForm={scrollToForm} formSectionRef={formRef} />
       
       <WhatsAppButton />
     </div>

@@ -638,7 +638,7 @@
   },
   "footer": {
     "ctaTitle": "Prêt à devenir conforme ?",
-    "registerNow": "S'inscrire maintenant",
+    "registerNow": "Commencez votre essai",
     "contactUs": "Contactez-nous",
     "terms": "Conditions Générales",
     "privacy": "Politique de Confidentialité",
@@ -674,7 +674,7 @@
       "general": "Question générale",
       "pricing": "Informations sur les prix",
       "technical": "Support technique",
-      "demo": "Demander une démo",
+      "demo": "Commencer l'essai",
       "billing": "Facturation",
       "other": "Autre"
     },

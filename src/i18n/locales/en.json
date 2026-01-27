@@ -638,7 +638,7 @@
   },
   "footer": {
     "ctaTitle": "Ready to become compliant?",
-    "registerNow": "Register now",
+    "registerNow": "Start your trial",
     "contactUs": "Contact us",
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
@@ -674,7 +674,7 @@
       "general": "General question",
       "pricing": "Pricing information",
       "technical": "Technical support",
-      "demo": "Request a demo",
+      "demo": "Start trial",
       "billing": "Billing",
       "other": "Other"
     },
