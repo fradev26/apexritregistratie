@@ -14,7 +14,6 @@ import SlaPage from '@/pages/SlaPage';
 import DpaPage from '@/pages/DpaPage';
 import StatusPage from '@/pages/StatusPage';
 import NotFound from '@/pages/NotFound';
-import ResetDevicePage from '@/pages/ResetDevicePage';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
@@ -67,7 +66,6 @@ export const SubdomainRouter = () => {
   if (appType === 'driver') {
     return (
       <Routes key="driver-routes">
-        <Route path="/reset-device" element={<ResetDevicePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<DriverApp />} />
@@ -79,7 +77,6 @@ export const SubdomainRouter = () => {
   if (appType === 'manager') {
     return (
       <Routes key="manager-routes">
-        <Route path="/reset-device" element={<ResetDevicePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<ManagerDashboard />} />
@@ -91,7 +88,6 @@ export const SubdomainRouter = () => {
   if (appType === 'admin') {
     return (
       <Routes key="admin-routes">
-        <Route path="/reset-device" element={<ResetDevicePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<AdminDashboard />} />
@@ -102,7 +98,6 @@ export const SubdomainRouter = () => {
 
   return (
     <Routes key="main-routes">
-      <Route path="/reset-device" element={<ResetDevicePage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/driver" element={<DriverApp />} />
