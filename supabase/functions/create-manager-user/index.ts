@@ -244,6 +244,32 @@ serve(async (req: Request): Promise<Response> => {
 
     console.log(`✅ Manager user created successfully for ${email}, userId: ${userId}, companyId: ${companyId}`);
 
+    // Send welcome email (non-blocking) when password was provided
+    if (password) {
+      console.log("📧 Sending welcome email...");
+      try {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+        const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+        
+        await fetch(`${supabaseUrl}/functions/v1/send-manager-welcome-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${supabaseAnonKey}`,
+          },
+          body: JSON.stringify({
+            email,
+            contactName,
+            companyName,
+          }),
+        });
+        console.log("✅ Welcome email sent");
+      } catch (emailError) {
+        console.warn("⚠️ Could not send welcome email:", emailError);
+        // Non-fatal - continue anyway
+      }
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
