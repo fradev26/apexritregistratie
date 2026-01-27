@@ -14,9 +14,11 @@ import {
   Users,
   Route,
   Trash2,
-  AlertTriangle
+  AlertTriangle,
+  PlayCircle
 } from 'lucide-react';
 import { ChironTestPhaseSection } from './ChironTestPhaseSection';
+import { AdminCompanyOnboardingView } from '../AdminCompanyOnboardingView';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -74,6 +76,7 @@ export function CompaniesTab() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [showOnboardingView, setShowOnboardingView] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
   const [showFirstConfirm, setShowFirstConfirm] = useState(false);
   const [showSecondConfirm, setShowSecondConfirm] = useState(false);
@@ -511,8 +514,19 @@ export function CompaniesTab() {
                 companyName={selectedCompany.name}
               />
 
-              {/* Delete Button */}
-              <div className="border-t pt-4">
+              {/* Actions */}
+              <div className="border-t pt-4 space-y-2">
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    setShowDetailsDialog(false);
+                    setShowOnboardingView(true);
+                  }}
+                >
+                  <PlayCircle className="h-4 w-4 mr-2" />
+                  Bekijk Onboarding
+                </Button>
                 <Button
                   variant="destructive"
                   className="w-full"
@@ -597,6 +611,15 @@ export function CompaniesTab() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Admin Company Onboarding View */}
+      {selectedCompany && (
+        <AdminCompanyOnboardingView
+          company={selectedCompany}
+          open={showOnboardingView}
+          onClose={() => setShowOnboardingView(false)}
+        />
+      )}
     </div>
   );
 }

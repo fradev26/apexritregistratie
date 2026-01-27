@@ -18,9 +18,10 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import apexLogo from '@/assets/apex-logo.png';
 
-interface ManagerLayoutProps {
+export interface ManagerLayoutProps {
   companyId: string;
   onLogout: () => void;
+  isAdminPreview?: boolean;
 }
 
 // Tab completion indicator component
@@ -31,7 +32,7 @@ const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
   );
 };
 
-export function ManagerLayout({ companyId, onLogout }: ManagerLayoutProps) {
+export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: ManagerLayoutProps) {
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [activeTab, setActiveTab] = useState('company');

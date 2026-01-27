@@ -38,8 +38,11 @@ export function ProtectedRoute({ children, requiredRoles, loginComponent }: Prot
     return <>{loginComponent}</>;
   }
 
+  // Platform admins have super-access to all routes
+  const hasAccess = role === 'platform_admin' || (role && requiredRoles.includes(role));
+
   // Wrong role - show access denied
-  if (!role || !requiredRoles.includes(role)) {
+  if (!hasAccess) {
     return (
       <AccessDenied
         currentRole={role}
