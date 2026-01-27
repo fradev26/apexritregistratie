@@ -1,359 +1,311 @@
 
-# APEX Tracker Website Redesign: High-Trust Compliance Platform
+# Responsive-First UX Strategy for APEX Tracker
 
-## Overview
+## Current State Analysis
 
-This plan transforms apextracker.be from a typical SaaS landing page into a professional compliance partner platform that taxi company owners and fleet managers immediately trust. The redesign prioritizes legal clarity, risk communication, and institutional credibility over startup-style marketing.
+The existing website has basic responsive breakpoints (md, lg, xl) but treats responsive design as "resizing" rather than true behavioral adaptation. Key issues identified:
 
----
-
-## Core Design Principles
-
-### Visual Direction Changes
-- **From**: Startup SaaS with gradients, animations, floating elements
-- **To**: Government/compliance software aesthetic — clean, stable, boring-reliable
-
-### Tone Changes
-- **From**: "Nooit meer stress", "100% compliant", marketing hype
-- **To**: Factual, legal-referenced, concrete scenarios
-
-### Conversion Strategy Changes
-- **From**: Immediate registration form with heavy data requirements
-- **To**: Lower-friction entry (demo request, walkthrough) → build trust → then registration
+1. **Mobile**: Hero section has too much content above-the-fold, no sticky CTA, forms not stepped
+2. **Tablet**: Layouts scale but don't restructure - pricing cards become cramped
+3. **All devices**: Same content hierarchy regardless of user mindset
+4. **No device-specific messaging**: Same copy length across all viewports
 
 ---
 
-## Section-by-Section Redesign
+## Implementation Strategy
 
-### 1. Hero Section (Complete Rewrite)
+### Phase 1: Device Detection & Responsive Hook Enhancement
+
+**File**: `src/hooks/use-mobile.tsx`
+
+Extend the existing hook to support granular breakpoints:
+- Mobile: < 768px
+- Tablet: 768px - 1024px  
+- Laptop: 1024px - 1440px
+- Desktop: > 1440px
+
+```typescript
+// New exports:
+export function useIsMobile() // < 768px
+export function useIsTablet() // 768px - 1024px
+export function useIsLaptop() // 1024px - 1440px
+export function useIsDesktop() // > 1440px
+export function useDeviceType() // Returns 'mobile' | 'tablet' | 'laptop' | 'desktop'
+```
+
+---
+
+### Phase 2: Mobile-First Hero Section
+
 **File**: `src/components/onboarding/HeroSection.tsx`
 
-**Current Issues**:
-- Two login buttons (Manager/Driver) at top are confusing for new visitors
-- Headline "Nooit meer stress" is vague marketing speak
-- "100% Chiron API compliant" is an exaggerated claim
+**Mobile Changes (< 768px)**:
+- Above-the-fold content answers 3 questions in < 3 seconds:
+  1. "Chiron-ritregistratie is verplicht" (legal requirement)
+  2. "Risico: boetes tot €500, schorsing vergunning" (consequence)
+  3. "Automatische registratie bij elke rit" (solution)
+- Single dominant CTA button
+- Hide company credentials below fold on mobile
+- Shorter headline: "Chiron is verplicht. Wij regelen het."
 
-**Changes**:
+**Desktop Changes (> 1024px)**:
+- Full headline with more detail
+- Company credentials visible in hero
+- Side-by-side layout with trust indicators
+
 ```text
-BEFORE:
-┌─────────────────────────────────────────────┐
-│  [Manager]                        [Driver]  │
-│                                             │
-│  APEX Tracker logo                          │
-│  "Nooit meer stress over ritregistratie"    │
-│  "Automatisch compliant met Chiron"         │
-│                                             │
-│  [Start nu] [Bekijk hoe het werkt]          │
-│  ✓ 100% compliant  ✓ Geen tech kennis       │
-│                                             │
-│  [Dashboard Screenshot in laptop mockup]     │
-└─────────────────────────────────────────────┘
-
-AFTER:
-┌─────────────────────────────────────────────┐
-│  APEX Tracker                    [Inloggen ▾]│
-│                                             │
-│  "Chiron-ritregistratie is verplicht.       │
-│   Wij zorgen dat u altijd correct           │
-│   geregistreerd staat."                     │
-│                                             │
-│  ⚠️ Niet-naleving riskeert boetes tot €500  │
-│     en schorsing van uw vergunning          │
-│                                             │
-│  [Vraag een demo aan] ← Single primary CTA  │
-│                                             │
-│  Frades BV • Gent • KBO 1022.876.282        │
-└─────────────────────────────────────────────┘
+MOBILE ABOVE-THE-FOLD:
+┌─────────────────────────────────┐
+│  APEX Tracker                   │
+│                                 │
+│  "Chiron is verplicht.          │
+│   Wij regelen het."             │
+│                                 │
+│  ⚠️ Risico: €500 + schorsing    │
+│                                 │
+│  [Vraag een demo aan]           │
+└─────────────────────────────────┘
 ```
 
-**Key Changes**:
-- Move login buttons to a single dropdown in top-right corner
-- Lead with the legal problem, not the product
-- Replace vague trust indicators with company credentials
-- Single primary CTA: "Vraag een demo aan" or "Bekijk hoe compliance werkt"
-- Remove animated gradients for cleaner, more stable appearance
-- Add explicit legal risk statement with consequences
+---
+
+### Phase 3: Sticky Mobile CTA
+
+**File**: `src/components/onboarding/MobileStickyCTA.tsx` (NEW)
+
+Creates a persistent CTA bar at bottom of mobile screens:
+- Appears after scrolling past hero
+- Contains single primary CTA: "Demo aanvragen"
+- Hides when user reaches form section
+- Respects iOS safe area (pb-safe)
+- ~56px height, glass effect background
+
+```text
+STICKY CTA (Mobile only):
+┌─────────────────────────────────┐
+│                                 │
+│  [  Demo aanvragen  →  ]        │
+│                                 │
+└─────────────────────────────────┘
+```
 
 ---
 
-### 2. Navigation Restructure
-**New File**: `src/components/onboarding/Navbar.tsx`
+### Phase 4: Section Content Hierarchy Per Device
 
-Add a proper top navigation bar:
-- Logo (left)
-- Links: Hoe het werkt • Prijzen • Veelgestelde vragen • Contact
-- Login dropdown (right): Manager login, Chauffeur login
-- Clean, minimal, professional
+**Strategy**: Create a `ResponsiveContent` wrapper component that shows/hides/reorders content based on device.
+
+**File**: `src/components/responsive/ResponsiveContent.tsx` (NEW)
+
+```typescript
+interface ResponsiveContentProps {
+  mobile?: React.ReactNode;
+  tablet?: React.ReactNode;
+  desktop?: React.ReactNode;
+  fallback: React.ReactNode;
+}
+```
 
 ---
 
-### 3. Problem Section Enhancement
+### Phase 5: Mobile Section Optimizations
+
+#### 5.1 Navbar Mobile Menu
+
+**File**: `src/components/onboarding/Navbar.tsx`
+
+Add hamburger menu for mobile with:
+- Full-screen overlay
+- Large touch targets (min 48px)
+- Clear visual hierarchy
+- Login dropdown accessible
+
+#### 5.2 InspectionTimeline Collapse
+
+**File**: `src/components/onboarding/InspectionTimeline.tsx`
+
+Mobile: 
+- Convert horizontal timeline to vertical stepper
+- Show only step titles initially
+- Expand descriptions on tap
+- Reduce icon sizes
+
+#### 5.3 ProblemSection Mobile
+
 **File**: `src/components/onboarding/ProblemSection.tsx`
 
-**Current Issues**:
-- Good structure, but lacks concrete scenarios
-- "Registratiefouten = officiële waarschuwingen" is vague
+Mobile:
+- Show only 3 most critical problems initially
+- Add "Meer tonen" expand button
+- Consequences box remains fully visible
 
-**Changes**:
-- Add real-world inspection scenario
-- Reference actual Flemish legislation
-- Include a "What happens during an inspection" timeline
+#### 5.4 Pricing Cards Mobile
 
-```text
-NEW CONTENT STRUCTURE:
-┌─────────────────────────────────────────────┐
-│  "Wat gebeurt er bij een controle?"         │
-│                                             │
-│  1. Inspecteur vraagt Chiron-log op         │
-│  2. Ontbrekende of foute ritten → PV        │
-│  3. €250-€500 per overtreding               │
-│  4. Bij herhaalde overtredingen:            │
-│     schorsing exploitatievergunning         │
-│                                             │
-│  "Wij zagen het bij 4 van de 10 controles   │
-│   bij handmatige registratie"               │
-└─────────────────────────────────────────────┘
-```
-
----
-
-### 4. Solution Section: Technical Transparency
-**File**: `src/components/onboarding/ChironExplainerSection.tsx`
-
-**Current**: Good structure with flow diagram
-
-**Enhancements**:
-- Add explicit "What happens when..." scenarios:
-  1. Internet is down → Offline mode stores locally, syncs when back online
-  2. Chiron API is unavailable → 72-hour retry queue, you're notified
-  3. A trip is incomplete → Validation prevents invalid submissions
-  4. A driver forgets to end trip → Alert system, manager notification
-
-- Add a "Responsibility boundaries" section:
-  - **We guarantee**: Data validation, retry logic, 99.5% uptime
-  - **You are responsible for**: Chiron API credentials, driver training
-  - **Shared responsibility**: Data accuracy depends on correct GPS/driver input
-
----
-
-### 5. Social Proof Improvements
-**File**: `src/components/onboarding/SocialProofSection.tsx`
-
-**Current Issues**:
-- Shows "4 companies" — too small, creates doubt
-- Numbers are good but need context
-
-**Changes**:
-```text
-BEFORE:                     AFTER:
-"4 bedrijven"       →       Remove or contextualize
-                            "Actief in Vlaanderen sinds 2024"
-                            
-"19.500+ ritten"    →       "19.500+ ritten correct geregistreerd
-                             0 sancties bij onze klanten"
-```
-
-- Add testimonials with professional tone (remove casual quotes)
-- Each testimonial should mention a specific compliance outcome
-
----
-
-### 6. Testimonials Rewrite
-**File**: `src/components/onboarding/TestimonialsSection.tsx`
-
-**Current**: Generic praise quotes
-
-**New Tone**:
-```text
-BEFORE:
-"Geweldige app! Heel gebruiksvriendelijk."
-
-AFTER:
-"Na 3 controles dit jaar: geen enkele opmerking.
- Voorheen kostte handmatige invoer ons gemiddeld
- 2 uur per week én stress bij elke inspectie."
- — Jan V., zaakvoerder, 6 voertuigen
-```
-
----
-
-### 7. Features Preview: Outcome-Focused
-**File**: `src/components/onboarding/FeaturesPreview.tsx`
-
-**Current**: Lists features (Dashboard, Driver App)
-
-**Changes**: Reframe each feature as a problem it solves:
-- Dashboard → "Eén overzicht van uw compliance status"
-- Driver App → "Chauffeurs kunnen geen ritten vergeten"
-- Offline mode → "Geen internet? Geen probleem."
-
-Remove generic feature lists like "Statistieken", "Instellingen" — these are expected.
-
----
-
-### 8. Pricing Section Cleanup
 **File**: `src/components/onboarding/PricingSection.tsx`
 
-**Current Issues**:
-- Comparison block is good but cluttered
-- Too many plans visible
+Mobile:
+- Show only recommended plan by default
+- Add horizontal scroll indicator for other plans
+- Remove price calculator on mobile (too complex)
+- Simplify to: "Vanaf €39,95/voertuig/maand"
 
-**Changes**:
-- Simplify to 2-3 visible tiers max
-- Emphasize the "per voertuig, niet per chauffeur" USP more prominently
-- Remove price calculator (adds complexity, suggests negotiation)
-- Add: "Geen setup kosten. Geen langetermijncontract. Maandelijks opzegbaar."
+Tablet:
+- 2-column grid instead of 4
+- Ensure adequate spacing between cards
 
----
+#### 5.5 Features Preview Mobile
 
-### 9. FAQ Section: Add Edge Cases
+**File**: `src/components/onboarding/FeaturesPreview.tsx`
+
+Mobile:
+- Replace laptop mockup with cropped/annotated screenshot
+- Add callout annotations pointing to key features
+- Remove decorative phone mockups
+- Keep only essential feature list (4 items max)
+
+#### 5.6 Testimonials Mobile
+
+**File**: `src/components/onboarding/TestimonialsSection.tsx`
+
+Mobile:
+- Show 1 testimonial prominently
+- Horizontal swipe for others
+- Add pagination dots
+- Reduce quote text size
+
+#### 5.7 FAQ Mobile
+
 **File**: `src/components/onboarding/FAQSection.tsx`
 
-**Add These Questions**:
-- "Wat als mijn chauffeur de app niet gebruikt?"
-- "Kan ik zien of een rit is doorgestuurd naar Chiron?"
-- "Wat als ik mijn Chiron API credentials niet heb?"
-- "Werkt dit ook voor rolstoelvervoer / medisch vervoer?"
-- "Hoe lang duurt de onboarding?"
+Mobile:
+- Show only top 5 most relevant questions
+- Add "Alle vragen bekijken" link to expanded view
+- Accordion already works well
 
 ---
 
-### 10. Registration Form: Lower Friction Entry
-**File**: `src/components/onboarding/RegistrationForm.tsx`
+### Phase 6: Form Step Wizard
 
-**Current**: Immediately asks for KBO, BTW, all company details
+**File**: `src/components/onboarding/DemoRequestForm.tsx`
 
-**Changes**:
-Create two-step funnel:
-
-**Step 1 - Demo Request (Lower friction)**:
-```text
-┌─────────────────────────────────────────────┐
-│  Vraag een demo aan                         │
-│                                             │
-│  Naam: [____________]                       │
-│  E-mail: [____________]                     │
-│  Telefoon: [____________] (optioneel)       │
-│  Aantal voertuigen: [▾ 1-3 / 4-10 / 10+]    │
-│                                             │
-│  [Demo aanvragen]                           │
-│                                             │
-│  "Na de demo kunt u direct starten met      │
-│   uw registratie — wij begeleiden u."       │
-└─────────────────────────────────────────────┘
-```
-
-**Step 2 - Full Registration** (after demo, or for users who skip):
-- Keep existing form but add progress indication
-- Explain what happens after signup:
-  1. Email met inloggegevens
-  2. Dashboard toegang binnen 5 minuten
-  3. Voertuigen en chauffeurs toevoegen
-  4. API koppelen (wij helpen)
-  5. Klaar om te registreren
-
----
-
-### 11. Urgency Section Rewrite
-**File**: `src/components/onboarding/UrgencySection.tsx`
-
-**Current**: Yellow warning box with generic urgency
-
-**Changes**:
-- Remove artificial urgency (no countdown timers, no "limited offer")
-- Replace with factual urgency:
+Convert to stepped form on mobile:
+- Step 1: Name + Email (quick commitment)
+- Step 2: Phone + Fleet Size
+- Show progress indicator
+- Add reassurance text at each step
 
 ```text
-"Elke rit die u handmatig invoert is een risico.
- Elke dag zonder automatische registratie is een dag
- waarop fouten kunnen ontstaan.
-
- U kunt vandaag nog starten — de setup duurt minder
- dan een uur."
+STEP 1:                    STEP 2:
+┌────────────────────┐    ┌────────────────────┐
+│  ━━━━━ ○          │    │  ━━━━━━━━━━━━      │
+│  Stap 1 van 2      │    │  Stap 2 van 2      │
+│                    │    │                    │
+│  Naam: [_______]   │    │  Tel: [_________]  │
+│  Email: [______]   │    │  Vloot: [▾ 1-3 ]   │
+│                    │    │                    │
+│  [Volgende →]      │    │  [Verstuur]        │
+│                    │    │                    │
+│  🔒 Geen spam      │    │  ← Terug           │
+└────────────────────┘    └────────────────────┘
 ```
 
 ---
 
-### 12. Footer Enhancement
-**File**: `src/components/onboarding/Footer.tsx`
+### Phase 7: Typography & Spacing Scale
 
-**Current**: Good, has company credentials
-
-**Add**:
-- Links to Chiron legislation page (/chiron-wetgeving) ✓ Already present
-- Direct phone number more prominent
-- Add "Officiële Chiron-partner" if applicable (verify first)
-
----
-
-### 13. Copy/i18n Updates
-**Files**: `src/i18n/locales/nl.json`, `en.json`, `fr.json`
-
-**Global Copy Rules**:
-- Remove: "geen gedoe", "alles wat u nodig heeft", "zorgeloos"
-- Replace with: scenarios, examples, concrete numbers
-- Use "Vlaams Decreet individueel bezoldigd personenvervoer" when referencing law
-- Never say "100% error-free" — say "gevalideerd vóór verzending"
-
-**Sample Rewrites**:
-| Current | New |
-|---------|-----|
-| "100% Chiron API compliant" | "Gevalideerde registratie conform Chiron-standaard" |
-| "Geen technische kennis nodig" | "Onze support team begeleidt u bij de koppeling" |
-| "Nooit meer stress" | "Automatische registratie bij elke rit" |
-
----
-
-### 14. Visual/CSS Changes
 **File**: `src/index.css`
 
-**Changes**:
-- Remove hero gradient animation
-- Reduce floating glow effects
-- Increase font weight on headings
-- Add more whitespace between sections
-- Use more muted, professional colors (less bright green)
+Add responsive typography utilities:
+```css
+/* Mobile-first text scale */
+.text-hero-mobile { font-size: 1.75rem; line-height: 1.2; }
+.text-hero-tablet { font-size: 2.25rem; line-height: 1.2; }
+.text-hero-desktop { font-size: 3rem; line-height: 1.1; }
+
+/* Optimal line length per viewport */
+.prose-mobile { max-width: 100%; }
+.prose-tablet { max-width: 65ch; }
+.prose-desktop { max-width: 75ch; }
+```
 
 ---
 
-## New Components to Create
+### Phase 8: Touch Target Optimization
 
-### 1. DemoRequestForm.tsx
-Simple form: name, email, phone (optional), fleet size dropdown
-Lower friction than full registration
-
-### 2. Navbar.tsx  
-Fixed top navigation with:
-- Logo
-- Section links (scroll to)
-- Login dropdown menu
-
-### 3. ComplianceScenarioCard.tsx
-Reusable component for "What happens when..." scenarios
-
-### 4. InspectionTimelineSection.tsx
-Visual timeline of what happens during a compliance inspection
+**Global changes across all components**:
+- Minimum touch target: 44px × 44px (Apple HIG)
+- Adequate spacing between interactive elements: 8px minimum
+- No interactions dependent on hover only
+- Clear focus states for accessibility
 
 ---
 
-## Page Structure (New Order)
+### Phase 9: i18n Device-Specific Messaging
+
+**Files**: `src/i18n/locales/nl.json`, `en.json`, `fr.json`
+
+Add device-specific copy keys:
+```json
+{
+  "hero": {
+    "headline": {
+      "mobile": "Chiron is verplicht. Wij regelen het.",
+      "default": "Chiron-ritregistratie is verplicht. Wij zorgen dat u altijd correct geregistreerd staat."
+    }
+  }
+}
+```
+
+Create helper hook `useResponsiveTranslation()` that selects appropriate key based on device.
+
+---
+
+### Phase 10: Screenshot Annotations
+
+**File**: `src/components/onboarding/AnnotatedScreenshot.tsx` (NEW)
+
+For mobile/tablet:
+- Cropped version of dashboard screenshot
+- Overlay callout bubbles pointing to key features
+- Numbered annotations with short labels
+- Never decorative - always explains something
+
+---
+
+### Phase 11: Section Checkpoints
+
+**File**: `src/components/onboarding/SectionDivider.tsx` (NEW)
+
+Add visual checkpoint dividers between major sections on mobile:
+- Summary of what user just learned
+- Teaser of what comes next
+- Optional CTA to skip to form
 
 ```text
-1. Navbar (new - fixed)
-2. Hero (rewritten - legal problem first)
-3. Inspection Timeline (new - what happens at control)
-4. Problem Section (enhanced with scenarios)
-5. Solution Section (with responsibility boundaries)
-6. How It Works (simplified steps)
-7. Features Preview (outcome-focused)
-8. Testimonials (professional compliance outcomes)
-9. Pricing (simplified, 2-3 tiers)
-10. FAQ (expanded with edge cases)
-11. Demo Request Form (lower friction)
-12. Full Registration (for those ready)
-13. Company Info (credentials, legal links)
-14. Footer
+CHECKPOINT EXAMPLE:
+┌─────────────────────────────────┐
+│  ✓ U begrijpt het risico        │
+│                                 │
+│  Volgende: Hoe wij het oplossen │
+│                                 │
+│  [Direct naar aanvraag →]       │
+└─────────────────────────────────┘
 ```
+
+---
+
+### Phase 12: Desktop Content Width Constraint
+
+**File**: `src/pages/OnboardingPage.tsx`
+
+Add max-width constraint for large screens:
+```tsx
+<div className="max-w-[1400px] mx-auto">
+  {/* All sections */}
+</div>
+```
+
+Prevents text stretching across full width on large monitors.
 
 ---
 
@@ -361,42 +313,58 @@ Visual timeline of what happens during a compliance inspection
 
 | File | Changes |
 |------|---------|
-| `src/pages/OnboardingPage.tsx` | Restructure section order, add new sections |
-| `src/components/onboarding/HeroSection.tsx` | Complete rewrite |
-| `src/components/onboarding/ProblemSection.tsx` | Add inspection scenario |
-| `src/components/onboarding/SolutionSection.tsx` | Add responsibility boundaries |
-| `src/components/onboarding/ChironExplainerSection.tsx` | Add "What happens when" scenarios |
-| `src/components/onboarding/TestimonialsSection.tsx` | Professional tone testimonials |
-| `src/components/onboarding/FeaturesPreview.tsx` | Outcome-focused rewrite |
-| `src/components/onboarding/PricingSection.tsx` | Simplify, remove calculator |
-| `src/components/onboarding/FAQSection.tsx` | Add edge case questions |
-| `src/components/onboarding/RegistrationForm.tsx` | Add demo request flow |
-| `src/components/onboarding/UrgencySection.tsx` | Remove artificial urgency |
-| `src/index.css` | Tone down visual effects |
-| `src/i18n/locales/nl.json` | Rewrite all marketing copy |
-| `src/i18n/locales/en.json` | Translate new copy |
-| `src/i18n/locales/fr.json` | Translate new copy |
+| `src/hooks/use-mobile.tsx` | Add tablet/laptop/desktop hooks |
+| `src/pages/OnboardingPage.tsx` | Add max-width, section ordering logic |
+| `src/components/onboarding/HeroSection.tsx` | Device-specific headlines, mobile layout |
+| `src/components/onboarding/Navbar.tsx` | Mobile hamburger menu |
+| `src/components/onboarding/InspectionTimeline.tsx` | Collapsible mobile timeline |
+| `src/components/onboarding/ProblemSection.tsx` | Expandable problems list |
+| `src/components/onboarding/PricingSection.tsx` | Mobile card swiper, hide calculator |
+| `src/components/onboarding/FeaturesPreview.tsx` | Annotated screenshots, remove decorative |
+| `src/components/onboarding/TestimonialsSection.tsx` | Mobile carousel |
+| `src/components/onboarding/FAQSection.tsx` | Limited questions on mobile |
+| `src/components/onboarding/DemoRequestForm.tsx` | Step wizard on mobile |
+| `src/components/onboarding/Footer.tsx` | Simplified mobile footer |
+| `src/index.css` | Responsive typography, spacing |
+| `src/i18n/locales/nl.json` | Device-specific copy |
+| `src/i18n/locales/en.json` | Device-specific copy |
+| `src/i18n/locales/fr.json` | Device-specific copy |
 
 ## New Files to Create
 
 | File | Purpose |
 |------|---------|
-| `src/components/onboarding/Navbar.tsx` | Fixed navigation bar |
-| `src/components/onboarding/DemoRequestForm.tsx` | Low-friction demo request |
-| `src/components/onboarding/InspectionTimeline.tsx` | What happens at inspection |
-| `src/components/onboarding/ResponsibilitySection.tsx` | Clear accountability |
+| `src/components/onboarding/MobileStickyCTA.tsx` | Sticky bottom CTA bar |
+| `src/components/responsive/ResponsiveContent.tsx` | Device-aware content wrapper |
+| `src/components/onboarding/AnnotatedScreenshot.tsx` | Screenshot with callouts |
+| `src/components/onboarding/SectionDivider.tsx` | Checkpoint dividers |
+| `src/components/onboarding/MobileNavMenu.tsx` | Full-screen mobile menu |
 
 ---
 
-## Success Metric
+## Success Validation
 
-After 10 seconds on the homepage, a taxi company owner should think:
+After implementation, test with these mental models:
 
-> "Dit begrijpt mijn wettelijk risico, spreekt mijn taal, en voelt veilig om te vertrouwen."
+**Mobile user (stressed taxi owner on phone)**:
+> "In 3 seconds I understood: Chiron is mandatory, I risk fines, this app solves it automatically. Clear."
 
-This redesign achieves that by:
-1. Leading with the legal requirement, not the product
-2. Using professional, factual language instead of marketing hype
-3. Showing company credentials and legal accountability
-4. Providing clear "what happens when" scenarios
-5. Offering lower-friction first contact (demo) before heavy commitment
+**Tablet user (evaluating at home)**:
+> "The pricing is readable, I can compare plans, the testimonials feel real, the screenshots explain the product."
+
+**Laptop user (making business decision)**:
+> "The problem-solution flow makes sense, I see proof of reliability, I understand exactly what happens when I sign up."
+
+**Desktop user (deep validation)**:
+> "This looks like a serious company, the legal pages are there, the technical explanations are thorough, I trust them."
+
+---
+
+## Technical Notes
+
+- All responsive changes use CSS-first approach where possible (Tailwind breakpoints)
+- JavaScript hooks only for complex behavioral changes (content reordering, carousels)
+- SSR-safe: useEffect for window measurements, initial render uses mobile-first defaults
+- Performance: Lazy load non-critical mobile images
+- Accessibility: All interactive elements have visible focus states, proper ARIA labels
+
