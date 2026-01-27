@@ -1401,6 +1401,95 @@
     "sla": "SLA",
     "dpa": "Data Processing Agreement",
     "status": "System Status",
-    "belgianCompany": "Belgian company"
+    "belgianCompany": "Belgian company",
+    "chiron": "Chiron Legislation"
+  },
+  "chiron": {
+    "backToTop": "Back to top",
+    "hero": {
+      "badge": "Flemish Legislation",
+      "title": "Chiron Trip Registration: What You Need to Know",
+      "subtitle": "Everything about the legal obligation for taxis and VVB vehicles in Flanders to digitally register trips via the Chiron API."
+    },
+    "cta": {
+      "register": "Start Registration",
+      "startNow": "Start Now With APEX Tracker",
+      "officialInfo": "Official Government Info",
+      "contact": "Contact Us",
+      "title": "Become Compliant With APEX Tracker",
+      "subtitle": "Automatic Chiron registration for your entire fleet. Setup in less than an hour."
+    },
+    "whatIs": {
+      "title": "What is the Chiron obligation?",
+      "description": "Chiron is the digital platform of the Flemish government for registering trips in individual paid passenger transport (IBP). Since the introduction of the Flemish IBP Decree, all taxi and VVB operators are required to report every trip to this system in real-time. This includes sending a departure message at the start and an arrival message with the cost at the end of each trip.",
+      "legalBasis": "Legal basis",
+      "decree1": "Decree of 29 March 2019 on individual paid passenger transport",
+      "decree2": "Decision of the Flemish Government of 8 November 2019 implementing the decree",
+      "decree3": "Ministerial decree on the technical specifications for the Chiron connection"
+    },
+    "whoMust": {
+      "title": "Who must comply with the Chiron obligation?",
+      "mustComply": "Mandatory registration for",
+      "taxi": "Taxi companies with Flemish license",
+      "vvb": "VVB operators (Rental with Driver)",
+      "uber": "Uber partners operating in Flanders",
+      "bolt": "Bolt drivers and partners",
+      "whatToRegister": "What must be registered?",
+      "departure": "Time and location of departure",
+      "arrival": "Time and location of arrival",
+      "location": "GPS coordinates (latitude/longitude)",
+      "price": "Final price of the trip"
+    },
+    "consequences": {
+      "title": "What happens in case of non-compliance?",
+      "intro": "The Flemish government can impose fines on operators who do not comply with the registration obligation during inspections. Sanctions are progressive:",
+      "firstOffense": "First offense",
+      "repeat": "Repeated offenses",
+      "suspension": "Suspension",
+      "severe": "For serious or repeated violations"
+    },
+    "howApex": {
+      "title": "How does APEX Tracker help?",
+      "intro": "APEX Tracker automates complete Chiron compliance so you can focus on your core business: transporting passengers.",
+      "feature1": {
+        "title": "One-click registration",
+        "desc": "Drivers only tap 'Start Trip' and 'End Trip'. All technical communication with Chiron happens automatically in the background."
+      },
+      "feature2": {
+        "title": "Validated messages",
+        "desc": "Every trip is validated for completeness and correctness before being sent to Chiron. No more invalid messages."
+      },
+      "feature3": {
+        "title": "Offline capability",
+        "desc": "No internet connection? Trips are stored locally and automatically synchronized when the connection returns."
+      },
+      "feature4": {
+        "title": "Complete audit trail",
+        "desc": "Every sent trip is traceable with timestamp, Chiron response and confirmation number for maximum transparency during inspections."
+      }
+    },
+    "faq": {
+      "title": "Frequently Asked Questions about Chiron",
+      "q1": {
+        "question": "Do I also have to comply with Chiron as a small self-employed person?",
+        "answer": "Yes, all operators with a Flemish IBP license must comply with the Chiron registration obligation, regardless of the size of the company. This applies to taxi companies, VVB operators and platform drivers (Uber, Bolt)."
+      },
+      "q2": {
+        "question": "What if the Chiron API is temporarily unavailable?",
+        "answer": "APEX Tracker has a built-in retry mechanism that automatically retries for up to 72 hours after the trip. Additionally, offline mode stores trips locally, ensuring no trip is ever lost."
+      },
+      "q3": {
+        "question": "Who is liable if a trip is not registered correctly?",
+        "answer": "As an operator, you remain ultimately responsible for correct registration. APEX Tracker offers a 99.5% uptime SLA and complete audit logs so you can demonstrate that you do everything possible to be compliant."
+      },
+      "q4": {
+        "question": "How long is my trip data stored?",
+        "answer": "According to Flemish legislation, trip data must be stored for at least 5 years. For tax purposes, a retention period of 7 years applies. APEX Tracker complies with both requirements."
+      },
+      "q5": {
+        "question": "Can I connect my existing dispatch system to APEX Tracker?",
+        "answer": "Yes, APEX Tracker offers an API that allows your existing systems to automatically register trips. Contact us for integration support."
+      }
+    }
   }
 }

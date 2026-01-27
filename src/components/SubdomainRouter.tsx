@@ -13,6 +13,7 @@ import ContactPage from '@/pages/ContactPage';
 import SlaPage from '@/pages/SlaPage';
 import DpaPage from '@/pages/DpaPage';
 import StatusPage from '@/pages/StatusPage';
+import ChironWetgevingPage from '@/pages/ChironWetgevingPage';
 import NotFound from '@/pages/NotFound';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
@@ -97,6 +98,7 @@ export const SubdomainRouter = () => {
       <Route path="/verwerkersovereenkomst" element={<DpaPage />} />
       <Route path="/status" element={<StatusPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/chiron-wetgeving" element={<ChironWetgevingPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

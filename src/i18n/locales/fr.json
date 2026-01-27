@@ -1401,6 +1401,95 @@
     "sla": "SLA",
     "dpa": "Accord de Traitement des Données",
     "status": "État du Système",
-    "belgianCompany": "Entreprise belge"
+    "belgianCompany": "Entreprise belge",
+    "chiron": "Législation Chiron"
+  },
+  "chiron": {
+    "backToTop": "Retour en haut",
+    "hero": {
+      "badge": "Législation Flamande",
+      "title": "Enregistrement des Trajets Chiron : Ce que Vous Devez Savoir",
+      "subtitle": "Tout sur l'obligation légale pour les taxis et véhicules VVB en Flandre d'enregistrer numériquement les trajets via l'API Chiron."
+    },
+    "cta": {
+      "register": "Commencer l'Inscription",
+      "startNow": "Commencer Maintenant Avec APEX Tracker",
+      "officialInfo": "Info Officielle du Gouvernement",
+      "contact": "Contactez-Nous",
+      "title": "Devenez Conforme Avec APEX Tracker",
+      "subtitle": "Enregistrement Chiron automatique pour toute votre flotte. Configuration en moins d'une heure."
+    },
+    "whatIs": {
+      "title": "Qu'est-ce que l'obligation Chiron ?",
+      "description": "Chiron est la plateforme numérique du gouvernement flamand pour l'enregistrement des trajets dans le transport individuel rémunéré de personnes (IBP). Depuis l'introduction du décret flamand IBP, tous les exploitants de taxis et VVB sont tenus de signaler chaque trajet à ce système en temps réel. Cela inclut l'envoi d'un message de départ au début et d'un message d'arrivée avec le coût à la fin de chaque trajet.",
+      "legalBasis": "Base légale",
+      "decree1": "Décret du 29 mars 2019 relatif au transport individuel rémunéré de personnes",
+      "decree2": "Arrêté du Gouvernement flamand du 8 novembre 2019 portant exécution du décret",
+      "decree3": "Arrêté ministériel relatif aux spécifications techniques pour la connexion Chiron"
+    },
+    "whoMust": {
+      "title": "Qui doit se conformer à l'obligation Chiron ?",
+      "mustComply": "Enregistrement obligatoire pour",
+      "taxi": "Entreprises de taxi avec licence flamande",
+      "vvb": "Exploitants VVB (Location avec Chauffeur)",
+      "uber": "Partenaires Uber opérant en Flandre",
+      "bolt": "Chauffeurs et partenaires Bolt",
+      "whatToRegister": "Que faut-il enregistrer ?",
+      "departure": "Heure et lieu de départ",
+      "arrival": "Heure et lieu d'arrivée",
+      "location": "Coordonnées GPS (latitude/longitude)",
+      "price": "Prix final du trajet"
+    },
+    "consequences": {
+      "title": "Que se passe-t-il en cas de non-conformité ?",
+      "intro": "Le gouvernement flamand peut imposer des amendes aux exploitants qui ne respectent pas l'obligation d'enregistrement lors des contrôles. Les sanctions sont progressives :",
+      "firstOffense": "Première infraction",
+      "repeat": "Infractions répétées",
+      "suspension": "Suspension",
+      "severe": "Pour violations graves ou répétées"
+    },
+    "howApex": {
+      "title": "Comment APEX Tracker aide-t-il ?",
+      "intro": "APEX Tracker automatise la conformité Chiron complète afin que vous puissiez vous concentrer sur votre activité principale : transporter des passagers.",
+      "feature1": {
+        "title": "Enregistrement en un clic",
+        "desc": "Les chauffeurs n'appuient que sur 'Démarrer le Trajet' et 'Terminer le Trajet'. Toute la communication technique avec Chiron se fait automatiquement en arrière-plan."
+      },
+      "feature2": {
+        "title": "Messages validés",
+        "desc": "Chaque trajet est validé pour sa complétude et sa correction avant d'être envoyé à Chiron. Plus de messages invalides."
+      },
+      "feature3": {
+        "title": "Capacité hors ligne",
+        "desc": "Pas de connexion internet ? Les trajets sont stockés localement et automatiquement synchronisés lorsque la connexion revient."
+      },
+      "feature4": {
+        "title": "Piste d'audit complète",
+        "desc": "Chaque trajet envoyé est traçable avec horodatage, réponse Chiron et numéro de confirmation pour une transparence maximale lors des contrôles."
+      }
+    },
+    "faq": {
+      "title": "Questions Fréquentes sur Chiron",
+      "q1": {
+        "question": "Dois-je aussi me conformer à Chiron en tant que petit indépendant ?",
+        "answer": "Oui, tous les exploitants disposant d'une licence IBP flamande doivent se conformer à l'obligation d'enregistrement Chiron, quelle que soit la taille de l'entreprise. Cela s'applique aux entreprises de taxi, aux exploitants VVB et aux chauffeurs de plateforme (Uber, Bolt)."
+      },
+      "q2": {
+        "question": "Que se passe-t-il si l'API Chiron est temporairement indisponible ?",
+        "answer": "APEX Tracker dispose d'un mécanisme de réessai intégré qui réessaie automatiquement jusqu'à 72 heures après le trajet. De plus, le mode hors ligne stocke les trajets localement, garantissant qu'aucun trajet n'est jamais perdu."
+      },
+      "q3": {
+        "question": "Qui est responsable si un trajet n'est pas enregistré correctement ?",
+        "answer": "En tant qu'exploitant, vous restez ultimement responsable de l'enregistrement correct. APEX Tracker offre un SLA de disponibilité de 99,5% et des journaux d'audit complets afin que vous puissiez démontrer que vous faites tout le possible pour être conforme."
+      },
+      "q4": {
+        "question": "Combien de temps mes données de trajet sont-elles conservées ?",
+        "answer": "Selon la législation flamande, les données de trajet doivent être conservées pendant au moins 5 ans. À des fins fiscales, une période de conservation de 7 ans s'applique. APEX Tracker se conforme aux deux exigences."
+      },
+      "q5": {
+        "question": "Puis-je connecter mon système de dispatch existant à APEX Tracker ?",
+        "answer": "Oui, APEX Tracker propose une API qui permet à vos systèmes existants d'enregistrer automatiquement les trajets. Contactez-nous pour le support d'intégration."
+      }
+    }
   }
 }
