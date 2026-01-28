@@ -138,7 +138,9 @@ export function SubscriptionTab({
   };
 
   const selectedPlan = getSelectedPlan();
-  const monthlyTotal = selectedPlan ? vehicleCount * selectedPlan.price_per_vehicle : 0;
+  // Fallback to Starter plan price if no plan is selected yet
+  const effectivePricePerVehicle = selectedPlan?.price_per_vehicle ?? 69.95;
+  const monthlyTotal = vehicleCount * effectivePricePerVehicle;
   const monthlyTotalWithBTW = monthlyTotal * (1 + BTW_RATE);
   const yearlyTotal = monthlyTotal * 12;
   const yearlyTotalWithDiscount = yearlyTotal * (1 - YEARLY_DISCOUNT);

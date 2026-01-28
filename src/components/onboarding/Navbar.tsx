@@ -53,7 +53,14 @@ const Navbar = ({ onScrollToSection }: NavbarProps) => {
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2">
-              <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
+              <img 
+                src={apexLogo} 
+                alt="APEX Tracker" 
+                className="h-8 w-8"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
               <span className="font-bold text-lg text-foreground">APEX Tracker</span>
             </Link>
 
