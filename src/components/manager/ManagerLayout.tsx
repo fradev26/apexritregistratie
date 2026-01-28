@@ -218,7 +218,14 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       <header className="sticky top-0 bg-card border-b border-border p-4 z-10" role="banner">
         <div className="container mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={apexLogo} alt="APEX Tracker Logo" className="h-8 w-8" />
+            <img 
+              src={apexLogo} 
+              alt="APEX Tracker Logo" 
+              className="h-8 w-8"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
             <h1 className="text-2xl font-bold text-primary">APEX Tracker</h1>
           </div>
           <div className="flex items-center gap-2">
