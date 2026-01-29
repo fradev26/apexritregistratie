@@ -1684,5 +1684,101 @@
         "answer": "Yes, APEX Tracker offers an API that allows your existing systems to automatically register trips. Contact us for integration support."
       }
     }
+  },
+  "chironConnect": {
+    "hero": {
+      "badge": "Quick Integration",
+      "title": "Chiron Connection in 5 Minutes",
+      "subtitle": "No technical knowledge required. We handle the complete API connection with Chiron so you're immediately compliant."
+    },
+    "cta": {
+      "register": "Start Registration",
+      "startNow": "Start Free Trial",
+      "learnMore": "Learn About Legislation",
+      "contact": "Contact Us",
+      "title": "Ready to get started?",
+      "subtitle": "In less than 5 minutes your company will be connected to Chiron. Includes 7 days free trial.",
+      "trial": "7 days free • No credit card required"
+    },
+    "problem": {
+      "title": "Why manual connection is problematic",
+      "technical": {
+        "title": "Technical complexity",
+        "desc": "The Chiron API requires OAuth2 authentication, correct JSON messages and error handling. One mistake = invalid message."
+      },
+      "time": {
+        "title": "Precious time",
+        "desc": "Developing yourself or hiring an IT partner costs weeks and thousands of euros in development costs."
+      },
+      "maintenance": {
+        "title": "Ongoing maintenance",
+        "desc": "API changes from Chiron require updates. Who maintains your connection when the government changes something?"
+      },
+      "errors": {
+        "title": "Risk of errors",
+        "desc": "Missing or invalid trips mean fines during inspections. Are you sure every trip was sent correctly?"
+      }
+    },
+    "steps": {
+      "title": "How the APEX Tracker connection works",
+      "step1": {
+        "title": "Register your company",
+        "desc": "Enter your KBO number and company details. We automatically validate your operating license.",
+        "time": "2 minutes"
+      },
+      "step2": {
+        "title": "Enter your Chiron credentials",
+        "desc": "Copy your Client ID and Client Secret from the Chiron portal. We encrypt and secure these.",
+        "time": "1 minute"
+      },
+      "step3": {
+        "title": "Add vehicles and drivers",
+        "desc": "Register your vehicles with license plate and assign drivers. They automatically receive a login.",
+        "time": "2 minutes"
+      },
+      "step4": {
+        "title": "Start driving",
+        "desc": "Drivers open the app and tap 'Start Trip'. All communication with Chiron happens automatically.",
+        "time": "Instantly"
+      },
+      "totalTime": "Total setup time:",
+      "minutes": "minutes"
+    },
+    "benefits": {
+      "title": "Benefits of APEX Tracker",
+      "app": {
+        "title": "User-friendly driver app",
+        "desc": "Simple interface: Start Trip, End Trip. No training needed, drivers understand it immediately."
+      },
+      "security": {
+        "title": "Safe and encrypted",
+        "desc": "Your Chiron credentials are stored encrypted. Only authorized systems have access."
+      },
+      "sync": {
+        "title": "Automatic synchronization",
+        "desc": "Trips are sent to Chiron in real-time. Also stored locally when offline and synchronized later."
+      },
+      "speed": {
+        "title": "Immediately operational",
+        "desc": "No waiting weeks for IT development. Your entire fleet is operational within an hour."
+      }
+    },
+    "compare": {
+      "title": "Manual vs APEX Tracker",
+      "manual": {
+        "title": "Manual connection",
+        "item1": "Weeks of development time",
+        "item2": "Thousands of euros IT costs",
+        "item3": "Self-maintenance on API changes",
+        "item4": "Risk of errors and fines"
+      },
+      "apex": {
+        "title": "With APEX Tracker",
+        "item1": "Operational in 5 minutes",
+        "item2": "From €69.95/month",
+        "item3": "We maintain the connection",
+        "item4": "99.5% uptime guarantee"
+      }
+    }
   }
 }

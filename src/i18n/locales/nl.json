@@ -1684,5 +1684,101 @@
         "answer": "Ja, APEX Tracker biedt een API waarmee uw bestaande systemen automatisch ritten kunnen registreren. Neem contact op voor integratie-ondersteuning."
       }
     }
+  },
+  "chironConnect": {
+    "hero": {
+      "badge": "Snelle Integratie",
+      "title": "Chiron Koppeling in 5 Minuten",
+      "subtitle": "Geen technische kennis nodig. Wij regelen de volledige API-koppeling met Chiron zodat u direct compliant bent."
+    },
+    "cta": {
+      "register": "Start Registratie",
+      "startNow": "Start Gratis Proefperiode",
+      "learnMore": "Meer over Wetgeving",
+      "contact": "Neem Contact Op",
+      "title": "Klaar om te starten?",
+      "subtitle": "In minder dan 5 minuten is uw bedrijf gekoppeld aan Chiron. Inclusief 7 dagen gratis proefperiode.",
+      "trial": "7 dagen gratis • Geen creditcard nodig"
+    },
+    "problem": {
+      "title": "Waarom handmatig koppelen problematisch is",
+      "technical": {
+        "title": "Technische complexiteit",
+        "desc": "De Chiron API vereist OAuth2-authenticatie, correcte JSON-berichten en foutafhandeling. Één fout = ongeldig bericht."
+      },
+      "time": {
+        "title": "Kostbare tijd",
+        "desc": "Zelf ontwikkelen of een IT-partner inhuren kost weken en duizenden euro's aan ontwikkelkosten."
+      },
+      "maintenance": {
+        "title": "Doorlopend onderhoud",
+        "desc": "API-wijzigingen van Chiron vereisen updates. Wie onderhoudt uw koppeling als de overheid iets wijzigt?"
+      },
+      "errors": {
+        "title": "Risico op fouten",
+        "desc": "Ontbrekende of ongeldige ritten betekenen boetes bij controles. Bent u zeker dat elke rit correct is verstuurd?"
+      }
+    },
+    "steps": {
+      "title": "Zo werkt de APEX Tracker koppeling",
+      "step1": {
+        "title": "Registreer uw bedrijf",
+        "desc": "Vul uw KBO-nummer en bedrijfsgegevens in. We valideren automatisch uw exploitatievergunning.",
+        "time": "2 minuten"
+      },
+      "step2": {
+        "title": "Voer uw Chiron-credentials in",
+        "desc": "Kopieer uw Client ID en Client Secret uit het Chiron-portaal. Wij versleutelen en beveiligen deze.",
+        "time": "1 minuut"
+      },
+      "step3": {
+        "title": "Voeg voertuigen en chauffeurs toe",
+        "desc": "Registreer uw voertuigen met nummerplaat en wijs chauffeurs toe. Ze krijgen automatisch een login.",
+        "time": "2 minuten"
+      },
+      "step4": {
+        "title": "Start met rijden",
+        "desc": "Chauffeurs openen de app en tikken op 'Start Rit'. Alle communicatie met Chiron gebeurt automatisch.",
+        "time": "Direct"
+      },
+      "totalTime": "Totale setup tijd:",
+      "minutes": "minuten"
+    },
+    "benefits": {
+      "title": "Voordelen van APEX Tracker",
+      "app": {
+        "title": "Gebruiksvriendelijke chauffeurs-app",
+        "desc": "Eenvoudige interface: Start Rit, Einde Rit. Geen training nodig, chauffeurs begrijpen het direct."
+      },
+      "security": {
+        "title": "Veilig en versleuteld",
+        "desc": "Uw Chiron-credentials worden versleuteld opgeslagen. Alleen geautoriseerde systemen hebben toegang."
+      },
+      "sync": {
+        "title": "Automatische synchronisatie",
+        "desc": "Ritten worden realtime naar Chiron verstuurd. Bij offline ook lokaal opgeslagen en later gesynchroniseerd."
+      },
+      "speed": {
+        "title": "Direct operationeel",
+        "desc": "Geen weken wachten op IT-ontwikkeling. Binnen een uur is uw volledige vloot operationeel."
+      }
+    },
+    "compare": {
+      "title": "Handmatig vs APEX Tracker",
+      "manual": {
+        "title": "Handmatige koppeling",
+        "item1": "Weken ontwikkeltijd",
+        "item2": "Duizenden euro's IT-kosten",
+        "item3": "Zelf onderhoud bij API-wijzigingen",
+        "item4": "Risico op fouten en boetes"
+      },
+      "apex": {
+        "title": "Met APEX Tracker",
+        "item1": "Operationeel in 5 minuten",
+        "item2": "Vanaf €69,95/maand",
+        "item3": "Wij onderhouden de koppeling",
+        "item4": "99,5% uptime garantie"
+      }
+    }
   }
 }

@@ -1684,5 +1684,101 @@
         "answer": "Oui, APEX Tracker propose une API qui permet à vos systèmes existants d'enregistrer automatiquement les trajets. Contactez-nous pour le support d'intégration."
       }
     }
+  },
+  "chironConnect": {
+    "hero": {
+      "badge": "Intégration Rapide",
+      "title": "Connexion Chiron en 5 Minutes",
+      "subtitle": "Aucune connaissance technique requise. Nous gérons la connexion API complète avec Chiron pour que vous soyez immédiatement conforme."
+    },
+    "cta": {
+      "register": "Commencer l'Inscription",
+      "startNow": "Commencer l'Essai Gratuit",
+      "learnMore": "En savoir plus sur la législation",
+      "contact": "Contactez-Nous",
+      "title": "Prêt à commencer ?",
+      "subtitle": "En moins de 5 minutes, votre entreprise sera connectée à Chiron. Comprend 7 jours d'essai gratuit.",
+      "trial": "7 jours gratuits • Aucune carte de crédit requise"
+    },
+    "problem": {
+      "title": "Pourquoi la connexion manuelle est problématique",
+      "technical": {
+        "title": "Complexité technique",
+        "desc": "L'API Chiron nécessite une authentification OAuth2, des messages JSON corrects et une gestion des erreurs. Une erreur = message invalide."
+      },
+      "time": {
+        "title": "Temps précieux",
+        "desc": "Développer soi-même ou engager un partenaire IT coûte des semaines et des milliers d'euros en développement."
+      },
+      "maintenance": {
+        "title": "Maintenance continue",
+        "desc": "Les changements d'API de Chiron nécessitent des mises à jour. Qui maintient votre connexion quand le gouvernement change quelque chose ?"
+      },
+      "errors": {
+        "title": "Risque d'erreurs",
+        "desc": "Des trajets manquants ou invalides signifient des amendes lors des contrôles. Êtes-vous sûr que chaque trajet a été envoyé correctement ?"
+      }
+    },
+    "steps": {
+      "title": "Comment fonctionne la connexion APEX Tracker",
+      "step1": {
+        "title": "Inscrivez votre entreprise",
+        "desc": "Entrez votre numéro KBO et les détails de l'entreprise. Nous validons automatiquement votre licence d'exploitation.",
+        "time": "2 minutes"
+      },
+      "step2": {
+        "title": "Entrez vos identifiants Chiron",
+        "desc": "Copiez votre Client ID et Client Secret depuis le portail Chiron. Nous les chiffrons et les sécurisons.",
+        "time": "1 minute"
+      },
+      "step3": {
+        "title": "Ajoutez véhicules et chauffeurs",
+        "desc": "Enregistrez vos véhicules avec plaque d'immatriculation et attribuez des chauffeurs. Ils reçoivent automatiquement un login.",
+        "time": "2 minutes"
+      },
+      "step4": {
+        "title": "Commencez à conduire",
+        "desc": "Les chauffeurs ouvrent l'application et appuient sur 'Démarrer le Trajet'. Toute la communication avec Chiron se fait automatiquement.",
+        "time": "Instantanément"
+      },
+      "totalTime": "Temps total de configuration :",
+      "minutes": "minutes"
+    },
+    "benefits": {
+      "title": "Avantages d'APEX Tracker",
+      "app": {
+        "title": "Application chauffeur conviviale",
+        "desc": "Interface simple : Démarrer le Trajet, Terminer le Trajet. Aucune formation nécessaire, les chauffeurs comprennent immédiatement."
+      },
+      "security": {
+        "title": "Sûr et chiffré",
+        "desc": "Vos identifiants Chiron sont stockés de manière chiffrée. Seuls les systèmes autorisés y ont accès."
+      },
+      "sync": {
+        "title": "Synchronisation automatique",
+        "desc": "Les trajets sont envoyés à Chiron en temps réel. Également stockés localement hors ligne et synchronisés plus tard."
+      },
+      "speed": {
+        "title": "Immédiatement opérationnel",
+        "desc": "Pas d'attente de semaines pour le développement IT. Toute votre flotte est opérationnelle en une heure."
+      }
+    },
+    "compare": {
+      "title": "Manuel vs APEX Tracker",
+      "manual": {
+        "title": "Connexion manuelle",
+        "item1": "Semaines de développement",
+        "item2": "Milliers d'euros de coûts IT",
+        "item3": "Auto-maintenance sur les changements d'API",
+        "item4": "Risque d'erreurs et d'amendes"
+      },
+      "apex": {
+        "title": "Avec APEX Tracker",
+        "item1": "Opérationnel en 5 minutes",
+        "item2": "À partir de 69,95 €/mois",
+        "item3": "Nous maintenons la connexion",
+        "item4": "Garantie de disponibilité 99,5%"
+      }
+    }
   }
 }
