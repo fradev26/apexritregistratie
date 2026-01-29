@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { safeDecrypt } from '../_shared/crypto.ts';
-
+import { formatKboNumber } from '../_shared/kbo.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -145,18 +145,15 @@ serve(async (req) => {
       console.log('OAuth token obtained successfully');
     }
 
-    // Format KBO number (ensure 10 digits)
+    // Format KBO number using central utility (ensures 10 digits)
     console.log(`Company KBO from DB: "${company.kbo_number}"`);
-    let kboNumber = company.kbo_number?.replace(/\D/g, '') || '';
-    if (kboNumber.length === 9) {
-      kboNumber = '0' + kboNumber;
-    }
-    console.log(`Formatted KBO number: "${kboNumber}" (length: ${kboNumber.length})`);
+    const kboNumber = formatKboNumber(company.kbo_number);
+    console.log(`Formatted KBO number: "${kboNumber}"`);
     
-    if (!kboNumber || kboNumber.length < 10) {
-      console.error('Invalid KBO number:', kboNumber);
+    if (!kboNumber) {
+      console.error('Invalid KBO number:', company.kbo_number);
       return new Response(
-        JSON.stringify({ success: false, error: 'Invalid KBO number for company' }),
+        JSON.stringify({ success: false, error: 'Ongeldig KBO-nummer voor dit bedrijf' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
