@@ -1,125 +1,174 @@
 
 
-# Plan: Database Cleanup - Alle Bedrijven Verwijderen Behalve Demo Account
+# Plan: Dynamisch Demo Ritten Systeem
 
 ## Overzicht
 
-We gaan alle bedrijven en hun gerelateerde gegevens verwijderen behalve het **Demo Taxi BV** account (`4925e17e-2642-41b0-9a0f-687a753c922e`).
+We gaan een geautomatiseerd systeem bouwen dat dagelijks demo ritten toevoegt aan het Demo Taxi BV account, zodat de teller op de homepage groeit. Wanneer echte bedrijven meer ritten registreren dan het demo account, zullen de demo ritten geleidelijk afnemen.
 
-## Te Verwijderen Bedrijven
+## Werking
 
-| Bedrijf | ID | Data |
-|---------|-----|------|
-| Frades BV (intern) | `5460c36c-0121-4310-b6e1-04fe71574fac` | 2 chauffeurs, 1 voertuig, 4 API credentials, 1 document, 20 test rides |
-| Taxi Gerda | `e9ad8b7f-5c37-4d1b-b13c-210c10308f73` | 1 chauffeur, 1 voertuig |
-| Frades BV (dup) | `0aa6355b-a215-4e62-9554-1b76d60f71b4` | 1 chauffeur, 1 voertuig |
+```text
++---------------------+     Elk uur     +------------------------+
+|    pg_cron job      | --------------> |  simulate-demo-rides   |
++---------------------+                 +------------------------+
+                                                   |
+                                                   v
+                                        +------------------------+
+                                        | 1. Tel demo ritten     |
+                                        | 2. Tel echte ritten    |
+                                        | 3. Bepaal actie:       |
+                                        |    - Toevoegen         |
+                                        |    - Verwijderen       |
+                                        |    - Niets doen        |
+                                        +------------------------+
+                                                   |
+                                                   v
+                                        +------------------------+
+                                        | Update rides tabel     |
+                                        +------------------------+
+```
 
-## Te Behouden
+## Logica
 
-- **Demo Taxi BV** met 30 chauffeurs, 18 voertuigen, 19.552 ritten
-- **Platform admin account** (`admin@apex.taxi`)
+### Scenario's
+
+| Situatie | Actie | Beschrijving |
+|----------|-------|--------------|
+| Demo > Echte ritten | Toevoegen | Voeg 2-5 ritten per uur toe (48-120/dag) |
+| Demo < Echte ritten | Verwijderen | Verwijder 1-3 oude demo ritten per uur |
+| Demo ~ Echte ritten | Balanceren | Lichte toename of gelijkblijvend |
+
+### Spreiding over de dag
+
+De ritten worden realistisch gespreid:
+- Piekuren (07:00-09:00, 17:00-19:00): Meer ritten
+- Nachturen (02:00-06:00): Minder ritten
+- Overige uren: Gemiddeld
 
 ## Implementatie
 
-### Stap 1: Verwijder gerelateerde data (in correcte volgorde)
+### Stap 1: Nieuwe Edge Function
 
-De verwijdering moet in deze volgorde gebeuren vanwege foreign key relaties:
+Maak een nieuwe edge function `simulate-demo-rides`:
 
-1. **Ritten** (`rides`) - verwijder alle ritten van de te verwijderen bedrijven
-2. **Toewijzingen** (`assignments`) - verwijder alle toewijzingen
-3. **Chiron test rides** (`chiron_test_rides`) - verwijder test data
-4. **Chat berichten** (`chat_messages`) - verwijder chat historie
-5. **Driver documenten** (`driver_documents`) - verwijder chauffeur documenten
-6. **Vehicle documenten** (`vehicle_documents`) - verwijder voertuig documenten
-7. **Company documenten** (`company_documents`) - verwijder bedrijfsdocumenten
-8. **API credentials** (`company_api_credentials`) - verwijder API koppelingen
-9. **Chauffeurs** (`drivers`) - verwijder chauffeurs
-10. **Voertuigen** (`vehicles`) - verwijder voertuigen
-11. **User roles** (`user_roles`) - verwijder gebruikersrollen (behalve platform_admin)
-12. **Bedrijven** (`companies`) - verwijder bedrijven
+**Bestand:** `supabase/functions/simulate-demo-rides/index.ts`
 
-### Stap 2: Auth users opruimen
-
-De auth users voor de verwijderde managers en chauffeurs moeten ook opgeruimd worden via een edge function (auth.admin API).
-
-## SQL Migratie
-
-```sql
--- Demo company ID to KEEP
--- 4925e17e-2642-41b0-9a0f-687a753c922e
-
--- Step 1: Delete rides for companies to be removed
-DELETE FROM rides 
-WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 2: Delete assignments for drivers from companies to be removed
-DELETE FROM assignments 
-WHERE driver_id IN (
-  SELECT id FROM drivers 
-  WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e'
-);
-
--- Step 3: Delete chiron test rides
-DELETE FROM chiron_test_rides 
-WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 4: Delete chat messages
-DELETE FROM chat_messages 
-WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 5: Delete driver documents
-DELETE FROM driver_documents 
-WHERE driver_id IN (
-  SELECT id FROM drivers 
-  WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e'
-);
-
--- Step 6: Delete vehicle documents
-DELETE FROM vehicle_documents 
-WHERE vehicle_id IN (
-  SELECT id FROM vehicles 
-  WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e'
-);
-
--- Step 7: Delete company documents
-DELETE FROM company_documents 
-WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 8: Delete API credentials
-DELETE FROM company_api_credentials 
-WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 9: Delete drivers
-DELETE FROM drivers 
-WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 10: Delete vehicles
-DELETE FROM vehicles 
-WHERE company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 11: Delete user roles (keep platform_admin and demo company manager)
-DELETE FROM user_roles 
-WHERE company_id IS NOT NULL 
-  AND company_id != '4925e17e-2642-41b0-9a0f-687a753c922e';
-
--- Step 12: Delete companies
-DELETE FROM companies 
-WHERE id != '4925e17e-2642-41b0-9a0f-687a753c922e';
+```typescript
+// Functie die:
+// 1. Demo company ID ophaalt (hardcoded: 4925e17e-2642-41b0-9a0f-687a753c922e)
+// 2. Telt: demo ritten vs echte ritten (alle non-demo companies)
+// 3. Bepaalt hoeveel ritten toe te voegen/verwijderen
+// 4. Voert de actie uit met realistische data
+// 5. Logt de actie voor monitoring
 ```
 
-## Resultaat Na Cleanup
+Belangrijke kenmerken:
+- Gebruikt bestaande drivers en vehicles van demo account
+- Genereert realistische Belgische locaties
+- Variabele kosten en afstanden
+- Unieke ritnummers
+- Kiest willekeurig actieve chauffeurs en voertuigen
 
-| Tabel | Overblijvende Records |
-|-------|----------------------|
-| companies | 1 (Demo Taxi BV) |
-| drivers | 30 |
-| vehicles | 18 |
-| rides | 19.552 |
-| assignments | 30 |
-| user_roles | 2 (platform_admin + demo manager) |
-| Overige tabellen | 0 |
+### Stap 2: Config.toml Update
 
-## Opmerking
+**Bestand:** `supabase/config.toml`
 
-De auth.users voor de verwijderde accounts blijven bestaan maar zijn niet meer gekoppeld aan bedrijfsdata. Deze kunnen later handmatig worden opgeruimd indien gewenst, maar ze hebben geen toegang meer tot het systeem.
+Voeg toe:
+```toml
+[functions.simulate-demo-rides]
+verify_jwt = false
+```
+
+### Stap 3: Database Cron Job
+
+Voeg een pg_cron job toe die elk uur de edge function aanroept:
+
+```sql
+-- Enable extensions
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+CREATE EXTENSION IF NOT EXISTS pg_net;
+
+-- Schedule job
+SELECT cron.schedule(
+  'simulate-demo-rides-hourly',
+  '0 * * * *',  -- Elk uur op minuut 0
+  $$
+  SELECT net.http_post(
+    url:='https://sbehsnndszeamowstrya.supabase.co/functions/v1/simulate-demo-rides',
+    headers:='{"Authorization": "Bearer <anon_key>", "Content-Type": "application/json"}'::jsonb,
+    body:='{}'::jsonb
+  ) AS request_id;
+  $$
+);
+```
+
+## Edge Function Logica (Details)
+
+### Ritten Toevoegen
+
+Wanneer demo ritten domineren, voeg per uur toe:
+- 2-5 ritten (afhankelijk van het uur)
+- Piekuren: 4-5 ritten
+- Nachturen: 1-2 ritten
+- Overig: 2-3 ritten
+
+### Ritten Verwijderen
+
+Wanneer echte ritten groter worden:
+- Verwijder 1-3 oudste demo ritten per uur
+- Alleen ritten ouder dan 30 dagen
+- Stop met verwijderen als demo < 1000 ritten
+
+### Balancering
+
+Target ratio: Demo ritten = 1.5x echte ritten (met max/min grenzen)
+- Min demo ritten: 1000 (voor credibiliteit)
+- Max demo ritten: 100.000 (realistisch)
+
+## Verwacht Resultaat
+
+| Periode | Gedrag |
+|---------|--------|
+| Nu (alleen demo) | +50-120 ritten per dag |
+| Eerste echte klant | Demo blijft groeien, maar trager |
+| Echte > Demo | Demo neemt af met ~20-50 per dag |
+| Balans bereikt | Stabiele groei samen met echte data |
+
+## Bestanden om te maken/wijzigen
+
+| Bestand | Actie |
+|---------|-------|
+| `supabase/functions/simulate-demo-rides/index.ts` | Nieuw |
+| `supabase/config.toml` | Update |
+| Database (via SQL insert) | pg_cron job |
+
+## Technische Details
+
+### Edge Function Structuur
+
+```typescript
+Deno.serve(async (req) => {
+  // 1. CORS handling
+  // 2. Supabase client met service role
+  // 3. Tel demo vs echte ritten
+  // 4. Bepaal actie (add/remove/nothing)
+  // 5. Voer actie uit
+  // 6. Log resultaat
+  // 7. Return response
+});
+```
+
+### Rit Generatie
+
+Elke gegenereerde rit bevat:
+- `company_id`: Demo company
+- `driver_id`: Random uit demo drivers
+- `vehicle_id`: Gekoppeld aan driver via assignment
+- `ritnummer`: "APEX-YYYY-XXXX" formaat
+- `start_time` / `end_time`: Realistische tijden
+- `start_lat/lng`, `end_lat/lng`: Belgische steden
+- `distance`: 3-35 km
+- `cost`: €8-65 (realistisch)
+- `chiron_status`: 'aankomst'
 
