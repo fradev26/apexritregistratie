@@ -88,6 +88,7 @@ export function SubscriptionTab({
     subscriptionEnd,
     openCustomerPortal,
     checkSubscription,
+    startPolling,
     isInternal
   } = useSubscription();
 
@@ -198,13 +199,10 @@ export function SubscriptionTab({
         console.log('[CHECKOUT] Opening checkout URL:', data.url);
         window.open(data.url, '_blank');
         toast.info(t('manager.subscription.checkoutOpened'));
-        onPlanSelected();
-        onStepComplete?.();
-        
-        // Check subscription status after delay
-        setTimeout(() => {
-          checkSubscription();
-        }, 3000);
+        // Start polling for subscription status
+        startPolling();
+        // Note: Don't call onStepComplete here - wait for subscription to be confirmed
+        // The step will be marked complete when checkSubscription returns subscribed: true
       } else {
         console.error('[CHECKOUT] No URL in response:', data);
         throw new Error('No checkout URL received from server');
@@ -217,6 +215,14 @@ export function SubscriptionTab({
       setIsProcessing(false);
     }
   };
+
+  // When subscription status changes, refresh onboarding progress
+  useEffect(() => {
+    if (subscribed || isTrialing) {
+      console.log('[SUBSCRIPTION] Subscription detected, refreshing onboarding progress');
+      onStepComplete?.();
+    }
+  }, [subscribed, isTrialing, onStepComplete]);
 
   // Loading state
   if (isCheckingSubscription || isLoadingPlans) {
