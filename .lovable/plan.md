@@ -1,160 +1,191 @@
 
-# Plan: KBO Nummer Automatische Formattering
+# SEO Optimalisatie Plan - Alle Pagina's
 
-## Probleemanalyse
+## Huidige Situatie
 
-Na onderzoek van de codebase blijkt dat:
+### Volledig Geoptimaliseerd (bestaand)
+| Pagina | Meta Tags | JSON-LD | Canonical | OG Tags |
+|--------|-----------|---------|-----------|---------|
+| `/chiron-wetgeving` | Ja | FAQPage, Article, Breadcrumb | Ja | Ja |
+| `/chiron-koppeling` | Ja | HowTo, Breadcrumb | Ja | Ja |
 
-1. **Database waarde**: Frades BV's KBO is opgeslagen als `1022876282` (10 cijfers - correct)
-2. **Inconsistente logica**: Verschillende Edge Functions formatteren KBO nummers anders
-3. **Geen centrale utility**: Er is geen gedeelde functie voor KBO validatie en formattering
+### Optimalisatie Nodig
+| Pagina | Status | Wat Ontbreekt |
+|--------|--------|---------------|
+| `/` (Homepage) | Basis OG in index.html | Meta tags, SoftwareApplication, Organization, FAQPage, ReviewsSchema |
+| `/contact` | Geen | Meta tags, LocalBusiness, BreadcrumbSchema |
+| `/status` | Geen | Meta tags, WebPage schema |
+| `/privacybeleid` | Geen | Meta tags, WebPage schema, canonical |
+| `/algemene-voorwaarden` | Geen | Meta tags, WebPage schema, canonical |
+| `/cookiebeleid` | Geen | Meta tags, WebPage schema, canonical |
+| `/sla` | Geen | Meta tags, WebPage schema, canonical |
+| `/verwerkersovereenkomst` | Geen | Meta tags, WebPage schema, canonical |
+| `/forgot-password` | Geen (niet nodig - noindex) | noindex meta tag |
 
-## Oplossing
+---
 
-### Stap 1: Centrale KBO Utility Functie
+## Implementatie Stappen
 
-Maak een gedeelde utility in `supabase/functions/_shared/kbo.ts`:
+### Stap 1: Herbruikbare SEO Component Maken
+Een `PageSEO` component die standaard SEO-elementen bundelt voor consistentie en minder herhaling.
 
 ```text
-+---------------------------+
-|  formatKboNumber(raw)     |
-+---------------------------+
-| 1. Verwijder alle niet-   |
-|    numerieke karakters    |
-| 2. Pad naar 10 cijfers    |
-|    met leading zeros      |
-| 3. Valideer modulo 97     |
-| 4. Return geformatteerd   |
-+---------------------------+
+src/components/seo/
+├── JsonLd.tsx          (bestaand - uitbreiden)
+├── PageSEO.tsx         (nieuw - herbruikbaar)
+└── WebPageSchema.tsx   (nieuw - voor juridische pagina's)
 ```
 
-### Stap 2: Update Edge Functions
+**PageSEO component bevat:**
+- `<Helmet>` met title, description, canonical URL
+- Open Graph meta tags (title, description, type, url, image)
+- Twitter Card meta tags
+- Robots meta tag (optioneel noindex)
 
-Update de volgende files om de centrale utility te gebruiken:
-- `chiron-test-batch/index.ts`
-- `chiron-test-ride/index.ts`  
-- `chiron-proxy/index.ts`
+### Stap 2: Homepage (`/`) Optimaliseren
 
-### Stap 3: Database Update (optioneel)
+**Meta Tags:**
+- Title: "APEX Tracker | Automatische Chiron Ritregistratie voor Taxibedrijven"
+- Description: "Automatische ritregistratie en Chiron-compliance voor Vlaamse taxibedrijven. 7 dagen gratis. Geen technische kennis nodig."
+- Canonical: https://apextracker.be/
 
-Overweeg een database trigger die KBO nummers automatisch normaliseert bij INSERT/UPDATE.
+**JSON-LD Schemas:**
+1. **OrganizationSchema** - Bedrijfsgegevens APEX Tracker
+2. **SoftwareApplicationSchema** - App informatie met prijzen
+3. **FAQPageSchema** - FAQ sectie dynamisch laden
+4. **ReviewsSchema** - Testimonials uit database
+
+### Stap 3: Contact Pagina Optimaliseren
+
+**Meta Tags:**
+- Title: "Contact | APEX Tracker - Neem Contact Op"
+- Description: "Neem contact op met APEX Tracker. Vragen over ritregistratie, Chiron-compliance of prijzen? Wij helpen u graag."
+
+**JSON-LD Schemas:**
+- BreadcrumbSchema: Home > Contact
+- ContactPage / LocalBusiness schema met contactgegevens
+
+### Stap 4: Status Pagina Optimaliseren
+
+**Meta Tags:**
+- Title: "Systeemstatus | APEX Tracker Uptime & Performance"
+- Description: "Bekijk de actuele systeemstatus van APEX Tracker. Real-time monitoring van uptime, responstijden en service availability."
+
+**JSON-LD:**
+- BreadcrumbSchema: Home > Status
+- WebPage schema
+
+### Stap 5: Juridische Pagina's Optimaliseren
+
+Voor elke juridische pagina (Privacy, Terms, Cookies, SLA, DPA):
+
+**Consistente structuur:**
+```text
+<PageSEO
+  title="[Pagina Titel] | APEX Tracker"
+  description="[Beschrijving]"
+  canonical="https://apextracker.be/[path]"
+  type="article"
+/>
+<BreadcrumbSchema items={[Home, Pagina]} />
+```
+
+| Pagina | Title | Description |
+|--------|-------|-------------|
+| Privacybeleid | "Privacybeleid | APEX Tracker - GDPR Compliant" | "Hoe APEX Tracker omgaat met persoonsgegevens. AVG/GDPR-compliant verwerking van ritgegevens en chauffeurdata." |
+| Algemene Voorwaarden | "Algemene Voorwaarden | APEX Tracker" | "Lees de algemene voorwaarden van APEX Tracker. Abonnementen, betalingen en verantwoordelijkheden." |
+| Cookiebeleid | "Cookiebeleid | APEX Tracker" | "Informatie over cookies op APEX Tracker. Welke cookies gebruiken wij en hoe kunt u deze beheren." |
+| SLA | "Service Level Agreement | APEX Tracker - 99.5% Uptime" | "De SLA van APEX Tracker. 99.5% uptime garantie, responstijden support en compensatieregeling." |
+| Verwerkersovereenkomst | "Verwerkersovereenkomst (DPA) | APEX Tracker" | "Data Processing Agreement conform AVG artikel 28. Verwerking van persoonsgegevens door APEX Tracker." |
+
+### Stap 6: Hreflang Tags Toevoegen (Meertalig)
+
+Aangezien de site NL/FR/EN ondersteunt, hreflang tags toevoegen aan alle publieke pagina's:
+
+```html
+<link rel="alternate" hreflang="nl" href="https://apextracker.be/page" />
+<link rel="alternate" hreflang="fr" href="https://apextracker.be/page?lang=fr" />
+<link rel="alternate" hreflang="en" href="https://apextracker.be/page?lang=en" />
+<link rel="alternate" hreflang="x-default" href="https://apextracker.be/page" />
+```
+
+### Stap 7: Noindex voor Interne Pagina's
+
+Pagina's die NIET geïndexeerd moeten worden:
+- `/forgot-password` - noindex, nofollow
+- `/reset-password` - noindex, nofollow
+- `/driver`, `/manager`, `/admin` - noindex, nofollow (dashboard routes)
+
+### Stap 8: Sitemap Updaten
+
+De `sitemap.xml` is al goed, maar lastmod datums moeten dynamisch of actueel zijn.
 
 ---
 
 ## Technische Details
 
-### Nieuwe file: `supabase/functions/_shared/kbo.ts`
+### Nieuw: PageSEO Component
 
-```typescript
-/**
- * Formats and validates Belgian KBO numbers
- * KBO numbers are exactly 10 digits, with optional leading zeros
- */
-export function formatKboNumber(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  
-  // Remove all non-digit characters (dots, spaces, etc.)
-  const digits = raw.replace(/\D/g, '');
-  
-  // Pad to 10 digits with leading zeros
-  const padded = digits.padStart(10, '0');
-  
-  // If more than 10 digits, take last 10 (in case of prefix)
-  const formatted = padded.slice(-10);
-  
-  // Basic validation: must be exactly 10 digits
-  if (!/^\d{10}$/.test(formatted)) {
-    return null;
-  }
-  
-  return formatted;
+```tsx
+interface PageSEOProps {
+  title: string;
+  description: string;
+  canonical: string;
+  type?: 'website' | 'article';
+  image?: string;
+  noindex?: boolean;
+  hreflangs?: { lang: string; url: string }[];
 }
 
-/**
- * Validates KBO number using modulo 97 check
- */
-export function validateKboNumber(kbo: string): boolean {
-  const formatted = formatKboNumber(kbo);
-  if (!formatted) return false;
-  
-  // Belgian KBO uses modulo 97 validation
-  const base = parseInt(formatted.substring(0, 8), 10);
-  const check = parseInt(formatted.substring(8, 10), 10);
-  
-  return (97 - (base % 97)) === check;
-}
+// Rendert <Helmet> met alle meta tags
 ```
 
-### Update `chiron-test-batch/index.ts` (regels 148-160)
+### Uitbreiding JsonLd.tsx
 
-Vervang:
-```typescript
-let kboNumber = company.kbo_number?.replace(/\D/g, '') || '';
-if (kboNumber.length === 9) {
-  kboNumber = '0' + kboNumber;
-}
-```
+Toevoegen:
+- **WebPageSchema** - Voor informatieve pagina's
+- **LocalBusinessSchema** - Voor contact pagina (optioneel)
 
-Met:
-```typescript
-import { formatKboNumber } from '../_shared/kbo.ts';
+### Bestanden die Gewijzigd Worden
 
-const kboNumber = formatKboNumber(company.kbo_number);
-if (!kboNumber) {
-  console.error('Invalid KBO number:', company.kbo_number);
-  return new Response(
-    JSON.stringify({ success: false, error: 'Ongeldig KBO-nummer' }),
-    { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-  );
-}
-```
+| Bestand | Wijziging |
+|---------|-----------|
+| `src/components/seo/PageSEO.tsx` | NIEUW - Herbruikbare SEO component |
+| `src/components/seo/JsonLd.tsx` | Toevoegen WebPageSchema |
+| `src/pages/OnboardingPage.tsx` | Toevoegen volledige SEO |
+| `src/pages/ContactPage.tsx` | Toevoegen PageSEO + BreadcrumbSchema |
+| `src/pages/StatusPage.tsx` | Toevoegen PageSEO + BreadcrumbSchema |
+| `src/pages/PrivacyPage.tsx` | Toevoegen PageSEO + BreadcrumbSchema |
+| `src/pages/TermsPage.tsx` | Toevoegen PageSEO + BreadcrumbSchema |
+| `src/pages/CookiePolicyPage.tsx` | Toevoegen PageSEO + BreadcrumbSchema |
+| `src/pages/SlaPage.tsx` | Toevoegen PageSEO + BreadcrumbSchema |
+| `src/pages/DpaPage.tsx` | Toevoegen PageSEO + BreadcrumbSchema |
+| `src/pages/ForgotPasswordPage.tsx` | Toevoegen noindex meta |
+| `src/pages/ResetPasswordPage.tsx` | Toevoegen noindex meta |
 
-### Update `chiron-test-ride/index.ts` (regels 197-201)
+---
 
-Vervang:
-```typescript
-const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
-const kboNummer = rawKbo.padStart(10, '0');
-```
+## Verwachte SEO Resultaten
 
-Met:
-```typescript
-import { formatKboNumber } from '../_shared/kbo.ts';
+Na implementatie:
 
-const kboNummer = formatKboNumber(company.kbo_number);
-if (!kboNummer) {
-  return new Response(
-    JSON.stringify({ success: false, error: 'Ongeldig KBO-nummer' }),
-    { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-  );
-}
-```
-
-### Update `chiron-proxy/index.ts` (regel 29-32)
-
-Voeg KBO-formattering toe aan de validatieschema:
-```typescript
-import { formatKboNumber } from '../_shared/kbo.ts';
-
-// In de schema validatie, transform het nummer
-kboNummerExploitant: z.string()
-  .transform(val => formatKboNumber(val) || val)
-  .refine(val => /^\d{10}$/.test(val), "KBO must be 10 digits"),
-```
+| Element | Voor | Na |
+|---------|------|-----|
+| Pagina's met meta tags | 2 | 11 |
+| Pagina's met JSON-LD | 2 | 11 |
+| Pagina's met canonical | 2 | 11 |
+| Pagina's met Open Graph | 2 | 11 |
+| Hreflang ondersteuning | 0 | 11 |
+| Rich snippets potentieel | FAQ, HowTo | + Reviews, SoftwareApp, Organization |
 
 ---
 
 ## Samenvatting
 
-| Component | Wijziging |
-|-----------|-----------|
-| `_shared/kbo.ts` | Nieuwe centrale utility |
-| `chiron-test-batch` | Import + gebruik utility |
-| `chiron-test-ride` | Import + gebruik utility |
-| `chiron-proxy` | Import + gebruik utility |
-
-Dit zorgt voor:
-- Consistente KBO formattering over alle edge functions
-- Automatische padding naar 10 cijfers
-- Betere foutmeldingen bij ongeldige KBO nummers
-- Optionele modulo-97 validatie voor extra zekerheid
+Dit plan implementeert:
+1. Een herbruikbare `PageSEO` component voor consistentie
+2. Volledige SEO voor de homepage met Organization, SoftwareApplication, FAQ en Reviews schemas
+3. Meta tags en JSON-LD voor alle publieke pagina's
+4. Hreflang tags voor meertalige ondersteuning
+5. Noindex voor interne/auth pagina's
+6. Breadcrumb schemas voor betere navigatie in zoekresultaten
