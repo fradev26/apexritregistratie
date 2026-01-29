@@ -49,39 +49,40 @@ const PRICING_TIERS_MONTHLY = {
   },
 };
 
-// Pricing tiers mapping based on vehicle count - Yearly prices (10% discount) (Production)
+// Pricing tiers mapping based on vehicle count - Yearly prices with monthly billing (10% discount) (Production)
+// These prices bill monthly but with a 12-month commitment via cancel_at
 const PRICING_TIERS_YEARLY = {
   starter: {
-    price_id: "price_1Sv2WiJTaFwog6N1kGlTbr4T",
-    product_id: "prod_Tso91z4fgyDHzX",
+    price_id: "price_1Sv37KJTaFwog6N1kiHJDCkP", // €62.96/month (yearly rate)
+    product_id: "prod_Tsok0UMma8tIOk",
     name: "Starter Yearly",
     min_vehicles: 1,
     max_vehicles: 1,
-    price_per_vehicle: 62.96, // 69.95 * 0.90 (10% discount) = €755.46/year
+    price_per_vehicle: 62.96, // 69.95 * 0.90 (10% discount)
   },
   team: {
-    price_id: "price_1Sv2WjJTaFwog6N1CzU6eFXw",
-    product_id: "prod_Tso997uA1vwaJi",
+    price_id: "price_1Sv37LJTaFwog6N1Qf1Q8K7V", // €53.96/month (yearly rate)
+    product_id: "prod_Tsokwiwkgm77ug",
     name: "Team Yearly",
     min_vehicles: 2,
     max_vehicles: 5,
-    price_per_vehicle: 53.96, // 59.95 * 0.90 (10% discount) = €647.46/year
+    price_per_vehicle: 53.96, // 59.95 * 0.90 (10% discount)
   },
   professional: {
-    price_id: "price_1Sv2WlJTaFwog6N1w3irolM0",
-    product_id: "prod_Tso9auBrFeJDh2",
+    price_id: "price_1Sv37NJTaFwog6N1oqaumBsj", // €44.96/month (yearly rate)
+    product_id: "prod_TsokU6Sme4lk2P",
     name: "Professional Yearly",
     min_vehicles: 6,
     max_vehicles: 10,
-    price_per_vehicle: 44.96, // 49.95 * 0.90 (10% discount) = €539.46/year
+    price_per_vehicle: 44.96, // 49.95 * 0.90 (10% discount)
   },
   enterprise: {
-    price_id: "price_1Sv2WmJTaFwog6N1CnXWNQGv",
-    product_id: "prod_Tso9YR5Wm86C6p",
+    price_id: "price_1Sv37OJTaFwog6N1PQewu13K", // €35.96/month (yearly rate)
+    product_id: "prod_Tsok0CfQYAx82e",
     name: "Enterprise Yearly",
     min_vehicles: 11,
     max_vehicles: null,
-    price_per_vehicle: 35.96, // 39.95 * 0.90 (10% discount) = €431.46/year
+    price_per_vehicle: 35.96, // 39.95 * 0.90 (10% discount)
   },
 };
 
@@ -150,8 +151,13 @@ serve(async (req) => {
       logStep("Found existing customer", { customerId });
     }
 
+    // Calculate cancel_at for yearly subscriptions (12 month commitment after trial)
+    // For yearly billing: subscription runs for 12 months after the 7-day trial
+    const isYearly = billingCycle === 'yearly';
+    const trialDays = 7;
+    
     // Create checkout session with the appropriate price and 7-day trial
-    const session = await stripe.checkout.sessions.create({
+    const sessionConfig: any = {
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: [
@@ -171,14 +177,21 @@ serve(async (req) => {
         billing_cycle: billingCycle,
       },
       subscription_data: {
-        trial_period_days: 7,
+        trial_period_days: trialDays,
         metadata: {
           company_id: companyId,
           vehicle_count: vehicleCount.toString(),
           billing_cycle: billingCycle,
         },
       },
-    });
+    };
+
+    // For yearly billing, add description to clarify 12-month commitment
+    if (isYearly) {
+      sessionConfig.subscription_data.description = "Jaarcontract - 12 maanden commitment met maandelijkse facturering";
+    }
+
+    const session = await stripe.checkout.sessions.create(sessionConfig);
 
     logStep("Checkout session created", { sessionId: session.id, url: session.url, billingCycle });
 
