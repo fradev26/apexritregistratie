@@ -1,50 +1,26 @@
 
-# Plan: Stripe Productie Prijzen Aanmaken en Configureren
+# Stripe Productie Configuratie - VOLTOOID ✅
 
-## Samenvatting van het Probleem
-De checkout faalt met de foutmelding `No such price: 'price_1SuBwKJr9hwWIyJDECcFp1u0'`. Dit komt omdat:
-1. De Stripe secret key is bijgewerkt naar productie
-2. De price IDs in de code verwijzen naar **test mode** prijzen
-3. In de Stripe productie-omgeving bestaan geen APEX Tracker producten/prijzen
+## Samenvatting
+Alle Stripe producten en prijzen zijn aangemaakt en geconfigureerd in productie.
 
-## Oplossing
-Nieuwe Stripe producten en prijzen aanmaken in productie, en de edge function updaten met de nieuwe price IDs.
+## Maandelijkse Abonnementen
+| Plan | Price ID | Bedrag/maand |
+|------|----------|--------------|
+| Starter | price_1Sv2W7JTaFwog6N1TkSzFoW8 | €69.95 |
+| Team | price_1Sv2WaJTaFwog6N1LWeInKwB | €59.95 |
+| Professional | price_1Sv2WgJTaFwog6N1qxX7uA9Z | €49.95 |
+| Enterprise | price_1Sv2WhJTaFwog6N1PxqR2Dht | €39.95 |
 
-## Stappen
+## Jaarlijkse Abonnementen (10% korting, maandelijks gefactureerd)
+| Plan | Price ID | Bedrag/maand |
+|------|----------|--------------|
+| Starter Yearly | price_1Sv37KJTaFwog6N1kiHJDCkP | €62.96 |
+| Team Yearly | price_1Sv37LJTaFwog6N1Qf1Q8K7V | €53.96 |
+| Professional Yearly | price_1Sv37NJTaFwog6N1oqaumBsj | €44.96 |
+| Enterprise Yearly | price_1Sv37OJTaFwog6N1PQewu13K | €35.96 |
 
-### Stap 1: Maandelijkse Stripe Producten/Prijzen Aanmaken
-Vier recurring subscription producten aanmaken voor maandelijkse betalingen:
-
-| Plan | Prijs per Voertuig/Maand | Interval |
-|------|--------------------------|----------|
-| Starter | €69.95 | month |
-| Team | €59.95 | month |
-| Professional | €49.95 | month |
-| Enterprise | €39.95 | month |
-
-### Stap 2: Jaarlijkse Stripe Producten/Prijzen Aanmaken (10% korting)
-Vier recurring subscription producten aanmaken voor jaarlijkse betalingen:
-
-| Plan | Prijs per Voertuig/Jaar | Interval |
-|------|-------------------------|----------|
-| Starter Yearly | €755.46 (€62.96/maand equivalent) | year |
-| Team Yearly | €647.46 (€53.96/maand equivalent) | year |
-| Professional Yearly | €539.46 (€44.96/maand equivalent) | year |
-| Enterprise Yearly | €431.46 (€35.96/maand equivalent) | year |
-
-### Stap 3: Edge Function Updaten
-De `supabase/functions/create-checkout/index.ts` bijwerken met de nieuwe productie price IDs en product IDs.
-
-## Technische Details
-
-De `create-checkout` edge function bevat hardcoded price IDs in twee objecten:
-- `PRICING_TIERS_MONTHLY` (regels 17-50)
-- `PRICING_TIERS_YEARLY` (regels 53-86)
-
-Deze moeten worden vervangen door de nieuwe productie price IDs zodra de producten zijn aangemaakt.
-
-## Geschatte Impact
-- **8 nieuwe Stripe producten** met recurring prijzen
-- **1 edge function update** (`create-checkout/index.ts`)
-- Geen database wijzigingen nodig
-- Geen frontend wijzigingen nodig (de prijzen worden al correct berekend in de UI)
+## Implementatie Details
+- Jaarlijkse abonnementen worden maandelijks gefactureerd met 12-maanden commitment
+- 7 dagen gratis proefperiode bij alle abonnementen
+- Checkout toont beschrijving "Jaarcontract - 12 maanden commitment met maandelijkse facturering"
