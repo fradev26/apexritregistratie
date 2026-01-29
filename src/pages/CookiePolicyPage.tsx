@@ -2,10 +2,30 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import apexLogo from "@/assets/apex-logo.png";
+import { PageSEO } from "@/components/seo/PageSEO";
+import { BreadcrumbSchema, WebPageSchema } from "@/components/seo/JsonLd";
 
 const CookiePolicyPage = () => {
   return (
     <div className="min-h-screen bg-background">
+      {/* SEO */}
+      <PageSEO
+        title="Cookiebeleid | APEX Tracker"
+        description="Informatie over cookies op APEX Tracker. Welke cookies gebruiken wij en hoe kunt u deze beheren. Transparant en GDPR-compliant."
+        canonical="/cookiebeleid"
+        type="article"
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: 'https://apextracker.be' },
+          { name: 'Cookiebeleid', url: 'https://apextracker.be/cookiebeleid' },
+        ]}
+      />
+      <WebPageSchema
+        name="Cookiebeleid APEX Tracker"
+        description="Informatie over cookies op APEX Tracker"
+        url="https://apextracker.be/cookiebeleid"
+      />
       {/* Header */}
       <header className="border-b border-border/50 px-6 py-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">

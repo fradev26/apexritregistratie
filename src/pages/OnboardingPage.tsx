@@ -25,11 +25,22 @@ import { useScrollHighlight } from "@/hooks/useScrollHighlight";
 import { Badge } from "@/components/ui/badge";
 import { Gift } from "lucide-react";
 
+// SEO Components
+import { PageSEO } from "@/components/seo/PageSEO";
+import { 
+  OrganizationSchema, 
+  SoftwareApplicationSchema, 
+  FAQPageSchema,
+  ReviewsSchema 
+} from "@/components/seo/JsonLd";
+import { useTestimonials } from "@/hooks/useTestimonials";
+
 const OnboardingPage = () => {
   const { t } = useTranslation();
   const formRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const { observe } = useScrollHighlight();
+  const { testimonials } = useTestimonials();
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -46,8 +57,79 @@ const OnboardingPage = () => {
     observe(pageRef.current);
   }, [observe]);
 
+  // Get FAQs for schema
+  const faqs = t('faq.items', { returnObjects: true }) as Array<{ question: string; answer: string }>;
+
+  // Map testimonials to reviews schema format (already translated by hook)
+  const reviewsData = testimonials?.map((testimonial) => ({
+    author: testimonial.company,
+    reviewBody: testimonial.quote,
+    reviewRating: testimonial.rating,
+  })) || [];
+
   return (
     <div ref={pageRef} className="min-h-screen bg-background">
+      {/* SEO Meta Tags */}
+      <PageSEO
+        title="APEX Tracker | Automatische Chiron Ritregistratie voor Taxibedrijven"
+        description="Automatische ritregistratie en Chiron-compliance voor Vlaamse taxibedrijven. 7 dagen gratis uitproberen. Geen technische kennis nodig. Voorkom boetes tot €10.000."
+        canonical="/"
+        type="website"
+      />
+
+      {/* Organization Schema */}
+      <OrganizationSchema
+        name="APEX Tracker"
+        url="https://apextracker.be"
+        logo="https://apextracker.be/apex-logo.png"
+        address={{
+          streetAddress: "België",
+          addressLocality: "Brussel",
+          postalCode: "1000",
+          addressCountry: "BE",
+        }}
+        contactPoint={{
+          telephone: "+32 (0)2 123 45 67",
+          email: "support@apextracker.be",
+          contactType: "customer service",
+        }}
+      />
+
+      {/* Software Application Schema */}
+      <SoftwareApplicationSchema
+        name="APEX Tracker"
+        description="Automatische ritregistratie en Chiron-compliance software voor Vlaamse taxibedrijven"
+        applicationCategory="BusinessApplication"
+        operatingSystem="Web, iOS, Android"
+        offers={{
+          price: "14.99",
+          priceCurrency: "EUR",
+        }}
+        aggregateRating={
+          reviewsData.length > 0
+            ? {
+                ratingValue: reviewsData.reduce((sum, r) => sum + (r.reviewRating || 0), 0) / reviewsData.filter(r => r.reviewRating).length || 5,
+                reviewCount: reviewsData.length,
+              }
+            : undefined
+        }
+      />
+
+      {/* FAQ Schema */}
+      {faqs && faqs.length > 0 && <FAQPageSchema faqs={faqs} />}
+
+      {/* Reviews Schema */}
+      {reviewsData.length > 0 && (
+        <ReviewsSchema
+          reviews={reviewsData}
+          itemReviewed={{
+            name: "APEX Tracker",
+            description: "Automatische Chiron ritregistratie voor taxibedrijven",
+            url: "https://apextracker.be",
+          }}
+        />
+      )}
+
       {/* Fixed Navigation */}
       <Navbar onScrollToSection={scrollToSection} />
       

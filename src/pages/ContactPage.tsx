@@ -14,6 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import apexLogo from "@/assets/apex-logo.png";
+import { PageSEO } from "@/components/seo/PageSEO";
+import { BreadcrumbSchema, ContactPageSchema } from "@/components/seo/JsonLd";
 
 type ContactFormValues = {
   name: string;
@@ -92,6 +94,30 @@ const ContactPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* SEO */}
+      <PageSEO
+        title="Contact | APEX Tracker - Neem Contact Op"
+        description="Neem contact op met APEX Tracker. Vragen over ritregistratie, Chiron-compliance of prijzen? Wij helpen u graag. Reactie binnen 24 uur."
+        canonical="/contact"
+        type="website"
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: 'https://apextracker.be' },
+          { name: 'Contact', url: 'https://apextracker.be/contact' },
+        ]}
+      />
+      <ContactPageSchema
+        url="https://apextracker.be/contact"
+        telephone="+32 (0)2 123 45 67"
+        email="support@apextracker.be"
+        address={{
+          streetAddress: "België",
+          addressLocality: "Brussel",
+          postalCode: "1000",
+          addressCountry: "BE",
+        }}
+      />
       {/* Header */}
       <header className="border-b border-border/50 px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
