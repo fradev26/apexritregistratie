@@ -465,7 +465,7 @@ export function CompaniesTab() {
                 <p className="text-sm text-muted-foreground mb-2">Onboarding Voortgang</p>
                 <Progress value={getOnboardingProgress(selectedCompany)} className="h-3" />
                 <div className="flex justify-between mt-1 text-xs text-muted-foreground">
-                  <span>Stap {selectedCompany.onboarding_step || 1} van 6</span>
+                  <span>Stap {selectedCompany.onboarding_step || 1} van 4</span>
                   <span>{getOnboardingProgress(selectedCompany)}%</span>
                 </div>
               </div>
