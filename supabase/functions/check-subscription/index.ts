@@ -50,35 +50,41 @@ serve(async (req) => {
     logStep("Authorization header found");
 
     const token = authHeader.replace("Bearer ", "");
-    logStep("Authenticating user with token");
+    logStep("Validating JWT token");
     
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
-    if (userError) {
-      logStep("Auth error - returning 401", { error: userError.message });
-      return new Response(JSON.stringify({ error: `Authentication error: ${userError.message}` }), {
+    // Use getClaims() instead of getUser() - it validates JWT signature without checking session on server
+    // This prevents 401 errors when session is expired server-side but token is still cryptographically valid
+    const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      logStep("JWT validation failed - returning 401", { error: claimsError?.message });
+      return new Response(JSON.stringify({ error: `Authentication error: ${claimsError?.message || 'Invalid token'}` }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,
       });
     }
-    const user = userData.user;
-    if (!user?.email) {
-      logStep("No user email - returning 401");
-      return new Response(JSON.stringify({ error: "User not authenticated or email not available" }), {
+    
+    const claims = claimsData.claims;
+    const userId = claims.sub as string;
+    const userEmail = claims.email as string;
+    
+    if (!userEmail) {
+      logStep("No email in JWT claims - returning 401");
+      return new Response(JSON.stringify({ error: "User email not available in token" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,
       });
     }
-    logStep("User authenticated", { userId: user.id, email: user.email });
+    logStep("JWT validated", { userId, email: userEmail });
 
     // Check if this is an internal company (free unlimited subscription)
     const { data: company } = await supabaseClient
       .from('companies')
       .select('is_internal')
-      .eq('contact_email', user.email)
+      .eq('contact_email', userEmail)
       .single();
 
     if (company?.is_internal) {
-      logStep("Internal company detected - returning unlimited subscription", { email: user.email });
+      logStep("Internal company detected - returning unlimited subscription", { email: userEmail });
       return new Response(JSON.stringify({
         subscribed: true,
         tier_name: "Internal",
@@ -98,12 +104,12 @@ serve(async (req) => {
     const { data: adminRole } = await supabaseClient
       .from('user_roles')
       .select('role')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .eq('role', 'platform_admin')
       .maybeSingle();
 
     if (adminRole) {
-      logStep("Platform admin detected - returning unlimited access", { email: user.email });
+      logStep("Platform admin detected - returning unlimited access", { email: userEmail });
       return new Response(JSON.stringify({
         subscribed: true,
         tier_name: "Admin",
@@ -120,7 +126,7 @@ serve(async (req) => {
     }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    const customers = await stripe.customers.list({ email: userEmail, limit: 1 });
     
     if (customers.data.length === 0) {
       logStep("No customer found, returning unsubscribed state");
