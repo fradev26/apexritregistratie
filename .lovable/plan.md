@@ -65,4 +65,4 @@ Na deze wijziging zijn alle items afgevinkt en is de applicatie klaar voor publi
 - [x] Security issues opgelost
 - [x] Flows getest
 - [x] Mobile responsive
-- [x] Meta tags up-to-date ← Na fix
+- [x] Meta tags up-to-date ✅
