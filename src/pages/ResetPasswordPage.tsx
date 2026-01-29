@@ -93,7 +93,13 @@ export default function ResetPasswordPage() {
 
       if (updateError) {
         console.error('Password update error:', updateError);
-        setError(t('auth.resetPasswordPage.error'));
+        // Handle specific error codes from Supabase
+        if (updateError.message?.includes('same password') || 
+            updateError.message?.includes('different from the old')) {
+          setError(t('auth.resetPasswordPage.validation.samePassword'));
+        } else {
+          setError(t('auth.resetPasswordPage.error'));
+        }
       } else {
         // Password updated successfully - redirect to manager dashboard
         // User stays logged in with their existing session

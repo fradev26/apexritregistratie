@@ -141,7 +141,8 @@
         "uppercase": "Wachtwoord moet minimaal één hoofdletter bevatten",
         "lowercase": "Wachtwoord moet minimaal één kleine letter bevatten",
         "digit": "Wachtwoord moet minimaal één cijfer bevatten",
-        "mismatch": "Wachtwoorden komen niet overeen"
+        "mismatch": "Wachtwoorden komen niet overeen",
+        "samePassword": "Uw nieuwe wachtwoord moet verschillen van uw huidige wachtwoord"
       },
       "requirements": {
         "minLength": "Minimaal 8 tekens",
