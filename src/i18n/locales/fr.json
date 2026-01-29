@@ -829,6 +829,10 @@
     }
   },
   "manager": {
+    "welcomeBack": {
+      "title": "Bon retour!",
+      "description": "Vous étiez en train de: {{step}}"
+    },
     "dashboard": {
       "title": "Tableau de bord",
       "welcome": "Bon retour",

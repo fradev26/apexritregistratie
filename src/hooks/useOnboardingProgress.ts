@@ -178,6 +178,18 @@ export function useOnboardingProgress(
 
       previouslyComplete.current = allRequiredComplete;
 
+      // Calculate current step number (first incomplete step, or 4 if all done)
+      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 4;
+
+      // Sync onboarding_step to database for admin visibility (fire and forget)
+      supabase
+        .from('companies')
+        .update({ onboarding_step: newCurrentStep })
+        .eq('id', companyId)
+        .then(() => {
+          console.log('Onboarding step synced:', newCurrentStep);
+        });
+
       const newSteps = ONBOARDING_STEPS.map((s, i) => ({
         ...s,
         isComplete: completionStatus[i],
