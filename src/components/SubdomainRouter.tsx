@@ -23,6 +23,18 @@ import ChironControlePage from '@/pages/ChironControlePage';
 import ChironApiUitlegPage from '@/pages/ChironApiUitlegPage';
 import ChironDigitaalVsFysiekPage from '@/pages/ChironDigitaalVsFysiekPage';
 import NotFound from '@/pages/NotFound';
+// Blog pages
+import BlogIndexPage from '@/pages/blog/BlogIndexPage';
+import ChironWetgevingArticle from '@/pages/blog/articles/ChironWetgevingArticle';
+import AutomatischeRitregistratieArticle from '@/pages/blog/articles/AutomatischeRitregistratieArticle';
+import BoetesVermijdenArticle from '@/pages/blog/articles/BoetesVermijdenArticle';
+import FleetManagementArticle from '@/pages/blog/articles/FleetManagementArticle';
+import ApiIntegratieArticle from '@/pages/blog/articles/ApiIntegratieArticle';
+import ComplianceVlaanderenArticle from '@/pages/blog/articles/ComplianceVlaanderenArticle';
+import VeelgemaakteFoutenArticle from '@/pages/blog/articles/VeelgemaakteFoutenArticle';
+import BestPracticesArticle from '@/pages/blog/articles/BestPracticesArticle';
+import ControleVoorbereidenArticle from '@/pages/blog/articles/ControleVoorbereidenArticle';
+import DigitaliseringArticle from '@/pages/blog/articles/DigitaliseringArticle';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
@@ -115,6 +127,18 @@ export const SubdomainRouter = () => {
       <Route path="/chiron-controle-wat-te-doen" element={<ChironControlePage />} />
       <Route path="/chiron-api-uitleg" element={<ChironApiUitlegPage />} />
       <Route path="/chiron-digitaal-vs-fysiek" element={<ChironDigitaalVsFysiekPage />} />
+      {/* Blog routes */}
+      <Route path="/blog" element={<BlogIndexPage />} />
+      <Route path="/blog/chiron-wetgeving-belgie-2024" element={<ChironWetgevingArticle />} />
+      <Route path="/blog/automatische-ritregistratie-voordelen" element={<AutomatischeRitregistratieArticle />} />
+      <Route path="/blog/chiron-boetes-vermijden" element={<BoetesVermijdenArticle />} />
+      <Route path="/blog/fleet-management-tips" element={<FleetManagementArticle />} />
+      <Route path="/blog/chiron-api-integratie-gids" element={<ApiIntegratieArticle />} />
+      <Route path="/blog/taxi-compliance-vlaanderen" element={<ComplianceVlaanderenArticle />} />
+      <Route path="/blog/veelgemaakte-chiron-fouten" element={<VeelgemaakteFoutenArticle />} />
+      <Route path="/blog/ritregistratie-best-practices" element={<BestPracticesArticle />} />
+      <Route path="/blog/chiron-controle-voorbereiden" element={<ControleVoorbereidenArticle />} />
+      <Route path="/blog/digitalisering-taxibedrijf" element={<DigitaliseringArticle />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -1958,5 +1958,91 @@
       "wetgeving": "Chiron Wetgeving",
       "wetgevingDesc": "Wettelijke vereisten uitgelegd"
     }
+  },
+  "blog": {
+    "meta": {
+      "title": "Kennisbank - Chiron Ritregistratie Tips & Gidsen | APEX Tracker",
+      "description": "Alles over Chiron ritregistratie, taxi compliance en fleet management. Praktische tips en gidsen voor Belgische taxibedrijven."
+    },
+    "hero": {
+      "badge": "Kennisbank",
+      "title": "Chiron Ritregistratie Kennisbank",
+      "subtitle": "Praktische tips, gidsen en best practices voor taxibedrijven. Alles wat u moet weten over Chiron compliance en efficiënt fleet management."
+    },
+    "featured": "Uitgelicht",
+    "minRead": "min",
+    "readMore": "Lees meer",
+    "backToOverview": "Terug naar overzicht",
+    "toc": { "title": "In dit artikel" },
+    "sections": {
+      "featured": "Uitgelichte artikelen",
+      "allArticles": "Alle artikelen"
+    },
+    "related": { "title": "Gerelateerde artikelen" },
+    "relatedPages": { "title": "Gerelateerde pagina's" },
+    "cta": {
+      "title": "Klaar om te starten met automatische Chiron registratie?",
+      "subtitle": "Probeer APEX Tracker 7 dagen gratis. Geen betaalgegevens nodig.",
+      "sectionTitle": "Klaar om te starten?",
+      "sectionSubtitle": "Ontdek hoe APEX Tracker uw ritregistratie automatiseert en u compliance-vrij maakt.",
+      "startFree": "Start gratis proefperiode",
+      "callUs": "Bel ons",
+      "learnMore": "Meer informatie",
+      "miniText": "Wilt u meer weten over automatische Chiron-registratie?",
+      "boxTitle": "Automatische Chiron-registratie nodig?",
+      "boxSubtitle": "APEX Tracker automatiseert uw wettelijke ritregistratie volledig."
+    },
+    "articles": {
+      "chironWetgeving": {
+        "title": "Chiron Wetgeving 2024: Alles Wat U Moet Weten",
+        "description": "Complete gids over de Vlaamse Chiron-wetgeving voor taxibedrijven. Verplichtingen, sancties en hoe u compliant blijft.",
+        "toc": { "whatIs": "Wat is Chiron?", "legalFramework": "Wettelijk kader", "obligations": "Verplichtingen", "sanctions": "Sancties", "solution": "De oplossing" }
+      },
+      "automatischeRitregistratie": {
+        "title": "7 Voordelen van Automatische Ritregistratie",
+        "description": "Ontdek waarom automatische Chiron-registratie tijd bespaart, fouten elimineert en uw bedrijf beschermt.",
+        "toc": { "comparison": "Handmatig vs. Automatisch", "benefit1": "Tijdsbesparing", "benefit2": "100% Compliance", "benefit3": "Offline modus", "conclusion": "Conclusie" }
+      },
+      "boetesVermijden": {
+        "title": "Chiron Boetes Vermijden: Complete Gids",
+        "description": "Leer welke boetes er bestaan voor Chiron-overtredingen en hoe u ze kunt vermijden met de juiste aanpak.",
+        "toc": { "overview": "Overzicht boetes", "commonViolations": "Veelvoorkomende overtredingen", "prevention": "Preventie", "inspection": "Bij een controle", "solution": "De oplossing" }
+      },
+      "fleetManagement": {
+        "title": "Fleet Management Tips voor Taxibedrijven",
+        "description": "Praktische tips voor efficiënt vlootbeheer: centraliseer informatie, automatiseer processen en train uw team.",
+        "toc": { "challenges": "Uitdagingen", "tip1": "Centraliseer informatie", "tip2": "Automatiseer", "tip3": "Training", "conclusion": "Conclusie" }
+      },
+      "apiIntegratie": {
+        "title": "Chiron API Integratie: Technische Gids",
+        "description": "Technische handleiding voor developers: authenticatie, endpoints, foutafhandeling en best practices.",
+        "toc": { "whatIsApi": "Wat is de API?", "chironApi": "Rit registratie", "implementation": "Implementatie", "errorHandling": "Foutafhandeling", "bestPractices": "Best practices" }
+      },
+      "complianceVlaanderen": {
+        "title": "Taxi Compliance Vlaanderen: Checklist",
+        "description": "Complete checklist voor Vlaamse taxibedrijven: alle vereisten voor exploitant, chauffeurs en voertuigen.",
+        "toc": { "overview": "Overzicht", "checklist": "Checklist", "documents": "Documenten", "tips": "Tips" }
+      },
+      "veelgemaakteFouten": {
+        "title": "10 Veelgemaakte Fouten bij Chiron Registratie",
+        "description": "Vermijd deze veelvoorkomende fouten die leiden tot boetes en compliance-problemen.",
+        "toc": { "error1": "Achteraf invoeren", "error2": "Verkeerde credentials", "error3": "Geen offline-strategie", "error4": "Onvolledige gegevens", "error5": "Geen monitoring" }
+      },
+      "bestPractices": {
+        "title": "Ritregistratie Best Practices",
+        "description": "Praktische tips voor chauffeurs en managers om elke rit correct te registreren.",
+        "toc": { "forDrivers": "Voor chauffeurs", "forManagers": "Voor managers", "dailyRoutine": "Dagelijkse routine" }
+      },
+      "controleVoorbereiden": {
+        "title": "Chiron Controle: Hoe Bereidt U Zich Voor?",
+        "description": "Alles wat u moet weten over taxi-inspecties: voorbereiding, procedure en wat te doen na afloop.",
+        "toc": { "whatToExpect": "Wat verwachten", "preparation": "Voorbereiding", "during": "Tijdens controle", "after": "Na de controle" }
+      },
+      "digitalisering": {
+        "title": "Digitalisering van Uw Taxibedrijf",
+        "description": "Van papier naar software: stapsgewijze gids om uw taxibedrijf te moderniseren en efficiënter te maken.",
+        "toc": { "why": "Waarom digitaliseren?", "steps": "Stappen", "benefits": "Voordelen", "getStarted": "Beginnen" }
+      }
+    }
   }
 }
