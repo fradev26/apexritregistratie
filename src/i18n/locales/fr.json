@@ -1796,5 +1796,166 @@
         "item4": "Garantie de disponibilité 99,5%"
       }
     }
+  },
+  "chironDigitalVsPhysical": {
+    "seo": {
+      "title": "Connexion Chiron Numérique vs. Physique | Comparaison Logiciel Taxi",
+      "description": "Comparez le logiciel Chiron numérique avec les appareils physiques intégrés. Découvrez les avantages et inconvénients pour votre entreprise de taxi. Conseils objectifs d'APEX Tracker."
+    },
+    "breadcrumb": "Chiron Numérique vs. Physique",
+    "hero": {
+      "badge": "Numérique vs. Physique",
+      "title": "Connexion Chiron Numérique vs. Appareil Physique",
+      "subtitle": "Pourquoi de plus en plus d'entreprises de taxi choisissent le logiciel plutôt que le matériel. Comparez les coûts, la flexibilité et les différences pratiques.",
+      "cta": "Démarrez gratuitement avec la solution numérique",
+      "ctaSecondary": "Posez votre question"
+    },
+    "intro": {
+      "title": "Le Choix : Logiciel ou Matériel ?",
+      "p1": "En tant qu'entreprise de taxi en Flandre, vous êtes tenu d'enregistrer les trajets via le système Chiron. Vous avez deux options : un appareil physique intégré (matériel) ou une solution logicielle numérique comme APEX Tracker.",
+      "p2": "Les deux méthodes sont légalement autorisées et conformes aux exigences Chiron. Mais il existe des différences significatives en termes de coûts, de flexibilité et de facilité de maintenance. Sur cette page, nous comparons objectivement les deux options."
+    },
+    "comparisonTable": {
+      "title": "Tableau Comparatif",
+      "subtitle": "Tous les aspects importants côte à côte",
+      "aspect": "Aspect",
+      "physical": "Appareil Physique",
+      "digital": "Solution Numérique"
+    },
+    "comparison": {
+      "purchaseCost": "Coût d'achat",
+      "from": "À partir de",
+      "installation": "Installation",
+      "garageVisit": "Visite au garage, temps d'arrêt",
+      "fiveMinSetup": "Configuration en 5 minutes",
+      "updates": "Mises à jour",
+      "recallWorkshop": "Rappels, visites atelier",
+      "automaticRealtime": "Automatique, temps réel",
+      "flexibility": "Flexibilité",
+      "fixedInVehicle": "Fixé dans le véhicule",
+      "worksOnAnySmartphone": "Fonctionne sur tout smartphone",
+      "vehicleReplacement": "Lors du remplacement du véhicule",
+      "newPurchaseOrDismount": "Nouvel achat ou démontage",
+      "transferAccount": "Transférer le compte",
+      "malfunctions": "Pannes",
+      "hardwareRepair": "Matériel en réparation",
+      "softwareFixHours": "Corrections logicielles en heures",
+      "offlineMode": "Fonctionnement hors ligne",
+      "limited": "Limité",
+      "fullOfflineMode": "Mode hors ligne complet"
+    },
+    "physicalDisadvantages": {
+      "title": "Inconvénients des Appareils Physiques",
+      "highCost": {
+        "title": "Investissement Initial Élevé",
+        "description": "800€-1500€+ par véhicule. Avec plusieurs véhicules, cela s'additionne rapidement à des milliers d'euros."
+      },
+      "installationDowntime": {
+        "title": "Coûts d'Installation & Temps d'Arrêt",
+        "description": "Chaque appareil doit être installé professionnellement. Votre véhicule est indisponible pendant l'installation."
+      },
+      "noUpdates": {
+        "title": "L'Appareil Devient Obsolète",
+        "description": "Pas de mises à jour logicielles automatiques. Quand les lois changent, vous devez retourner à l'atelier."
+      },
+      "defectRisk": {
+        "title": "Si Défectueux : Pas d'Enregistrement",
+        "description": "Si l'appareil tombe en panne, vous ne pouvez pas enregistrer les trajets jusqu'à sa réparation. Risque d'amende."
+      },
+      "vehicleBound": {
+        "title": "Lié au Véhicule",
+        "description": "L'appareil est fixé dans un véhicule spécifique. En cas de vente ou remplacement : réinvestir."
+      },
+      "backupNeeded": {
+        "title": "Sauvegarde Séparée Nécessaire",
+        "description": "En cas de défaut, vous n'avez pas d'alternative. Le matériel de sauvegarde séparé est coûteux."
+      }
+    },
+    "digitalAdvantages": {
+      "title": "Avantages des Solutions Numériques",
+      "noCapitalInvestment": {
+        "title": "Pas d'Investissement en Capital",
+        "description": "Démarrez à partir de 39,95€/mois. Pas de grande dépense unique, coûts mensuels prévisibles."
+      },
+      "existingSmartphones": {
+        "title": "Fonctionne sur les Smartphones Existants",
+        "description": "Pas de matériel supplémentaire nécessaire. Vos chauffeurs utilisent leur propre téléphone ou celui de l'entreprise."
+      },
+      "automaticUpdates": {
+        "title": "Mises à Jour Automatiques",
+        "description": "Les mises à jour logicielles sont automatiquement déployées. Toujours à jour, pas de visites atelier."
+      },
+      "scalable": {
+        "title": "Facilement Évolutif",
+        "description": "Ajoutez ou supprimez des véhicules en un clic. Pas de matériel supplémentaire nécessaire."
+      },
+      "notHardwareDependent": {
+        "title": "Pas Dépendant du Matériel",
+        "description": "Smartphone cassé ? Installez l'app sur un autre téléphone et continuez. Pas de temps d'arrêt."
+      },
+      "dashboardIncluded": {
+        "title": "Tableau de Bord Manager Inclus",
+        "description": "Vue complète de tous les trajets, chauffeurs et véhicules. Pas de frais supplémentaires."
+      }
+    },
+    "tco": {
+      "title": "Calcul des Coûts sur 3 Ans",
+      "subtitle": "Calculez votre Coût Total de Possession (TCO)",
+      "calculator": "Calculateur TCO",
+      "vehicleCount": "Nombre de véhicules",
+      "physicalDevice": "Appareil Physique",
+      "digitalSolution": "Solution Numérique",
+      "excludingMaintenance": "Hors maintenance, installation, remplacement",
+      "includingEverything": "Incl. mises à jour, support, tableau de bord",
+      "breakEvenNote": "Point d'équilibre : après {{months}} mois, le numérique est plus abordable que le physique.",
+      "multiVehicleAdvantage": "Avec plusieurs véhicules, le numérique est souvent plus abordable en 18 mois !"
+    },
+    "whenPhysical": {
+      "title": "Quand Envisager le Physique ?",
+      "subtitle": "Nuance honnête : les appareils physiques peuvent avoir du sens pour :",
+      "oldVehicles": "Véhicules très anciens sans possibilité de support smartphone",
+      "noSmartphone": "Chauffeurs qui ne veulent ou ne peuvent absolument pas utiliser de smartphone",
+      "combinedTaximeter": "Solutions combinées taximètre + Chiron (systèmes tout-en-un)"
+    },
+    "cta": {
+      "title": "Prêt à Passer au Numérique ?",
+      "subtitle": "Commencez aujourd'hui avec APEX Tracker et découvrez la différence. 7 jours d'essai gratuit.",
+      "startFree": "Démarrer l'essai gratuit",
+      "contactUs": "Nous contacter"
+    },
+    "faqSection": {
+      "title": "Questions Fréquemment Posées"
+    },
+    "faq": {
+      "q1": {
+        "question": "Une connexion Chiron numérique est-elle aussi fiable qu'un appareil physique ?",
+        "answer": "Oui, les deux sont légalement autorisés et répondent aux mêmes exigences Chiron. Les solutions numériques ont même des avantages : mises à jour automatiques, meilleur mode hors ligne et corrections de bugs plus rapides. Chez APEX Tracker, nous garantissons 99,5% de disponibilité."
+      },
+      "q2": {
+        "question": "Et si mon smartphone tombe en panne ?",
+        "answer": "Installez simplement l'application sur un autre smartphone et connectez-vous avec votre compte. Toutes les données sont stockées en sécurité dans le cloud. Pas de temps d'arrêt, pas de perte de données."
+      },
+      "q3": {
+        "question": "Puis-je passer du physique au numérique ?",
+        "answer": "Oui, vous pouvez changer à tout moment. L'appareil physique peut être retiré ou servir de sauvegarde. De nombreux clients font la transition lorsque leur équipement actuel doit être remplacé."
+      },
+      "q4": {
+        "question": "Le gouvernement accepte-t-il l'enregistrement numérique ?",
+        "answer": "Absolument. Le Décret flamand sur l'IBP n'exige pas de matériel spécifique. Toute méthode qui communique correctement avec l'API Chiron est autorisée. APEX Tracker est entièrement conforme."
+      },
+      "q5": {
+        "question": "Quels sont les coûts mensuels d'une solution numérique ?",
+        "answer": "APEX Tracker démarre à partir de 39,95€ par véhicule par mois (avec facturation annuelle). Cela inclut des chauffeurs illimités, le tableau de bord manager, les mises à jour automatiques et le support."
+      }
+    },
+    "relatedLinks": {
+      "title": "Pages Connexes",
+      "taxiSoftware": "Logiciel Taxi Chiron",
+      "taxiSoftwareDesc": "Tout sur l'enregistrement automatique des trajets",
+      "koppeling": "Connexion Chiron",
+      "koppelingDesc": "Comment fonctionne l'intégration API ?",
+      "wetgeving": "Législation Chiron",
+      "wetgevingDesc": "Exigences légales expliquées"
+    }
   }
 }

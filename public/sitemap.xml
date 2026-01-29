@@ -74,6 +74,14 @@
     <priority>0.6</priority>
   </url>
   
+  <!-- Chiron Digital vs Physical - Comparison Page -->
+  <url>
+    <loc>https://apextracker.be/chiron-digitaal-vs-fysiek</loc>
+    <lastmod>2025-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
   <!-- Contact -->
   <url>
     <loc>https://apextracker.be/contact</loc>

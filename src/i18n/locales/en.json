@@ -1796,5 +1796,166 @@
         "item4": "99.5% uptime guarantee"
       }
     }
+  },
+  "chironDigitalVsPhysical": {
+    "seo": {
+      "title": "Digital vs. Physical Chiron Connection | Taxi Software Comparison",
+      "description": "Compare digital Chiron software with physical built-in devices. Discover the pros and cons for your taxi company. Objective advice from APEX Tracker."
+    },
+    "breadcrumb": "Chiron Digital vs. Physical",
+    "hero": {
+      "badge": "Digital vs. Physical",
+      "title": "Digital Chiron Connection vs. Physical Device",
+      "subtitle": "Why more and more taxi companies are choosing software over hardware. Compare costs, flexibility and practical differences.",
+      "cta": "Start free with digital solution",
+      "ctaSecondary": "Ask your question"
+    },
+    "intro": {
+      "title": "The Choice: Software or Hardware?",
+      "p1": "As a taxi company in Flanders, you are required to register trips via the Chiron system. You have two options: a physical built-in device (hardware) or a digital software solution like APEX Tracker.",
+      "p2": "Both methods are legally permitted and comply with Chiron requirements. But there are significant differences in costs, flexibility and ease of maintenance. On this page, we objectively compare both options."
+    },
+    "comparisonTable": {
+      "title": "Comparison Table",
+      "subtitle": "All important aspects side by side",
+      "aspect": "Aspect",
+      "physical": "Physical Device",
+      "digital": "Digital Solution"
+    },
+    "comparison": {
+      "purchaseCost": "Purchase cost",
+      "from": "From",
+      "installation": "Installation",
+      "garageVisit": "Garage visit, downtime",
+      "fiveMinSetup": "5 minute setup",
+      "updates": "Updates",
+      "recallWorkshop": "Recalls, workshop visits",
+      "automaticRealtime": "Automatic, real-time",
+      "flexibility": "Flexibility",
+      "fixedInVehicle": "Fixed in vehicle",
+      "worksOnAnySmartphone": "Works on any smartphone",
+      "vehicleReplacement": "When replacing vehicle",
+      "newPurchaseOrDismount": "New purchase or removal",
+      "transferAccount": "Transfer account",
+      "malfunctions": "Malfunctions",
+      "hardwareRepair": "Hardware to repair shop",
+      "softwareFixHours": "Software fixes within hours",
+      "offlineMode": "Offline operation",
+      "limited": "Limited",
+      "fullOfflineMode": "Full offline mode"
+    },
+    "physicalDisadvantages": {
+      "title": "Disadvantages of Physical Devices",
+      "highCost": {
+        "title": "High Initial Investment",
+        "description": "€800-1500+ per vehicle. With multiple vehicles, this quickly adds up to thousands of euros."
+      },
+      "installationDowntime": {
+        "title": "Installation Costs & Downtime",
+        "description": "Each device must be professionally installed. Your vehicle is unavailable during installation."
+      },
+      "noUpdates": {
+        "title": "Device Becomes Outdated",
+        "description": "No automatic software updates. When laws change, you need to return to the workshop."
+      },
+      "defectRisk": {
+        "title": "If Defective: No Registration",
+        "description": "If the device breaks, you cannot register trips until it's repaired. Fine risk."
+      },
+      "vehicleBound": {
+        "title": "Tied to Vehicle",
+        "description": "The device is fixed in one specific vehicle. When selling or replacing: reinvest."
+      },
+      "backupNeeded": {
+        "title": "Separate Backup Needed",
+        "description": "If defective, you have no alternative. Separate backup hardware is expensive."
+      }
+    },
+    "digitalAdvantages": {
+      "title": "Advantages of Digital Solutions",
+      "noCapitalInvestment": {
+        "title": "No Capital Investment",
+        "description": "Start from €39.95/month. No large one-time expense, predictable monthly costs."
+      },
+      "existingSmartphones": {
+        "title": "Works on Existing Smartphones",
+        "description": "No extra hardware needed. Your drivers use their own or company phone."
+      },
+      "automaticUpdates": {
+        "title": "Automatic Updates",
+        "description": "Software updates are automatically rolled out. Always up-to-date, no workshop visits."
+      },
+      "scalable": {
+        "title": "Easily Scalable",
+        "description": "Add or remove vehicles with one click. No additional hardware needed."
+      },
+      "notHardwareDependent": {
+        "title": "Not Hardware Dependent",
+        "description": "Smartphone broken? Install the app on another phone and continue. No downtime."
+      },
+      "dashboardIncluded": {
+        "title": "Manager Dashboard Included",
+        "description": "Complete overview of all trips, drivers and vehicles. No extra costs."
+      }
+    },
+    "tco": {
+      "title": "Cost Calculation Over 3 Years",
+      "subtitle": "Calculate your Total Cost of Ownership (TCO)",
+      "calculator": "TCO Calculator",
+      "vehicleCount": "Number of vehicles",
+      "physicalDevice": "Physical Device",
+      "digitalSolution": "Digital Solution",
+      "excludingMaintenance": "Excl. maintenance, installation, replacement",
+      "includingEverything": "Incl. updates, support, dashboard",
+      "breakEvenNote": "Break-even point: after {{months}} months, digital is more affordable than physical.",
+      "multiVehicleAdvantage": "With multiple vehicles, digital is often more affordable within 18 months!"
+    },
+    "whenPhysical": {
+      "title": "When to Consider Physical?",
+      "subtitle": "Honest nuance: physical devices can make sense for:",
+      "oldVehicles": "Very old vehicles without smartphone holder capability",
+      "noSmartphone": "Drivers who absolutely don't want or can't use a smartphone",
+      "combinedTaximeter": "Combined taximeter + Chiron solutions (all-in-one systems)"
+    },
+    "cta": {
+      "title": "Ready to Switch to Digital?",
+      "subtitle": "Start today with APEX Tracker and experience the difference. 7 days free trial.",
+      "startFree": "Start free trial",
+      "contactUs": "Contact us"
+    },
+    "faqSection": {
+      "title": "Frequently Asked Questions"
+    },
+    "faq": {
+      "q1": {
+        "question": "Is a digital Chiron connection as reliable as a physical device?",
+        "answer": "Yes, both are legally permitted and meet the same Chiron requirements. Digital solutions even have advantages: automatic updates, better offline mode, and faster bug fixes. At APEX Tracker, we guarantee 99.5% uptime."
+      },
+      "q2": {
+        "question": "What if my smartphone breaks?",
+        "answer": "Simply install the app on another smartphone and log in with your account. All data is safely stored in the cloud. No downtime, no data loss."
+      },
+      "q3": {
+        "question": "Can I switch from physical to digital?",
+        "answer": "Yes, you can switch at any time. The physical device can be removed or serve as a backup. Many customers make the switch when their current equipment needs replacement."
+      },
+      "q4": {
+        "question": "Does the government accept digital registration?",
+        "answer": "Absolutely. The Flemish Decree on IBP does not require specific hardware. Any method that correctly communicates to the Chiron API is permitted. APEX Tracker is fully compliant."
+      },
+      "q5": {
+        "question": "What are the monthly costs of a digital solution?",
+        "answer": "APEX Tracker starts from €39.95 per vehicle per month (with annual billing). This includes unlimited drivers, the manager dashboard, automatic updates and support."
+      }
+    },
+    "relatedLinks": {
+      "title": "Related Pages",
+      "taxiSoftware": "Chiron Taxi Software",
+      "taxiSoftwareDesc": "Everything about automatic trip registration",
+      "koppeling": "Chiron Connection",
+      "koppelingDesc": "How does the API integration work?",
+      "wetgeving": "Chiron Legislation",
+      "wetgevingDesc": "Legal requirements explained"
+    }
   }
 }
