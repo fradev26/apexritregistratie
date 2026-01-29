@@ -42,8 +42,8 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           <div className="text-center md:text-left flex items-center gap-3">
             <img src={apexLogo} alt="APEX Tracker" className="h-10 w-10" />
             <div>
-              <h4 className="text-2xl font-bold text-primary">APEX Tracker</h4>
-          <p className="text-muted-foreground text-sm">
+              <h4 className="text-2xl font-bold text-primary whitespace-nowrap">APEX Tracker</h4>
+              <p className="text-muted-foreground text-sm">
                 {t('hero.tagline')}
               </p>
             </div>

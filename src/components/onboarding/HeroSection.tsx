@@ -18,11 +18,11 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
       <div className="absolute inset-0 bg-gradient-to-b from-muted/20 to-transparent" />
       
       <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6 md:space-y-8">
-        {/* Logo with branding - compact on mobile */}
+        {/* Logo with branding - always horizontal */}
         <div className="flex items-center justify-center gap-2 md:gap-3">
-          <img src={apexLogo} alt="APEX Tracker" className="w-10 h-10 md:w-14 md:h-14" />
+          <img src={apexLogo} alt="APEX Tracker" className="w-10 h-10 md:w-14 md:h-14 shrink-0" />
           <div className="text-left">
-            <h2 className="text-xl md:text-2xl font-bold text-foreground">APEX Tracker</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-foreground whitespace-nowrap">APEX Tracker</h2>
             <p className="text-xs md:text-sm text-muted-foreground">{t('hero.tagline')}</p>
           </div>
         </div>

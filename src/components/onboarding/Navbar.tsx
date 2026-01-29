@@ -62,7 +62,7 @@ const Navbar = ({ onScrollToSection }: NavbarProps) => {
                   e.currentTarget.style.display = 'none';
                 }}
               />
-              <span className="font-bold text-lg text-foreground">APEX Tracker</span>
+              <span className="font-bold text-lg text-foreground whitespace-nowrap">APEX Tracker</span>
             </Link>
 
             {/* Center Navigation - Hidden on mobile */}

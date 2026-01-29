@@ -32,7 +32,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
           <div className="flex items-center gap-3">
             <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
             <div>
-              <h1 className="text-lg font-bold text-foreground">APEX Tracker Admin</h1>
+              <h1 className="text-lg font-bold text-foreground whitespace-nowrap">APEX Tracker Admin</h1>
               <p className="text-xs text-muted-foreground">Platform Beheer</p>
             </div>
           </div>

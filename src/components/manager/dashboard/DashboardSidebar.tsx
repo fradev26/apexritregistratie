@@ -44,7 +44,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
           <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8 shrink-0" />
           {!isCollapsed && (
             <div className="flex flex-col overflow-hidden">
-              <span className="font-bold text-primary truncate">APEX Tracker</span>
+              <span className="font-bold text-primary whitespace-nowrap">APEX Tracker</span>
               {companyName && (
                 <span className="text-xs text-muted-foreground truncate">{companyName}</span>
               )}
