@@ -174,20 +174,34 @@ serve(async (req) => {
         aankomstError: null,
       };
 
-      // Send VERTREK (departure) - using flat structure as per Chiron API spec
+      // Send VERTREK (departure) - using NESTED structure as required by Chiron API
       const now = new Date();
       const vertrekPayload = {
         status: 'vertrek',
         ritnummer,
-        nummerplaatVoertuig: 'TEST-001',
-        bestuurderspasnummer: 'TEST-DRIVER-001',
-        kboNummerExploitant: kboNumber,  // Chiron API expects 'kboNummerExploitant'
-        vertrektijdstip: now.toISOString(),
-        vertrekpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
-        vertrekpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
+        broncreatiedatum: now.toISOString(),
+        rit: {
+          taxibedrijf: {
+            aanbieder: {
+              registratie: kboNumber,  // KBO nummer op de correcte geneste locatie
+              naam: company.name || 'Test Taxibedrijf',
+            }
+          },
+          voertuig: {
+            nummerplaat: 'TEST-001',
+          },
+          uitvoerder: {
+            bestuurderspasnummer: 'TEST-DRIVER-001',
+          },
+          vertrektijdstip: now.toISOString(),
+          vertrekpunt: {
+            lengtegraad: 4.3517 + (Math.random() * 0.01),
+            breedtegraad: 50.8503 + (Math.random() * 0.01),
+          },
+        },
       };
       
-      console.log(`Vertrek payload for ride ${rideNumber}:`, JSON.stringify(vertrekPayload));
+      console.log(`Vertrek payload for ride ${rideNumber}:`, JSON.stringify(vertrekPayload, null, 2));
 
       try {
         if (isDemoMode) {
@@ -252,19 +266,42 @@ serve(async (req) => {
         // Small delay between vertrek and aankomst
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        // Send AANKOMST (arrival) - using flat structure as per Chiron API spec
+        // Send AANKOMST (arrival) - using NESTED structure as required by Chiron API
         const arrivalTime = new Date();
         const aankomstPayload = {
           status: 'aankomst',
           ritnummer,
-          nummerplaatVoertuig: 'TEST-001',
-          bestuurderspasnummer: 'TEST-DRIVER-001',
-          kboNummerExploitant: kboNumber,  // Chiron API expects 'kboNummerExploitant'
-          aankomsttijdstip: arrivalTime.toISOString(),
-          aankomstpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
-          aankomstpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
-          afstand: parseFloat((5 + Math.random() * 15).toFixed(3)),
-          kostprijs: parseFloat((15 + Math.random() * 35).toFixed(2)),
+          broncreatiedatum: now.toISOString(),
+          rit: {
+            taxibedrijf: {
+              aanbieder: {
+                registratie: kboNumber,
+                naam: company.name || 'Test Taxibedrijf',
+              }
+            },
+            voertuig: {
+              nummerplaat: 'TEST-001',
+            },
+            uitvoerder: {
+              bestuurderspasnummer: 'TEST-DRIVER-001',
+            },
+            vertrektijdstip: now.toISOString(),
+            vertrekpunt: {
+              lengtegraad: 4.3517 + (Math.random() * 0.01),
+              breedtegraad: 50.8503 + (Math.random() * 0.01),
+            },
+            aankomsttijdstip: arrivalTime.toISOString(),
+            aankomstpunt: {
+              lengtegraad: 4.3517 + (Math.random() * 0.01),
+              breedtegraad: 50.8503 + (Math.random() * 0.01),
+            },
+            afstand: {
+              waarde: parseFloat((5 + Math.random() * 15).toFixed(3)),
+            },
+            kostprijs: {
+              waarde: parseFloat((15 + Math.random() * 35).toFixed(2)),
+            },
+          },
         };
 
         try {
