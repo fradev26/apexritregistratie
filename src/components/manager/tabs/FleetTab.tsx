@@ -122,7 +122,19 @@ export function FleetTab({
     { label: t('manager.fleet.createAssignment'), isComplete: assignmentCount > 0 },
   ];
 
-  const allComplete = vehicleCount > 0 && driverWithLoginCount > 0;
+  // All fleet steps complete when vehicles, drivers with login, and assignments exist
+  const allComplete = vehicleCount > 0 && driverWithLoginCount > 0 && assignmentCount > 0;
+
+  // Auto-redirect to API tab when all fleet steps are complete
+  useEffect(() => {
+    if (allComplete && activeStep === 'assignments' && onNextStep) {
+      // Small delay to show success state before navigating
+      const timer = setTimeout(() => {
+        onNextStep();
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [allComplete, activeStep, onNextStep]);
 
   if (!hasSelectedPlan) {
     return (
