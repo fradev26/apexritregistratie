@@ -2,7 +2,7 @@ import { useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Navbar from "@/components/onboarding/Navbar";
 import HeroSection from "@/components/onboarding/HeroSection";
-import TrustBar from "@/components/onboarding/TrustBar";
+
 import TargetAudienceBadge from "@/components/onboarding/TargetAudienceBadge";
 import InspectionTimeline from "@/components/onboarding/InspectionTimeline";
 import ProblemSection from "@/components/onboarding/ProblemSection";
@@ -137,9 +137,6 @@ const OnboardingPage = () => {
       <div className="max-w-[1400px] mx-auto">
         {/* 1. Hero - Beslisser-gericht, risicobesef */}
         <HeroSection onScrollToForm={scrollToForm} />
-        
-        {/* 2. Trust Bar - Logo's, certificeringen, live stats */}
-        <TrustBar />
         
         {/* 3. Target Audience - Expliciete doelgroep */}
         <TargetAudienceBadge />
