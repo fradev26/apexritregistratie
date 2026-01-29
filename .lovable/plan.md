@@ -1,86 +1,160 @@
 
+# Plan: KBO Nummer Automatische Formattering
 
-# Plan: Fix Chiron Test Batch OAuth Endpoint
+## Probleemanalyse
 
-## Diagnose Samenvatting
+Na onderzoek van de codebase blijkt dat:
 
-De "Edge Function returned a non-2xx status code" fout wordt veroorzaakt doordat de `chiron-test-batch` edge function een **verkeerde OAuth URL** gebruikt die niet bereikbaar is vanuit Supabase.
+1. **Database waarde**: Frades BV's KBO is opgeslagen als `1022876282` (10 cijfers - correct)
+2. **Inconsistente logica**: Verschillende Edge Functions formatteren KBO nummers anders
+3. **Geen centrale utility**: Er is geen gedeelde functie voor KBO validatie en formattering
 
-### Gevonden Probleem
+## Oplossing
 
-| Aspect | Detail |
-|--------|--------|
-| **Fout** | DNS lookup failure voor `authenticatie-acc.vlaanderen.be` |
-| **Oorzaak** | Verkeerde OAuth endpoint in `chiron-test-batch` |
-| **Impact** | Alle testritten falen voordat ze beginnen |
-| **Eerder testritten?** | Nee, 0 testritten gevonden in database |
+### Stap 1: Centrale KBO Utility Functie
 
-### Vergelijking URLs
+Maak een gedeelde utility in `supabase/functions/_shared/kbo.ts`:
 
 ```text
-❌ chiron-test-batch:
-   https://authenticatie-acc.vlaanderen.be/op/v1/token
-
-✅ validate-api-credentials (werkt):
-   https://mow-acc.api.vlaanderen.be/oauth/token
-
-✅ chiron-proxy (werkt):
-   https://mow-acc.api.vlaanderen.be/oauth/token
++---------------------------+
+|  formatKboNumber(raw)     |
++---------------------------+
+| 1. Verwijder alle niet-   |
+|    numerieke karakters    |
+| 2. Pad naar 10 cijfers    |
+|    met leading zeros      |
+| 3. Valideer modulo 97     |
+| 4. Return geformatteerd   |
++---------------------------+
 ```
 
-## Technische Oplossing
+### Stap 2: Update Edge Functions
 
-### Bestand: `supabase/functions/chiron-test-batch/index.ts`
+Update de volgende files om de centrale utility te gebruiken:
+- `chiron-test-batch/index.ts`
+- `chiron-test-ride/index.ts`  
+- `chiron-proxy/index.ts`
 
-**Wijziging op regel 10:**
+### Stap 3: Database Update (optioneel)
+
+Overweeg een database trigger die KBO nummers automatisch normaliseert bij INSERT/UPDATE.
+
+---
+
+## Technische Details
+
+### Nieuwe file: `supabase/functions/_shared/kbo.ts`
 
 ```typescript
-// WAS (verkeerd):
-const CHIRON_TEST_TOKEN_URL = 'https://authenticatie-acc.vlaanderen.be/op/v1/token';
+/**
+ * Formats and validates Belgian KBO numbers
+ * KBO numbers are exactly 10 digits, with optional leading zeros
+ */
+export function formatKboNumber(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  
+  // Remove all non-digit characters (dots, spaces, etc.)
+  const digits = raw.replace(/\D/g, '');
+  
+  // Pad to 10 digits with leading zeros
+  const padded = digits.padStart(10, '0');
+  
+  // If more than 10 digits, take last 10 (in case of prefix)
+  const formatted = padded.slice(-10);
+  
+  // Basic validation: must be exactly 10 digits
+  if (!/^\d{10}$/.test(formatted)) {
+    return null;
+  }
+  
+  return formatted;
+}
 
-// WORDT (correct):
-const CHIRON_TEST_TOKEN_URL = 'https://mow-acc.api.vlaanderen.be/oauth/token';
+/**
+ * Validates KBO number using modulo 97 check
+ */
+export function validateKboNumber(kbo: string): boolean {
+  const formatted = formatKboNumber(kbo);
+  if (!formatted) return false;
+  
+  // Belgian KBO uses modulo 97 validation
+  const base = parseInt(formatted.substring(0, 8), 10);
+  const check = parseInt(formatted.substring(8, 10), 10);
+  
+  return (97 - (base % 97)) === check;
+}
 ```
 
-**Optioneel - Productie URL toevoegen (regel 11):**
+### Update `chiron-test-batch/index.ts` (regels 148-160)
 
+Vervang:
 ```typescript
-// WAS:
-const CHIRON_TEST_API_URL = 'https://mow-acc.api.vlaanderen.be/chiron/taxirit/v1/taxirit';
-
-// WORDT (voeg productie ondersteuning toe):
-const CHIRON_TOKEN_URLS = {
-  test: 'https://mow-acc.api.vlaanderen.be/oauth/token',
-  production: 'https://mow.api.vlaanderen.be/oauth/token',
-};
-const CHIRON_API_URLS = {
-  test: 'https://mow-acc.api.vlaanderen.be/chiron/taxirit/v1/taxirit',
-  production: 'https://mow.api.vlaanderen.be/chiron/taxirit/v1/taxirit',
-};
+let kboNumber = company.kbo_number?.replace(/\D/g, '') || '';
+if (kboNumber.length === 9) {
+  kboNumber = '0' + kboNumber;
+}
 ```
 
-**Wijziging in token ophalen logica (regel ~131):**
-
+Met:
 ```typescript
-// Gebruik environment-aware URL
-const tokenUrl = CHIRON_TOKEN_URLS[credentials.environment] || CHIRON_TOKEN_URLS.test;
+import { formatKboNumber } from '../_shared/kbo.ts';
 
-const tokenResponse = await fetch(tokenUrl, {
-  // ... rest van de code
-});
+const kboNumber = formatKboNumber(company.kbo_number);
+if (!kboNumber) {
+  console.error('Invalid KBO number:', company.kbo_number);
+  return new Response(
+    JSON.stringify({ success: false, error: 'Ongeldig KBO-nummer' }),
+    { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  );
+}
 ```
 
-## Samenvatting Wijzigingen
+### Update `chiron-test-ride/index.ts` (regels 197-201)
 
-| Bestand | Wijziging |
-|---------|-----------|
-| `supabase/functions/chiron-test-batch/index.ts` | Corrigeer OAuth token URL naar `mow-acc.api.vlaanderen.be` |
+Vervang:
+```typescript
+const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
+const kboNummer = rawKbo.padStart(10, '0');
+```
 
-## Verwacht Resultaat
+Met:
+```typescript
+import { formatKboNumber } from '../_shared/kbo.ts';
 
-Na de fix:
-1. OAuth token wordt succesvol opgehaald
-2. 10 testritten worden verstuurd naar de Chiron TEST omgeving
-3. Voortgang wordt correct bijgewerkt (0/20 → 20/20)
-4. Testfase kan worden afgerond
+const kboNummer = formatKboNumber(company.kbo_number);
+if (!kboNummer) {
+  return new Response(
+    JSON.stringify({ success: false, error: 'Ongeldig KBO-nummer' }),
+    { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  );
+}
+```
 
+### Update `chiron-proxy/index.ts` (regel 29-32)
+
+Voeg KBO-formattering toe aan de validatieschema:
+```typescript
+import { formatKboNumber } from '../_shared/kbo.ts';
+
+// In de schema validatie, transform het nummer
+kboNummerExploitant: z.string()
+  .transform(val => formatKboNumber(val) || val)
+  .refine(val => /^\d{10}$/.test(val), "KBO must be 10 digits"),
+```
+
+---
+
+## Samenvatting
+
+| Component | Wijziging |
+|-----------|-----------|
+| `_shared/kbo.ts` | Nieuwe centrale utility |
+| `chiron-test-batch` | Import + gebruik utility |
+| `chiron-test-ride` | Import + gebruik utility |
+| `chiron-proxy` | Import + gebruik utility |
+
+Dit zorgt voor:
+- Consistente KBO formattering over alle edge functions
+- Automatische padding naar 10 cijfers
+- Betere foutmeldingen bij ongeldige KBO nummers
+- Optionele modulo-97 validatie voor extra zekerheid
