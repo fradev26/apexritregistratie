@@ -1796,5 +1796,166 @@
         "item4": "99,5% uptime garantie"
       }
     }
+  },
+  "chironDigitalVsPhysical": {
+    "seo": {
+      "title": "Digitale vs. Fysieke Chiron Koppeling | Taxi Software Vergelijking",
+      "description": "Vergelijk digitale Chiron software met fysieke inbouwtoestellen. Ontdek de voor- en nadelen voor uw taxibedrijf. Objectief advies van APEX Tracker."
+    },
+    "breadcrumb": "Chiron Digitaal vs. Fysiek",
+    "hero": {
+      "badge": "Digitaal vs. Fysiek",
+      "title": "Digitale Chiron Koppeling vs. Fysiek Toestel",
+      "subtitle": "Waarom steeds meer taxibedrijven kiezen voor software in plaats van hardware. Vergelijk de kosten, flexibiliteit en praktische verschillen.",
+      "cta": "Start gratis met digitale oplossing",
+      "ctaSecondary": "Stel uw vraag"
+    },
+    "intro": {
+      "title": "De Keuze: Software of Hardware?",
+      "p1": "Als taxibedrijf in Vlaanderen bent u verplicht om ritten te registreren via het Chiron-systeem. U heeft hiervoor twee opties: een fysiek ingebouwd toestel (hardware) of een digitale softwareoplossing zoals APEX Tracker.",
+      "p2": "Beide methodes zijn wettelijk toegestaan en voldoen aan de Chiron-vereisten. Maar er zijn grote verschillen in kosten, flexibiliteit en onderhoudsgemak. Op deze pagina vergelijken we beide opties objectief."
+    },
+    "comparisonTable": {
+      "title": "Vergelijkingstabel",
+      "subtitle": "Alle belangrijke aspecten naast elkaar",
+      "aspect": "Aspect",
+      "physical": "Fysiek Toestel",
+      "digital": "Digitale Oplossing"
+    },
+    "comparison": {
+      "purchaseCost": "Aanschafkosten",
+      "from": "Vanaf",
+      "installation": "Installatie",
+      "garageVisit": "Garage bezoek, downtime",
+      "fiveMinSetup": "5 minuten setup",
+      "updates": "Updates",
+      "recallWorkshop": "Terugroepacties, werkplaats",
+      "automaticRealtime": "Automatisch, real-time",
+      "flexibility": "Flexibiliteit",
+      "fixedInVehicle": "Vast in voertuig",
+      "worksOnAnySmartphone": "Werkt op elke smartphone",
+      "vehicleReplacement": "Bij vervanging voertuig",
+      "newPurchaseOrDismount": "Nieuwe aankoop of demontage",
+      "transferAccount": "Account overzetten",
+      "malfunctions": "Storingen",
+      "hardwareRepair": "Hardware naar reparatie",
+      "softwareFixHours": "Softwarefixes binnen uren",
+      "offlineMode": "Offline werken",
+      "limited": "Beperkt",
+      "fullOfflineMode": "Volledige offline modus"
+    },
+    "physicalDisadvantages": {
+      "title": "Nadelen van Fysieke Toestellen",
+      "highCost": {
+        "title": "Hoge Initiële Investering",
+        "description": "€800-1500+ per voertuig. Bij meerdere voertuigen loopt dit snel op tot duizenden euro's."
+      },
+      "installationDowntime": {
+        "title": "Installatiekosten & Downtime",
+        "description": "Elk toestel moet professioneel worden ingebouwd. Uw voertuig is niet beschikbaar tijdens installatie."
+      },
+      "noUpdates": {
+        "title": "Apparaat Veroudert",
+        "description": "Geen automatische software-updates. Bij wetswijzigingen moet u terug naar de werkplaats."
+      },
+      "defectRisk": {
+        "title": "Bij Defect: Geen Registratie",
+        "description": "Als het toestel kapot gaat, kunt u geen ritten registreren tot het gerepareerd is. Boeterisico."
+      },
+      "vehicleBound": {
+        "title": "Gekoppeld aan Voertuig",
+        "description": "Het toestel zit vast in één specifiek voertuig. Bij verkoop of vervanging: opnieuw investeren."
+      },
+      "backupNeeded": {
+        "title": "Aparte Backup Nodig",
+        "description": "Bij defect heeft u geen alternatief. Aparte backup-hardware is extra kostbaar."
+      }
+    },
+    "digitalAdvantages": {
+      "title": "Voordelen van Digitale Oplossingen",
+      "noCapitalInvestment": {
+        "title": "Geen Kapitaalsinvestering",
+        "description": "Start vanaf €39,95/maand. Geen grote eenmalige uitgave, voorspelbare maandelijkse kosten."
+      },
+      "existingSmartphones": {
+        "title": "Werkt op Bestaande Smartphones",
+        "description": "Geen extra hardware nodig. Uw chauffeurs gebruiken hun eigen of bedrijfstelefoon."
+      },
+      "automaticUpdates": {
+        "title": "Automatische Updates",
+        "description": "Software-updates worden automatisch uitgerold. Altijd up-to-date, geen werkplaatsbezoek."
+      },
+      "scalable": {
+        "title": "Eenvoudig Schaalbaar",
+        "description": "Voertuigen toevoegen of verwijderen met één klik. Geen extra hardware nodig."
+      },
+      "notHardwareDependent": {
+        "title": "Niet Hardware-afhankelijk",
+        "description": "Smartphone stuk? Installeer de app op een andere telefoon en ga verder. Geen downtime."
+      },
+      "dashboardIncluded": {
+        "title": "Manager Dashboard Inbegrepen",
+        "description": "Volledig overzicht van alle ritten, chauffeurs en voertuigen. Geen extra kosten."
+      }
+    },
+    "tco": {
+      "title": "Kostenberekening over 3 Jaar",
+      "subtitle": "Bereken uw Total Cost of Ownership (TCO)",
+      "calculator": "TCO Calculator",
+      "vehicleCount": "Aantal voertuigen",
+      "physicalDevice": "Fysiek Toestel",
+      "digitalSolution": "Digitale Oplossing",
+      "excludingMaintenance": "Excl. onderhoud, installatie, vervanging",
+      "includingEverything": "Incl. updates, support, dashboard",
+      "breakEvenNote": "Break-even punt: na {{months}} maanden is digitaal voordeliger dan fysiek.",
+      "multiVehicleAdvantage": "Met meerdere voertuigen is digitaal vaak al binnen 18 maanden voordeliger!"
+    },
+    "whenPhysical": {
+      "title": "Wanneer Fysiek Overwegen?",
+      "subtitle": "Eerlijke nuance: fysieke toestellen kunnen zinvol zijn bij:",
+      "oldVehicles": "Zeer oude voertuigen zonder smartphone-houder mogelijkheid",
+      "noSmartphone": "Chauffeurs die absoluut geen smartphone willen of kunnen gebruiken",
+      "combinedTaximeter": "Gecombineerde taximeter + Chiron oplossingen (al-in-één systemen)"
+    },
+    "cta": {
+      "title": "Klaar om Over te Stappen naar Digitaal?",
+      "subtitle": "Start vandaag nog met APEX Tracker en ervaar het verschil. 7 dagen gratis uitproberen.",
+      "startFree": "Start gratis proefperiode",
+      "contactUs": "Contact opnemen"
+    },
+    "faqSection": {
+      "title": "Veelgestelde Vragen"
+    },
+    "faq": {
+      "q1": {
+        "question": "Is een digitale Chiron-koppeling even betrouwbaar als een fysiek toestel?",
+        "answer": "Ja, beide zijn wettelijk toegestaan en voldoen aan dezelfde Chiron-vereisten. Digitale oplossingen hebben zelfs voordelen: automatische updates, betere offline-modus, en snellere bugfixes. Bij APEX Tracker garanderen we 99,5% uptime."
+      },
+      "q2": {
+        "question": "Wat als mijn smartphone kapot gaat?",
+        "answer": "Installeer de app simpelweg op een andere smartphone en log in met uw account. Alle data is veilig opgeslagen in de cloud. Geen downtime, geen dataverlies."
+      },
+      "q3": {
+        "question": "Kan ik overstappen van fysiek naar digitaal?",
+        "answer": "Ja, u kunt op elk moment overstappen. Het fysieke toestel kan worden verwijderd of als backup dienen. Veel klanten maken de overstap wanneer hun huidige apparatuur aan vervanging toe is."
+      },
+      "q4": {
+        "question": "Accepteert de overheid digitale registratie?",
+        "answer": "Absoluut. Het Vlaamse Decreet betreffende IBP stelt geen eisen aan de hardware. Elke methode die correct naar de Chiron API communiceert is toegestaan. APEX Tracker is volledig compliant."
+      },
+      "q5": {
+        "question": "Wat zijn de maandelijkse kosten van een digitale oplossing?",
+        "answer": "APEX Tracker start vanaf €39,95 per voertuig per maand (bij jaarlijkse betaling). Dit is inclusief onbeperkt chauffeurs, het manager dashboard, automatische updates en support."
+      }
+    },
+    "relatedLinks": {
+      "title": "Gerelateerde Pagina's",
+      "taxiSoftware": "Chiron Taxi Software",
+      "taxiSoftwareDesc": "Alles over automatische ritregistratie",
+      "koppeling": "Chiron Koppeling",
+      "koppelingDesc": "Hoe werkt de API-integratie?",
+      "wetgeving": "Chiron Wetgeving",
+      "wetgevingDesc": "Wettelijke vereisten uitgelegd"
+    }
   }
 }
