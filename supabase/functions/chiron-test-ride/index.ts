@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { decrypt, isEncrypted } from '../_shared/crypto.ts';
-
+import { formatKboNumber } from '../_shared/kbo.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -194,11 +194,16 @@ serve(async (req) => {
     const now = new Date();
     let chironPayload: Record<string, unknown>;
 
-    // KBO number - clean and pad to 10 digits, no dots/special chars
-    const rawKbo = company.kbo_number?.replace(/\D/g, '') || '';
-    const kboNummer = rawKbo.padStart(10, '0');
+    // Format KBO number using central utility (ensures 10 digits)
+    const kboNummer = formatKboNumber(company.kbo_number);
+    console.log(`KBO number: raw="${company.kbo_number}", formatted="${kboNummer}"`);
     
-    console.log(`KBO number: raw="${company.kbo_number}", cleaned="${rawKbo}", kboNummer="${kboNummer}"`);
+    if (!kboNummer) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Ongeldig KBO-nummer voor dit bedrijf' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     if (type === 'vertrek') {
       chironPayload = {

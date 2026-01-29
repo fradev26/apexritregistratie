@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { safeDecrypt } from "../_shared/crypto.ts";
+import { formatKboNumber } from "../_shared/kbo.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -27,9 +28,10 @@ const basePayloadSchema = z.object({
     .min(1, "Driver pass number is required")
     .max(20, "Driver pass number must be 20 characters or less"),
   kboNummerExploitant: z.string()
-    .min(10, "KBO number must be at least 10 characters")
+    .min(1, "KBO number is required")
     .max(15, "KBO number must be 15 characters or less")
-    .regex(/^[0-9.]+$/, "KBO number contains invalid characters"),
+    .transform(val => formatKboNumber(val) || val)
+    .refine(val => /^\d{10}$/.test(val), "KBO number must be exactly 10 digits"),
   companyId: z.string().uuid("Invalid company ID format").optional(),
 });
 
