@@ -1,14 +1,21 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { safeDecrypt } from '../_shared/crypto.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Chiron TEST environment URLs
-const CHIRON_TEST_TOKEN_URL = 'https://authenticatie-acc.vlaanderen.be/op/v1/token';
-const CHIRON_TEST_API_URL = 'https://mow-acc.api.vlaanderen.be/chiron/taxirit/v1/taxirit';
+// Chiron environment URLs (test and production)
+const CHIRON_TOKEN_URLS = {
+  test: 'https://mow-acc.api.vlaanderen.be/oauth/token',
+  production: 'https://mow.api.vlaanderen.be/oauth/token',
+};
+const CHIRON_API_URLS = {
+  test: 'https://mow-acc.api.vlaanderen.be/chiron/taxirit',
+  production: 'https://mow.api.vlaanderen.be/chiron/taxirit',
+};
 
 interface BatchRequest {
   companyId: string;
@@ -37,20 +44,7 @@ function generateRitnummer(companyId: string, rideNumber: number): string {
   return `TEST-${companyId.substring(0, 4)}-${paddedNum}-${timestamp}`.toUpperCase();
 }
 
-function decryptSecret(encryptedData: string, encryptionKey: string): string {
-  try {
-    const decoded = atob(encryptedData);
-    const keyBytes = new TextEncoder().encode(encryptionKey);
-    const dataBytes = new Uint8Array([...decoded].map((c) => c.charCodeAt(0)));
-    const decrypted = new Uint8Array(dataBytes.length);
-    for (let i = 0; i < dataBytes.length; i++) {
-      decrypted[i] = dataBytes[i] ^ keyBytes[i % keyBytes.length];
-    }
-    return new TextDecoder().decode(decrypted);
-  } catch {
-    return encryptedData;
-  }
-}
+// Decryption now uses shared crypto library via safeDecrypt
 
 serve(async (req) => {
   // Handle CORS preflight
@@ -108,14 +102,10 @@ serve(async (req) => {
       );
     }
 
-    // Decrypt client_secret if encrypted
+    // Decrypt client_secret using shared crypto library
     let clientSecret = credentials.client_secret;
-    if (encryptionKey && clientSecret && clientSecret.length > 50) {
-      try {
-        clientSecret = decryptSecret(clientSecret, encryptionKey);
-      } catch (e) {
-        console.log('Secret decryption failed, using as-is');
-      }
+    if (encryptionKey && clientSecret) {
+      clientSecret = await safeDecrypt(clientSecret, encryptionKey);
     }
 
     // Check for DEMO mode
@@ -126,9 +116,10 @@ serve(async (req) => {
 
     if (!isDemoMode) {
       // Get OAuth token (reuse for all 10 rides) - only for real credentials
-      console.log('Fetching OAuth token...');
+      const tokenUrl = CHIRON_TOKEN_URLS[credentials.environment as keyof typeof CHIRON_TOKEN_URLS] || CHIRON_TOKEN_URLS.test;
+      console.log(`Fetching OAuth token from: ${tokenUrl}`);
       const authHeader = btoa(`${credentials.client_id}:${clientSecret}`);
-      const tokenResponse = await fetch(CHIRON_TEST_TOKEN_URL, {
+      const tokenResponse = await fetch(tokenUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -155,9 +146,19 @@ serve(async (req) => {
     }
 
     // Format KBO number (ensure 10 digits)
+    console.log(`Company KBO from DB: "${company.kbo_number}"`);
     let kboNumber = company.kbo_number?.replace(/\D/g, '') || '';
     if (kboNumber.length === 9) {
       kboNumber = '0' + kboNumber;
+    }
+    console.log(`Formatted KBO number: "${kboNumber}" (length: ${kboNumber.length})`);
+    
+    if (!kboNumber || kboNumber.length < 10) {
+      console.error('Invalid KBO number:', kboNumber);
+      return new Response(
+        JSON.stringify({ success: false, error: 'Invalid KBO number for company' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Process 10 rides
@@ -176,32 +177,20 @@ serve(async (req) => {
         aankomstError: null,
       };
 
-      // Send VERTREK (departure)
+      // Send VERTREK (departure) - using flat structure matching chiron-proxy
+      const now = new Date();
       const vertrekPayload = {
         status: 'vertrek',
         ritnummer,
-        broncreatiedatum: new Date().toISOString(),
-        rit: {
-          taxibedrijf: {
-            aanbieder: {
-              registratie: kboNumber,
-              naam: company.name,
-            },
-          },
-          voertuig: {
-            nummerplaat: 'TEST-001',
-          },
-          uitvoerder: {
-            bestuurderspasnummer: 'TEST-DRIVER-001',
-          },
-          vertrekpunt: {
-            coordinaten: {
-              latitude: 50.8503 + (Math.random() * 0.01),
-              longitude: 4.3517 + (Math.random() * 0.01),
-            },
-          },
-        },
+        nummerplaatVoertuig: 'TEST-001',
+        bestuurderspasnummer: 'TEST-DRIVER-001',
+        kboNummer: kboNumber,
+        vertrektijdstip: now.toISOString(),
+        vertrekpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
+        vertrekpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
       };
+      
+      console.log(`Vertrek payload for ride ${rideNumber}:`, JSON.stringify(vertrekPayload));
 
       try {
         if (isDemoMode) {
@@ -220,7 +209,8 @@ serve(async (req) => {
             error_message: null,
           });
         } else {
-          const vertrekResponse = await fetch(CHIRON_TEST_API_URL, {
+          const apiUrl = CHIRON_API_URLS[credentials.environment as keyof typeof CHIRON_API_URLS] || CHIRON_API_URLS.test;
+          const vertrekResponse = await fetch(apiUrl, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -265,36 +255,19 @@ serve(async (req) => {
         // Small delay between vertrek and aankomst
         await new Promise(resolve => setTimeout(resolve, 500));
 
+        // Send AANKOMST (arrival) - using flat structure matching chiron-proxy
+        const arrivalTime = new Date();
         const aankomstPayload = {
           status: 'aankomst',
           ritnummer,
-          broncreatiedatum: new Date().toISOString(),
-          rit: {
-            taxibedrijf: {
-              aanbieder: {
-                registratie: kboNumber,
-                naam: company.name,
-              },
-            },
-            voertuig: {
-              nummerplaat: 'TEST-001',
-            },
-            uitvoerder: {
-              bestuurderspasnummer: 'TEST-DRIVER-001',
-            },
-            aankomstpunt: {
-              coordinaten: {
-                latitude: 50.8503 + (Math.random() * 0.01),
-                longitude: 4.3517 + (Math.random() * 0.01),
-              },
-            },
-            afstand: {
-              waarde: parseFloat((5 + Math.random() * 15).toFixed(3)),
-            },
-            kostprijs: {
-              waarde: parseFloat((15 + Math.random() * 35).toFixed(2)),
-            },
-          },
+          nummerplaatVoertuig: 'TEST-001',
+          bestuurderspasnummer: 'TEST-DRIVER-001',
+          kboNummer: kboNumber,
+          aankomsttijdstip: arrivalTime.toISOString(),
+          aankomstpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
+          aankomstpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
+          afstand: parseFloat((5 + Math.random() * 15).toFixed(3)),
+          kostprijs: parseFloat((15 + Math.random() * 35).toFixed(2)),
         };
 
         try {
@@ -314,7 +287,8 @@ serve(async (req) => {
               error_message: null,
             });
           } else {
-            const aankomstResponse = await fetch(CHIRON_TEST_API_URL, {
+            const apiUrl = CHIRON_API_URLS[credentials.environment as keyof typeof CHIRON_API_URLS] || CHIRON_API_URLS.test;
+            const aankomstResponse = await fetch(apiUrl, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
