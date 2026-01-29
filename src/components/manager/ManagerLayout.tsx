@@ -214,7 +214,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   }
 
   // If onboarding is completed, show the new dashboard with fade-in animation
-  if (onboardingCompletedAt && !isDevMode) {
+  // Admin preview always shows onboarding flow regardless of completion status
+  if (onboardingCompletedAt && !isDevMode && !isAdminPreview) {
     return (
       <div className="animate-fade-in">
         <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} />
