@@ -1,86 +1,65 @@
 
+# Plan: Admin Dashboard Onboarding Weergave Fixes
 
-# Plan: Chauffeursstap Voltooien bij Navigatie naar Toewijzingen
+## Gevonden Problemen
 
-## Probleem
+### Probleem 1: "Stap X van 6" in plaats van "van 4"
+Op regel 468 in `CompaniesTab.tsx` toont de details dialog nog steeds 6 stappen terwijl het systeem 4 stappen heeft.
 
-Wanneer een gebruiker op "Volgende" klikt om van de chauffeursstap naar de toewijzingenstap te gaan, wordt de onboarding voortgang niet bijgewerkt. Dit komt omdat:
-1. `onStepComplete()` alleen wordt aangeroepen wanneer een chauffeur wordt toegevoegd
-2. Navigatie naar de volgende stap triggert geen herberekening van de voortgang
+### Probleem 2: Onboarding weergave toont dashboard i.p.v. onboarding
+Wanneer een admin op "Bekijk Onboarding" klikt voor een bedrijf, wordt het Manager Dashboard getoond in plaats van het onboarding proces. Dit komt omdat:
+1. `ManagerLayout.tsx` controleert of `onboarding_completed_at` is ingesteld
+2. Als deze waarde bestaat, wordt het dashboard getoond i.p.v. de onboarding flow
+3. De admin preview heeft geen bypass voor deze logica
 
 ## Oplossing
 
-Roep `refreshProgress()` aan wanneer de gebruiker navigeert van "personnel" naar "assignments", zodat de onboarding hook de actuele status uit de database herberekent.
+### Bestand 1: `src/components/admin/tabs/CompaniesTab.tsx`
 
-## Wijzigingen
-
-### Bestand: `src/components/manager/tabs/FleetTab.tsx`
-
-**1. Nieuwe prop toevoegen voor progress refresh:**
+**Wijziging:** Update "van 6" naar "van 4" op regel 468
 
 ```typescript
-interface FleetTabProps {
-  companyId: string;
-  hasSelectedPlan?: boolean;
-  onStepComplete?: () => void;
-  onNextStep?: () => void;
-  showOnboardingCard?: boolean;
-  step?: OnboardingStep;
-  onRefreshProgress?: () => Promise<void>;  // NIEUW
+// Was:
+<span>Stap {selectedCompany.onboarding_step || 1} van 6</span>
+
+// Wordt:
+<span>Stap {selectedCompany.onboarding_step || 1} van 4</span>
+```
+
+### Bestand 2: `src/components/manager/ManagerLayout.tsx`
+
+**Wijziging:** Voeg `isAdminPreview` toe aan de conditie die bepaalt of het dashboard of de onboarding wordt getoond
+
+```typescript
+// Was (regel 217):
+if (onboardingCompletedAt && !isDevMode) {
+  return (
+    <div className="animate-fade-in">
+      <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} />
+    </div>
+  );
+}
+
+// Wordt:
+if (onboardingCompletedAt && !isDevMode && !isAdminPreview) {
+  return (
+    <div className="animate-fade-in">
+      <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} />
+    </div>
+  );
 }
 ```
 
-**2. Update de navigatie logica in de "Next" knop:**
-
-```typescript
-<Button
-  onClick={async () => {
-    const currentIndex = FLEET_STEPS.findIndex(s => s.key === activeStep);
-    if (currentIndex < FLEET_STEPS.length - 1) {
-      // Als we van personnel naar assignments gaan, refresh de progress
-      if (activeStep === 'personnel') {
-        await onRefreshProgress?.();
-      }
-      setActiveStep(FLEET_STEPS[currentIndex + 1].key);
-    }
-  }}
->
-```
-
-### Bestand: `src/components/manager/ManagerLayout.tsx`
-
-**Pass de `refreshProgress` functie door naar FleetTab:**
-
-```typescript
-<FleetTab
-  companyId={companyId}
-  hasSelectedPlan={true}
-  showOnboardingCard={true}
-  step={getStepForTab('fleet')}
-  onStepComplete={refreshProgress}
-  onNextStep={() => navigateToTab('api')}
-  onRefreshProgress={refreshProgress}  // NIEUW
-/>
-```
-
-## Navigatie Terugkeren
-
-De huidige implementatie ondersteunt al terugnavigatie:
-- De "Vorige" knop op regel 211-222 blijft ongewijzigd
-- Gebruikers kunnen altijd op de sub-navigatie knoppen klikken (Voertuigen, Personeel, Toewijzingen)
-- Er zijn geen blokkades op eerdere stappen
+Dit zorgt ervoor dat admins altijd de onboarding flow zien wanneer ze op "Bekijk Onboarding" klikken, ongeacht de status van `onboarding_completed_at`.
 
 ## Samenvatting
 
-| Bestand | Wijziging |
-|---------|-----------|
-| `src/components/manager/tabs/FleetTab.tsx` | Nieuwe `onRefreshProgress` prop + aanroep bij navigatie |
-| `src/components/manager/ManagerLayout.tsx` | Doorgeven van `refreshProgress` |
+| Bestand | Regel | Wijziging |
+|---------|-------|-----------|
+| `CompaniesTab.tsx` | 468 | "van 6" → "van 4" |
+| `ManagerLayout.tsx` | 217 | Voeg `&& !isAdminPreview` toe aan conditie |
 
-## Technische Details
-
+## Impact
 - Geen database wijzigingen nodig
-- De `refreshProgress()` functie berekent de volledige onboarding status opnieuw uit de database
-- Dit zorgt dat de chauffeursstap als voltooid wordt gemarkeerd zodra er chauffeurs met login bestaan
-- De terugnavigatie blijft volledig functioneel
-
+- Admin kan nu altijd de onboarding stappen bekijken voor elk bedrijf
+- Correcte weergave van 4 stappen in het details dialog
