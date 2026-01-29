@@ -18,6 +18,7 @@ interface FleetTabProps {
   onNextStep?: () => void;
   showOnboardingCard?: boolean;
   step?: OnboardingStep;
+  onRefreshProgress?: () => Promise<void>;
 }
 
 type FleetStep = 'vehicles' | 'personnel' | 'assignments';
@@ -34,7 +35,8 @@ export function FleetTab({
   onStepComplete, 
   onNextStep,
   showOnboardingCard,
-  step 
+  step,
+  onRefreshProgress
 }: FleetTabProps) {
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
@@ -223,9 +225,13 @@ export function FleetTab({
         
         {activeStep !== 'assignments' ? (
           <Button
-            onClick={() => {
+            onClick={async () => {
               const currentIndex = FLEET_STEPS.findIndex(s => s.key === activeStep);
               if (currentIndex < FLEET_STEPS.length - 1) {
+                // Refresh progress when navigating from personnel to assignments
+                if (activeStep === 'personnel') {
+                  await onRefreshProgress?.();
+                }
                 setActiveStep(FLEET_STEPS[currentIndex + 1].key);
               }
             }}

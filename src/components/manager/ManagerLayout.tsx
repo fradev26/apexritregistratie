@@ -324,6 +324,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               onNextStep={() => navigateToNextTab('fleet')}
               showOnboardingCard={!tourDismissed && !isComplete}
               step={steps.find(s => s.key === 'fleet')}
+              onRefreshProgress={refreshProgress}
             />
           </TabsContent>
 
