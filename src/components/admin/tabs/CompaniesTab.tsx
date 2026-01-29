@@ -140,8 +140,8 @@ export function CompaniesTab() {
 
   const getOnboardingProgress = (company: Company) => {
     if (company.onboarding_completed_at) return 100;
-    // Assuming 6 onboarding steps
-    return Math.round(((company.onboarding_step || 1) / 6) * 100);
+    // 4 onboarding steps: Company, Subscription, Fleet, API
+    return Math.round(((company.onboarding_step || 1) / 4) * 100);
   };
 
   const deleteCompanyMutation = useMutation({
@@ -366,7 +366,7 @@ export function CompaniesTab() {
                     <div className="w-24">
                       <Progress value={getOnboardingProgress(company)} className="h-2" />
                       <p className="text-xs text-muted-foreground mt-1">
-                        {company.onboarding_completed_at ? 'Voltooid' : `Stap ${company.onboarding_step || 1}/6`}
+                        {company.onboarding_completed_at ? 'Voltooid' : `Stap ${company.onboarding_step || 1}/4`}
                       </p>
                     </div>
                   </TableCell>

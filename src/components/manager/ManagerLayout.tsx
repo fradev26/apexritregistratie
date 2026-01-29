@@ -16,6 +16,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { toast } from 'sonner';
 import apexLogo from '@/assets/apex-logo.png';
 
 export interface ManagerLayoutProps {
@@ -85,8 +86,10 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
 
   // Track if initial tab has been set to prevent re-setting on every refresh
   const hasSetInitialTab = useRef(false);
+  const hasShownWelcomeBack = useRef(false);
 
   // Set initial tab to first incomplete step when returning to onboarding
+  // Also show welcome back toast for returning users
   useEffect(() => {
     if (!isLoadingOnboarding && steps.length > 0 && !hasSetInitialTab.current) {
       hasSetInitialTab.current = true;
@@ -94,8 +97,23 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       if (firstIncompleteStep) {
         setActiveTab(firstIncompleteStep.tab);
       }
+
+      // Show welcome back toast for returning users with partial progress
+      const hasAnyProgress = steps.some(s => s.isComplete);
+      const isIncomplete = !steps.slice(0, 3).every(s => s.isComplete);
+      
+      if (hasAnyProgress && isIncomplete && !hasShownWelcomeBack.current && !isDevMode) {
+        hasShownWelcomeBack.current = true;
+        const currentStepTitle = firstIncompleteStep 
+          ? t(firstIncompleteStep.title)
+          : '';
+        toast.info(t('manager.welcomeBack.title'), {
+          description: t('manager.welcomeBack.description', { step: currentStepTitle }),
+          duration: 5000,
+        });
+      }
     }
-  }, [isLoadingOnboarding, steps]);
+  }, [isLoadingOnboarding, steps, t, isDevMode]);
 
   useEffect(() => {
     if (!isDevMode) {

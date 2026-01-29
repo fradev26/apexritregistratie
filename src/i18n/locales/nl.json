@@ -829,6 +829,10 @@
     }
   },
   "manager": {
+    "welcomeBack": {
+      "title": "Welkom terug!",
+      "description": "U was bezig met: {{step}}"
+    },
     "dashboard": {
       "title": "Dashboard",
       "welcome": "Welkom terug",
