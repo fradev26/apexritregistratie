@@ -44,3 +44,6 @@ verify_jwt = false
 
 [functions.get-public-stats]
 verify_jwt = false
+
+[functions.simulate-demo-rides]
+verify_jwt = false

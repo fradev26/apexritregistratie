@@ -1,5 +1,6 @@
 
 
+
 # Plan: Dynamisch Demo Ritten Systeem
 
 ## Overzicht
@@ -171,4 +172,3 @@ Elke gegenereerde rit bevat:
 - `distance`: 3-35 km
 - `cost`: €8-65 (realistisch)
 - `chiron_status`: 'aankomst'
-
