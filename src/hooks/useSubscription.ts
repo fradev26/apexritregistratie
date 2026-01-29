@@ -61,6 +61,11 @@ export function useSubscription() {
       
       if (error) {
         console.error('Error checking subscription:', error);
+        // If we get a 401/auth error, the session is invalid - sign out
+        if (error.message?.includes('401') || error.message?.includes('Auth') || error.message?.includes('Unauthorized')) {
+          console.log('Session invalid, signing out...');
+          await supabase.auth.signOut();
+        }
         setState(prev => ({ ...prev, isLoading: false }));
         return;
       }
