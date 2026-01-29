@@ -60,25 +60,48 @@ serve(async (req) => {
       );
     }
 
-    // Fetch API credentials
+    // Fetch API credentials - prioritize test environment for test rides
     const { data: credentials, error: credError } = await supabase
       .from('company_api_credentials')
       .select('*')
       .eq('company_id', companyId)
       .eq('provider', 'chiron')
       .eq('is_active', true)
-      .single();
+      .eq('environment', 'test')  // Prioritize test environment for test rides
+      .maybeSingle();  // Use maybeSingle instead of single to handle 0-1 results gracefully
 
-    if (credError || !credentials) {
-      console.error('Credentials fetch error:', credError);
+    // If no test credentials, try production as fallback (but still use test API endpoints)
+    let finalCredentials = credentials;
+    if (!credentials) {
+      const { data: prodCredentials, error: prodCredError } = await supabase
+        .from('company_api_credentials')
+        .select('*')
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      
+      if (prodCredError) {
+        console.error('Production credentials fetch error:', prodCredError);
+      }
+      finalCredentials = prodCredentials;
+    }
+
+    if (!finalCredentials) {
+      console.error('No credentials found for company:', companyId);
       return new Response(
         JSON.stringify({ success: false, error: 'API credentials niet geconfigureerd' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    // Use the found credentials
+    const credentials_to_use = finalCredentials;
+
     // Decrypt client_secret if encrypted
-    let clientSecret = credentials.client_secret;
+    let clientSecret = credentials_to_use.client_secret;
     if (clientSecret && encryptionKey && isEncrypted(clientSecret)) {
       try {
         clientSecret = await decrypt(clientSecret, encryptionKey);
@@ -144,7 +167,7 @@ serve(async (req) => {
     }
 
     // Check for DEMO mode
-    const isDemoMode = credentials.client_id?.startsWith('DEMO-') || credentials.client_id?.startsWith('TEST-');
+    const isDemoMode = credentials_to_use.client_id?.startsWith('DEMO-') || credentials_to_use.client_id?.startsWith('TEST-');
     console.log(`Demo mode: ${isDemoMode}`);
 
     // Get OAuth token (skip for demo mode)
@@ -152,7 +175,7 @@ serve(async (req) => {
 
     if (!isDemoMode) {
       try {
-        const basicAuth = btoa(`${credentials.client_id}:${clientSecret}`);
+        const basicAuth = btoa(`${credentials_to_use.client_id}:${clientSecret}`);
         const tokenResponse = await fetch(CHIRON_TEST_TOKEN_URL, {
           method: 'POST',
           headers: {

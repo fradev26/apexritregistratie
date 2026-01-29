@@ -91,20 +91,49 @@ async function getCompanyCredentials(companyId: string): Promise<ChironCredentia
   const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
   const supabase = createClient(supabaseUrl, supabaseKey);
 
-  const { data, error } = await supabase
+  console.log(`[getCompanyCredentials] Looking for credentials for company: ${companyId}`);
+
+  // Try to get production credentials first, then fall back to test
+  const { data: prodData, error: prodError } = await supabase
     .from('company_api_credentials')
     .select('client_id, client_secret, environment')
     .eq('company_id', companyId)
     .eq('provider', 'chiron')
     .eq('is_active', true)
-    .single();
+    .eq('environment', 'production')
+    .maybeSingle();
 
-  if (error || !data) {
-    console.log('No company-specific Chiron credentials found, falling back to global');
+  console.log(`[getCompanyCredentials] Production query result:`, { prodData: prodData ? 'found' : null, prodError });
+
+  let data = prodData;
+  
+  // Fall back to test environment if no production credentials
+  if (!data) {
+    const { data: testData, error: testError } = await supabase
+      .from('company_api_credentials')
+      .select('client_id, client_secret, environment')
+      .eq('company_id', companyId)
+      .eq('provider', 'chiron')
+      .eq('is_active', true)
+      .eq('environment', 'test')
+      .maybeSingle();
+    
+    console.log(`[getCompanyCredentials] Test query result:`, { testData: testData ? 'found' : null, testError });
+    data = testData;
+  }
+
+  if (!data) {
+    console.log('[getCompanyCredentials] No company-specific Chiron credentials found, falling back to global');
     return null;
   }
 
+  console.log(`[getCompanyCredentials] Found credentials:`, { 
+    client_id: data.client_id?.substring(0, 10) + '...', 
+    environment: data.environment 
+  });
+
   if (!data.client_id || !data.client_secret) {
+    console.log('[getCompanyCredentials] Missing client_id or client_secret');
     return null;
   }
 
@@ -194,11 +223,27 @@ serve(async (req) => {
     // Try to get company-specific credentials first
     let credentials: ChironCredentials | null = null;
     let cacheKey = 'global';
+    let companyName = 'Onbekend Taxibedrijf';  // Default name
 
     if (payload.companyId) {
       credentials = await getCompanyCredentials(payload.companyId);
       if (credentials) {
         cacheKey = payload.companyId;
+      }
+      
+      // Fetch company name
+      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+      
+      const { data: company } = await supabase
+        .from('companies')
+        .select('name')
+        .eq('id', payload.companyId)
+        .maybeSingle();
+      
+      if (company?.name) {
+        companyName = company.name;
       }
     }
 
@@ -246,6 +291,7 @@ serve(async (req) => {
         taxibedrijf: {
           aanbieder: {
             registratie: payload.kboNummerExploitant,  // KBO nummer op de correcte geneste locatie
+            naam: companyName,  // Voeg bedrijfsnaam toe om "Naam taxibedrijf ontbreekt" te voorkomen
           }
         },
         voertuig: {
