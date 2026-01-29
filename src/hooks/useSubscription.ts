@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface SubscriptionState {
@@ -14,6 +14,11 @@ interface SubscriptionState {
   isAdmin: boolean;
 }
 
+// Polling interval when waiting for subscription confirmation (5 seconds)
+const POLLING_INTERVAL = 5000;
+// How long to poll after checkout opened (2 minutes)
+const POLLING_DURATION = 120000;
+
 export function useSubscription() {
   const [state, setState] = useState<SubscriptionState>({
     isLoading: true,
@@ -27,6 +32,17 @@ export function useSubscription() {
     isInternal: false,
     isAdmin: false,
   });
+  
+  const pollingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const pollingEndTimeRef = useRef<number | null>(null);
+
+  const stopPolling = useCallback(() => {
+    if (pollingTimeoutRef.current) {
+      clearTimeout(pollingTimeoutRef.current);
+      pollingTimeoutRef.current = null;
+    }
+    pollingEndTimeRef.current = null;
+  }, []);
 
   const checkSubscription = useCallback(async () => {
     try {
@@ -49,7 +65,7 @@ export function useSubscription() {
         return;
       }
 
-      setState({
+      const newState = {
         isLoading: false,
         subscribed: data.subscribed || false,
         isTrialing: data.is_trialing || false,
@@ -60,12 +76,44 @@ export function useSubscription() {
         subscriptionId: data.subscription_id || null,
         isInternal: data.is_internal || false,
         isAdmin: data.is_admin || false,
-      });
+      };
+
+      setState(newState);
+      
+      // If subscribed, stop polling
+      if (newState.subscribed || newState.isInternal) {
+        stopPolling();
+      }
+      
+      return newState;
     } catch (error) {
       console.error('Error checking subscription:', error);
       setState(prev => ({ ...prev, isLoading: false }));
     }
-  }, []);
+  }, [stopPolling]);
+
+  const startPolling = useCallback(() => {
+    // Set polling end time
+    pollingEndTimeRef.current = Date.now() + POLLING_DURATION;
+    
+    const poll = () => {
+      // Check if we should still be polling
+      if (!pollingEndTimeRef.current || Date.now() > pollingEndTimeRef.current) {
+        stopPolling();
+        return;
+      }
+      
+      checkSubscription().then(() => {
+        // If still not subscribed and within polling duration, continue polling
+        if (pollingEndTimeRef.current && Date.now() < pollingEndTimeRef.current) {
+          pollingTimeoutRef.current = setTimeout(poll, POLLING_INTERVAL);
+        }
+      });
+    };
+    
+    // Start polling after a short delay
+    pollingTimeoutRef.current = setTimeout(poll, POLLING_INTERVAL);
+  }, [checkSubscription, stopPolling]);
 
   const openCustomerPortal = async () => {
     try {
@@ -84,13 +132,32 @@ export function useSubscription() {
     }
   };
 
+  // Check when window gains focus (user returns from Stripe checkout)
+  useEffect(() => {
+    const handleFocus = () => {
+      // Only check if we're not yet subscribed
+      if (!state.subscribed && !state.isInternal) {
+        checkSubscription();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [checkSubscription, state.subscribed, state.isInternal]);
+
   useEffect(() => {
     checkSubscription();
-  }, [checkSubscription]);
+    
+    return () => {
+      stopPolling();
+    };
+  }, [checkSubscription, stopPolling]);
 
   return {
     ...state,
     checkSubscription,
     openCustomerPortal,
+    startPolling,
+    stopPolling,
   };
 }
