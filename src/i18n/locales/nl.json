@@ -810,6 +810,13 @@
       "whatsappButton": "Contact Support via WhatsApp",
       "whatsappMessage": "Hallo! Ik ben chauffeur en heb nog geen voertuig toegewezen gekregen. Kunnen jullie mijn manager helpen?"
     },
+    "noApiScreen": {
+      "title": "API-koppeling Niet Ingesteld",
+      "description": "Uw bedrijf heeft nog geen Chiron API-koppeling geconfigureerd. Uw manager moet deze eerst instellen voordat u ritten kunt registreren.",
+      "company": "Bedrijf",
+      "whatsappButton": "Contact Support via WhatsApp",
+      "whatsappMessage": "Hallo! Ik ben chauffeur maar mijn bedrijf heeft nog geen API-koppeling ingesteld. Kunnen jullie mijn manager helpen met de configuratie?"
+    },
     "costModal": {
       "title": "Rit afronden",
       "description": "Voer de ritgegevens in om de rit af te ronden",

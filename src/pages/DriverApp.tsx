@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DriverLoginScreen } from '@/components/driver/DriverLoginScreen';
 import { DriverDashboard } from '@/components/driver/DriverDashboard';
+import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig } from '@/types/driver';
@@ -21,6 +22,7 @@ const MOCK_DRIVER_CONFIG: DriverConfig = {
   vehicleId: 'mock-vehicle-id',
   companyId: 'mock-company-id',
   hasVehicleAssignment: true,
+  hasApiConnection: true,
 };
 
 // Preview config for admins
@@ -34,6 +36,7 @@ const ADMIN_PREVIEW_CONFIG: DriverConfig = {
   vehicleId: 'admin-preview-vehicle',
   companyId: 'admin-preview-company',
   hasVehicleAssignment: true,
+  hasApiConnection: true,
 };
 
 const DriverContent = () => {
@@ -81,6 +84,17 @@ const DriverContent = () => {
           .eq('id', companyId)
           .single();
 
+        // Check if company has active API credentials
+        const { data: apiCredentials } = await supabase
+          .from('company_api_credentials')
+          .select('id, is_active')
+          .eq('company_id', companyId)
+          .eq('provider', 'chiron')
+          .eq('is_active', true)
+          .maybeSingle();
+
+        const hasApiConnection = !!apiCredentials?.is_active;
+
         if (driver && company) {
           const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
           
@@ -98,6 +112,8 @@ const DriverContent = () => {
             vehicleId: assignment?.vehicle_id || '',
             companyId: companyId,
             hasVehicleAssignment: hasAssignment || isTestAccount,
+            // For test accounts, allow API even if not configured
+            hasApiConnection: hasApiConnection || isTestAccount,
           });
         }
       } catch (error) {

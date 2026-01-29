@@ -206,8 +206,13 @@ serve(async (req) => {
       const globalClientSecret = Deno.env.get('CHIRON_CLIENT_SECRET');
 
       if (!globalClientId || !globalClientSecret) {
+        console.error('No Chiron credentials found for company:', payload.companyId);
         return new Response(
-          JSON.stringify({ error: 'Chiron credentials not configured for this company' }),
+          JSON.stringify({ 
+            error: 'API-koppeling niet ingesteld',
+            code: 'NO_API_CONNECTION',
+            message: 'Uw bedrijf heeft nog geen Chiron API-koppeling geconfigureerd. Vraag uw manager om de API-instellingen te configureren.'
+          }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }

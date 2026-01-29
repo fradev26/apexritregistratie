@@ -810,6 +810,13 @@
       "whatsappButton": "Contact Support via WhatsApp",
       "whatsappMessage": "Hello! I'm a driver and don't have a vehicle assigned yet. Can you help my manager?"
     },
+    "noApiScreen": {
+      "title": "API Connection Not Configured",
+      "description": "Your company has not yet configured a Chiron API connection. Your manager must set this up before you can register trips.",
+      "company": "Company",
+      "whatsappButton": "Contact Support via WhatsApp",
+      "whatsappMessage": "Hello! I'm a driver but my company hasn't set up the API connection yet. Can you help my manager with the configuration?"
+    },
     "costModal": {
       "title": "Complete Trip",
       "description": "Enter the trip details to complete the trip",

@@ -28,6 +28,14 @@ export async function sendChironRequest(
       throw new Error(error.message);
     }
 
+    // Check for API connection error in response
+    if (data?.code === 'NO_API_CONNECTION') {
+      return {
+        success: false,
+        error: data.message || 'API-koppeling niet ingesteld. Vraag uw manager om de configuratie.',
+      };
+    }
+
     return { success: true, data };
   } catch (error) {
     console.error('Chiron API error:', error);
