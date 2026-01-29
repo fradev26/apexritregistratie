@@ -1128,6 +1128,7 @@
       "passwordRequired": "Veuillez entrer un mot de passe",
       "created": "Login créé et e-mail envoyé au chauffeur",
       "createError": "Impossible de créer le login",
+      "emailAlreadyExists": "Cette adresse e-mail est déjà utilisée. Veuillez utiliser une autre adresse e-mail ou contacter l'administrateur.",
       "emailSent": "E-mail envoyé !",
       "emailSentDesc": "Les identifiants ont été envoyés automatiquement à {{email}}.",
       "copied": "Copié dans le presse-papiers",

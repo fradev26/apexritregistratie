@@ -97,8 +97,18 @@ serve(async (req) => {
 
     if (authError) {
       console.error('Auth error:', authError);
+      
+      // Handle specific error codes with user-friendly messages
+      let errorMessage = authError.message;
+      let errorCode = 'unknown';
+      
+      if ((authError as any).code === 'email_exists' || authError.message.includes('already been registered')) {
+        errorMessage = 'email_already_exists';
+        errorCode = 'email_exists';
+      }
+      
       return new Response(
-        JSON.stringify({ error: authError.message }),
+        JSON.stringify({ error: errorMessage, code: errorCode }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
