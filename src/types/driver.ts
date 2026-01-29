@@ -10,6 +10,8 @@ export interface DriverConfig {
   companyId: string;
   // Whether driver has an active vehicle assignment
   hasVehicleAssignment: boolean;
+  // Whether company has active API credentials configured
+  hasApiConnection: boolean;
 }
 
 export interface ActiveTrip {

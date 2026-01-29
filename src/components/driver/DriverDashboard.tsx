@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
 import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
+import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -231,6 +232,11 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       currentPosition.longitude
     );
   }, [activeTrip?.startLocation, currentPosition]);
+
+  // Show blocking screen if company has no API connection
+  if (!config.hasApiConnection) {
+    return <NoApiConnectionScreen onLogout={onLogout} companyName={config.bedrijfsnaam} />;
+  }
 
   // Show blocking screen if driver has no vehicle assignment
   if (!config.hasVehicleAssignment) {

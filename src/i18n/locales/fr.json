@@ -810,6 +810,13 @@
       "whatsappButton": "Contacter le Support via WhatsApp",
       "whatsappMessage": "Bonjour ! Je suis chauffeur et je n'ai pas encore de véhicule assigné. Pouvez-vous aider mon manager ?"
     },
+    "noApiScreen": {
+      "title": "Connexion API Non Configurée",
+      "description": "Votre entreprise n'a pas encore configuré de connexion API Chiron. Votre manager doit d'abord la configurer avant que vous puissiez enregistrer des trajets.",
+      "company": "Entreprise",
+      "whatsappButton": "Contacter le Support via WhatsApp",
+      "whatsappMessage": "Bonjour ! Je suis chauffeur mais mon entreprise n'a pas encore configuré la connexion API. Pouvez-vous aider mon manager avec la configuration ?"
+    },
     "costModal": {
       "title": "Terminer le trajet",
       "description": "Entrez les détails du trajet pour le terminer",
