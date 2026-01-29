@@ -234,29 +234,48 @@ serve(async (req) => {
       ? 'https://mow.api.vlaanderen.be/chiron/taxirit'
       : 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
 
-    // Build the request body according to Chiron API spec
-    // Note: Chiron expects 'kboNummer' not 'kboNummerExploitant'
+    // Build the request body according to Chiron API spec using NESTED structure
+    const now = new Date();
+    
+    // Base nested structure
     const chironPayload: Record<string, unknown> = {
       status: payload.status,
       ritnummer: payload.ritnummer,
-      nummerplaatVoertuig: payload.nummerplaatVoertuig,
-      bestuurderspasnummer: payload.bestuurderspasnummer,
-      kboNummer: payload.kboNummerExploitant,
+      broncreatiedatum: now.toISOString(),
+      rit: {
+        taxibedrijf: {
+          aanbieder: {
+            registratie: payload.kboNummerExploitant,  // KBO nummer op de correcte geneste locatie
+          }
+        },
+        voertuig: {
+          nummerplaat: payload.nummerplaatVoertuig,
+        },
+        uitvoerder: {
+          bestuurderspasnummer: payload.bestuurderspasnummer,
+        },
+      },
     };
 
+    const rit = chironPayload.rit as Record<string, unknown>;
+
     if (payload.status === 'vertrek') {
-      chironPayload.vertrektijdstip = payload.vertrektijdstip;
-      chironPayload.vertrekpuntLengtegraad = payload.vertrekpuntLengtegraad;
-      chironPayload.vertrekpuntBreedtegraad = payload.vertrekpuntBreedtegraad;
+      rit.vertrektijdstip = payload.vertrektijdstip;
+      rit.vertrekpunt = {
+        lengtegraad: payload.vertrekpuntLengtegraad,
+        breedtegraad: payload.vertrekpuntBreedtegraad,
+      };
     } else if (payload.status === 'aankomst') {
-      chironPayload.aankomsttijdstip = payload.aankomsttijdstip;
-      chironPayload.aankomstpuntLengtegraad = payload.aankomstpuntLengtegraad;
-      chironPayload.aankomstpuntBreedtegraad = payload.aankomstpuntBreedtegraad;
+      rit.aankomsttijdstip = payload.aankomsttijdstip;
+      rit.aankomstpunt = {
+        lengtegraad: payload.aankomstpuntLengtegraad,
+        breedtegraad: payload.aankomstpuntBreedtegraad,
+      };
       if (payload.afstand !== undefined) {
-        chironPayload.afstand = payload.afstand;
+        rit.afstand = { waarde: payload.afstand };
       }
       if (payload.kostprijs !== undefined) {
-        chironPayload.kostprijs = payload.kostprijs;
+        rit.kostprijs = { waarde: payload.kostprijs };
       }
     }
 
