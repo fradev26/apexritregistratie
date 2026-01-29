@@ -109,17 +109,20 @@ export function useOnboardingProgress(
         apiCredsResult,
         vehiclesResult,
         driversResult,
+        subscriptionResult,
       ] = await Promise.all([
         supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal, exploitatievergunning_nummer').eq('id', companyId).single(),
         supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
         supabase.from('vehicles').select('id').eq('company_id', companyId),
         supabase.from('drivers').select('id, user_id').eq('company_id', companyId),
+        supabase.functions.invoke('check-subscription'),
       ]);
 
       const company = companyResult.data;
       const apiCreds = apiCredsResult.data || [];
       const vehicles = vehiclesResult.data || [];
       const drivers = driversResult.data || [];
+      const subscriptionData = subscriptionResult.data;
 
       // Set tour dismissed status
       setTourDismissed(company?.tour_dismissed ?? false);
@@ -127,9 +130,10 @@ export function useOnboardingProgress(
       // Step 1: Company - name, KBO, and exploitatievergunning nummer filled
       const step1Complete = !!(company?.name && company?.kbo_number && company?.exploitatievergunning_nummer);
 
-      // Step 2: Subscription - Plan selected AND (internal OR has active subscription)
-      // For now, we check if plan is selected. The subscription check happens in the UI
-      const step2Complete = !!company?.selected_plan_id || !!company?.is_internal;
+      // Step 2: Subscription - Must have an active subscription (or trialing) OR be internal
+      // Previously we only checked selected_plan_id, but that's set BEFORE payment
+      const hasActiveSubscription = subscriptionData?.subscribed === true || subscriptionData?.is_trialing === true;
+      const step2Complete = hasActiveSubscription || !!company?.is_internal;
 
       // Step 3: Fleet & Personnel - At least 1 vehicle AND 1 driver with login
       const hasVehicles = vehicles.length > 0;
