@@ -5,8 +5,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown, LayoutDashboard, Car, LogIn, Menu } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Car, LogIn, Menu, Shield, FileCheck, CheckCircle2, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -66,6 +67,47 @@ const Navbar = ({ onScrollToSection }: NavbarProps) => {
 
             {/* Center Navigation - Hidden on mobile */}
             <div className="hidden md:flex items-center gap-6">
+              {/* Chiron Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                  Chiron
+                  <ChevronDown className="w-3 h-3" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-56 bg-popover border border-border shadow-lg">
+                  <DropdownMenuItem asChild>
+                    <Link to="/chiron-taxi-software" className="flex items-center gap-2 cursor-pointer">
+                      <Shield className="w-4 h-4" />
+                      Chiron Taxi Software
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/chiron-ritregistratie" className="flex items-center gap-2 cursor-pointer">
+                      <FileCheck className="w-4 h-4" />
+                      Chiron Ritregistratie
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/chiron-ready-taxi" className="flex items-center gap-2 cursor-pointer">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Chiron Ready Checklist
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/chiron-wetgeving" className="flex items-center gap-2 cursor-pointer">
+                      <BookOpen className="w-4 h-4" />
+                      Chiron Wetgeving
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/chiron-koppeling" className="flex items-center gap-2 cursor-pointer">
+                      <Shield className="w-4 h-4" />
+                      Chiron API Koppeling
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              
               {navLinks.map((link) => (
                 link.href ? (
                   <Link

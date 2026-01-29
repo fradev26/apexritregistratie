@@ -145,6 +145,24 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
               {t('footer.status')}
             </Link>
             <Link 
+              to="/chiron-taxi-software" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Chiron Software
+            </Link>
+            <Link 
+              to="/chiron-ritregistratie" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Chiron Ritregistratie
+            </Link>
+            <Link 
+              to="/chiron-ready-taxi" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Chiron Ready
+            </Link>
+            <Link 
               to="/chiron-wetgeving" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
