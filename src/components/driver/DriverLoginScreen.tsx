@@ -53,7 +53,7 @@ export function DriverLoginScreen() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
-          <CardTitle className="text-3xl font-bold text-primary">APEX Tracker</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary whitespace-nowrap">APEX Tracker</CardTitle>
           <p className="text-muted-foreground mt-2">{t('auth.driver.subtitle')}</p>
         </CardHeader>
         <CardContent className="space-y-6">

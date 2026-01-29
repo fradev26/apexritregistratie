@@ -245,7 +245,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
                 e.currentTarget.style.display = 'none';
               }}
             />
-            <h1 className="text-2xl font-bold text-primary">APEX Tracker</h1>
+            <h1 className="text-2xl font-bold text-primary whitespace-nowrap">APEX Tracker</h1>
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
