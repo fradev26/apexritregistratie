@@ -50,6 +50,30 @@
     <priority>0.85</priority>
   </url>
   
+  <!-- Chiron Boetes Taxi - Supporting Content -->
+  <url>
+    <loc>https://apextracker.be/chiron-boetes-taxi</loc>
+    <lastmod>2025-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <!-- Chiron Controle - Supporting Content -->
+  <url>
+    <loc>https://apextracker.be/chiron-controle-wat-te-doen</loc>
+    <lastmod>2025-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <!-- Chiron API Uitleg - Technical Content -->
+  <url>
+    <loc>https://apextracker.be/chiron-api-uitleg</loc>
+    <lastmod>2025-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
   <!-- Contact -->
   <url>
     <loc>https://apextracker.be/contact</loc>
