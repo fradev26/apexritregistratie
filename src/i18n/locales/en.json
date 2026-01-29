@@ -1128,6 +1128,7 @@
       "passwordRequired": "Please enter a password",
       "created": "Login created and email sent to driver",
       "createError": "Could not create login",
+      "emailAlreadyExists": "This email address is already in use. Please use a different email address or contact the administrator.",
       "emailSent": "Email sent!",
       "emailSentDesc": "The login credentials have been automatically sent to {{email}}.",
       "copied": "Copied to clipboard",

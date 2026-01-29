@@ -79,8 +79,18 @@ export function GenerateCredentialsDialog({
 
       if (error) throw error;
 
+      // Check for specific error codes in the response
       if (data?.error) {
-        throw new Error(data.error);
+        const errorMessage = data.error;
+        const errorCode = data.code;
+        
+        if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' || 
+            errorMessage?.includes('already been registered')) {
+          toast.error(t('manager.credentials.emailAlreadyExists'));
+        } else {
+          toast.error(errorMessage || t('manager.credentials.createError'));
+        }
+        return;
       }
 
       setCredentials({
@@ -94,7 +104,7 @@ export function GenerateCredentialsDialog({
       toast.success(t('manager.credentials.created'));
     } catch (error: any) {
       console.error('Generate error:', error);
-      toast.error(error.message || t('manager.credentials.createError'));
+      toast.error(t('manager.credentials.createError'));
     } finally {
       setIsGenerating(false);
     }
