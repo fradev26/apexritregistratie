@@ -184,7 +184,7 @@ serve(async (req) => {
         ritnummer,
         nummerplaatVoertuig: 'TEST-001',
         bestuurderspasnummer: 'TEST-DRIVER-001',
-        kboNummer: kboNumber,
+        kboNummer: kboNumber,  // Chiron API expects 'kboNummer', not 'kboNummerExploitant'
         vertrektijdstip: now.toISOString(),
         vertrekpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
         vertrekpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
@@ -262,7 +262,7 @@ serve(async (req) => {
           ritnummer,
           nummerplaatVoertuig: 'TEST-001',
           bestuurderspasnummer: 'TEST-DRIVER-001',
-          kboNummer: kboNumber,
+          kboNummer: kboNumber,  // Chiron API expects 'kboNummer', not 'kboNummerExploitant'
           aankomsttijdstip: arrivalTime.toISOString(),
           aankomstpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
           aankomstpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
