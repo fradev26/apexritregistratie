@@ -7,6 +7,8 @@ import { Progress } from "@/components/ui/progress";
 import { useSystemStatus, ComponentStatus } from "@/hooks/useSystemStatus";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import apexLogo from "@/assets/apex-logo.png";
+import { PageSEO } from "@/components/seo/PageSEO";
+import { BreadcrumbSchema, WebPageSchema } from "@/components/seo/JsonLd";
 
 const StatusPage = () => {
   const { t } = useTranslation();
@@ -66,6 +68,24 @@ const StatusPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* SEO */}
+      <PageSEO
+        title="Systeemstatus | APEX Tracker Uptime & Performance"
+        description="Bekijk de actuele systeemstatus van APEX Tracker. Real-time monitoring van uptime, responstijden en service availability. 99.5% uptime garantie."
+        canonical="/status"
+        type="website"
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: 'https://apextracker.be' },
+          { name: 'Systeemstatus', url: 'https://apextracker.be/status' },
+        ]}
+      />
+      <WebPageSchema
+        name="APEX Tracker Systeemstatus"
+        description="Real-time systeemstatus en uptime monitoring voor APEX Tracker"
+        url="https://apextracker.be/status"
+      />
       {/* Header */}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-6 py-4">

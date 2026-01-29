@@ -2,10 +2,30 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import apexLogo from "@/assets/apex-logo.png";
+import { PageSEO } from "@/components/seo/PageSEO";
+import { BreadcrumbSchema, WebPageSchema } from "@/components/seo/JsonLd";
 
 const SlaPage = () => {
   return (
     <div className="min-h-screen bg-background">
+      {/* SEO */}
+      <PageSEO
+        title="Service Level Agreement | APEX Tracker - 99.5% Uptime"
+        description="De SLA van APEX Tracker. 99.5% uptime garantie, responstijden support en compensatieregeling. Betrouwbare dienstverlening gegarandeerd."
+        canonical="/sla"
+        type="article"
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: 'https://apextracker.be' },
+          { name: 'SLA', url: 'https://apextracker.be/sla' },
+        ]}
+      />
+      <WebPageSchema
+        name="Service Level Agreement APEX Tracker"
+        description="SLA met 99.5% uptime garantie, responstijden en compensatieregeling"
+        url="https://apextracker.be/sla"
+      />
       {/* Header */}
       <header className="border-b border-border/50 px-6 py-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">

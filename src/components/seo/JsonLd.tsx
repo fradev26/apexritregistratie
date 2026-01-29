@@ -299,3 +299,76 @@ export function HowToSchema({ name, description, totalTime, steps }: HowToSchema
     </Helmet>
   );
 }
+
+// WebPage Schema for informational pages
+interface WebPageSchemaProps {
+  name: string;
+  description: string;
+  url: string;
+  datePublished?: string;
+  dateModified?: string;
+  inLanguage?: string;
+}
+
+export function WebPageSchema({ name, description, url, datePublished, dateModified, inLanguage = 'nl-BE' }: WebPageSchemaProps) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name,
+    description,
+    url,
+    inLanguage,
+    ...(datePublished && { datePublished }),
+    ...(dateModified && { dateModified }),
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'APEX Tracker',
+      url: 'https://apextracker.be',
+    },
+  };
+
+  return (
+    <Helmet>
+      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+    </Helmet>
+  );
+}
+
+// ContactPage Schema
+interface ContactPageSchemaProps {
+  url: string;
+  telephone?: string;
+  email?: string;
+  address?: {
+    streetAddress: string;
+    addressLocality: string;
+    postalCode: string;
+    addressCountry: string;
+  };
+}
+
+export function ContactPageSchema({ url, telephone, email, address }: ContactPageSchemaProps) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    mainEntity: {
+      '@type': 'Organization',
+      name: 'APEX Tracker',
+      url: 'https://apextracker.be',
+      ...(telephone && { telephone }),
+      ...(email && { email }),
+      ...(address && {
+        address: {
+          '@type': 'PostalAddress',
+          ...address,
+        },
+      }),
+    },
+  };
+
+  return (
+    <Helmet>
+      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+    </Helmet>
+  );
+}
