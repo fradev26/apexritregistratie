@@ -1,97 +1,86 @@
 
-# Plan: Onboarding Voortgang Synchronisatie
 
-## Analyse van de Huidige Situatie
+# Plan: Chauffeursstap Voltooien bij Navigatie naar Toewijzingen
 
-De onboarding voortgang is **al persistent** in de database. Alle onderliggende data wordt opgeslagen:
-- Bedrijfsgegevens (companies tabel)
-- Abonnementen (via Stripe)
-- Voertuigen en chauffeurs (vehicles/drivers tabellen)
-- API credentials (company_api_credentials tabel)
+## Probleem
 
-De `useOnboardingProgress` hook berekent de voltooiing van elke stap uit deze data. Terugkerende gebruikers worden al automatisch naar hun eerste incomplete stap geleid.
+Wanneer een gebruiker op "Volgende" klikt om van de chauffeursstap naar de toewijzingenstap te gaan, wordt de onboarding voortgang niet bijgewerkt. Dit komt omdat:
+1. `onStepComplete()` alleen wordt aangeroepen wanneer een chauffeur wordt toegevoegd
+2. Navigatie naar de volgende stap triggert geen herberekening van de voortgang
 
-**Wat nog verbeterd kan worden:**
+## Oplossing
+
+Roep `refreshProgress()` aan wanneer de gebruiker navigeert van "personnel" naar "assignments", zodat de onboarding hook de actuele status uit de database herberekent.
 
 ## Wijzigingen
 
-### 1. Synchroniseer `onboarding_step` met werkelijke voortgang
+### Bestand: `src/components/manager/tabs/FleetTab.tsx`
 
-De `onboarding_step` kolom in de database wordt momenteel niet gebruikt. We synchroniseren deze zodat:
-- Admins een accuraat overzicht hebben in het CompaniesTab
-- Externe systemen/rapportages kunnen zien in welke stap een bedrijf zit
-
-**Bestand:** `src/hooks/useOnboardingProgress.ts`
+**1. Nieuwe prop toevoegen voor progress refresh:**
 
 ```typescript
-// Na het berekenen van completion status, update onboarding_step in database
-const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 4;
-
-// Sync to database (fire and forget, don't block UI)
-supabase
-  .from('companies')
-  .update({ onboarding_step: newCurrentStep })
-  .eq('id', companyId)
-  .then(() => {
-    console.log('Onboarding step synced:', newCurrentStep);
-  });
+interface FleetTabProps {
+  companyId: string;
+  hasSelectedPlan?: boolean;
+  onStepComplete?: () => void;
+  onNextStep?: () => void;
+  showOnboardingCard?: boolean;
+  step?: OnboardingStep;
+  onRefreshProgress?: () => Promise<void>;  // NIEUW
+}
 ```
 
-### 2. Fix Admin Dashboard weergave (4 stappen i.p.v. 6)
-
-Het admin dashboard toont nog "Stap X/6" terwijl we nu 4 stappen hebben.
-
-**Bestand:** `src/components/admin/tabs/CompaniesTab.tsx`
+**2. Update de navigatie logica in de "Next" knop:**
 
 ```typescript
-// Update van 6 naar 4 stappen
-const getOnboardingProgress = (company: Company) => {
-  if (company.onboarding_completed_at) return 100;
-  return Math.round(((company.onboarding_step || 1) / 4) * 100);
-};
-
-// Update weergave
-<span>Stap {company.onboarding_step || 1} van 4</span>
-```
-
-### 3. Voeg "Welkom terug" indicator toe voor terugkerende gebruikers
-
-Toon een vriendelijke melding aan gebruikers die terugkeren naar een incomplete onboarding.
-
-**Bestand:** `src/components/manager/ManagerLayout.tsx`
-
-```typescript
-// State voor welkom terug notificatie
-const [showWelcomeBack, setShowWelcomeBack] = useState(false);
-
-// Detecteer terugkerende gebruiker
-useEffect(() => {
-  if (!isLoadingOnboarding && steps.length > 0) {
-    const hasAnyProgress = steps.some(s => s.isComplete);
-    const isIncomplete = !steps.slice(0, 3).every(s => s.isComplete);
-    
-    if (hasAnyProgress && isIncomplete) {
-      setShowWelcomeBack(true);
-      // Auto-hide na 5 seconden
-      setTimeout(() => setShowWelcomeBack(false), 5000);
+<Button
+  onClick={async () => {
+    const currentIndex = FLEET_STEPS.findIndex(s => s.key === activeStep);
+    if (currentIndex < FLEET_STEPS.length - 1) {
+      // Als we van personnel naar assignments gaan, refresh de progress
+      if (activeStep === 'personnel') {
+        await onRefreshProgress?.();
+      }
+      setActiveStep(FLEET_STEPS[currentIndex + 1].key);
     }
-  }
-}, [isLoadingOnboarding, steps]);
+  }}
+>
 ```
 
-**Nieuwe component:** Toast notificatie met bericht zoals "Welkom terug! U was bezig met stap 2: Abonnement"
+### Bestand: `src/components/manager/ManagerLayout.tsx`
 
-## Samenvatting van Bestanden
+**Pass de `refreshProgress` functie door naar FleetTab:**
+
+```typescript
+<FleetTab
+  companyId={companyId}
+  hasSelectedPlan={true}
+  showOnboardingCard={true}
+  step={getStepForTab('fleet')}
+  onStepComplete={refreshProgress}
+  onNextStep={() => navigateToTab('api')}
+  onRefreshProgress={refreshProgress}  // NIEUW
+/>
+```
+
+## Navigatie Terugkeren
+
+De huidige implementatie ondersteunt al terugnavigatie:
+- De "Vorige" knop op regel 211-222 blijft ongewijzigd
+- Gebruikers kunnen altijd op de sub-navigatie knoppen klikken (Voertuigen, Personeel, Toewijzingen)
+- Er zijn geen blokkades op eerdere stappen
+
+## Samenvatting
 
 | Bestand | Wijziging |
 |---------|-----------|
-| `src/hooks/useOnboardingProgress.ts` | Sync `onboarding_step` naar database |
-| `src/components/admin/tabs/CompaniesTab.tsx` | Fix 4-stappen weergave |
-| `src/components/manager/ManagerLayout.tsx` | "Welkom terug" logica |
-| `src/i18n/locales/*.json` | Nieuwe vertalingen |
+| `src/components/manager/tabs/FleetTab.tsx` | Nieuwe `onRefreshProgress` prop + aanroep bij navigatie |
+| `src/components/manager/ManagerLayout.tsx` | Doorgeven van `refreshProgress` |
 
 ## Technische Details
 
-- De `onboarding_step` synchronisatie is "fire and forget" - geen wachten op resultaat
-- De huidige redirect naar incomplete stap blijft behouden (regels 90-98 in ManagerLayout)
-- Geen database migratie nodig - de kolom bestaat al
+- Geen database wijzigingen nodig
+- De `refreshProgress()` functie berekent de volledige onboarding status opnieuw uit de database
+- Dit zorgt dat de chauffeursstap als voltooid wordt gemarkeerd zodra er chauffeurs met login bestaan
+- De terugnavigatie blijft volledig functioneel
+
