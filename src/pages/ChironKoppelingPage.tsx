@@ -310,6 +310,17 @@ const ChironKoppelingPage = () => {
               </CardContent>
             </Card>
           </div>
+          
+          {/* Link to Digital vs Physical page */}
+          <div className="mt-8 text-center">
+            <Link 
+              to="/chiron-digitaal-vs-fysiek" 
+              className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
+            >
+              {t('chironConnect.compare.digitalVsPhysicalLink')}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
       </section>
 

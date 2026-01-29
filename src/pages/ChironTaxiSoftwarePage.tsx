@@ -554,7 +554,7 @@ const ChironTaxiSoftwarePage = () => {
             Meer over Chiron Compliance
           </h2>
           
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Link 
               to="/chiron-wetgeving" 
               className="p-4 border rounded-lg hover:border-primary transition-colors text-center"
@@ -580,6 +580,15 @@ const ChironTaxiSoftwarePage = () => {
               <CheckCircle2 className="w-8 h-8 text-primary mx-auto mb-2" />
               <span className="font-medium">Chiron Ready Checklist</span>
               <p className="text-sm text-muted-foreground mt-1">Compliance check</p>
+            </Link>
+            
+            <Link 
+              to="/chiron-digitaal-vs-fysiek" 
+              className="p-4 border rounded-lg hover:border-primary transition-colors text-center"
+            >
+              <Phone className="w-8 h-8 text-primary mx-auto mb-2" />
+              <span className="font-medium">Digitaal vs. Fysiek</span>
+              <p className="text-sm text-muted-foreground mt-1">Software of hardware?</p>
             </Link>
           </div>
         </div>
