@@ -24,7 +24,7 @@ import apexLogo from '@/assets/apex-logo.png';
 const ChironWetgevingPage = () => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language?.split('-')[0] || 'nl';
-  const baseUrl = 'https://apexritregistratie.lovable.app';
+  const baseUrl = 'https://apextracker.be';
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
