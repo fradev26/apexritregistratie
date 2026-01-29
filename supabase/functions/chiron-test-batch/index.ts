@@ -174,14 +174,14 @@ serve(async (req) => {
         aankomstError: null,
       };
 
-      // Send VERTREK (departure) - using flat structure matching chiron-proxy
+      // Send VERTREK (departure) - using flat structure as per Chiron API spec
       const now = new Date();
       const vertrekPayload = {
         status: 'vertrek',
         ritnummer,
         nummerplaatVoertuig: 'TEST-001',
         bestuurderspasnummer: 'TEST-DRIVER-001',
-        kboNummer: kboNumber,  // Chiron API expects 'kboNummer', not 'kboNummerExploitant'
+        kboNummerExploitant: kboNumber,  // Chiron API expects 'kboNummerExploitant'
         vertrektijdstip: now.toISOString(),
         vertrekpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
         vertrekpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
@@ -252,14 +252,14 @@ serve(async (req) => {
         // Small delay between vertrek and aankomst
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        // Send AANKOMST (arrival) - using flat structure matching chiron-proxy
+        // Send AANKOMST (arrival) - using flat structure as per Chiron API spec
         const arrivalTime = new Date();
         const aankomstPayload = {
           status: 'aankomst',
           ritnummer,
           nummerplaatVoertuig: 'TEST-001',
           bestuurderspasnummer: 'TEST-DRIVER-001',
-          kboNummer: kboNumber,  // Chiron API expects 'kboNummer', not 'kboNummerExploitant'
+          kboNummerExploitant: kboNumber,  // Chiron API expects 'kboNummerExploitant'
           aankomsttijdstip: arrivalTime.toISOString(),
           aankomstpuntLengtegraad: 4.3517 + (Math.random() * 0.01),
           aankomstpuntBreedtegraad: 50.8503 + (Math.random() * 0.01),
