@@ -26,6 +26,30 @@
     <priority>0.9</priority>
   </url>
   
+  <!-- Chiron Taxi Software - Primary SEO Landing Page -->
+  <url>
+    <loc>https://apextracker.be/chiron-taxi-software</loc>
+    <lastmod>2025-01-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  
+  <!-- Chiron Ritregistratie - Authority Page -->
+  <url>
+    <loc>https://apextracker.be/chiron-ritregistratie</loc>
+    <lastmod>2025-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  
+  <!-- Chiron Ready Taxi - Checklist Page -->
+  <url>
+    <loc>https://apextracker.be/chiron-ready-taxi</loc>
+    <lastmod>2025-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  
   <!-- Contact -->
   <url>
     <loc>https://apextracker.be/contact</loc>

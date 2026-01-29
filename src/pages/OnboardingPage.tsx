@@ -69,10 +69,10 @@ const OnboardingPage = () => {
 
   return (
     <div ref={pageRef} className="min-h-screen bg-background">
-      {/* SEO Meta Tags */}
+      {/* SEO Meta Tags - Optimized for "chiron taxi software" */}
       <PageSEO
-        title="APEX Tracker | Automatische Chiron Ritregistratie voor Taxibedrijven"
-        description="Automatische ritregistratie en Chiron-compliance voor Vlaamse taxibedrijven. 7 dagen gratis uitproberen. Geen technische kennis nodig. Voorkom boetes tot €10.000."
+        title="Chiron Taxi Software België | Automatische Ritregistratie - APEX Tracker"
+        description="Chiron taxi software voor Belgische taxibedrijven. Automatische ritregistratie, 100% compliant met Chiron wetgeving. 7 dagen gratis uitproberen. Voorkom boetes tot €10.000."
         canonical="/"
         type="website"
       />

@@ -27,15 +27,15 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
           </div>
         </div>
 
-        {/* Main headline */}
+        {/* Main headline - SEO optimized for "Chiron taxi software" */}
         <div className="space-y-3 md:space-y-4">
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-            {t('hero.headline1', 'Ritregistratie is verplicht.')}{" "}
-            <span className="text-primary">{t('hero.headline2', 'Inspectie-boetes zijn vermijdbaar.')}</span>
+            {t('hero.seoHeadline', 'Chiron Taxi Software')}{" "}
+            <span className="text-primary">{t('hero.seoHeadlineSub', 'voor Belgische Taxibedrijven')}</span>
           </h1>
-          {/* Subtext */}
+          {/* SEO-optimized intro paragraph - informative first */}
           <p className="text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            {t('hero.subtext', 'APEX Tracker automatiseert uw wettelijke Chiron-registratie. Geen handwerk, geen fouten, geen stress bij controles.')}
+            {t('hero.seoSubtext', 'Chiron taxi software voor Belgische taxibedrijven. APEX Tracker automatiseert uw wettelijk verplichte Chiron-registratie volledig. Elke rit wordt real-time doorgestuurd naar het Vlaamse overheidsportaal. Geen handwerk, geen fouten, geen stress bij controles.')}
           </p>
         </div>
 

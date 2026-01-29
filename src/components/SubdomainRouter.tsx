@@ -15,6 +15,9 @@ import DpaPage from '@/pages/DpaPage';
 import StatusPage from '@/pages/StatusPage';
 import ChironWetgevingPage from '@/pages/ChironWetgevingPage';
 import ChironKoppelingPage from '@/pages/ChironKoppelingPage';
+import ChironTaxiSoftwarePage from '@/pages/ChironTaxiSoftwarePage';
+import ChironRitregistratiePage from '@/pages/ChironRitregistratiePage';
+import ChironReadyTaxiPage from '@/pages/ChironReadyTaxiPage';
 import NotFound from '@/pages/NotFound';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
@@ -101,6 +104,9 @@ export const SubdomainRouter = () => {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/chiron-wetgeving" element={<ChironWetgevingPage />} />
       <Route path="/chiron-koppeling" element={<ChironKoppelingPage />} />
+      <Route path="/chiron-taxi-software" element={<ChironTaxiSoftwarePage />} />
+      <Route path="/chiron-ritregistratie" element={<ChironRitregistratiePage />} />
+      <Route path="/chiron-ready-taxi" element={<ChironReadyTaxiPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
