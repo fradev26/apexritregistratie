@@ -148,7 +148,13 @@ export function SubscriptionTab({
   const yearlySavings = (yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE);
 
   const handleCheckout = async () => {
-    if (!selectedPlan) return;
+    console.log('[CHECKOUT] handleCheckout called', { selectedPlan, vehicleCount, billingCycle, companyId });
+    
+    if (!selectedPlan) {
+      console.error('[CHECKOUT] No selected plan, aborting');
+      toast.error(t('manager.subscription.noPlanSelected', 'Selecteer eerst een plan'));
+      return;
+    }
 
     if (isDevMode) {
       toast.success(t('manager.subscription.activatedDemo'));
@@ -160,21 +166,36 @@ export function SubscriptionTab({
     setIsProcessing(true);
     
     try {
+      console.log('[CHECKOUT] Saving plan selection to database...');
+      
       // First save the plan selection
-      await supabase.from('companies').update({
+      const { error: updateError } = await supabase.from('companies').update({
         selected_plan_id: selectedPlan.id,
         estimated_vehicles: vehicleCount,
         plan_selected_at: new Date().toISOString()
       }).eq('id', companyId);
+
+      if (updateError) {
+        console.error('[CHECKOUT] Failed to save plan selection:', updateError);
+        throw new Error(`Failed to save plan: ${updateError.message}`);
+      }
+      
+      console.log('[CHECKOUT] Plan saved, creating checkout session...');
 
       // Then create checkout session
       const { data, error } = await supabase.functions.invoke('create-checkout', {
         body: { vehicleCount, companyId, billingCycle },
       });
 
-      if (error) throw new Error(error.message);
+      console.log('[CHECKOUT] Edge function response:', { data, error });
+
+      if (error) {
+        console.error('[CHECKOUT] Edge function error:', error);
+        throw new Error(error.message);
+      }
 
       if (data?.url) {
+        console.log('[CHECKOUT] Opening checkout URL:', data.url);
         window.open(data.url, '_blank');
         toast.info(t('manager.subscription.checkoutOpened'));
         onPlanSelected();
@@ -184,10 +205,14 @@ export function SubscriptionTab({
         setTimeout(() => {
           checkSubscription();
         }, 3000);
+      } else {
+        console.error('[CHECKOUT] No URL in response:', data);
+        throw new Error('No checkout URL received from server');
       }
     } catch (error) {
-      console.error('Checkout error:', error);
-      toast.error(t('manager.subscription.checkoutError'));
+      console.error('[CHECKOUT] Error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      toast.error(t('manager.subscription.checkoutError') + `: ${errorMessage}`);
     } finally {
       setIsProcessing(false);
     }
