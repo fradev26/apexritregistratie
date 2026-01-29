@@ -13,35 +13,35 @@ const logStep = (step: string, details?: any) => {
   console.log(`[CREATE-CHECKOUT] ${step}${detailsStr}`);
 };
 
-// Pricing tiers mapping based on vehicle count - Monthly prices
+// Pricing tiers mapping based on vehicle count - Monthly prices (Production)
 const PRICING_TIERS_MONTHLY = {
   starter: {
-    price_id: "price_1SpZF3Jr9hwWIyJDzSYSMX2Q",
-    product_id: "prod_Tn9YX12WF9t7zK",
+    price_id: "price_1Sv2W7JTaFwog6N1TkSzFoW8",
+    product_id: "prod_Tso8ivbCXZTimr",
     name: "Starter",
     min_vehicles: 1,
     max_vehicles: 1,
     price_per_vehicle: 69.95,
   },
   team: {
-    price_id: "price_1SpZHDJr9hwWIyJDxMSXkAhy",
-    product_id: "prod_Tn9a67OXZONmOb",
+    price_id: "price_1Sv2WaJTaFwog6N1LWeInKwB",
+    product_id: "prod_Tso8mbwkMJr1Qv",
     name: "Team",
     min_vehicles: 2,
     max_vehicles: 5,
     price_per_vehicle: 59.95,
   },
   professional: {
-    price_id: "price_1SpZHQJr9hwWIyJDOA0Qs7C4",
-    product_id: "prod_Tn9alZvSQ16rtV",
+    price_id: "price_1Sv2WgJTaFwog6N1qxX7uA9Z",
+    product_id: "prod_Tso8lHZKC8JlUG",
     name: "Professional",
     min_vehicles: 6,
     max_vehicles: 10,
     price_per_vehicle: 49.95,
   },
   enterprise: {
-    price_id: "price_1SpZHiJr9hwWIyJDCw42OV0C",
-    product_id: "prod_Tn9aBOu6wvgSok",
+    price_id: "price_1Sv2WhJTaFwog6N1PxqR2Dht",
+    product_id: "prod_Tso8dsZo9jLtRA",
     name: "Enterprise",
     min_vehicles: 11,
     max_vehicles: null,
@@ -49,35 +49,35 @@ const PRICING_TIERS_MONTHLY = {
   },
 };
 
-// Pricing tiers mapping based on vehicle count - Yearly prices (10% discount)
+// Pricing tiers mapping based on vehicle count - Yearly prices (10% discount) (Production)
 const PRICING_TIERS_YEARLY = {
   starter: {
-    price_id: "price_1SuBwKJr9hwWIyJDECcFp1u0",
-    product_id: "prod_TrvnXjb54mWeH2",
+    price_id: "price_1Sv2WiJTaFwog6N1kGlTbr4T",
+    product_id: "prod_Tso91z4fgyDHzX",
     name: "Starter Yearly",
     min_vehicles: 1,
     max_vehicles: 1,
     price_per_vehicle: 62.96, // 69.95 * 0.90 (10% discount) = €755.46/year
   },
   team: {
-    price_id: "price_1SuC1rJr9hwWIyJDbOIcGN9M",
-    product_id: "prod_TrvtbPkM4hFubQ",
+    price_id: "price_1Sv2WjJTaFwog6N1CzU6eFXw",
+    product_id: "prod_Tso997uA1vwaJi",
     name: "Team Yearly",
     min_vehicles: 2,
     max_vehicles: 5,
     price_per_vehicle: 53.96, // 59.95 * 0.90 (10% discount) = €647.46/year
   },
   professional: {
-    price_id: "price_1SuC27Jr9hwWIyJD7nKMeel4",
-    product_id: "prod_TrvtvDyfZIOYFi",
+    price_id: "price_1Sv2WlJTaFwog6N1w3irolM0",
+    product_id: "prod_Tso9auBrFeJDh2",
     name: "Professional Yearly",
     min_vehicles: 6,
     max_vehicles: 10,
     price_per_vehicle: 44.96, // 49.95 * 0.90 (10% discount) = €539.46/year
   },
   enterprise: {
-    price_id: "price_1SuC2yJr9hwWIyJDnYF9NXOI",
-    product_id: "prod_TrvuIbcwQOEU0M",
+    price_id: "price_1Sv2WmJTaFwog6N1CnXWNQGv",
+    product_id: "prod_Tso9YR5Wm86C6p",
     name: "Enterprise Yearly",
     min_vehicles: 11,
     max_vehicles: null,
