@@ -1,68 +1,117 @@
 
-# Plan: Laatste Items Afvinken voor Publicatie
+# Plan: SEO-Strategie voor Belgische Taxi-Chauffeurs
 
-## Samenvatting Status
-
-Na een grondige review van alle systemen is het volgende de status:
-
-### ✅ Afgevinkt (Geen Actie Nodig)
-
-| Item | Reden |
-|------|-------|
-| Dark theme | `class="dark"` toegevoegd aan `<body>` |
-| Logo fallback | `onError` handlers in Navbar en ManagerLayout |
-| Pricing €0.00 bug | Fallback prijs €69.95 toegevoegd |
-| Vertalingen | Alle taalbestanden compleet |
-| Database beveiliging | Geen linter issues, RLS correct |
-| Security scan (errors) | Alle error-level items als false positive gemarkeerd |
-| Flows getest | Landing, registratie, dashboard, driver app, contact |
-| Mobile responsive | Getest en werkend |
-| Console/Network | Geen kritieke fouten |
-
-### ⏳ Nog Te Doen
-
-**1. Meta Tag Deprecation Warning (Verplicht)**
-- Safari geeft een deprecation warning voor `apple-mobile-web-app-capable`
-- Moet worden bijgewerkt naar het moderne `mobile-web-app-capable` equivalent
-
-**2. Leaked Password Protection (Optioneel, Aanbevolen)**
-- Huidige status: uitgeschakeld
-- Beschermt tegen wachtwoorden uit datalekken
-- In te schakelen via Auth settings → Email settings
+## Doel
+Zorgen dat Belgische chauffeurs die zoeken naar "Chiron koppeling", "Chiron taxi app", of concurrerende producten direct bij APEX Tracker terechtkomen via organische zoekresultaten.
 
 ---
 
-## Technische Wijziging
+## Huidige Status
 
-### Bestand: `index.html`
+### Wat al werkt
+| Element | Status |
+|---------|--------|
+| SEO-pagina /chiron-wetgeving | Gericht op "Chiron wetgeving", "Chiron taxi verplicht" |
+| JSON-LD Structured Data | FAQPage, Article, Reviews, Breadcrumbs |
+| Basic meta tags | Beschrijving, Open Graph in index.html |
+| Vergelijkingssectie | WhyApexSection met "andere systemen" vergelijking |
 
-De huidige meta tag:
-```html
-<meta name="apple-mobile-web-app-capable" content="yes" />
-```
-
-Moet worden aangevuld met de standaard meta tag:
-```html
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-```
-
-**Toelichting:** We behouden beide tags voor maximale browser compatibiliteit:
-- `mobile-web-app-capable` - Standaard voor Android/Chrome
-- `apple-mobile-web-app-capable` - Specifiek voor iOS Safari
+### Wat ontbreekt
+| Element | Impact |
+|---------|--------|
+| sitemap.xml | Zoekmachines kunnen niet alle pagina's vinden |
+| robots.txt sitemap-link | Google vindt de sitemap niet |
+| Open Graph afbeeldingen | Slechte social previews bij delen |
+| Keyword-gerichte landing pages | Geen targeting voor concurrenten/alternatieven |
+| Canonical URL naar apextracker.be | Links wijzen nog naar lovable.app domein |
 
 ---
 
-## Na Implementatie
+## Voorgestelde Oplossingen
 
-Na deze wijziging zijn alle items afgevinkt en is de applicatie klaar voor publicatie:
+### 1. Sitemap.xml Toevoegen
+Een dynamische sitemap voor alle belangrijke pagina's:
+- Homepage (/)
+- Chiron Wetgeving (/chiron-wetgeving)
+- Contact (/contact)
+- Status (/status)
+- Juridische pagina's
 
-- [x] Dark theme correct
-- [x] Logo met fallback  
-- [x] Pricing correct
-- [x] Vertalingen compleet
-- [x] Database beveiligd
-- [x] Security issues opgelost
-- [x] Flows getest
-- [x] Mobile responsive
-- [x] Meta tags up-to-date ✅
+### 2. Robots.txt Optimaliseren
+Sitemap-link toevoegen zodat crawlers deze automatisch vinden.
+
+### 3. Nieuwe SEO Landing Pages
+Dedicated pagina's voor specifieke zoekintent:
+
+| Pagina | Target Keywords |
+|--------|-----------------|
+| /chiron-koppeling | "chiron koppelen", "chiron api", "chiron verbinding taxi" |
+| /taxi-software-vergelijken | "taxi software vlaanderen", "ritregistratie app", "alternatief [concurrent]" |
+
+### 4. Canonical URLs Corrigeren
+Update alle baseUrl referenties van `apexritregistratie.lovable.app` naar `apextracker.be`.
+
+### 5. Open Graph Afbeelding
+Meta tags met og:image voor betere social media previews.
+
+---
+
+## Technische Implementatie
+
+### Bestanden te Maken
+
+```text
+public/sitemap.xml         - Statische sitemap met alle pagina's
+src/pages/ChironKoppelingPage.tsx - Landing page voor "chiron koppeling" zoekopdrachten
+```
+
+### Bestanden te Wijzigen
+
+```text
+public/robots.txt          - Sitemap-link toevoegen
+index.html                 - og:image meta tag toevoegen
+src/pages/ChironWetgevingPage.tsx - baseUrl naar apextracker.be
+src/components/SubdomainRouter.tsx - Route voor nieuwe pagina toevoegen
+```
+
+---
+
+## Content Strategie voor Nieuwe Landing Page
+
+### /chiron-koppeling Pagina
+Gericht op chauffeurs en bedrijven die actief zoeken naar een Chiron-koppeling:
+
+**H1:** "Chiron Koppeling in 5 Minuten"
+
+**Inhoud:**
+- Stap-voor-stap uitleg hoe de koppeling werkt
+- Waarom handmatige koppeling problematisch is
+- Hoe APEX Tracker de koppeling automatiseert
+- CTA naar registratieformulier
+
+**Target Keywords:**
+- chiron koppelen
+- chiron api taxi
+- chiron ritregistratie app
+- chiron verbinding maken
+- chiron software taxi
+
+---
+
+## Verwachte Impact
+
+| Verbetering | Effect |
+|-------------|--------|
+| sitemap.xml | Snellere indexering door Google |
+| Nieuwe landing pages | Hogere ranking voor specifieke zoektermen |
+| Canonical URLs | Voorkomt duplicate content issues |
+| og:image | Betere CTR vanuit social media |
+
+---
+
+## Opmerking over "Redirect"
+
+Een technische redirect van concurrent-websites naar APEX Tracker is niet mogelijk - je kunt bezoekers van andere websites niet omleiden. Wat wel mogelijk is:
+- **SEO-optimalisatie** zodat APEX Tracker hoger rankt dan concurrenten
+- **Google Ads** voor concurrerende zoektermen (betaald)
+- **Content marketing** met vergelijkingsartikelen
