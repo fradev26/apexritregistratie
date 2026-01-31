@@ -31,39 +31,103 @@ const BestPracticesArticle = () => {
       <TableOfContents items={tocItems} />
 
       <p>
-        Goede ritregistratie begint bij goede gewoontes. In dit artikel delen we praktische 
-        best practices voor zowel chauffeurs als managers om ervoor te zorgen dat elke rit 
-        correct wordt geregistreerd.
+        Compliance met Chiron-registratie is niet moeilijk — mits u goede gewoontes ontwikkelt. 
+        Dit artikel deelt concrete best practices voor zowel chauffeurs als managers, gebaseerd 
+        op wat we zien werken bij succesvolle taxibedrijven.
       </p>
 
       <section id="voor-chauffeurs">
         <h2>Best Practices voor Chauffeurs</h2>
         
-        <h3>1. Controleer voor Vertrek</h3>
+        <p>
+          Als chauffeur bent u degene die ritten daadwerkelijk registreert. Uw gewoontes bepalen 
+          of het bedrijf compliant is.
+        </p>
+
+        <h3>1. Controleer Vóór Vertrek (30 seconden)</h3>
+        
+        <p>
+          Voer deze controle uit aan het begin van elke dienst:
+        </p>
+        
         <ul>
-          <li>Is de app gestart en ingelogd?</li>
-          <li>Werkt de GPS (locatie geactiveerd)?</li>
-          <li>Is het juiste voertuig geselecteerd?</li>
-          <li>Is de batterij voldoende opgeladen?</li>
+          <li>Is de app gestart en ben ik ingelogd?</li>
+          <li>Toont de app het juiste voertuig?</li>
+          <li>Werkt de GPS? (controleer of uw locatie correct wordt weergegeven)</li>
+          <li>Is de batterij voldoende opgeladen? (minimaal 50% voor een volle dienst)</li>
+          <li>Is er internetverbinding? (niet vereist dankzij offline-modus, maar handig)</li>
         </ul>
+
+        <h3>2. START Altijd VÓÓR de Rit Begint</h3>
         
-        <h3>2. Start Altijd VOOR de Rit Begint</h3>
         <p>
-          Druk op START voordat u begint te rijden, niet wanneer u al onderweg bent. 
-          Dit zorgt voor accurate startlocatie en -tijd.
+          Dit is de belangrijkste gewoonte:
         </p>
         
-        <h3>3. Stop Direct na Aankomst</h3>
+        <ul>
+          <li>Druk op START <strong>voordat</strong> u begint te rijden</li>
+          <li>Niet wanneer u al onderweg bent</li>
+          <li>Niet wanneer u bent aangekomen</li>
+          <li>De starttijd en -locatie moeten overeenkomen met waar de passagier instapte</li>
+        </ul>
+
+        <h3>3. STOP Direct na Aankomst</h3>
+        
         <p>
-          Druk op STOP zodra de passagier is uitgestapt. Wacht niet tot u klaar bent 
-          met andere taken.
+          Bij aankomst:
         </p>
         
+        <ul>
+          <li>Druk op STOP zodra de passagier is uitgestapt</li>
+          <li>Wacht niet tot u klaar bent met andere taken</li>
+          <li>Wacht niet tot u een nieuwe rit heeft</li>
+          <li>Voer het ritbedrag in indien gevraagd</li>
+        </ul>
+
         <h3>4. Controleer de Bevestiging</h3>
+        
         <p>
-          Na het stoppen van een rit, controleer of u een bevestiging ziet dat de rit 
-          is geregistreerd. Bij twijfel: check in de app.
+          Na het beëindigen van een rit:
         </p>
+        
+        <ul>
+          <li>Controleer of u een bevestiging ziet dat de rit is opgeslagen</li>
+          <li>Bij twijfel: check in de rittenlijst van de app</li>
+          <li>Meld problemen direct aan uw manager</li>
+        </ul>
+
+        <h3>5. Wat Te Doen Bij Problemen</h3>
+        
+        <table className="w-full border-collapse my-6">
+          <thead>
+            <tr className="border-b">
+              <th className="text-left py-2">Probleem</th>
+              <th className="text-left py-2">Actie</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b">
+              <td className="py-2">App reageert niet</td>
+              <td className="py-2">Herstart de app. Als dat niet helpt: herstart toestel.</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">GPS werkt niet</td>
+              <td className="py-2">Controleer locatie-instellingen. Ga naar buiten (beter signaal).</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Geen internet</td>
+              <td className="py-2">Geen probleem: ritten worden lokaal opgeslagen.</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Vergeten te starten</td>
+              <td className="py-2">Start alsnog zo snel mogelijk. Meld het aan manager.</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Vergeten te stoppen</td>
+              <td className="py-2">Stop alsnog. De eindtijd is dan incorrect — meld het.</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
       <ArticleCTA variant="minimal" />
@@ -71,82 +135,164 @@ const BestPracticesArticle = () => {
       <section id="voor-managers">
         <h2>Best Practices voor Managers</h2>
         
-        <h3>1. Dagelijkse Controle</h3>
         <p>
-          Controleer dagelijks het dashboard op:
+          Als manager bent u verantwoordelijk voor het grotere plaatje: zorgen dat 
+          alle chauffeurs correct registreren en dat er geen problemen onopgemerkt blijven.
         </p>
+
+        <h3>1. Dagelijkse Controle (5 minuten)</h3>
+        
+        <p>
+          Controleer elke werkdag:
+        </p>
+        
         <ul>
-          <li>Openstaande ritten (niet gestopt)</li>
-          <li>Synchronisatiefouten</li>
-          <li>Ontbrekende registraties</li>
+          <li>Zijn er openstaande ritten die niet zijn beëindigd?</li>
+          <li>Zijn er synchronisatiefouten?</li>
+          <li>Komt het aantal ritten overeen met de verwachting?</li>
+          <li>Zijn er alerts of waarschuwingen?</li>
         </ul>
         
-        <h3>2. Wekelijkse Rapportage</h3>
         <p>
-          Genereer wekelijks een overzicht van alle ritten. Vergelijk met uw planning 
-          om ontbrekende registraties te identificeren.
+          <strong>Tip:</strong> Plan dit als vast moment in uw agenda, bijvoorbeeld elke 
+          ochtend om 09:00.
+        </p>
+
+        <h3>2. Wekelijkse Review (15 minuten)</h3>
+        
+        <p>
+          Elke week:
         </p>
         
-        <h3>3. Chauffeurstraining</h3>
+        <ul>
+          <li>Genereer een overzicht van alle ritten</li>
+          <li>Vergelijk met uw planning of verwachting</li>
+          <li>Identificeer chauffeurs met afwijkende patronen</li>
+          <li>Controleer of alle documenten nog geldig zijn</li>
+          <li>Bespreek eventuele issues met het team</li>
+        </ul>
+
+        <h3>3. Maandelijkse Audit (30 minuten)</h3>
+        
         <p>
-          Zorg dat nieuwe chauffeurs direct worden getraind op het registratiesysteem. 
-          Bij APEX Tracker duurt dit minder dan 5 minuten.
+          Elke maand:
         </p>
         
-        <h3>4. Document Verloopmeldingen</h3>
+        <ul>
+          <li>Voer een testrit uit om de API-koppeling te verifiëren</li>
+          <li>Controleer de resultaten in het Chiron-portaal</li>
+          <li>Bekijk verloopdatums van alle documenten (komende 3 maanden)</li>
+          <li>Update chauffeurs- en voertuiggegevens indien nodig</li>
+          <li>Evalueer of er training of bijsturing nodig is</li>
+        </ul>
+
+        <h3>4. Chauffeurstraining</h3>
+        
         <p>
-          Hou verloopdata van bestuurderspassen en voertuigdocumenten bij. 
-          Verlopen documenten betekenen dat ritten niet geldig zijn.
+          Bij nieuwe chauffeurs:
         </p>
+        
+        <ul>
+          <li>Geef een korte introductie van de app (5-10 minuten)</li>
+          <li>Laat ze een testrit uitvoeren onder begeleiding</li>
+          <li>Geef schriftelijke instructies mee (one-pager)</li>
+          <li>Check na de eerste werkdag of alles duidelijk is</li>
+        </ul>
+
+        <h3>5. Documentbeheer</h3>
+        
+        <ul>
+          <li>Registreer alle verloopdata centraal</li>
+          <li>Stel herinneringen in op 3 maanden, 1 maand en 2 weken vóór verloop</li>
+          <li>Weet voor elk document: waar aanvragen, kosten, doorlooptijd</li>
+          <li>Verlopen documenten = niet-compliante ritten</li>
+        </ul>
       </section>
 
       <section id="dagelijkse-routine">
         <h2>De Ideale Dagelijkse Routine</h2>
         
-        <h3>Ochtend (Chauffeur)</h3>
+        <p>
+          Hier is een complete routine voor een typische werkdag.
+        </p>
+
+        <h3>Ochtend (Chauffeur - vóór eerste rit)</h3>
+        
         <ol>
-          <li>Start de APEX Tracker app</li>
+          <li>Start de registratie-app</li>
           <li>Controleer of u bent ingelogd</li>
-          <li>Bevestig het juiste voertuig</li>
-          <li>Test de GPS-verbinding</li>
+          <li>Bevestig dat het juiste voertuig is geselecteerd</li>
+          <li>Test de GPS-verbinding (locatie correct?)</li>
+          <li>Controleer batterijniveau (opladen indien nodig)</li>
         </ol>
+
+        <h3>Tijdens de Dienst (Chauffeur)</h3>
         
-        <h3>Tijdens de Dienst</h3>
         <ol>
-          <li>START drukken voor elke rit</li>
-          <li>STOP drukken na elke rit</li>
-          <li>Bij problemen: melden aan manager</li>
+          <li>Bij elke rit: druk op START vóór vertrek</li>
+          <li>Rij de passagier naar de bestemming</li>
+          <li>Bij aankomst: druk op STOP</li>
+          <li>Voer ritbedrag in indien van toepassing</li>
+          <li>Controleer bevestiging</li>
         </ol>
-        
+
         <h3>Einde Dienst (Chauffeur)</h3>
-        <ol>
-          <li>Controleer of alle ritten zijn gestopt</li>
-          <li>Check de synchronisatiestatus</li>
-          <li>Meld eventuele problemen</li>
-        </ol>
         
-        <h3>Einde Dag (Manager)</h3>
         <ol>
-          <li>Bekijk het dashboard</li>
-          <li>Controleer op openstaande ritten</li>
-          <li>Los eventuele problemen op</li>
+          <li>Controleer of alle ritten zijn beëindigd (geen openstaande ritten)</li>
+          <li>Bekijk de synchronisatiestatus (alles verstuurd?)</li>
+          <li>Meld eventuele problemen aan de manager</li>
+          <li>Sluit de app af</li>
+        </ol>
+
+        <h3>Einde Dag (Manager)</h3>
+        
+        <ol>
+          <li>Open het dashboard</li>
+          <li>Controleer op openstaande ritten → neem actie</li>
+          <li>Controleer synchronisatiestatus → los fouten op</li>
+          <li>Vergelijk ritaantallen met verwachting</li>
+          <li>Noteer eventuele aandachtspunten voor morgen</li>
         </ol>
       </section>
 
       <ArticleCTA variant="banner" />
 
       <section>
-        <h2>Conclusie</h2>
+        <h2>Communicatie en Cultuur</h2>
         
         <p>
-          Consistente best practices maken het verschil tussen compliance en boetes. 
-          Door eenvoudige routines te volgen, zorgt u ervoor dat elke rit correct wordt geregistreerd.
+          Best practices werken alleen als ze worden gevolgd. Tips voor implementatie:
         </p>
+
+        <h3>Maak Het Gemakkelijk</h3>
+        
+        <ul>
+          <li>Kies software die zo eenvoudig mogelijk is</li>
+          <li>Minimaliseer het aantal stappen voor chauffeurs</li>
+          <li>Zorg dat toestellen altijd opgeladen en werkend zijn</li>
+        </ul>
+
+        <h3>Communiceer het Waarom</h3>
+        
+        <ul>
+          <li>Leg uit waarom registratie belangrijk is (wetgeving, boetes)</li>
+          <li>Deel succesverhalen (geen boetes bij controle!)</li>
+          <li>Maak compliance een teamdoel, niet een straf</li>
+        </ul>
+
+        <h3>Wees Consistent</h3>
+        
+        <ul>
+          <li>Dezelfde regels voor iedereen</li>
+          <li>Consequent opvolgen van problemen</li>
+          <li>Regelmatig terugkomen op het belang</li>
+        </ul>
         
         <p>
-          APEX Tracker maakt dit proces zo eenvoudig mogelijk met een intuïtieve app en 
-          een overzichtelijk manager dashboard. Lees meer over onze 
-          <Link to="/chiron-taxi-software">Chiron Taxi Software</Link>.
+          Lees meer over <Link to="/blog/veelgemaakte-chiron-fouten">veelgemaakte fouten</Link> 
+          en hoe u zich kunt voorbereiden op <Link to="/blog/chiron-controle-voorbereiden">
+          een controle</Link>.
         </p>
       </section>
     </ArticleLayout>

@@ -33,123 +33,314 @@ const FleetManagementArticle = () => {
       <TableOfContents items={tocItems} />
 
       <p>
-        Het beheren van een taxivloot is geen eenvoudige taak. Van chauffeurplanning tot voertuigonderhoud, 
-        van compliance tot klanttevredenheid – fleet managers moeten vele ballen tegelijk in de lucht houden. 
-        In dit artikel delen we praktische tips voor efficiënter vlootbeheer.
+        Een taxivloot beheren is jongleren met tientallen ballen tegelijk: chauffeurs, voertuigen, 
+        documenten, ritten, compliance, kosten, klanten. In dit artikel delen we praktische 
+        strategieën die we hebben geleerd van succesvolle Belgische fleet managers.
       </p>
 
       <section id="uitdagingen">
-        <h2>De Uitdagingen van Fleet Management</h2>
-        
-        <p>Belgische taxibedrijven staan voor unieke uitdagingen:</p>
-        
-        <ul>
-          <li><strong>Strenge regelgeving</strong>: Chiron-registratie, vergunningen, documenten</li>
-          <li><strong>Personeelsbeheer</strong>: chauffeurs met wisselende roosters</li>
-          <li><strong>Voertuigonderhoud</strong>: keuringen, verzekeringen, reparaties</li>
-          <li><strong>Kostenbeheersing</strong>: brandstof, onderhoud, administratie</li>
-          <li><strong>Concurrentie</strong>: app-platforms, andere taxibedrijven</li>
-        </ul>
+        <h2>De Uitdagingen van Vlootbeheer in België</h2>
         
         <p>
-          De sleutel tot succes is het vinden van de juiste balans tussen efficiëntie, 
-          compliance en klanttevredenheid.
+          Belgische taxibedrijven opereren in een complex speelveld met unieke uitdagingen:
         </p>
+
+        <h3>Regelgevingsdruk</h3>
+        
+        <ul>
+          <li>
+            <strong>Chiron-registratieplicht</strong>: elke rit moet real-time worden geregistreerd
+          </li>
+          <li>
+            <strong>Documentverplichtingen</strong>: bestuurderspassen, keuringen, verzekeringen — 
+            alles moet up-to-date zijn
+          </li>
+          <li>
+            <strong>Vergunningsvoorwaarden</strong>: verschillende eisen per type vervoer
+          </li>
+          <li>
+            <strong>Regelmatige controles</strong>: de taxi-inspectie is actief in heel Vlaanderen
+          </li>
+        </ul>
+
+        <h3>Operationele Complexiteit</h3>
+        
+        <ul>
+          <li>
+            <strong>Wisselende bezetting</strong>: chauffeurs die wisselen van voertuig, 
+            deeltijdwerkers, invallers
+          </li>
+          <li>
+            <strong>Onderhoudsbeheer</strong>: planning van keuringen, reparaties, vervanging
+          </li>
+          <li>
+            <strong>Piekmomenten</strong>: luchthaven, stations, evenementen — snel opschalen
+          </li>
+          <li>
+            <strong>Kostenbeheersing</strong>: brandstof, verzekering, afschrijving, personeel
+          </li>
+        </ul>
+
+        <h3>Menselijke Factor</h3>
+        
+        <ul>
+          <li>
+            <strong>Chauffeurstekort</strong>: goed personeel vinden en behouden is een uitdaging
+          </li>
+          <li>
+            <strong>Training</strong>: nieuwe chauffeurs moeten systemen en procedures leren
+          </li>
+          <li>
+            <strong>Communicatie</strong>: informatie delen met een team dat verspreid werkt
+          </li>
+          <li>
+            <strong>Discipline</strong>: zorgen dat procedures worden gevolgd
+          </li>
+        </ul>
       </section>
 
       <ArticleCTA variant="minimal" />
 
       <section id="tip-1">
-        <h2>Tip 1: Centraliseer Uw Informatie</h2>
+        <h2>Tip 1: Centraliseer Alles in Eén Dashboard</h2>
         
         <p>
-          Veel fleet managers werken met verspreide informatie: Excel-sheets voor chauffeurs, 
-          een apart systeem voor ritten, papieren voor voertuigdocumenten. Dit leidt tot inefficiëntie en fouten.
+          Het grootste probleem dat we zien bij taxibedrijven: informatie verspreid over 
+          meerdere systemen, documenten, Excel-sheets en e-mails. Dit leidt tot:
         </p>
         
-        <h3>De Oplossing: Eén Centraal Dashboard</h3>
+        <ul>
+          <li>Verloren tijd met zoeken naar informatie</li>
+          <li>Vergeten verloopdata van documenten</li>
+          <li>Geen totaaloverzicht over de vloot</li>
+          <li>Moeilijke overdracht bij personeelswissels</li>
+        </ul>
+
+        <h3>De Oplossing: Single Source of Truth</h3>
         
-        <p>Een goed fleet management systeem biedt:</p>
+        <p>
+          Investeer in een systeem dat alle vlootinformatie centraliseert:
+        </p>
         
         <ul>
-          <li><strong>Chauffeuroverzicht</strong>: alle personeelsgegevens op één plek</li>
-          <li><strong>Voertuigbeheer</strong>: nummerplaten, keuringen, documenten</li>
-          <li><strong>Rittenhistorie</strong>: alle ritten met details en status</li>
-          <li><strong>Documenten</strong>: verloopdata en automatische herinneringen</li>
-          <li><strong>Rapportages</strong>: omzet per chauffeur, per voertuig, per periode</li>
+          <li>
+            <strong>Chauffeurs</strong>: contactgegevens, bestuurderspas, verloopdata, 
+            toewijzingen, prestaties
+          </li>
+          <li>
+            <strong>Voertuigen</strong>: nummerplaat, keuringsdata, verzekeringsinfo, 
+            onderhoudshistorie
+          </li>
+          <li>
+            <strong>Ritten</strong>: real-time overzicht, historie, statistieken per 
+            chauffeur/voertuig
+          </li>
+          <li>
+            <strong>Documenten</strong>: uploads met automatische verloopwaarschuwingen
+          </li>
+          <li>
+            <strong>Compliance</strong>: Chiron-status, synchronisatiefouten, openstaande issues
+          </li>
+        </ul>
+
+        <h3>Praktisch Voorbeeld</h3>
+        
+        <p>
+          Een manager opent het dashboard en ziet direct:
+        </p>
+        
+        <ul>
+          <li>2 chauffeurs zijn vandaag actief</li>
+          <li>15 ritten afgerond, 1 nog lopend</li>
+          <li>1 bestuurderspas verloopt over 2 weken (actie nodig)</li>
+          <li>Alle ritten succesvol gesynchroniseerd met Chiron</li>
         </ul>
         
         <p>
-          Met APEX Tracker krijgt u precies zo'n dashboard, specifiek ontworpen voor Belgische taxibedrijven.
+          In 30 seconden heeft de manager een volledig beeld — zonder te hoeven zoeken 
+          in verschillende systemen.
         </p>
       </section>
 
       <section id="tip-2">
-        <h2>Tip 2: Automatiseer Waar Mogelijk</h2>
+        <h2>Tip 2: Meet Wat Belangrijk Is (KPI's voor Fleet Managers)</h2>
         
         <p>
-          Handmatige processen kosten tijd en zijn foutgevoelig. Identificeer taken die geautomatiseerd kunnen worden:
+          "Wat je niet meet, kun je niet verbeteren." Dit geldt zeker voor vlootbeheer. 
+          Maar meten om te meten is zinloos — focus op de metrics die er toe doen.
         </p>
+
+        <h3>Essentiële KPI's voor Taxibedrijven</h3>
         
-        <h3>Automatiseerbare Taken</h3>
-        
-        <ul>
-          <li><strong>Ritregistratie</strong>: automatisch naar Chiron via API</li>
-          <li><strong>Documentherinneringen</strong>: alerts bij verlopen keuringen</li>
-          <li><strong>Rapportages</strong>: automatische wekelijkse/maandelijkse overzichten</li>
-          <li><strong>Facturatie</strong>: op basis van ritgegevens</li>
-        </ul>
-        
-        <h3>ROI van Automatisering</h3>
+        <table className="w-full border-collapse my-6">
+          <thead>
+            <tr className="border-b">
+              <th className="text-left py-2">KPI</th>
+              <th className="text-left py-2">Wat het meet</th>
+              <th className="text-left py-2">Streefwaarde</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b">
+              <td className="py-2">Ritten per voertuig per dag</td>
+              <td className="py-2">Productiviteit</td>
+              <td className="py-2">10-20 (afhankelijk van type)</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Gemiddelde ritduur</td>
+              <td className="py-2">Efficiëntie</td>
+              <td className="py-2">15-30 minuten</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Chiron sync-percentage</td>
+              <td className="py-2">Compliance</td>
+              <td className="py-2">100%</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Documenten up-to-date</td>
+              <td className="py-2">Compliance</td>
+              <td className="py-2">100%</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Omzet per voertuig per week</td>
+              <td className="py-2">Financieel</td>
+              <td className="py-2">Vergelijk met eigen historie</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Openstaande ritten</td>
+              <td className="py-2">Operationeel</td>
+              <td className="py-2">0 aan einde van de dag</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Wekelijkse Review</h3>
         
         <p>
-          Een gemiddeld taxibedrijf met 5 voertuigen bespaart met automatisering:
+          Plan elke week 15 minuten voor een KPI-review:
         </p>
         
-        <ul>
-          <li><strong>20+ uur/maand</strong> aan administratie</li>
-          <li><strong>€0 boetes</strong> door perfecte compliance</li>
-          <li><strong>Minder stress</strong> voor u én uw chauffeurs</li>
-        </ul>
+        <ol>
+          <li>Zijn er afwijkingen van de normaalwaarden?</li>
+          <li>Welke chauffeur/voertuig presteert onder de maat?</li>
+          <li>Zijn er compliance-issues die aandacht vereisen?</li>
+          <li>Welke trends zie ik over de afgelopen weken?</li>
+        </ol>
       </section>
 
       <section id="tip-3">
-        <h2>Tip 3: Investeer in Training</h2>
+        <h2>Tip 3: Automatiseer de Saaie Taken</h2>
         
         <p>
-          Uw chauffeurs zijn het gezicht van uw bedrijf. Goede training betaalt zich terug in:
+          Fleet managers besteden te veel tijd aan repetitief werk dat prima geautomatiseerd 
+          kan worden. Focus uw energie op taken die menselijke aandacht vereisen.
         </p>
+
+        <h3>Wat U Kunt Automatiseren</h3>
         
         <ul>
-          <li><strong>Betere klanttevredenheid</strong>: professionele service</li>
-          <li><strong>Minder fouten</strong>: correct gebruik van systemen</li>
-          <li><strong>Lagere kosten</strong>: zuiniger rijden, minder schades</li>
-          <li><strong>Compliance</strong>: correcte procedures kennen</li>
+          <li>
+            <strong>Ritregistratie</strong>: volledig automatisch via chauffeur-app + API
+          </li>
+          <li>
+            <strong>Documentherinneringen</strong>: automatische e-mails 30/14/7 dagen voor verloop
+          </li>
+          <li>
+            <strong>Rapportages</strong>: dagelijkse/wekelijkse samenvattingen automatisch 
+            in uw inbox
+          </li>
+          <li>
+            <strong>Synchronisatie-alerts</strong>: direct melding bij problemen
+          </li>
+          <li>
+            <strong>Chauffeur-onboarding</strong>: gestandaardiseerd proces met checklists
+          </li>
         </ul>
+
+        <h3>Wat Menselijke Aandacht Vereist</h3>
         
-        <h3>Training voor Ritregistratie</h3>
+        <ul>
+          <li>
+            <strong>Personeelsbeslissingen</strong>: aannemen, trainen, feedback geven
+          </li>
+          <li>
+            <strong>Strategische keuzes</strong>: uitbreiden, specialiseren, investeren
+          </li>
+          <li>
+            <strong>Klantrelaties</strong>: grote accounts, klachtenafhandeling
+          </li>
+          <li>
+            <strong>Probleemoplossing</strong>: complexe issues die context vereisen
+          </li>
+        </ul>
+
+        <h3>Tijdswinst Berekenen</h3>
         
         <p>
-          Bij APEX Tracker is de training minimaal: de app werkt met één grote knop. 
-          Chauffeurs leren het systeem in minder dan 5 minuten.
+          Stel dat automatisering u 10 uur per week bespaart. Bij een fleet manager-uurloon 
+          van €25 is dat €250/week = €1.000/maand aan besparing. Meer dan genoeg om goede 
+          software te financieren.
         </p>
       </section>
 
       <ArticleCTA variant="default" />
 
       <section id="conclusie">
-        <h2>Conclusie</h2>
+        <h2>Meer Tips: Documentbeheer en Personeelsbeheer</h2>
+        
+        <h3>Tip 4: Proactief Documentbeheer</h3>
+        
+        <ul>
+          <li>
+            Digitaliseer alle documenten (scan/foto) en bewaar ze centraal
+          </li>
+          <li>
+            Registreer verloopdata en stel automatische herinneringen in
+          </li>
+          <li>
+            Plan verlengingen 2 maanden vooruit (buffer voor vertragingen)
+          </li>
+          <li>
+            Ken de procedure voor elk document: waar aanvragen, kosten, doorlooptijd
+          </li>
+        </ul>
+
+        <h3>Tip 5: Investeer in Uw Team</h3>
+        
+        <ul>
+          <li>
+            <strong>Eenvoudige tools</strong>: chauffeurs moeten systemen kunnen gebruiken 
+            zonder IT-opleiding
+          </li>
+          <li>
+            <strong>Snelle onboarding</strong>: nieuwe chauffeur operationeel in &lt;1 uur
+          </li>
+          <li>
+            <strong>Duidelijke communicatie</strong>: één kanaal voor belangrijke updates
+          </li>
+          <li>
+            <strong>Feedback loop</strong>: luister naar chauffeurs, zij zien wat werkt 
+            en niet werkt
+          </li>
+        </ul>
+
+        <h3>Conclusie</h3>
         
         <p>
-          Succesvol fleet management draait om drie pijlers: centralisatie, automatisering en training. 
-          Door te investeren in de juiste tools en processen, kunt u uw bedrijf efficiënter runnen, 
-          kosten verlagen en stress verminderen.
+          Succesvol vlootbeheer draait om drie pijlers: centralisatie (één bron van waarheid), 
+          automatisering (focus op waar u waarde toevoegt), en mensen (uw team is uw bedrijf).
         </p>
         
         <p>
-          APEX Tracker biedt een complete oplossing voor Belgische taxibedrijven, 
-          met focus op <Link to="/chiron-taxi-software">automatische Chiron-registratie</Link> en 
-          een intuïtief manager dashboard.
+          De beste fleet managers die we kennen, besteden geen uren aan administratie. 
+          Ze hebben systemen die dat voor hen doen, zodat zij kunnen focussen op groei, 
+          kwaliteit en hun team.
+        </p>
+        
+        <p>
+          Lees meer over <Link to="/blog/automatische-ritregistratie-voordelen">automatische 
+          ritregistratie</Link> of hoe u <Link to="/blog/chiron-boetes-vermijden">boetes 
+          kunt vermijden</Link>.
         </p>
       </section>
     </ArticleLayout>

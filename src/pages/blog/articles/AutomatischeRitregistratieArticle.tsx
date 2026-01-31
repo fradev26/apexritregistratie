@@ -33,155 +33,327 @@ const AutomatischeRitregistratieArticle = () => {
       <TableOfContents items={tocItems} />
 
       <p>
-        In de wereld van taxivervoer is tijd letterlijk geld. Elke minuut die u besteedt aan administratie, 
-        is een minuut die u niet kunt gebruiken voor het uitvoeren van ritten. Automatische ritregistratie 
-        biedt een oplossing die niet alleen tijd bespaart, maar ook fouten elimineert en compliance garandeert.
+        De Vlaamse taxiwetgeving vereist dat elke rit wordt geregistreerd bij Chiron. 
+        Voor taxibedrijven betekent dit een keuze: handmatig invoeren (met alle risico's van dien) 
+        of automatiseren. In dit artikel analyseren we beide opties objectief en laten we zien 
+        waarom de keuze voor automatisering — mits goed geïmplementeerd — vaak de verstandigste is.
       </p>
 
       <section id="handmatig-vs-automatisch">
-        <h2>Handmatige vs. Automatische Registratie</h2>
+        <h2>De Dagelijkse Realiteit: Handmatig vs. Automatisch</h2>
         
         <p>
-          Veel taxibedrijven werken nog steeds met handmatige registratie: na elke rit worden de gegevens 
-          handmatig ingevoerd in het Chiron-systeem. Dit proces is niet alleen tijdrovend, maar ook foutgevoelig.
+          Laten we beginnen met een eerlijke vergelijking van hoe beide workflows er in de praktijk uitzien.
+        </p>
+
+        <h3>Workflow bij Handmatige Registratie</h3>
+        
+        <p>
+          Een typische dag voor een chauffeur die handmatig registreert:
         </p>
         
-        <h3>Problemen met Handmatige Registratie</h3>
+        <ol>
+          <li>
+            <strong>Tijdens elke rit</strong>: chauffeur noteert (mentaal of op papier) starttijd, 
+            startadres, klant, bedrag
+          </li>
+          <li>
+            <strong>Tussen ritten door</strong>: idealiter direct invoeren in het systeem, maar 
+            vaak ontbreekt de tijd of het gemak
+          </li>
+          <li>
+            <strong>Na de dienst</strong>: alle ritten van die dag invoeren in het Chiron-portaal 
+            of een tussenliggend systeem. Gemiddeld 2-3 minuten per rit.
+          </li>
+          <li>
+            <strong>Wekelijks</strong>: manager controleert of alle ritten zijn ingevoerd, 
+            achterhaalt ontbrekende registraties
+          </li>
+        </ol>
+        
+        <p>
+          <strong>Typische problemen die we zien:</strong>
+        </p>
         
         <ul>
-          <li><strong>Tijdsverlies</strong>: 10-15 minuten per rit voor correcte invoer</li>
-          <li><strong>Menselijke fouten</strong>: verkeerde tijden, locaties of bedragen</li>
-          <li><strong>Vergeten ritten</strong>: vooral aan het einde van drukke diensten</li>
-          <li><strong>Dubbele invoer</strong>: of juist ontbrekende registraties</li>
-          <li><strong>Stress</strong>: constante angst voor controles</li>
+          <li>Vergeten ritten, vooral korte ritten of ritten aan het einde van een drukke dienst</li>
+          <li>Geschatte tijden ("het was rond 14:30, denk ik")</li>
+          <li>Verkeerde adressen (straatnaam fout gespeld, huisnummer vergeten)</li>
+          <li>Gekopieerde gegevens van vorige ritten (copy-paste fouten)</li>
+          <li>Stress en frustratie bij chauffeurs die "nog even" moeten administreren</li>
         </ul>
+
+        <h3>Workflow bij Automatische Registratie</h3>
         
-        <h3>Voordelen van Automatische Registratie</h3>
+        <p>
+          Dezelfde dag voor een chauffeur met automatische registratie:
+        </p>
         
-        <ul>
-          <li><strong>Real-time</strong>: gegevens worden direct vastgelegd</li>
-          <li><strong>Foutloos</strong>: GPS en systeem doen het werk</li>
-          <li><strong>Compleet</strong>: elke rit wordt geregistreerd</li>
-          <li><strong>Tijdbesparend</strong>: geen administratie na werktijd</li>
-          <li><strong>Compliance-proof</strong>: altijd klaar voor controle</li>
-        </ul>
+        <ol>
+          <li>
+            <strong>Start dienst</strong>: app openen, inloggen (eenmalig per dag)
+          </li>
+          <li>
+            <strong>Bij elke rit</strong>: tik op START voordat u wegrijdt
+          </li>
+          <li>
+            <strong>Tijdens de rit</strong>: GPS-tracking loopt automatisch op de achtergrond
+          </li>
+          <li>
+            <strong>Einde rit</strong>: tik op STOP, eventueel bedrag invoeren
+          </li>
+          <li>
+            <strong>Klaar</strong>: geen nawerk, geen administratie aan het einde van de dag
+          </li>
+        </ol>
+        
+        <p>
+          De chauffeur besteedt letterlijk 5 seconden per rit aan registratie. Al het andere 
+          gebeurt automatisch.
+        </p>
+
+        <h3>Objectieve Vergelijking</h3>
+        
+        <table className="w-full border-collapse my-6">
+          <thead>
+            <tr className="border-b">
+              <th className="text-left py-2">Aspect</th>
+              <th className="text-left py-2">Handmatig</th>
+              <th className="text-left py-2">Automatisch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b">
+              <td className="py-2">Tijd per rit</td>
+              <td className="py-2">2-3 minuten</td>
+              <td className="py-2">5 seconden</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Nauwkeurigheid locatie</td>
+              <td className="py-2">Geschat adres</td>
+              <td className="py-2">GPS-coördinaten</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Nauwkeurigheid tijd</td>
+              <td className="py-2">±5-15 minuten</td>
+              <td className="py-2">Op de seconde</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Kans op vergeten rit</td>
+              <td className="py-2">5-10%</td>
+              <td className="py-2">~0%</td>
+            </tr>
+            <tr className="border-b">
+              <td className="py-2">Nawerk nodig</td>
+              <td className="py-2">Dagelijks</td>
+              <td className="py-2">Geen</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
       <ArticleCTA variant="minimal" />
 
       <section id="voordeel-1">
-        <h2>Voordeel 1: Tijdsbesparing van 4+ Uur per Week</h2>
+        <h2>Voordeel 1: Concrete Tijdsbesparing</h2>
         
         <p>
-          Uit onderzoek onder onze klanten blijkt dat de gemiddelde taxichauffeur <strong>4 tot 6 uur per week</strong> 
-          besteedt aan administratieve taken gerelateerd aan ritregistratie. Met automatische registratie 
-          wordt dit teruggebracht naar <strong>vrijwel nul</strong>.
+          Laten we de tijdsbesparing becijferen met realistische aannames.
+        </p>
+
+        <h3>Berekening voor een Typisch Taxibedrijf</h3>
+        
+        <p>
+          <strong>Uitgangspunten:</strong>
         </p>
         
-        <h3>Hoe Werkt Het in de Praktijk?</h3>
-        
-        <ol>
-          <li><strong>Start rit</strong>: Chauffeur tikt op de grote START-knop</li>
-          <li><strong>Tijdens de rit</strong>: GPS-tracking loopt automatisch</li>
-          <li><strong>Einde rit</strong>: Chauffeur tikt op STOP</li>
-          <li><strong>Klaar</strong>: Alle gegevens worden automatisch naar Chiron gestuurd</li>
-        </ol>
+        <ul>
+          <li>5 voertuigen in de vloot</li>
+          <li>Gemiddeld 15 ritten per voertuig per dag</li>
+          <li>6 werkdagen per week</li>
+          <li>Handmatige invoer: 2,5 minuten per rit</li>
+        </ul>
         
         <p>
-          Dit betekent dat uw chauffeurs zich kunnen focussen op wat ze het beste doen: rijden en klanten bedienen. 
-          De administratie regelt het systeem.
+          <strong>Wekelijkse administratietijd bij handmatige registratie:</strong>
         </p>
         
-        <h3>Rekenvoorbeeld</h3>
+        <ul>
+          <li>15 ritten × 5 voertuigen × 6 dagen = 450 ritten per week</li>
+          <li>450 ritten × 2,5 minuten = 1.125 minuten = <strong>18,75 uur per week</strong></li>
+        </ul>
         
         <p>
-          Stel: u heeft 5 chauffeurs die elk 4 uur per week besparen. Dat is <strong>20 uur per week</strong>, 
-          oftewel <strong>80+ uur per maand</strong>. Tegen een gemiddeld uurloon van €20 bespaart u 
-          <strong>€1.600 per maand</strong> aan administratiekosten.
+          <strong>Wekelijkse administratietijd bij automatische registratie:</strong>
+        </p>
+        
+        <ul>
+          <li>450 ritten × 5 seconden = 2.250 seconden = <strong>37,5 minuten per week</strong></li>
+        </ul>
+        
+        <p>
+          <strong>Netto besparing: ruim 18 uur per week</strong>, oftewel bijna 80 uur per maand.
+        </p>
+
+        <h3>Wat Betekent Dit in Euro's?</h3>
+        
+        <p>
+          Als we deze uren waarderen tegen het minimumloon voor administratief werk (±€15/uur):
+        </p>
+        
+        <ul>
+          <li>80 uur × €15 = <strong>€1.200 per maand aan "verborgen" administratiekosten</strong></li>
+        </ul>
+        
+        <p>
+          Bij grotere vloten of drukke seizoenen lopen deze bedragen nog verder op. En dan hebben 
+          we het nog niet over de tijd die de manager besteedt aan controle en correcties.
         </p>
       </section>
 
       <section id="voordeel-2">
-        <h2>Voordeel 2: 100% Compliance, 0% Boetes</h2>
+        <h2>Voordeel 2: Compliance Zonder Zorgen</h2>
         
         <p>
-          De grootste angst van veel taxibedrijfseigenaren is een controle door de inspectie. 
-          Worden alle ritten correct geregistreerd? Zijn er geen fouten? Met automatische registratie 
-          verdwijnt deze angst volledig.
+          De Chiron-wetgeving vereist real-time registratie met nauwkeurige gegevens. 
+          Handmatige invoer maakt dit technisch onmogelijk — u kunt niet "real-time" 
+          invoeren wat u uren later pas typt.
         </p>
-        
+
         <h3>Waarom Automatisch = Compliant?</h3>
         
         <ul>
-          <li><strong>Elke rit wordt geregistreerd</strong>: het systeem kan niet "vergeten"</li>
-          <li><strong>GPS-precisie</strong>: exacte locaties, geen schattingen</li>
-          <li><strong>Tijdsregistratie op de seconde</strong>: geen afrondingsfouten</li>
-          <li><strong>Automatische validatie</strong>: fouten worden vooraf gecorrigeerd</li>
+          <li>
+            <strong>Timestamping op het moment van actie</strong>: wanneer de chauffeur op START 
+            tikt, wordt dat exacte moment vastgelegd — niet een schatting achteraf
+          </li>
+          <li>
+            <strong>GPS-precisie</strong>: coördinaten worden automatisch vastgelegd door de 
+            smartphone, met een nauwkeurigheid van enkele meters
+          </li>
+          <li>
+            <strong>Geen "vergeten" ritten</strong>: het systeem registreert elke rit die wordt 
+            gestart, ongeacht hoe druk het is
+          </li>
+          <li>
+            <strong>Validatie vóór verzending</strong>: het systeem controleert of alle verplichte 
+            velden zijn ingevuld voordat de data naar Chiron gaat
+          </li>
+        </ul>
+
+        <h3>Resultaat bij Controles</h3>
+        
+        <p>
+          Bij een inspectie vraagt de controleur uw Chiron-registraties op en vergelijkt deze 
+          met eigen waarnemingen. Met automatische registratie:
+        </p>
+        
+        <ul>
+          <li>Alle ritten zijn aanwezig</li>
+          <li>Tijdstippen kloppen exact</li>
+          <li>Locaties zijn verifieerbaar</li>
+          <li>Er zijn geen "gaten" in de administratie</li>
         </ul>
         
         <p>
-          Bij APEX Tracker klanten hebben we tot op heden <strong>0 sancties</strong> gezien bij controles. 
-          Niet omdat er geen controles zijn, maar omdat het systeem perfect werkt.
-        </p>
-        
-        <p>
-          Lees meer over de risico's van niet-compliance op onze <Link to="/chiron-boetes-taxi">Chiron Boetes pagina</Link>.
+          Het resultaat: een vlotte controle zonder sancties, en een inspecteur die snel 
+          door kan naar het volgende bedrijf.
         </p>
       </section>
 
       <section id="voordeel-3">
-        <h2>Voordeel 3: Werkt Ook Offline</h2>
+        <h2>Voordeel 3: Betrouwbaarheid in Alle Omstandigheden</h2>
         
         <p>
-          Een veelgehoorde zorg is: "Wat als er geen internetverbinding is?" Dit is vooral relevant 
-          in tunnels, parkeergarages, of in landelijke gebieden met slechte dekking.
+          Een veelgehoorde zorg: "Wat als er geen internet is?" Dit is een terechte vraag, 
+          want taxichauffeurs rijden regelmatig door tunnels, parkeergarages, of gebieden 
+          met slechte dekking.
+        </p>
+
+        <h3>Hoe Offline-Modus Werkt</h3>
+        
+        <p>
+          Goede ritregistratiesoftware is ontworpen voor real-world omstandigheden:
         </p>
         
-        <h3>De Offline-Modus van APEX Tracker</h3>
+        <ol>
+          <li>
+            <strong>Lokale opslag</strong>: alle ritgegevens worden eerst op het toestel 
+            opgeslagen, niet direct naar de cloud
+          </li>
+          <li>
+            <strong>GPS blijft werken</strong>: locatiebepaling vereist geen internetverbinding, 
+            alleen GPS-satellieten
+          </li>
+          <li>
+            <strong>Automatische synchronisatie</strong>: zodra er weer verbinding is, worden 
+            alle opgeslagen ritten automatisch verstuurd
+          </li>
+          <li>
+            <strong>Wachtrij-mechanisme</strong>: bij langdurige storingen blijven ritten 
+            tot 72 uur in de wachtrij
+          </li>
+        </ol>
+
+        <h3>Wat als de Chiron API Zelf Onbereikbaar Is?</h3>
         
         <p>
-          APEX Tracker is ontworpen met offline-functionaliteit als kernfunctie:
+          Ook de overheids-API kan tijdelijk offline zijn (onderhoud, storingen). 
+          Betrouwbare software handelt dit automatisch af:
         </p>
         
         <ul>
-          <li><strong>Lokale opslag</strong>: alle ritgegevens worden op het toestel opgeslagen</li>
-          <li><strong>GPS blijft werken</strong>: locatietracking vereist geen internet</li>
-          <li><strong>Automatische sync</strong>: zodra er weer verbinding is, worden alle gegevens verstuurd</li>
-          <li><strong>72-uur wachtrij</strong>: zelfs bij langdurige storingen gaan geen gegevens verloren</li>
+          <li>Ritten worden lokaal opgeslagen</li>
+          <li>Het systeem blijft periodiek proberen te synchroniseren</li>
+          <li>Manager ontvangt melding bij langdurige storingen</li>
+          <li>Zodra de API weer online is, worden alle ritten alsnog verstuurd</li>
         </ul>
         
         <p>
-          Dit betekent dat uw chauffeurs gewoon kunnen blijven werken, ongeacht de internetverbinding. 
-          Het systeem zorgt ervoor dat alle gegevens uiteindelijk correct worden geregistreerd.
+          Dit "retry-mechanisme" is cruciaal: u hoeft niets handmatig te doen, 
+          het systeem lost het zelf op.
         </p>
       </section>
 
       <ArticleCTA variant="default" />
 
       <section id="conclusie">
-        <h2>Conclusie: Automatisering is de Toekomst</h2>
+        <h2>Conclusie: Wanneer Wel en Niet Automatiseren?</h2>
         
         <p>
-          De voordelen van automatische ritregistratie zijn duidelijk:
+          Automatische ritregistratie is niet voor elk bedrijf de juiste keuze. 
+          Hier is een eerlijke afweging:
         </p>
+
+        <h3>Automatisering is de Beste Keuze Als:</h3>
         
         <ul>
-          <li><strong>Tijdsbesparing</strong>: 4+ uur per week per chauffeur</li>
-          <li><strong>Kostenbesparing</strong>: geen boetes, minder administratiekosten</li>
-          <li><strong>Gemoedsrust</strong>: altijd compliant, altijd klaar voor controle</li>
-          <li><strong>Betrouwbaarheid</strong>: werkt offline, synchroniseert automatisch</li>
-          <li><strong>Eenvoud</strong>: één knop voor de chauffeur</li>
+          <li>U meer dan 5 ritten per dag uitvoert</li>
+          <li>U waarde hecht aan nauwkeurige, betrouwbare registratie</li>
+          <li>U uw chauffeurs wilt ontlasten van administratie</li>
+          <li>U gemoedsrust wilt bij controles</li>
+          <li>U de ROI van software-investeringen begrijpt</li>
+        </ul>
+
+        <h3>Handmatige Registratie Kan Volstaan Als:</h3>
+        
+        <ul>
+          <li>U zeer weinig ritten uitvoert (1-2 per dag)</li>
+          <li>U zelf chauffeur én administrateur bent</li>
+          <li>U disciplinair genoeg bent om elke rit direct te registreren</li>
         </ul>
         
         <p>
-          De vraag is niet óf u moet automatiseren, maar wanneer. En het antwoord is: vandaag. 
-          Elke dag dat u nog handmatig registreert, kost u tijd, geld en brengt risico's met zich mee.
+          Voor de overgrote meerderheid van Vlaamse taxibedrijven biedt automatisering 
+          duidelijke voordelen: tijdsbesparing, kostenbesparing, betrouwbaarheid en compliance. 
+          De investering verdient zichzelf terug binnen enkele maanden — of bij de eerste 
+          vermeden boete.
         </p>
         
         <p>
-          Ontdek hoe APEX Tracker uw ritregistratie kan automatiseren op onze 
-          <Link to="/chiron-taxi-software">Chiron Taxi Software pagina</Link> of 
-          <Link to="/chiron-ritregistratie">lees meer over Chiron Ritregistratie</Link>.
+          Meer weten over hoe automatische registratie werkt? Lees onze 
+          <Link to="/blog/chiron-api-integratie-gids">technische gids</Link> of bekijk 
+          hoe u <Link to="/blog/chiron-boetes-vermijden">boetes kunt vermijden</Link>.
         </p>
       </section>
     </ArticleLayout>
