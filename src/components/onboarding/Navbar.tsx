@@ -38,6 +38,7 @@ const Navbar = ({ onScrollToSection }: NavbarProps) => {
     { label: t('navbar.howItWorks'), sectionId: 'how-it-works' },
     { label: t('navbar.pricing'), sectionId: 'pricing' },
     { label: t('navbar.faq'), sectionId: 'faq' },
+    { label: t('navbar.knowledgeBase'), href: '/blog' },
     { label: t('navbar.contact'), href: '/contact' },
   ];
 

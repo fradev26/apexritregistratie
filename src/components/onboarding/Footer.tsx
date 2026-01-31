@@ -99,6 +99,45 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </div>
         </div>
 
+        {/* Kennisbank Section */}
+        <div className="mt-6 pt-6 border-t border-border/30">
+          <h4 className="text-sm font-semibold text-foreground mb-3">
+            {t('footer.knowledgeBase', 'Kennisbank')}
+          </h4>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+            <Link 
+              to="/blog/chiron-wetgeving" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.blogLinks.legislation', 'Chiron Wetgeving')}
+            </Link>
+            <Link 
+              to="/blog/automatische-ritregistratie" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.blogLinks.automation', 'Automatische Registratie')}
+            </Link>
+            <Link 
+              to="/blog/boetes-vermijden" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.blogLinks.fines', 'Boetes Vermijden')}
+            </Link>
+            <Link 
+              to="/blog/compliance-vlaanderen" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              {t('footer.blogLinks.compliance', 'Compliance Vlaanderen')}
+            </Link>
+            <Link 
+              to="/blog" 
+              className="text-primary font-medium hover:underline transition-colors"
+            >
+              {t('footer.blogLinks.viewAll', 'Alle artikelen →')}
+            </Link>
+          </div>
+        </div>
+
         {/* Copyright and Legal Links */}
         <div className="mt-6 pt-6 border-t border-border/30 text-center space-y-4">
           <div className="flex flex-wrap justify-center gap-4 text-sm">
@@ -145,28 +184,10 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
               {t('footer.status')}
             </Link>
             <Link 
-              to="/chiron-taxi-software" 
+              to="/blog" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              Chiron Software
-            </Link>
-            <Link 
-              to="/chiron-ritregistratie" 
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              Chiron Ritregistratie
-            </Link>
-            <Link 
-              to="/chiron-ready-taxi" 
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              Chiron Ready
-            </Link>
-            <Link 
-              to="/chiron-wetgeving" 
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              {t('footer.chiron')}
+              {t('navbar.knowledgeBase', 'Kennisbank')}
             </Link>
             <button
               onClick={showCookieConsentBanner}
