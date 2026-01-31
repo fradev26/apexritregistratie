@@ -280,10 +280,35 @@
     "howItWorks": "Comment ça marche",
     "pricing": "Tarifs",
     "faq": "FAQ",
+    "knowledgeBase": "Base de Connaissances",
     "contact": "Contact",
     "login": "Connexion",
     "managerLogin": "Tableau de bord Manager",
     "driverLogin": "Application Chauffeur"
+  },
+  "footer": {
+    "ctaTitle": "Prêt à commencer ?",
+    "registerNow": "S'inscrire maintenant",
+    "contactUs": "Nous contacter",
+    "belgianCompany": "Une entreprise belge",
+    "contact": "Contact",
+    "terms": "Conditions Générales",
+    "privacy": "Politique de Confidentialité",
+    "cookies": "Politique des Cookies",
+    "sla": "SLA",
+    "dpa": "Accord de Traitement des Données",
+    "status": "Statut",
+    "chiron": "Législation Chiron",
+    "cookiePrefs": "Préférences cookies",
+    "copyright": "Tous droits réservés.",
+    "knowledgeBase": "Base de Connaissances",
+    "blogLinks": {
+      "legislation": "Législation Chiron",
+      "automation": "Enregistrement Automatique",
+      "fines": "Éviter les Amendes",
+      "compliance": "Compliance Flandre",
+      "viewAll": "Tous les articles →"
+    }
   },
   "inspection": {
     "title": "Que se passe-t-il lors d'un contrôle ?",
@@ -538,32 +563,40 @@
     "subtitle": "Tout ce que vous devez savoir sur APEX Tracker",
     "items": [
       {
+        "question": "Chiron est-il obligatoire pour toutes les entreprises de taxi en Belgique ?",
+        "answer": "Oui, chaque exploitant de taxi flamand est légalement tenu d'enregistrer les trajets via l'API Chiron. Ceci est stipulé dans le décret flamand relatif au transport individuel rémunéré de personnes. Le non-respect peut entraîner des amendes de 250€-500€ par infraction et même la suspension de votre licence d'exploitation."
+      },
+      {
+        "question": "Comment fonctionne l'enregistrement automatique avec APEX Tracker ?",
+        "answer": "APEX Tracker automatise entièrement votre enregistrement Chiron légal. Les chauffeurs appuient uniquement sur START et STOP — nous faisons le reste. Chaque trajet est envoyé à l'API Chiron en temps réel avec toutes les données requises : horodatages, coordonnées GPS, détails du véhicule et du chauffeur. Pas de saisie manuelle, pas d'erreurs."
+      },
+      {
+        "question": "Quels sont les risques d'un enregistrement Chiron incorrect ?",
+        "answer": "Des enregistrements Chiron incorrects ou manquants peuvent avoir des conséquences graves : amendes administratives de 250€-500€ par infraction, suspension temporaire ou permanente de votre licence d'exploitation, atteinte à la réputation lors des contrôles, et correspondance chronophage avec les autorités. Avec APEX Tracker, vous éliminez complètement ces risques."
+      },
+      {
         "question": "Pourquoi le prix par véhicule est-il plus avantageux que le prix par chauffeur ?",
         "answer": "Avec APEX Tracker, vous payez un montant fixe par véhicule, quel que soit le nombre de chauffeurs qui l'utilisent. C'est plus rentable pour les entreprises avec des chauffeurs en rotation ou plusieurs équipes. Avec les systèmes qui facturent par chauffeur, vos coûts augmentent avec chaque chauffeur supplémentaire — pas avec nous. Un véhicule avec 3 chauffeurs ? Vous payez le même prix qu'avec 1 chauffeur."
       },
       {
-        "question": "L'enregistrement des trajets via Chiron est-il obligatoire ?",
-        "answer": "Oui, chaque exploitant de taxi flamand est légalement tenu d'enregistrer les trajets via l'API Chiron. Ceci est stipulé dans le décret flamand relatif au transport individuel rémunéré de personnes."
+        "question": "Puis-je essayer APEX Tracker gratuitement ?",
+        "answer": "Oui ! Vous bénéficiez de 7 jours d'accès complet gratuit à APEX Tracker. Aucune information de paiement requise pour commencer. Pendant la période d'essai, vous pouvez tester toutes les fonctionnalités : enregistrement Chiron automatique, tableau de bord manager, application chauffeur et notre support personnel."
+      },
+      {
+        "question": "APEX Tracker fonctionne-t-il hors ligne ?",
+        "answer": "Oui, l'application chauffeur APEX Tracker fonctionne entièrement hors ligne. Les trajets sont stockés localement sur l'appareil avec horodatage et coordonnées GPS. Dès qu'il y a une connexion, tous les trajets en attente sont automatiquement envoyés à Chiron dans le bon ordre. Aucune donnée n'est perdue, même dans les tunnels ou les parkings."
+      },
+      {
+        "question": "Combien coûte le logiciel Chiron par mois ?",
+        "answer": "APEX Tracker propose un tarif mensuel transparent par véhicule : 69,95€ pour 1 véhicule, 59,95€ chacun pour 2-5 véhicules, 49,95€ pour 6-10 véhicules, et 39,95€ pour 11+ véhicules. Chauffeurs illimités par véhicule inclus, pas de frais cachés !"
       },
       {
         "question": "La mise en place d'APEX Tracker prend-elle beaucoup de temps ?",
-        "answer": "La configuration consiste en quelques étapes simples : inscription, liaison API et ajout de véhicules et de chauffeurs. Nous vous guidons à chaque étape et sommes prêts à vous aider."
-      },
-      {
-        "question": "Combien coûte APEX Tracker ?",
-        "answer": "APEX Tracker fonctionne avec un abonnement mensuel par véhicule. Le prix de base est de 69,95€ HT par véhicule. Pour plusieurs véhicules, des remises échelonnées s'appliquent : 2-5 véhicules 59,95€, 6-10 véhicules 49,95€, et 11+ véhicules 39,95€ par véhicule. Chauffeurs illimités par véhicule sans frais supplémentaires !"
-      },
-      {
-        "question": "Y a-t-il des frais cachés ?",
-        "answer": "Non, avec APEX Tracker il n'y a pas de frais cachés. Le prix que vous voyez est le prix que vous payez. Pas de frais supplémentaires pour plusieurs chauffeurs, pas de frais d'installation, pas de surprises."
+        "answer": "La configuration est simple et prend environ 15 minutes en moyenne. Vous vous inscrivez, entrez vos identifiants API Chiron, ajoutez vos véhicules et chauffeurs, et vous êtes prêt. Nous vous guidons à chaque étape et sommes disponibles pour le support par téléphone ou e-mail."
       },
       {
         "question": "Mes données sont-elles sécurisées ?",
-        "answer": "Absolument. Nous utilisons un chiffrement de niveau bancaire (AES-256) et respectons toutes les exigences RGPD. Vos données sont stockées dans des centres de données européens sécurisés."
-      },
-      {
-        "question": "Que se passe-t-il s'il n'y a pas de connexion Internet ?",
-        "answer": "L'application APEX Tracker fonctionne entièrement hors ligne. Les trajets sont stockés localement sur l'appareil du chauffeur et synchronisés automatiquement dès que la connexion est rétablie."
+        "answer": "Absolument. Nous utilisons un chiffrement de niveau bancaire (AES-256) et respectons toutes les exigences RGPD. Vos données sont stockées dans des centres de données européens sécurisés. Nous ne partageons jamais vos données avec des tiers sans votre consentement."
       },
       {
         "question": "Que se passe-t-il si l'API Chiron est indisponible ?",
@@ -571,11 +604,7 @@
       },
       {
         "question": "Qui est responsable en cas d'erreur d'enregistrement ?",
-        "answer": "APEX Tracker valide toutes les données de trajet avant de les envoyer à Chiron. Nous offrons un SLA de disponibilité de 99,5% avec crédit de service en cas de sous-performance. Nos conditions de responsabilité complètes se trouvent dans nos Conditions Générales et notre SLA."
-      },
-      {
-        "question": "Que se passe-t-il si un chauffeur enregistre un trajet hors ligne ?",
-        "answer": "Les trajets démarrés ou terminés hors ligne sont stockés localement avec horodatage et coordonnées GPS. Dès que le chauffeur est de nouveau en ligne, tous les trajets en attente sont automatiquement envoyés à Chiron dans le bon ordre."
+        "answer": "APEX Tracker valide toutes les données de trajet avant de les envoyer à Chiron. Nous offrons un SLA de disponibilité de 99,5% avec crédit de service en cas de sous-performance. Vous êtes responsable des identifiants API corrects et de la formation de vos chauffeurs. Nos conditions de responsabilité complètes se trouvent dans nos Conditions Générales et notre SLA."
       },
       {
         "question": "Combien de temps mes données sont-elles conservées ?",
@@ -1957,6 +1986,92 @@
       "koppelingDesc": "Comment fonctionne l'intégration API ?",
       "wetgeving": "Législation Chiron",
       "wetgevingDesc": "Exigences légales expliquées"
+    }
+  },
+  "blog": {
+    "meta": {
+      "title": "Base de Connaissances - Enregistrement Trajet Chiron | APEX Tracker",
+      "description": "Tout sur l'enregistrement Chiron, la conformité taxi et la gestion de flotte. Conseils pratiques et guides pour les entreprises de taxi belges."
+    },
+    "hero": {
+      "badge": "Base de Connaissances",
+      "title": "Base de Connaissances Chiron",
+      "subtitle": "Conseils pratiques, guides et bonnes pratiques pour les entreprises de taxi. Tout ce que vous devez savoir sur la conformité Chiron."
+    },
+    "featured": "À la une",
+    "minRead": "min de lecture",
+    "readMore": "Lire la suite",
+    "backToOverview": "Retour à l'aperçu",
+    "toc": { "title": "Dans cet article" },
+    "sections": {
+      "featured": "Articles à la une",
+      "allArticles": "Tous les articles"
+    },
+    "related": { "title": "Articles connexes" },
+    "relatedPages": { "title": "Pages connexes" },
+    "cta": {
+      "title": "Prêt à démarrer l'enregistrement Chiron automatique ?",
+      "subtitle": "Essayez APEX Tracker gratuitement pendant 7 jours. Sans informations de paiement.",
+      "sectionTitle": "Prêt à commencer ?",
+      "sectionSubtitle": "Découvrez comment APEX Tracker automatise votre enregistrement et vous rend conforme.",
+      "startFree": "Démarrer l'essai gratuit",
+      "callUs": "Appelez-nous",
+      "learnMore": "En savoir plus",
+      "miniText": "Vous voulez en savoir plus sur l'enregistrement Chiron automatique ?",
+      "boxTitle": "Besoin d'un enregistrement Chiron automatique ?",
+      "boxSubtitle": "APEX Tracker automatise entièrement votre enregistrement légal."
+    },
+    "articles": {
+      "chironWetgeving": {
+        "title": "Législation Chiron 2024 : Tout Ce Que Vous Devez Savoir",
+        "description": "Guide complet sur la législation Chiron flamande. Obligations, sanctions et comment rester conforme.",
+        "toc": { "whatIs": "Qu'est-ce que Chiron ?", "legalFramework": "Cadre légal", "obligations": "Obligations", "sanctions": "Sanctions", "solution": "La solution" }
+      },
+      "automatischeRitregistratie": {
+        "title": "7 Avantages de l'Enregistrement Automatique",
+        "description": "Découvrez pourquoi l'enregistrement Chiron automatique économise du temps et élimine les erreurs.",
+        "toc": { "comparison": "Manuel vs. Automatique", "benefit1": "Gain de temps", "benefit2": "100% Conforme", "benefit3": "Mode hors ligne", "conclusion": "Conclusion" }
+      },
+      "boetesVermijden": {
+        "title": "Éviter les Amendes Chiron : Guide Complet",
+        "description": "Apprenez quelles amendes existent et comment les éviter avec la bonne approche.",
+        "toc": { "overview": "Aperçu des amendes", "commonViolations": "Infractions courantes", "prevention": "Prévention", "inspection": "Lors d'un contrôle", "solution": "La solution" }
+      },
+      "fleetManagement": {
+        "title": "Conseils de Gestion de Flotte pour Taxis",
+        "description": "Conseils pratiques : centralisez les informations, automatisez les processus et formez votre équipe.",
+        "toc": { "challenges": "Défis", "tip1": "Centraliser", "tip2": "Automatiser", "tip3": "Formation", "conclusion": "Conclusion" }
+      },
+      "apiIntegratie": {
+        "title": "Intégration API Chiron : Guide Technique",
+        "description": "Guide technique pour développeurs : authentification, endpoints et gestion des erreurs.",
+        "toc": { "whatIsApi": "Qu'est-ce que l'API ?", "chironApi": "Enregistrement trajet", "implementation": "Implémentation", "errorHandling": "Gestion des erreurs", "bestPractices": "Bonnes pratiques" }
+      },
+      "complianceVlaanderen": {
+        "title": "Conformité Taxi Flandre : Checklist",
+        "description": "Checklist complète : toutes les exigences pour exploitants, chauffeurs et véhicules.",
+        "toc": { "overview": "Aperçu", "checklist": "Checklist", "documents": "Documents", "tips": "Conseils" }
+      },
+      "veelgemaakteFouten": {
+        "title": "10 Erreurs Courantes d'Enregistrement Chiron",
+        "description": "Évitez ces erreurs courantes qui mènent aux amendes et problèmes de conformité.",
+        "toc": { "error1": "Saisie ultérieure", "error2": "Mauvais identifiants", "error3": "Pas de stratégie hors ligne", "error4": "Données incomplètes", "error5": "Pas de monitoring" }
+      },
+      "bestPractices": {
+        "title": "Bonnes Pratiques d'Enregistrement",
+        "description": "Conseils pratiques pour chauffeurs et managers pour enregistrer chaque trajet correctement.",
+        "toc": { "forDrivers": "Pour les chauffeurs", "forManagers": "Pour les managers", "dailyRoutine": "Routine quotidienne" }
+      },
+      "controleVoorbereiden": {
+        "title": "Contrôle Chiron : Comment Se Préparer ?",
+        "description": "Tout sur les inspections taxi : préparation, procédure et que faire après.",
+        "toc": { "whatToExpect": "À quoi s'attendre", "preparation": "Préparation", "during": "Pendant le contrôle", "after": "Après le contrôle" }
+      },
+      "digitalisering": {
+        "title": "Numériser Votre Entreprise de Taxi",
+        "description": "Du papier au logiciel : guide étape par étape pour moderniser votre entreprise.",
+        "toc": { "why": "Pourquoi numériser ?", "steps": "Étapes", "benefits": "Avantages", "getStarted": "Commencer" }
+      }
     }
   }
 }

@@ -280,10 +280,35 @@
     "howItWorks": "Hoe het werkt",
     "pricing": "Prijzen",
     "faq": "FAQ",
+    "knowledgeBase": "Kennisbank",
     "contact": "Contact",
     "login": "Inloggen",
     "managerLogin": "Manager Dashboard",
     "driverLogin": "Chauffeur App"
+  },
+  "footer": {
+    "ctaTitle": "Klaar om te starten?",
+    "registerNow": "Registreer nu",
+    "contactUs": "Neem contact op",
+    "belgianCompany": "Een Belgisch bedrijf",
+    "contact": "Contact",
+    "terms": "Algemene voorwaarden",
+    "privacy": "Privacybeleid",
+    "cookies": "Cookiebeleid",
+    "sla": "SLA",
+    "dpa": "Verwerkersovereenkomst",
+    "status": "Status",
+    "chiron": "Chiron Wetgeving",
+    "cookiePrefs": "Cookie voorkeuren",
+    "copyright": "Alle rechten voorbehouden.",
+    "knowledgeBase": "Kennisbank",
+    "blogLinks": {
+      "legislation": "Chiron Wetgeving",
+      "automation": "Automatische Registratie",
+      "fines": "Boetes Vermijden",
+      "compliance": "Compliance Vlaanderen",
+      "viewAll": "Alle artikelen →"
+    }
   },
   "inspection": {
     "title": "Wat gebeurt er bij een controle?",
@@ -538,32 +563,40 @@
     "subtitle": "Alles wat u moet weten over APEX Tracker",
     "items": [
       {
+        "question": "Is Chiron verplicht voor alle taxibedrijven in België?",
+        "answer": "Ja, elke Vlaamse taxiexploitant is wettelijk verplicht om ritten te registreren via de Chiron API. Dit is vastgelegd in het Vlaams Decreet betreffende het individueel bezoldigd personenvervoer. Niet-naleving kan leiden tot boetes van €250-€500 per overtreding en zelfs schorsing van uw exploitatievergunning."
+      },
+      {
+        "question": "Hoe werkt automatische ritregistratie met APEX Tracker?",
+        "answer": "APEX Tracker automatiseert uw wettelijke Chiron-registratie volledig. Chauffeurs tappen alleen START en STOP — wij doen de rest. Elke rit wordt in real-time naar de Chiron API verzonden met alle vereiste gegevens: tijdstempels, GPS-coördinaten, voertuig- en chauffeursgegevens. Geen handmatige invoer, geen fouten."
+      },
+      {
+        "question": "Wat zijn de risico's bij foutieve Chiron registratie?",
+        "answer": "Foutieve of ontbrekende Chiron-registraties kunnen ernstige gevolgen hebben: administratieve boetes van €250-€500 per overtreding, tijdelijke of permanente schorsing van uw exploitatievergunning, reputatieschade bij inspecties, en tijdrovende correspondentie met de overheid. Met APEX Tracker elimineert u deze risico's volledig."
+      },
+      {
         "question": "Waarom is prijs per voertuig voordeliger dan prijs per chauffeur?",
         "answer": "Bij APEX Tracker betaalt u een vast bedrag per voertuig, ongeacht hoeveel chauffeurs ermee rijden. Dit is voordeliger voor bedrijven met wisselende chauffeurs of meerdere shifts. Bij systemen die per chauffeur factureren, stijgen uw kosten bij elke extra chauffeur — bij ons niet. Eén voertuig met 3 chauffeurs? U betaalt hetzelfde als met 1 chauffeur."
       },
       {
-        "question": "Is ritregistratie via Chiron verplicht?",
-        "answer": "Ja, elke Vlaamse taxiexploitant is wettelijk verplicht om ritten te registreren via de Chiron API. Dit is vastgelegd in het Vlaams Decreet betreffende het individueel bezoldigd personenvervoer."
+        "question": "Kan ik APEX Tracker gratis uitproberen?",
+        "answer": "Ja! U krijgt 7 dagen gratis volledige toegang tot APEX Tracker. Geen betaalgegevens nodig om te starten. Tijdens de proefperiode kunt u alle functies uitproberen: automatische Chiron-registratie, het manager dashboard, de chauffeur app en onze persoonlijke ondersteuning."
+      },
+      {
+        "question": "Werkt APEX Tracker ook offline?",
+        "answer": "Ja, de APEX Tracker chauffeur app werkt volledig offline. Ritten worden lokaal opgeslagen op het toestel met tijdstempel en GPS-coördinaten. Zodra er weer verbinding is, worden alle wachtende ritten automatisch en in de juiste volgorde naar Chiron verzonden. Geen data gaat verloren, ook niet in tunnels of parkeergarages."
+      },
+      {
+        "question": "Hoeveel kost Chiron software per maand?",
+        "answer": "APEX Tracker werkt met een transparant maandelijks abonnement per voertuig: €69,95 voor 1 voertuig, €59,95 per stuk bij 2-5 voertuigen, €49,95 bij 6-10 voertuigen, en €39,95 bij 11+ voertuigen. Onbeperkt chauffeurs per voertuig inbegrepen, geen verborgen kosten!"
       },
       {
         "question": "Kost het veel tijd om APEX Tracker op te zetten?",
-        "answer": "De setup bestaat uit een paar eenvoudige stappen: registratie, API-koppeling, en het toevoegen van voertuigen en chauffeurs. Wij begeleiden u bij elke stap en staan klaar om te helpen."
-      },
-      {
-        "question": "Wat kost APEX Tracker?",
-        "answer": "APEX Tracker werkt met een maandelijks abonnement per voertuig. De basisprijs is €69,95 excl. BTW per voertuig. Bij meerdere voertuigen geldt staffelkorting: 2-5 voertuigen €59,95, 6-10 voertuigen €49,95, en 11+ voertuigen €39,95 per voertuig. Onbeperkt chauffeurs per voertuig zonder extra kosten!"
-      },
-      {
-        "question": "Zijn er verborgen kosten?",
-        "answer": "Nee, bij APEX Tracker zijn er geen verborgen kosten. De prijs die u ziet is de prijs die u betaalt. Geen extra kosten voor meerdere chauffeurs, geen setup fees, geen verrassingen."
+        "answer": "De setup is eenvoudig en duurt gemiddeld 15 minuten. U registreert, voert uw Chiron API-credentials in, voegt uw voertuigen en chauffeurs toe, en u bent klaar. Wij begeleiden u bij elke stap en staan paraat voor ondersteuning via telefoon of e-mail."
       },
       {
         "question": "Is mijn data veilig?",
-        "answer": "Absoluut. Wij gebruiken bankwaardige encryptie (AES-256) en voldoen aan alle GDPR-vereisten. Uw data wordt opgeslagen in beveiligde Europese datacenters."
-      },
-      {
-        "question": "Wat als er geen internetverbinding is?",
-        "answer": "De APEX Tracker app werkt volledig offline. Ritten worden lokaal opgeslagen op het toestel van de chauffeur en automatisch gesynchroniseerd zodra er weer verbinding is."
+        "answer": "Absoluut. Wij gebruiken bankwaardige encryptie (AES-256) en voldoen aan alle GDPR-vereisten. Uw data wordt opgeslagen in beveiligde Europese datacenters. Wij delen uw gegevens nooit met derden zonder uw toestemming."
       },
       {
         "question": "Wat gebeurt er als de Chiron-API onbereikbaar is?",
@@ -571,11 +604,7 @@
       },
       {
         "question": "Wie is aansprakelijk bij een registratiefout?",
-        "answer": "APEX Tracker valideert alle ritgegevens vóór verzending naar Chiron. Wij bieden een 99,5% uptime SLA met servicekrediet bij onderprestatie. Onze volledige aansprakelijkheidsvoorwaarden vindt u in onze Algemene Voorwaarden en SLA."
-      },
-      {
-        "question": "Wat als een chauffeur offline een rit registreert?",
-        "answer": "Ritten die offline worden gestart of beëindigd worden lokaal opgeslagen met tijdstempel en GPS-coördinaten. Zodra de chauffeur weer online is, worden alle wachtende ritten automatisch en in de juiste volgorde naar Chiron verzonden."
+        "answer": "APEX Tracker valideert alle ritgegevens vóór verzending naar Chiron. Wij bieden een 99,5% uptime SLA met servicekrediet bij onderprestatie. U bent verantwoordelijk voor correcte API-credentials en training van uw chauffeurs. Onze volledige aansprakelijkheidsvoorwaarden vindt u in onze Algemene Voorwaarden en SLA."
       },
       {
         "question": "Hoe lang worden mijn gegevens bewaard?",
