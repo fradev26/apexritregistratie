@@ -99,10 +99,10 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </div>
         </div>
 
-        {/* Kennisbank Section */}
+        {/* Bronnen Section */}
         <div className="mt-6 pt-6 border-t border-border/30">
           <h4 className="text-sm font-semibold text-foreground mb-3">
-            {t('footer.knowledgeBase', 'Kennisbank')}
+            {t('footer.knowledgeBase', 'Bronnen')}
           </h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
             <Link 
@@ -187,7 +187,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
               to="/blog" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              {t('navbar.knowledgeBase', 'Kennisbank')}
+              {t('navbar.knowledgeBase', 'Bronnen')}
             </Link>
             <button
               onClick={showCookieConsentBanner}
