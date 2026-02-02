@@ -1990,13 +1990,16 @@
   },
   "blog": {
     "meta": {
-      "title": "Kennisbank - Chiron Ritregistratie Tips & Gidsen | APEX Tracker",
+      "title": "Bronnen - Chiron Ritregistratie Tips & Gidsen | APEX Tracker",
       "description": "Alles over Chiron ritregistratie, taxi compliance en fleet management. Praktische tips en gidsen voor Belgische taxibedrijven."
     },
     "hero": {
-      "badge": "Kennisbank",
-      "title": "Chiron Ritregistratie Kennisbank",
+      "badge": "Bronnen",
+      "title": "Chiron Ritregistratie Bronnen",
       "subtitle": "Praktische tips, gidsen en best practices voor taxibedrijven. Alles wat u moet weten over Chiron compliance en efficiënt fleet management."
+    },
+    "keyTakeaways": {
+      "title": "Key Takeaways"
     },
     "featured": "Uitgelicht",
     "minRead": "min",

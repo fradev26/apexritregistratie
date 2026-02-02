@@ -1990,13 +1990,16 @@
   },
   "blog": {
     "meta": {
-      "title": "Knowledge Base - Chiron Trip Registration Tips & Guides | APEX Tracker",
+      "title": "Resources - Chiron Trip Registration Tips & Guides | APEX Tracker",
       "description": "Everything about Chiron trip registration, taxi compliance and fleet management. Practical tips and guides for Belgian taxi companies."
     },
     "hero": {
-      "badge": "Knowledge Base",
-      "title": "Chiron Trip Registration Knowledge Base",
+      "badge": "Resources",
+      "title": "Chiron Trip Registration Resources",
       "subtitle": "Practical tips, guides and best practices for taxi companies. Everything you need to know about Chiron compliance and efficient fleet management."
+    },
+    "keyTakeaways": {
+      "title": "Key Takeaways"
     },
     "featured": "Featured",
     "minRead": "min read",

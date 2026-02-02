@@ -51,7 +51,7 @@ const BlogIndexPage = () => {
   return (
     <>
       <Helmet>
-        <title>{t('blog.meta.title', 'Kennisbank - Chiron Ritregistratie Tips & Gidsen | APEX Tracker')}</title>
+        <title>{t('blog.meta.title', 'Bronnen - Chiron Ritregistratie Tips & Gidsen | APEX Tracker')}</title>
         <meta name="description" content={t('blog.meta.description', 'Alles over Chiron ritregistratie, taxi compliance en fleet management. Praktische tips en gidsen voor Belgische taxibedrijven.')} />
         <link rel="canonical" href="https://apextracker.be/blog" />
         <meta name="keywords" content="chiron ritregistratie, taxi compliance, fleet management, chiron wetgeving, taxi software belgie" />
@@ -75,11 +75,11 @@ const BlogIndexPage = () => {
             <header className="text-center py-12 md:py-16">
               <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
                 <BookOpen className="w-4 h-4" />
-                {t('blog.hero.badge', 'Kennisbank')}
+                {t('navbar.knowledgeBase', 'Bronnen')}
               </div>
               
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-                {t('blog.hero.title', 'Chiron Ritregistratie Kennisbank')}
+                {t('blog.hero.title', 'Chiron Ritregistratie Bronnen')}
               </h1>
               
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
