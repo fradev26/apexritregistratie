@@ -7,8 +7,24 @@ import { useTranslation } from "react-i18next";
 import Navbar from "@/components/onboarding/Navbar";
 import Footer from "@/components/onboarding/Footer";
 import ArticleCTA from "./ArticleCTA";
+import KeyTakeaways from "./KeyTakeaways";
+import TableOfContents from "./TableOfContents";
 import { allArticles } from "@/data/blogArticles";
 import RelatedArticles from "./RelatedArticles";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from "@/components/ui/breadcrumb";
+
+interface TocItem {
+  id: string;
+  titleKey: string;
+  level?: 2 | 3;
+}
 
 interface ArticleLayoutProps {
   slug: string;
@@ -21,6 +37,8 @@ interface ArticleLayoutProps {
   modifiedDate?: string;
   author?: string;
   keywords?: string[];
+  keyTakeaways?: string[];
+  tocItems?: TocItem[];
   children: ReactNode;
 }
 
@@ -35,6 +53,8 @@ const ArticleLayout = ({
   modifiedDate,
   author = "APEX Tracker Team",
   keywords = [],
+  keyTakeaways = [],
+  tocItems = [],
   children,
 }: ArticleLayoutProps) => {
   const { t } = useTranslation();
@@ -96,7 +116,7 @@ const ArticleLayout = ({
       {
         "@type": "ListItem",
         "position": 2,
-        "name": "Kennisbank",
+        "name": t('navbar.knowledgeBase', 'Bronnen'),
         "item": "https://apextracker.be/blog"
       },
       {
@@ -111,7 +131,7 @@ const ArticleLayout = ({
   return (
     <>
       <Helmet>
-        <title>{title} | APEX Tracker Kennisbank</title>
+        <title>{title} | APEX Tracker {t('navbar.knowledgeBase', 'Bronnen')}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />
         <meta name="keywords" content={keywords.join(", ")} />
@@ -144,19 +164,25 @@ const ArticleLayout = ({
         <main className="pt-20 pb-16">
           <article className="max-w-4xl mx-auto px-4 sm:px-6">
             {/* Breadcrumb */}
-            <nav className="mb-6 text-sm" aria-label="Breadcrumb">
-              <ol className="flex items-center gap-2 text-muted-foreground">
-                <li>
-                  <Link to="/" className="hover:text-primary transition-colors">Home</Link>
-                </li>
-                <li>/</li>
-                <li>
-                  <Link to="/blog" className="hover:text-primary transition-colors">Kennisbank</Link>
-                </li>
-                <li>/</li>
-                <li className="text-foreground truncate max-w-[200px]">{title}</li>
-              </ol>
-            </nav>
+            <Breadcrumb className="mb-6">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/">Home</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/blog">{t('navbar.knowledgeBase', 'Bronnen')}</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="truncate max-w-[200px]">{title}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
 
             {/* Back link */}
             <Link 
@@ -193,10 +219,20 @@ const ArticleLayout = ({
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="w-4 h-4" />
-                  {readingTime} {t('blog.minRead', 'min leestijd')}
+                  {readingTime} {t('blog.minRead', 'min')}
                 </span>
               </div>
             </header>
+
+            {/* Key Takeaways */}
+            {keyTakeaways.length > 0 && (
+              <KeyTakeaways items={keyTakeaways} />
+            )}
+
+            {/* Table of Contents */}
+            {tocItems.length > 0 && (
+              <TableOfContents items={tocItems} />
+            )}
 
             {/* Article Content */}
             <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:text-foreground prose-p:text-muted-foreground prose-a:text-primary prose-strong:text-foreground prose-li:text-muted-foreground">

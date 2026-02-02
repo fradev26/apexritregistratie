@@ -1990,13 +1990,16 @@
   },
   "blog": {
     "meta": {
-      "title": "Base de Connaissances - Enregistrement Trajet Chiron | APEX Tracker",
+      "title": "Ressources - Enregistrement Trajet Chiron | APEX Tracker",
       "description": "Tout sur l'enregistrement Chiron, la conformité taxi et la gestion de flotte. Conseils pratiques et guides pour les entreprises de taxi belges."
     },
     "hero": {
-      "badge": "Base de Connaissances",
-      "title": "Base de Connaissances Chiron",
+      "badge": "Ressources",
+      "title": "Ressources Chiron",
       "subtitle": "Conseils pratiques, guides et bonnes pratiques pour les entreprises de taxi. Tout ce que vous devez savoir sur la conformité Chiron."
+    },
+    "keyTakeaways": {
+      "title": "Points Clés"
     },
     "featured": "À la une",
     "minRead": "min de lecture",
