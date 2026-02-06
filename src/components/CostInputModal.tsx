@@ -39,12 +39,23 @@ export function CostInputModal({
   const [error, setError] = useState('');
   const [isManualPrice, setIsManualPrice] = useState(false);
 
-  // Helper to limit decimal places
+  // Helper to limit decimal places and normalize comma to dot
   const limitDecimals = (value: string, decimals: number) => {
     if (!value) return value;
-    const [integerPart, decimalPart] = value.split(/[.,]/) || [];
-    if (!decimalPart) return value;
+    // Replace comma with dot for consistency
+    const normalized = value.replace(',', '.');
+    const [integerPart, decimalPart] = normalized.split('.') || [];
+    if (!decimalPart) return normalized;
     return integerPart + '.' + decimalPart.slice(0, decimals);
+  };
+
+  // Parse localized number (handles both comma and dot as decimal separator)
+  const parseLocalizedNumber = (value: string): number => {
+    if (!value || value === '') return 0;
+    // Replace comma with dot and parse
+    const normalized = value.replace(',', '.');
+    const parsed = parseFloat(normalized);
+    return isNaN(parsed) ? 0 : parsed;
   };
 
   // Calculate price based on ride data
@@ -100,8 +111,8 @@ export function CostInputModal({
   const handleSubmit = () => {
     setError('');
 
-    const kostprijsNum = parseFloat(kostprijs.replace(',', '.'));
-    const afstandNum = parseFloat(afstand.replace(',', '.'));
+    const kostprijsNum = parseLocalizedNumber(kostprijs);
+    const afstandNum = parseLocalizedNumber(afstand);
 
     if (isNaN(kostprijsNum) || kostprijsNum < 0) {
       setError(t('driver.costModal.invalidCost'));
