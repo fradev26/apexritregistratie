@@ -862,6 +862,7 @@
       "gpsCalculated": "Calculé par GPS",
       "invalidCost": "Veuillez entrer un prix valide",
       "invalidDistance": "Veuillez entrer une distance valide",
+      "minimumPrice": "Le prix minimum est de €{{min}}. Ajustez manuellement si nécessaire.",
       "submitButton": "Terminer le trajet"
     },
     "pricing": {

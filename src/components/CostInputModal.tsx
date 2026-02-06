@@ -94,14 +94,15 @@ export function CostInputModal({
     const kostprijsNum = parseFloat(kostprijs.replace(',', '.'));
     const afstandNum = parseFloat(afstand.replace(',', '.'));
 
-    if (isNaN(kostprijsNum)) {
+    if (isNaN(kostprijsNum) || kostprijsNum < 0) {
       setError(t('driver.costModal.invalidCost'));
       return;
     }
 
-    // Allow manual overrides to be 0 or higher (no minimum)
-    if (kostprijsNum < 0) {
-      setError(t('driver.costModal.invalidCost'));
+    // Minimum €5,00 only applies when NOT manually adjusted
+    // Manual overrides can be €0,00 or higher (e.g., for Uber rides)
+    if (!isManualPrice && kostprijsNum < 5) {
+      setError(t('driver.costModal.minimumPrice', { min: '5,00' }));
       return;
     }
 
