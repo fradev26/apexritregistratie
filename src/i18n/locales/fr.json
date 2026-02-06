@@ -863,6 +863,20 @@
       "invalidCost": "Veuillez entrer un prix valide",
       "invalidDistance": "Veuillez entrer une distance valide",
       "submitButton": "Terminer le trajet"
+    },
+    "pricing": {
+      "calculatedPrice": "Prix calculé",
+      "manuallyAdjusted": "Ajusté manuellement",
+      "resetToCalculated": "Rétablir le prix calculé",
+      "adjustHint": "Ajuster si différent (ex. trajet Uber)",
+      "breakdown": {
+        "base": "Prix de base",
+        "distance": "Distance ({{km}} km)",
+        "time": "Temps ({{min}} min)",
+        "night": "Supplément nuit (+20%)",
+        "weekend": "Supplément week-end (+20%)",
+        "peakHour": "Heure de pointe (×1,15)"
+      }
     }
   },
   "manager": {

@@ -863,6 +863,20 @@
       "invalidCost": "Voer een geldige kostprijs in",
       "invalidDistance": "Voer een geldige afstand in",
       "submitButton": "Rit afronden"
+    },
+    "pricing": {
+      "calculatedPrice": "Berekende prijs",
+      "manuallyAdjusted": "Handmatig aangepast",
+      "resetToCalculated": "Terugzetten naar berekende prijs",
+      "adjustHint": "Pas aan indien afwijkend (bijv. Uber-rit)",
+      "breakdown": {
+        "base": "Basisprijs",
+        "distance": "Afstand ({{km}} km)",
+        "time": "Tijd ({{min}} min)",
+        "night": "Nachttoeslag (+20%)",
+        "weekend": "Weekendtoeslag (+20%)",
+        "peakHour": "Piekuur (×1,15)"
+      }
     }
   },
   "manager": {

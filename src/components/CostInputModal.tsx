@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,27 +11,82 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Euro, MapPin, Navigation } from 'lucide-react';
+import { Euro, MapPin, Navigation, Calculator, Pencil, Moon, Clock, Calendar } from 'lucide-react';
+import { calculateRidePrice, formatPriceForInput, PriceCalculation } from '@/lib/pricing';
+import { Separator } from '@/components/ui/separator';
 
 interface CostInputModalProps {
   open: boolean;
   onSubmit: (kostprijs: number, afstand: number) => void;
   onCancel: () => void;
   calculatedDistance?: number;
+  durationMinutes?: number;
+  startTime?: string;
+  endTime?: string;
 }
 
-export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }: CostInputModalProps) {
+export function CostInputModal({ 
+  open, 
+  onSubmit, 
+  onCancel, 
+  calculatedDistance,
+  durationMinutes,
+  startTime,
+  endTime
+}: CostInputModalProps) {
   const { t } = useTranslation();
   const [kostprijs, setKostprijs] = useState('');
   const [afstand, setAfstand] = useState('');
   const [error, setError] = useState('');
+  const [isManualPrice, setIsManualPrice] = useState(false);
 
-  // Pre-fill calculated distance when modal opens
-  useEffect(() => {
-    if (open && calculatedDistance !== undefined && calculatedDistance > 0) {
-      setAfstand(calculatedDistance.toString().replace('.', ','));
+  // Calculate price based on ride data
+  const priceCalculation = useMemo<PriceCalculation | null>(() => {
+    if (!calculatedDistance || !durationMinutes || !startTime) {
+      return null;
     }
-  }, [open, calculatedDistance]);
+    
+    const start = new Date(startTime);
+    const end = endTime ? new Date(endTime) : new Date();
+    
+    return calculateRidePrice(calculatedDistance, durationMinutes, start, end);
+  }, [calculatedDistance, durationMinutes, startTime, endTime]);
+
+  // Pre-fill fields when modal opens
+  useEffect(() => {
+    if (open) {
+      // Reset manual override state
+      setIsManualPrice(false);
+      setError('');
+      
+      // Pre-fill distance
+      if (calculatedDistance !== undefined && calculatedDistance > 0) {
+        setAfstand(calculatedDistance.toFixed(1).replace('.', ','));
+      }
+      
+      // Pre-fill price from calculation
+      if (priceCalculation) {
+        setKostprijs(formatPriceForInput(priceCalculation.totalPrice));
+      } else {
+        setKostprijs('');
+      }
+    }
+  }, [open, calculatedDistance, priceCalculation]);
+
+  const handlePriceChange = (value: string) => {
+    setKostprijs(value);
+    // Mark as manual if user changes the calculated price
+    if (priceCalculation && value !== formatPriceForInput(priceCalculation.totalPrice)) {
+      setIsManualPrice(true);
+    }
+  };
+
+  const handleResetToCalculated = () => {
+    if (priceCalculation) {
+      setKostprijs(formatPriceForInput(priceCalculation.totalPrice));
+      setIsManualPrice(false);
+    }
+  };
 
   const handleSubmit = () => {
     setError('');
@@ -52,6 +107,15 @@ export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }:
     onSubmit(kostprijsNum, afstandNum);
     setKostprijs('');
     setAfstand('');
+    setIsManualPrice(false);
+  };
+
+  // Get surcharge icon based on type
+  const getSurchargeIcon = (labelKey: string) => {
+    if (labelKey.includes('night')) return <Moon className="h-3 w-3" />;
+    if (labelKey.includes('peakHour')) return <Clock className="h-3 w-3" />;
+    if (labelKey.includes('weekend')) return <Calendar className="h-3 w-3" />;
+    return null;
   };
 
   return (
@@ -65,23 +129,86 @@ export function CostInputModal({ open, onSubmit, onCancel, calculatedDistance }:
         </DialogHeader>
 
         <div className="space-y-4 py-4">
+          {/* Price Breakdown Section */}
+          {priceCalculation && (
+            <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-3">
+                <Calculator className="h-4 w-4 text-primary" />
+                {t('driver.pricing.calculatedPrice')}
+              </div>
+              
+              {/* Breakdown items */}
+              <div className="space-y-1.5 text-sm">
+                {priceCalculation.breakdown.map((item, index) => (
+                  <div 
+                    key={index} 
+                    className={`flex justify-between items-center ${item.isSurcharge ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      {item.isSurcharge && getSurchargeIcon(item.labelKey)}
+                      {t(item.labelKey, item.labelParams)}
+                    </span>
+                    <span className={item.isSurcharge ? 'font-medium' : ''}>
+                      {item.isSurcharge ? '+' : ''}€{item.amount.toFixed(2).replace('.', ',')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              
+              <Separator className="my-2" />
+              
+              {/* Total */}
+              <div className="flex justify-between items-center font-bold text-foreground">
+                <span>{t('common.total').toUpperCase()}</span>
+                <span className="text-lg">€{priceCalculation.totalPrice.toFixed(2).replace('.', ',')}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Price Input */}
           <div className="space-y-2">
             <Label htmlFor="kostprijs" className="flex items-center gap-2">
               <Euro className="h-4 w-4" />
               {t('driver.costModal.costLabel')}
+              {isManualPrice && (
+                <span className="text-xs text-warning ml-auto flex items-center gap-1">
+                  <Pencil className="h-3 w-3" />
+                  {t('driver.pricing.manuallyAdjusted')}
+                </span>
+              )}
             </Label>
-            <Input
-              id="kostprijs"
-              type="text"
-              inputMode="decimal"
-              value={kostprijs}
-              onChange={(e) => setKostprijs(e.target.value)}
-              placeholder="0,00"
-              className="h-14 text-xl text-center"
-              autoFocus
-            />
+            <div className="flex gap-2">
+              <Input
+                id="kostprijs"
+                type="text"
+                inputMode="decimal"
+                value={kostprijs}
+                onChange={(e) => handlePriceChange(e.target.value)}
+                placeholder="0,00"
+                className="h-14 text-xl text-center flex-1"
+                autoFocus
+              />
+              {isManualPrice && priceCalculation && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-14 w-14"
+                  onClick={handleResetToCalculated}
+                  title={t('driver.pricing.resetToCalculated')}
+                >
+                  <Calculator className="h-5 w-5" />
+                </Button>
+              )}
+            </div>
+            {priceCalculation && (
+              <p className="text-xs text-muted-foreground">
+                {t('driver.pricing.adjustHint')}
+              </p>
+            )}
           </div>
 
+          {/* Distance Input */}
           <div className="space-y-2">
             <Label htmlFor="afstand" className="flex items-center gap-2">
               <Navigation className="h-4 w-4" />

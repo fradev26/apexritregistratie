@@ -863,6 +863,20 @@
       "invalidCost": "Please enter a valid cost",
       "invalidDistance": "Please enter a valid distance",
       "submitButton": "Complete Trip"
+    },
+    "pricing": {
+      "calculatedPrice": "Calculated price",
+      "manuallyAdjusted": "Manually adjusted",
+      "resetToCalculated": "Reset to calculated price",
+      "adjustHint": "Adjust if different (e.g. Uber trip)",
+      "breakdown": {
+        "base": "Base price",
+        "distance": "Distance ({{km}} km)",
+        "time": "Time ({{min}} min)",
+        "night": "Night surcharge (+20%)",
+        "weekend": "Weekend surcharge (+20%)",
+        "peakHour": "Peak hour (×1.15)"
+      }
     }
   },
   "manager": {
