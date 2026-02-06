@@ -81,6 +81,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       vertrektijdstip: now.toISOString(),
       vertrekpuntLengtegraad: position.longitude,
       vertrekpuntBreedtegraad: position.latitude,
+      companyId: config.companyId, // Required for chiron-proxy to find credentials
     };
 
     const result = await sendChironRequest(payload, isOnline);
@@ -165,6 +166,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       aankomstpuntBreedtegraad: currentPosition.latitude,
       kostprijs,
       afstand,
+      companyId: config.companyId, // Required for chiron-proxy to find credentials
     };
 
     const result = await sendChironRequest(payload, isOnline);

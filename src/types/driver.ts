@@ -47,6 +47,8 @@ export interface ChironTaxiritRequest {
   kboNummerExploitant: string;
   afstand?: number;
   kostprijs?: number;
+  // Required for chiron-proxy to find company-specific API credentials
+  companyId?: string;
 }
 
 export interface ChironResponse {
