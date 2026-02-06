@@ -233,6 +233,14 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
     );
   }, [activeTrip?.startLocation, currentPosition]);
 
+  // Calculate duration in minutes for price calculation
+  const durationMinutes = useMemo(() => {
+    if (!activeTrip?.startTime) return undefined;
+    const start = new Date(activeTrip.startTime);
+    const now = new Date();
+    return (now.getTime() - start.getTime()) / (1000 * 60);
+  }, [activeTrip?.startTime, showCostModal]); // Recalculate when modal opens
+
   // Show blocking screen if company has no API connection
   if (!config.hasApiConnection) {
     return <NoApiConnectionScreen onLogout={onLogout} companyName={config.bedrijfsnaam} />;
@@ -404,6 +412,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         onSubmit={handleCostSubmit}
         onCancel={handleCostCancel}
         calculatedDistance={calculatedDistance}
+        durationMinutes={durationMinutes}
+        startTime={activeTrip?.startTime}
+        endTime={new Date().toISOString()}
       />
     </div>
   );
