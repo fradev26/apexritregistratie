@@ -225,8 +225,8 @@ export function formatPrice(amount: number, locale: string = 'nl-BE'): string {
 }
 
 /**
- * Format price as string for input field (dot notation for number inputs)
+ * Format price as string for input field (comma as decimal separator for European locales)
  */
 export function formatPriceForInput(amount: number): string {
-  return amount.toFixed(2);
+  return amount.toFixed(2).replace('.', ',');
 }
