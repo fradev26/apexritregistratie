@@ -48,14 +48,17 @@ serve(async (req: Request) => {
       );
     }
 
-    // Check if user is a company_manager
+    // Check if user is a company_manager or platform_admin
     const { data: userRole, error: roleError } = await supabaseAdmin
       .from('user_roles')
       .select('role, company_id')
       .eq('user_id', user.id)
       .single();
 
-    if (roleError || !userRole || userRole.role !== 'company_manager') {
+    const isManager = userRole?.role === 'company_manager';
+    const isAdmin = userRole?.role === 'platform_admin';
+
+    if (roleError || !userRole || (!isManager && !isAdmin)) {
       console.error('Role check failed:', roleError, userRole);
       return new Response(
         JSON.stringify({ error: 'Access denied. Only managers can change driver passwords.' }),
@@ -100,8 +103,8 @@ serve(async (req: Request) => {
       );
     }
 
-    // Verify driver belongs to manager's company
-    if (driver.company_id !== managerCompanyId) {
+    // Verify driver belongs to manager's company (platform admins can access all)
+    if (!isAdmin && driver.company_id !== managerCompanyId) {
       return new Response(
         JSON.stringify({ error: 'Access denied. Driver does not belong to your company.' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
