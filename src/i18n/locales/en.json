@@ -152,7 +152,8 @@
         "minLength": "At least 8 characters",
         "uppercase": "At least one uppercase letter",
         "lowercase": "At least one lowercase letter",
-        "digit": "At least one digit"
+        "digit": "At least one digit",
+        "pwnedWarning": "Passwords found in known data leaks will not be accepted."
       },
       "error": "An error occurred while resetting your password"
     }
@@ -1175,7 +1176,9 @@
       "change": "Change Password",
       "error": "Could not change password",
       "invalidPassword": "Password does not meet requirements",
-      "emailSentTo": "New credentials sent to {{email}}"
+      "emailSentTo": "New credentials sent to {{email}}",
+      "passwordCompromised": "This password was found in a database of leaked passwords. Please choose a different one.",
+      "passwordTooWeak": "This password is too weak. Please choose a stronger password."
     },
     "credentials": {
       "title": "Create Login",

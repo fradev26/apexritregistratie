@@ -152,7 +152,8 @@
         "minLength": "Minimaal 8 tekens",
         "uppercase": "Minimaal één hoofdletter",
         "lowercase": "Minimaal één kleine letter",
-        "digit": "Minimaal één cijfer"
+        "digit": "Minimaal één cijfer",
+        "pwnedWarning": "Wachtwoorden die voorkomen in bekende datalekken worden niet geaccepteerd."
       },
       "error": "Er is een fout opgetreden bij het resetten van uw wachtwoord"
     }
@@ -1175,7 +1176,9 @@
       "change": "Wachtwoord Wijzigen",
       "error": "Kon wachtwoord niet wijzigen",
       "invalidPassword": "Wachtwoord voldoet niet aan de eisen",
-      "emailSentTo": "Nieuwe gegevens verstuurd naar {{email}}"
+      "emailSentTo": "Nieuwe gegevens verstuurd naar {{email}}",
+      "passwordCompromised": "Dit wachtwoord is gevonden in een database van gelekte wachtwoorden. Kies een ander wachtwoord.",
+      "passwordTooWeak": "Dit wachtwoord is te zwak. Kies een sterker wachtwoord."
     },
     "credentials": {
       "title": "Login Aanmaken",

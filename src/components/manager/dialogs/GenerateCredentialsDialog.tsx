@@ -51,9 +51,10 @@ export function GenerateCredentialsDialog({
   }, [clipboardTimeout]);
 
   const generatePassword = () => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    // Include special characters to reduce chance of pwned passwords
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&*';
     let result = '';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 14; i++) {
       result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setPassword(result);

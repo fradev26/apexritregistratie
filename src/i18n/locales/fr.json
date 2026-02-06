@@ -152,7 +152,8 @@
         "minLength": "Au moins 8 caractères",
         "uppercase": "Au moins une majuscule",
         "lowercase": "Au moins une minuscule",
-        "digit": "Au moins un chiffre"
+        "digit": "Au moins un chiffre",
+        "pwnedWarning": "Les mots de passe trouvés dans des fuites de données connues ne seront pas acceptés."
       },
       "error": "Une erreur s'est produite lors de la réinitialisation de votre mot de passe"
     }
@@ -1175,7 +1176,9 @@
       "change": "Changer le Mot de Passe",
       "error": "Impossible de changer le mot de passe",
       "invalidPassword": "Le mot de passe ne respecte pas les exigences",
-      "emailSentTo": "Nouveaux identifiants envoyés à {{email}}"
+      "emailSentTo": "Nouveaux identifiants envoyés à {{email}}",
+      "passwordCompromised": "Ce mot de passe a été trouvé dans une base de données de mots de passe compromis. Veuillez en choisir un autre.",
+      "passwordTooWeak": "Ce mot de passe est trop faible. Veuillez en choisir un plus fort."
     },
     "credentials": {
       "title": "Créer un Login",
