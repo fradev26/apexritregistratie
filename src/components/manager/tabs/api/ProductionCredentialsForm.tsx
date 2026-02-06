@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,8 @@ import {
   XCircle, 
   Rocket, 
   ExternalLink,
-  AlertTriangle
+  AlertTriangle,
+  Pencil
 } from 'lucide-react';
 
 interface ProductionCredentialsFormProps {
@@ -23,21 +24,70 @@ interface ProductionCredentialsFormProps {
   onProductionActivated: () => void;
 }
 
+interface SavedCredentials {
+  clientId: string;
+  completedAt: string | null;
+}
+
 export function ProductionCredentialsForm({ 
   companyId, 
   onProductionActivated 
 }: ProductionCredentialsFormProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [savedCredentials, setSavedCredentials] = useState<{ clientId: string } | null>(null);
+  const [savedCredentials, setSavedCredentials] = useState<SavedCredentials | null>(null);
+  const [isLoadingExisting, setIsLoadingExisting] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
   
   const [form, setForm] = useState({
     client_id: '',
     client_secret: '',
   });
+
+  // Get locale for date formatting
+  const getLocale = () => {
+    switch (i18n.language) {
+      case 'nl': return 'nl-BE';
+      case 'fr': return 'fr-BE';
+      case 'en': return 'en-GB';
+      default: return 'nl-BE';
+    }
+  };
+
+  // Load existing production credentials on mount
+  useEffect(() => {
+    async function loadExistingCredentials() {
+      try {
+        const { data, error } = await supabase
+          .from('company_api_credentials')
+          .select('client_id, test_phase_completed_at')
+          .eq('company_id', companyId)
+          .eq('provider', 'chiron')
+          .eq('environment', 'production')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (error) {
+          console.error('Error loading credentials:', error);
+        } else if (data?.client_id) {
+          setSavedCredentials({
+            clientId: data.client_id,
+            completedAt: data.test_phase_completed_at,
+          });
+        }
+      } catch (err) {
+        console.error('Error loading credentials:', err);
+      } finally {
+        setIsLoadingExisting(false);
+      }
+    }
+
+    loadExistingCredentials();
+  }, [companyId]);
 
   const testAndSaveConnection = async () => {
     if (!form.client_id || !form.client_secret) {
@@ -86,7 +136,12 @@ export function ProductionCredentialsForm({
         }
 
         setConnectionStatus('success');
-        setSavedCredentials({ clientId: form.client_id });
+        setSavedCredentials({ 
+          clientId: form.client_id,
+          completedAt: new Date().toISOString(),
+        });
+        setIsEditing(false);
+        setForm({ client_id: '', client_secret: '' });
         toast.success(t('manager.production.toasts.credentialsSavedAndValidated', 'Credentials gevalideerd en opgeslagen!'));
         
         // Notify parent that production is activated
@@ -104,8 +159,19 @@ export function ProductionCredentialsForm({
     }
   };
 
-  // Show saved state if credentials were validated and saved
-  if (savedCredentials) {
+  // Loading state
+  if (isLoadingExisting) {
+    return (
+      <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20">
+        <CardContent className="flex items-center justify-center py-8">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Show saved state if credentials were validated and saved (and not editing)
+  if (savedCredentials && !isEditing) {
     return (
       <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
         <CardHeader>
@@ -124,7 +190,10 @@ export function ProductionCredentialsForm({
               <div className="space-y-1">
                 <p><strong>Client ID:</strong> {savedCredentials.clientId}</p>
                 <p><strong>Client Secret:</strong> ••••••••••••</p>
-                <p><strong>Omgeving:</strong> Productie (mow.api.vlaanderen.be)</p>
+                <p><strong>{t('manager.production.environment', 'Omgeving')}:</strong> Productie (mow.api.vlaanderen.be)</p>
+                {savedCredentials.completedAt && (
+                  <p><strong>{t('manager.production.activatedOn', 'Geactiveerd op')}:</strong> {new Date(savedCredentials.completedAt).toLocaleDateString(getLocale())}</p>
+                )}
               </div>
             </AlertDescription>
           </Alert>
@@ -133,11 +202,11 @@ export function ProductionCredentialsForm({
             variant="outline"
             className="gap-2"
             onClick={() => {
-              setSavedCredentials(null);
+              setIsEditing(true);
               setConnectionStatus(null);
-              setForm({ client_id: '', client_secret: '' });
             }}
           >
+            <Pencil className="h-4 w-4" />
             {t('manager.production.changeCredentials', 'Credentials Wijzigen')}
           </Button>
         </CardContent>
@@ -145,15 +214,24 @@ export function ProductionCredentialsForm({
     );
   }
 
+  // Show input form for new credentials or when editing
   return (
     <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Rocket className="h-5 w-5 text-amber-600" />
-          <CardTitle className="text-lg">{t('manager.production.title')}</CardTitle>
+          <CardTitle className="text-lg">
+            {isEditing 
+              ? t('manager.production.titleEdit', 'Credentials Wijzigen')
+              : t('manager.production.title')
+            }
+          </CardTitle>
         </div>
         <CardDescription>
-          {t('manager.production.description')}
+          {isEditing
+            ? t('manager.production.descriptionEdit', 'Voer nieuwe productie-credentials in.')
+            : t('manager.production.description')
+          }
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -223,6 +301,18 @@ export function ProductionCredentialsForm({
         )}
 
         <div className="flex gap-2 pt-2">
+          {isEditing && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsEditing(false);
+                setForm({ client_id: '', client_secret: '' });
+                setConnectionStatus(null);
+              }}
+            >
+              {t('common.cancel', 'Annuleren')}
+            </Button>
+          )}
           <Button
             onClick={testAndSaveConnection}
             disabled={testingConnection || !form.client_id || !form.client_secret}

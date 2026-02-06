@@ -103,30 +103,13 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     );
   }
 
-  // Test phase completed
+  // Test phase completed - show production credentials
   if (progress.completedAt) {
     return (
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
-            <CardTitle className="text-lg">{t('manager.testPhase.completed')}</CardTitle>
-          </div>
-          <CardDescription>
-            {t('manager.testPhase.completedDescription')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-2">
-            <Badge variant="default" className="bg-green-600">
-              {t('manager.testPhase.productionActive')}
-            </Badge>
-            <span className="text-sm text-muted-foreground">
-              {t('manager.testPhase.since')} {new Date(progress.completedAt).toLocaleDateString(getLocale())}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+      <ProductionCredentialsForm
+        companyId={companyId}
+        onProductionActivated={handleActivateProduction}
+      />
     );
   }
 
