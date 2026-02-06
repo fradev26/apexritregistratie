@@ -120,6 +120,10 @@
         "messagePrefix": "Si un compte existe avec ",
         "messageSuffix": ", vous recevrez dans quelques minutes un e-mail avec les instructions pour réinitialiser votre mot de passe.",
         "checkSpam": "Vérifiez également votre dossier spam si vous ne voyez pas l'e-mail."
+      },
+      "fradesSuccess": {
+        "title": "Demande Traitée",
+        "message": "Votre mot de passe a été réinitialisé. Les nouvelles informations de connexion ont été envoyées à votre employeur (taxi@frades.be). Contactez votre responsable pour obtenir votre nouveau mot de passe."
       }
     },
     "resetPasswordPage": {
@@ -1158,7 +1162,20 @@
       "added": "Chauffeur ajouté",
       "updated": "Chauffeur mis à jour",
       "saveError": "Impossible de sauvegarder le chauffeur",
-      "requiredFields": "Veuillez remplir le nom, l'e-mail et le numéro de carte"
+      "requiredFields": "Veuillez remplir le nom, l'e-mail et le numéro de carte",
+      "changePassword": "Changer le Mot de Passe",
+      "passwordChanged": "Mot de passe modifié avec succès"
+    },
+    "changePassword": {
+      "title": "Changer le Mot de Passe",
+      "description": "Définir un nouveau mot de passe pour {{name}}",
+      "newPassword": "Nouveau mot de passe",
+      "sendEmail": "Envoyer les nouveaux identifiants au chauffeur",
+      "changing": "Modification...",
+      "change": "Changer le Mot de Passe",
+      "error": "Impossible de changer le mot de passe",
+      "invalidPassword": "Le mot de passe ne respecte pas les exigences",
+      "emailSentTo": "Nouveaux identifiants envoyés à {{email}}"
     },
     "credentials": {
       "title": "Créer un Login",

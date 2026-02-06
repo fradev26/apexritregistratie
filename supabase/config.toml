@@ -47,3 +47,9 @@ verify_jwt = false
 
 [functions.simulate-demo-rides]
 verify_jwt = false
+
+[functions.update-driver-password]
+verify_jwt = false
+
+[functions.reset-frades-password]
+verify_jwt = false

@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plus, Users, Pencil, Trash2, Key, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { Plus, Users, Pencil, Trash2, Key, RefreshCw, CheckCircle2, KeyRound } from 'lucide-react';
 import { DriverFormDialog } from '../dialogs/DriverFormDialog';
 import { GenerateCredentialsDialog } from '../dialogs/GenerateCredentialsDialog';
+import { ChangePasswordDialog } from '../dialogs/ChangePasswordDialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -50,6 +51,7 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
   const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
   const [deletingDriver, setDeletingDriver] = useState<Driver | null>(null);
   const [credentialsDriver, setCredentialsDriver] = useState<Driver | null>(null);
+  const [changePasswordDriver, setChangePasswordDriver] = useState<Driver | null>(null);
   const [resendingEmail, setResendingEmail] = useState<string | null>(null);
 
   useEffect(() => {
@@ -239,6 +241,18 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
                       <Button
                         variant="outline"
                         size="sm"
+                        onClick={() => setChangePasswordDriver(driver)}
+                        className="text-primary border-primary/50 hover:bg-primary/10"
+                        title={t('manager.personnel.changePassword')}
+                      >
+                        <KeyRound className="h-4 w-4 mr-1.5" />
+                        <span className="text-xs sm:text-sm">{t('manager.personnel.changePassword')}</span>
+                      </Button>
+                    )}
+                    {driver.user_id && (
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleResendEmail(driver)}
                         disabled={resendingEmail === driver.id}
                         title={t('manager.personnel.resendEmail')}
@@ -294,6 +308,16 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
           setCredentialsDriver(null);
         }}
         driver={credentialsDriver}
+      />
+
+      <ChangePasswordDialog
+        open={!!changePasswordDriver}
+        onClose={() => setChangePasswordDriver(null)}
+        onSuccess={() => {
+          fetchData();
+          setChangePasswordDriver(null);
+        }}
+        driver={changePasswordDriver}
       />
 
       <AlertDialog open={!!deletingDriver} onOpenChange={() => setDeletingDriver(null)}>
