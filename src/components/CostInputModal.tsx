@@ -207,14 +207,13 @@ export function CostInputModal({
             <div className="flex gap-2">
               <input
                 id="kostprijs"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.01"
-                min="0"
+                pattern="[0-9]*[.,]?[0-9]*"
                 value={kostprijs}
                 onChange={(e) => handlePriceChange(e.target.value)}
                 placeholder="0,00"
-                className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-1"
+                className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-1 [appearance:textfield]"
                 autoFocus
               />
               {isManualPrice && priceCalculation && (
@@ -251,10 +250,9 @@ export function CostInputModal({
             </Label>
             <input
               id="afstand"
-              type="number"
+              type="text"
               inputMode="decimal"
-              step="0.1"
-              min="0"
+              pattern="[0-9]*[.,]?[0-9]*"
               value={afstand}
               onChange={(e) => setAfstand(limitDecimals(e.target.value, 2))}
               placeholder="0,0"
