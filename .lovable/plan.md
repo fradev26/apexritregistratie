@@ -1,194 +1,140 @@
 
+# Plan: Fix Driver API Connection Check & Finaliseer Driver Component
 
-# Plan: Automatische Prijsberekening voor Ritafronding
+## Probleem Geïdentificeerd
 
-## Overzicht
+De oorzaak van de "API-koppeling Niet Ingesteld" foutmelding is een **RLS (Row Level Security) policy probleem**:
 
-Implementeer een prijsberekeningssysteem gebaseerd op de FRADES pricing sheet dat automatisch de ritprijs berekent bij het stoppen van een rit. De chauffeur ziet de berekende prijs maar kan deze handmatig aanpassen indien nodig (bijv. Uber-ritten).
+### Database Status
+- Frades BV heeft **actieve production credentials** met `test_phase_completed_at` correct ingevuld
+- De query zou moeten werken
 
----
+### RLS Policy Probleem
+De huidige SELECT policy op `company_api_credentials`:
+```sql
+has_role(auth.uid(), 'company_manager') AND company_id = get_user_company_id(auth.uid())
+OR has_role(auth.uid(), 'platform_admin')
+```
 
-## Huidige Situatie
-
-De `CostInputModal` toont momenteel alleen:
-- Een leeg prijsveld dat de chauffeur moet invullen
-- Een vooraf ingevulde GPS-afstand
-
-**Probleem**: De chauffeur moet handmatig de prijs berekenen of inschatten.
+**Drivers hebben geen leesrechten op deze tabel!** Daarom retourneert de query `null` en wordt `hasApiConnection` op `false` gezet.
 
 ---
 
 ## Oplossing
 
-### 1. Nieuwe Prijsberekening Library
+### Stap 1: Voeg RLS Policy toe voor Drivers
 
-Maak `src/lib/pricing.ts` met de FRADES tarieven:
+Drivers moeten minimale leesrechten krijgen om te controleren of hun bedrijf API credentials heeft:
+
+```sql
+-- Drivers kunnen alleen controleren OF credentials bestaan (niet de secrets zien)
+CREATE POLICY "Drivers can check if their company has API credentials"
+ON public.company_api_credentials
+FOR SELECT
+TO authenticated
+USING (
+  has_role(auth.uid(), 'driver'::app_role) 
+  AND company_id = get_user_company_id(auth.uid())
+);
+```
+
+**Veiligheid**: Deze policy is veilig omdat:
+- Drivers kunnen alleen records van hun EIGEN bedrijf zien
+- De `client_secret` is versleuteld opgeslagen (AES-256-GCM)
+- De query in DriverApp selecteert alleen `id, is_active, environment, test_phase_completed_at` - geen secrets
+
+### Stap 2: Optimaliseer de Query in DriverApp.tsx
+
+De huidige query is correct, maar kan robuuster:
 
 ```typescript
-// Basis tarieven
-const PRICING_CONFIG = {
-  basePrice: 5.00,           // €5,00 per rit
-  pricePerKm: 0.75,          // €0,75/km
-  pricePerMinute: 1.00,      // €1,00/min
-  
-  // Toeslagen
-  nightSurchargePercent: 0.20,  // +20% (22:00-06:00)
-  weekendSurchargePercent: 0.20, // +20% (za-zo)
-  peakHourMultiplier: 1.15,     // x1,15 (7-9u & 17-19u)
-  
-  // Luchthaven
-  toAirportSurcharge: 20.00,
-  fromAirportSurcharge: 10.00,
-  
-  // Wachttijd
-  freeWaitingMinutes: 15,
-  waitingPricePerMinute: 1.00,
-  
-  // Zone positionering (afstand van hub Gent)
-  zones: [
-    { maxKm: 20, cost: 0 },
-    { maxKm: 40, cost: 15 },
-    { maxKm: 65, cost: 30 },
-    { maxKm: 90, cost: 50 },
-  ]
-};
-
-interface PriceCalculation {
-  basePrice: number;
-  distanceCost: number;
-  timeCost: number;
-  nightSurcharge: number;
-  weekendSurcharge: number;
-  peakHourSurcharge: number;
-  zoneCost: number;
-  totalPrice: number;
-  breakdown: string[];
-}
-
-export function calculateRidePrice(
-  distanceKm: number,
-  durationMinutes: number,
-  startTime: Date,
-  endTime: Date
-): PriceCalculation { ... }
+// Huidige query (correct, maar kleine optimalisatie mogelijk)
+const { data: apiCredentials } = await supabase
+  .from('company_api_credentials')
+  .select('id, is_active, environment, test_phase_completed_at')
+  .eq('company_id', companyId)
+  .eq('provider', 'chiron')
+  .eq('is_active', true)
+  .order('created_at', { ascending: false })
+  .limit(1)
+  .maybeSingle();
 ```
 
-### 2. Verbeterde CostInputModal
+**Verbetering**: Voeg logging toe voor debugging en behandel de edge case waar `companyId` niet beschikbaar is.
 
-Pas de modal aan om:
-1. **Berekende prijs te tonen** met breakdown
-2. **Pre-fill** het kostprijsveld met de berekende prijs
-3. **Toggle** tussen "Berekend" en "Handmatig" modus
-4. **Toon breakdown** van de prijscomponenten
+### Stap 3: Cleanup Duplicate Active Test Credentials
 
-```text
-┌─────────────────────────────────────────┐
-│  Rit Afronden                           │
-├─────────────────────────────────────────┤
-│  📊 Berekende Prijs                     │
-│  ┌─────────────────────────────────────┐│
-│  │ Basisprijs:         €5,00           ││
-│  │ Afstand (12,5 km):  €9,38           ││
-│  │ Tijd (18 min):      €18,00          ││
-│  │ Nachttoeslag:       €6,48           ││
-│  │ ─────────────────────────           ││
-│  │ TOTAAL:             €38,86          ││
-│  └─────────────────────────────────────┘│
-│                                         │
-│  Prijs (€)                              │
-│  ┌─────────────────────────────────────┐│
-│  │ 38,86                    [✏️ Edit]  ││
-│  └─────────────────────────────────────┘│
-│  ℹ️ Pas aan indien afwijkend (bijv. Uber)│
-│                                         │
-│  Afstand (km)                           │
-│  ┌─────────────────────────────────────┐│
-│  │ 12,5                    📍 GPS      ││
-│  └─────────────────────────────────────┘│
-│                                         │
-│  [────────── STOP RIT ──────────]       │
-│  [         Annuleren            ]       │
-└─────────────────────────────────────────┘
+Er zijn nog steeds 2 actieve credentials (1 production, 1 test). De test credential zonder `test_phase_completed_at` kan opgeruimd worden:
+
+```sql
+UPDATE company_api_credentials
+SET is_active = false
+WHERE company_id = '29ba6e89-231a-40e3-85f1-ce69608b9156'
+  AND environment = 'test'
+  AND test_phase_completed_at IS NULL;
 ```
-
-### 3. Data Flow Aanpassingen
-
-Update `DriverDashboard.tsx`:
-- Bereken de verstreken tijd in minuten
-- Pas de `CostInputModal` aan om meer data te ontvangen:
-  - `calculatedDistance` (al aanwezig)
-  - `durationMinutes` (nieuw)
-  - `startTime` (nieuw)
-  - `endTime` (nieuw)
 
 ---
 
-## Bestanden te Maken/Wijzigen
+## Bestanden te Wijzigen
 
 | Bestand | Actie | Beschrijving |
 |---------|-------|--------------|
-| `src/lib/pricing.ts` | **Nieuw** | Prijsberekening logica met FRADES tarieven |
-| `src/components/CostInputModal.tsx` | **Wijzigen** | Voeg prijsberekening en breakdown toe |
-| `src/components/driver/DriverDashboard.tsx` | **Wijzigen** | Geef extra data door aan modal |
-| `src/i18n/locales/nl.json` | **Wijzigen** | Nieuwe vertalingen voor prijscomponenten |
-| `src/i18n/locales/en.json` | **Wijzigen** | Engelse vertalingen |
-| `src/i18n/locales/fr.json` | **Wijzigen** | Franse vertalingen |
+| SQL Migratie | **Nieuw** | RLS policy voor drivers om API credentials te kunnen checken |
+| SQL Migratie | **Nieuw** | Cleanup duplicate test credentials |
+| `src/pages/DriverApp.tsx` | **Wijzigen** | Voeg betere logging toe voor debugging |
 
 ---
 
 ## Technische Details
 
-### Prijsberekening Formule
+### Waarom Dit Werkt
 
 ```text
-TOTAAL = Basis + (Afstand × €0,75) + (Tijd × €1,00) + Toeslagen
+VOOR (huidige situatie):
+1. Driver logt in → role = 'driver', company_id = '29ba...'
+2. Query naar company_api_credentials
+3. RLS blokkeert (driver mag niet lezen) → data = null
+4. hasApiConnection = false → NoApiConnectionScreen
 
-Toeslagen:
-- Nacht (22:00-06:00): +20% van subtotaal
-- Weekend (za-zo): +20% van subtotaal  
-- Piekuur (7-9u, 17-19u): ×1,15
+NA (na fix):
+1. Driver logt in → role = 'driver', company_id = '29ba...'
+2. Query naar company_api_credentials
+3. RLS staat toe (nieuwe policy) → data = {environment: 'production', ...}
+4. hasApiConnection = true → DriverDashboard
 ```
 
-### Props Update voor CostInputModal
+### Veiligheidsoverwegingen
 
-```typescript
-interface CostInputModalProps {
-  open: boolean;
-  onSubmit: (kostprijs: number, afstand: number) => void;
-  onCancel: () => void;
-  calculatedDistance?: number;
-  // Nieuw:
-  durationMinutes?: number;
-  startTime?: string;
-  endTime?: string;
-}
-```
-
-### Handmatige Override Flow
-
-1. Modal opent met berekende prijs pre-filled
-2. Chauffeur ziet breakdown van prijscomponenten
-3. Optie om prijs aan te passen:
-   - Klik op "Bewerken" icoon naast prijs
-   - Veld wordt bewerkbaar
-   - Kleine tekst: "Prijs handmatig aangepast"
-4. Bij verzenden: verstuur de (eventueel aangepaste) prijs
+De nieuwe RLS policy is veilig omdat:
+1. **Scope beperkt**: Drivers kunnen alleen records van hun eigen bedrijf zien
+2. **Kolommen beperkt**: De query selecteert GEEN sensitive data (client_secret)
+3. **Encryptie intact**: Zelfs als ze de hele rij zouden selecteren, is client_secret versleuteld
 
 ---
 
-## UX Overwegingen
+## Samenvatting Driver Component Status
 
-1. **Transparantie**: Chauffeur ziet exact hoe prijs is opgebouwd
-2. **Flexibiliteit**: Handmatige aanpassing altijd mogelijk
-3. **Snelheid**: Pre-filled prijs = minder invoer nodig
-4. **Duidelijkheid**: Visuele indicator bij handmatige wijziging
+Na deze fix zal de Driver App volledig functioneel zijn met:
+
+| Feature | Status | Notities |
+|---------|--------|----------|
+| Login/Logout | ✅ Werkt | Via Supabase Auth |
+| API Connection Check | 🔧 Fix nodig | RLS policy ontbreekt |
+| Vehicle Assignment Check | ✅ Werkt | |
+| GPS Tracking | ✅ Werkt | |
+| Trip Start/Stop | ✅ Werkt | |
+| Automatische Prijsberekening | ✅ Nieuw | FRADES pricing sheet |
+| Handmatige Prijs Override | ✅ Nieuw | Voor Uber ritten etc. |
+| Offline Support | ✅ Werkt | IndexedDB opslag |
+| Meertalig (NL/EN/FR) | ✅ Werkt | |
+| PWA Support | ✅ Werkt | Service worker |
 
 ---
 
-## Toekomstige Uitbreidingen (Niet in Scope)
+## Implementatie Stappen
 
-- Luchthaven detectie via GPS
-- Zone berekening via Google Maps API
-- Surge pricing integratie
-- Wachttijd tracking
-
+1. **Database migratie uitvoeren**: Nieuwe RLS policy voor drivers
+2. **Database cleanup**: Deactiveer oude test credentials
+3. **Code verbetering**: Logging toevoegen voor debugging
+4. **Testen**: Opnieuw inloggen als driver en verifiëren dat het dashboard verschijnt
