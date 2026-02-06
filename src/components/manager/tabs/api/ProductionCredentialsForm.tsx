@@ -32,13 +32,14 @@ export function ProductionCredentialsForm({
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [savedCredentials, setSavedCredentials] = useState<{ clientId: string } | null>(null);
   
   const [form, setForm] = useState({
     client_id: '',
     client_secret: '',
   });
 
-  const testConnection = async () => {
+  const testAndSaveConnection = async () => {
     if (!form.client_id || !form.client_secret) {
       toast.error(t('manager.production.errors.fillBoth'));
       return;
@@ -48,7 +49,7 @@ export function ProductionCredentialsForm({
     setConnectionStatus(null);
 
     try {
-      // Validate against PRODUCTION environment
+      // Step 1: Validate against PRODUCTION environment
       const { data, error } = await supabase.functions.invoke('validate-api-credentials', {
         body: { 
           provider: 'chiron', 
@@ -62,14 +63,40 @@ export function ProductionCredentialsForm({
       if (error) throw error;
 
       if (data.success) {
+        // Step 2: Auto-save credentials after successful validation
+        const { data: saveResult, error: saveError } = await supabase.functions.invoke('encrypt-credentials', {
+          body: {
+            companyId,
+            provider: 'chiron',
+            displayName: null,
+            clientId: form.client_id,
+            clientSecret: form.client_secret,
+            apiKey: null,
+            webhookUrl: null,
+            environment: 'production',
+            isActive: true,
+            testPhaseCompletedAt: new Date().toISOString(),
+          },
+        });
+
+        if (saveError) throw saveError;
+
+        if (!saveResult.success) {
+          throw new Error(saveResult.error || 'Failed to save credentials');
+        }
+
         setConnectionStatus('success');
-        toast.success(t('manager.production.toasts.credentialsValid'));
+        setSavedCredentials({ clientId: form.client_id });
+        toast.success(t('manager.production.toasts.credentialsSavedAndValidated', 'Credentials gevalideerd en opgeslagen!'));
+        
+        // Notify parent that production is activated
+        onProductionActivated();
       } else {
         setConnectionStatus('error');
         toast.error(data.error || t('manager.production.toasts.credentialsInvalid'));
       }
     } catch (error) {
-      console.error('Test error:', error);
+      console.error('Test/save error:', error);
       setConnectionStatus('error');
       toast.error(t('manager.production.errors.testConnection'));
     } finally {
@@ -77,50 +104,46 @@ export function ProductionCredentialsForm({
     }
   };
 
-  const activateProduction = async () => {
-    if (!form.client_id || !form.client_secret) {
-      toast.error(t('manager.production.errors.fillBoth'));
-      return;
-    }
+  // Show saved state if credentials were validated and saved
+  if (savedCredentials) {
+    return (
+      <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CardTitle className="text-lg">{t('manager.production.titleActive', 'Productie Actief')}</CardTitle>
+          </div>
+          <CardDescription>
+            {t('manager.production.descriptionActive', 'Uw productie-credentials zijn gevalideerd en opgeslagen.')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Alert className="border-green-300 bg-green-100/50 dark:border-green-800 dark:bg-green-900/20">
+            <CheckCircle2 className="h-4 w-4 text-green-600" />
+            <AlertDescription className="text-green-800 dark:text-green-200">
+              <div className="space-y-1">
+                <p><strong>Client ID:</strong> {savedCredentials.clientId}</p>
+                <p><strong>Client Secret:</strong> ••••••••••••</p>
+                <p><strong>Omgeving:</strong> Productie (mow.api.vlaanderen.be)</p>
+              </div>
+            </AlertDescription>
+          </Alert>
 
-    if (connectionStatus !== 'success') {
-      toast.error(t('manager.production.errors.testFirst'));
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      // Save new production credentials using the encrypt-credentials function
-      const { data: result, error } = await supabase.functions.invoke('encrypt-credentials', {
-        body: {
-          companyId,
-          provider: 'chiron',
-          displayName: null,
-          clientId: form.client_id,
-          clientSecret: form.client_secret,
-          apiKey: null,
-          webhookUrl: null,
-          environment: 'production',
-          isActive: true,
-          testPhaseCompletedAt: new Date().toISOString(),
-        },
-      });
-
-      if (error) throw error;
-
-      if (!result.success) {
-        throw new Error(result.error || 'Failed to save credentials');
-      }
-
-      toast.success(t('manager.production.toasts.activated'));
-      onProductionActivated();
-    } catch (error) {
-      console.error('Save error:', error);
-      toast.error(t('manager.production.errors.activateFailed'));
-    } finally {
-      setIsSaving(false);
-    }
-  };
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={() => {
+              setSavedCredentials(null);
+              setConnectionStatus(null);
+              setForm({ client_id: '', client_secret: '' });
+            }}
+          >
+            {t('manager.production.changeCredentials', 'Credentials Wijzigen')}
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20">
@@ -190,15 +213,6 @@ export function ProductionCredentialsForm({
           </div>
         </div>
 
-        {connectionStatus === 'success' && (
-          <Alert className="border-green-300 bg-green-100/50 dark:border-green-800 dark:bg-green-900/20">
-            <CheckCircle2 className="h-4 w-4 text-green-600" />
-            <AlertDescription className="text-green-800 dark:text-green-200">
-              {t('manager.production.verified')}
-            </AlertDescription>
-          </Alert>
-        )}
-
         {connectionStatus === 'error' && (
           <Alert className="border-destructive bg-destructive/10">
             <XCircle className="h-4 w-4 text-destructive" />
@@ -210,38 +224,19 @@ export function ProductionCredentialsForm({
 
         <div className="flex gap-2 pt-2">
           <Button
-            variant="outline"
-            onClick={testConnection}
+            onClick={testAndSaveConnection}
             disabled={testingConnection || !form.client_id || !form.client_secret}
+            className="gap-2"
           >
             {testingConnection ? (
               <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                {t('manager.production.testing')}
-              </>
-            ) : (
-              t('manager.production.testConnection')
-            )}
-          </Button>
-          <Button
-            onClick={activateProduction}
-            disabled={
-              connectionStatus !== 'success' || 
-              isSaving || 
-              !form.client_id || 
-              !form.client_secret
-            }
-            className="gap-2"
-          >
-            {isSaving ? (
-              <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {t('manager.production.activating')}
+                {t('manager.production.validatingAndSaving', 'Valideren & opslaan...')}
               </>
             ) : (
               <>
                 <Rocket className="h-4 w-4" />
-                {t('manager.production.activateProduction')}
+                {t('manager.production.validateAndActivate', 'Valideer & Activeer')}
               </>
             )}
           </Button>
