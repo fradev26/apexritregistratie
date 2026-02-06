@@ -1,140 +1,194 @@
 
 
-# Plan: Fix API Connection Check voor Chauffeurs
+# Plan: Automatische Prijsberekening voor Ritafronding
 
-## Probleem Analyse
+## Overzicht
 
-De Driver App controleert of een bedrijf API credentials heeft geconfigureerd, maar de huidige query faalt omdat:
+Implementeer een prijsberekeningssysteem gebaseerd op de FRADES pricing sheet dat automatisch de ritprijs berekent bij het stoppen van een rit. De chauffeur ziet de berekende prijs maar kan deze handmatig aanpassen indien nodig (bijv. Uber-ritten).
 
-1. **Meerdere actieve records** - Voor bedrijf `29ba6e89...` zijn er **5 actieve production credentials**
-2. **`.maybeSingle()` faalt** - Deze functie verwacht 0 of 1 resultaat, niet meerdere
-3. **Geen environment filter** - De query filtert niet op `environment = 'production'`
-4. **Geen ordering** - Bij meerdere resultaten wordt niet de nieuwste geselecteerd
+---
 
-### Huidige Situatie (Problematische Query)
+## Huidige Situatie
 
-```typescript
-// DriverApp.tsx regel 88-94
-const { data: apiCredentials } = await supabase
-  .from('company_api_credentials')
-  .select('id, is_active')
-  .eq('company_id', companyId)
-  .eq('provider', 'chiron')
-  .eq('is_active', true)
-  .maybeSingle();  // ❌ Faalt bij meerdere resultaten
-```
+De `CostInputModal` toont momenteel alleen:
+- Een leeg prijsveld dat de chauffeur moet invullen
+- Een vooraf ingevulde GPS-afstand
 
-### Database Status
+**Probleem**: De chauffeur moet handmatig de prijs berekenen of inschatten.
 
-| company_id | environment | count | probleem |
-|------------|-------------|-------|----------|
-| 29ba6e89... | production | 5 | `.maybeSingle()` faalt |
-| df19d50a... | test | 2 | `.maybeSingle()` faalt |
+---
 
 ## Oplossing
 
-### 1. Verbeter Query in DriverApp.tsx
+### 1. Nieuwe Prijsberekening Library
 
-De query moet:
-- Prioriteit geven aan **production** credentials
-- Sorteren op **created_at DESC** (nieuwste eerst)
-- **Limit 1** gebruiken in plaats van `.maybeSingle()`
-- Controleren op **test_phase_completed_at** voor production credentials
+Maak `src/lib/pricing.ts` met de FRADES tarieven:
 
 ```typescript
-// Verbeterde query
-const { data: apiCredentials } = await supabase
-  .from('company_api_credentials')
-  .select('id, is_active, environment, test_phase_completed_at')
-  .eq('company_id', companyId)
-  .eq('provider', 'chiron')
-  .eq('is_active', true)
-  .order('created_at', { ascending: false })
-  .limit(1)
-  .maybeSingle();
+// Basis tarieven
+const PRICING_CONFIG = {
+  basePrice: 5.00,           // €5,00 per rit
+  pricePerKm: 0.75,          // €0,75/km
+  pricePerMinute: 1.00,      // €1,00/min
+  
+  // Toeslagen
+  nightSurchargePercent: 0.20,  // +20% (22:00-06:00)
+  weekendSurchargePercent: 0.20, // +20% (za-zo)
+  peakHourMultiplier: 1.15,     // x1,15 (7-9u & 17-19u)
+  
+  // Luchthaven
+  toAirportSurcharge: 20.00,
+  fromAirportSurcharge: 10.00,
+  
+  // Wachttijd
+  freeWaitingMinutes: 15,
+  waitingPricePerMinute: 1.00,
+  
+  // Zone positionering (afstand van hub Gent)
+  zones: [
+    { maxKm: 20, cost: 0 },
+    { maxKm: 40, cost: 15 },
+    { maxKm: 65, cost: 30 },
+    { maxKm: 90, cost: 50 },
+  ]
+};
 
-// Check of er production credentials zijn OF test credentials met voltooide testfase
-const hasApiConnection = !!apiCredentials && (
-  apiCredentials.environment === 'production' || 
-  apiCredentials.test_phase_completed_at !== null
-);
+interface PriceCalculation {
+  basePrice: number;
+  distanceCost: number;
+  timeCost: number;
+  nightSurcharge: number;
+  weekendSurcharge: number;
+  peakHourSurcharge: number;
+  zoneCost: number;
+  totalPrice: number;
+  breakdown: string[];
+}
+
+export function calculateRidePrice(
+  distanceKm: number,
+  durationMinutes: number,
+  startTime: Date,
+  endTime: Date
+): PriceCalculation { ... }
 ```
 
-### 2. Data Cleanup Migratie
+### 2. Verbeterde CostInputModal
 
-Deactiveer oude duplicaten en behoud alleen de nieuwste actieve credential per company/environment:
+Pas de modal aan om:
+1. **Berekende prijs te tonen** met breakdown
+2. **Pre-fill** het kostprijsveld met de berekende prijs
+3. **Toggle** tussen "Berekend" en "Handmatig" modus
+4. **Toon breakdown** van de prijscomponenten
 
-```sql
--- Deactiveer duplicaten, behoud alleen de nieuwste per (company_id, provider, environment)
-WITH latest_credentials AS (
-  SELECT id
-  FROM company_api_credentials c1
-  WHERE c1.is_active = true
-    AND c1.created_at = (
-      SELECT MAX(c2.created_at)
-      FROM company_api_credentials c2
-      WHERE c2.company_id = c1.company_id
-        AND c2.provider = c1.provider
-        AND c2.environment = c1.environment
-        AND c2.is_active = true
-    )
-)
-UPDATE company_api_credentials
-SET is_active = false, updated_at = now()
-WHERE is_active = true
-  AND id NOT IN (SELECT id FROM latest_credentials);
+```text
+┌─────────────────────────────────────────┐
+│  Rit Afronden                           │
+├─────────────────────────────────────────┤
+│  📊 Berekende Prijs                     │
+│  ┌─────────────────────────────────────┐│
+│  │ Basisprijs:         €5,00           ││
+│  │ Afstand (12,5 km):  €9,38           ││
+│  │ Tijd (18 min):      €18,00          ││
+│  │ Nachttoeslag:       €6,48           ││
+│  │ ─────────────────────────           ││
+│  │ TOTAAL:             €38,86          ││
+│  └─────────────────────────────────────┘│
+│                                         │
+│  Prijs (€)                              │
+│  ┌─────────────────────────────────────┐│
+│  │ 38,86                    [✏️ Edit]  ││
+│  └─────────────────────────────────────┘│
+│  ℹ️ Pas aan indien afwijkend (bijv. Uber)│
+│                                         │
+│  Afstand (km)                           │
+│  ┌─────────────────────────────────────┐│
+│  │ 12,5                    📍 GPS      ││
+│  └─────────────────────────────────────┘│
+│                                         │
+│  [────────── STOP RIT ──────────]       │
+│  [         Annuleren            ]       │
+└─────────────────────────────────────────┘
 ```
 
-### 3. Voorkom Toekomstige Duplicaten
+### 3. Data Flow Aanpassingen
 
-Update de `encrypt-credentials` edge function om oude credentials te deactiveren voordat nieuwe worden opgeslagen:
+Update `DriverDashboard.tsx`:
+- Bereken de verstreken tijd in minuten
+- Pas de `CostInputModal` aan om meer data te ontvangen:
+  - `calculatedDistance` (al aanwezig)
+  - `durationMinutes` (nieuw)
+  - `startTime` (nieuw)
+  - `endTime` (nieuw)
 
-```typescript
-// In encrypt-credentials/index.ts, voor het inserten:
-await supabase
-  .from('company_api_credentials')
-  .update({ is_active: false, updated_at: new Date().toISOString() })
-  .eq('company_id', companyId)
-  .eq('provider', provider)
-  .eq('environment', environment)
-  .eq('is_active', true);
-```
+---
 
-## Bestanden te Wijzigen
+## Bestanden te Maken/Wijzigen
 
-| Bestand | Wijziging |
-|---------|-----------|
-| `src/pages/DriverApp.tsx` | Query verbeteren met ordering, limit, en environment check |
-| `supabase/functions/encrypt-credentials/index.ts` | Deactiveer oude credentials voor insert |
-| Database migratie | Cleanup bestaande duplicaten |
+| Bestand | Actie | Beschrijving |
+|---------|-------|--------------|
+| `src/lib/pricing.ts` | **Nieuw** | Prijsberekening logica met FRADES tarieven |
+| `src/components/CostInputModal.tsx` | **Wijzigen** | Voeg prijsberekening en breakdown toe |
+| `src/components/driver/DriverDashboard.tsx` | **Wijzigen** | Geef extra data door aan modal |
+| `src/i18n/locales/nl.json` | **Wijzigen** | Nieuwe vertalingen voor prijscomponenten |
+| `src/i18n/locales/en.json` | **Wijzigen** | Engelse vertalingen |
+| `src/i18n/locales/fr.json` | **Wijzigen** | Franse vertalingen |
+
+---
 
 ## Technische Details
 
-### Query Flow (Na Fix)
+### Prijsberekening Formule
 
 ```text
-1. Driver logt in
-2. DriverApp fetcht credentials:
-   - Filter: company_id, provider=chiron, is_active=true
-   - Order: created_at DESC
-   - Limit: 1
-3. Check hasApiConnection:
-   - TRUE als environment=production OF test_phase_completed_at != null
-   - FALSE anders
-4. Toon Dashboard of NoApiConnectionScreen
+TOTAAL = Basis + (Afstand × €0,75) + (Tijd × €1,00) + Toeslagen
+
+Toeslagen:
+- Nacht (22:00-06:00): +20% van subtotaal
+- Weekend (za-zo): +20% van subtotaal  
+- Piekuur (7-9u, 17-19u): ×1,15
 ```
 
-### Voordelen van Deze Aanpak
+### Props Update voor CostInputModal
 
-- **Robuust** - Werkt zelfs met meerdere actieve records
-- **Backwards compatible** - Bestaande credentials blijven werken
-- **Consistent** - Zelfde logica als `chiron-proxy` edge function
-- **Schoon** - Data cleanup voorkomt toekomstige problemen
+```typescript
+interface CostInputModalProps {
+  open: boolean;
+  onSubmit: (kostprijs: number, afstand: number) => void;
+  onCancel: () => void;
+  calculatedDistance?: number;
+  // Nieuw:
+  durationMinutes?: number;
+  startTime?: string;
+  endTime?: string;
+}
+```
 
-## Verwacht Resultaat
+### Handmatige Override Flow
 
-Na implementatie:
-1. Chauffeurs kunnen inloggen en het dashboard zien zodra production credentials zijn geactiveerd
-2. Geen "No API Connection" scherm meer voor bedrijven met actieve credentials
-3. Oude duplicaat-credentials worden automatisch gedeactiveerd
+1. Modal opent met berekende prijs pre-filled
+2. Chauffeur ziet breakdown van prijscomponenten
+3. Optie om prijs aan te passen:
+   - Klik op "Bewerken" icoon naast prijs
+   - Veld wordt bewerkbaar
+   - Kleine tekst: "Prijs handmatig aangepast"
+4. Bij verzenden: verstuur de (eventueel aangepaste) prijs
+
+---
+
+## UX Overwegingen
+
+1. **Transparantie**: Chauffeur ziet exact hoe prijs is opgebouwd
+2. **Flexibiliteit**: Handmatige aanpassing altijd mogelijk
+3. **Snelheid**: Pre-filled prijs = minder invoer nodig
+4. **Duidelijkheid**: Visuele indicator bij handmatige wijziging
+
+---
+
+## Toekomstige Uitbreidingen (Niet in Scope)
+
+- Luchthaven detectie via GPS
+- Zone berekening via Google Maps API
+- Surge pricing integratie
+- Wachttijd tracking
 
