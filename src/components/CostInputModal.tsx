@@ -35,25 +35,26 @@ interface CostInputModalProps {
 }
 
 // Sanitize decimal input - removes invalid characters and limits decimals
+// Keeps comma as decimal separator for display (Belgian locale)
 const sanitizeDecimalInput = (value: string, decimals: number): string => {
   if (!value) return '';
   
   // Remove all characters except digits, dots and commas
   let cleaned = value.replace(/[^0-9.,]/g, '');
   
-  // Replace comma with dot for consistency
-  cleaned = cleaned.replace(',', '.');
+  // Normalize: replace dot with comma for consistent display
+  cleaned = cleaned.replace('.', ',');
   
-  // Prevent multiple dots
-  const parts = cleaned.split('.');
+  // Prevent multiple commas
+  const parts = cleaned.split(',');
   if (parts.length > 2) {
-    cleaned = parts[0] + '.' + parts.slice(1).join('');
+    cleaned = parts[0] + ',' + parts.slice(1).join('');
   }
   
   // Limit decimal places
-  const [integerPart, decimalPart] = cleaned.split('.');
+  const [integerPart, decimalPart] = cleaned.split(',');
   if (decimalPart && decimalPart.length > decimals) {
-    cleaned = integerPart + '.' + decimalPart.slice(0, decimals);
+    cleaned = integerPart + ',' + decimalPart.slice(0, decimals);
   }
   
   return cleaned;
