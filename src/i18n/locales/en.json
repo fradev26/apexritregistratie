@@ -862,6 +862,7 @@
       "gpsCalculated": "GPS calculated",
       "invalidCost": "Please enter a valid cost",
       "invalidDistance": "Please enter a valid distance",
+      "minimumPrice": "Minimum price is €{{min}}. Adjust the price manually if needed.",
       "submitButton": "Complete Trip"
     },
     "pricing": {

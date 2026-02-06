@@ -862,6 +862,7 @@
       "gpsCalculated": "GPS berekend",
       "invalidCost": "Voer een geldige kostprijs in",
       "invalidDistance": "Voer een geldige afstand in",
+      "minimumPrice": "Minimumprijs is €{{min}}. Pas de prijs handmatig aan als nodig.",
       "submitButton": "Rit afronden"
     },
     "pricing": {
