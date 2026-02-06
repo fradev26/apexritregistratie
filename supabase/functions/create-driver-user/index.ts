@@ -33,6 +33,65 @@ serve(async (req) => {
   }
 
   try {
+    // Create Supabase admin client
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      }
+    );
+
+    // ============= JWT VERIFICATION =============
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Authorization required' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Verify the JWT and get user claims
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user: callingUser }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    
+    if (authError || !callingUser) {
+      console.error('Auth error:', authError);
+      return new Response(
+        JSON.stringify({ error: 'Invalid token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Check if user is a company_manager or platform_admin
+    const { data: userRole, error: roleError } = await supabaseAdmin
+      .from('user_roles')
+      .select('role, company_id')
+      .eq('user_id', callingUser.id)
+      .single();
+
+    if (roleError || !userRole) {
+      console.error('Role check failed:', roleError);
+      return new Response(
+        JSON.stringify({ error: 'Access denied. No role found.' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const isManager = userRole.role === 'company_manager';
+    const isAdmin = userRole.role === 'platform_admin';
+
+    if (!isManager && !isAdmin) {
+      return new Response(
+        JSON.stringify({ error: 'Access denied. Only managers can create driver credentials.' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    // ============= END JWT VERIFICATION =============
+
     const rawBody = await req.json();
 
     // Validate input using Zod schema
@@ -55,18 +114,6 @@ serve(async (req) => {
 
     const { driverId, email, password } = validationResult.data;
 
-    // Create Supabase admin client
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
-      }
-    );
-
     // Verify the driver exists and doesn't have a user_id
     const { data: driver, error: driverError } = await supabaseAdmin
       .from('drivers')
@@ -80,6 +127,16 @@ serve(async (req) => {
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    // ============= COMPANY AUTHORIZATION CHECK =============
+    // Managers can only create credentials for drivers in their company
+    if (isManager && driver.company_id !== userRole.company_id) {
+      return new Response(
+        JSON.stringify({ error: 'Access denied. Driver does not belong to your company.' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    // ============= END COMPANY AUTHORIZATION CHECK =============
 
     if (driver.user_id) {
       return new Response(
