@@ -1,12 +1,34 @@
-# Plan: Manager Wachtwoordbeheer & @frades.be Speciale Flow
+# Platform Audit & Aanbevelingen
 
 ## Status: ✅ GEÏMPLEMENTEERD
 
-Dit plan is volledig geïmplementeerd.
+---
+
+# Audit Aanbevelingen - Uitgevoerd
+
+## 1. Data Retention Policy ✅
+- **Locatiedata (lat/lng)** wordt na **1 jaar** geanonimiseerd
+- Core ride data blijft behouden voor compliance
+- Automatische maandelijkse cleanup via pg_cron (elke 1e van de maand om 03:00)
+- Functie: `public.cleanup_old_ride_data()`
+- Logging naar `admin_activity_log`
+
+## 2. Extension in Public Schema ⚠️ GEACCEPTEERD
+- Alleen `pg_net` staat in public schema
+- Dit is **nodig** voor HTTP-functionaliteit in edge functions
+- `pg_cron` gebruikt zijn eigen `cron` schema
+- Risico: **Laag** - geen security impact
+
+## 3. Leaked Password Protection 📋 HANDMATIG
+- Dit moet via Supabase Dashboard worden ingeschakeld
+- **Locatie**: Authentication → Settings → Enable Compromised Password Protection
+- Dit controleert wachtwoorden tegen bekende datalekken (HaveIBeenPwned)
 
 ---
 
-## Wat is er geïmplementeerd?
+# Manager Wachtwoordbeheer & @frades.be Flow
+
+## Status: ✅ GEÏMPLEMENTEERD
 
 ### 1. Manager Wachtwoord Wijzigen ✅
 
@@ -39,19 +61,12 @@ Dit plan is volledig geïmplementeerd.
 - Toont speciale success message voor @frades.be
 - Instruereert chauffeur om contact op te nemen met manager
 
-### 3. i18n Updates ✅
+### 3. Security Hardening ✅
 
-Vertalingen toegevoegd in nl.json, en.json, fr.json:
-- `manager.personnel.changePassword`
-- `manager.personnel.passwordChanged`
-- `manager.changePassword.*` (hele sectie)
-- `auth.forgotPasswordPage.fradesSuccess.*`
-
-### 4. Config Update ✅
-
-Edge functions geregistreerd in supabase/config.toml:
-- `update-driver-password`
-- `reset-frades-password`
+**Edge Function:** `create-driver-user`
+- JWT verificatie toegevoegd
+- Role check (company_manager of platform_admin)
+- Company isolation check toegevoegd
 
 ---
 
@@ -61,12 +76,12 @@ Edge functions geregistreerd in supabase/config.toml:
 |---------|--------|
 | `supabase/functions/update-driver-password/index.ts` | ✅ Nieuw |
 | `supabase/functions/reset-frades-password/index.ts` | ✅ Nieuw |
+| `supabase/functions/create-driver-user/index.ts` | ✅ Security patch |
 | `src/components/manager/dialogs/ChangePasswordDialog.tsx` | ✅ Nieuw |
 | `src/components/manager/tabs/PersonnelSection.tsx` | ✅ Bijgewerkt |
 | `src/pages/ForgotPasswordPage.tsx` | ✅ Bijgewerkt |
 | `src/i18n/locales/nl.json` | ✅ Bijgewerkt |
 | `src/i18n/locales/en.json` | ✅ Bijgewerkt |
 | `src/i18n/locales/fr.json` | ✅ Bijgewerkt |
-| `supabase/config.toml` | ✅ Bijgewerkt |
-
-
+| Database function `cleanup_old_ride_data()` | ✅ Nieuw |
+| pg_cron job voor data retention | ✅ Geconfigureerd |
