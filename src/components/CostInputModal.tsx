@@ -39,6 +39,14 @@ export function CostInputModal({
   const [error, setError] = useState('');
   const [isManualPrice, setIsManualPrice] = useState(false);
 
+  // Helper to limit decimal places
+  const limitDecimals = (value: string, decimals: number) => {
+    if (!value) return value;
+    const [integerPart, decimalPart] = value.split(/[.,]/) || [];
+    if (!decimalPart) return value;
+    return integerPart + '.' + decimalPart.slice(0, decimals);
+  };
+
   // Calculate price based on ride data
   const priceCalculation = useMemo<PriceCalculation | null>(() => {
     if (!calculatedDistance || !durationMinutes || !startTime) {
@@ -73,9 +81,11 @@ export function CostInputModal({
   }, [open, calculatedDistance, priceCalculation]);
 
   const handlePriceChange = (value: string) => {
-    setKostprijs(value);
+    // Limit to 2 decimal places
+    const limited = limitDecimals(value, 2);
+    setKostprijs(limited);
     // Mark as manual if user changes the calculated price
-    if (priceCalculation && value !== formatPriceForInput(priceCalculation.totalPrice)) {
+    if (priceCalculation && limited !== formatPriceForInput(priceCalculation.totalPrice)) {
       setIsManualPrice(true);
     }
   };
@@ -235,7 +245,7 @@ export function CostInputModal({
               step="0.1"
               min="0"
               value={afstand}
-              onChange={(e) => setAfstand(e.target.value)}
+              onChange={(e) => setAfstand(limitDecimals(e.target.value, 2))}
               placeholder="0,0"
               className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
