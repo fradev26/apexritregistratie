@@ -945,6 +945,7 @@ export type Database = {
     }
     Functions: {
       check_registration_rate_limit: { Args: never; Returns: boolean }
+      cleanup_old_ride_data: { Args: never; Returns: number }
       create_registration_company: {
         Args: {
           p_btw_number: string
