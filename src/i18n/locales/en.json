@@ -1217,6 +1217,8 @@
       "passwordRequired": "Please enter a password",
       "created": "Login created and email sent to driver",
       "createError": "Could not create login",
+      "passwordCompromised": "This password has been found in known data breaches and cannot be used. Choose a different password or click 'Generate' for a secure password.",
+      "passwordWeak": "This password is too weak. Choose a stronger password or click 'Generate'.",
       "emailAlreadyExists": "This email address is already in use. Please use a different email address or contact the administrator.",
       "emailSent": "Email sent!",
       "emailSentDesc": "The login credentials have been automatically sent to {{email}}.",

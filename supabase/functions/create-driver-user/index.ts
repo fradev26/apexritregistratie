@@ -162,6 +162,17 @@ serve(async (req) => {
       if ((authError as any).code === 'email_exists' || authError.message.includes('already been registered')) {
         errorMessage = 'email_already_exists';
         errorCode = 'email_exists';
+      } else if (
+        authError.message.includes('pwned') || 
+        authError.message.includes('leaked') ||
+        authError.message.includes('data breach') ||
+        (authError as any).code === 'weak_password'
+      ) {
+        errorMessage = 'password_compromised';
+        errorCode = 'pwned';
+      } else if (authError.message.includes('weak') || (authError as any).code === 'weak_password') {
+        errorMessage = 'password_weak';
+        errorCode = 'weak';
       }
       
       return new Response(
