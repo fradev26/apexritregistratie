@@ -70,9 +70,12 @@ export function CostInputModal({
     return calculateRidePrice(calculatedDistance, durationMinutes, start, end);
   }, [calculatedDistance, durationMinutes, startTime, endTime]);
 
-  // Pre-fill fields when modal opens
+  // Track if modal was just opened (to prevent re-filling on every priceCalculation change)
+  const [hasInitialized, setHasInitialized] = useState(false);
+
+  // Pre-fill fields ONLY when modal opens (not on subsequent prop changes)
   useEffect(() => {
-    if (open) {
+    if (open && !hasInitialized) {
       // Reset manual override state
       setIsManualPrice(false);
       setError('');
@@ -88,8 +91,15 @@ export function CostInputModal({
       } else {
         setKostprijs('');
       }
+      
+      setHasInitialized(true);
     }
-  }, [open, calculatedDistance, priceCalculation]);
+    
+    // Reset hasInitialized when modal closes
+    if (!open) {
+      setHasInitialized(false);
+    }
+  }, [open, hasInitialized, calculatedDistance, priceCalculation]);
 
   const handlePriceChange = (value: string) => {
     // Limit to 2 decimal places
