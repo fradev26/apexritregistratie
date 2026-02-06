@@ -878,6 +878,17 @@
         "weekend": "Weekend surcharge (+20%)",
         "peakHour": "Peak hour (×1.15)"
       }
+    },
+    "confirmation": {
+      "title": "Trip Completed",
+      "description": "Trip data has been sent successfully",
+      "tripNumber": "Trip number",
+      "price": "Price",
+      "distance": "Distance",
+      "duration": "Duration",
+      "time": "Time",
+      "sentToChiron": "✓ Successfully sent to Chiron",
+      "close": "Close"
     }
   },
   "manager": {

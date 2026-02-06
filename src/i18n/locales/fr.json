@@ -878,6 +878,17 @@
         "weekend": "Supplément week-end (+20%)",
         "peakHour": "Heure de pointe (×1,15)"
       }
+    },
+    "confirmation": {
+      "title": "Trajet Terminé",
+      "description": "Les données du trajet ont été envoyées avec succès",
+      "tripNumber": "Numéro de trajet",
+      "price": "Prix",
+      "distance": "Distance",
+      "duration": "Durée",
+      "time": "Heure",
+      "sentToChiron": "✓ Envoyé avec succès à Chiron",
+      "close": "Fermer"
     }
   },
   "manager": {
