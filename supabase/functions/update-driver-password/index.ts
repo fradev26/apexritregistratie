@@ -127,9 +127,26 @@ serve(async (req: Request) => {
 
     if (updateError) {
       console.error('Password update error:', updateError);
+      
+      // Check for specific error types
+      let errorMessage = 'Failed to update password';
+      let errorCode = 'unknown';
+      
+      // Handle weak password errors (including HaveIBeenPwned)
+      const errorAny = updateError as any;
+      if (errorAny.code === 'weak_password' || errorAny.message?.includes('weak')) {
+        if (errorAny.reasons?.includes('pwned') || errorAny.message?.includes('pwned')) {
+          errorMessage = 'password_compromised';
+          errorCode = 'pwned';
+        } else {
+          errorMessage = 'password_too_weak';
+          errorCode = 'weak';
+        }
+      }
+      
       return new Response(
-        JSON.stringify({ error: 'Failed to update password' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: errorMessage, code: errorCode }),
+        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 

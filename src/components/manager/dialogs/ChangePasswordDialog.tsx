@@ -54,9 +54,10 @@ export function ChangePasswordDialog({
   }, [open]);
 
   const generatePassword = () => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    // Include special characters to reduce chance of pwned passwords
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&*';
     let result = '';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 14; i++) {
       result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setPassword(result);
@@ -91,7 +92,14 @@ export function ChangePasswordDialog({
       if (error) throw error;
 
       if (data?.error) {
-        toast.error(data.error);
+        // Handle specific error codes for better user feedback
+        if (data.code === 'pwned') {
+          toast.error(t('manager.changePassword.passwordCompromised'));
+        } else if (data.code === 'weak') {
+          toast.error(t('manager.changePassword.passwordTooWeak'));
+        } else {
+          toast.error(t('manager.changePassword.error'));
+        }
         return;
       }
 
