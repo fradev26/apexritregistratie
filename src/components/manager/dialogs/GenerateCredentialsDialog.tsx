@@ -88,6 +88,10 @@ export function GenerateCredentialsDialog({
         if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' || 
             errorMessage?.includes('already been registered')) {
           toast.error(t('manager.credentials.emailAlreadyExists'));
+        } else if (errorCode === 'pwned' || errorMessage === 'password_compromised') {
+          toast.error(t('manager.credentials.passwordCompromised'));
+        } else if (errorCode === 'weak' || errorMessage === 'password_weak') {
+          toast.error(t('manager.credentials.passwordWeak'));
         } else {
           toast.error(errorMessage || t('manager.credentials.createError'));
         }
