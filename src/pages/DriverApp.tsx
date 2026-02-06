@@ -85,7 +85,8 @@ const DriverContent = () => {
           .single();
 
         // Check if company has active API credentials (robust query for multiple records)
-        const { data: apiCredentials } = await supabase
+        console.log('[DriverApp] Checking API credentials for company:', companyId);
+        const { data: apiCredentials, error: apiError } = await supabase
           .from('company_api_credentials')
           .select('id, is_active, environment, test_phase_completed_at')
           .eq('company_id', companyId)
@@ -95,11 +96,18 @@ const DriverContent = () => {
           .limit(1)
           .maybeSingle();
 
+        if (apiError) {
+          console.error('[DriverApp] API credentials query error:', apiError);
+        } else {
+          console.log('[DriverApp] API credentials result:', apiCredentials);
+        }
+
         // Valid API connection: production credentials OR test credentials with completed test phase
         const hasApiConnection = !!apiCredentials && (
           apiCredentials.environment === 'production' || 
           apiCredentials.test_phase_completed_at !== null
         );
+        console.log('[DriverApp] Has API connection:', hasApiConnection);
 
         if (driver && company) {
           const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
