@@ -10,9 +10,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Euro, MapPin, Navigation, Calculator, Pencil, Moon, Clock, Calendar, Loader2 } from 'lucide-react';
-import { calculateRidePrice, formatPriceForInput, PriceCalculation } from '@/lib/pricing';
 import { Separator } from '@/components/ui/separator';
+import { 
+  Euro, 
+  MapPin, 
+  Navigation, 
+  Calculator, 
+  Pencil, 
+  Moon, 
+  Clock, 
+  Calendar, 
+  Loader2 
+} from 'lucide-react';
+import { calculateRidePrice, formatPriceForInput, type PriceCalculation } from '@/lib/pricing';
 
 interface CostInputModalProps {
   open: boolean;
@@ -206,86 +216,86 @@ export function CostInputModal({
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          {/* Price Breakdown Section */}
-          {initialPriceCalculation && (
-            <div className="bg-muted/50 rounded-lg p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-3">
-                <Calculator className="h-4 w-4 text-primary" />
-                {t('driver.pricing.calculatedPrice')}
-              </div>
-              
-              {/* Breakdown items */}
-              <div className="space-y-1.5 text-sm">
-                {initialPriceCalculation.breakdown.map((item, index) => (
-                  <div 
-                    key={index} 
-                    className={`flex justify-between items-center ${item.isSurcharge ? 'text-primary' : 'text-muted-foreground'}`}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      {item.isSurcharge && getSurchargeIcon(item.labelKey)}
-                      {t(item.labelKey, item.labelParams)}
-                    </span>
-                    <span className={item.isSurcharge ? 'font-medium' : ''}>
-                      {item.isSurcharge ? '+' : ''}€{item.amount.toFixed(2).replace('.', ',')}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              
-              <Separator className="my-2" />
-              
-              {/* Total */}
-              <div className="flex justify-between items-center font-bold text-foreground">
-                <span>{t('common.total').toUpperCase()}</span>
-                <span className="text-lg">€{initialPriceCalculation.totalPrice.toFixed(2).replace('.', ',')}</span>
-              </div>
+        {/* Price Breakdown Section */}
+        {initialPriceCalculation && (
+          <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-3">
+              <Calculator className="h-4 w-4 text-primary" />
+              {t('driver.pricing.calculatedPrice')}
             </div>
-          )}
-
-          {/* Price Input */}
-          <div className="space-y-2">
-            <Label htmlFor="kostprijs" className="flex items-center gap-2">
-              <Euro className="h-4 w-4" />
-              {t('driver.costModal.costLabel')}
-              {isManualPrice && (
-                <span className="text-xs text-warning ml-auto flex items-center gap-1">
-                  <Pencil className="h-3 w-3" />
-                  {t('driver.pricing.manuallyAdjusted')}
-                </span>
-              )}
-            </Label>
-            <div className="flex gap-2">
-              <input
-                id="kostprijs"
-                type="text"
-                inputMode="decimal"
-                pattern="[0-9]*[.,]?[0-9]*"
-                value={kostprijs}
-                onChange={(e) => handlePriceChange(e.target.value)}
-                placeholder="0,00"
-                className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-1 [appearance:textfield]"
-                autoFocus
-                disabled={isSubmitting}
-              />
-              {isManualPrice && initialPriceCalculation && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="h-14 w-14"
-                  onClick={handleResetToCalculated}
-                  title={t('driver.pricing.resetToCalculated')}
-                  disabled={isSubmitting}
+            
+            {/* Breakdown items */}
+            <div className="space-y-1.5 text-sm">
+              {initialPriceCalculation.breakdown.map((item, index) => (
+                <div 
+                  key={index} 
+                  className={`flex justify-between items-center ${item.isSurcharge ? 'text-primary' : 'text-muted-foreground'}`}
                 >
-                  <Calculator className="h-5 w-5" />
-                </Button>
-              )}
+                  <span className="flex items-center gap-1.5">
+                    {item.isSurcharge && getSurchargeIcon(item.labelKey)}
+                    {t(item.labelKey, item.labelParams)}
+                  </span>
+                  <span className={item.isSurcharge ? 'font-medium' : ''}>
+                    {item.isSurcharge ? '+' : ''}€{item.amount.toFixed(2).replace('.', ',')}
+                  </span>
+                </div>
+              ))}
             </div>
-            {initialPriceCalculation && (
-              <p className="text-xs text-muted-foreground">
-                {t('driver.pricing.adjustHint')}
-              </p>
+            
+            <Separator className="my-2" />
+            
+            {/* Total */}
+            <div className="flex justify-between items-center font-bold text-foreground">
+              <span>{t('common.total').toUpperCase()}</span>
+              <span className="text-lg">€{initialPriceCalculation.totalPrice.toFixed(2).replace('.', ',')}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Price Input */}
+        <div className="space-y-2">
+          <Label htmlFor="kostprijs" className="flex items-center gap-2">
+            <Euro className="h-4 w-4" />
+            {t('driver.costModal.costLabel')}
+            {isManualPrice && (
+              <span className="text-xs text-warning ml-auto flex items-center gap-1">
+                <Pencil className="h-3 w-3" />
+                {t('driver.pricing.manuallyAdjusted')}
+              </span>
             )}
+          </Label>
+          <div className="flex gap-2">
+            <input
+              id="kostprijs"
+              type="text"
+              inputMode="decimal"
+              pattern="[0-9]*[.,]?[0-9]*"
+              value={kostprijs}
+              onChange={(e) => handlePriceChange(e.target.value)}
+              placeholder="0,00"
+              className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-1 [appearance:textfield]"
+              autoFocus
+              disabled={isSubmitting}
+            />
+            {isManualPrice && initialPriceCalculation && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-14 w-14"
+                onClick={handleResetToCalculated}
+                title={t('driver.pricing.resetToCalculated')}
+                disabled={isSubmitting}
+              >
+                <Calculator className="h-5 w-5" />
+              </Button>
+            )}
+          </div>
+          {initialPriceCalculation && (
+            <p className="text-xs text-muted-foreground">
+              {t('driver.pricing.adjustHint')}
+            </p>
+          )}
           </div>
 
           {/* Distance Input */}
