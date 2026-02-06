@@ -98,7 +98,21 @@ serve(async (req) => {
     // Use service role for database operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Check if credential already exists for this provider/company
+    // Deactivate existing credentials for this company/provider/environment to prevent duplicates
+    const { error: deactivateError } = await supabase
+      .from('company_api_credentials')
+      .update({ is_active: false, updated_at: new Date().toISOString() })
+      .eq('company_id', input.companyId)
+      .eq('provider', input.provider)
+      .eq('environment', input.environment)
+      .eq('is_active', true);
+
+    if (deactivateError) {
+      console.warn('Deactivate existing credentials warning:', deactivateError);
+      // Continue anyway - this is a cleanup step
+    }
+
+    // Check if credential already exists for this provider/company (by display_name for updates)
     const { data: existing } = await supabase
       .from('company_api_credentials')
       .select('id')

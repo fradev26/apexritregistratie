@@ -84,16 +84,22 @@ const DriverContent = () => {
           .eq('id', companyId)
           .single();
 
-        // Check if company has active API credentials
+        // Check if company has active API credentials (robust query for multiple records)
         const { data: apiCredentials } = await supabase
           .from('company_api_credentials')
-          .select('id, is_active')
+          .select('id, is_active, environment, test_phase_completed_at')
           .eq('company_id', companyId)
           .eq('provider', 'chiron')
           .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(1)
           .maybeSingle();
 
-        const hasApiConnection = !!apiCredentials?.is_active;
+        // Valid API connection: production credentials OR test credentials with completed test phase
+        const hasApiConnection = !!apiCredentials && (
+          apiCredentials.environment === 'production' || 
+          apiCredentials.test_phase_completed_at !== null
+        );
 
         if (driver && company) {
           const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
