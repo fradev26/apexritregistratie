@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Dialog,
@@ -185,14 +184,16 @@ export function CostInputModal({
               )}
             </Label>
             <div className="flex gap-2">
-              <Input
+              <input
                 id="kostprijs"
-                type="text"
+                type="number"
                 inputMode="decimal"
+                step="0.01"
+                min="0"
                 value={kostprijs}
                 onChange={(e) => handlePriceChange(e.target.value)}
                 placeholder="0,00"
-                className="h-14 text-xl text-center flex-1"
+                className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-1"
                 autoFocus
               />
               {isManualPrice && priceCalculation && (
@@ -227,14 +228,16 @@ export function CostInputModal({
                 </span>
               )}
             </Label>
-            <Input
+            <input
               id="afstand"
-              type="text"
+              type="number"
               inputMode="decimal"
+              step="0.1"
+              min="0"
               value={afstand}
               onChange={(e) => setAfstand(e.target.value)}
               placeholder="0,0"
-              className="h-14 text-xl text-center"
+              className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
