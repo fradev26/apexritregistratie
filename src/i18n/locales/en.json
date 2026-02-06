@@ -120,6 +120,10 @@
         "messagePrefix": "If an account exists with ",
         "messageSuffix": ", you will receive an email within a few minutes with instructions to reset your password.",
         "checkSpam": "Please also check your spam/junk folder if you don't see the email."
+      },
+      "fradesSuccess": {
+        "title": "Request Processed",
+        "message": "Your password has been reset. The new login credentials have been sent to your employer (taxi@frades.be). Please contact your manager for your new password."
       }
     },
     "resetPasswordPage": {
@@ -1158,7 +1162,20 @@
       "added": "Driver added",
       "updated": "Driver updated",
       "saveError": "Could not save driver",
-      "requiredFields": "Please fill in name, email and driver pass number"
+      "requiredFields": "Please fill in name, email and driver pass number",
+      "changePassword": "Change Password",
+      "passwordChanged": "Password successfully changed"
+    },
+    "changePassword": {
+      "title": "Change Password",
+      "description": "Set a new password for {{name}}",
+      "newPassword": "New password",
+      "sendEmail": "Send new credentials to driver",
+      "changing": "Changing...",
+      "change": "Change Password",
+      "error": "Could not change password",
+      "invalidPassword": "Password does not meet requirements",
+      "emailSentTo": "New credentials sent to {{email}}"
     },
     "credentials": {
       "title": "Create Login",

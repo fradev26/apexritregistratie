@@ -120,6 +120,10 @@
         "messagePrefix": "Als er een account bestaat met ",
         "messageSuffix": ", ontvangt u binnen enkele minuten een e-mail met instructies om uw wachtwoord te resetten.",
         "checkSpam": "Controleer ook uw spam/ongewenste e-mail map als u de e-mail niet ziet."
+      },
+      "fradesSuccess": {
+        "title": "Verzoek Verwerkt",
+        "message": "Uw wachtwoord is gereset. De nieuwe inloggegevens zijn verstuurd naar uw werkgever (taxi@frades.be). Neem contact op met uw manager voor uw nieuwe wachtwoord."
       }
     },
     "resetPasswordPage": {
@@ -1158,7 +1162,20 @@
       "added": "Chauffeur toegevoegd",
       "updated": "Chauffeur bijgewerkt",
       "saveError": "Kon chauffeur niet opslaan",
-      "requiredFields": "Vul naam, e-mail en bestuurderspasnummer in"
+      "requiredFields": "Vul naam, e-mail en bestuurderspasnummer in",
+      "changePassword": "Wachtwoord Wijzigen",
+      "passwordChanged": "Wachtwoord succesvol gewijzigd"
+    },
+    "changePassword": {
+      "title": "Wachtwoord Wijzigen",
+      "description": "Stel een nieuw wachtwoord in voor {{name}}",
+      "newPassword": "Nieuw wachtwoord",
+      "sendEmail": "Stuur nieuwe inloggegevens naar chauffeur",
+      "changing": "Bezig met wijzigen...",
+      "change": "Wachtwoord Wijzigen",
+      "error": "Kon wachtwoord niet wijzigen",
+      "invalidPassword": "Wachtwoord voldoet niet aan de eisen",
+      "emailSentTo": "Nieuwe gegevens verstuurd naar {{email}}"
     },
     "credentials": {
       "title": "Login Aanmaken",
