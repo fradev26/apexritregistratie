@@ -94,7 +94,13 @@ export function CostInputModal({
     const kostprijsNum = parseFloat(kostprijs.replace(',', '.'));
     const afstandNum = parseFloat(afstand.replace(',', '.'));
 
-    if (isNaN(kostprijsNum) || kostprijsNum < 0) {
+    if (isNaN(kostprijsNum)) {
+      setError(t('driver.costModal.invalidCost'));
+      return;
+    }
+
+    // Allow manual overrides to be 0 or higher (no minimum)
+    if (kostprijsNum < 0) {
       setError(t('driver.costModal.invalidCost'));
       return;
     }
