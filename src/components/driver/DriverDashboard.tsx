@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { CostInputModal } from '@/components/CostInputModal';
+import { TripConfirmationModal } from '@/components/driver/TripConfirmationModal';
 import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
 import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
@@ -28,6 +29,16 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const isOnline = useOnlineStatus();
   const elapsedTime = useElapsedTime(activeTrip?.startTime || null);
   const [showCostModal, setShowCostModal] = useState(false);
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [confirmationData, setConfirmationData] = useState<{
+    ritnummer: string;
+    kostprijs: number;
+    afstand: number;
+    startTime: string;
+    endTime: string;
+    startLocation?: { latitude: number; longitude: number };
+    endLocation?: { latitude: number; longitude: number };
+  } | null>(null);
   const [pendingEndTrip, setPendingEndTrip] = useState(false);
   const [currentPosition, setCurrentPosition] = useState<{ latitude: number; longitude: number } | null>(null);
 
@@ -195,15 +206,31 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         }
       }
       
+      // Store confirmation data before ending trip
+      setConfirmationData({
+        ritnummer: activeTrip.ritnummer,
+        kostprijs,
+        afstand,
+        startTime: activeTrip.startTime,
+        endTime: now.toISOString(),
+        startLocation: activeTrip.startLocation,
+        endLocation: currentPosition,
+      });
+      
       endTrip();
+      setShowCostModal(false);
+      setPendingEndTrip(false);
+      
+      // Show confirmation modal
+      setShowConfirmationModal(true);
+      
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
       toast.success(isOffline ? t('driver.tripEndedOffline') : t('driver.tripEnded'));
     } else {
       toast.error(result.error || t('driver.tripEndError'));
+      setShowCostModal(false);
+      setPendingEndTrip(false);
     }
-
-    setShowCostModal(false);
-    setPendingEndTrip(false);
   };
 
   const handleCostCancel = () => {
@@ -415,6 +442,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       </footer>
 
       {/* Cost Modal */}
+      {/* Cost Modal */}
       <CostInputModal
         open={showCostModal}
         onSubmit={handleCostSubmit}
@@ -423,6 +451,16 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         durationMinutes={durationMinutes}
         startTime={activeTrip?.startTime}
         endTime={modalEndTime}
+      />
+
+      {/* Trip Confirmation Modal */}
+      <TripConfirmationModal
+        open={showConfirmationModal}
+        onClose={() => {
+          setShowConfirmationModal(false);
+          setConfirmationData(null);
+        }}
+        data={confirmationData}
       />
     </div>
   );

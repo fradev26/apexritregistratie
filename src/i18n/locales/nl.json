@@ -878,6 +878,17 @@
         "weekend": "Weekendtoeslag (+20%)",
         "peakHour": "Piekuur (×1,15)"
       }
+    },
+    "confirmation": {
+      "title": "Rit Voltooid",
+      "description": "De ritgegevens zijn succesvol verzonden",
+      "tripNumber": "Ritnummer",
+      "price": "Kostprijs",
+      "distance": "Afstand",
+      "duration": "Rijtijd",
+      "time": "Tijdstip",
+      "sentToChiron": "✓ Succesvol verzonden naar Chiron",
+      "close": "Sluiten"
     }
   },
   "manager": {
