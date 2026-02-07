@@ -85,6 +85,8 @@ export function GenerateCredentialsDialog({
         const errorMessage = data.error;
         const errorCode = data.code;
         
+        console.log('Create driver user error:', { errorMessage, errorCode, data });
+        
         if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' || 
             errorMessage?.includes('already been registered')) {
           toast.error(t('manager.credentials.emailAlreadyExists'));
