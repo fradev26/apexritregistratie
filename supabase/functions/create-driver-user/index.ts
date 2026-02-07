@@ -200,7 +200,7 @@ serve(async (req) => {
     }
 
     // Add driver role to user_roles
-    const { error: roleError } = await supabaseAdmin
+    const { error: insertRoleError } = await supabaseAdmin
       .from('user_roles')
       .insert({
         user_id: userId,
@@ -208,8 +208,8 @@ serve(async (req) => {
         company_id: driver.company_id,
       });
 
-    if (roleError) {
-      console.error('Role error:', roleError);
+    if (insertRoleError) {
+      console.error('Role insert error:', insertRoleError);
       // Non-critical, continue anyway
     }
 
