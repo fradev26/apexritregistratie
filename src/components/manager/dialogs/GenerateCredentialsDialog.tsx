@@ -85,21 +85,32 @@ export function GenerateCredentialsDialog({
         const errorMessage = data.error;
         const errorCode = data.code;
         
-        console.log('Create driver user error:', { errorMessage, errorCode, data });
+        console.log('Create driver user response:', { errorMessage, errorCode, data });
         
-        if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' || 
+        if (errorCode === 'email_linked') {
+          toast.error(t('manager.credentials.emailLinkedToOther', { details: data.details }));
+        } else if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' || 
             errorMessage?.includes('already been registered')) {
           toast.error(t('manager.credentials.emailAlreadyExists'));
         } else if (errorCode === 'pwned' || errorMessage === 'password_compromised') {
           toast.error(t('manager.credentials.passwordCompromised'));
         } else if (errorCode === 'weak' || errorMessage === 'password_weak') {
           toast.error(t('manager.credentials.passwordWeak'));
+        } else if (errorCode === 'password_update_failed') {
+          toast.error(t('manager.credentials.passwordUpdateFailed'));
         } else {
           toast.error(errorMessage || t('manager.credentials.createError'));
         }
         return;
       }
-
+      
+      // Handle linked existing user case
+      if (data?.linked) {
+        toast.success(t('manager.credentials.linkedExisting'));
+      } else {
+        toast.success(t('manager.credentials.created'));
+      }
+      
       setCredentials({
         email: driver.email,
         password,
@@ -107,8 +118,6 @@ export function GenerateCredentialsDialog({
       
       // Check if email was sent
       setEmailSent(data?.emailSent === true);
-
-      toast.success(t('manager.credentials.created'));
     } catch (error: any) {
       console.error('Generate error:', error);
       toast.error(t('manager.credentials.createError'));

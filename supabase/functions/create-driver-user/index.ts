@@ -145,7 +145,90 @@ serve(async (req) => {
       );
     }
 
-    // Create auth user
+    // Check if email already exists in auth.users
+    const { data: existingUsers, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+    
+    if (!listError && existingUsers) {
+      const existingUser = existingUsers.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
+      
+      if (existingUser) {
+        // Email exists - check if this user is already linked to another driver
+        const { data: linkedDriver } = await supabaseAdmin
+          .from('drivers')
+          .select('id, name')
+          .eq('user_id', existingUser.id)
+          .single();
+        
+        if (linkedDriver) {
+          // User is already linked to another driver
+          return new Response(
+            JSON.stringify({ 
+              error: 'email_linked_to_other_driver',
+              code: 'email_linked',
+              details: `This email is already linked to driver: ${linkedDriver.name}`
+            }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        
+        // User exists but not linked to any driver - link them now
+        console.log('Existing auth user found, linking to driver:', existingUser.id);
+        
+        // Update the user's password
+        const { error: updatePwError } = await supabaseAdmin.auth.admin.updateUserById(
+          existingUser.id,
+          { password }
+        );
+        
+        if (updatePwError) {
+          console.error('Password update error:', updatePwError);
+          return new Response(
+            JSON.stringify({ error: 'Failed to update password for existing user', code: 'password_update_failed' }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        
+        // Link driver to existing user
+        const { error: linkError } = await supabaseAdmin
+          .from('drivers')
+          .update({ user_id: existingUser.id })
+          .eq('id', driverId);
+        
+        if (linkError) {
+          console.error('Link error:', linkError);
+          return new Response(
+            JSON.stringify({ error: 'Failed to link existing user to driver' }),
+            { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        
+        // Check if user already has driver role
+        const { data: existingRole } = await supabaseAdmin
+          .from('user_roles')
+          .select('id')
+          .eq('user_id', existingUser.id)
+          .eq('role', 'driver')
+          .single();
+        
+        if (!existingRole) {
+          // Add driver role
+          await supabaseAdmin
+            .from('user_roles')
+            .insert({
+              user_id: existingUser.id,
+              role: 'driver',
+              company_id: driver.company_id,
+            });
+        }
+        
+        return new Response(
+          JSON.stringify({ success: true, userId: existingUser.id, linked: true }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Create new auth user
     const { data: authData, error: createAuthError } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
