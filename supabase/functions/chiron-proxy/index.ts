@@ -9,6 +9,66 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+// ============= HELPER FUNCTIONS =============
+
+/**
+ * Normalizes license plate by removing all non-alphanumeric characters.
+ * Chiron API only accepts alphanumeric characters (CH1212 error).
+ * Example: "T-XAS-686" -> "TXAS686"
+ */
+function normalizeLicensePlate(plate: string): string {
+  return plate.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+}
+
+interface RideDepartureData {
+  start_time: string;
+  start_lat: number;
+  start_lng: number;
+}
+
+/**
+ * Fetches departure data from rides table for arrival payload completion.
+ * Chiron requires full trip data (departure + arrival) in the arrival message.
+ */
+async function getDepartureData(ritnummer: string, companyId: string): Promise<RideDepartureData | null> {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+  console.log(`[getDepartureData] Looking for ride: ${ritnummer}, company: ${companyId}`);
+
+  const { data, error } = await supabase
+    .from('rides')
+    .select('start_time, start_lat, start_lng')
+    .eq('ritnummer', ritnummer)
+    .eq('company_id', companyId)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[getDepartureData] Database error:', error);
+    return null;
+  }
+
+  if (!data || !data.start_time || data.start_lat === null || data.start_lng === null) {
+    console.log('[getDepartureData] Incomplete departure data:', data);
+    return null;
+  }
+
+  console.log('[getDepartureData] Found departure data:', {
+    start_time: data.start_time,
+    start_lat: data.start_lat,
+    start_lng: data.start_lng
+  });
+
+  return {
+    start_time: data.start_time,
+    start_lat: data.start_lat,
+    start_lng: data.start_lng,
+  };
+}
+
+// ============= END HELPER FUNCTIONS =============
+
 // ============= INPUT VALIDATION SCHEMAS =============
 
 // Base payload schema with common required fields
@@ -282,6 +342,10 @@ serve(async (req) => {
     // Build the request body according to Chiron API spec using NESTED structure
     const now = new Date();
     
+    // Normalize license plate - remove all non-alphanumeric characters (CH1212 fix)
+    const normalizedPlate = normalizeLicensePlate(payload.nummerplaatVoertuig);
+    console.log(`[chiron-proxy] License plate normalized: "${payload.nummerplaatVoertuig}" -> "${normalizedPlate}"`);
+    
     // Base nested structure
     const chironPayload: Record<string, unknown> = {
       status: payload.status,
@@ -290,12 +354,12 @@ serve(async (req) => {
       rit: {
         taxibedrijf: {
           aanbieder: {
-            registratie: payload.kboNummerExploitant,  // KBO nummer op de correcte geneste locatie
-            naam: companyName,  // Voeg bedrijfsnaam toe om "Naam taxibedrijf ontbreekt" te voorkomen
+            registratie: payload.kboNummerExploitant,
+            naam: companyName,
           }
         },
         voertuig: {
-          nummerplaat: payload.nummerplaatVoertuig,
+          nummerplaat: normalizedPlate,  // Use normalized plate
         },
         uitvoerder: {
           bestuurderspasnummer: payload.bestuurderspasnummer,
@@ -312,17 +376,53 @@ serve(async (req) => {
         breedtegraad: payload.vertrekpuntBreedtegraad,
       };
     } else if (payload.status === 'aankomst') {
+      // For arrival: fetch departure data from database (CH1102, CH1103, CH1104 fix)
+      // Chiron requires full trip data in arrival message
+      let departureData: RideDepartureData | null = null;
+      
+      if (payload.companyId) {
+        departureData = await getDepartureData(payload.ritnummer, payload.companyId);
+      }
+      
+      if (!departureData) {
+        console.error('[chiron-proxy] Could not fetch departure data for arrival message');
+        return new Response(
+          JSON.stringify({ 
+            error: 'Vertrekgegevens niet gevonden',
+            code: 'DEPARTURE_DATA_MISSING',
+            message: 'De vertrekgegevens voor deze rit konden niet worden opgehaald uit de database. Zorg ervoor dat de rit correct is gestart.'
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      // Add departure data to the arrival payload
+      rit.vertrektijdstip = departureData.start_time;
+      rit.vertrekpunt = {
+        lengtegraad: departureData.start_lng,
+        breedtegraad: departureData.start_lat,
+      };
+      
+      // Add arrival data
       rit.aankomsttijdstip = payload.aankomsttijdstip;
       rit.aankomstpunt = {
         lengtegraad: payload.aankomstpuntLengtegraad,
         breedtegraad: payload.aankomstpuntBreedtegraad,
       };
+      
       if (payload.afstand !== undefined) {
         rit.afstand = { waarde: payload.afstand };
       }
       if (payload.kostprijs !== undefined) {
         rit.kostprijs = { waarde: payload.kostprijs };
       }
+      
+      console.log('[chiron-proxy] Arrival payload with departure data:', {
+        vertrektijdstip: departureData.start_time,
+        vertrekpunt: { lat: departureData.start_lat, lng: departureData.start_lng },
+        aankomsttijdstip: payload.aankomsttijdstip,
+        aankomstpunt: { lat: payload.aankomstpuntBreedtegraad, lng: payload.aankomstpuntLengtegraad }
+      });
     }
 
     console.log('Sending to Chiron:', JSON.stringify(chironPayload));
