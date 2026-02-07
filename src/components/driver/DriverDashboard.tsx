@@ -1,7 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
-import { CostInputModal } from '@/components/CostInputModal';
 import { TripConfirmationModal } from '@/components/driver/TripConfirmationModal';
 import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
 import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
@@ -10,7 +9,6 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
-import { calculateDistance } from '@/lib/distance';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, MapPin } from 'lucide-react';
@@ -28,12 +26,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const { getCurrentPosition, isLoading: geoLoading, error: geoError } = useGeolocation();
   const isOnline = useOnlineStatus();
   const elapsedTime = useElapsedTime(activeTrip?.startTime || null);
-  const [showCostModal, setShowCostModal] = useState(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [confirmationData, setConfirmationData] = useState<{
     ritnummer: string;
-    kostprijs: number;
-    afstand: number;
     startTime: string;
     endTime: string;
     startLocation?: { latitude: number; longitude: number };
@@ -92,7 +87,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       vertrektijdstip: now.toISOString(),
       vertrekpuntLengtegraad: position.longitude,
       vertrekpuntBreedtegraad: position.latitude,
-      companyId: config.companyId, // Required for chiron-proxy to find credentials
+      companyId: config.companyId,
     };
 
     const result = await sendChironRequest(payload, isOnline);
@@ -158,24 +153,23 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   };
 
   const handleStop = async () => {
+    if (!activeTrip) return;
+    
     // Try to get fresh position
+    let position = currentPosition;
     try {
-      const position = await getCurrentPosition();
+      position = await getCurrentPosition();
       setCurrentPosition(position);
     } catch (error) {
-      if (!currentPosition) {
+      if (!position) {
         toast.error(t('driver.gpsNotAvailable'));
         return;
       }
     }
+
     setPendingEndTrip(true);
-    setShowCostModal(true);
-  };
-
-  const handleCostSubmit = async (kostprijs: number, afstand: number) => {
-    if (!activeTrip || !currentPosition) return;
-
     const now = new Date();
+
     const payload: ChironTaxiritRequest = {
       ritnummer: activeTrip.ritnummer,
       status: 'aankomst',
@@ -183,11 +177,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       bestuurderspasnummer: config.bestuurderspasnummer,
       kboNummerExploitant: config.kboNummer,
       aankomsttijdstip: now.toISOString(),
-      aankomstpuntLengtegraad: currentPosition.longitude,
-      aankomstpuntBreedtegraad: currentPosition.latitude,
-      kostprijs,
-      afstand,
-      companyId: config.companyId, // Required for chiron-proxy to find credentials
+      aankomstpuntLengtegraad: position.longitude,
+      aankomstpuntBreedtegraad: position.latitude,
+      companyId: config.companyId,
     };
 
     const result = await sendChironRequest(payload, isOnline);
@@ -200,10 +192,8 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
             .from('rides')
             .update({
               end_time: now.toISOString(),
-              end_lat: currentPosition.latitude,
-              end_lng: currentPosition.longitude,
-              cost: kostprijs,
-              distance: afstand,
+              end_lat: position.latitude,
+              end_lng: position.longitude,
               chiron_status: 'aankomst',
             })
             .eq('id', activeTrip.rideId);
@@ -219,16 +209,13 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       // Store confirmation data before ending trip
       setConfirmationData({
         ritnummer: activeTrip.ritnummer,
-        kostprijs,
-        afstand,
         startTime: activeTrip.startTime,
         endTime: now.toISOString(),
         startLocation: activeTrip.startLocation,
-        endLocation: currentPosition,
+        endLocation: position,
       });
       
       endTrip();
-      setShowCostModal(false);
       setPendingEndTrip(false);
       
       // Show confirmation modal
@@ -238,14 +225,8 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       toast.success(isOffline ? t('driver.tripEndedOffline') : t('driver.tripEnded'));
     } else {
       toast.error(result.error || t('driver.tripEndError'));
-      setShowCostModal(false);
       setPendingEndTrip(false);
     }
-  };
-
-  const handleCostCancel = () => {
-    setShowCostModal(false);
-    setPendingEndTrip(false);
   };
 
   const handleGaugeClick = () => {
@@ -260,31 +241,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const isActive = !!activeTrip;
   const isDisabled = isLoading || geoLoading || pendingEndTrip;
   const hasGps = !!currentPosition && !geoError;
-
-  // Calculate distance between start and current/end position
-  const calculatedDistance = useMemo(() => {
-    if (!activeTrip?.startLocation || !currentPosition) return undefined;
-    return calculateDistance(
-      activeTrip.startLocation.latitude,
-      activeTrip.startLocation.longitude,
-      currentPosition.latitude,
-      currentPosition.longitude
-    );
-  }, [activeTrip?.startLocation, currentPosition]);
-
-  // Calculate duration in minutes for price calculation - captured when modal opens
-  const durationMinutes = useMemo(() => {
-    if (!activeTrip?.startTime || !showCostModal) return undefined;
-    const start = new Date(activeTrip.startTime);
-    const now = new Date();
-    return (now.getTime() - start.getTime()) / (1000 * 60);
-  }, [activeTrip?.startTime, showCostModal]); // Only recalculate when modal opens
-
-  // Capture end time once when modal opens (not on every render)
-  const modalEndTime = useMemo(() => {
-    if (!showCostModal) return undefined;
-    return new Date().toISOString();
-  }, [showCostModal]);
 
   // Show blocking screen if company has no API connection
   if (!config.hasApiConnection) {
@@ -450,18 +406,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
           {config.bedrijfsnaam}
         </p>
       </footer>
-
-      {/* Cost Modal */}
-      {/* Cost Modal */}
-      <CostInputModal
-        open={showCostModal}
-        onSubmit={handleCostSubmit}
-        onCancel={handleCostCancel}
-        calculatedDistance={calculatedDistance}
-        durationMinutes={durationMinutes}
-        startTime={activeTrip?.startTime}
-        endTime={modalEndTime}
-      />
 
       {/* Trip Confirmation Modal */}
       <TripConfirmationModal

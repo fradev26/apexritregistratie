@@ -6,7 +6,6 @@ interface DriverLeaderboardEntry {
   driverId: string;
   name: string;
   rideCount: number;
-  totalRevenue: number;
   rank: number;
 }
 
@@ -84,11 +83,6 @@ export function DriverLeaderboard({ drivers }: DriverLeaderboardProps) {
                 <p className="font-medium truncate">{driver.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {t('manager.charts.ridesCount', { count: driver.rideCount })}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="font-semibold text-green-600">
-                  €{driver.totalRevenue.toFixed(2)}
                 </p>
               </div>
             </div>
