@@ -22,6 +22,15 @@ function generateRitnummer(companyId: string, rideNumber: number): string {
   return `TEST-${companyId.slice(0, 8).toUpperCase()}-${rideNumber}-${timestamp}`;
 }
 
+/**
+ * Formats a timestamp to Chiron-compatible LocalDateTime format.
+ * Chiron requires: "2026-02-07T20:29:55" (no milliseconds or timezone)
+ */
+function formatChironDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  return date.toISOString().slice(0, 19);
+}
+
 serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -229,10 +238,11 @@ serve(async (req) => {
     }
 
     if (type === 'vertrek') {
+      // Use formatChironDateTime for all timestamps to match production proxy behavior
       chironPayload = {
         status: 'vertrek',
         ritnummer: finalRitnummer,
-        broncreatiedatum: now.toISOString(),
+        broncreatiedatum: formatChironDateTime(now.toISOString()),
         rit: {
           taxibedrijf: {
             aanbieder: {
@@ -246,7 +256,7 @@ serve(async (req) => {
           uitvoerder: {
             bestuurderspasnummer: '0000000001',
           },
-          vertrektijdstip: now.toISOString(),
+          vertrektijdstip: formatChironDateTime(now.toISOString()),
           vertrekpunt: {
             lengtegraad: 4.35170,
             breedtegraad: 50.85030,
@@ -255,11 +265,12 @@ serve(async (req) => {
       };
     } else {
       // Aankomst - add 20 minutes to simulate trip
+      // Use formatChironDateTime for all timestamps to match production proxy behavior
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
         status: 'aankomst',
         ritnummer: finalRitnummer,
-        broncreatiedatum: now.toISOString(),
+        broncreatiedatum: formatChironDateTime(now.toISOString()),
         rit: {
           taxibedrijf: {
             aanbieder: {
@@ -273,12 +284,12 @@ serve(async (req) => {
           uitvoerder: {
             bestuurderspasnummer: '0000000001',
           },
-          vertrektijdstip: now.toISOString(),
+          vertrektijdstip: formatChironDateTime(now.toISOString()),
           vertrekpunt: {
             lengtegraad: 4.35170,
             breedtegraad: 50.85030,
           },
-          aankomsttijdstip: arrivalTime.toISOString(),
+          aankomsttijdstip: formatChironDateTime(arrivalTime.toISOString()),
           aankomstpunt: {
             lengtegraad: 3.71740,
             breedtegraad: 51.05430,

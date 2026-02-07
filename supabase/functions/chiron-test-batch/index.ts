@@ -44,6 +44,15 @@ function generateRitnummer(companyId: string, rideNumber: number): string {
   return `TEST-${companyId.substring(0, 4)}-${paddedNum}-${timestamp}`.toUpperCase();
 }
 
+/**
+ * Formats a timestamp to Chiron-compatible LocalDateTime format.
+ * Chiron requires: "2026-02-07T20:29:55" (no milliseconds or timezone)
+ */
+function formatChironDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  return date.toISOString().slice(0, 19);
+}
+
 // Decryption now uses shared crypto library via safeDecrypt
 
 serve(async (req) => {
@@ -175,11 +184,12 @@ serve(async (req) => {
       };
 
       // Send VERTREK (departure) - using NESTED structure as required by Chiron API
+      // Use formatChironDateTime for all timestamps to match production proxy behavior
       const now = new Date();
       const vertrekPayload = {
         status: 'vertrek',
         ritnummer,
-        broncreatiedatum: now.toISOString(),
+        broncreatiedatum: formatChironDateTime(now.toISOString()),
         rit: {
           taxibedrijf: {
             aanbieder: {
@@ -188,12 +198,12 @@ serve(async (req) => {
             }
           },
           voertuig: {
-            nummerplaat: 'TEST-001',
+            nummerplaat: 'TEST001',  // Removed dash for Chiron compatibility
           },
           uitvoerder: {
-            bestuurderspasnummer: 'TEST-DRIVER-001',
+            bestuurderspasnummer: 'TESTDRIVER001',  // Removed dash for Chiron compatibility
           },
-          vertrektijdstip: now.toISOString(),
+          vertrektijdstip: formatChironDateTime(now.toISOString()),
           vertrekpunt: {
             lengtegraad: 4.3517 + (Math.random() * 0.01),
             breedtegraad: 50.8503 + (Math.random() * 0.01),
@@ -267,11 +277,12 @@ serve(async (req) => {
         await new Promise(resolve => setTimeout(resolve, 500));
 
         // Send AANKOMST (arrival) - using NESTED structure as required by Chiron API
+        // Use formatChironDateTime for all timestamps to match production proxy behavior
         const arrivalTime = new Date();
         const aankomstPayload = {
           status: 'aankomst',
           ritnummer,
-          broncreatiedatum: now.toISOString(),
+          broncreatiedatum: formatChironDateTime(now.toISOString()),
           rit: {
             taxibedrijf: {
               aanbieder: {
@@ -280,17 +291,17 @@ serve(async (req) => {
               }
             },
             voertuig: {
-              nummerplaat: 'TEST-001',
+              nummerplaat: 'TEST001',  // Removed dash for Chiron compatibility
             },
             uitvoerder: {
-              bestuurderspasnummer: 'TEST-DRIVER-001',
+              bestuurderspasnummer: 'TESTDRIVER001',  // Removed dash for Chiron compatibility
             },
-            vertrektijdstip: now.toISOString(),
+            vertrektijdstip: formatChironDateTime(now.toISOString()),
             vertrekpunt: {
               lengtegraad: 4.3517 + (Math.random() * 0.01),
               breedtegraad: 50.8503 + (Math.random() * 0.01),
             },
-            aankomsttijdstip: arrivalTime.toISOString(),
+            aankomsttijdstip: formatChironDateTime(arrivalTime.toISOString()),
             aankomstpunt: {
               lengtegraad: 4.3517 + (Math.random() * 0.01),
               breedtegraad: 50.8503 + (Math.random() * 0.01),
