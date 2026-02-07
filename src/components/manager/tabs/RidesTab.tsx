@@ -54,6 +54,20 @@ export function RidesTab({ companyId }: RidesTabProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [totalCount, setTotalCount] = useState(0);
+  
+  // Stats from database (not from paginated rides)
+  const [dbStats, setDbStats] = useState<{
+    total_count: number;
+    completed_count: number;
+    in_progress_count: number;
+    today_count: number;
+    today_revenue: number;
+    week_revenue: number;
+    month_revenue: number;
+    week_completed: number;
+    month_completed: number;
+    total_distance: number;
+  } | null>(null);
 
   // Debounced search
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -65,6 +79,21 @@ export function RidesTab({ companyId }: RidesTabProps) {
     }, 300);
     return () => clearTimeout(timer);
   }, [searchTerm]);
+
+  const fetchStats = useCallback(async () => {
+    if (isDevMode) return;
+    
+    try {
+      const { data, error } = await supabase.rpc('get_rides_stats', { p_company_id: companyId });
+      if (error) {
+        console.error('Error fetching stats:', error);
+      } else if (data) {
+        setDbStats(data as typeof dbStats);
+      }
+    } catch (err) {
+      console.error('Unexpected error fetching stats:', err);
+    }
+  }, [companyId, isDevMode]);
 
   const fetchRides = useCallback(async () => {
     if (isDevMode) return;
@@ -111,8 +140,9 @@ export function RidesTab({ companyId }: RidesTabProps) {
   useEffect(() => {
     if (!isDevMode) {
       fetchRides();
+      fetchStats();
     }
-  }, [fetchRides, isDevMode]);
+  }, [fetchRides, fetchStats, isDevMode]);
 
   // Set up realtime subscription
   useEffect(() => {
@@ -142,6 +172,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
             if (newRide) {
               setRides((prev) => [newRide, ...prev]);
               toast.info(`${t('manager.rides.newRideStarted')}: ${newRide.ritnummer}`);
+              fetchStats(); // Refresh stats when new ride added
             }
           } else if (payload.eventType === 'UPDATE') {
             // Fetch the updated ride with relations
@@ -160,9 +191,11 @@ export function RidesTab({ companyId }: RidesTabProps) {
               if (payload.old.chiron_status === 'vertrek' && payload.new.chiron_status === 'aankomst') {
                 toast.success(`${t('manager.rides.rideCompleted')}: ${updatedRide.ritnummer} - €${updatedRide.cost?.toFixed(2) || '0.00'}`);
               }
+              fetchStats(); // Refresh stats when ride updated
             }
           } else if (payload.eventType === 'DELETE') {
             setRides((prev) => prev.filter((ride) => ride.id !== payload.old.id));
+            fetchStats(); // Refresh stats when ride deleted
           }
         }
       )
@@ -173,34 +206,37 @@ export function RidesTab({ companyId }: RidesTabProps) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [companyId, isDevMode, t]);
+  }, [companyId, isDevMode, t, fetchStats]);
 
-
-  // Calculate statistics
+  // Use database stats or fallback to mock/local for dev mode
   const stats = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const thisWeek = new Date(today);
-    thisWeek.setDate(thisWeek.getDate() - 7);
-    const thisMonth = new Date(today);
-    thisMonth.setDate(1);
-
-    const completedRides = rides.filter(r => r.chiron_status === 'aankomst');
-    const todayRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= today);
-    const weekRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= thisWeek);
-    const monthRides = completedRides.filter(r => r.end_time && new Date(r.end_time) >= thisMonth);
-
+    if (isDevMode) {
+      // Dev mode mock stats
+      const completedRides = rides.filter(r => r.chiron_status === 'aankomst');
+      return {
+        total: rides.length,
+        completed: completedRides.length,
+        inProgress: rides.filter(r => r.chiron_status === 'vertrek').length,
+        todayCount: 3,
+        todayRevenue: 92.50,
+        weekRevenue: 92.50,
+        monthRevenue: 92.50,
+        totalDistance: completedRides.reduce((sum, r) => sum + (r.distance || 0), 0),
+      };
+    }
+    
+    // Use database stats for real data
     return {
-      total: totalCount,
-      completed: completedRides.length,
-      inProgress: rides.filter(r => r.chiron_status === 'vertrek').length,
-      todayCount: todayRides.length,
-      todayRevenue: todayRides.reduce((sum, r) => sum + (r.cost || 0), 0),
-      weekRevenue: weekRides.reduce((sum, r) => sum + (r.cost || 0), 0),
-      monthRevenue: monthRides.reduce((sum, r) => sum + (r.cost || 0), 0),
-      totalDistance: completedRides.reduce((sum, r) => sum + (r.distance || 0), 0),
+      total: dbStats?.total_count ?? totalCount,
+      completed: dbStats?.completed_count ?? 0,
+      inProgress: dbStats?.in_progress_count ?? 0,
+      todayCount: dbStats?.today_count ?? 0,
+      todayRevenue: dbStats?.today_revenue ?? 0,
+      weekRevenue: dbStats?.week_revenue ?? 0,
+      monthRevenue: dbStats?.month_revenue ?? 0,
+      totalDistance: dbStats?.total_distance ?? 0,
     };
-  }, [rides, totalCount]);
+  }, [isDevMode, rides, dbStats, totalCount]);
 
   const totalPages = Math.ceil(totalCount / pageSize);
 
