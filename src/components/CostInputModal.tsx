@@ -270,11 +270,13 @@ export function CostInputModal({
               id="kostprijs"
               type="text"
               inputMode="decimal"
-              pattern="[0-9]*[.,]?[0-9]*"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
               value={kostprijs}
               onChange={(e) => handlePriceChange(e.target.value)}
               placeholder="0,00"
-              className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-1 [appearance:textfield]"
+              className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 flex-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               autoFocus
               disabled={isSubmitting}
             />
@@ -315,11 +317,13 @@ export function CostInputModal({
               id="afstand"
               type="text"
               inputMode="decimal"
-              pattern="[0-9]*[.,]?[0-9]*"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
               value={afstand}
               onChange={(e) => handleDistanceChange(e.target.value)}
               placeholder="0,0"
-              className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-14 w-full rounded-md border border-input bg-background px-3 py-2 text-xl text-center ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               disabled={isSubmitting}
             />
           </div>
