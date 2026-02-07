@@ -1,157 +1,181 @@
 
-## Plan: Verbeterde Foutafhandeling in handleStart - Database Validatie
 
-### Huidge Situatie Analyse
+## Plan: Herontwerp Testrittencyclus - Fouten Detecteren in Testfase
 
-De huidge `handleStart` functie in `DriverDashboard.tsx` (regels 69-148) volgt deze flow:
+### Probleem Analyse
 
-1. **GPS ophalen** (regels 70-81) → met error handling
-2. **Payload bouwen en naar Chiron sturen** (regels 83-98)
-3. **Database insert uitvoeren** (regels 104-132) → **ENKEL console.error bij error**
-4. **Trip starten in localStorage** (regels 134-142)
-5. **Succes toast tonen** (regel 144)
+Er zijn twee kritieke problemen met de huidige testfase:
 
-### Huidge Probleem
+#### Probleem 1: Verschillende Codepaden
+De testfase gebruikt **andere Edge Functions** dan de productie:
+- **Testfase**: `chiron-test-ride` en `chiron-test-batch` - genereren eigen dummy data
+- **Productie**: `chiron-proxy` - leest echte data uit database
 
-**Het kritieke gat**: Als de database insert faalt (regel 106-122), wordt:
-- Een error gelogd naar console (regel 125)
-- Maar de rit wordt toch gestart in localStorage (regel 134)
-- De chauffeur ziet een succes-melding (regel 144)
+Dit betekent dat fouten die in productie optreden (zoals het datetime formaat probleem) **niet** worden gedetecteerd in de testfase.
 
-Dit betekent dat als het database insert later faalt, de `chiron-proxy` geen vertrekgegevens kan vinden → `getDepartureData()` faalt → DEPARTURE_DATA_MISSING fout → rit kan niet afgerond worden.
+#### Probleem 2: Datetime Formaat
+De huidige fout in de logs:
+```
+DateTimeParseException: Text '2026-02-07T20:29:55.978+00:00' could not be parsed
+```
+Chiron verwacht `LocalDateTime` formaat (zonder timezone), maar:
+- Database retourneert: `2026-02-07T20:29:55.978+00:00`
+- Chiron verwacht: `2026-02-07T20:29:55`
 
-### Proposed Oplossing
+### Oplossing Architectuur
 
-**Stap 1: Expliciet Database Insert Validatie**
+```text
+HUIDIGE SITUATIE (Foutief)
++-------------------------+     +--------------------------+
+|   chiron-test-ride      |     |     chiron-proxy         |
+|   chiron-test-batch     |     |   (productie ritten)     |
++-------------------------+     +--------------------------+
+| - Eigen dummy data      |     | - Leest uit database     |
+| - toISOString() direct  |     | - Database timestamp     |
+| - Geen database I/O     |     | - Ander datetime formaat |
++-------------------------+     +--------------------------+
+           |                               |
+           v                               v
+    TEST API (mow-acc)              PROD API (mow)
+           |                               |
+           v                               v
+       ✅ Slaagt                     ❌ Faalt (CH1102+)
 
-Voeg validatie toe die controleert of de database insert succesvol was:
-- If database insert slaagt: `rideId` wordt gezet, rit start normaal
-- If database insert faalt: Show error toast "Database niet beschikbaar", prevent trip start
+NIEUWE SITUATIE (Correct)
++-------------------------+
+|     chiron-proxy        | <-- Eén codepad voor ALLES
++-------------------------+
+| - Leest uit database    |
+| - Normaliseert datetime |
+| - Dezelfde logica voor  |
+|   test EN productie     |
++-------------------------+
+           |
+           v
+    API (test of prod)
+           |
+           v
+       Consistente resultaten
+```
 
-**Stap 2: Fout Recovery Logica**
+### Stap 1: Fix Datetime Formaat in chiron-proxy
 
-Als database offline is, bieden we twee opties:
-1. **Standaard**: Verhinder start en toon duidelijke fout
-2. **Optioneel**: Zet een fallback state zodat chauffeur later kan herstarten
+De proxy moet timestamps normaliseren naar Chiron-compatibel formaat:
 
-**Stap 3: Vertaalsleutels Toevoegen**
-
-Nieuwe translations nodig in `src/i18n/locales/`:
-- `driver.databaseError` → "Database niet beschikbaar. Controleer uw internetverbinding."
-- `driver.tripStartWarning` → "Waarschuwing: Rit kan niet worden opgeslagen"
-
-### Technische Implementatie
-
-#### 1. Wijzig `handleStart` in DriverDashboard.tsx
-
-De huidge logica (regels 100-147):
 ```typescript
-if (result.success) {
-  let rideId: string | undefined;
-  
-  // Save ride to database if we have the required IDs
-  if (config.driverId && config.vehicleId && config.companyId) {
-    try {
-      const { data: ride, error } = await supabase
-        .from('rides')
-        .insert({...})
-        .select('id')
-        .single();
-      
-      if (error) {
-        console.error('Failed to save ride to database:', error);
-        // <- HIER GAAT HET FOUT: GEEN VALIDATIE
-      } else {
-        rideId = ride.id;
-      }
-    } catch (dbError) {
-      console.error('Database error saving ride:', dbError);
-      // <- HIER OOK: GEEN VALIDATIE
-    }
-  }
-  
-  startTrip({...});
-  toast.success(...);
+/**
+ * Formatteert een timestamp naar Chiron-compatibel LocalDateTime formaat.
+ * Chiron verwacht: "2026-02-07T20:29:55" (zonder milliseconds of timezone)
+ */
+function formatChironDateTime(isoString: string): string {
+  // Parse de ISO string en formatteer naar LocalDateTime
+  const date = new Date(isoString);
+  return date.toISOString().slice(0, 19); // "2026-02-07T20:29:55"
 }
 ```
 
-Wordt aangepast naar:
+Aanpassen in `chiron-proxy/index.ts`:
+- `rit.vertrektijdstip` → `formatChironDateTime(departureData.start_time)`
+- `rit.aankomsttijdstip` → `formatChironDateTime(payload.aankomsttijdstip)`
+- `broncreatiedatum` → `formatChironDateTime(now.toISOString())`
+
+### Stap 2: Herontwerp Testfase - Gebruik Echte Flow
+
+In plaats van dummy data in `chiron-test-batch`, laten we de testfase de **echte productie flow** simuleren:
+
+**Optie A: Behoud aparte test functions met identieke logica**
+- Pas `chiron-test-ride` aan om dezelfde datetime formatting te gebruiken
+- Dit zorgt ervoor dat test en productie dezelfde fouten genereren
+
+**Optie B (Aanbevolen): Laat testfase via chiron-proxy lopen**
+- Maak een "test mode" parameter in chiron-proxy
+- Testfase stuurt echte payloads door chiron-proxy met `isTest: true`
+- Proxy stuurt naar test API (mow-acc) in test mode
+- Dit garandeert 100% identieke codepaden
+
+### Stap 3: Implementatie Details
+
+#### Wijziging 1: `chiron-proxy/index.ts` - Datetime Formatting
+
 ```typescript
-if (result.success) {
-  let rideId: string | undefined;
-  let dbError: Error | null = null;
-  
-  if (config.driverId && config.vehicleId && config.companyId) {
-    try {
-      const { data: ride, error } = await supabase
-        .from('rides')
-        .insert({...})
-        .select('id')
-        .single();
-      
-      if (error) {
-        dbError = new Error(`Database error: ${error.message}`);
-      } else if (ride?.id) {
-        rideId = ride.id;
-      } else {
-        dbError = new Error('No ride ID returned from database');
-      }
-    } catch (err) {
-      dbError = err instanceof Error ? err : new Error('Unknown database error');
-    }
-  }
-  
-  // Check if database insert is critical
-  if (!rideId && config.driverId && config.vehicleId && config.companyId) {
-    // Database insert was required but failed
-    console.error('[handleStart] Database save failed:', dbError);
-    toast.error(t('driver.databaseError'));
-    return; // <- STOP: Dont start the trip
-  }
-  
-  startTrip({...});
-  toast.success(...);
-} else {
-  toast.error(result.error || t('driver.tripStartError'));
+// Toevoegen aan helper functions
+function formatChironDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  // Format: YYYY-MM-DDTHH:mm:ss (zonder Z of +00:00)
+  return date.toISOString().slice(0, 19);
 }
+
+// Aanpassen in payload building:
+if (payload.status === 'vertrek') {
+  rit.vertrektijdstip = formatChironDateTime(payload.vertrektijdstip);
+  // ...
+} else if (payload.status === 'aankomst') {
+  rit.vertrektijdstip = formatChironDateTime(departureData.start_time);
+  rit.aankomsttijdstip = formatChironDateTime(payload.aankomsttijdstip);
+  // ...
+}
+
+// broncreatiedatum ook aanpassen:
+const chironPayload = {
+  // ...
+  broncreatiedatum: formatChironDateTime(now.toISOString()),
+  // ...
+};
 ```
 
-#### 2. Vertaalsleutels Toevoegen
+#### Wijziging 2: `chiron-test-batch/index.ts` - Consistente Formatting
 
-In `src/i18n/locales/nl.json`, `fr.json`, `en.json`:
-```json
-{
-  "driver": {
-    ...
-    "databaseError": "Database niet beschikbaar. Controleer uw internetverbinding.",
-    "tripStarted": "Rit gestart",
-    ...
-  }
-}
+Dezelfde `formatChironDateTime` functie toevoegen zodat testfase identieke fouten toont.
+
+#### Wijziging 3: `chiron-test-ride/index.ts` - Consistente Formatting
+
+Identieke aanpassing voor manuele test ritten.
+
+### Stap 4: Validatie & Foutweergave
+
+Verbeter de UI om Chiron API fouten duidelijk te tonen:
+
+```text
++------------------------------------------+
+| Testrit #3: RIT-ABC123                   |
+| ❌ Vertrek: Mislukt                       |
+|    Fout: "vertrektijdstip ongeldig"      |
+| ⏸️ Aankomst: Wachtend                     |
++------------------------------------------+
 ```
 
 ### Bestanden te Wijzigen
 
-| Bestand | Wijziging | Reden |
-|---------|-----------|-------|
-| `src/components/driver/DriverDashboard.tsx` | Update `handleStart` functie (regels 100-147) | Voeg database insert validatie toe |
-| `src/i18n/locales/nl.json` | Voeg `driver.databaseError` toe | Vertaling voor Nederlands |
-| `src/i18n/locales/fr.json` | Voeg `driver.databaseError` toe | Vertaling voor Frans |
-| `src/i18n/locales/en.json` | Voeg `driver.databaseError` toe | Vertaling voor Engels |
+| Bestand | Wijziging | Prioriteit |
+|---------|-----------|------------|
+| `supabase/functions/chiron-proxy/index.ts` | Voeg `formatChironDateTime()` toe en pas alle datetime velden aan | 🔴 Kritiek |
+| `supabase/functions/chiron-test-batch/index.ts` | Voeg identieke datetime formatting toe | 🟠 Hoog |
+| `supabase/functions/chiron-test-ride/index.ts` | Voeg identieke datetime formatting toe | 🟠 Hoog |
+| `supabase/functions/_shared/chiron.ts` | **Nieuw**: Gedeelde utilities voor Chiron (datetime, normalisatie) | 🟡 Medium |
 
-### Voordelen
+### Technische Details: Chiron DateTime Formaat
 
-✅ **Vroege foutdetectie**: Database errors worden onmiddellijk gedetecteerd
-✅ **Betere UX**: Duidelijke feedback aan chauffeur in plaats van stilte
-✅ **Chiron-proof**: Verhindert incomplete ritten die later "DEPARTURE_DATA_MISSING" geven
-✅ **Maintainable**: Code is duidelijker over wat er gebeurt
-✅ **Lokalisatie**: Vertaalsleutels voor alle talen
+Chiron API verwacht `LocalDateTime` zonder timezone informatie:
 
-### Testing
+```text
+❌ Fout:    "2026-02-07T20:29:55.978+00:00"  (met timezone offset)
+❌ Fout:    "2026-02-07T20:29:55.978Z"       (met Z suffix)
+✅ Correct: "2026-02-07T20:29:55"            (LocalDateTime)
+```
 
-Na implementatie testen:
-1. Normale start: Database beschikbaar → succes toast
-2. Database offline: Duidelijke error toast, rit start niet
-3. GPS probleem: Bestaande error handling (geen wijziging)
-4. Chiron offline: Bestaande offline handling (geen wijziging)
+### Verwachte Resultaten
+
+Na implementatie:
+
+1. **Testfase detecteert dezelfde fouten als productie** - geen verrassingen meer
+2. **Datetime formaat is consistent** - CH1102/CH1103/CH1104 fouten opgelost
+3. **Foutmeldingen zijn duidelijk** - managers zien exact wat er mis is
+4. **Eén bron van waarheid** - datetime formatting in gedeelde utility
+
+### Volgende Stappen
+
+1. Implementeer `formatChironDateTime()` in alle Edge Functions
+2. Test met een nieuwe testrit in de testfase
+3. Controleer Chiron logs voor succesvolle registratie
+4. Pas UI aan om foutdetails te tonen (optioneel)
 
