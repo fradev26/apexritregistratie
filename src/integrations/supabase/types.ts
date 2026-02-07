@@ -574,6 +574,8 @@ export type Database = {
           end_lng: number | null
           end_time: string | null
           id: string
+          is_error: boolean | null
+          manager_note: string | null
           ritnummer: string
           start_lat: number | null
           start_lng: number | null
@@ -592,6 +594,8 @@ export type Database = {
           end_lng?: number | null
           end_time?: string | null
           id?: string
+          is_error?: boolean | null
+          manager_note?: string | null
           ritnummer: string
           start_lat?: number | null
           start_lng?: number | null
@@ -610,6 +614,8 @@ export type Database = {
           end_lng?: number | null
           end_time?: string | null
           id?: string
+          is_error?: boolean | null
+          manager_note?: string | null
           ritnummer?: string
           start_lat?: number | null
           start_lng?: number | null

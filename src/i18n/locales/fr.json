@@ -1081,7 +1081,16 @@
       "newRideStarted": "Nouveau trajet démarré",
       "rideCompleted": "Trajet terminé",
       "loadError": "Impossible de charger les trajets",
-      "unexpectedError": "Erreur inattendue lors du chargement"
+      "unexpectedError": "Erreur inattendue lors du chargement",
+      "note": "Note",
+      "addNote": "Ajouter une note",
+      "editNote": "Modifier la note",
+      "notePlaceholder": "Écrivez votre note sur ce trajet ici...",
+      "markAsError": "Marquer comme erreur",
+      "error": "ERREUR",
+      "noteSaved": "Note enregistrée",
+      "noteError": "Impossible d'enregistrer la note",
+      "action": "Action"
     },
     "drivers": {
       "title": "Chauffeurs",
