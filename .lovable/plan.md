@@ -1,104 +1,157 @@
 
-## Plan: Behoud Start-knop met Correcte Chiron-gegevens
+## Plan: Verbeterde Foutafhandeling in handleStart - Database Validatie
 
-### Huidige Status & Analyse
+### Huidge Situatie Analyse
 
-De implementatie is **grotendeels correct**, maar we moeten controleren en valideren dat alles samen werkt:
+De huidge `handleStart` functie in `DriverDashboard.tsx` (regels 69-148) volgt deze flow:
 
-**Wat werkt al:**
-1. ✅ **Startknop (handleStart)**: Slaat ritnummer, vertrektijd en vertreklocatie op in database en localStorage
-2. ✅ **Stopknop (handleStop)**: Opent modal voor invoer prijs/afstand
-3. ✅ **Chiron-proxy Normalisatie**: Verwijdert streepjes uit nummerplaat (CH1212 fix)
-4. ✅ **Chiron-proxy Data Merge**: Bij "aankomst" haalt proxy vertrekdata uit database en voegt toe
-5. ✅ **Database Opslag**: Ritten worden correct opgeslagen met start_time, start_lat, start_lng
+1. **GPS ophalen** (regels 70-81) → met error handling
+2. **Payload bouwen en naar Chiron sturen** (regels 83-98)
+3. **Database insert uitvoeren** (regels 104-132) → **ENKEL console.error bij error**
+4. **Trip starten in localStorage** (regels 134-142)
+5. **Succes toast tonen** (regel 144)
 
-**Hoe het samen werkt:**
+### Huidge Probleem
 
+**Het kritieke gat**: Als de database insert faalt (regel 106-122), wordt:
+- Een error gelogd naar console (regel 125)
+- Maar de rit wordt toch gestart in localStorage (regel 134)
+- De chauffeur ziet een succes-melding (regel 144)
+
+Dit betekent dat als het database insert later faalt, de `chiron-proxy` geen vertrekgegevens kan vinden → `getDepartureData()` faalt → DEPARTURE_DATA_MISSING fout → rit kan niet afgerond worden.
+
+### Proposed Oplossing
+
+**Stap 1: Expliciet Database Insert Validatie**
+
+Voeg validatie toe die controleert of de database insert succesvol was:
+- If database insert slaagt: `rideId` wordt gezet, rit start normaal
+- If database insert faalt: Show error toast "Database niet beschikbaar", prevent trip start
+
+**Stap 2: Fout Recovery Logica**
+
+Als database offline is, bieden we twee opties:
+1. **Standaard**: Verhinder start en toon duidelijke fout
+2. **Optioneel**: Zet een fallback state zodat chauffeur later kan herstarten
+
+**Stap 3: Vertaalsleutels Toevoegen**
+
+Nieuwe translations nodig in `src/i18n/locales/`:
+- `driver.databaseError` → "Database niet beschikbaar. Controleer uw internetverbinding."
+- `driver.tripStartWarning` → "Waarschuwing: Rit kan niet worden opgeslagen"
+
+### Technische Implementatie
+
+#### 1. Wijzig `handleStart` in DriverDashboard.tsx
+
+De huidge logica (regels 100-147):
+```typescript
+if (result.success) {
+  let rideId: string | undefined;
+  
+  // Save ride to database if we have the required IDs
+  if (config.driverId && config.vehicleId && config.companyId) {
+    try {
+      const { data: ride, error } = await supabase
+        .from('rides')
+        .insert({...})
+        .select('id')
+        .single();
+      
+      if (error) {
+        console.error('Failed to save ride to database:', error);
+        // <- HIER GAAT HET FOUT: GEEN VALIDATIE
+      } else {
+        rideId = ride.id;
+      }
+    } catch (dbError) {
+      console.error('Database error saving ride:', dbError);
+      // <- HIER OOK: GEEN VALIDATIE
+    }
+  }
+  
+  startTrip({...});
+  toast.success(...);
+}
 ```
-1. START KLIK
-   ├─ Genereer ritnummer
-   ├─ Zend "vertrek" naar Chiron (met genormaliseerde nummerplaat)
-   └─ Sla op in database: start_time, start_lat, start_lng, ritnummer
 
-2. STOP KLIK
-   ├─ Vraag prijs en afstand
-   ├─ Zend "aankomst" naar Chiron-proxy (ritnummer + aankomstdata)
-   ├─ Proxy haalt vertrekdata op uit database via ritnummer
-   ├─ Proxy combineert: vertrek + aankomst data (incl. nummerplaat normalisatie)
-   ├─ Stuurt complete payload naar Chiron
-   └─ Chiron ontvangt: vertrektijd, vertreklocatie, aankomsttijd, aankomstlocatie, afstand, prijs
+Wordt aangepast naar:
+```typescript
+if (result.success) {
+  let rideId: string | undefined;
+  let dbError: Error | null = null;
+  
+  if (config.driverId && config.vehicleId && config.companyId) {
+    try {
+      const { data: ride, error } = await supabase
+        .from('rides')
+        .insert({...})
+        .select('id')
+        .single();
+      
+      if (error) {
+        dbError = new Error(`Database error: ${error.message}`);
+      } else if (ride?.id) {
+        rideId = ride.id;
+      } else {
+        dbError = new Error('No ride ID returned from database');
+      }
+    } catch (err) {
+      dbError = err instanceof Error ? err : new Error('Unknown database error');
+    }
+  }
+  
+  // Check if database insert is critical
+  if (!rideId && config.driverId && config.vehicleId && config.companyId) {
+    // Database insert was required but failed
+    console.error('[handleStart] Database save failed:', dbError);
+    toast.error(t('driver.databaseError'));
+    return; // <- STOP: Dont start the trip
+  }
+  
+  startTrip({...});
+  toast.success(...);
+} else {
+  toast.error(result.error || t('driver.tripStartError'));
+}
 ```
 
-### Validatie & Tests
+#### 2. Vertaalsleutels Toevoegen
 
-De implementatie moet nu volgende problemen **opgelost** hebben:
+In `src/i18n/locales/nl.json`, `fr.json`, `en.json`:
+```json
+{
+  "driver": {
+    ...
+    "databaseError": "Database niet beschikbaar. Controleer uw internetverbinding.",
+    "tripStarted": "Rit gestart",
+    ...
+  }
+}
+```
 
-| Code | Probleem | Oplossing | Status |
-|------|----------|-----------|--------|
-| CH1102 | Vertrektijdstip ontbreekt | Proxy voegt start_time toe uit database | ✅ Implementeerd |
-| CH1103 | Vertrekpunt lengtegraad ontbreekt | Proxy voegt start_lng toe uit database | ✅ Implementeerd |
-| CH1104 | Vertrekpunt breedtegraad ontbreekt | Proxy voegt start_lat toe uit database | ✅ Implementeerd |
-| CH1212 | Kentekenplaat met streepjes | normalizeLicensePlate() verwijdert streepjes | ✅ Implementeerd |
+### Bestanden te Wijzigen
 
-### Plan: Verificatie & Fijnafstelling
+| Bestand | Wijziging | Reden |
+|---------|-----------|-------|
+| `src/components/driver/DriverDashboard.tsx` | Update `handleStart` functie (regels 100-147) | Voeg database insert validatie toe |
+| `src/i18n/locales/nl.json` | Voeg `driver.databaseError` toe | Vertaling voor Nederlands |
+| `src/i18n/locales/fr.json` | Voeg `driver.databaseError` toe | Vertaling voor Frans |
+| `src/i18n/locales/en.json` | Voeg `driver.databaseError` toe | Vertaling voor Engels |
 
-**Stap 1: Validatie Error Handling**
-- Zorg dat als de proxy geen vertrekdata kan vinden (rijid niet in database), een duidelijke fout wordt getoond
-- Dit is al geïmplementeerd (regel 387-396 in chiron-proxy/index.ts)
+### Voordelen
 
-**Stap 2: Logging Verbeteringen**
-- Voeg extra logging toe aan handleCostSubmit om te zien welke payload naar Chiron gaat
-- Dit helpt bij toekomstig debuggen
+✅ **Vroege foutdetectie**: Database errors worden onmiddellijk gedetecteerd
+✅ **Betere UX**: Duidelijke feedback aan chauffeur in plaats van stilte
+✅ **Chiron-proof**: Verhindert incomplete ritten die later "DEPARTURE_DATA_MISSING" geven
+✅ **Maintainable**: Code is duidelijker over wat er gebeurt
+✅ **Lokalisatie**: Vertaalsleutels voor alle talen
 
-**Stap 3: End-to-End Test**
-- Test volledige flow: Start → Wacht → Stop → Voer prijs in → Verzend
-- Controleer Chiron logs voor een succesvolle registratie (geen CH1102/CH1103/CH1104/CH1212 fouten)
-- Controleer database: ride record bevat correcte start_time, start_lat, start_lng, end_time, end_lat, end_lng
+### Testing
 
-**Stap 4: Foutafhandeling Verbeteren**
-- Voeg betere error handling toe voor wanneer chiron-proxy kan ontdekken dat vertrekdata ontbreekt
-- Dit is al geïmplementeerd: de proxy stuurt een DEPARTURE_DATA_MISSING fout terug
+Na implementatie testen:
+1. Normale start: Database beschikbaar → succes toast
+2. Database offline: Duidelijke error toast, rit start niet
+3. GPS probleem: Bestaande error handling (geen wijziging)
+4. Chiron offline: Bestaande offline handling (geen wijziging)
 
-### Mogelijke Issues & Fallbacks
-
-1. **Database Opslag Fails**: Als start_time niet wordt opgeslagen, kan proxy geen vertrekdata vinden
-   - Oplossing: Controleer in handleStart of database insert geslaagd is, toon fout indien niet
-
-2. **GPS Niet Beschikbaar bij Start**: Position kan null zijn
-   - Huiding: Huidge code handelt dit af met try-catch en fallback naar eerder opgeslagen position
-
-3. **Typo in Chiron Payload**: Als velden niet correct zijn gematcht aan Chiron schema
-   - Huiding: Proxy valideert en logt alle velden uitgebreid
-
-### Bestanden Status
-
-| Bestand | Status | Nodig? |
-|---------|--------|--------|
-| `chiron-proxy/index.ts` | ✅ Geïmplementeerd | Nee, werkt al |
-| `DriverDashboard.tsx` | ✅ Correct | Nee, werkt al |
-| `chironApi.ts` | ✅ Correct | Nee, werkt al |
-| `types/driver.ts` | ✅ Correct | Nee, werkt al |
-
-### Aanbevelingen
-
-**Keuze A: Alleen Testen** (Aanbevolen)
-- Controleer of de huidige implementatie werkt door een complete ride te registreren
-- Bekijk edge function logs om te verifiëren dat Chiron juiste data ontvangt
-- Pas alleen aan als er nog problemen zijn
-
-**Keuze B: Aanvullende Logging**
-- Voeg meer logging toe aan handleCostSubmit in DriverDashboard
-- Dit helpt bij diagnosticeren van toekomstige problemen
-
-**Keuze C: Foutafhandeling Verbeteren**
-- Voeg validatie toe in handleStart om te checken of database insert geslaagd is
-- Toon duidelijke fout aan driver als database niet beschikbaar is
-
-### Volgende Stappen
-
-1. **Test de complete flow end-to-end**
-2. **Bekijk Chiron edge function logs** (check op CH1102/CH1103/CH1104/CH1212 fouten)
-3. **Controleer database ride records** (controleer op correcte start/end data)
-4. **Monitor productie** voor eventuele terugkomende fouten
-
-Als alles werkt, is het systeem gereed voor gebruik!
