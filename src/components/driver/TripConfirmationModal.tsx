@@ -8,12 +8,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Euro, Navigation, Clock, MapPin } from 'lucide-react';
+import { CheckCircle2, Clock, MapPin } from 'lucide-react';
 
 interface TripConfirmationData {
   ritnummer: string;
-  kostprijs: number;
-  afstand: number;
   startTime: string;
   endTime: string;
   startLocation?: { latitude: number; longitude: number };
@@ -37,14 +35,6 @@ export function TripConfirmationModal({ open, onClose, data }: TripConfirmationM
       hour: '2-digit',
       minute: '2-digit',
     });
-  };
-
-  const formatPrice = (price: number) => {
-    return price.toFixed(2).replace('.', ',');
-  };
-
-  const formatDistance = (distance: number) => {
-    return distance.toFixed(1).replace('.', ',');
   };
 
   // Calculate duration
@@ -78,24 +68,6 @@ export function TripConfirmationModal({ open, onClose, data }: TripConfirmationM
 
           {/* Summary Grid */}
           <div className="grid grid-cols-2 gap-3">
-            {/* Price */}
-            <div className="bg-muted/50 rounded-lg p-3">
-              <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                <Euro className="h-4 w-4" />
-                <span className="text-sm">{t('driver.confirmation.price')}</span>
-              </div>
-              <p className="text-xl font-bold">€{formatPrice(data.kostprijs)}</p>
-            </div>
-
-            {/* Distance */}
-            <div className="bg-muted/50 rounded-lg p-3">
-              <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                <Navigation className="h-4 w-4" />
-                <span className="text-sm">{t('driver.confirmation.distance')}</span>
-              </div>
-              <p className="text-xl font-bold">{formatDistance(data.afstand)} km</p>
-            </div>
-
             {/* Duration */}
             <div className="bg-muted/50 rounded-lg p-3">
               <div className="flex items-center gap-2 text-muted-foreground mb-1">

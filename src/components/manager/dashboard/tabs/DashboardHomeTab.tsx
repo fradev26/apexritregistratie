@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Route, Euro, TrendingUp, TrendingDown, Calendar, Activity, Radio } from 'lucide-react';
+import { Route, Activity, Radio, Calendar } from 'lucide-react';
 import { useManagerDashboardStats } from '@/hooks/useManagerDashboardStats';
-import { RevenueChart } from '../charts/RevenueChart';
-import { MonthlyRevenueChart } from '../charts/MonthlyRevenueChart';
 import { DriverLeaderboard } from '../charts/DriverLeaderboard';
 
 interface DashboardHomeTabProps {
@@ -17,15 +15,10 @@ interface StatCardProps {
   value: string | number;
   subtitle?: string;
   icon: React.ReactNode;
-  trend?: number;
-  trendLabel?: string;
   highlight?: boolean;
 }
 
-function StatCard({ title, value, subtitle, icon, trend, trendLabel, highlight }: StatCardProps) {
-  const trendIsPositive = trend !== undefined && trend > 0;
-  const trendIsNegative = trend !== undefined && trend < 0;
-
+function StatCard({ title, value, subtitle, icon, highlight }: StatCardProps) {
   return (
     <Card className={highlight ? 'ring-2 ring-primary/20' : ''}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -36,14 +29,6 @@ function StatCard({ title, value, subtitle, icon, trend, trendLabel, highlight }
         <div className="text-2xl font-bold">{value}</div>
         {subtitle && (
           <p className="text-xs text-muted-foreground">{subtitle}</p>
-        )}
-        {trend !== undefined && (
-          <div className={`flex items-center gap-1 text-xs mt-1 ${trendIsPositive ? 'text-green-600' : trendIsNegative ? 'text-red-500' : 'text-muted-foreground'}`}>
-            {trendIsPositive && <TrendingUp className="h-3 w-3" />}
-            {trendIsNegative && <TrendingDown className="h-3 w-3" />}
-            <span>{trendIsPositive ? '+' : ''}{trend.toFixed(1)}%</span>
-            {trendLabel && <span className="text-muted-foreground ml-1">{trendLabel}</span>}
-          </div>
         )}
       </CardContent>
     </Card>
@@ -92,7 +77,7 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
         )}
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI Cards - Simplified to rides only */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title={t('manager.home.totalRides')}
@@ -101,20 +86,14 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
           icon={<Route className="h-4 w-4 text-muted-foreground" />}
         />
         <StatCard
-          title={t('manager.home.revenueThisWeek')}
-          value={`€${stats.revenueThisWeek.toLocaleString(locale, { minimumFractionDigits: 2 })}`}
-          subtitle={t('manager.home.ridesCount', { count: stats.ridesThisWeek })}
-          icon={<Euro className="h-4 w-4 text-green-600" />}
-          trend={stats.trends.weekTrend}
-          trendLabel={t('manager.home.vsPreviousWeek')}
+          title={t('manager.home.ridesThisWeek')}
+          value={stats.ridesThisWeek.toLocaleString(locale)}
+          icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
         />
         <StatCard
-          title={t('manager.home.revenueThisMonth')}
-          value={`€${stats.revenueThisMonth.toLocaleString(locale, { minimumFractionDigits: 2 })}`}
-          subtitle={t('manager.home.ridesCount', { count: stats.ridesThisMonth })}
+          title={t('manager.home.ridesThisMonth')}
+          value={stats.ridesThisMonth.toLocaleString(locale)}
           icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
-          trend={stats.trends.monthTrend}
-          trendLabel={t('manager.home.vsPreviousMonth')}
         />
         <StatCard
           title={t('manager.home.activeRides')}
@@ -125,48 +104,8 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
         />
       </div>
 
-      {/* Charts Grid */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <RevenueChart data={stats.dailyRevenue} />
-        <MonthlyRevenueChart data={stats.monthlyRevenue} />
-      </div>
-
-      {/* Leaderboard & Year Stats */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <DriverLeaderboard drivers={stats.driverLeaderboard} />
-        </div>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <TrendingUp className="h-5 w-5" />
-              {t('manager.home.yearOverview')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-              <span className="text-muted-foreground">{t('manager.home.totalRevenueYear', { year: new Date().getFullYear() })}</span>
-              <span className="font-bold text-lg text-green-600">
-                €{stats.revenueThisYear.toLocaleString(locale, { minimumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-              <span className="text-muted-foreground">{t('manager.home.revenueToday')}</span>
-              <span className="font-semibold">
-                €{stats.revenueToday.toLocaleString(locale, { minimumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-              <span className="text-muted-foreground">{t('manager.home.averagePerRide')}</span>
-              <span className="font-semibold">
-                €{stats.totalRides > 0 
-                  ? (stats.revenueThisYear / stats.totalRides).toLocaleString(locale, { minimumFractionDigits: 2 }) 
-                  : '0.00'}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Leaderboard */}
+      <DriverLeaderboard drivers={stats.driverLeaderboard} />
     </div>
   );
 }

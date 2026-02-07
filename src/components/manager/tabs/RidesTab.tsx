@@ -15,7 +15,7 @@ import {
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Route, Search, Download, TrendingUp, Clock, Car, Euro, Radio, RefreshCw, MessageSquare, AlertTriangle } from 'lucide-react';
+import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, AlertTriangle } from 'lucide-react';
 import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
 
 interface RidesTabProps {
@@ -28,8 +28,6 @@ interface Ride {
   chiron_status: string | null;
   start_time: string | null;
   end_time: string | null;
-  distance: number | null;
-  cost: number | null;
   drivers: { name: string } | null;
   vehicles: { nummerplaat: string } | null;
   manager_note: string | null;
@@ -38,9 +36,9 @@ interface Ride {
 
 // Mock rides for dev mode
 const MOCK_RIDES: Ride[] = [
-  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', distance: 12.5, cost: 35.50, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
-  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', distance: 8.2, cost: 22.00, drivers: { name: 'Piet Pieters' }, vehicles: { nummerplaat: '1-DEF-456' }, manager_note: 'Klant klaagde over omweg', is_error: true },
-  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, distance: null, cost: null, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
+  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
+  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', drivers: { name: 'Piet Pieters' }, vehicles: { nummerplaat: '1-DEF-456' }, manager_note: 'Klant klaagde over omweg', is_error: true },
+  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
 ];
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
@@ -68,12 +66,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
     completed_count: number;
     in_progress_count: number;
     today_count: number;
-    today_revenue: number;
-    week_revenue: number;
-    month_revenue: number;
     week_completed: number;
     month_completed: number;
-    total_distance: number;
   } | null>(null);
 
   // Debounced search
@@ -114,7 +108,13 @@ export function RidesTab({ companyId }: RidesTabProps) {
       let query = supabase
         .from('rides')
         .select(`
-          *,
+          id,
+          ritnummer,
+          chiron_status,
+          start_time,
+          end_time,
+          manager_note,
+          is_error,
           drivers(name),
           vehicles(nummerplaat)
         `, { count: 'exact' })
@@ -172,20 +172,20 @@ export function RidesTab({ companyId }: RidesTabProps) {
             // Fetch the full ride with relations
             const { data: newRide } = await supabase
               .from('rides')
-              .select('*, drivers(name), vehicles(nummerplaat)')
+              .select('id, ritnummer, chiron_status, start_time, end_time, manager_note, is_error, drivers(name), vehicles(nummerplaat)')
               .eq('id', payload.new.id)
               .single();
 
             if (newRide) {
               setRides((prev) => [newRide, ...prev]);
               toast.info(`${t('manager.rides.newRideStarted')}: ${newRide.ritnummer}`);
-              fetchStats(); // Refresh stats when new ride added
+              fetchStats();
             }
           } else if (payload.eventType === 'UPDATE') {
             // Fetch the updated ride with relations
             const { data: updatedRide } = await supabase
               .from('rides')
-              .select('*, drivers(name), vehicles(nummerplaat)')
+              .select('id, ritnummer, chiron_status, start_time, end_time, manager_note, is_error, drivers(name), vehicles(nummerplaat)')
               .eq('id', payload.new.id)
               .single();
 
@@ -196,13 +196,13 @@ export function RidesTab({ companyId }: RidesTabProps) {
               
               // Show toast if ride was completed
               if (payload.old.chiron_status === 'vertrek' && payload.new.chiron_status === 'aankomst') {
-                toast.success(`${t('manager.rides.rideCompleted')}: ${updatedRide.ritnummer} - €${updatedRide.cost?.toFixed(2) || '0.00'}`);
+                toast.success(`${t('manager.rides.rideCompleted')}: ${updatedRide.ritnummer}`);
               }
-              fetchStats(); // Refresh stats when ride updated
+              fetchStats();
             }
           } else if (payload.eventType === 'DELETE') {
             setRides((prev) => prev.filter((ride) => ride.id !== payload.old.id));
-            fetchStats(); // Refresh stats when ride deleted
+            fetchStats();
           }
         }
       )
@@ -219,16 +219,11 @@ export function RidesTab({ companyId }: RidesTabProps) {
   const stats = useMemo(() => {
     if (isDevMode) {
       // Dev mode mock stats
-      const completedRides = rides.filter(r => r.chiron_status === 'aankomst');
       return {
         total: rides.length,
-        completed: completedRides.length,
+        completed: rides.filter(r => r.chiron_status === 'aankomst').length,
         inProgress: rides.filter(r => r.chiron_status === 'vertrek').length,
         todayCount: 3,
-        todayRevenue: 92.50,
-        weekRevenue: 92.50,
-        monthRevenue: 92.50,
-        totalDistance: completedRides.reduce((sum, r) => sum + (r.distance || 0), 0),
       };
     }
     
@@ -238,10 +233,6 @@ export function RidesTab({ companyId }: RidesTabProps) {
       completed: dbStats?.completed_count ?? 0,
       inProgress: dbStats?.in_progress_count ?? 0,
       todayCount: dbStats?.today_count ?? 0,
-      todayRevenue: dbStats?.today_revenue ?? 0,
-      weekRevenue: dbStats?.week_revenue ?? 0,
-      monthRevenue: dbStats?.month_revenue ?? 0,
-      totalDistance: dbStats?.total_distance ?? 0,
     };
   }, [isDevMode, rides, dbStats, totalCount]);
 
@@ -288,7 +279,13 @@ export function RidesTab({ companyId }: RidesTabProps) {
       let query = supabase
         .from('rides')
         .select(`
-          *,
+          id,
+          ritnummer,
+          chiron_status,
+          start_time,
+          end_time,
+          manager_note,
+          is_error,
           drivers(name),
           vehicles(nummerplaat)
         `)
@@ -310,8 +307,6 @@ export function RidesTab({ companyId }: RidesTabProps) {
         t('manager.rides.vehicle'), 
         t('manager.rides.startTime'), 
         t('manager.rides.endTime'), 
-        t('manager.rides.distance') + ' (km)', 
-        t('manager.rides.amount'), 
         t('manager.rides.status'),
         t('manager.rides.note')
       ];
@@ -324,8 +319,6 @@ export function RidesTab({ companyId }: RidesTabProps) {
             ride.vehicles?.nummerplaat || '',
             ride.start_time ? new Date(ride.start_time).toLocaleString('nl-BE') : '',
             ride.end_time ? new Date(ride.end_time).toLocaleString('nl-BE') : '',
-            ride.distance?.toFixed(2) || '',
-            ride.cost?.toFixed(2) || '',
             ride.is_error ? t('manager.rides.error') : (ride.chiron_status || ''),
             `"${(ride.manager_note || '').replace(/"/g, '""')}"`,
           ].join(',')
@@ -351,8 +344,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
   return (
     <div className="space-y-6">
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
+      {/* Stats Cards - Simplified */}
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t('manager.dashboard.ridesToday')}</CardTitle>
@@ -361,34 +354,18 @@ export function RidesTab({ companyId }: RidesTabProps) {
           <CardContent>
             <div className="text-2xl font-bold">{stats.todayCount}</div>
             <p className="text-xs text-muted-foreground">
-              €{stats.todayRevenue.toFixed(2)} {t('manager.rides.todayRevenue')}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('manager.dashboard.revenueWeek')}</CardTitle>
-            <Euro className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">€{stats.weekRevenue.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">
-              {t('manager.rides.last7Days')}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('manager.dashboard.revenueMonth')}</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">€{stats.monthRevenue.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">
               {stats.completed} {t('manager.rides.completedRides')}
             </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">{t('manager.dashboard.totalRides')}</CardTitle>
+            <Route className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.total}</div>
           </CardContent>
         </Card>
 
@@ -468,8 +445,6 @@ export function RidesTab({ companyId }: RidesTabProps) {
                     <TableHead>{t('manager.rides.vehicle')}</TableHead>
                     <TableHead>{t('manager.rides.startTime')}</TableHead>
                     <TableHead>{t('manager.rides.endTime')}</TableHead>
-                    <TableHead className="text-right">{t('manager.rides.distance')}</TableHead>
-                    <TableHead className="text-right">{t('manager.rides.amount')}</TableHead>
                     <TableHead>{t('manager.rides.status')}</TableHead>
                     <TableHead className="text-center">{t('manager.rides.action')}</TableHead>
                   </TableRow>
@@ -499,12 +474,6 @@ export function RidesTab({ companyId }: RidesTabProps) {
                               minute: '2-digit',
                             })
                           : '-'}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {ride.distance ? `${ride.distance.toFixed(1)} km` : '-'}
-                      </TableCell>
-                      <TableCell className="text-right font-medium">
-                        {ride.cost ? `€${ride.cost.toFixed(2)}` : '-'}
                       </TableCell>
                       <TableCell>
                         {getChironStatusBadge(ride.chiron_status, ride.is_error)}
