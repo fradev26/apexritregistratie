@@ -12,6 +12,17 @@ const corsHeaders = {
 // ============= HELPER FUNCTIONS =============
 
 /**
+ * Formats a timestamp to Chiron-compatible LocalDateTime format.
+ * Chiron requires: "2026-02-07T20:29:55" (no milliseconds or timezone)
+ * Input can be ISO string with timezone (e.g., "2026-02-07T20:29:55.978+00:00")
+ */
+function formatChironDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  // Return YYYY-MM-DDTHH:mm:ss format (slice removes milliseconds and Z)
+  return date.toISOString().slice(0, 19);
+}
+
+/**
  * Normalizes license plate by removing all non-alphanumeric characters.
  * Chiron API only accepts alphanumeric characters (CH1212 error).
  * Example: "T-XAS-686" -> "TXAS686"
@@ -346,11 +357,11 @@ serve(async (req) => {
     const normalizedPlate = normalizeLicensePlate(payload.nummerplaatVoertuig);
     console.log(`[chiron-proxy] License plate normalized: "${payload.nummerplaatVoertuig}" -> "${normalizedPlate}"`);
     
-    // Base nested structure
+    // Base nested structure - use formatChironDateTime for all timestamps
     const chironPayload: Record<string, unknown> = {
       status: payload.status,
       ritnummer: payload.ritnummer,
-      broncreatiedatum: now.toISOString(),
+      broncreatiedatum: formatChironDateTime(now.toISOString()),
       rit: {
         taxibedrijf: {
           aanbieder: {
@@ -370,7 +381,8 @@ serve(async (req) => {
     const rit = chironPayload.rit as Record<string, unknown>;
 
     if (payload.status === 'vertrek') {
-      rit.vertrektijdstip = payload.vertrektijdstip;
+      // Format vertrektijdstip to Chiron-compatible LocalDateTime
+      rit.vertrektijdstip = formatChironDateTime(payload.vertrektijdstip);
       rit.vertrekpunt = {
         lengtegraad: payload.vertrekpuntLengtegraad,
         breedtegraad: payload.vertrekpuntBreedtegraad,
@@ -396,15 +408,15 @@ serve(async (req) => {
         );
       }
       
-      // Add departure data to the arrival payload
-      rit.vertrektijdstip = departureData.start_time;
+      // Add departure data to the arrival payload - FORMAT to Chiron LocalDateTime
+      rit.vertrektijdstip = formatChironDateTime(departureData.start_time);
       rit.vertrekpunt = {
         lengtegraad: departureData.start_lng,
         breedtegraad: departureData.start_lat,
       };
       
-      // Add arrival data
-      rit.aankomsttijdstip = payload.aankomsttijdstip;
+      // Add arrival data - FORMAT to Chiron LocalDateTime
+      rit.aankomsttijdstip = formatChironDateTime(payload.aankomsttijdstip);
       rit.aankomstpunt = {
         lengtegraad: payload.aankomstpuntLengtegraad,
         breedtegraad: payload.aankomstpuntBreedtegraad,
@@ -418,9 +430,9 @@ serve(async (req) => {
       }
       
       console.log('[chiron-proxy] Arrival payload with departure data:', {
-        vertrektijdstip: departureData.start_time,
+        vertrektijdstip: formatChironDateTime(departureData.start_time),
         vertrekpunt: { lat: departureData.start_lat, lng: departureData.start_lng },
-        aankomsttijdstip: payload.aankomsttijdstip,
+        aankomsttijdstip: formatChironDateTime(payload.aankomsttijdstip),
         aankomstpunt: { lat: payload.aankomstpuntBreedtegraad, lng: payload.aankomstpuntLengtegraad }
       });
     }
