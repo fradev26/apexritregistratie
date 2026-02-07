@@ -832,6 +832,7 @@
     "tripStarted": "Trajet démarré",
     "tripStartedOffline": "Trajet démarré (enregistré hors ligne)",
     "tripStartError": "Impossible de démarrer le trajet",
+    "databaseError": "Base de données non disponible. Vérifiez votre connexion internet.",
     "tripEnded": "Trajet terminé",
     "tripEndedOffline": "Trajet terminé (enregistré hors ligne)",
     "tripEndError": "Impossible de terminer le trajet",

@@ -832,6 +832,7 @@
     "tripStarted": "Trip started",
     "tripStartedOffline": "Trip started (saved offline)",
     "tripStartError": "Could not start trip",
+    "databaseError": "Database unavailable. Please check your internet connection.",
     "tripEnded": "Trip ended",
     "tripEndedOffline": "Trip ended (saved offline)",
     "tripEndError": "Could not end trip",

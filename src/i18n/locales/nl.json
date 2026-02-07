@@ -832,6 +832,7 @@
     "tripStarted": "Rit gestart",
     "tripStartedOffline": "Rit gestart (offline opgeslagen)",
     "tripStartError": "Kon rit niet starten",
+    "databaseError": "Database niet beschikbaar. Controleer uw internetverbinding.",
     "tripEnded": "Rit beëindigd",
     "tripEndedOffline": "Rit beëindigd (offline opgeslagen)",
     "tripEndError": "Kon rit niet beëindigen",

@@ -99,6 +99,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
     
     if (result.success) {
       let rideId: string | undefined;
+      let dbError: Error | null = null;
       
       // Save ride to database if we have the required IDs
       if (config.driverId && config.vehicleId && config.companyId) {
@@ -122,13 +123,22 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
             .single();
           
           if (error) {
-            console.error('Failed to save ride to database:', error);
-          } else {
+            dbError = new Error(`Database error: ${error.message}`);
+          } else if (ride?.id) {
             rideId = ride.id;
+          } else {
+            dbError = new Error('No ride ID returned from database');
           }
-        } catch (dbError) {
-          console.error('Database error saving ride:', dbError);
+        } catch (err) {
+          dbError = err instanceof Error ? err : new Error('Unknown database error');
         }
+      }
+      
+      // Check if database insert was required but failed
+      if (!rideId && config.driverId && config.vehicleId && config.companyId) {
+        console.error('[handleStart] Database save failed:', dbError);
+        toast.error(t('driver.databaseError'));
+        return;
       }
       
       startTrip({
