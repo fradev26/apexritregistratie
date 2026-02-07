@@ -146,31 +146,31 @@ serve(async (req) => {
     }
 
     // Create auth user
-    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+    const { data: authData, error: createAuthError } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
     });
 
-    if (authError) {
-      console.error('Auth error:', authError);
+    if (createAuthError) {
+      console.error('Auth error:', createAuthError);
       
       // Handle specific error codes with user-friendly messages
-      let errorMessage = authError.message;
+      let errorMessage = createAuthError.message;
       let errorCode = 'unknown';
       
-      if ((authError as any).code === 'email_exists' || authError.message.includes('already been registered')) {
+      if ((createAuthError as any).code === 'email_exists' || createAuthError.message.includes('already been registered')) {
         errorMessage = 'email_already_exists';
         errorCode = 'email_exists';
       } else if (
-        authError.message.includes('pwned') || 
-        authError.message.includes('leaked') ||
-        authError.message.includes('data breach') ||
-        (authError as any).code === 'weak_password'
+        createAuthError.message.includes('pwned') || 
+        createAuthError.message.includes('leaked') ||
+        createAuthError.message.includes('data breach') ||
+        (createAuthError as any).code === 'weak_password'
       ) {
         errorMessage = 'password_compromised';
         errorCode = 'pwned';
-      } else if (authError.message.includes('weak') || (authError as any).code === 'weak_password') {
+      } else if (createAuthError.message.includes('weak') || (createAuthError as any).code === 'weak_password') {
         errorMessage = 'password_weak';
         errorCode = 'weak';
       }
