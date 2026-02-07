@@ -1081,7 +1081,16 @@
       "newRideStarted": "Nieuwe rit gestart",
       "rideCompleted": "Rit voltooid",
       "loadError": "Kon ritten niet laden",
-      "unexpectedError": "Onverwachte fout bij laden ritten"
+      "unexpectedError": "Onverwachte fout bij laden ritten",
+      "note": "Notitie",
+      "addNote": "Notitie toevoegen",
+      "editNote": "Notitie bewerken",
+      "notePlaceholder": "Schrijf hier uw notitie over deze rit...",
+      "markAsError": "Markeer als fout",
+      "error": "ERROR",
+      "noteSaved": "Notitie opgeslagen",
+      "noteError": "Kon notitie niet opslaan",
+      "action": "Actie"
     },
     "drivers": {
       "title": "Chauffeurs",

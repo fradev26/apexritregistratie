@@ -15,7 +15,8 @@ import {
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Route, Search, Download, TrendingUp, Clock, Car, Euro, Radio, RefreshCw } from 'lucide-react';
+import { Route, Search, Download, TrendingUp, Clock, Car, Euro, Radio, RefreshCw, MessageSquare, AlertTriangle } from 'lucide-react';
+import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
 
 interface RidesTabProps {
   companyId: string;
@@ -31,13 +32,15 @@ interface Ride {
   cost: number | null;
   drivers: { name: string } | null;
   vehicles: { nummerplaat: string } | null;
+  manager_note: string | null;
+  is_error: boolean;
 }
 
 // Mock rides for dev mode
 const MOCK_RIDES: Ride[] = [
-  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', distance: 12.5, cost: 35.50, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' } },
-  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', distance: 8.2, cost: 22.00, drivers: { name: 'Piet Pieters' }, vehicles: { nummerplaat: '1-DEF-456' } },
-  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, distance: null, cost: null, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' } },
+  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', distance: 12.5, cost: 35.50, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
+  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', distance: 8.2, cost: 22.00, drivers: { name: 'Piet Pieters' }, vehicles: { nummerplaat: '1-DEF-456' }, manager_note: 'Klant klaagde over omweg', is_error: true },
+  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, distance: null, cost: null, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
 ];
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
@@ -49,6 +52,10 @@ export function RidesTab({ companyId }: RidesTabProps) {
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [searchTerm, setSearchTerm] = useState('');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
+  
+  // Note dialog state
+  const [noteDialogOpen, setNoteDialogOpen] = useState(false);
+  const [selectedRideForNote, setSelectedRideForNote] = useState<Ride | null>(null);
   
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -249,7 +256,10 @@ export function RidesTab({ companyId }: RidesTabProps) {
     setCurrentPage(1);
   }, []);
 
-  const getChironStatusBadge = (status: string | null) => {
+  const getChironStatusBadge = (status: string | null, isError: boolean) => {
+    if (isError) {
+      return <Badge className="bg-destructive/10 text-destructive border-destructive/20">{t('manager.rides.error')}</Badge>;
+    }
     switch (status) {
       case 'aankomst':
         return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">{t('manager.rides.completed')}</Badge>;
@@ -259,6 +269,16 @@ export function RidesTab({ companyId }: RidesTabProps) {
         return <Badge variant="outline">{status || t('manager.rides.unknown')}</Badge>;
     }
   };
+
+  const handleOpenNoteDialog = useCallback((ride: Ride) => {
+    setSelectedRideForNote(ride);
+    setNoteDialogOpen(true);
+  }, []);
+
+  const handleNoteSaved = useCallback(() => {
+    fetchRides();
+    fetchStats();
+  }, [fetchRides, fetchStats]);
 
   const exportToCSV = useCallback(async () => {
     // For export, fetch all rides (up to 10000 for safety)
@@ -292,7 +312,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
         t('manager.rides.endTime'), 
         t('manager.rides.distance') + ' (km)', 
         t('manager.rides.amount'), 
-        t('manager.rides.status')
+        t('manager.rides.status'),
+        t('manager.rides.note')
       ];
       const csvContent = [
         headers.join(','),
@@ -305,7 +326,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
             ride.end_time ? new Date(ride.end_time).toLocaleString('nl-BE') : '',
             ride.distance?.toFixed(2) || '',
             ride.cost?.toFixed(2) || '',
-            ride.chiron_status || '',
+            ride.is_error ? t('manager.rides.error') : (ride.chiron_status || ''),
+            `"${(ride.manager_note || '').replace(/"/g, '""')}"`,
           ].join(',')
         ),
       ].join('\n');
@@ -449,6 +471,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
                     <TableHead className="text-right">{t('manager.rides.distance')}</TableHead>
                     <TableHead className="text-right">{t('manager.rides.amount')}</TableHead>
                     <TableHead>{t('manager.rides.status')}</TableHead>
+                    <TableHead className="text-center">{t('manager.rides.action')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -484,7 +507,25 @@ export function RidesTab({ companyId }: RidesTabProps) {
                         {ride.cost ? `€${ride.cost.toFixed(2)}` : '-'}
                       </TableCell>
                       <TableCell>
-                        {getChironStatusBadge(ride.chiron_status)}
+                        {getChironStatusBadge(ride.chiron_status, ride.is_error)}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleOpenNoteDialog(ride)}
+                          className="relative"
+                          aria-label={ride.manager_note ? t('manager.rides.editNote') : t('manager.rides.addNote')}
+                        >
+                          {ride.is_error ? (
+                            <AlertTriangle className="h-4 w-4 text-destructive" />
+                          ) : (
+                            <MessageSquare className={`h-4 w-4 ${ride.manager_note ? 'text-primary' : 'text-muted-foreground'}`} />
+                          )}
+                          {ride.manager_note && !ride.is_error && (
+                            <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary" />
+                          )}
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -506,6 +547,14 @@ export function RidesTab({ companyId }: RidesTabProps) {
           </Card>
         )}
       </div>
+
+      {/* Note Dialog */}
+      <RideNoteDialog
+        open={noteDialogOpen}
+        onOpenChange={setNoteDialogOpen}
+        ride={selectedRideForNote}
+        onSaved={handleNoteSaved}
+      />
     </div>
   );
 }

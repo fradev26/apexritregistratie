@@ -1081,7 +1081,16 @@
       "newRideStarted": "New ride started",
       "rideCompleted": "Ride completed",
       "loadError": "Could not load rides",
-      "unexpectedError": "Unexpected error loading rides"
+      "unexpectedError": "Unexpected error loading rides",
+      "note": "Note",
+      "addNote": "Add note",
+      "editNote": "Edit note",
+      "notePlaceholder": "Write your note about this ride here...",
+      "markAsError": "Mark as error",
+      "error": "ERROR",
+      "noteSaved": "Note saved",
+      "noteError": "Could not save note",
+      "action": "Action"
     },
     "drivers": {
       "title": "Drivers",
