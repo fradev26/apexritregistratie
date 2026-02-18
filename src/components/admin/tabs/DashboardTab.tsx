@@ -9,7 +9,6 @@ import {
   Plug,
   CreditCard,
   CheckCircle2,
-  Euro,
   AlertCircle
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -67,8 +66,6 @@ export function DashboardTab() {
   }
 
   const registrationTrend = calculateTrend(stats.registrations_7d, stats.registrations_prev_7d);
-  const revenueTrend7d = calculateTrend(stats.revenue_7d, stats.revenue_prev_7d);
-  const revenueTrend30d = calculateTrend(stats.revenue_30d, stats.revenue_prev_30d);
   
   // Calculate activation rate
   const activationRate = stats.total_companies > 0 
@@ -185,90 +182,42 @@ export function DashboardTab() {
         />
       </div>
 
-      {/* Two Column Layout: Funnel + Revenue */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Funnel Overview */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Funnel Performance</CardTitle>
-            <CardDescription>Van registratie tot actief betalend account</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <FunnelStep 
-                label="Registraties (30d)" 
-                value={stats.registrations_30d} 
-                percentage={100}
-              />
-              <FunnelStep 
-                label="Bedrijf aangemaakt" 
-                value={stats.total_companies} 
-                percentage={stats.registrations_30d > 0 ? Math.round((stats.total_companies / stats.registrations_30d) * 100) : 0}
-              />
-              <FunnelStep 
-                label="API gekoppeld" 
-                value={stats.companies_with_api} 
-                percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_api / stats.total_companies) * 100) : 0}
-              />
-              <FunnelStep 
-                label="Abonnement gekozen" 
-                value={stats.companies_with_plan} 
-                percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_plan / stats.total_companies) * 100) : 0}
-              />
-              <FunnelStep 
-                label="Onboarding voltooid" 
-                value={stats.companies_onboarding_complete} 
-                percentage={stats.total_companies > 0 ? Math.round((stats.companies_onboarding_complete / stats.total_companies) * 100) : 0}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Ride Revenue Overview */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Euro className="h-5 w-5 text-primary" />
-              Rit Omzet
-            </CardTitle>
-            <CardDescription>Platform omzet uit ritten per periode</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                <span className="text-sm text-muted-foreground">Vandaag</span>
-                <span className="text-lg font-bold">{formatCurrency(stats.revenue_24h)}</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                <div>
-                  <span className="text-sm text-muted-foreground">Afgelopen 7 dagen</span>
-                  {revenueTrend7d.change !== 0 && (
-                    <span className={`ml-2 text-xs ${revenueTrend7d.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
-                      {revenueTrend7d.change > 0 ? '+' : ''}{revenueTrend7d.change}%
-                    </span>
-                  )}
-                </div>
-                <span className="text-lg font-bold">{formatCurrency(stats.revenue_7d)}</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                <div>
-                  <span className="text-sm text-muted-foreground">Afgelopen 30 dagen</span>
-                  {revenueTrend30d.change !== 0 && (
-                    <span className={`ml-2 text-xs ${revenueTrend30d.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
-                      {revenueTrend30d.change > 0 ? '+' : ''}{revenueTrend30d.change}%
-                    </span>
-                  )}
-                </div>
-                <span className="text-lg font-bold">{formatCurrency(stats.revenue_30d)}</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                <span className="text-sm text-muted-foreground">Afgelopen 365 dagen</span>
-                <span className="text-lg font-bold">{formatCurrency(stats.revenue_365d)}</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Funnel Overview */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Funnel Performance</CardTitle>
+          <CardDescription>Van registratie tot actief betalend account</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <FunnelStep 
+              label="Registraties (30d)" 
+              value={stats.registrations_30d} 
+              percentage={100}
+            />
+            <FunnelStep 
+              label="Bedrijf aangemaakt" 
+              value={stats.total_companies} 
+              percentage={stats.registrations_30d > 0 ? Math.round((stats.total_companies / stats.registrations_30d) * 100) : 0}
+            />
+            <FunnelStep 
+              label="API gekoppeld" 
+              value={stats.companies_with_api} 
+              percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_api / stats.total_companies) * 100) : 0}
+            />
+            <FunnelStep 
+              label="Abonnement gekozen" 
+              value={stats.companies_with_plan} 
+              percentage={stats.total_companies > 0 ? Math.round((stats.companies_with_plan / stats.total_companies) * 100) : 0}
+            />
+            <FunnelStep 
+              label="Onboarding voltooid" 
+              value={stats.companies_onboarding_complete} 
+              percentage={stats.total_companies > 0 ? Math.round((stats.companies_onboarding_complete / stats.total_companies) * 100) : 0}
+            />
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Asset Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
