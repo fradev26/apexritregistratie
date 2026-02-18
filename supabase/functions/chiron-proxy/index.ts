@@ -132,14 +132,6 @@ const arrivalSchema = basePayloadSchema.extend({
   aankomstpuntBreedtegraad: z.number()
     .min(-90, "Latitude must be >= -90")
     .max(90, "Latitude must be <= 90"),
-  afstand: z.number()
-    .min(0, "Distance must be positive")
-    .max(10000, "Distance seems unreasonably high")
-    .optional(),
-  kostprijs: z.number()
-    .min(0, "Cost must be positive")
-    .max(100000, "Cost seems unreasonably high")
-    .optional(),
 });
 
 // Combined schema using discriminated union
@@ -421,13 +413,6 @@ serve(async (req) => {
         lengtegraad: payload.aankomstpuntLengtegraad,
         breedtegraad: payload.aankomstpuntBreedtegraad,
       };
-      
-      if (payload.afstand !== undefined) {
-        rit.afstand = { waarde: payload.afstand };
-      }
-      if (payload.kostprijs !== undefined) {
-        rit.kostprijs = { waarde: payload.kostprijs };
-      }
       
       console.log('[chiron-proxy] Arrival payload with departure data:', {
         vertrektijdstip: formatChironDateTime(departureData.start_time),

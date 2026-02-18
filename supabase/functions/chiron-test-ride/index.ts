@@ -294,12 +294,6 @@ serve(async (req) => {
             lengtegraad: 3.71740,
             breedtegraad: 51.05430,
           },
-          afstand: {
-            waarde: 56.500,  // km, 3 decimalen, genest onder 'waarde'
-          },
-          kostprijs: {
-            waarde: 85.00,  // EUR, 2 decimalen, genest onder 'waarde'
-          },
         },
       };
     }

@@ -306,12 +306,6 @@ serve(async (req) => {
               lengtegraad: 4.3517 + (Math.random() * 0.01),
               breedtegraad: 50.8503 + (Math.random() * 0.01),
             },
-            afstand: {
-              waarde: parseFloat((5 + Math.random() * 15).toFixed(3)),
-            },
-            kostprijs: {
-              waarde: parseFloat((15 + Math.random() * 35).toFixed(2)),
-            },
           },
         };
 
