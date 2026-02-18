@@ -83,7 +83,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
           className="w-full justify-start gap-2"
         >
           <LogOut className="h-4 w-4" />
-          {!isCollapsed && <span>{t('auth.logout')}</span>}
+          {!isCollapsed && <span>{t('common.logout')}</span>}
         </Button>
       </SidebarFooter>
     </Sidebar>
