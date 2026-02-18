@@ -915,15 +915,11 @@
       "totalRides": "Total Trajets",
       "todayCount": "{{count}} aujourd'hui",
       "ridesCount": "{{count}} trajets",
-      "revenueThisWeek": "CA Cette Semaine",
-      "revenueThisMonth": "CA Ce Mois",
+      "ridesThisWeek": "Trajets Cette Semaine",
+      "ridesThisMonth": "Trajets Ce Mois",
       "activeRides": "Trajets Actifs",
       "vsPreviousWeek": "vs semaine précédente",
-      "vsPreviousMonth": "vs mois précédent",
-      "yearOverview": "Aperçu Annuel",
-      "totalRevenueYear": "CA total {{year}}",
-      "revenueToday": "CA aujourd'hui",
-      "averagePerRide": "Moyenne par trajet"
+      "vsPreviousMonth": "vs mois précédent"
     },
     "charts": {
       "revenuePerDay": "Chiffre d'affaires par Jour (30 jours)",
