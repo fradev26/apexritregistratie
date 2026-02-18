@@ -915,15 +915,11 @@
       "totalRides": "Total Rides",
       "todayCount": "{{count}} today",
       "ridesCount": "{{count}} rides",
-      "revenueThisWeek": "Revenue This Week",
-      "revenueThisMonth": "Revenue This Month",
+      "ridesThisWeek": "Rides This Week",
+      "ridesThisMonth": "Rides This Month",
       "activeRides": "Active Rides",
       "vsPreviousWeek": "vs previous week",
-      "vsPreviousMonth": "vs previous month",
-      "yearOverview": "Year Overview",
-      "totalRevenueYear": "Total revenue {{year}}",
-      "revenueToday": "Revenue today",
-      "averagePerRide": "Average per ride"
+      "vsPreviousMonth": "vs previous month"
     },
     "charts": {
       "revenuePerDay": "Revenue per Day (30 days)",
