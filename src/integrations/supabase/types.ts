@@ -566,9 +566,7 @@ export type Database = {
           chiron_correlation_id: string | null
           chiron_status: string | null
           company_id: string
-          cost: number | null
           created_at: string
-          distance: number | null
           driver_id: string
           end_lat: number | null
           end_lng: number | null
@@ -586,9 +584,7 @@ export type Database = {
           chiron_correlation_id?: string | null
           chiron_status?: string | null
           company_id: string
-          cost?: number | null
           created_at?: string
-          distance?: number | null
           driver_id: string
           end_lat?: number | null
           end_lng?: number | null
@@ -606,9 +602,7 @@ export type Database = {
           chiron_correlation_id?: string | null
           chiron_status?: string | null
           company_id?: string
-          cost?: number | null
           created_at?: string
-          distance?: number | null
           driver_id?: string
           end_lat?: number | null
           end_lng?: number | null

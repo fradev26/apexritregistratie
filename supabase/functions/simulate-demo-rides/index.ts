@@ -183,17 +183,6 @@ Deno.serve(async (req) => {
         const startLoc = getRandomLocation();
         const endLoc = getRandomLocation();
 
-        // Calculate distance (approximate using coordinates)
-        const latDiff = Math.abs(endLoc.lat - startLoc.lat);
-        const lngDiff = Math.abs(endLoc.lng - startLoc.lng);
-        const distance = Math.sqrt(latDiff * latDiff + lngDiff * lngDiff) * 111; // ~111km per degree
-        const normalizedDistance = Math.max(3, Math.min(35, distance + randomBetween(-2, 5)));
-
-        // Calculate cost
-        const baseFare = 3.50;
-        const perKm = randomBetween(2.0, 2.8);
-        const cost = baseFare + (normalizedDistance * perKm) + randomBetween(0, 5);
-
         rides.push({
           company_id: DEMO_COMPANY_ID,
           driver_id: assignment.driver_id,
@@ -205,8 +194,6 @@ Deno.serve(async (req) => {
           start_lng: startLoc.lng,
           end_lat: endLoc.lat,
           end_lng: endLoc.lng,
-          distance: Math.round(normalizedDistance * 100) / 100,
-          cost: Math.round(cost * 100) / 100,
           chiron_status: 'aankomst',
         });
       }

@@ -261,11 +261,6 @@ Deno.serve(async (req) => {
         const durationMinutes = randomInt(8, 45); // 8-45 minute rides
         const endTime = new Date(startTime.getTime() + durationMinutes * 60 * 1000);
         
-        const distance = randomBetween(3, 28); // 3-28 km
-        const baseFare = 3.50;
-        const perKm = randomBetween(2.0, 2.8);
-        const cost = baseFare + (distance * perKm) + randomBetween(0, 5); // Add some variation
-        
         const startLoc = randomLocation();
         const endLoc = randomLocation();
 
@@ -280,8 +275,6 @@ Deno.serve(async (req) => {
           start_lng: startLoc.lng,
           end_lat: endLoc.lat,
           end_lng: endLoc.lng,
-          distance: Math.round(distance * 100) / 100,
-          cost: Math.round(cost * 100) / 100,
           chiron_status: 'aankomst',
         });
 
@@ -307,9 +300,6 @@ Deno.serve(async (req) => {
     }
 
     // Calculate summary stats
-    const totalRevenue = rides.reduce((sum, r) => sum + r.cost, 0);
-    const avgRidePrice = totalRevenue / rides.length;
-
     const summary = {
       vehicles_added: newVehicles.length,
       total_vehicles: allVehicles.length,
@@ -317,8 +307,6 @@ Deno.serve(async (req) => {
       total_drivers: allDrivers.length,
       assignments_created: assignments.length,
       rides_created: rides.length,
-      total_revenue: Math.round(totalRevenue * 100) / 100,
-      avg_ride_price: Math.round(avgRidePrice * 100) / 100,
     };
 
     console.log('Demo data seeding completed!', summary);

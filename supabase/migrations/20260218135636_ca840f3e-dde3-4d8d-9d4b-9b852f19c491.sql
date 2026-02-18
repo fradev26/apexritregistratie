@@ -1,0 +1,3 @@
+
+ALTER TABLE public.rides DROP COLUMN IF EXISTS distance;
+ALTER TABLE public.rides DROP COLUMN IF EXISTS cost;
