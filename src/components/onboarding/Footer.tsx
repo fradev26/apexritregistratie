@@ -5,6 +5,7 @@ import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import apexLogo from '@/assets/apex-logo.png';
+import fradesLogo from '@/assets/frades-digital-logo.png';
 
 interface FooterProps {
   onScrollToForm?: () => void;
