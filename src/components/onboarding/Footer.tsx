@@ -212,7 +212,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
           >
             <span>Made with ❤️ by</span>
-            <img src={fradesLogo} alt="Frades Digital" className="h-4" />
+            <img src={fradesLogo} alt="Frades Digital" className="h-4 brightness-0 invert" />
           </a>
         </div>
       </div>
