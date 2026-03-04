@@ -202,6 +202,19 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             © {new Date().getFullYear()} APEX Tracker. {t('footer.copyright')}
           </p>
         </div>
+
+        {/* Frades Digital Credit */}
+        <div className="mt-6 pt-6 border-t border-border/30 text-center">
+          <a 
+            href="https://digital.frades.be" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+          >
+            <span>Made with ❤️ by</span>
+            <img src={fradesLogo} alt="Frades Digital" className="h-4" />
+          </a>
+        </div>
       </div>
     </footer>
   );
