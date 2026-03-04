@@ -5,6 +5,7 @@ import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import apexLogo from '@/assets/apex-logo.png';
+import fradesLogo from '@/assets/frades-digital-logo.png';
 
 interface FooterProps {
   onScrollToForm?: () => void;
@@ -200,6 +201,19 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} APEX Tracker. {t('footer.copyright')}
           </p>
+        </div>
+
+        {/* Frades Digital Credit */}
+        <div className="mt-6 pt-6 border-t border-border/30 text-center">
+          <a 
+            href="https://digital.frades.be" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+          >
+            <span>Made with ❤️ by</span>
+            <img src={fradesLogo} alt="Frades Digital" className="h-4" />
+          </a>
         </div>
       </div>
     </footer>
