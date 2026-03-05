@@ -31,7 +31,7 @@ interface ChironTestPhaseProps {
 
 export function ChironTestPhase({ companyId, onProductionActivated, credentialsVersion = 0 }: ChironTestPhaseProps) {
   const { t, i18n } = useTranslation();
-  const { progress, isLoading, isSending, batchProgress, sendTestRide, resetTestPhase, runAutomaticTest, refetch } =
+  const { progress, isLoading, isSending, batchProgress, testAssets, sendTestRide, resetTestPhase, runAutomaticTest, refetch } =
     useChironTestPhase(companyId);
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
   const [showManualControls, setShowManualControls] = useState(false);
