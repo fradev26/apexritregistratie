@@ -1066,6 +1066,7 @@
       "inProgress": "Onderweg",
       "completed": "Voltooid",
       "unknown": "Onbekend",
+      "cancelled": "Geannuleerd",
       "noRides": "Nog geen ritten geregistreerd",
       "noRidesDesc": "Ritten verschijnen hier zodra chauffeurs starten met rijden",
       "noRidesFound": "Geen ritten gevonden",

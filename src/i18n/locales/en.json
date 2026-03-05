@@ -1066,6 +1066,7 @@
       "inProgress": "In progress",
       "completed": "Completed",
       "unknown": "Unknown",
+      "cancelled": "Cancelled",
       "noRides": "No rides registered yet",
       "noRidesDesc": "Rides will appear here once drivers start driving",
       "noRidesFound": "No rides found",
