@@ -89,19 +89,19 @@ export function ChangePasswordDialog({
         },
       });
 
-      if (error) throw error;
-
+      // Check data first - edge function returns error details in body even on non-2xx
       if (data?.error) {
-        // Handle specific error codes for better user feedback
         if (data.code === 'pwned') {
           toast.error(t('manager.changePassword.passwordCompromised'));
         } else if (data.code === 'weak') {
           toast.error(t('manager.changePassword.passwordTooWeak'));
         } else {
-          toast.error(t('manager.changePassword.error'));
+          toast.error(data.error || t('manager.changePassword.error'));
         }
         return;
       }
+
+      if (error) throw error;
 
       setSuccess(true);
       setEmailSent(data?.emailSent === true);
