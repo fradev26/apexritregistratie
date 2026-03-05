@@ -11,9 +11,19 @@ import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
-import { LogOut, MapPin } from 'lucide-react';
+import { LogOut, MapPin, Ban } from 'lucide-react';
 import { toast } from 'sonner';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface DriverDashboardProps {
   config: DriverConfig;
@@ -36,6 +46,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   } | null>(null);
   const [pendingEndTrip, setPendingEndTrip] = useState(false);
   const [currentPosition, setCurrentPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
 
   // Get initial position and sync pending trips when coming online
   useEffect(() => {
@@ -64,7 +75,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const handleStart = async () => {
     let position = currentPosition;
     
-    // Try to get fresh position
     try {
       position = await getCurrentPosition();
       setCurrentPosition(position);
@@ -96,7 +106,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       let rideId: string | undefined;
       let dbError: Error | null = null;
       
-      // Save ride to database if we have the required IDs
       if (config.driverId && config.vehicleId && config.companyId) {
         try {
           const { data: ride, error } = await supabase
@@ -129,7 +138,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         }
       }
       
-      // Check if database insert was required but failed
       if (!rideId && config.driverId && config.vehicleId && config.companyId) {
         console.error('[handleStart] Database save failed:', dbError);
         toast.error(t('driver.databaseError'));
@@ -155,7 +163,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const handleStop = async () => {
     if (!activeTrip) return;
     
-    // Try to get fresh position
     let position = currentPosition;
     try {
       position = await getCurrentPosition();
@@ -185,7 +192,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
     const result = await sendChironRequest(payload, isOnline);
 
     if (result.success) {
-      // Update ride in database with end data
       if (activeTrip.rideId) {
         try {
           const { error } = await supabase
@@ -206,7 +212,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         }
       }
       
-      // Store confirmation data before ending trip
       setConfirmationData({
         ritnummer: activeTrip.ritnummer,
         startTime: activeTrip.startTime,
@@ -217,8 +222,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       
       endTrip();
       setPendingEndTrip(false);
-      
-      // Show confirmation modal
       setShowConfirmationModal(true);
       
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
@@ -227,6 +230,30 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
       toast.error(result.error || t('driver.tripEndError'));
       setPendingEndTrip(false);
     }
+  };
+
+  const handleCancelTrip = async () => {
+    if (!activeTrip) return;
+
+    // Update ride in database to 'geannuleerd' - no Chiron API call
+    if (activeTrip.rideId) {
+      try {
+        const { error } = await supabase
+          .from('rides')
+          .update({ chiron_status: 'geannuleerd' })
+          .eq('id', activeTrip.rideId);
+
+        if (error) {
+          console.error('Failed to cancel ride in database:', error);
+        }
+      } catch (dbError) {
+        console.error('Database error cancelling ride:', dbError);
+      }
+    }
+
+    endTrip();
+    setShowCancelDialog(false);
+    toast.success(t('driver.tripCancelled'));
   };
 
   const handleGaugeClick = () => {
@@ -242,17 +269,14 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const isDisabled = isLoading || geoLoading || pendingEndTrip;
   const hasGps = !!currentPosition && !geoError;
 
-  // Show blocking screen if company has no API connection
   if (!config.hasApiConnection) {
     return <NoApiConnectionScreen onLogout={onLogout} companyName={config.bedrijfsnaam} />;
   }
 
-  // Show blocking screen if driver has no vehicle assignment
   if (!config.hasVehicleAssignment) {
     return <NoVehicleScreen onLogout={onLogout} />;
   }
 
-  // SVG arc parameters
   const size = 280;
   const strokeWidth = 8;
   const radius = (size - strokeWidth) / 2;
@@ -260,10 +284,8 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Offline Banner */}
       <OfflineIndicator />
 
-      {/* Skip Link for keyboard navigation */}
       <a
         href="#driver-main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
@@ -271,7 +293,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         {t('driver.skipToMain')}
       </a>
 
-      {/* Minimal Header with iOS safe area support */}
       <header className="flex items-center justify-end gap-3 p-4 pt-safe" role="banner">
         <LanguageSwitcher />
         <div 
@@ -290,7 +311,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         </button>
       </header>
 
-      {/* Central Gauge Button */}
       <main id="driver-main" className="flex-1 flex flex-col items-center justify-center px-4" role="main">
         <button
           onClick={handleGaugeClick}
@@ -310,13 +330,11 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
             ${isActive ? 'gauge-glow-stop' : 'gauge-glow-start'}
           `}
         >
-          {/* SVG Ring */}
           <svg
             className="absolute inset-0 -rotate-90"
             width={size}
             height={size}
           >
-            {/* Background ring */}
             <circle
               cx={size / 2}
               cy={size / 2}
@@ -326,7 +344,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
               strokeWidth={strokeWidth}
               className="text-muted/30"
             />
-            {/* Animated arc */}
             <circle
               cx={size / 2}
               cy={size / 2}
@@ -339,7 +356,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
               strokeDashoffset={isActive ? 0 : circumference * 0.25}
               className="transition-all duration-1000 ease-out"
             />
-            {/* Gradient definition */}
             <defs>
               <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
                 {isActive ? (
@@ -357,7 +373,6 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
             </defs>
           </svg>
 
-          {/* Inner content */}
           <div className={`
             relative z-10 flex flex-col items-center justify-center
             w-[240px] h-[240px] rounded-full
@@ -368,26 +383,21 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
           `}>
             {isActive ? (
               <>
-                {/* Timer */}
                 <span className="text-5xl font-mono font-bold text-white tracking-wider">
                   {elapsedTime}
                 </span>
-                {/* Trip number */}
                 <span className="text-sm font-medium text-white/70 mt-2">
                   {t('driver.tripLabel')} #{activeTrip.ritnummer}
                 </span>
-                {/* Status */}
                 <span className="text-xs text-red-400 mt-3 uppercase tracking-widest">
                   {t('driver.tapToStop')}
                 </span>
               </>
             ) : (
               <>
-                {/* Status text */}
                 <span className="text-2xl font-bold text-white tracking-wider">
                   {t('driver.available')}
                 </span>
-                {/* Instruction */}
                 <span className="text-xs text-green-400 mt-3 uppercase tracking-widest">
                   {t('driver.tapToStart')}
                 </span>
@@ -395,9 +405,19 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
             )}
           </div>
         </button>
+
+        {/* Cancel trip button - only visible during active trip */}
+        {isActive && (
+          <button
+            onClick={() => setShowCancelDialog(true)}
+            className="mt-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive transition-colors"
+          >
+            <Ban className="h-4 w-4" />
+            {t('driver.cancelTrip')}
+          </button>
+        )}
       </main>
 
-      {/* Compact Footer with iOS safe area support */}
       <footer className="p-6 pb-safe text-center space-y-1">
         <p className="text-sm font-medium text-foreground">
           {config.chauffeurNaam} · {config.nummerplaat}
@@ -407,7 +427,27 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
         </p>
       </footer>
 
-      {/* Trip Confirmation Modal */}
+      {/* Cancel Confirmation Dialog */}
+      <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('driver.cancelConfirmTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('driver.cancelConfirmDescription')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleCancelTrip}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t('driver.cancelTrip')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <TripConfirmationModal
         open={showConfirmationModal}
         onClose={() => {
