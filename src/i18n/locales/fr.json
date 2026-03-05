@@ -842,6 +842,10 @@
     "gpsNotAvailable": "Position GPS non disponible",
     "ariaActiveTrip": "Trajet actif {{ritnummer}}, durée {{elapsed}}. Appuyez pour arrêter.",
     "ariaStartTrip": "Démarrer un nouveau trajet",
+    "cancelTrip": "Annuler le trajet",
+    "cancelConfirmTitle": "Annuler le trajet ?",
+    "cancelConfirmDescription": "Êtes-vous sûr de vouloir annuler ce trajet ? Le trajet ne sera pas envoyé à Chiron comme arrivée.",
+    "tripCancelled": "Trajet annulé",
     "noVehicleScreen": {
       "title": "Aucun Véhicule Assigné",
       "description": "Aucun véhicule ne vous est actuellement assigné. Contactez votre manager pour vous faire assigner un véhicule avant de pouvoir démarrer des trajets.",

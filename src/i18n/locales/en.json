@@ -842,6 +842,10 @@
     "gpsNotAvailable": "GPS position not available",
     "ariaActiveTrip": "Active trip {{ritnummer}}, duration {{elapsed}}. Tap to stop.",
     "ariaStartTrip": "Start new trip",
+    "cancelTrip": "Cancel trip",
+    "cancelConfirmTitle": "Cancel trip?",
+    "cancelConfirmDescription": "Are you sure you want to cancel this trip? The trip will not be sent to Chiron as an arrival.",
+    "tripCancelled": "Trip cancelled",
     "noVehicleScreen": {
       "title": "No Vehicle Assigned",
       "description": "No vehicle is currently assigned to you. Contact your manager to have a vehicle assigned before you can start trips.",

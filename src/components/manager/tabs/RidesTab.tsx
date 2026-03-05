@@ -256,6 +256,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
         return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">{t('manager.rides.completed')}</Badge>;
       case 'vertrek':
         return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">{t('manager.rides.inProgress')}</Badge>;
+      case 'geannuleerd':
+        return <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20">{t('manager.rides.cancelled')}</Badge>;
       default:
         return <Badge variant="outline">{status || t('manager.rides.unknown')}</Badge>;
     }
