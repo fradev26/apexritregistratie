@@ -1332,17 +1332,21 @@
       "sendArrivalFor": "Verstuur nu het aankomst bericht voor rit",
       "sendDeparture": "Verstuur Test Vertrek",
       "sendArrival": "Verstuur Test Aankomst",
-      "clickToStart": "Klik op de knop hierboven om de testfase automatisch te doorlopen.",
-      "progress": {
-        "title": "Voortgang",
-        "autoTestRunning": "Automatische test bezig...",
-        "messagesSuccess": "{{success}}/{{total}} berichten succesvol",
-        "sendingRides": "10 testritten worden verzonden naar de Chiron TEST omgeving...",
-        "testRides": "Testritten",
-        "departure": "Vertrek",
-        "arrival": "Aankomst",
-        "noRidesYet": "Nog geen testritten verzonden. Klik op de knop hierboven om te starten."
-      }
+       "clickToStart": "Klik op de knop hierboven om de testfase automatisch te doorlopen.",
+       "testDataPreview": "Testgegevens Preview",
+       "licensePlate": "Nummerplaat",
+       "driverLicense": "Bestuurderspas",
+       "missingAssets": "Voertuig en Chauffeur Vereist",
+       "progress": {
+         "title": "Voortgang",
+         "autoTestRunning": "Automatische test bezig...",
+         "messagesSuccess": "{{success}}/{{total}} berichten succesvol",
+         "sendingRides": "10 testritten worden verzonden naar de Chiron TEST omgeving...",
+         "testRides": "Testritten",
+         "departure": "Vertrek",
+         "arrival": "Aankomst",
+         "noRidesYet": "Nog geen testritten verzonden. Klik op de knop hierboven om te starten."
+       }
     },
     "production": {
       "title": "Stap 3: Productie Credentials",
