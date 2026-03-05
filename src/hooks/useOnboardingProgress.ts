@@ -86,8 +86,6 @@ export function useOnboardingProgress(
 
       if (response.error) {
         console.error("Onboarding complete email error:", response.error);
-      } else {
-        console.log("Onboarding complete email sent successfully");
       }
     } catch (error) {
       console.error("Failed to send onboarding complete email:", error);
