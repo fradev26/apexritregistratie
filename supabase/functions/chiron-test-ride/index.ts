@@ -31,6 +31,14 @@ function formatChironDateTime(isoString: string): string {
   return date.toISOString().slice(0, 19);
 }
 
+/**
+ * Normalize license plate: remove all non-alphanumeric characters.
+ * Matches production proxy behavior.
+ */
+function normalizeLicensePlate(plate: string): string {
+  return plate.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+}
+
 serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -69,6 +77,44 @@ serve(async (req) => {
       );
     }
 
+    // Fetch real vehicle and driver data for this company
+    const { data: vehicle } = await supabase
+      .from('vehicles')
+      .select('nummerplaat')
+      .eq('company_id', companyId)
+      .in('status', ['active', 'draft'])
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    const { data: driver } = await supabase
+      .from('drivers')
+      .select('bestuurderspasnummer')
+      .eq('company_id', companyId)
+      .in('status', ['active', 'draft'])
+      .not('bestuurderspasnummer', 'is', null)
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    // Validate: company must have at least one vehicle and one driver with bestuurderspasnummer
+    if (!vehicle) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Voeg eerst een voertuig toe voordat u de testfase start.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    if (!driver || !driver.bestuurderspasnummer) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Voeg eerst een chauffeur met bestuurderspasnummer toe voordat u de testfase start.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const nummerplaat = normalizeLicensePlate(vehicle.nummerplaat);
+    const bestuurderspasnummer = driver.bestuurderspasnummer;
+    console.log(`Using real data: nummerplaat="${nummerplaat}", bestuurderspasnummer="${bestuurderspasnummer}"`);
+
     // Fetch API credentials - prioritize test environment for test rides
     const { data: credentials, error: credError } = await supabase
       .from('company_api_credentials')
@@ -76,8 +122,8 @@ serve(async (req) => {
       .eq('company_id', companyId)
       .eq('provider', 'chiron')
       .eq('is_active', true)
-      .eq('environment', 'test')  // Prioritize test environment for test rides
-      .maybeSingle();  // Use maybeSingle instead of single to handle 0-1 results gracefully
+      .eq('environment', 'test')
+      .maybeSingle();
 
     // If no test credentials, try production as fallback (but still use test API endpoints)
     let finalCredentials = credentials;
@@ -106,7 +152,6 @@ serve(async (req) => {
       );
     }
 
-    // Use the found credentials
     const credentials_to_use = finalCredentials;
 
     // Decrypt client_secret if encrypted
@@ -136,12 +181,10 @@ serve(async (req) => {
     // Determine ritnummer
     let finalRitnummer = ritnummer;
     if (type === 'vertrek' && !ritnummer) {
-      // Generate new ritnummer for vertrek
       const uniqueRitnummers = new Set(existingRides?.map((r) => r.ritnummer) || []);
       const rideNumber = uniqueRitnummers.size + 1;
       finalRitnummer = generateRitnummer(companyId, rideNumber);
     } else if (type === 'aankomst' && !ritnummer) {
-      // For aankomst without ritnummer, find the last vertrek that doesn't have aankomst
       const { data: pendingRide } = await supabase
         .from('chiron_test_rides')
         .select('ritnummer')
@@ -153,7 +196,6 @@ serve(async (req) => {
         .single();
 
       if (pendingRide) {
-        // Check if aankomst already exists for this ritnummer
         const { data: existingAankomst } = await supabase
           .from('chiron_test_rides')
           .select('id')
@@ -205,7 +247,6 @@ serve(async (req) => {
       } catch (tokenError) {
         console.error('OAuth token error:', tokenError);
         
-        // Save failed attempt
         await supabase.from('chiron_test_rides').insert({
           company_id: companyId,
           ritnummer: finalRitnummer,
@@ -221,11 +262,6 @@ serve(async (req) => {
       }
     }
 
-    // Build Chiron payload - using NESTED structure as required by Chiron API
-    // The error "kbonummer is niet ingevuld" occurs because KBO must be at rit.taxibedrijf.aanbieder.registratie
-    const now = new Date();
-    let chironPayload: Record<string, unknown>;
-
     // Format KBO number using central utility (ensures 10 digits)
     const kboNummer = formatKboNumber(company.kbo_number);
     console.log(`KBO number: raw="${company.kbo_number}", formatted="${kboNummer}"`);
@@ -237,8 +273,11 @@ serve(async (req) => {
       );
     }
 
+    // Build Chiron payload with REAL company data
+    const now = new Date();
+    let chironPayload: Record<string, unknown>;
+
     if (type === 'vertrek') {
-      // Use formatChironDateTime for all timestamps to match production proxy behavior
       chironPayload = {
         status: 'vertrek',
         ritnummer: finalRitnummer,
@@ -246,15 +285,15 @@ serve(async (req) => {
         rit: {
           taxibedrijf: {
             aanbieder: {
-              registratie: kboNummer,  // KBO nummer op de correcte geneste locatie
+              registratie: kboNummer,
               naam: company.name || 'Test Taxibedrijf',
             }
           },
           voertuig: {
-            nummerplaat: '1TEST123',
+            nummerplaat,
           },
           uitvoerder: {
-            bestuurderspasnummer: '0000000001',
+            bestuurderspasnummer,
           },
           vertrektijdstip: formatChironDateTime(now.toISOString()),
           vertrekpunt: {
@@ -264,8 +303,6 @@ serve(async (req) => {
         },
       };
     } else {
-      // Aankomst - add 20 minutes to simulate trip
-      // Use formatChironDateTime for all timestamps to match production proxy behavior
       const arrivalTime = new Date(now.getTime() + 20 * 60 * 1000);
       chironPayload = {
         status: 'aankomst',
@@ -279,10 +316,10 @@ serve(async (req) => {
             }
           },
           voertuig: {
-            nummerplaat: '1TEST123',
+            nummerplaat,
           },
           uitvoerder: {
-            bestuurderspasnummer: '0000000001',
+            bestuurderspasnummer,
           },
           vertrektijdstip: formatChironDateTime(now.toISOString()),
           vertrekpunt: {
@@ -298,9 +335,9 @@ serve(async (req) => {
       };
     }
 
-    console.log('=== CHIRON PAYLOAD (NESTED STRUCTURE) ===');
+    console.log('=== CHIRON PAYLOAD (REAL DATA) ===');
     console.log(JSON.stringify(chironPayload, null, 2));
-    console.log('==========================================');
+    console.log('===================================');
 
     // Send to Chiron TEST API (or simulate for demo mode)
     let chironSuccess = false;
@@ -308,7 +345,6 @@ serve(async (req) => {
     let errorMessage: string | null = null;
 
     if (isDemoMode) {
-      // Simulate successful response for demo mode
       await new Promise(resolve => setTimeout(resolve, 150));
       chironSuccess = true;
       chironResponse = { demo: true, message: 'Simulated success', ritnummer: finalRitnummer };
@@ -327,14 +363,12 @@ serve(async (req) => {
         const responseText = await apiResponse.text();
         console.log(`Chiron response (${apiResponse.status}):`, responseText);
 
-        // Try to parse as JSON
         try {
           chironResponse = JSON.parse(responseText);
         } catch {
           chironResponse = { raw: responseText };
         }
 
-        // Chiron returns 201 for success
         if (apiResponse.status === 201 || apiResponse.status === 200) {
           chironSuccess = true;
         } else {
@@ -375,7 +409,6 @@ serve(async (req) => {
         .eq('success', true);
 
       if (successfulRides && successfulRides.length >= 10) {
-        // Mark test phase as complete (but don't activate production yet)
         console.log('Test phase complete! 10 successful messages sent.');
       }
     }
