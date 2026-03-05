@@ -47,6 +47,11 @@ export function useChironTestPhase(companyId: string | undefined) {
     currentRide: 0,
     totalRides: 10,
   });
+  const [testAssets, setTestAssets] = useState<TestAssets>({
+    vehiclePlate: null,
+    driverLicense: null,
+    vehicleError: null,
+  });
   const { toast } = useToast();
 
   const fetchTestRides = useCallback(async () => {
