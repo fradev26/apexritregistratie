@@ -68,15 +68,9 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
   const onSubmit = async (data: RegistrationFormValues) => {
     setIsSubmitting(true);
-    console.log('🚀 Starting registration...', { 
-      company: data.company_name, 
-      kbo: data.kbo_number,
-      email: data.contact_email 
-    });
 
     // Timeout na 30 seconden
     const timeoutId = setTimeout(() => {
-      console.error('⏱️ Registration timeout after 30 seconds');
       setIsSubmitting(false);
       toast.error(t('errors.generic'));
     }, 30000);
@@ -85,12 +79,6 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       // Clean KBO number (remove dots if present)
       const cleanKbo = data.kbo_number.replace(/\./g, "");
       
-      // Single Edge Function call handles everything:
-      // 1. Creates company (via SECURITY DEFINER function)
-      // 2. Creates registration record
-      // 3. Creates auth user
-      // 4. Creates user_roles record
-      console.log('🏢 Calling create-manager-user Edge Function...');
       const { data: result, error: createError } = await supabase.functions.invoke('create-manager-user', {
         body: {
           companyName: data.company_name,
@@ -103,7 +91,6 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       });
 
       if (createError) {
-        console.error('❌ Registration failed:', createError);
         const errorMessage = result?.error || createError.message || t('errors.generic');
         toast.error(errorMessage);
         clearTimeout(timeoutId);
@@ -112,34 +99,27 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       }
 
       if (!result?.success) {
-        console.error('❌ Registration failed:', result?.error);
         toast.error(result?.error || t('errors.generic'));
         clearTimeout(timeoutId);
         setIsSubmitting(false);
         return;
       }
 
-      console.log('✅ Registration complete:', result);
-
       // Send credentials email with direct reset link
-      console.log('📧 Sending credentials email...');
       const { error: credentialsEmailError } = await supabase.functions.invoke('send-manager-credentials-email', {
         body: {
           email: data.contact_email,
           contactName: data.contact_name,
           companyName: data.company_name,
-          resetLink: result.resetLink, // Direct password reset link from Supabase Admin API
+          resetLink: result.resetLink,
         },
       });
 
       if (credentialsEmailError) {
-        console.warn('⚠️ Failed to send credentials email:', credentialsEmailError);
-      } else {
-        console.log('✅ Credentials email sent with direct reset link');
+        console.error('Failed to send credentials email:', credentialsEmailError);
       }
 
       // Send admin notification (non-blocking)
-      console.log('📨 Sending admin notification...');
       try {
         await supabase.functions.invoke("send-registration-notification", {
           body: {
@@ -151,9 +131,8 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
             contactPhone: data.contact_phone || null,
           },
         });
-        console.log('✅ Admin notification sent');
       } catch (notificationError) {
-        console.warn("⚠️ Failed to send admin notification:", notificationError);
+        console.error("Failed to send admin notification:", notificationError);
       }
 
       console.log('🎉 Registration complete!');

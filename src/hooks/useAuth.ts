@@ -42,25 +42,19 @@ export function useAuth() {
       if (authInfoCache && 
           authInfoCache.userId === user.id && 
           Date.now() - authInfoCache.timestamp < CACHE_TTL) {
-        console.log('[useAuth] Using cached auth info for:', user.email);
         return authInfoCache.info;
       }
 
       // If already fetching, wait for that result
       if (currentFetchPromise) {
-        console.log('[useAuth] Already fetching, waiting for result...');
         return currentFetchPromise;
       }
 
       // Start new fetch
       const fetchPromise = (async (): Promise<AuthInfo> => {
         try {
-          console.log('[useAuth] Fetching auth info for user:', user.email);
-          
           const { data: authInfo, error } = await supabase
             .rpc('get_current_user_auth_info');
-
-          console.log('[useAuth] RPC response:', { authInfo, error });
 
           if (error) {
             console.error('[useAuth] Error fetching auth info:', error);
@@ -68,7 +62,6 @@ export function useAuth() {
           }
 
           const firstResult = authInfo?.[0];
-          console.log('[useAuth] First result:', firstResult);
           
           const info: AuthInfo = {
             role: (firstResult?.user_role as AppRole) || null,
@@ -92,16 +85,12 @@ export function useAuth() {
       return fetchPromise;
     };
 
-    const updateAuthState = async (session: Session | null, source: string) => {
-      if (!isMounted) {
-        console.log('[useAuth] Component unmounted, skipping update from:', source);
-        return;
-      }
+    const updateAuthState = async (session: Session | null, _source: string) => {
+      if (!isMounted) return;
       
       if (session?.user) {
         const authInfo = await fetchAuthInfo(session.user);
         if (isMounted) {
-          console.log('[useAuth] Setting auth state from', source, ':', { email: session.user.email, role: authInfo.role });
           setAuthState({
             user: session.user,
             session,
@@ -113,8 +102,6 @@ export function useAuth() {
         }
       } else {
         if (isMounted) {
-          console.log('[useAuth] No session from', source, ', clearing auth state');
-          // Clear cache on logout
           authInfoCache = null;
           setAuthState({
             user: null,
@@ -128,10 +115,8 @@ export function useAuth() {
       }
     };
 
-    // Check for existing session FIRST (synchronously start this)
-    console.log('[useAuth] Checking for existing session...');
+    // Check for existing session FIRST
     supabase.auth.getSession().then(async ({ data: { session } }) => {
-      console.log('[useAuth] getSession result:', session?.user?.email || 'no session');
       await updateAuthState(session, 'getSession');
     }).catch(err => {
       console.error('[useAuth] getSession error:', err);
@@ -143,8 +128,6 @@ export function useAuth() {
     // Set up auth state listener for future changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('[useAuth] onAuthStateChange:', event, session?.user?.email);
-        
         // Skip INITIAL_SESSION as getSession handles it
         // Skip TOKEN_REFRESHED as it doesn't change auth info
         if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
@@ -167,12 +150,8 @@ export function useAuth() {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    // Clear cache before signing in
     authInfoCache = null;
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     return { data, error };
   };
 
@@ -180,15 +159,12 @@ export function useAuth() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: window.location.origin,
-      },
+      options: { emailRedirectTo: window.location.origin },
     });
     return { data, error };
   };
 
   const signOut = async () => {
-    // Clear cache on sign out
     authInfoCache = null;
     const { error } = await supabase.auth.signOut();
     return { error };

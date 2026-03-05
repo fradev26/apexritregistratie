@@ -185,7 +185,7 @@ export function useOnboardingProgress(
         .update({ onboarding_step: newCurrentStep })
         .eq('id', companyId)
         .then(() => {
-          console.log('Onboarding step synced:', newCurrentStep);
+          // Synced silently
         });
 
       const newSteps = ONBOARDING_STEPS.map((s, i) => ({

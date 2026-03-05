@@ -5,7 +5,7 @@
   <!-- Homepage -->
   <url>
     <loc>https://apextracker.be/</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -13,7 +13,7 @@
   <!-- Chiron Wetgeving - SEO Landing Page -->
   <url>
     <loc>https://apextracker.be/chiron-wetgeving</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -21,7 +21,7 @@
   <!-- Chiron Koppeling - SEO Landing Page -->
   <url>
     <loc>https://apextracker.be/chiron-koppeling</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -29,7 +29,7 @@
   <!-- Chiron Taxi Software - Primary SEO Landing Page -->
   <url>
     <loc>https://apextracker.be/chiron-taxi-software</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -37,7 +37,7 @@
   <!-- Chiron Ritregistratie - Authority Page -->
   <url>
     <loc>https://apextracker.be/chiron-ritregistratie</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -45,7 +45,7 @@
   <!-- Chiron Ready Taxi - Checklist Page -->
   <url>
     <loc>https://apextracker.be/chiron-ready-taxi</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -53,7 +53,7 @@
   <!-- Chiron Boetes Taxi - Supporting Content -->
   <url>
     <loc>https://apextracker.be/chiron-boetes-taxi</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -61,7 +61,7 @@
   <!-- Chiron Controle - Supporting Content -->
   <url>
     <loc>https://apextracker.be/chiron-controle-wat-te-doen</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -69,7 +69,7 @@
   <!-- Chiron API Uitleg - Technical Content -->
   <url>
     <loc>https://apextracker.be/chiron-api-uitleg</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -77,7 +77,7 @@
   <!-- Chiron Digital vs Physical - Comparison Page -->
   <url>
     <loc>https://apextracker.be/chiron-digitaal-vs-fysiek</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -85,7 +85,7 @@
   <!-- Contact -->
   <url>
     <loc>https://apextracker.be/contact</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -93,7 +93,7 @@
   <!-- Status -->
   <url>
     <loc>https://apextracker.be/status</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
@@ -101,35 +101,35 @@
   <!-- Legal Pages -->
   <url>
     <loc>https://apextracker.be/algemene-voorwaarden</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/privacybeleid</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/cookiebeleid</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/sla</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/verwerkersovereenkomst</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -137,77 +137,77 @@
   <!-- Blog / Kennisbank -->
   <url>
     <loc>https://apextracker.be/blog</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/chiron-wetgeving-belgie-2024</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/automatische-ritregistratie-voordelen</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/chiron-boetes-vermijden</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/fleet-management-tips</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/chiron-api-integratie-gids</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/taxi-compliance-vlaanderen</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/veelgemaakte-chiron-fouten</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/ritregistratie-best-practices</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/chiron-controle-voorbereiden</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
     <loc>https://apextracker.be/blog/digitalisering-taxibedrijf</loc>
-    <lastmod>2025-01-29</lastmod>
+    <lastmod>2026-03-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
