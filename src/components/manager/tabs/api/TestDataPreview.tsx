@@ -17,12 +17,12 @@ export function TestDataPreview({
 
   if (vehicleError) {
     return (
-      <Alert className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20">
-        <AlertTriangle className="h-4 w-4 text-amber-600" />
-        <AlertTitle className="text-amber-900 dark:text-amber-200">
+      <Alert className="border-orange-200/50 bg-orange-50/50 dark:border-orange-900/30 dark:bg-orange-950/20">
+        <AlertTriangle className="h-4 w-4 text-orange-600" />
+        <AlertTitle className="text-orange-900 dark:text-orange-200">
           {t('manager.testPhase.missingAssets')}
         </AlertTitle>
-        <AlertDescription className="text-amber-800 dark:text-amber-300">
+        <AlertDescription className="text-orange-800 dark:text-orange-300">
           {vehicleError}
         </AlertDescription>
       </Alert>
@@ -30,7 +30,7 @@ export function TestDataPreview({
   }
 
   return (
-    <Alert className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/20">
+    <Alert className="border-blue-200/50 bg-blue-50/50 dark:border-blue-900/30 dark:bg-blue-950/20">
       <TrendingUp className="h-4 w-4 text-blue-600" />
       <AlertTitle className="text-blue-900 dark:text-blue-200">
         {t('manager.testPhase.testDataPreview')}
