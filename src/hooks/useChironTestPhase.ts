@@ -323,6 +323,7 @@ export function useChironTestPhase(companyId: string | undefined) {
     isLoading,
     isSending,
     batchProgress,
+    testAssets,
     sendTestRide,
     activateProduction,
     resetTestPhase,
