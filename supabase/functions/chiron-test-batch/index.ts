@@ -53,7 +53,13 @@ function formatChironDateTime(isoString: string): string {
   return date.toISOString().slice(0, 19);
 }
 
-// Decryption now uses shared crypto library via safeDecrypt
+/**
+ * Normalize license plate: remove all non-alphanumeric characters.
+ * Matches production proxy behavior.
+ */
+function normalizeLicensePlate(plate: string): string {
+  return plate.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+}
 
 serve(async (req) => {
   // Handle CORS preflight
@@ -94,6 +100,44 @@ serve(async (req) => {
       );
     }
 
+    // Fetch real vehicle and driver data for this company
+    const { data: vehicle } = await supabase
+      .from('vehicles')
+      .select('nummerplaat')
+      .eq('company_id', companyId)
+      .in('status', ['active', 'draft'])
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    const { data: driver } = await supabase
+      .from('drivers')
+      .select('bestuurderspasnummer')
+      .eq('company_id', companyId)
+      .in('status', ['active', 'draft'])
+      .not('bestuurderspasnummer', 'is', null)
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    // Validate: company must have at least one vehicle and one driver with bestuurderspasnummer
+    if (!vehicle) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Voeg eerst een voertuig toe voordat u de testfase start.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    if (!driver || !driver.bestuurderspasnummer) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Voeg eerst een chauffeur met bestuurderspasnummer toe voordat u de testfase start.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const nummerplaat = normalizeLicensePlate(vehicle.nummerplaat);
+    const bestuurderspasnummer = driver.bestuurderspasnummer;
+    console.log(`Using real data: nummerplaat="${nummerplaat}", bestuurderspasnummer="${bestuurderspasnummer}"`);
+
     // Fetch active Chiron credentials
     const { data: credentials, error: credError } = await supabase
       .from('company_api_credentials')
@@ -124,7 +168,6 @@ serve(async (req) => {
     let accessToken = 'DEMO-TOKEN';
 
     if (!isDemoMode) {
-      // Get OAuth token (reuse for all 10 rides) - only for real credentials
       const tokenUrl = CHIRON_TOKEN_URLS[credentials.environment as keyof typeof CHIRON_TOKEN_URLS] || CHIRON_TOKEN_URLS.test;
       console.log(`Fetching OAuth token from: ${tokenUrl}`);
       const authHeader = btoa(`${credentials.client_id}:${clientSecret}`);
@@ -183,8 +226,7 @@ serve(async (req) => {
         aankomstError: null,
       };
 
-      // Send VERTREK (departure) - using NESTED structure as required by Chiron API
-      // Use formatChironDateTime for all timestamps to match production proxy behavior
+      // Send VERTREK (departure) with REAL company data
       const now = new Date();
       const vertrekPayload = {
         status: 'vertrek',
@@ -193,15 +235,15 @@ serve(async (req) => {
         rit: {
           taxibedrijf: {
             aanbieder: {
-              registratie: kboNumber,  // KBO nummer op de correcte geneste locatie
+              registratie: kboNumber,
               naam: company.name || 'Test Taxibedrijf',
             }
           },
           voertuig: {
-            nummerplaat: 'TEST001',  // Removed dash for Chiron compatibility
+            nummerplaat,
           },
           uitvoerder: {
-            bestuurderspasnummer: 'TESTDRIVER001',  // Removed dash for Chiron compatibility
+            bestuurderspasnummer,
           },
           vertrektijdstip: formatChironDateTime(now.toISOString()),
           vertrekpunt: {
@@ -215,11 +257,9 @@ serve(async (req) => {
 
       try {
         if (isDemoMode) {
-          // Simulate successful response for demo mode
           await new Promise(resolve => setTimeout(resolve, 100));
           rideResult.vertrekSuccess = true;
 
-          // Log to database with simulated response
           await supabase.from('chiron_test_rides').insert({
             company_id: companyId,
             ritnummer,
@@ -247,7 +287,6 @@ serve(async (req) => {
             rideResult.vertrekError = `${vertrekResponse.status}: ${vertrekData.substring(0, 200)}`;
           }
 
-          // Log to database
           let parsedResponse = null;
           try {
             parsedResponse = vertrekData ? JSON.parse(vertrekData) : null;
@@ -273,11 +312,8 @@ serve(async (req) => {
 
       // Send AANKOMST (arrival) only if vertrek succeeded
       if (rideResult.vertrekSuccess) {
-        // Small delay between vertrek and aankomst
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        // Send AANKOMST (arrival) - using NESTED structure as required by Chiron API
-        // Use formatChironDateTime for all timestamps to match production proxy behavior
         const arrivalTime = new Date();
         const aankomstPayload = {
           status: 'aankomst',
@@ -291,10 +327,10 @@ serve(async (req) => {
               }
             },
             voertuig: {
-              nummerplaat: 'TEST001',  // Removed dash for Chiron compatibility
+              nummerplaat,
             },
             uitvoerder: {
-              bestuurderspasnummer: 'TESTDRIVER001',  // Removed dash for Chiron compatibility
+              bestuurderspasnummer,
             },
             vertrektijdstip: formatChironDateTime(now.toISOString()),
             vertrekpunt: {
@@ -311,11 +347,9 @@ serve(async (req) => {
 
         try {
           if (isDemoMode) {
-            // Simulate successful response for demo mode
             await new Promise(resolve => setTimeout(resolve, 100));
             rideResult.aankomstSuccess = true;
 
-            // Log to database with simulated response
             await supabase.from('chiron_test_rides').insert({
               company_id: companyId,
               ritnummer,
@@ -343,7 +377,6 @@ serve(async (req) => {
               rideResult.aankomstError = `${aankomstResponse.status}: ${aankomstData.substring(0, 200)}`;
             }
 
-            // Log to database
             let parsedResponse = null;
             try {
               parsedResponse = aankomstData ? JSON.parse(aankomstData) : null;
@@ -368,14 +401,12 @@ serve(async (req) => {
         }
       }
 
-      // Count successful complete rides
       if (rideResult.vertrekSuccess && rideResult.aankomstSuccess) {
         successfulRides++;
       }
 
       results.push(rideResult);
 
-      // Small delay between rides to avoid rate limiting
       if (rideNumber < 10) {
         await new Promise(resolve => setTimeout(resolve, 300));
       }
