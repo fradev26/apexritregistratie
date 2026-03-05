@@ -86,8 +86,6 @@ export function useOnboardingProgress(
 
       if (response.error) {
         console.error("Onboarding complete email error:", response.error);
-      } else {
-        console.log("Onboarding complete email sent successfully");
       }
     } catch (error) {
       console.error("Failed to send onboarding complete email:", error);
@@ -187,7 +185,7 @@ export function useOnboardingProgress(
         .update({ onboarding_step: newCurrentStep })
         .eq('id', companyId)
         .then(() => {
-          console.log('Onboarding step synced:', newCurrentStep);
+          // Synced silently
         });
 
       const newSteps = ONBOARDING_STEPS.map((s, i) => ({

@@ -18,7 +18,6 @@ export function ProtectedRoute({ children, requiredRoles, loginComponent }: Prot
   useEffect(() => {
     const roleRoutes = ['/manager', '/driver', '/admin'];
     if (roleRoutes.some(route => location.pathname.startsWith(route))) {
-      console.log('[ProtectedRoute] Invalidating auth cache for route:', location.pathname);
       invalidateAuthCache();
     }
   }, [location.pathname]);

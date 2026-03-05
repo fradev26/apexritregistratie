@@ -41,12 +41,10 @@ let cacheVersion = 0;
 const CACHE_TTL = 60000; // 1 minute cache
 
 // Clear stale cache on page load to prevent role mismatch issues
-// This ensures fresh auth info is fetched after browser refresh
 authInfoCache = null;
 
 // Export function to clear auth cache - used by AccessDenied retry button and for manual invalidation
 export function clearAuthCache() {
-  console.log('[AuthContext] Clearing auth cache manually');
   authInfoCache = null;
   currentFetchPromise = null;
   cacheVersion++;
@@ -54,7 +52,6 @@ export function clearAuthCache() {
 
 // Export function to invalidate cache without clearing (forces refetch on next access)
 export function invalidateAuthCache() {
-  console.log('[AuthContext] Invalidating auth cache');
   cacheVersion++;
 }
 
@@ -84,24 +81,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authInfoCache.version === cacheVersion &&
       Date.now() - authInfoCache.timestamp < CACHE_TTL
     ) {
-      console.log('[AuthContext] Using cached auth info for:', user.email);
       return authInfoCache.info;
     }
 
     // If already fetching, wait for that result
     if (currentFetchPromise) {
-      console.log('[AuthContext] Already fetching, waiting for result...');
       return currentFetchPromise;
     }
 
     // Start new fetch
     const fetchPromise = (async (): Promise<AuthInfo> => {
       try {
-        console.log('[AuthContext] Fetching auth info for user:', user.email);
-
         const { data: authInfo, error } = await supabase.rpc('get_current_user_auth_info');
-
-        console.log('[AuthContext] RPC response:', { authInfo, error });
 
         if (error) {
           console.error('[AuthContext] Error fetching auth info:', error);
@@ -109,7 +100,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const firstResult = authInfo?.[0];
-        console.log('[AuthContext] First result:', firstResult);
 
         const info: AuthInfo = {
           role: (firstResult?.user_role as AppRole) || null,
@@ -137,19 +127,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
     let initialSessionHandled = false;
 
-    const updateAuthState = async (session: Session | null, source: string) => {
-      if (!isMounted) {
-        console.log('[AuthContext] Component unmounted, skipping update from:', source);
-        return;
-      }
+    const updateAuthState = async (session: Session | null, _source: string) => {
+      if (!isMounted) return;
 
       if (session?.user) {
         const authInfo = await fetchAuthInfo(session.user);
         if (isMounted) {
-          console.log('[AuthContext] Setting auth state from', source, ':', {
-            email: session.user.email,
-            role: authInfo.role,
-          });
           setAuthState({
             user: session.user,
             session,
@@ -161,8 +144,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } else {
         if (isMounted) {
-          console.log('[AuthContext] No session from', source, ', clearing auth state');
-          // Clear cache on logout
           authInfoCache = null;
           setAuthState({
             user: null,
@@ -177,18 +158,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     // Set up auth state listener FIRST - this is the primary source of truth
-    // CRITICAL: Do NOT use async callback - it causes race conditions and deadlocks
-    // Use setTimeout(0) to defer Supabase RPC calls
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      console.log('[AuthContext] onAuthStateChange:', event, session?.user?.email);
-
       // Skip TOKEN_REFRESHED as it doesn't change auth info
-      if (event === 'TOKEN_REFRESHED') {
-        console.log('[AuthContext] Skipping TOKEN_REFRESHED event');
-        return;
-      }
+      if (event === 'TOKEN_REFRESHED') return;
 
       // For SIGNED_OUT, clear cache and state immediately (synchronous)
       if (event === 'SIGNED_OUT') {
@@ -208,7 +182,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Handle INITIAL_SESSION flag
       if (event === 'INITIAL_SESSION') {
-        console.log('[AuthContext] Processing INITIAL_SESSION');
         initialSessionHandled = true;
       }
 
@@ -218,7 +191,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ...prev,
           user: session.user,
           session: session,
-          // Keep loading true until we fetch auth info
         }));
 
         // Defer Supabase RPC call with setTimeout(0) to prevent deadlock
@@ -226,10 +198,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (isMounted) {
             fetchAuthInfo(session.user).then(authInfo => {
               if (isMounted) {
-                console.log('[AuthContext] Setting auth state from', event, ':', {
-                  email: session.user.email,
-                  role: authInfo.role,
-                });
                 setAuthState({
                   user: session.user,
                   session: session,
@@ -243,7 +211,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }, 0);
       } else if (!session && isMounted) {
-        // No session - clear state
         authInfoCache = null;
         setAuthState({
           user: null,
@@ -257,10 +224,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Fallback: If INITIAL_SESSION doesn't fire within 3 seconds, use getSession
-    // This handles edge cases where the event might not trigger
     const fallbackTimeout = setTimeout(async () => {
       if (!initialSessionHandled && isMounted) {
-        console.log('[AuthContext] Fallback: INITIAL_SESSION not received, using getSession');
         const { data: { session } } = await supabase.auth.getSession();
         if (!initialSessionHandled && isMounted) {
           await updateAuthState(session, 'getSession:fallback');
@@ -276,12 +241,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    // Clear cache before signing in
     authInfoCache = null;
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     return { data, error };
   }, []);
 
@@ -289,15 +250,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: window.location.origin,
-      },
+      options: { emailRedirectTo: window.location.origin },
     });
     return { data, error };
   }, []);
 
   const signOut = useCallback(async () => {
-    // Clear cache on sign out
     authInfoCache = null;
     const { error } = await supabase.auth.signOut();
     return { error };
@@ -321,5 +279,4 @@ export function useAuthContext() {
   return context;
 }
 
-// Re-export type for convenience
 export type { AuthContextValue };
