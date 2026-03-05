@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { TestRideProgress } from './TestRideProgress';
+import { TestDataPreview } from './TestDataPreview';
 import { ProductionCredentialsForm } from './ProductionCredentialsForm';
 import { useChironTestPhase } from '@/hooks/useChironTestPhase';
 import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp, FlaskConical } from 'lucide-react';
