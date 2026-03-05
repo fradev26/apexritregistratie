@@ -190,6 +190,13 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Test Data Preview */}
+        <TestDataPreview
+          vehiclePlate={testAssets.vehiclePlate}
+          driverLicense={testAssets.driverLicense}
+          vehicleError={testAssets.vehicleError}
+        />
+
         <TestRideProgress
           successfulMessages={progress.successfulMessages}
           totalRequired={20}
