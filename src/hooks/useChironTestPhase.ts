@@ -26,6 +26,12 @@ export interface BatchProgress {
   totalRides: number;
 }
 
+export interface TestAssets {
+  vehiclePlate: string | null;
+  driverLicense: string | null;
+  vehicleError: string | null;
+}
+
 export function useChironTestPhase(companyId: string | undefined) {
   const [progress, setProgress] = useState<TestPhaseProgress>({
     totalMessages: 0,
