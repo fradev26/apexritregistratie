@@ -26,6 +26,12 @@ export interface BatchProgress {
   totalRides: number;
 }
 
+export interface TestAssets {
+  vehiclePlate: string | null;
+  driverLicense: string | null;
+  vehicleError: string | null;
+}
+
 export function useChironTestPhase(companyId: string | undefined) {
   const [progress, setProgress] = useState<TestPhaseProgress>({
     totalMessages: 0,
@@ -41,6 +47,11 @@ export function useChironTestPhase(companyId: string | undefined) {
     currentRide: 0,
     totalRides: 10,
   });
+  const [testAssets, setTestAssets] = useState<TestAssets>({
+    vehiclePlate: null,
+    driverLicense: null,
+    vehicleError: null,
+  });
   const { toast } = useToast();
 
   const fetchTestRides = useCallback(async () => {
@@ -48,6 +59,30 @@ export function useChironTestPhase(companyId: string | undefined) {
 
     setIsLoading(true);
     try {
+      // Fetch test assets (vehicle & driver)
+      const { data: vehicle } = await supabase
+        .from('vehicles')
+        .select('nummerplaat')
+        .eq('company_id', companyId)
+        .eq('status', 'active')
+        .limit(1)
+        .maybeSingle();
+
+      const { data: driver } = await supabase
+        .from('drivers')
+        .select('bestuurderspasnummer')
+        .eq('company_id', companyId)
+        .eq('status', 'active')
+        .not('bestuurderspasnummer', 'is', null)
+        .limit(1)
+        .maybeSingle();
+
+      setTestAssets({
+        vehiclePlate: vehicle?.nummerplaat || null,
+        driverLicense: driver?.bestuurderspasnummer || null,
+        vehicleError: !vehicle || !driver ? 'Voeg eerst een voertuig en chauffeur toe' : null,
+      });
+
       // Fetch test rides
       const { data: testRides, error: ridesError } = await supabase
         .from('chiron_test_rides')
@@ -288,6 +323,7 @@ export function useChironTestPhase(companyId: string | undefined) {
     isLoading,
     isSending,
     batchProgress,
+    testAssets,
     sendTestRide,
     activateProduction,
     resetTestPhase,

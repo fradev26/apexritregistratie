@@ -1332,17 +1332,21 @@
       "sendArrivalFor": "Envoyez le message d'arrivée pour le trajet",
       "sendDeparture": "Envoyer Départ Test",
       "sendArrival": "Envoyer Arrivée Test",
-      "clickToStart": "Cliquez sur le bouton ci-dessus pour exécuter automatiquement la phase de test.",
-      "progress": {
-        "title": "Progression",
-        "autoTestRunning": "Test automatique en cours...",
-        "messagesSuccess": "{{success}}/{{total}} messages réussis",
-        "sendingRides": "10 trajets de test sont envoyés vers l'environnement de TEST Chiron...",
-        "testRides": "Trajets de Test",
-        "departure": "Départ",
-        "arrival": "Arrivée",
-        "noRidesYet": "Aucun trajet de test envoyé. Cliquez sur le bouton ci-dessus pour commencer."
-      }
+       "clickToStart": "Cliquez sur le bouton ci-dessus pour exécuter automatiquement la phase de test.",
+       "testDataPreview": "Aperçu des Données de Test",
+       "licensePlate": "Plaque d'Immatriculation",
+       "driverLicense": "Permis de Conduire",
+       "missingAssets": "Véhicule et Chauffeur Requis",
+       "progress": {
+         "title": "Progression",
+         "autoTestRunning": "Test automatique en cours...",
+         "messagesSuccess": "{{success}}/{{total}} messages réussis",
+         "sendingRides": "10 trajets de test sont envoyés vers l'environnement de TEST Chiron...",
+         "testRides": "Trajets de Test",
+         "departure": "Départ",
+         "arrival": "Arrivée",
+         "noRidesYet": "Aucun trajet de test envoyé. Cliquez sur le bouton ci-dessus pour commencer."
+       }
     },
     "production": {
       "title": "Étape 3 : Identifiants de Production",

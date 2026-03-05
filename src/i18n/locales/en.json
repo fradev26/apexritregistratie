@@ -1332,17 +1332,21 @@
       "sendArrivalFor": "Send the arrival message for ride",
       "sendDeparture": "Send Test Departure",
       "sendArrival": "Send Test Arrival",
-      "clickToStart": "Click the button above to automatically run through the test phase.",
-      "progress": {
-        "title": "Progress",
-        "autoTestRunning": "Automatic test running...",
-        "messagesSuccess": "{{success}}/{{total}} messages successful",
-        "sendingRides": "10 test rides are being sent to the Chiron TEST environment...",
-        "testRides": "Test Rides",
-        "departure": "Departure",
-        "arrival": "Arrival",
-        "noRidesYet": "No test rides sent yet. Click the button above to start."
-      }
+       "clickToStart": "Click the button above to automatically run through the test phase.",
+       "testDataPreview": "Test Data Preview",
+       "licensePlate": "License Plate",
+       "driverLicense": "Driver License",
+       "missingAssets": "Vehicle and Driver Required",
+       "progress": {
+         "title": "Progress",
+         "autoTestRunning": "Automatic test running...",
+         "messagesSuccess": "{{success}}/{{total}} messages successful",
+         "sendingRides": "10 test rides are being sent to the Chiron TEST environment...",
+         "testRides": "Test Rides",
+         "departure": "Departure",
+         "arrival": "Arrival",
+         "noRidesYet": "No test rides sent yet. Click the button above to start."
+       }
     },
     "production": {
       "title": "Step 3: Production Credentials",

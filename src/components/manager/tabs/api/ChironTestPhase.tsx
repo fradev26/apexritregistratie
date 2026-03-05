@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { TestRideProgress } from './TestRideProgress';
+import { TestDataPreview } from './TestDataPreview';
 import { ProductionCredentialsForm } from './ProductionCredentialsForm';
 import { useChironTestPhase } from '@/hooks/useChironTestPhase';
 import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp, FlaskConical } from 'lucide-react';
@@ -30,7 +31,7 @@ interface ChironTestPhaseProps {
 
 export function ChironTestPhase({ companyId, onProductionActivated, credentialsVersion = 0 }: ChironTestPhaseProps) {
   const { t, i18n } = useTranslation();
-  const { progress, isLoading, isSending, batchProgress, sendTestRide, resetTestPhase, runAutomaticTest, refetch } =
+  const { progress, isLoading, isSending, batchProgress, testAssets, sendTestRide, resetTestPhase, runAutomaticTest, refetch } =
     useChironTestPhase(companyId);
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
   const [showManualControls, setShowManualControls] = useState(false);
@@ -189,6 +190,13 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Test Data Preview */}
+        <TestDataPreview
+          vehiclePlate={testAssets.vehiclePlate}
+          driverLicense={testAssets.driverLicense}
+          vehicleError={testAssets.vehicleError}
+        />
+
         <TestRideProgress
           successfulMessages={progress.successfulMessages}
           totalRequired={20}
