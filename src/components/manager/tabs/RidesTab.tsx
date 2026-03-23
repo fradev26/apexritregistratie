@@ -348,7 +348,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
     toast.success('Rittenstaat gedownload');
   }, [companyInfo, rides]);
 
-
+  const exportToCSV = useCallback(async () => {
     // For export, fetch all rides (up to 10000 for safety)
     try {
       toast.info(t('manager.rides.exportPreparing'));
