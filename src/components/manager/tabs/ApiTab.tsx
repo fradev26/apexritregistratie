@@ -68,6 +68,10 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     client_secret: '',
   });
 
+  // Real ride data for documents
+  const [latestRide, setLatestRide] = useState<any>(null);
+  const [recentRides, setRecentRides] = useState<any[]>([]);
+
   // Determine current phase
   const chironCredential = credentials.find(c => c.provider === 'chiron');
   
@@ -110,6 +114,29 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       });
     }
   }, [credentials]);
+
+  // Fetch real ride data for document generation
+  useEffect(() => {
+    const hasCredentials = !!credentials.find(c => c.provider === 'chiron')?.is_active;
+    if (isDevMode || !hasCredentials) return;
+    
+    const fetchRideData = async () => {
+      const { data: rides } = await supabase
+        .from('rides')
+        .select('*, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)')
+        .eq('company_id', companyId)
+        .eq('chiron_status', 'aankomst')
+        .or('is_error.eq.false,is_error.is.null')
+        .order('end_time', { ascending: false })
+        .limit(10);
+
+      if (rides && rides.length > 0) {
+        setLatestRide(rides[0]);
+        setRecentRides(rides);
+      }
+    };
+    fetchRideData();
+  }, [companyId, isDevMode, credentials]);
 
   const fetchCredentials = async () => {
     const { data, error } = await supabase
@@ -368,7 +395,9 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
               Documenten voor vergunningsaanvraag
             </CardTitle>
             <CardDescription>
-              Download voorbeelddocumenten die u nodig heeft voor uw vergunningsaanvraag. Deze documenten worden automatisch gegenereerd op basis van uw bedrijfsgegevens.
+              {latestRide
+                ? 'Download documenten op basis van uw echte ritgegevens. Deze documenten worden automatisch gegenereerd met de meest recente data.'
+                : 'Er zijn nog geen voltooide ritten gevonden. De documenten worden gegenereerd met uw bedrijfsgegevens zodra er ritten beschikbaar zijn.'}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -376,45 +405,70 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
               <Button
                 variant="outline"
                 className="justify-start gap-2 h-auto py-3"
+                disabled={!latestRide}
                 onClick={() => {
+                  if (!latestRide) return;
+                  const driverData = latestRide.drivers as any;
+                  const vehicleData = latestRide.vehicles as any;
                   downloadVervoersbewijs(companyInfo, {
-                    ritnummer: `VB-${Date.now().toString().slice(-4)}`,
-                    start_time: new Date().toISOString(),
-                    end_time: new Date(Date.now() + 30 * 60000).toISOString(),
-                    start_lat: 51.0026,
-                    start_lng: 3.7028,
-                    end_lat: 51.0234,
-                    end_lng: 3.6881,
-                    driver_name: 'Voorbeeldchauffeur',
-                    vehicle_nummerplaat: '1-ABC-123',
-                    bestuurderspasnummer: 'BP-001',
+                    ritnummer: latestRide.ritnummer,
+                    start_time: latestRide.start_time,
+                    end_time: latestRide.end_time,
+                    start_lat: latestRide.start_lat,
+                    start_lng: latestRide.start_lng,
+                    end_lat: latestRide.end_lat,
+                    end_lng: latestRide.end_lng,
+                    driver_name: driverData?.name || 'Onbekend',
+                    vehicle_nummerplaat: vehicleData?.nummerplaat || 'Onbekend',
+                    bestuurderspasnummer: driverData?.bestuurderspasnummer || 'N/A',
                   });
-                  toast.success('Voorbeeld vervoersbewijs gedownload');
+                  toast.success('Vervoersbewijs gedownload');
                 }}
               >
                 <FileText className="h-5 w-5 text-primary" />
                 <div className="text-left">
                   <div className="font-medium">Vervoersbewijs</div>
-                  <div className="text-xs text-muted-foreground">Individueel ritbewijs (PDF)</div>
+                  <div className="text-xs text-muted-foreground">
+                    {latestRide ? `Laatste rit: ${latestRide.ritnummer}` : 'Geen ritten beschikbaar'}
+                  </div>
                 </div>
               </Button>
               <Button
                 variant="outline"
                 className="justify-start gap-2 h-auto py-3"
+                disabled={recentRides.length === 0}
                 onClick={() => {
-                  const sampleRides = [
-                    { ritnummer: 'RIT-001', start_time: new Date().toISOString(), end_time: new Date(Date.now() + 30 * 60000).toISOString(), start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, driver_name: 'Voorbeeldchauffeur', vehicle_nummerplaat: '1-ABC-123' },
-                    { ritnummer: 'RIT-002', start_time: new Date(Date.now() + 60 * 60000).toISOString(), end_time: new Date(Date.now() + 90 * 60000).toISOString(), start_lat: 51.0234, start_lng: 3.6881, end_lat: 51.0500, end_lng: 3.7200, driver_name: 'Voorbeeldchauffeur', vehicle_nummerplaat: '1-ABC-123' },
-                  ];
-                  const dienstnummer = `E-${Date.now().toString().slice(-4)}`;
-                  downloadRittenstaat(companyInfo, sampleRides, dienstnummer, 'Voorbeeldchauffeur', '1-ABC-123');
-                  toast.success('Voorbeeld rittenstaat gedownload');
+                  if (recentRides.length === 0) return;
+                  const firstRide = recentRides[0];
+                  const driverData = firstRide.drivers as any;
+                  const vehicleData = firstRide.vehicles as any;
+                  const driverName = driverData?.name || 'Onbekend';
+                  const nummerplaat = vehicleData?.nummerplaat || 'Onbekend';
+                  
+                  const mappedRides = recentRides.map((r: any) => ({
+                    ritnummer: r.ritnummer,
+                    start_time: r.start_time,
+                    end_time: r.end_time,
+                    start_lat: r.start_lat,
+                    start_lng: r.start_lng,
+                    end_lat: r.end_lat,
+                    end_lng: r.end_lng,
+                    driver_name: (r.drivers as any)?.name || driverName,
+                    vehicle_nummerplaat: (r.vehicles as any)?.nummerplaat || nummerplaat,
+                  }));
+
+                  const endDate = new Date(firstRide.end_time);
+                  const dienstnummer = `E-${endDate.getFullYear()}${String(endDate.getMonth() + 1).padStart(2, '0')}${String(endDate.getDate()).padStart(2, '0')}`;
+                  downloadRittenstaat(companyInfo, mappedRides, dienstnummer, driverName, nummerplaat);
+                  toast.success('Rittenstaat gedownload');
                 }}
               >
                 <FileSpreadsheet className="h-5 w-5 text-primary" />
                 <div className="text-left">
                   <div className="font-medium">Rittenstaat</div>
-                  <div className="text-xs text-muted-foreground">Overzicht dienstritten (PDF)</div>
+                  <div className="text-xs text-muted-foreground">
+                    {recentRides.length > 0 ? `${recentRides.length} recente ritten` : 'Geen ritten beschikbaar'}
+                  </div>
                 </div>
               </Button>
             </div>
