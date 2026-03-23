@@ -92,6 +92,39 @@ export type Database = {
           },
         ]
       }
+      chat_leads: {
+        Row: {
+          conversation_summary: string | null
+          created_at: string
+          email: string | null
+          id: string
+          language: string | null
+          messages: Json | null
+          name: string | null
+          updated_at: string
+        }
+        Insert: {
+          conversation_summary?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          language?: string | null
+          messages?: Json | null
+          name?: string | null
+          updated_at?: string
+        }
+        Update: {
+          conversation_summary?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          language?: string | null
+          messages?: Json | null
+          name?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           company_id: string
@@ -531,6 +564,123 @@ export type Database = {
           },
         ]
       }
+      lead_activities: {
+        Row: {
+          activity_type: string
+          created_at: string
+          description: string | null
+          id: string
+          lead_id: string
+          performed_by: string | null
+        }
+        Insert: {
+          activity_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          lead_id: string
+          performed_by?: string | null
+        }
+        Update: {
+          activity_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          lead_id?: string
+          performed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_activities_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "sales_team"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_leads: {
+        Row: {
+          assigned_to: string | null
+          city: string | null
+          company: string
+          contact_name: string | null
+          created_at: string
+          demo_date: string | null
+          demo_location: string | null
+          email: string | null
+          follow_up_date: string | null
+          house_number: string | null
+          id: string
+          last_contact_date: string | null
+          notes: string | null
+          phone: string | null
+          pipeline_value: number
+          postcode: string | null
+          score: number
+          source: string
+          status: string
+          street: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          city?: string | null
+          company: string
+          contact_name?: string | null
+          created_at?: string
+          demo_date?: string | null
+          demo_location?: string | null
+          email?: string | null
+          follow_up_date?: string | null
+          house_number?: string | null
+          id?: string
+          last_contact_date?: string | null
+          notes?: string | null
+          phone?: string | null
+          pipeline_value?: number
+          postcode?: string | null
+          score?: number
+          source?: string
+          status?: string
+          street?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          city?: string | null
+          company?: string
+          contact_name?: string | null
+          created_at?: string
+          demo_date?: string | null
+          demo_location?: string | null
+          email?: string | null
+          follow_up_date?: string | null
+          house_number?: string | null
+          id?: string
+          last_contact_date?: string | null
+          notes?: string | null
+          phone?: string | null
+          pipeline_value?: number
+          postcode?: string | null
+          score?: number
+          source?: string
+          status?: string
+          street?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       pricing_plans: {
         Row: {
           created_at: string | null
@@ -646,6 +796,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sales_team: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       site_settings: {
         Row: {
@@ -979,11 +1153,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_sales_with_access: {
+        Args: { _assigned_to: string; _status: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       api_environment: "test" | "production"
       api_provider: "chiron" | "uber" | "bolt" | "other"
-      app_role: "platform_admin" | "company_manager" | "driver"
+      app_role: "platform_admin" | "company_manager" | "driver" | "sales"
       company_document_type: "exploitatievergunning"
       driver_document_type: "passport_id" | "rijbewijs" | "bestuurderspas"
       entity_status:
@@ -1126,7 +1304,7 @@ export const Constants = {
     Enums: {
       api_environment: ["test", "production"],
       api_provider: ["chiron", "uber", "bolt", "other"],
-      app_role: ["platform_admin", "company_manager", "driver"],
+      app_role: ["platform_admin", "company_manager", "driver", "sales"],
       company_document_type: ["exploitatievergunning"],
       driver_document_type: ["passport_id", "rijbewijs", "bestuurderspas"],
       entity_status: [

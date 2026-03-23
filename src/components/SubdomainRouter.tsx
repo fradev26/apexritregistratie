@@ -4,6 +4,8 @@ import DriverApp from '@/pages/DriverApp';
 import ManagerDashboard from '@/pages/ManagerDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
 import OnboardingPage from '@/pages/OnboardingPage';
+import CrmLogin from '@/pages/CrmLogin';
+import CrmDashboard from '@/pages/CrmDashboard';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
 import ResetPasswordPage from '@/pages/ResetPasswordPage';
 import TermsPage from '@/pages/TermsPage';
@@ -99,6 +101,8 @@ export const SubdomainRouter = () => {
     <Routes key="main-routes">
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/crm/login" element={<CrmLogin />} />
+      <Route path="/crm" element={<CrmDashboard />} />
       <Route path="/driver" element={<DriverApp />} />
       <Route path="/manager" element={<ManagerDashboard />} />
       <Route path="/admin" element={<AdminDashboard />} />
