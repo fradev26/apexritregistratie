@@ -1,6 +1,7 @@
 import { createContext, useContext, ReactNode, useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
+import { setErrorLoggerUserContext } from '@/lib/errorLogger';
 
 export type AppRole = 'platform_admin' | 'company_manager' | 'driver';
 
