@@ -68,6 +68,10 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     client_secret: '',
   });
 
+  // Real ride data for documents
+  const [latestRide, setLatestRide] = useState<any>(null);
+  const [recentRides, setRecentRides] = useState<any[]>([]);
+
   // Determine current phase
   const chironCredential = credentials.find(c => c.provider === 'chiron');
   
