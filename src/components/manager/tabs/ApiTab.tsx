@@ -7,9 +7,10 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink } from 'lucide-react';
+import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet } from 'lucide-react';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
+import { downloadVervoersbewijs, downloadRittenstaat } from '@/lib/rideDocuments';
 interface ApiTabProps {
   companyId: string;
   onStepComplete?: () => void;
@@ -53,6 +54,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
+  const [companyInfo, setCompanyInfo] = useState<{ name: string; kbo_number: string; btw_number: string | null; contact_email: string; contact_phone: string | null } | null>(null);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
@@ -83,6 +85,18 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   useEffect(() => {
     if (!isDevMode) {
       fetchCredentials();
+      // Fetch company info for document generation
+      const fetchCompany = async () => {
+        const { data } = await supabase
+          .from('companies')
+          .select('name, kbo_number, btw_number, contact_email, contact_phone')
+          .eq('id', companyId)
+          .single();
+        if (data) setCompanyInfo(data);
+      };
+      fetchCompany();
+    } else {
+      setCompanyInfo({ name: 'Demo Taxi Co', kbo_number: '0123456789', btw_number: 'BE0123456789', contact_email: 'info@demo.taxi', contact_phone: '+32 123 456 789' });
     }
   }, [companyId, isDevMode]);
 
@@ -343,6 +357,69 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           onProductionActivated={handleProductionActivated}
           credentialsVersion={credentialsVersion}
         />
+      )}
+
+      {/* Document Downloads - visible when API is configured */}
+      {isCredentialsSaved && companyInfo && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              Documenten voor vergunningsaanvraag
+            </CardTitle>
+            <CardDescription>
+              Download voorbeelddocumenten die u nodig heeft voor uw vergunningsaanvraag. Deze documenten worden automatisch gegenereerd op basis van uw bedrijfsgegevens.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                variant="outline"
+                className="justify-start gap-2 h-auto py-3"
+                onClick={() => {
+                  downloadVervoersbewijs(companyInfo, {
+                    ritnummer: `VB-${Date.now().toString().slice(-4)}`,
+                    start_time: new Date().toISOString(),
+                    end_time: new Date(Date.now() + 30 * 60000).toISOString(),
+                    start_lat: 51.0026,
+                    start_lng: 3.7028,
+                    end_lat: 51.0234,
+                    end_lng: 3.6881,
+                    driver_name: 'Voorbeeldchauffeur',
+                    vehicle_nummerplaat: '1-ABC-123',
+                    bestuurderspasnummer: 'BP-001',
+                  });
+                  toast.success('Voorbeeld vervoersbewijs gedownload');
+                }}
+              >
+                <FileText className="h-5 w-5 text-primary" />
+                <div className="text-left">
+                  <div className="font-medium">Vervoersbewijs</div>
+                  <div className="text-xs text-muted-foreground">Individueel ritbewijs (PDF)</div>
+                </div>
+              </Button>
+              <Button
+                variant="outline"
+                className="justify-start gap-2 h-auto py-3"
+                onClick={() => {
+                  const sampleRides = [
+                    { ritnummer: 'RIT-001', start_time: new Date().toISOString(), end_time: new Date(Date.now() + 30 * 60000).toISOString(), start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, driver_name: 'Voorbeeldchauffeur', vehicle_nummerplaat: '1-ABC-123' },
+                    { ritnummer: 'RIT-002', start_time: new Date(Date.now() + 60 * 60000).toISOString(), end_time: new Date(Date.now() + 90 * 60000).toISOString(), start_lat: 51.0234, start_lng: 3.6881, end_lat: 51.0500, end_lng: 3.7200, driver_name: 'Voorbeeldchauffeur', vehicle_nummerplaat: '1-ABC-123' },
+                  ];
+                  const dienstnummer = `E-${Date.now().toString().slice(-4)}`;
+                  downloadRittenstaat(companyInfo, sampleRides, dienstnummer, 'Voorbeeldchauffeur', '1-ABC-123');
+                  toast.success('Voorbeeld rittenstaat gedownload');
+                }}
+              >
+                <FileSpreadsheet className="h-5 w-5 text-primary" />
+                <div className="text-left">
+                  <div className="font-medium">Rittenstaat</div>
+                  <div className="text-xs text-muted-foreground">Overzicht dienstritten (PDF)</div>
+                </div>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
     </div>
   );
