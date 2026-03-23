@@ -111,8 +111,24 @@ export function RidesTab({ companyId }: RidesTabProps) {
       console.error('Unexpected error fetching stats:', err);
     }
   }, [companyId, isDevMode]);
+  // Fetch company info for document generation
+  useEffect(() => {
+    if (isDevMode) {
+      setCompanyInfo({ name: 'Demo Taxi Co', kbo_number: '0123456789', btw_number: 'BE0123456789', contact_email: 'info@demo.taxi', contact_phone: '+32 123 456 789' });
+      return;
+    }
+    const fetchCompany = async () => {
+      const { data } = await supabase
+        .from('companies')
+        .select('name, kbo_number, btw_number, contact_email, contact_phone')
+        .eq('id', companyId)
+        .single();
+      if (data) setCompanyInfo(data);
+    };
+    fetchCompany();
+  }, [companyId, isDevMode]);
 
-  const fetchRides = useCallback(async () => {
+
     if (isDevMode) return;
     
     setIsLoading(true);
