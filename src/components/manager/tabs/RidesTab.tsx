@@ -177,7 +177,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
             // Fetch the full ride with relations
             const { data: newRide } = await supabase
               .from('rides')
-              .select('id, ritnummer, chiron_status, start_time, end_time, manager_note, is_error, drivers(name), vehicles(nummerplaat)')
+              .select(RIDE_SELECT)
               .eq('id', payload.new.id)
               .single();
 
