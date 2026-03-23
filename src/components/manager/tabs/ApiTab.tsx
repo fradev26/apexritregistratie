@@ -54,6 +54,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
+  const [companyInfo, setCompanyInfo] = useState<{ name: string; kbo_number: string; btw_number: string | null; contact_email: string; contact_phone: string | null } | null>(null);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
