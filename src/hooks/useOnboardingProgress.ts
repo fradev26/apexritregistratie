@@ -113,7 +113,7 @@ export function useOnboardingProgress(
         supabase.functions.invoke('check-subscription'),
       ]);
 
-      const status = rpcResult.data as OnboardingStatusResult | null;
+      const status = rpcResult.data as unknown as OnboardingStatusResult | null;
       const subscriptionData = subscriptionResult.data;
 
       if (!status) {
