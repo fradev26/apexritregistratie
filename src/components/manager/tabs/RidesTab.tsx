@@ -54,6 +54,8 @@ const MOCK_RIDES: Ride[] = [
   { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, start_lat: null, start_lng: null, end_lat: null, end_lng: null, drivers: { name: 'Jan Janssen', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
 ];
 
+const RIDE_SELECT = `id, ritnummer, chiron_status, start_time, end_time, start_lat, start_lng, end_lat, end_lng, manager_note, is_error, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)`;
+
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 export function RidesTab({ companyId }: RidesTabProps) {
