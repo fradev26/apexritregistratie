@@ -114,6 +114,15 @@ serve(async (req: Request): Promise<Response> => {
       companyId = newCompanyId;
       console.log("✅ Company created with ID:", companyId);
 
+      // If exploitatieNummer was provided, update the company
+      if (data.exploitatieNummer) {
+        console.log("📝 Saving exploitatievergunning nummer...");
+        await supabaseAdmin
+          .from("companies")
+          .update({ exploitatievergunning_nummer: data.exploitatieNummer })
+          .eq("id", companyId);
+      }
+
       // Also insert registration record for tracking
       console.log("📝 Inserting registration record...");
       const { error: regError } = await supabaseAdmin

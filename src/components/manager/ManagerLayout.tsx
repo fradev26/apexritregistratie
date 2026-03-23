@@ -36,6 +36,7 @@ const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
 
 export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: ManagerLayoutProps) {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isDevMode = companyId === 'DEV_MODE';
   const [activeTab, setActiveTab] = useState('company');
   const [hasSelectedPlan, setHasSelectedPlan] = useState(isDevMode ? false : false);

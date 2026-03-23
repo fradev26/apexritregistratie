@@ -21,7 +21,6 @@ interface OnboardingProgress {
   getStepForTab: (tab: string) => OnboardingStep | undefined;
 }
 
-// Optimized 4-step flow with i18n keys
 const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   {
     id: 1,
@@ -53,6 +52,20 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
 ];
 
+interface OnboardingStatusResult {
+  company_name: string | null;
+  has_name: boolean;
+  has_kbo: boolean;
+  has_exploitatie: boolean;
+  is_internal: boolean;
+  tour_dismissed: boolean;
+  contact_email: string | null;
+  onboarding_completed_at: string | null;
+  vehicle_count: number;
+  driver_with_login_count: number;
+  has_chiron_active: boolean;
+}
+
 export function useOnboardingProgress(
   companyId: string, 
   onComplete?: () => void,
@@ -76,14 +89,8 @@ export function useOnboardingProgress(
   ) => {
     try {
       const response = await supabase.functions.invoke("send-onboarding-complete-email", {
-        body: {
-          companyName,
-          contactEmail,
-          vehicleCount,
-          driverCount,
-        },
+        body: { companyName, contactEmail, vehicleCount, driverCount },
       });
-
       if (response.error) {
         console.error("Onboarding complete email error:", response.error);
       }
@@ -94,106 +101,83 @@ export function useOnboardingProgress(
 
   const checkStepCompletion = useCallback(async () => {
     if (isDevMode) {
-      // In dev mode, simulate some progress
       setSteps(ONBOARDING_STEPS.map((s, i) => ({ ...s, isComplete: i < 1 })));
       setIsLoading(false);
       return;
     }
 
     try {
-      // Fetch all required data in parallel
-      const [
-        companyResult,
-        apiCredsResult,
-        vehiclesResult,
-        driversResult,
-        subscriptionResult,
-      ] = await Promise.all([
-        supabase.from('companies').select('name, kbo_number, selected_plan_id, tour_dismissed, contact_email, onboarding_completed_at, is_internal, exploitatievergunning_nummer').eq('id', companyId).single(),
-        supabase.from('company_api_credentials').select('id, provider, is_active').eq('company_id', companyId),
-        supabase.from('vehicles').select('id').eq('company_id', companyId),
-        supabase.from('drivers').select('id, user_id').eq('company_id', companyId),
+      // Single RPC call replaces 5 parallel queries + 1 edge function
+      const [rpcResult, subscriptionResult] = await Promise.all([
+        supabase.rpc('get_onboarding_status', { p_company_id: companyId }),
         supabase.functions.invoke('check-subscription'),
       ]);
 
-      const company = companyResult.data;
-      const apiCreds = apiCredsResult.data || [];
-      const vehicles = vehiclesResult.data || [];
-      const drivers = driversResult.data || [];
+      const status = rpcResult.data as OnboardingStatusResult | null;
       const subscriptionData = subscriptionResult.data;
 
-      // Set tour dismissed status
-      setTourDismissed(company?.tour_dismissed ?? false);
+      if (!status) {
+        console.error('Error fetching onboarding status:', rpcResult.error);
+        setIsLoading(false);
+        return;
+      }
+
+      setTourDismissed(status.tour_dismissed);
 
       // Step 1: Company - name, KBO, and exploitatievergunning nummer filled
-      const step1Complete = !!(company?.name && company?.kbo_number && company?.exploitatievergunning_nummer);
+      const step1Complete = status.has_name && status.has_kbo && status.has_exploitatie;
 
-      // Step 2: Subscription - Must have an active subscription (or trialing) OR be internal
-      // Previously we only checked selected_plan_id, but that's set BEFORE payment
+      // Step 2: Subscription - active/trialing OR internal
       const hasActiveSubscription = subscriptionData?.subscribed === true || subscriptionData?.is_trialing === true;
-      const step2Complete = hasActiveSubscription || !!company?.is_internal;
+      const step2Complete = hasActiveSubscription || status.is_internal;
 
-      // Step 3: Fleet & Personnel - At least 1 vehicle AND 1 driver with login
-      const hasVehicles = vehicles.length > 0;
-      const hasDriverWithLogin = drivers.some(d => d.user_id !== null);
-      const step3Complete = hasVehicles && hasDriverWithLogin;
+      // Step 3: Fleet - at least 1 vehicle AND 1 driver with login
+      const step3Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
-      // Step 4: API - Chiron credentials connected and active (optional for completion)
-      const chironActive = apiCreds.some(c => c.provider === 'chiron' && c.is_active);
-      const step4Complete = chironActive;
+      // Step 4: API - Chiron credentials connected and active (optional)
+      const step4Complete = status.has_chiron_active;
 
-      const completionStatus = [
-        step1Complete,
-        step2Complete,
-        step3Complete,
-        step4Complete,
-      ];
+      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete];
 
       // Onboarding is complete when first 3 steps are done (API is optional)
       const allRequiredComplete = step1Complete && step2Complete && step3Complete;
 
       // Send completion email only once when transitioning to complete state
-      if (allRequiredComplete && !previouslyComplete.current && !hasTriggeredCompletionEmail.current && company?.contact_email && !company?.onboarding_completed_at) {
+      if (allRequiredComplete && !previouslyComplete.current && !hasTriggeredCompletionEmail.current && status.contact_email && !status.onboarding_completed_at) {
         hasTriggeredCompletionEmail.current = true;
         
-        // Update onboarding_completed_at in database
         await supabase
           .from('companies')
           .update({ onboarding_completed_at: new Date().toISOString() })
           .eq('id', companyId);
 
-        // Send the completion email
         sendOnboardingCompleteEmail(
-          company.name || 'Uw bedrijf',
-          company.contact_email,
-          vehicles.length,
-          drivers.length
+          status.company_name || 'Uw bedrijf',
+          status.contact_email,
+          status.vehicle_count,
+          status.driver_with_login_count
         );
 
-        // Trigger callback to notify parent component
         onComplete?.();
       }
 
       previouslyComplete.current = allRequiredComplete;
 
-      // Calculate current step number (first incomplete step, or 4 if all done)
       const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 4;
 
-      // Sync onboarding_step to database for admin visibility (fire and forget)
+      // Sync onboarding_step to database (fire and forget)
       supabase
         .from('companies')
         .update({ onboarding_step: newCurrentStep })
         .eq('id', companyId)
-        .then(() => {
-          // Synced silently
-        });
+        .then(() => {});
 
       const newSteps = ONBOARDING_STEPS.map((s, i) => ({
         ...s,
         isComplete: completionStatus[i],
       }));
 
-      // Detect newly completed steps and trigger callback
+      // Detect newly completed steps
       newSteps.forEach((step) => {
         const wasComplete = previousStepStatuses.current[step.key] ?? false;
         if (step.isComplete && !wasComplete) {
@@ -201,7 +185,6 @@ export function useOnboardingProgress(
         }
       });
 
-      // Update previous step statuses for next comparison
       previousStepStatuses.current = Object.fromEntries(
         newSteps.map(s => [s.key, s.isComplete])
       );
@@ -235,15 +218,10 @@ export function useOnboardingProgress(
     checkStepCompletion();
   }, [checkStepCompletion]);
 
-  // Find current step (first incomplete step)
   const currentStep = steps.findIndex(s => !s.isComplete) + 1 || steps.length;
-
-  // Check if required steps complete (first 3 steps)
   const isComplete = steps.slice(0, 3).every(s => s.isComplete);
 
-  // Get step for a specific tab
   const getStepForTab = (tab: string) => {
-    // Find the first incomplete step for this tab, or the last step for this tab
     const tabSteps = steps.filter(s => s.tab === tab);
     return tabSteps.find(s => !s.isComplete) || tabSteps[tabSteps.length - 1];
   };
