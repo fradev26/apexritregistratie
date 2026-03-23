@@ -265,6 +265,18 @@ export function ManagerLoginScreen() {
                   </div>
                 </div>
 
+                <div className="space-y-2">
+                  <Label htmlFor="reg-exploitatie">{t('manager.company.exploitatieNumber')}</Label>
+                  <Input
+                    id="reg-exploitatie"
+                    type="text"
+                    placeholder={t('manager.company.exploitatiePlaceholder')}
+                    value={regData.exploitatieNummer}
+                    onChange={(e) => setRegData({ ...regData, exploitatieNummer: e.target.value })}
+                    disabled={isRegistering}
+                  />
+                </div>
+
                 {/* Contact Info */}
                 <div className="space-y-2">
                   <Label htmlFor="reg-name">{t('registration.labels.contactName')} *</Label>
