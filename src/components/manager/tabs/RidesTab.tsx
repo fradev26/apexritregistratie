@@ -122,17 +122,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
       let query = supabase
         .from('rides')
-        .select(`
-          id,
-          ritnummer,
-          chiron_status,
-          start_time,
-          end_time,
-          manager_note,
-          is_error,
-          drivers(name),
-          vehicles(nummerplaat)
-        `, { count: 'exact' })
+        .select(RIDE_SELECT, { count: 'exact' })
         .eq('company_id', companyId);
 
       // Apply search filter if present
