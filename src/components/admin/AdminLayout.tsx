@@ -7,6 +7,7 @@ import {
   FileText, 
   ShieldCheck, 
   MessageSquareQuote,
+  Bug,
   LogOut
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
