@@ -4,6 +4,8 @@ import DriverApp from '@/pages/DriverApp';
 import ManagerDashboard from '@/pages/ManagerDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
 import OnboardingPage from '@/pages/OnboardingPage';
+import CrmLogin from '@/pages/CrmLogin';
+import CrmDashboard from '@/pages/CrmDashboard';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
 import ResetPasswordPage from '@/pages/ResetPasswordPage';
 import TermsPage from '@/pages/TermsPage';
