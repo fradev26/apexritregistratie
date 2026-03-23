@@ -16,6 +16,7 @@ import { RegistrationsTab } from './tabs/RegistrationsTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { ComplianceTab } from './tabs/ComplianceTab';
 import { TestimonialsTab } from './tabs/TestimonialsTab';
+import { ErrorLogsTab } from './tabs/ErrorLogsTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
