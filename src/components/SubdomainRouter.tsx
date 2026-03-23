@@ -101,6 +101,8 @@ export const SubdomainRouter = () => {
     <Routes key="main-routes">
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/crm/login" element={<CrmLogin />} />
+      <Route path="/crm" element={<CrmDashboard />} />
       <Route path="/driver" element={<DriverApp />} />
       <Route path="/manager" element={<ManagerDashboard />} />
       <Route path="/admin" element={<AdminDashboard />} />
