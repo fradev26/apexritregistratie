@@ -128,7 +128,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
     fetchCompany();
   }, [companyId, isDevMode]);
 
-
+  const fetchRides = useCallback(async () => {
     if (isDevMode) return;
     
     setIsLoading(true);
