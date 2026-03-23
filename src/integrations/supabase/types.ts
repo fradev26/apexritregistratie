@@ -983,7 +983,7 @@ export type Database = {
     Enums: {
       api_environment: "test" | "production"
       api_provider: "chiron" | "uber" | "bolt" | "other"
-      app_role: "platform_admin" | "company_manager" | "driver"
+      app_role: "platform_admin" | "company_manager" | "driver" | "sales"
       company_document_type: "exploitatievergunning"
       driver_document_type: "passport_id" | "rijbewijs" | "bestuurderspas"
       entity_status:
@@ -1126,7 +1126,7 @@ export const Constants = {
     Enums: {
       api_environment: ["test", "production"],
       api_provider: ["chiron", "uber", "bolt", "other"],
-      app_role: ["platform_admin", "company_manager", "driver"],
+      app_role: ["platform_admin", "company_manager", "driver", "sales"],
       company_document_type: ["exploitatievergunning"],
       driver_document_type: ["passport_id", "rijbewijs", "bestuurderspas"],
       entity_status: [
