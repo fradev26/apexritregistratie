@@ -125,6 +125,9 @@ export const SubdomainRouter = () => {
       <Route path="/chiron-controle-wat-te-doen" element={<ChironControlePage />} />
       <Route path="/chiron-api-uitleg" element={<ChironApiUitlegPage />} />
       <Route path="/chiron-digitaal-vs-fysiek" element={<ChironDigitaalVsFysiekPage />} />
+      {/* Commercial landing pages */}
+      <Route path="/taxi-software" element={<TaxiSoftwarePage />} />
+      <Route path="/rittenregistratie" element={<RittenregistratiePage />} />
       {/* Blog routes */}
       <Route path="/blog" element={<BlogIndexPage />} />
       <Route path="/blog/chiron-wetgeving-belgie-2024" element={<ChironWetgevingArticle />} />
