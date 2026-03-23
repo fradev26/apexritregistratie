@@ -26,6 +26,8 @@ import ChironApiUitlegPage from '@/pages/ChironApiUitlegPage';
 import ChironDigitaalVsFysiekPage from '@/pages/ChironDigitaalVsFysiekPage';
 import TaxiSoftwarePage from '@/pages/TaxiSoftwarePage';
 import RittenregistratiePage from '@/pages/RittenregistratiePage';
+import FleetManagementPage from '@/pages/FleetManagementPage';
+import VoertuigbeheerPage from '@/pages/VoertuigbeheerPage';
 import NotFound from '@/pages/NotFound';
 // Blog pages
 import BlogIndexPage from '@/pages/blog/BlogIndexPage';
@@ -128,6 +130,8 @@ export const SubdomainRouter = () => {
       {/* Commercial landing pages */}
       <Route path="/taxi-software" element={<TaxiSoftwarePage />} />
       <Route path="/rittenregistratie" element={<RittenregistratiePage />} />
+      <Route path="/fleet-management" element={<FleetManagementPage />} />
+      <Route path="/voertuigbeheer" element={<VoertuigbeheerPage />} />
       {/* Blog routes */}
       <Route path="/blog" element={<BlogIndexPage />} />
       <Route path="/blog/chiron-wetgeving-belgie-2024" element={<ChironWetgevingArticle />} />

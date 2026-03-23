@@ -98,7 +98,22 @@
     <priority>0.95</priority>
   </url>
   
-  <!-- Contact -->
+  <!-- Fleet Management - Commercial Landing Page -->
+  <url>
+    <loc>https://apextracker.be/fleet-management</loc>
+    <lastmod>2026-03-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  
+  <!-- Voertuigbeheer - Commercial Landing Page -->
+  <url>
+    <loc>https://apextracker.be/voertuigbeheer</loc>
+    <lastmod>2026-03-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  
   <url>
     <loc>https://apextracker.be/contact</loc>
     <lastmod>2026-03-05</lastmod>
