@@ -358,6 +358,69 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           credentialsVersion={credentialsVersion}
         />
       )}
+
+      {/* Document Downloads - visible when API is configured */}
+      {isCredentialsSaved && companyInfo && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              Documenten voor vergunningsaanvraag
+            </CardTitle>
+            <CardDescription>
+              Download voorbeelddocumenten die u nodig heeft voor uw vergunningsaanvraag. Deze documenten worden automatisch gegenereerd op basis van uw bedrijfsgegevens.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                variant="outline"
+                className="justify-start gap-2 h-auto py-3"
+                onClick={() => {
+                  downloadVervoersbewijs(companyInfo, {
+                    ritnummer: `VB-${Date.now().toString().slice(-4)}`,
+                    start_time: new Date().toISOString(),
+                    end_time: new Date(Date.now() + 30 * 60000).toISOString(),
+                    start_lat: 51.0026,
+                    start_lng: 3.7028,
+                    end_lat: 51.0234,
+                    end_lng: 3.6881,
+                    driver_name: 'Voorbeeldchauffeur',
+                    vehicle_nummerplaat: '1-ABC-123',
+                    bestuurderspasnummer: 'BP-001',
+                  });
+                  toast.success('Voorbeeld vervoersbewijs gedownload');
+                }}
+              >
+                <FileText className="h-5 w-5 text-primary" />
+                <div className="text-left">
+                  <div className="font-medium">Vervoersbewijs</div>
+                  <div className="text-xs text-muted-foreground">Individueel ritbewijs (PDF)</div>
+                </div>
+              </Button>
+              <Button
+                variant="outline"
+                className="justify-start gap-2 h-auto py-3"
+                onClick={() => {
+                  const sampleRides = [
+                    { ritnummer: 'RIT-001', start_time: new Date().toISOString(), end_time: new Date(Date.now() + 30 * 60000).toISOString(), start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, driver_name: 'Voorbeeldchauffeur', vehicle_nummerplaat: '1-ABC-123' },
+                    { ritnummer: 'RIT-002', start_time: new Date(Date.now() + 60 * 60000).toISOString(), end_time: new Date(Date.now() + 90 * 60000).toISOString(), start_lat: 51.0234, start_lng: 3.6881, end_lat: 51.0500, end_lng: 3.7200, driver_name: 'Voorbeeldchauffeur', vehicle_nummerplaat: '1-ABC-123' },
+                  ];
+                  const dienstnummer = `E-${Date.now().toString().slice(-4)}`;
+                  downloadRittenstaat(companyInfo, sampleRides, dienstnummer, 'Voorbeeldchauffeur', '1-ABC-123');
+                  toast.success('Voorbeeld rittenstaat gedownload');
+                }}
+              >
+                <FileSpreadsheet className="h-5 w-5 text-primary" />
+                <div className="text-left">
+                  <div className="font-medium">Rittenstaat</div>
+                  <div className="text-xs text-muted-foreground">Overzicht dienstritten (PDF)</div>
+                </div>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
