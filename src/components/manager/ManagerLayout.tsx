@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Building2, Truck, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
@@ -35,6 +36,7 @@ const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
 
 export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: ManagerLayoutProps) {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isDevMode = companyId === 'DEV_MODE';
   const [activeTab, setActiveTab] = useState('company');
   const [hasSelectedPlan, setHasSelectedPlan] = useState(isDevMode ? false : false);
@@ -114,6 +116,28 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       }
     }
   }, [isLoadingOnboarding, steps, t, isDevMode]);
+
+  // Detect Stripe payment return via URL params
+  useEffect(() => {
+    const paymentStatus = searchParams.get('payment');
+    if (paymentStatus === 'success') {
+      toast.success(t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement wordt geactiveerd.'), {
+        duration: 8000,
+      });
+      // Clean up URL params
+      searchParams.delete('payment');
+      searchParams.delete('session_id');
+      setSearchParams(searchParams, { replace: true });
+      // Set active tab to subscription to show status
+      setActiveTab('subscription');
+      // Refresh progress to pick up new subscription
+      refreshProgress();
+    } else if (paymentStatus === 'canceled') {
+      toast.info(t('manager.subscription.paymentCanceled', 'Betaling geannuleerd. U kunt het later opnieuw proberen.'));
+      searchParams.delete('payment');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, []);
 
   useEffect(() => {
     if (!isDevMode) {

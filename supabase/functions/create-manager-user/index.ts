@@ -15,6 +15,7 @@ const fullRegistrationSchema = z.object({
   companyName: z.string().min(1, "Bedrijfsnaam is verplicht"),
   kboNumber: z.string().min(1, "KBO nummer is verplicht"),
   btwNumber: z.string().optional().nullable(),
+  exploitatieNummer: z.string().optional().nullable(),
   contactName: z.string().min(1, "Naam is verplicht"),
   contactEmail: z.string().email("Ongeldig e-mailadres"),
   contactPhone: z.string().optional().nullable(),
@@ -112,6 +113,15 @@ serve(async (req: Request): Promise<Response> => {
 
       companyId = newCompanyId;
       console.log("✅ Company created with ID:", companyId);
+
+      // If exploitatieNummer was provided, update the company
+      if (data.exploitatieNummer) {
+        console.log("📝 Saving exploitatievergunning nummer...");
+        await supabaseAdmin
+          .from("companies")
+          .update({ exploitatievergunning_nummer: data.exploitatieNummer })
+          .eq("id", companyId);
+      }
 
       // Also insert registration record for tracking
       console.log("📝 Inserting registration record...");

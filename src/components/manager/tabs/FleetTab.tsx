@@ -84,10 +84,46 @@ export function FleetTab({
     }
   };
 
-  const handleDriverAdded = () => {
-    fetchCounts();
+  const handleDriverAdded = async () => {
+    await fetchCounts();
+    
+    // Auto-create assignment if exactly 1 vehicle and 1 driver exist
+    if (!isDevMode) {
+      try {
+        const [vehiclesResult, driversResult] = await Promise.all([
+          supabase.from('vehicles').select('id').eq('company_id', companyId),
+          supabase.from('drivers').select('id').eq('company_id', companyId).not('user_id', 'is', null),
+        ]);
+        
+        const vehicles = vehiclesResult.data || [];
+        const drivers = driversResult.data || [];
+        
+        if (vehicles.length === 1 && drivers.length === 1) {
+          // Check if assignment already exists
+          const { data: existing } = await supabase
+            .from('assignments')
+            .select('id')
+            .eq('driver_id', drivers[0].id)
+            .eq('vehicle_id', vehicles[0].id)
+            .eq('is_active', true)
+            .maybeSingle();
+          
+          if (!existing) {
+            await supabase.from('assignments').insert({
+              driver_id: drivers[0].id,
+              vehicle_id: vehicles[0].id,
+              is_active: true,
+            });
+            await fetchCounts();
+            setActiveStep('assignments');
+          }
+        }
+      } catch (error) {
+        console.error('Auto-assign error:', error);
+      }
+    }
+    
     onStepComplete?.();
-    // Auto-advance to assignments if first driver with login added
     if (driverWithLoginCount === 0) {
       setTimeout(() => setActiveStep('assignments'), 500);
     }

@@ -30,6 +30,7 @@ export function ManagerLoginScreen() {
     companyName: '',
     kboNumber: '',
     btwNumber: '',
+    exploitatieNummer: '',
     contactName: '',
     contactEmail: '',
     contactPhone: '',
@@ -95,6 +96,7 @@ export function ManagerLoginScreen() {
           companyName: regData.companyName,
           kboNumber: regData.kboNumber,
           btwNumber: regData.btwNumber || null,
+          exploitatieNummer: regData.exploitatieNummer || null,
           contactName: regData.contactName,
           contactEmail: regData.contactEmail,
           contactPhone: regData.contactPhone || null,
@@ -261,6 +263,18 @@ export function ManagerLoginScreen() {
                       disabled={isRegistering}
                     />
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-exploitatie">{t('manager.company.exploitatieNumber')}</Label>
+                  <Input
+                    id="reg-exploitatie"
+                    type="text"
+                    placeholder={t('manager.company.exploitatiePlaceholder')}
+                    value={regData.exploitatieNummer}
+                    onChange={(e) => setRegData({ ...regData, exploitatieNummer: e.target.value })}
+                    disabled={isRegistering}
+                  />
                 </div>
 
                 {/* Contact Info */}
