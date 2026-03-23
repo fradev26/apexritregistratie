@@ -2,7 +2,6 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, Bug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { logClientError } from '@/lib/errorLogger';
-import { Button } from '@/components/ui/button';
 
 interface Props {
   children: ReactNode;
