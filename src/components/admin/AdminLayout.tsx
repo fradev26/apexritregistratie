@@ -7,6 +7,7 @@ import {
   FileText, 
   ShieldCheck, 
   MessageSquareQuote,
+  Bug,
   LogOut
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -15,6 +16,7 @@ import { RegistrationsTab } from './tabs/RegistrationsTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { ComplianceTab } from './tabs/ComplianceTab';
 import { TestimonialsTab } from './tabs/TestimonialsTab';
+import { ErrorLogsTab } from './tabs/ErrorLogsTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
@@ -50,7 +52,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -70,6 +72,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <TabsTrigger value="testimonials" className="flex items-center gap-2">
               <MessageSquareQuote className="h-4 w-4" />
               <span className="hidden sm:inline">Recensies</span>
+            </TabsTrigger>
+            <TabsTrigger value="errors" className="flex items-center gap-2">
+              <Bug className="h-4 w-4" />
+              <span className="hidden sm:inline">Fouten</span>
             </TabsTrigger>
           </TabsList>
 
@@ -91,6 +97,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
           <TabsContent value="testimonials">
             <TestimonialsTab />
+          </TabsContent>
+
+          <TabsContent value="errors">
+            <ErrorLogsTab />
           </TabsContent>
         </Tabs>
       </main>

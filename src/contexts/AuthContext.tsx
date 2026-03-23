@@ -1,6 +1,7 @@
 import { createContext, useContext, ReactNode, useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
+import { setErrorLoggerUserContext } from '@/lib/errorLogger';
 
 export type AppRole = 'platform_admin' | 'company_manager' | 'driver';
 
@@ -141,6 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             driverId: authInfo.driverId,
             isLoading: false,
           });
+          // Update error logger context
+          setErrorLoggerUserContext(session.user.id, authInfo.companyId || undefined, authInfo.role || undefined);
         }
       } else {
         if (isMounted) {
@@ -153,6 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             driverId: null,
             isLoading: false,
           });
+          setErrorLoggerUserContext(undefined, undefined, undefined);
         }
       }
     };
