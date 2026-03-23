@@ -117,6 +117,28 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     }
   }, [isLoadingOnboarding, steps, t, isDevMode]);
 
+  // Detect Stripe payment return via URL params
+  useEffect(() => {
+    const paymentStatus = searchParams.get('payment');
+    if (paymentStatus === 'success') {
+      toast.success(t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement wordt geactiveerd.'), {
+        duration: 8000,
+      });
+      // Clean up URL params
+      searchParams.delete('payment');
+      searchParams.delete('session_id');
+      setSearchParams(searchParams, { replace: true });
+      // Set active tab to subscription to show status
+      setActiveTab('subscription');
+      // Refresh progress to pick up new subscription
+      refreshProgress();
+    } else if (paymentStatus === 'canceled') {
+      toast.info(t('manager.subscription.paymentCanceled', 'Betaling geannuleerd. U kunt het later opnieuw proberen.'));
+      searchParams.delete('payment');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, []);
+
   useEffect(() => {
     if (!isDevMode) {
       fetchPlanStatus();
