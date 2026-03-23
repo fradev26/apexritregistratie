@@ -156,6 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             driverId: null,
             isLoading: false,
           });
+          setErrorLoggerUserContext(undefined, undefined, undefined);
         }
       }
     };
