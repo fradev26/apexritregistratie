@@ -65,6 +65,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [searchTerm, setSearchTerm] = useState('');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
+  const [companyInfo, setCompanyInfo] = useState<CompanyDocInfo | null>(null);
   
   // Note dialog state
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
