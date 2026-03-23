@@ -115,6 +115,28 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     }
   }, [credentials]);
 
+  // Fetch real ride data for document generation
+  useEffect(() => {
+    if (isDevMode || !isCredentialsSaved) return;
+    
+    const fetchRideData = async () => {
+      const { data: rides } = await supabase
+        .from('rides')
+        .select('*, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)')
+        .eq('company_id', companyId)
+        .eq('chiron_status', 'aankomst')
+        .or('is_error.eq.false,is_error.is.null')
+        .order('end_time', { ascending: false })
+        .limit(10);
+
+      if (rides && rides.length > 0) {
+        setLatestRide(rides[0]);
+        setRecentRides(rides);
+      }
+    };
+    fetchRideData();
+  }, [companyId, isDevMode, isCredentialsSaved]);
+
   const fetchCredentials = async () => {
     const { data, error } = await supabase
       .from('company_api_credentials')
