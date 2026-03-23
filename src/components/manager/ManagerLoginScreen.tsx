@@ -96,6 +96,7 @@ export function ManagerLoginScreen() {
           companyName: regData.companyName,
           kboNumber: regData.kboNumber,
           btwNumber: regData.btwNumber || null,
+          exploitatieNummer: regData.exploitatieNummer || null,
           contactName: regData.contactName,
           contactEmail: regData.contactEmail,
           contactPhone: regData.contactPhone || null,
