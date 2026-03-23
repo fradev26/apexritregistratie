@@ -142,6 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             driverId: authInfo.driverId,
             isLoading: false,
           });
+          // Update error logger context
+          setErrorLoggerUserContext(session.user.id, authInfo.companyId || undefined, authInfo.role || undefined);
         }
       } else {
         if (isMounted) {
