@@ -560,22 +560,35 @@ export function RidesTab({ companyId }: RidesTabProps) {
                         {getChironStatusBadge(ride.chiron_status, ride.is_error)}
                       </TableCell>
                       <TableCell className="text-center">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleOpenNoteDialog(ride)}
-                          className="relative"
-                          aria-label={ride.manager_note ? t('manager.rides.editNote') : t('manager.rides.addNote')}
-                        >
-                          {ride.is_error ? (
-                            <AlertTriangle className="h-4 w-4 text-destructive" />
-                          ) : (
-                            <MessageSquare className={`h-4 w-4 ${ride.manager_note ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <div className="flex items-center justify-center gap-1">
+                          {ride.chiron_status === 'aankomst' && !ride.is_error && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDownloadVervoersbewijs(ride)}
+                              aria-label="Download vervoersbewijs"
+                              title="Vervoersbewijs downloaden"
+                            >
+                              <FileText className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                            </Button>
                           )}
-                          {ride.manager_note && !ride.is_error && (
-                            <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary" />
-                          )}
-                        </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleOpenNoteDialog(ride)}
+                            className="relative"
+                            aria-label={ride.manager_note ? t('manager.rides.editNote') : t('manager.rides.addNote')}
+                          >
+                            {ride.is_error ? (
+                              <AlertTriangle className="h-4 w-4 text-destructive" />
+                            ) : (
+                              <MessageSquare className={`h-4 w-4 ${ride.manager_note ? 'text-primary' : 'text-muted-foreground'}`} />
+                            )}
+                            {ride.manager_note && !ride.is_error && (
+                              <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary" />
+                            )}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
