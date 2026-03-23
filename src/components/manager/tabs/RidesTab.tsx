@@ -15,8 +15,9 @@ import {
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, AlertTriangle } from 'lucide-react';
+import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, AlertTriangle, FileText, FileSpreadsheet } from 'lucide-react';
 import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
+import { downloadVervoersbewijs, downloadRittenstaat } from '@/lib/rideDocuments';
 
 interface RidesTabProps {
   companyId: string;
@@ -28,18 +29,32 @@ interface Ride {
   chiron_status: string | null;
   start_time: string | null;
   end_time: string | null;
-  drivers: { name: string } | null;
+  start_lat: number | null;
+  start_lng: number | null;
+  end_lat: number | null;
+  end_lng: number | null;
+  drivers: { name: string; bestuurderspasnummer: string | null } | null;
   vehicles: { nummerplaat: string } | null;
   manager_note: string | null;
   is_error: boolean;
 }
 
+interface CompanyDocInfo {
+  name: string;
+  kbo_number: string;
+  btw_number: string | null;
+  contact_email: string;
+  contact_phone: string | null;
+}
+
 // Mock rides for dev mode
 const MOCK_RIDES: Ride[] = [
-  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
-  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', drivers: { name: 'Piet Pieters' }, vehicles: { nummerplaat: '1-DEF-456' }, manager_note: 'Klant klaagde over omweg', is_error: true },
-  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, drivers: { name: 'Jan Janssen' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
+  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, drivers: { name: 'Jan Janssen', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
+  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', start_lat: null, start_lng: null, end_lat: null, end_lng: null, drivers: { name: 'Piet Pieters', bestuurderspasnummer: 'BP-002' }, vehicles: { nummerplaat: '1-DEF-456' }, manager_note: 'Klant klaagde over omweg', is_error: true },
+  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, start_lat: null, start_lng: null, end_lat: null, end_lng: null, drivers: { name: 'Jan Janssen', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
 ];
+
+const RIDE_SELECT = `id, ritnummer, chiron_status, start_time, end_time, start_lat, start_lng, end_lat, end_lng, manager_note, is_error, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)`;
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -50,6 +65,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [searchTerm, setSearchTerm] = useState('');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
+  const [companyInfo, setCompanyInfo] = useState<CompanyDocInfo | null>(null);
   
   // Note dialog state
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
@@ -95,6 +111,22 @@ export function RidesTab({ companyId }: RidesTabProps) {
       console.error('Unexpected error fetching stats:', err);
     }
   }, [companyId, isDevMode]);
+  // Fetch company info for document generation
+  useEffect(() => {
+    if (isDevMode) {
+      setCompanyInfo({ name: 'Demo Taxi Co', kbo_number: '0123456789', btw_number: 'BE0123456789', contact_email: 'info@demo.taxi', contact_phone: '+32 123 456 789' });
+      return;
+    }
+    const fetchCompany = async () => {
+      const { data } = await supabase
+        .from('companies')
+        .select('name, kbo_number, btw_number, contact_email, contact_phone')
+        .eq('id', companyId)
+        .single();
+      if (data) setCompanyInfo(data);
+    };
+    fetchCompany();
+  }, [companyId, isDevMode]);
 
   const fetchRides = useCallback(async () => {
     if (isDevMode) return;
@@ -107,17 +139,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
       let query = supabase
         .from('rides')
-        .select(`
-          id,
-          ritnummer,
-          chiron_status,
-          start_time,
-          end_time,
-          manager_note,
-          is_error,
-          drivers(name),
-          vehicles(nummerplaat)
-        `, { count: 'exact' })
+        .select(RIDE_SELECT, { count: 'exact' })
         .eq('company_id', companyId);
 
       // Apply search filter if present
@@ -172,7 +194,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
             // Fetch the full ride with relations
             const { data: newRide } = await supabase
               .from('rides')
-              .select('id, ritnummer, chiron_status, start_time, end_time, manager_note, is_error, drivers(name), vehicles(nummerplaat)')
+              .select(RIDE_SELECT)
               .eq('id', payload.new.id)
               .single();
 
@@ -185,7 +207,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
             // Fetch the updated ride with relations
             const { data: updatedRide } = await supabase
               .from('rides')
-              .select('id, ritnummer, chiron_status, start_time, end_time, manager_note, is_error, drivers(name), vehicles(nummerplaat)')
+              .select(RIDE_SELECT)
               .eq('id', payload.new.id)
               .single();
 
@@ -272,6 +294,59 @@ export function RidesTab({ companyId }: RidesTabProps) {
     fetchRides();
     fetchStats();
   }, [fetchRides, fetchStats]);
+
+  const handleDownloadVervoersbewijs = useCallback((ride: Ride) => {
+    if (!companyInfo) {
+      toast.error('Bedrijfsgegevens niet beschikbaar');
+      return;
+    }
+    downloadVervoersbewijs(companyInfo, {
+      ritnummer: ride.ritnummer,
+      start_time: ride.start_time,
+      end_time: ride.end_time,
+      start_lat: ride.start_lat,
+      start_lng: ride.start_lng,
+      end_lat: ride.end_lat,
+      end_lng: ride.end_lng,
+      driver_name: ride.drivers?.name || '-',
+      vehicle_nummerplaat: ride.vehicles?.nummerplaat || '-',
+      bestuurderspasnummer: ride.drivers?.bestuurderspasnummer || undefined,
+    });
+    toast.success('Vervoersbewijs gedownload');
+  }, [companyInfo]);
+
+  const handleDownloadRittenstaat = useCallback(() => {
+    if (!companyInfo) {
+      toast.error('Bedrijfsgegevens niet beschikbaar');
+      return;
+    }
+    const completedRides = rides.filter(r => r.chiron_status === 'aankomst' && !r.is_error);
+    if (completedRides.length === 0) {
+      toast.error('Geen voltooide ritten om te exporteren');
+      return;
+    }
+    const rideData = completedRides.map(r => ({
+      ritnummer: r.ritnummer,
+      start_time: r.start_time,
+      end_time: r.end_time,
+      start_lat: r.start_lat,
+      start_lng: r.start_lng,
+      end_lat: r.end_lat,
+      end_lng: r.end_lng,
+      driver_name: r.drivers?.name || '-',
+      vehicle_nummerplaat: r.vehicles?.nummerplaat || '-',
+    }));
+    const firstRide = completedRides[0];
+    const dienstnummer = `E-${Date.now().toString().slice(-4)}`;
+    downloadRittenstaat(
+      companyInfo,
+      rideData,
+      dienstnummer,
+      firstRide.drivers?.name || '-',
+      firstRide.vehicles?.nummerplaat || '-'
+    );
+    toast.success('Rittenstaat gedownload');
+  }, [companyInfo, rides]);
 
   const exportToCSV = useCallback(async () => {
     // For export, fetch all rides (up to 10000 for safety)
@@ -410,6 +485,10 @@ export function RidesTab({ companyId }: RidesTabProps) {
             >
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
+            <Button variant="outline" onClick={handleDownloadRittenstaat} disabled={rides.filter(r => r.chiron_status === 'aankomst' && !r.is_error).length === 0}>
+              <FileSpreadsheet className="h-4 w-4 mr-2" />
+              Rittenstaat
+            </Button>
             <Button variant="outline" onClick={exportToCSV}>
               <Download className="h-4 w-4 mr-2" />
               {t('manager.rides.export')}
@@ -481,22 +560,35 @@ export function RidesTab({ companyId }: RidesTabProps) {
                         {getChironStatusBadge(ride.chiron_status, ride.is_error)}
                       </TableCell>
                       <TableCell className="text-center">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleOpenNoteDialog(ride)}
-                          className="relative"
-                          aria-label={ride.manager_note ? t('manager.rides.editNote') : t('manager.rides.addNote')}
-                        >
-                          {ride.is_error ? (
-                            <AlertTriangle className="h-4 w-4 text-destructive" />
-                          ) : (
-                            <MessageSquare className={`h-4 w-4 ${ride.manager_note ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <div className="flex items-center justify-center gap-1">
+                          {ride.chiron_status === 'aankomst' && !ride.is_error && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDownloadVervoersbewijs(ride)}
+                              aria-label="Download vervoersbewijs"
+                              title="Vervoersbewijs downloaden"
+                            >
+                              <FileText className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                            </Button>
                           )}
-                          {ride.manager_note && !ride.is_error && (
-                            <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary" />
-                          )}
-                        </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleOpenNoteDialog(ride)}
+                            className="relative"
+                            aria-label={ride.manager_note ? t('manager.rides.editNote') : t('manager.rides.addNote')}
+                          >
+                            {ride.is_error ? (
+                              <AlertTriangle className="h-4 w-4 text-destructive" />
+                            ) : (
+                              <MessageSquare className={`h-4 w-4 ${ride.manager_note ? 'text-primary' : 'text-muted-foreground'}`} />
+                            )}
+                            {ride.manager_note && !ride.is_error && (
+                              <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary" />
+                            )}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
