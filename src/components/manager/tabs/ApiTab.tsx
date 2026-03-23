@@ -184,8 +184,34 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       }
 
       toast.success(t('manager.api.toasts.savedStartTest'));
-      fetchCredentials();
-      setCredentialsVersion(v => v + 1); // Trigger ChironTestPhase to re-check demo mode
+      await fetchCredentials();
+      setCredentialsVersion(v => v + 1);
+
+      // Generate sample rides if none exist yet
+      try {
+        const { data: sampleResult } = await supabase.functions.invoke('generate-sample-rides', {
+          body: { companyId },
+        });
+        if (sampleResult?.generated > 0) {
+          toast.success(`${sampleResult.generated} voorbeeldritten gegenereerd voor uw documenten`);
+          // Refresh ride data for document downloads
+          const { data: rides } = await supabase
+            .from('rides')
+            .select('*, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)')
+            .eq('company_id', companyId)
+            .eq('chiron_status', 'aankomst')
+            .or('is_error.eq.false,is_error.is.null')
+            .not('ritnummer', 'like', 'TEST-%')
+            .order('end_time', { ascending: false })
+            .limit(10);
+          if (rides && rides.length > 0) {
+            setLatestRide(rides[0]);
+            setRecentRides(rides);
+          }
+        }
+      } catch (sampleErr) {
+        console.error('Sample rides generation:', sampleErr);
+      }
     } catch (error) {
       console.error('Save error:', error);
       toast.error(t('manager.api.errors.saveCredentials'));
