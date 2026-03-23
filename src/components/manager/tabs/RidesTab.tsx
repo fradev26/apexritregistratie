@@ -15,8 +15,9 @@ import {
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, AlertTriangle } from 'lucide-react';
+import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, AlertTriangle, FileText, FileSpreadsheet } from 'lucide-react';
 import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
+import { downloadVervoersbewijs, downloadRittenstaat } from '@/lib/rideDocuments';
 
 interface RidesTabProps {
   companyId: string;
