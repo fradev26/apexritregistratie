@@ -233,6 +233,7 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
                     <span className="text-3xl font-bold">€{getPrice(plans[activePlanIndex].monthlyPrice).toFixed(2)}</span>
                     <span className="text-muted-foreground text-sm">{t('pricing.perVehicle')}</span>
                   </div>
+                  <p className="text-xs text-muted-foreground mt-1">excl. BTW</p>
                   {isYearly && (
                     <p className="text-sm text-primary mt-1">
                       {t('pricing.savePerYear', { amount: (plans[activePlanIndex].monthlyPrice * 12 * yearlyDiscount).toFixed(2) })}
