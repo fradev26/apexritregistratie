@@ -130,6 +130,8 @@ export const SubdomainRouter = () => {
       {/* Commercial landing pages */}
       <Route path="/taxi-software" element={<TaxiSoftwarePage />} />
       <Route path="/rittenregistratie" element={<RittenregistratiePage />} />
+      <Route path="/fleet-management" element={<FleetManagementPage />} />
+      <Route path="/voertuigbeheer" element={<VoertuigbeheerPage />} />
       {/* Blog routes */}
       <Route path="/blog" element={<BlogIndexPage />} />
       <Route path="/blog/chiron-wetgeving-belgie-2024" element={<ChironWetgevingArticle />} />
