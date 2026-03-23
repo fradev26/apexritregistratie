@@ -295,7 +295,60 @@ export function RidesTab({ companyId }: RidesTabProps) {
     fetchStats();
   }, [fetchRides, fetchStats]);
 
-  const exportToCSV = useCallback(async () => {
+  const handleDownloadVervoersbewijs = useCallback((ride: Ride) => {
+    if (!companyInfo) {
+      toast.error('Bedrijfsgegevens niet beschikbaar');
+      return;
+    }
+    downloadVervoersbewijs(companyInfo, {
+      ritnummer: ride.ritnummer,
+      start_time: ride.start_time,
+      end_time: ride.end_time,
+      start_lat: ride.start_lat,
+      start_lng: ride.start_lng,
+      end_lat: ride.end_lat,
+      end_lng: ride.end_lng,
+      driver_name: ride.drivers?.name || '-',
+      vehicle_nummerplaat: ride.vehicles?.nummerplaat || '-',
+      bestuurderspasnummer: ride.drivers?.bestuurderspasnummer || undefined,
+    });
+    toast.success('Vervoersbewijs gedownload');
+  }, [companyInfo]);
+
+  const handleDownloadRittenstaat = useCallback(() => {
+    if (!companyInfo) {
+      toast.error('Bedrijfsgegevens niet beschikbaar');
+      return;
+    }
+    const completedRides = rides.filter(r => r.chiron_status === 'aankomst' && !r.is_error);
+    if (completedRides.length === 0) {
+      toast.error('Geen voltooide ritten om te exporteren');
+      return;
+    }
+    const rideData = completedRides.map(r => ({
+      ritnummer: r.ritnummer,
+      start_time: r.start_time,
+      end_time: r.end_time,
+      start_lat: r.start_lat,
+      start_lng: r.start_lng,
+      end_lat: r.end_lat,
+      end_lng: r.end_lng,
+      driver_name: r.drivers?.name || '-',
+      vehicle_nummerplaat: r.vehicles?.nummerplaat || '-',
+    }));
+    const firstRide = completedRides[0];
+    const dienstnummer = `E-${Date.now().toString().slice(-4)}`;
+    downloadRittenstaat(
+      companyInfo,
+      rideData,
+      dienstnummer,
+      firstRide.drivers?.name || '-',
+      firstRide.vehicles?.nummerplaat || '-'
+    );
+    toast.success('Rittenstaat gedownload');
+  }, [companyInfo, rides]);
+
+
     // For export, fetch all rides (up to 10000 for safety)
     try {
       toast.info(t('manager.rides.exportPreparing'));
