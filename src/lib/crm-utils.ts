@@ -66,7 +66,7 @@ export async function fetchAllRows<T>(
   let hasMore = true;
 
   while (hasMore) {
-    let query = (supabase.from(table) as any).select(select).range(from, from + pageSize - 1);
+    let query = (supabase.from(table as any) as any).select(select).range(from, from + pageSize - 1);
     if (filters) {
       for (const f of filters) {
         query = query.eq(f.column, f.value);

@@ -30,7 +30,7 @@ export default function CrmDashboard() {
 
   if (!user) return null;
 
-  if (role !== "platform_admin" && role !== "sales") {
+  if (role !== "platform_admin" && role !== ("sales" as any)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <p className="text-muted-foreground">Geen toegang tot het CRM.</p>

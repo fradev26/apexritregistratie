@@ -19,6 +19,7 @@ interface Lead {
   created_at: string;
   source: string;
   contact_name: string | null;
+  assigned_to: string | null;
 }
 
 interface Tip {
