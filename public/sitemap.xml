@@ -82,6 +82,22 @@
     <priority>0.8</priority>
   </url>
   
+  <!-- Taxi Software - Commercial Landing Page -->
+  <url>
+    <loc>https://apextracker.be/taxi-software</loc>
+    <lastmod>2026-03-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  
+  <!-- Rittenregistratie - Commercial Landing Page -->
+  <url>
+    <loc>https://apextracker.be/rittenregistratie</loc>
+    <lastmod>2026-03-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  
   <!-- Contact -->
   <url>
     <loc>https://apextracker.be/contact</loc>
