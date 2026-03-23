@@ -98,6 +98,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
           <TabsContent value="testimonials">
             <TestimonialsTab />
           </TabsContent>
+
+          <TabsContent value="errors">
+            <ErrorLogsTab />
+          </TabsContent>
         </Tabs>
       </main>
     </div>

@@ -40,16 +40,15 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // Log error to console for debugging
-    console.error('[ErrorBoundary] Caught error:', error);
-    console.error('[ErrorBoundary] Component stack:', errorInfo.componentStack);
-    
     this.setState({ errorInfo });
 
-    // TODO: Send error to external error tracking service (e.g., Sentry)
-    // if (typeof window !== 'undefined' && window.Sentry) {
-    //   window.Sentry.captureException(error, { extra: { componentStack: errorInfo.componentStack } });
-    // }
+    // Log error to database for admin visibility
+    logClientError({
+      error_message: `${error.name}: ${error.message}`,
+      error_stack: error.stack,
+      component_stack: errorInfo.componentStack || undefined,
+      severity: 'critical',
+    });
   }
 
   handleReload = () => {
