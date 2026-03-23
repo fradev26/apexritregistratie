@@ -1144,6 +1144,7 @@ export type Database = {
         }[]
       }
       get_driver_company_id: { Args: { _user_id: string }; Returns: string }
+      get_onboarding_status: { Args: { p_company_id: string }; Returns: Json }
       get_rides_stats: { Args: { p_company_id: string }; Returns: Json }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
