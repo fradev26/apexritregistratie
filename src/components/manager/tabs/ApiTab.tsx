@@ -127,6 +127,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         .eq('company_id', companyId)
         .eq('chiron_status', 'aankomst')
         .or('is_error.eq.false,is_error.is.null')
+        .not('ritnummer', 'like', 'TEST-%')
         .order('end_time', { ascending: false })
         .limit(10);
 
