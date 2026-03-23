@@ -30,6 +30,7 @@ export function ManagerLoginScreen() {
     companyName: '',
     kboNumber: '',
     btwNumber: '',
+    exploitatieNummer: '',
     contactName: '',
     contactEmail: '',
     contactPhone: '',
