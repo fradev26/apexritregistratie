@@ -26,6 +26,8 @@ import ChironApiUitlegPage from '@/pages/ChironApiUitlegPage';
 import ChironDigitaalVsFysiekPage from '@/pages/ChironDigitaalVsFysiekPage';
 import TaxiSoftwarePage from '@/pages/TaxiSoftwarePage';
 import RittenregistratiePage from '@/pages/RittenregistratiePage';
+import FleetManagementPage from '@/pages/FleetManagementPage';
+import VoertuigbeheerPage from '@/pages/VoertuigbeheerPage';
 import NotFound from '@/pages/NotFound';
 // Blog pages
 import BlogIndexPage from '@/pages/blog/BlogIndexPage';
