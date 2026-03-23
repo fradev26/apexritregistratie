@@ -485,6 +485,10 @@ export function RidesTab({ companyId }: RidesTabProps) {
             >
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
+            <Button variant="outline" onClick={handleDownloadRittenstaat} disabled={rides.filter(r => r.chiron_status === 'aankomst' && !r.is_error).length === 0}>
+              <FileSpreadsheet className="h-4 w-4 mr-2" />
+              Rittenstaat
+            </Button>
             <Button variant="outline" onClick={exportToCSV}>
               <Download className="h-4 w-4 mr-2" />
               {t('manager.rides.export')}
