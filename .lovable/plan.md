@@ -1,60 +1,107 @@
 
 
-# Plan: Genereer realistische ritten wanneer API wordt ingesteld zonder bestaande ritten
+# Kritische Analyse: Onboarding Flow APEX Tracker
 
-## Probleem
+## Huidige Flow (stap-voor-stap)
 
-Wanneer een bedrijf hun Chiron API instelt maar nog geen echte ritten heeft, zijn de documentknoppen (Vervoersbewijs, Rittenstaat) uitgeschakeld. De overheid vereist deze documenten voor de vergunningsaanvraag, dus er moeten realistische ritten beschikbaar zijn.
+```text
+Landing Page (RegistrationForm)     Manager Login Screen (Register tab)
+         |                                    |
+         v                                    v
+   Submits to company_registrations     create-manager-user edge function
+   (passive lead capture, no account)   (creates company + auth user + role)
+                                              |
+                                              v
+                                      Auto-login → ManagerLayout
+                                              |
+                                              v
+                              ┌─── 4-Tab Onboarding ───┐
+                              │                         │
+                              │  1. Bedrijf (company)   │
+                              │  2. Abonnement (sub)    │
+                              │  3. Vloot (fleet)       │
+                              │     └─ Voertuigen       │
+                              │     └─ Chauffeurs       │
+                              │     └─ Toewijzingen     │
+                              │  4. API (chiron)        │
+                              │     └─ Credentials      │
+                              │     └─ Test Phase       │
+                              │     └─ Production       │
+                              │     └─ Documents        │
+                              └─────────────────────────┘
+                                              |
+                              (stap 1-3 required, 4 optional)
+                                              |
+                                              v
+                                   Completion Modal → Dashboard
+```
 
-## Oplossing
+## Gevonden Inefficiënties & Problemen
 
-Wanneer de API-credentials worden opgeslagen en er geen echte ritten bestaan, automatisch realistische ritten genereren in de database met de echte chauffeur- en voertuiggegevens van het bedrijf.
+### 1. Dubbele registratiepaden (HOOG)
+- **Landing page** `RegistrationForm`: stuurt data naar `company_registrations` tabel als passieve lead — maakt GEEN account aan
+- **Manager login screen** `Register` tab: roept `create-manager-user` aan — maakt WEL account + bedrijf aan
+- **Probleem**: Een gebruiker die via de landing page registreert, moet daarna OPNIEUW registreren op `/manager`. De landing page registratie leidt nergens toe. Er is geen redirect of auto-account-aanmaak.
 
-## Wijzigingen
+### 2. Dubbele data-invoer bij registratie → Stap 1 (HOOG)
+- Bij registratie op `/manager` voert de gebruiker bedrijfsnaam en KBO al in
+- In Stap 1 (Bedrijf) moet dezelfde data opnieuw worden bevestigd, PLUS het exploitatievergunningsnummer
+- De stap is eigenlijk al deels compleet bij registratie, maar de gebruiker moet toch handmatig opslaan
+- **Suggestie**: Vraag exploitatievergunningsnummer al bij registratie, of markeer stap 1 automatisch als compleet als data er al is
 
-### 1. `src/components/manager/tabs/ApiTab.tsx`
+### 3. Vloot-tab is 3 substappen in 1 tab (MIDDEL)
+- Voertuigen → Chauffeurs → Toewijzingen zijn drie aparte acties die elk een dialog vereisen
+- De chauffeur-aanmaak vereist ook het genereren van login-credentials (apart dialog)
+- De toewijzing vereist dat zowel voertuig als chauffeur bestaan
+- **Probleem**: Dit is de zwaarste stap maar is gepresenteerd als één tab. Auto-advance werkt, maar gebruiker moet 3x een formulier invullen + 1x credentials genereren = 4 acties minimum
+- **Suggestie**: Overweeg wizard-achtige begeleiding binnen deze stap
 
-Na het succesvol opslaan van credentials (in de `handleSaveCredentials` flow), controleer of er al voltooide ritten bestaan. Zo niet:
+### 4. API-stap blokkering (MIDDEL)
+- API is optioneel voor onboarding-voltooiing (goed), maar de testfase vereist 10 succesvolle berichten naar Chiron
+- Als een klant test-credentials invult, begint een batch van 10 testritten automatisch
+- Na succesvolle test moet de klant PRODUCTIE-credentials invullen (apart formulier)
+- **Probleem**: De klant moet twee keer credentials invullen (test + productie) en wachten op de testfase. Voor klanten zonder echte Chiron-account is dit een dead-end.
 
-- Haal een actieve chauffeur + voertuig op uit de database
-- Genereer 10 realistische ritten met:
-  - Belgische locaties (Brussel, Antwerpen, Gent, etc.)
-  - Realistische tijdstippen (verspreid over de afgelopen 3 dagen)
-  - Echte driver_id, vehicle_id, company_id
-  - Unieke ritnummers (geen TEST- prefix)
-  - `chiron_status: 'aankomst'` zodat ze als voltooide ritten tellen
-- Insert in de `rides` tabel
-- Herlaad de ritdata zodat de documentknoppen direct werken
+### 5. Subscription-stap opent extern venster (MIDDEL)
+- Stripe checkout opent in een nieuw tabblad
+- Na betaling moet de gebruiker terugkeren en wachten op polling
+- **Probleem**: Gebruiker kan verdwalen na Stripe redirect. Polling-interval en UX feedback bij terugkeer zijn niet zichtbaar onderzocht.
 
-### 2. Ritgeneratie-logica
+### 6. Sample rides generatie timing (LAAG)
+- `generate-sample-rides` wordt pas aangeroepen NA het opslaan van API credentials
+- Maar de Vloot-stap (stap 3) moet al een driver + vehicle hebben
+- **Efficiëntie**: De edge function checkt correct of er al ritten bestaan en gebruikt de echte driver/vehicle. Dit werkt goed.
 
-De gegenereerde ritten gebruiken:
-- Echte `driver_id` en `vehicle_id` van het bedrijf
-- Belgische coördinaten met lichte variatie voor realisme
-- Ritnummers in het format `APEX-{jaar}-{random}` (zelfde als productie)
-- Start- en eindtijden verspreid over recente dagen met realistische duur (10-40 min)
+### 7. Onboarding completion check maakt te veel queries (LAAG)
+- `useOnboardingProgress` voert 5 parallelle queries uit + 1 edge function call (`check-subscription`) bij elke check
+- Dit wordt herhaald bij elke `refreshProgress` call
+- **Suggestie**: Combineer in één RPC functie server-side
 
-## Technische details
+### 8. Geen voortgang-persistentie in URL (LAAG)
+- Als een gebruiker de pagina herlaadt, wordt de eerste onvoltooide tab automatisch geselecteerd (goed)
+- Maar deeplinks naar specifieke stappen werken niet (bijv. `/manager?tab=fleet`)
 
-- Geen nieuwe edge function nodig: de insert gebeurt client-side via de bestaande RLS policies (manager kan rides inserten voor zijn bedrijf via de `company_id` check — maar eigenlijk is de INSERT policy op `rides` gebaseerd op `get_driver_company_id`, niet `get_user_company_id`)
+## Voorgesteld Verbeterplan
 
-Correctie: de RLS INSERT policy op `rides` vereist `get_driver_company_id(auth.uid())`. Een manager is geen driver, dus client-side insert werkt niet.
+### Prioriteit 1: Unificeer registratiepaden
+- Landing page registratie → direct `create-manager-user` aanroepen (met wachtwoord-veld toevoegen) OF redirect naar `/manager?tab=register` met pre-filled data
+- Elimineer de passieve `company_registrations` insert als standalone actie
 
-**Alternatief**: Een edge function `generate-sample-rides` aanmaken die met service role key de ritten insert.
+### Prioriteit 2: Reduceer stap 1 frictie
+- Voeg `exploitatievergunning_nummer` toe aan het registratieformulier op `/manager`
+- Auto-complete stap 1 als bedrijfsnaam + KBO + exploitatievergunning al zijn ingevuld bij registratie
+- Sla de "Bedrijf" tab over als deze al compleet is
 
-### Aangepast plan:
+### Prioriteit 3: Vereenvoudig Vloot-stap
+- Na het toevoegen van een voertuig, toon direct het chauffeur-formulier (geen tab-switch nodig)
+- Na het toevoegen van een chauffeur met credentials, maak automatisch een toewijzing aan als er exact 1 voertuig en 1 chauffeur is
+- Dit reduceert 4 acties naar 2 acties voor het simpelste scenario (1 voertuig, 1 chauffeur)
 
-1. **Nieuwe edge function `generate-sample-rides`**:
-   - Ontvangt `companyId`
-   - Checkt of er al echte ritten bestaan (niet-TEST ritten met aankomst status)
-   - Zo niet: haalt actieve driver + vehicle op, genereert 10 realistische ritten, insert ze
-   - Retourneert het aantal gegenereerde ritten
+### Prioriteit 4: Optimaliseer onboarding progress queries
+- Maak een `get_onboarding_status(company_id)` RPC functie die alle checks in één query doet
+- Reduceer 5 queries + 1 edge function tot 1 RPC call
 
-2. **`ApiTab.tsx`**: Na credential save, roep de edge function aan. Na succes, herlaad ritdata.
-
-### Files
-
-- **Nieuw**: `supabase/functions/generate-sample-rides/index.ts`
-- **Edit**: `src/components/manager/tabs/ApiTab.tsx` — aanroep na credential save + na fetchRideData als er geen ritten zijn
-- **Edit**: `supabase/config.toml` — toevoegen `[functions.generate-sample-rides]` met `verify_jwt = false`
+### Prioriteit 5: Verbeter Stripe return-flow
+- Voeg `?checkout=success` query parameter toe na Stripe return
+- Toon een duidelijke "Betaling ontvangen" banner bij terugkeer
 
