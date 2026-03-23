@@ -29,10 +29,22 @@ interface Ride {
   chiron_status: string | null;
   start_time: string | null;
   end_time: string | null;
-  drivers: { name: string } | null;
+  start_lat: number | null;
+  start_lng: number | null;
+  end_lat: number | null;
+  end_lng: number | null;
+  drivers: { name: string; bestuurderspasnummer: string | null } | null;
   vehicles: { nummerplaat: string } | null;
   manager_note: string | null;
   is_error: boolean;
+}
+
+interface CompanyDocInfo {
+  name: string;
+  kbo_number: string;
+  btw_number: string | null;
+  contact_email: string;
+  contact_phone: string | null;
 }
 
 // Mock rides for dev mode
