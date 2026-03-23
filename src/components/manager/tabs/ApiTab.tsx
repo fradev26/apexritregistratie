@@ -117,7 +117,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
 
   // Fetch real ride data for document generation
   useEffect(() => {
-    if (isDevMode || !isCredentialsSaved) return;
+    const hasCredentials = !!credentials.find(c => c.provider === 'chiron')?.is_active;
+    if (isDevMode || !hasCredentials) return;
     
     const fetchRideData = async () => {
       const { data: rides } = await supabase
