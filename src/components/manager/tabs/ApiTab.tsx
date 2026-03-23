@@ -136,7 +136,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       }
     };
     fetchRideData();
-  }, [companyId, isDevMode, isCredentialsSaved]);
+  }, [companyId, isDevMode, credentials]);
 
   const fetchCredentials = async () => {
     const { data, error } = await supabase
