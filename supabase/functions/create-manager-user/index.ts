@@ -15,6 +15,7 @@ const fullRegistrationSchema = z.object({
   companyName: z.string().min(1, "Bedrijfsnaam is verplicht"),
   kboNumber: z.string().min(1, "KBO nummer is verplicht"),
   btwNumber: z.string().optional().nullable(),
+  exploitatieNummer: z.string().optional().nullable(),
   contactName: z.string().min(1, "Naam is verplicht"),
   contactEmail: z.string().email("Ongeldig e-mailadres"),
   contactPhone: z.string().optional().nullable(),
