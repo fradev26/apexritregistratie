@@ -15,12 +15,10 @@ import {
   BarChart3,
   MapPin,
   Zap,
-  FileCheck,
   ListChecks,
   History,
   Bell,
   Filter,
-  Search,
   Download
 } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";
@@ -170,14 +168,11 @@ const RittenplanningPage = () => {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               { icon: ListChecks, title: "Rittenoverzicht", desc: "Alle ritten op één plek: datum, chauffeur, voertuig, status en Chiron-melding." },
-              { icon: Filter, title: "Slim Filteren", desc: "Filter op chauffeur, voertuig, datum, status of Chiron-resultaat." },
+              { icon: Filter, title: "Slim Filteren & Zoeken", desc: "Filter op chauffeur, voertuig, datum of status. Zoek snel op ritnummer." },
               { icon: History, title: "Rittenhistoriek", desc: "Volledige geschiedenis van alle ritten. Kijk terug over elke gewenste periode." },
               { icon: Users, title: "Chauffeurstoewijzing", desc: "Wijs chauffeurs toe aan voertuigen en zie per rit wie waar reed." },
-              { icon: Bell, title: "Foutdetectie", desc: "Automatische markering van ritten met fouten of mislukte Chiron-meldingen." },
-              { icon: Download, title: "Export & Rapportage", desc: "Exporteer ritgegevens voor boekhouding, belasting of compliance-audits." },
-              { icon: Search, title: "Snel Zoeken", desc: "Zoek ritten op ritnummer, chauffeur of voertuig." },
-              { icon: CalendarCheck, title: "Dagelijks Overzicht", desc: "Zie in één oogopslag de ritten van vandaag, deze week of deze maand." },
-              { icon: FileCheck, title: "Compliance Tracking", desc: "Per rit zien of de Chiron-melding succesvol is verzonden." }
+              { icon: Bell, title: "Foutdetectie & Compliance", desc: "Automatische markering van fouten en Chiron-status per rit." },
+              { icon: Download, title: "Export & Rapportage", desc: "Exporteer ritgegevens voor boekhouding, belasting of compliance-audits." }
             ].map(({ icon: Icon, title, desc }) => (
               <Card key={title}>
                 <CardContent className="pt-6">

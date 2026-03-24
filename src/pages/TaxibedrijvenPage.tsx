@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Shield,
   Clock,
-  MapPin,
   FileCheck,
   AlertTriangle,
   Building2,
@@ -16,9 +15,7 @@ import {
   Car,
   BarChart3,
   Zap,
-  Smartphone,
   ClipboardList,
-  TrendingUp,
   HeadphonesIcon
 } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";
@@ -179,10 +176,7 @@ const TaxibedrijvenPage = () => {
               { icon: Car, title: "Wagenparkbeheer", desc: "Voertuigen, documenten en keuringen centraal beheerd. Meldingen bij verlopen documenten.", link: "/voertuigbeheer" },
               { icon: Users, title: "Chauffeursbeheer", desc: "Chauffeurs toevoegen, toewijzen aan voertuigen en prestaties monitoren vanuit het dashboard.", link: "/fleet-management" },
               { icon: BarChart3, title: "Dashboard & Rapportage", desc: "Real-time overzicht van ritten, prestaties en compliance. Exporteerbare rapporten.", link: "/dashboard" },
-              { icon: MapPin, title: "GPS Tracking", desc: "Automatische locatieregistratie bij elke rit. Geen extra hardware nodig.", link: "/gps-tracking" },
-              { icon: Smartphone, title: "Chauffeurs-App", desc: "Eenvoudige app voor chauffeurs. Twee knoppen: Start Rit, Stop Rit. Geen opleiding nodig." },
-              { icon: Zap, title: "API Integratie", desc: "Directe koppeling met Chiron. Automatisch retry bij storingen. Veilig en betrouwbaar.", link: "/api-integratie" },
-              { icon: TrendingUp, title: "Groei-Klaar", desc: "Van 1 voertuig naar 100+. Het platform schaalt mee zonder extra complexiteit." }
+              { icon: Zap, title: "API & GPS Integratie", desc: "Directe Chiron-koppeling, automatische GPS-registratie en retry bij storingen. Geen extra hardware nodig.", link: "/api-integratie" }
             ].map(({ icon: Icon, title, desc, link }) => (
               <Card key={title}>
                 <CardContent className="pt-6">
