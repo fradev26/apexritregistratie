@@ -23,5 +23,7 @@ Sitemap: https://apextracker.be/sitemap.xml
 Disallow: /driver
 Disallow: /manager
 Disallow: /admin
+Disallow: /crm
+Disallow: /crm/login
 Disallow: /forgot-password
 Disallow: /reset-password
