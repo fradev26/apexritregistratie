@@ -171,12 +171,9 @@ const DashboardFeaturePage = () => {
               { icon: BarChart3, title: "Rittenoverzicht", desc: "Alle ritten van vandaag, deze week of deze maand in één overzicht. Filter op chauffeur, voertuig of status." },
               { icon: TrendingUp, title: "Prestatie-analyse", desc: "Zie welke chauffeurs het meest productief zijn en ontdek trends in uw bedrijfsvoering." },
               { icon: Shield, title: "Compliance Monitor", desc: "Direct zien welke ritten succesvol naar Chiron zijn verzonden en waar aandacht nodig is." },
-              { icon: Users, title: "Chauffeurs Overzicht", desc: "Actieve chauffeurs, hun toewijzingen en prestaties in één scherm." },
-              { icon: Car, title: "Voertuigstatus", desc: "Welke voertuigen zijn actief, welke documenten verlopen binnenkort." },
+              { icon: Users, title: "Chauffeurs & Voertuigen", desc: "Actieve chauffeurs, voertuigstatus, toewijzingen en verlopen documenten in één scherm." },
               { icon: LineChart, title: "Trends & KPI's", desc: "Dagelijkse, wekelijkse en maandelijkse trends voor datagedreven beslissingen." },
-              { icon: PieChart, title: "Rittenrapportage", desc: "Exporteerbare rapporten voor boekhouding, audits en interne analyse." },
-              { icon: Activity, title: "Live Activiteit", desc: "Zie direct wanneer een chauffeur een rit start of beëindigt." },
-              { icon: Zap, title: "Slimme Notificaties", desc: "Automatische waarschuwingen bij compliance-issues of ongebruikelijke patronen." }
+              { icon: PieChart, title: "Rapportage & Export", desc: "Exporteerbare rapporten voor boekhouding, audits en interne analyse. Live activiteit meevolgen." }
             ].map(({ icon: Icon, title, desc }) => (
               <Card key={title}>
                 <CardContent className="pt-6">
