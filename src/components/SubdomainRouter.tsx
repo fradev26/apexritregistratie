@@ -145,6 +145,8 @@ export const SubdomainRouter = () => {
       <Route path="/gps-tracking" element={<GpsTrackingPage />} />
       <Route path="/api-integratie" element={<ApiIntegratiePage />} />
       <Route path="/rittenplanning" element={<RittenplanningPage />} />
+      {/* Sector page */}
+      <Route path="/taxibedrijven" element={<TaxibedrijvenPage />} />
       {/* Blog routes */}
       <Route path="/blog" element={<BlogIndexPage />} />
       <Route path="/blog/chiron-wetgeving-belgie-2024" element={<ChironWetgevingArticle />} />
@@ -157,6 +159,9 @@ export const SubdomainRouter = () => {
       <Route path="/blog/ritregistratie-best-practices" element={<BestPracticesArticle />} />
       <Route path="/blog/chiron-controle-voorbereiden" element={<ControleVoorbereidenArticle />} />
       <Route path="/blog/digitalisering-taxibedrijf" element={<DigitaliseringArticle />} />
+      <Route path="/blog/ritregistratie-verplicht-belgie" element={<RitregistratieVerplichtArticle />} />
+      <Route path="/blog/exploitatievergunning-uitleg" element={<ExploitatievergunningArticle />} />
+      <Route path="/blog/taxi-boetes-belgie" element={<TaxiBoetesBelgieArticle />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

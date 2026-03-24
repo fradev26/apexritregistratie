@@ -93,6 +93,35 @@ export const allArticles: ArticleCardProps[] = [
     readingTime: 6,
     publishDate: "2024-03-01",
   },
+  {
+    slug: "ritregistratie-verplicht-belgie",
+    titleKey: "Ritregistratie Verplicht in België: Alles Wat U Moet Weten",
+    descriptionKey: "Ontdek waarom ritregistratie verplicht is voor taxibedrijven in België en hoe u compliant blijft.",
+    category: "Wetgeving",
+    categoryColor: "default",
+    readingTime: 8,
+    publishDate: "2024-03-10",
+    featured: true,
+  },
+  {
+    slug: "exploitatievergunning-uitleg",
+    titleKey: "Exploitatievergunning Taxi België: Compleet Overzicht",
+    descriptionKey: "Wat is een exploitatievergunning voor taxibedrijven? Hoe vraagt u er één aan? Alles uitgelegd.",
+    category: "Wetgeving",
+    categoryColor: "default",
+    readingTime: 7,
+    publishDate: "2024-03-15",
+  },
+  {
+    slug: "taxi-boetes-belgie",
+    titleKey: "Taxi Boetes in België: Compleet Overzicht & Preventie",
+    descriptionKey: "Alle taxiboetes in België op een rij. Ontdek welke boetes er bestaan en hoe u ze voorkomt.",
+    category: "Compliance",
+    categoryColor: "destructive",
+    readingTime: 9,
+    publishDate: "2024-03-20",
+    featured: true,
+  },
 ];
 
 export const featuredArticles = allArticles.filter(article => article.featured);
