@@ -13,7 +13,11 @@ import {
   Users,
   Shield,
   LineChart,
-  PieChart
+  PieChart,
+  AlertTriangle,
+  MapPin,
+  FileCheck,
+  Zap
 } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";
 import Footer from "@/components/onboarding/Footer";
