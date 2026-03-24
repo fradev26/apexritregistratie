@@ -136,6 +136,11 @@ export const SubdomainRouter = () => {
       <Route path="/rittenregistratie" element={<RittenregistratiePage />} />
       <Route path="/fleet-management" element={<FleetManagementPage />} />
       <Route path="/voertuigbeheer" element={<VoertuigbeheerPage />} />
+      {/* Feature pages */}
+      <Route path="/dashboard" element={<DashboardFeaturePage />} />
+      <Route path="/gps-tracking" element={<GpsTrackingPage />} />
+      <Route path="/api-integratie" element={<ApiIntegratiePage />} />
+      <Route path="/rittenplanning" element={<RittenplanningPage />} />
       {/* Blog routes */}
       <Route path="/blog" element={<BlogIndexPage />} />
       <Route path="/blog/chiron-wetgeving-belgie-2024" element={<ChironWetgevingArticle />} />
