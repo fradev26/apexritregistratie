@@ -46,6 +46,9 @@ import VeelgemaakteFoutenArticle from '@/pages/blog/articles/VeelgemaakteFoutenA
 import BestPracticesArticle from '@/pages/blog/articles/BestPracticesArticle';
 import ControleVoorbereidenArticle from '@/pages/blog/articles/ControleVoorbereidenArticle';
 import DigitaliseringArticle from '@/pages/blog/articles/DigitaliseringArticle';
+import RitregistratieVerplichtArticle from '@/pages/blog/articles/RitregistratieVerplichtArticle';
+import ExploitatievergunningArticle from '@/pages/blog/articles/ExploitatievergunningArticle';
+import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
