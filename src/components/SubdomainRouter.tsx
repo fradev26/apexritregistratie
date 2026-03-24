@@ -32,6 +32,7 @@ import DashboardFeaturePage from '@/pages/DashboardFeaturePage';
 import GpsTrackingPage from '@/pages/GpsTrackingPage';
 import ApiIntegratiePage from '@/pages/ApiIntegratiePage';
 import RittenplanningPage from '@/pages/RittenplanningPage';
+import TaxibedrijvenPage from '@/pages/TaxibedrijvenPage';
 import NotFound from '@/pages/NotFound';
 // Blog pages
 import BlogIndexPage from '@/pages/blog/BlogIndexPage';
