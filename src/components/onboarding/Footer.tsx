@@ -100,6 +100,39 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </div>
         </div>
 
+        {/* Product Links */}
+        <div className="mt-6 pt-6 border-t border-border/30">
+          <h4 className="text-sm font-semibold text-foreground mb-3">
+            Oplossingen
+          </h4>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+            <Link to="/taxi-software" className="text-muted-foreground hover:text-primary transition-colors">
+              Taxi Software
+            </Link>
+            <Link to="/rittenregistratie" className="text-muted-foreground hover:text-primary transition-colors">
+              Rittenregistratie
+            </Link>
+            <Link to="/fleet-management" className="text-muted-foreground hover:text-primary transition-colors">
+              Fleet Management
+            </Link>
+            <Link to="/voertuigbeheer" className="text-muted-foreground hover:text-primary transition-colors">
+              Voertuigbeheer
+            </Link>
+            <Link to="/dashboard" className="text-muted-foreground hover:text-primary transition-colors">
+              Dashboard
+            </Link>
+            <Link to="/gps-tracking" className="text-muted-foreground hover:text-primary transition-colors">
+              GPS Tracking
+            </Link>
+            <Link to="/api-integratie" className="text-muted-foreground hover:text-primary transition-colors">
+              API Integratie
+            </Link>
+            <Link to="/taxibedrijven" className="text-muted-foreground hover:text-primary transition-colors">
+              Voor Taxibedrijven
+            </Link>
+          </div>
+        </div>
+
         {/* Bronnen Section */}
         <div className="mt-6 pt-6 border-t border-border/30">
           <h4 className="text-sm font-semibold text-foreground mb-3">
@@ -107,28 +140,46 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
             <Link 
-              to="/blog/chiron-wetgeving" 
+              to="/blog/chiron-wetgeving-belgie-2024" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               {t('footer.blogLinks.legislation', 'Chiron Wetgeving')}
             </Link>
             <Link 
-              to="/blog/automatische-ritregistratie" 
+              to="/blog/automatische-ritregistratie-voordelen" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               {t('footer.blogLinks.automation', 'Automatische Registratie')}
             </Link>
             <Link 
-              to="/blog/boetes-vermijden" 
+              to="/blog/chiron-boetes-vermijden" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               {t('footer.blogLinks.fines', 'Boetes Vermijden')}
             </Link>
             <Link 
-              to="/blog/compliance-vlaanderen" 
+              to="/blog/taxi-compliance-vlaanderen" 
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               {t('footer.blogLinks.compliance', 'Compliance Vlaanderen')}
+            </Link>
+            <Link 
+              to="/blog/ritregistratie-verplicht-belgie" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Ritregistratie Verplicht
+            </Link>
+            <Link 
+              to="/blog/exploitatievergunning-uitleg" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Exploitatievergunning
+            </Link>
+            <Link 
+              to="/blog/taxi-boetes-belgie" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              Taxi Boetes België
             </Link>
             <Link 
               to="/blog" 
