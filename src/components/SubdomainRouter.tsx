@@ -32,6 +32,7 @@ import DashboardFeaturePage from '@/pages/DashboardFeaturePage';
 import GpsTrackingPage from '@/pages/GpsTrackingPage';
 import ApiIntegratiePage from '@/pages/ApiIntegratiePage';
 import RittenplanningPage from '@/pages/RittenplanningPage';
+import TaxibedrijvenPage from '@/pages/TaxibedrijvenPage';
 import NotFound from '@/pages/NotFound';
 // Blog pages
 import BlogIndexPage from '@/pages/blog/BlogIndexPage';
@@ -45,6 +46,9 @@ import VeelgemaakteFoutenArticle from '@/pages/blog/articles/VeelgemaakteFoutenA
 import BestPracticesArticle from '@/pages/blog/articles/BestPracticesArticle';
 import ControleVoorbereidenArticle from '@/pages/blog/articles/ControleVoorbereidenArticle';
 import DigitaliseringArticle from '@/pages/blog/articles/DigitaliseringArticle';
+import RitregistratieVerplichtArticle from '@/pages/blog/articles/RitregistratieVerplichtArticle';
+import ExploitatievergunningArticle from '@/pages/blog/articles/ExploitatievergunningArticle';
+import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
@@ -141,6 +145,8 @@ export const SubdomainRouter = () => {
       <Route path="/gps-tracking" element={<GpsTrackingPage />} />
       <Route path="/api-integratie" element={<ApiIntegratiePage />} />
       <Route path="/rittenplanning" element={<RittenplanningPage />} />
+      {/* Sector page */}
+      <Route path="/taxibedrijven" element={<TaxibedrijvenPage />} />
       {/* Blog routes */}
       <Route path="/blog" element={<BlogIndexPage />} />
       <Route path="/blog/chiron-wetgeving-belgie-2024" element={<ChironWetgevingArticle />} />
@@ -153,6 +159,9 @@ export const SubdomainRouter = () => {
       <Route path="/blog/ritregistratie-best-practices" element={<BestPracticesArticle />} />
       <Route path="/blog/chiron-controle-voorbereiden" element={<ControleVoorbereidenArticle />} />
       <Route path="/blog/digitalisering-taxibedrijf" element={<DigitaliseringArticle />} />
+      <Route path="/blog/ritregistratie-verplicht-belgie" element={<RitregistratieVerplichtArticle />} />
+      <Route path="/blog/exploitatievergunning-uitleg" element={<ExploitatievergunningArticle />} />
+      <Route path="/blog/taxi-boetes-belgie" element={<TaxiBoetesBelgieArticle />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
