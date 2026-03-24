@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Shield,
   Clock,
-  MapPin,
   FileCheck,
   AlertTriangle,
   Building2,
@@ -16,9 +15,7 @@ import {
   Car,
   BarChart3,
   Zap,
-  Smartphone,
   ClipboardList,
-  TrendingUp,
   HeadphonesIcon
 } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";

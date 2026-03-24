@@ -15,12 +15,10 @@ import {
   BarChart3,
   MapPin,
   Zap,
-  FileCheck,
   ListChecks,
   History,
   Bell,
   Filter,
-  Search,
   Download
 } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";

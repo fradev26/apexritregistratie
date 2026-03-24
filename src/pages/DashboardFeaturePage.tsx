@@ -11,15 +11,9 @@ import {
   Eye,
   TrendingUp,
   Users,
-  Car,
-  MapPin,
-  FileCheck,
-  AlertTriangle,
-  Zap,
   Shield,
   LineChart,
-  PieChart,
-  Activity
+  PieChart
 } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";
 import Footer from "@/components/onboarding/Footer";
