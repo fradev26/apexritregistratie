@@ -352,22 +352,16 @@ const VoertuigbeheerPage = () => {
 
       {/* FAQ Section */}
       <section className="py-16 px-4 sm:px-6 bg-muted/30" id="faq">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4 text-center">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8 text-center">
             Veelgestelde Vragen over Voertuigbeheer
           </h2>
-          <p className="text-center text-muted-foreground mb-12">
-            Alles wat u wilt weten over digitaal wagenparkbeheer
-          </p>
-          
-          <div className="space-y-6">
+          <div className="space-y-4">
             {faqs.map((faq, index) => (
               <Card key={index}>
-                <CardHeader>
-                  <CardTitle className="text-lg">{faq.question}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{faq.answer}</p>
+                <CardContent className="pt-6">
+                  <h3 className="font-semibold text-foreground mb-2">{faq.question}</h3>
+                  <p className="text-sm text-muted-foreground">{faq.answer}</p>
                 </CardContent>
               </Card>
             ))}
