@@ -2142,5 +2142,14 @@
         "toc": { "why": "Waarom digitaliseren?", "steps": "Stappen", "benefits": "Voordelen", "getStarted": "Beginnen" }
       }
     }
+  },
+  "installApp": {
+    "title": "Installeer als app",
+    "iosStep1": "Tik op het Deel-icoon (⬆️) onderaan",
+    "iosStep2": "Kies 'Zet op beginscherm'",
+    "androidStep1": "Tik op het menu (⋮) rechtsboven",
+    "androidStep2": "Kies 'Toevoegen aan startscherm'",
+    "androidInstall": "Installeer",
+    "dismiss": "Begrepen"
   }
 }

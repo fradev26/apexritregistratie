@@ -14,6 +14,7 @@ import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, MapPin, Ban } from 'lucide-react';
 import { toast } from 'sonner';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { InstallAppBanner } from '@/components/InstallAppBanner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -285,6 +286,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <OfflineIndicator />
+      <div className="px-4 pt-2">
+        <InstallAppBanner />
+      </div>
 
       <a
         href="#driver-main"
