@@ -57,7 +57,9 @@ export function useSubscription(companyId?: string) {
         return;
       }
       
-      const { data, error } = await supabase.functions.invoke('check-subscription');
+      const { data, error } = await supabase.functions.invoke('check-subscription', {
+        body: companyId ? { company_id: companyId } : undefined,
+      });
       
       if (error) {
         // If we get a 401/auth error, the session is invalid - sign out and redirect
