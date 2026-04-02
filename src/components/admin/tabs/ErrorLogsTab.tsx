@@ -22,6 +22,7 @@ import {
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { nl } from 'date-fns/locale';
+import { ErrorLogsStats } from './ErrorLogsStats';
 
 interface ErrorLog {
   id: string;
