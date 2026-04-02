@@ -10,11 +10,15 @@ import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
+import { Badge } from '@/components/ui/badge';
+import { Crown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
   onLogout: () => void;
+  isAdminPreview?: boolean;
 }
 
 export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboardLayoutProps) {
