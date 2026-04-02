@@ -41,6 +41,7 @@ interface SubscriptionTabProps {
   onNextStep?: () => void;
   showOnboardingCard?: boolean;
   step?: OnboardingStep;
+  isAdminPreview?: boolean;
 }
 
 // Mock pricing plans for dev mode

@@ -337,6 +337,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               onNextStep={() => navigateToNextTab('subscription')}
               showOnboardingCard={!tourDismissed && !isComplete}
               step={steps.find(s => s.key === 'subscription')}
+              isAdminPreview={isAdminPreview}
             />
           </TabsContent>
 
