@@ -85,7 +85,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const currentPhase = getCurrentPhase();
   
   // Allow editing credentials until test phase is complete (20 successful messages)
-  const canEditCredentials = currentPhase === 'credentials' || currentPhase === 'testing';
+  // Admin preview is always read-only
+  const canEditCredentials = !isAdminPreview && (currentPhase === 'credentials' || currentPhase === 'testing');
 
   useEffect(() => {
     if (!isDevMode) {

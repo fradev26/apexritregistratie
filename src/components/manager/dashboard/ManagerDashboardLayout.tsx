@@ -97,6 +97,13 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
+        {/* Admin Preview Banner */}
+        {isAdminPreview && (
+          <div className="fixed top-0 left-0 right-0 z-50">
+            <AdminPreviewBanner viewingAs="manager" companyName={companyName} />
+          </div>
+        )}
+
         {/* Skip Link for keyboard navigation */}
         <a
           href="#dashboard-main"
@@ -111,10 +118,16 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           companyName={companyName}
           onLogout={onLogout}
         />
-        <SidebarInset className="flex-1 pt-safe">
+        <SidebarInset className={`flex-1 pt-safe ${isAdminPreview ? 'mt-10' : ''}`}>
           {/* Header with iOS safe area support */}
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4" role="banner">
             <SidebarTrigger className="-ml-1" aria-label={t('manager.layout.toggleSidebar')} />
+            {isInternal && (
+              <Badge className="bg-amber-500 text-amber-950 gap-1">
+                <Crown className="h-3 w-3" />
+                Demo Account
+              </Badge>
+            )}
             <div className="flex-1" />
             <LanguageSwitcher />
             <ThemeToggle />

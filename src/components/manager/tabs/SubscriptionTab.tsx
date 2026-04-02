@@ -90,7 +90,7 @@ export function SubscriptionTab({
     checkSubscription,
     startPolling,
     isInternal
-  } = useSubscription();
+  } = useSubscription(companyId);
 
   // Calculate trial days remaining
   const trialDaysRemaining = trialEnd 

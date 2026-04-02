@@ -100,7 +100,7 @@ export function useSubscription(companyId?: string) {
       console.error('Error checking subscription:', error);
       setState(prev => ({ ...prev, isLoading: false }));
     }
-  }, [stopPolling]);
+  }, [stopPolling, companyId]);
 
   const startPolling = useCallback(() => {
     // Set polling end time
