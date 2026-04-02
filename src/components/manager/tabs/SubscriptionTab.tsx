@@ -666,6 +666,7 @@ export function SubscriptionTab({
             </p>
           </CardContent>
         </Card>
+        )
       )}
     </div>
   );
