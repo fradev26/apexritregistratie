@@ -35,7 +35,7 @@ interface CompanyData {
 
 export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const { t, i18n } = useTranslation();
-  const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading } = useSubscription();
+  const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading } = useSubscription(companyId);
   const [companyData, setCompanyData] = useState<CompanyData | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
