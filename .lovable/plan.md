@@ -1,45 +1,80 @@
 
 
-# Plan: Visuele Onevenheden Corrigeren op Nieuwe SEO-Pagina's
+## Plan: Admin Preview Toont Exacte Gebruikerservaring
 
-## Gevonden Problemen
+### Probleem
 
-### 1. Oneven Card Grids (orphan cards bij tablet-breedte)
+De admin preview heeft drie tekortkomingen:
+1. **Altijd onboarding getoond**: Zelfs als een bedrijf de onboarding heeft voltooid, wordt het dashboard niet getoond
+2. **Abonnement onjuist**: `useSubscription` controleert het abonnement van de ingelogde admin, niet dat van het bekeken bedrijf
+3. **Geen demo-indicatie**: Er is geen visuele aanduiding of een bedrijf een demo/intern account is
+4. **API-gegevens**: De admin ziet de credentials, maar er is geen extra overzicht voor snelle controle
 
-Drie pagina's hebben **9 cards** in een `sm:grid-cols-2 lg:grid-cols-3` grid. Op tablet (sm breakpoint) levert dit 4 volledige rijen + 1 alleenstaande kaart op de laatste rij op:
+### Aanpak
 
-| Pagina | Sectie | Aantal cards | Probleem |
-|--------|--------|-------------|----------|
-| `/taxibedrijven` | "Eén Platform voor Uw Hele Taxibedrijf" | 9 | Orphan card op sm |
-| `/dashboard` | "Wat U Ziet in het Dashboard" | 9 | Orphan card op sm |
-| `/rittenplanning` | "Alles voor Uw Rittenbeheer" | 9 | Orphan card op sm |
+#### 1. ManagerLayout: Dashboard tonen als onboarding voltooid is
 
-**Oplossing**: Reduceer naar 6 cards (deelbaar door 2 en 3) of verhoog naar 8 (deelbaar door 2). Aanbevolen: reduceer naar **6** door de minst essentiële items samen te voegen of te verwijderen.
+**Bestand**: `src/components/manager/ManagerLayout.tsx`
 
-### 2. Inconsistente FAQ-styling
+Wijzig regel 242: verwijder de `!isAdminPreview` voorwaarde. In plaats daarvan toont de admin preview altijd exact wat de gebruiker ziet — als onboarding voltooid is, ziet de admin het dashboard; zo niet, de onboarding flow.
 
-| Pagina | FAQ-structuur |
-|--------|--------------|
-| `/voertuigbeheer` | `CardHeader > CardTitle` + `CardContent > p` |
-| Alle andere pagina's | `CardContent > h3 + p` (platter, compacter) |
+```
+// WAS:
+if (onboardingCompletedAt && !isDevMode && !isAdminPreview) {
+// WORDT:
+if (onboardingCompletedAt && !isDevMode) {
+```
 
-**Oplossing**: VoertuigbeheerPage FAQ aanpassen naar het standaardpatroon (`CardContent > h3 + p`).
+#### 2. Abonnementsgegevens op basis van companyId (niet admin-sessie)
 
-### 3. Inconsistente FAQ-container breedte
+**Bestand**: `src/hooks/useSubscription.ts`
 
-| Pagina | FAQ max-width |
-|--------|--------------|
-| `/voertuigbeheer` | `max-w-4xl` |
-| Alle andere pagina's | `max-w-3xl` |
+Voeg een optionele `companyId` parameter toe. Wanneer meegegeven, stuurt de hook dit door naar de `check-subscription` edge function.
 
-**Oplossing**: Standaardiseren op `max-w-3xl`.
+**Bestand**: `supabase/functions/check-subscription/index.ts`
 
-## Samenvatting wijzigingen
+Voeg ondersteuning toe voor een `company_id` parameter in de request body. Als meegegeven door een platform_admin, gebruik dat bedrijf in plaats van het bedrijf van de ingelogde gebruiker. Beveilig dit met een admin-rolcheck.
 
-1. **TaxibedrijvenPage.tsx** - Solution grid: 9 → 6 cards
-2. **DashboardFeaturePage.tsx** - Features grid: 9 → 6 cards
-3. **RittenplanningPage.tsx** - Features grid: 9 → 6 cards
-4. **VoertuigbeheerPage.tsx** - FAQ styling + container breedte harmoniseren
+**Bestand**: `src/components/manager/tabs/SubscriptionTab.tsx`
 
-Totaal: 4 bestanden, puur cosmetische aanpassingen.
+Geef `companyId` door aan `useSubscription(companyId)` zodat het juiste abonnement wordt opgehaald.
+
+#### 3. Demo/intern account badge
+
+**Bestand**: `src/components/manager/ManagerLayout.tsx`
+
+Haal `is_internal` op uit de company data. Als het bedrijf intern is, toon een opvallende badge "Demo Account" in de header (naast de bedrijfsnaam). Dit is zichtbaar voor zowel de admin preview als het bedrijf zelf.
+
+#### 4. Admin Preview Banner op Dashboard
+
+**Bestand**: `src/components/manager/dashboard/ManagerDashboardLayout.tsx`
+
+Voeg een `isAdminPreview` prop toe. Wanneer true, toon de `AdminPreviewBanner` bovenaan het dashboard, zodat de admin altijd weet dat het om een preview gaat — ook op het dashboard.
+
+**Bestand**: `src/components/admin/AdminCompanyOnboardingView.tsx`
+
+Geef `isAdminPreview={true}` door aan `ManagerLayout`.
+
+#### 5. API-credentials overzicht voor admin
+
+**Bestand**: `src/components/manager/tabs/ApiTab.tsx`
+
+De admin kan al credentials zien (RLS staat dit toe). Voeg een read-only modus toe wanneer `isAdminPreview` is ingeschakeld: toon de credentials, environment, status en test phase status, maar verberg bewerkingsknoppen.
+
+### Bestanden die gewijzigd worden
+
+| Bestand | Wijziging |
+|---|---|
+| `src/components/manager/ManagerLayout.tsx` | Dashboard tonen bij voltooide onboarding; `is_internal` ophalen; `isAdminPreview` doorgeven aan dashboard; demo badge |
+| `src/hooks/useSubscription.ts` | Optionele `companyId` parameter |
+| `supabase/functions/check-subscription/index.ts` | Admin company_id override ondersteuning |
+| `src/components/manager/tabs/SubscriptionTab.tsx` | `companyId` doorgeven aan subscription hook |
+| `src/components/manager/dashboard/ManagerDashboardLayout.tsx` | `isAdminPreview` prop + AdminPreviewBanner |
+| `src/components/admin/AdminCompanyOnboardingView.tsx` | Geen wijzigingen nodig (geeft al `isAdminPreview` door) |
+
+### Veiligheid
+
+- De `check-subscription` override is beveiligd: alleen `platform_admin` rollen mogen een ander `company_id` opgeven
+- API credentials zijn al beschermd door RLS (admin heeft volledige leestoegang)
+- Geen gevoelige gegevens worden extra blootgesteld
 
