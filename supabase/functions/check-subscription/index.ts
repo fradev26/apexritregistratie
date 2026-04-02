@@ -7,13 +7,11 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Helper logging function for enhanced debugging
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[CHECK-SUBSCRIPTION] ${step}${detailsStr}`);
 };
 
-// Product ID to tier name mapping
 const PRODUCT_TO_TIER: Record<string, string> = {
   "prod_Tn9YX12WF9t7zK": "Starter",
   "prod_Tn9a67OXZONmOb": "Team",
@@ -37,38 +35,29 @@ serve(async (req) => {
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY is not set");
-    logStep("Stripe key verified");
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      logStep("No authorization header - returning 401");
       return new Response(JSON.stringify({ error: "No authorization header provided" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,
       });
     }
-    logStep("Authorization header found");
 
     const token = authHeader.replace("Bearer ", "");
-    logStep("Validating JWT token");
-    
-    // Use getClaims() instead of getUser() - it validates JWT signature without checking session on server
-    // This prevents 401 errors when session is expired server-side but token is still cryptographically valid
     const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
     if (claimsError || !claimsData?.claims) {
-      logStep("JWT validation failed - returning 401", { error: claimsError?.message });
       return new Response(JSON.stringify({ error: `Authentication error: ${claimsError?.message || 'Invalid token'}` }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,
       });
     }
-    
+
     const claims = claimsData.claims;
     const userId = claims.sub as string;
     const userEmail = claims.email as string;
-    
+
     if (!userEmail) {
-      logStep("No email in JWT claims - returning 401");
       return new Response(JSON.stringify({ error: "User email not available in token" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,
@@ -76,7 +65,55 @@ serve(async (req) => {
     }
     logStep("JWT validated", { userId, email: userEmail });
 
-    // Check if this is an internal company (free unlimited subscription)
+    // Parse optional body for admin company_id override
+    let overrideCompanyId: string | null = null;
+    try {
+      const body = await req.json();
+      if (body?.company_id) {
+        overrideCompanyId = body.company_id;
+      }
+    } catch {
+      // No body or invalid JSON - that's fine
+    }
+
+    // If admin is overriding company_id, verify they are a platform_admin
+    if (overrideCompanyId) {
+      const { data: adminRole } = await supabaseClient
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .eq('role', 'platform_admin')
+        .maybeSingle();
+
+      if (!adminRole) {
+        logStep("Non-admin tried to override company_id", { userId });
+        return new Response(JSON.stringify({ error: "Unauthorized: admin role required" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 403,
+        });
+      }
+
+      logStep("Admin override - checking subscription for company", { companyId: overrideCompanyId });
+
+      // Fetch the company details for the override
+      const { data: company } = await supabaseClient
+        .from('companies')
+        .select('contact_email, is_internal')
+        .eq('id', overrideCompanyId)
+        .single();
+
+      if (!company) {
+        return new Response(JSON.stringify({ error: "Company not found" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 404,
+        });
+      }
+
+      // Use the company's email for Stripe lookup
+      return await checkSubscriptionForEmail(company.contact_email, !!company.is_internal, false, stripeKey, corsHeaders);
+    }
+
+    // Normal flow: check for the authenticated user
     const { data: company } = await supabaseClient
       .from('companies')
       .select('is_internal')
@@ -84,7 +121,7 @@ serve(async (req) => {
       .single();
 
     if (company?.is_internal) {
-      logStep("Internal company detected - returning unlimited subscription", { email: userEmail });
+      logStep("Internal company detected", { email: userEmail });
       return new Response(JSON.stringify({
         subscribed: true,
         tier_name: "Internal",
@@ -100,7 +137,7 @@ serve(async (req) => {
       });
     }
 
-    // Check if user is a platform admin (they don't need subscriptions)
+    // Check if user is a platform admin
     const { data: adminRole } = await supabaseClient
       .from('user_roles')
       .select('role')
@@ -109,7 +146,7 @@ serve(async (req) => {
       .maybeSingle();
 
     if (adminRole) {
-      logStep("Platform admin detected - returning unlimited access", { email: userEmail });
+      logStep("Platform admin detected", { email: userEmail });
       return new Response(JSON.stringify({
         subscribed: true,
         tier_name: "Admin",
@@ -125,87 +162,93 @@ serve(async (req) => {
       });
     }
 
-    const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: userEmail, limit: 1 });
-    
-    if (customers.data.length === 0) {
-      logStep("No customer found, returning unsubscribed state");
-      return new Response(JSON.stringify({ subscribed: false }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
-      });
-    }
-
-    const customerId = customers.data[0].id;
-    logStep("Found Stripe customer", { customerId });
-
-    // Fetch all subscriptions and filter for active or trialing
-    const subscriptions = await stripe.subscriptions.list({
-      customer: customerId,
-      limit: 10,
-    });
-    
-    // Find a valid subscription (active or trialing)
-    const validSubscription = subscriptions.data.find(
-      (sub: Stripe.Subscription) => sub.status === 'active' || sub.status === 'trialing'
-    );
-    
-    const hasValidSub = !!validSubscription;
-    let productId = null;
-    let tierName = null;
-    let subscriptionEnd = null;
-    let vehicleCount = null;
-    let subscriptionId = null;
-    let isTrialing = false;
-    let trialEnd = null;
-
-    if (hasValidSub && validSubscription) {
-      subscriptionId = validSubscription.id;
-      subscriptionEnd = new Date(validSubscription.current_period_end * 1000).toISOString();
-      isTrialing = validSubscription.status === 'trialing';
-      
-      if (validSubscription.trial_end) {
-        trialEnd = new Date(validSubscription.trial_end * 1000).toISOString();
-      }
-      
-      logStep("Valid subscription found", { 
-        subscriptionId, 
-        status: validSubscription.status,
-        isTrialing,
-        trialEnd,
-        endDate: subscriptionEnd 
-      });
-      
-      productId = validSubscription.items.data[0].price.product as string;
-      tierName = PRODUCT_TO_TIER[productId] || "Unknown";
-      vehicleCount = validSubscription.items.data[0].quantity || 1;
-      
-      logStep("Subscription details", { productId, tierName, vehicleCount });
-    } else {
-      logStep("No active or trialing subscription found");
-    }
-
-    return new Response(JSON.stringify({
-      subscribed: hasValidSub,
-      is_trialing: isTrialing,
-      trial_end: trialEnd,
-      product_id: productId,
-      tier_name: tierName,
-      vehicle_count: vehicleCount,
-      subscription_id: subscriptionId,
-      subscription_end: subscriptionEnd,
-      is_internal: false,
-      is_admin: false
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
-    });
+    return await checkSubscriptionForEmail(userEmail, false, false, stripeKey, corsHeaders);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("ERROR in check-subscription", { message: errorMessage });
+    logStep("ERROR", { message: errorMessage });
     return new Response(JSON.stringify({ error: errorMessage }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
     });
   }
 });
+
+async function checkSubscriptionForEmail(
+  email: string,
+  isInternal: boolean,
+  isAdmin: boolean,
+  stripeKey: string,
+  corsHeaders: Record<string, string>
+): Promise<Response> {
+  if (isInternal) {
+    return new Response(JSON.stringify({
+      subscribed: true,
+      tier_name: "Internal",
+      vehicle_count: 999,
+      subscription_end: null,
+      subscription_id: null,
+      product_id: null,
+      is_internal: true,
+      is_admin: false
+    }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
+  }
+
+  const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+  const customers = await stripe.customers.list({ email, limit: 1 });
+
+  if (customers.data.length === 0) {
+    logStep("No customer found", { email });
+    return new Response(JSON.stringify({ subscribed: false }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
+  }
+
+  const customerId = customers.data[0].id;
+  const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 10 });
+  const validSubscription = subscriptions.data.find(
+    (sub: Stripe.Subscription) => sub.status === 'active' || sub.status === 'trialing'
+  );
+
+  let productId = null;
+  let tierName = null;
+  let subscriptionEnd = null;
+  let vehicleCount = null;
+  let subscriptionId = null;
+  let isTrialing = false;
+  let trialEnd = null;
+
+  if (validSubscription) {
+    subscriptionId = validSubscription.id;
+    subscriptionEnd = new Date(validSubscription.current_period_end * 1000).toISOString();
+    isTrialing = validSubscription.status === 'trialing';
+    if (validSubscription.trial_end) {
+      trialEnd = new Date(validSubscription.trial_end * 1000).toISOString();
+    }
+    productId = validSubscription.items.data[0].price.product as string;
+    tierName = PRODUCT_TO_TIER[productId] || "Unknown";
+    vehicleCount = validSubscription.items.data[0].quantity || 1;
+    logStep("Subscription found", { subscriptionId, tierName, vehicleCount, isTrialing });
+  } else {
+    logStep("No active subscription", { email });
+  }
+
+  return new Response(JSON.stringify({
+    subscribed: !!validSubscription,
+    is_trialing: isTrialing,
+    trial_end: trialEnd,
+    product_id: productId,
+    tier_name: tierName,
+    vehicle_count: vehicleCount,
+    subscription_id: subscriptionId,
+    subscription_end: subscriptionEnd,
+    is_internal: isInternal,
+    is_admin: isAdmin
+  }), {
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    status: 200,
+  });
+}

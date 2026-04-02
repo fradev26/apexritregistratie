@@ -19,7 +19,7 @@ const POLLING_INTERVAL = 5000;
 // How long to poll after checkout opened (2 minutes)
 const POLLING_DURATION = 120000;
 
-export function useSubscription() {
+export function useSubscription(companyId?: string) {
   const [state, setState] = useState<SubscriptionState>({
     isLoading: true,
     subscribed: false,
@@ -57,7 +57,9 @@ export function useSubscription() {
         return;
       }
       
-      const { data, error } = await supabase.functions.invoke('check-subscription');
+      const { data, error } = await supabase.functions.invoke('check-subscription', {
+        body: companyId ? { company_id: companyId } : undefined,
+      });
       
       if (error) {
         // If we get a 401/auth error, the session is invalid - sign out and redirect
@@ -98,7 +100,7 @@ export function useSubscription() {
       console.error('Error checking subscription:', error);
       setState(prev => ({ ...prev, isLoading: false }));
     }
-  }, [stopPolling]);
+  }, [stopPolling, companyId]);
 
   const startPolling = useCallback(() => {
     // Set polling end time

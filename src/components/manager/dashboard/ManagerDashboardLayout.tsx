@@ -10,35 +10,41 @@ import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
+import { Badge } from '@/components/ui/badge';
+import { Crown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
   onLogout: () => void;
+  isAdminPreview?: boolean;
 }
 
-export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboardLayoutProps) {
+export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = false }: ManagerDashboardLayoutProps) {
   const { t } = useTranslation();
   const [activeView, setActiveView] = useState('home');
   const [companyName, setCompanyName] = useState<string | undefined>();
+  const [isInternal, setIsInternal] = useState(false);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
-      fetchCompanyName();
+      fetchCompanyInfo();
     } else if (companyId === 'DEV_MODE') {
       setCompanyName(t('manager.layout.demoCompany'));
     }
   }, [companyId, t]);
 
-  const fetchCompanyName = async () => {
+  const fetchCompanyInfo = async () => {
     const { data } = await supabase
       .from('companies')
-      .select('name')
+      .select('name, is_internal')
       .eq('id', companyId)
       .single();
     
     if (data) {
       setCompanyName(data.name);
+      setIsInternal(!!data.is_internal);
     }
   };
 
@@ -91,6 +97,13 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
+        {/* Admin Preview Banner */}
+        {isAdminPreview && (
+          <div className="fixed top-0 left-0 right-0 z-50">
+            <AdminPreviewBanner viewingAs="manager" companyName={companyName} />
+          </div>
+        )}
+
         {/* Skip Link for keyboard navigation */}
         <a
           href="#dashboard-main"
@@ -105,10 +118,16 @@ export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboard
           companyName={companyName}
           onLogout={onLogout}
         />
-        <SidebarInset className="flex-1 pt-safe">
+        <SidebarInset className={`flex-1 pt-safe ${isAdminPreview ? 'mt-10' : ''}`}>
           {/* Header with iOS safe area support */}
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4" role="banner">
             <SidebarTrigger className="-ml-1" aria-label={t('manager.layout.toggleSidebar')} />
+            {isInternal && (
+              <Badge className="bg-amber-500 text-amber-950 gap-1">
+                <Crown className="h-3 w-3" />
+                Demo Account
+              </Badge>
+            )}
             <div className="flex-1" />
             <LanguageSwitcher />
             <ThemeToggle />

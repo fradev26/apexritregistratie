@@ -17,6 +17,7 @@ interface ApiTabProps {
   onNextStep?: () => void;
   showOnboardingCard?: boolean;
   step?: { id: number; key: string; title: string; description: string; tab: string; isComplete: boolean; };
+  isAdminPreview?: boolean;
 }
 
 interface ApiCredential {
@@ -50,7 +51,7 @@ const MOCK_CREDENTIALS: ApiCredential[] = [
 
 type ConfigPhase = 'credentials' | 'testing' | 'production';
 
-export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: ApiTabProps) {
+export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step, isAdminPreview = false }: ApiTabProps) {
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
@@ -84,7 +85,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const currentPhase = getCurrentPhase();
   
   // Allow editing credentials until test phase is complete (20 successful messages)
-  const canEditCredentials = currentPhase === 'credentials' || currentPhase === 'testing';
+  // Admin preview is always read-only
+  const canEditCredentials = !isAdminPreview && (currentPhase === 'credentials' || currentPhase === 'testing');
 
   useEffect(() => {
     if (!isDevMode) {
