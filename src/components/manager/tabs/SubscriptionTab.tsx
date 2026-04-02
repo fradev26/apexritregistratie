@@ -273,23 +273,88 @@ export function SubscriptionTab({
 
       {/* Internal Account */}
       {isInternal ? (
-        <Card className="border-amber-500/30 bg-amber-500/5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Crown className="h-5 w-5 text-amber-500" />
-              {t('manager.subscription.internalAccount')}
-              <Badge className="ml-2 bg-amber-500 text-amber-950">{t('manager.subscription.unlimited')}</Badge>
-            </CardTitle>
-            <CardDescription>
-              {t('manager.subscription.internalDescription')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="ghost" onClick={checkSubscription}>
-              {t('manager.subscription.refreshStatus')}
-            </Button>
-          </CardContent>
-        </Card>
+        <>
+          <Card className="border-amber-500/30 bg-amber-500/5">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Crown className="h-5 w-5 text-amber-500" />
+                {t('manager.subscription.internalAccount')}
+                <Badge className="ml-2 bg-amber-500 text-amber-950">{t('manager.subscription.unlimited')}</Badge>
+              </CardTitle>
+              <CardDescription>
+                {t('manager.subscription.internalDescription')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="ghost" onClick={checkSubscription}>
+                {t('manager.subscription.refreshStatus')}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Admin Preview: show chosen plan details for demo accounts */}
+          {isAdminPreview && selectedPlanId && (() => {
+            const chosenPlan = plans.find(p => p.id === selectedPlanId);
+            const monthlyPreview = vehicleCount * (chosenPlan?.price_per_vehicle ?? 0);
+            const monthlyPreviewBTW = monthlyPreview * (1 + BTW_RATE);
+            return (
+              <Card className="border-muted">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CreditCard className="h-5 w-5 text-muted-foreground" />
+                    {t('manager.subscription.chosenPlan', 'Gekozen pakket')}
+                    {chosenPlan && <Badge variant="secondary">{chosenPlan.name}</Badge>}
+                  </CardTitle>
+                  <CardDescription>
+                    {t('manager.subscription.demoSelectedPlan', 'Dit demo-account had oorspronkelijk dit pakket gekozen.')}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                      <Car className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t('manager.subscription.vehicles')}</p>
+                        <p className="font-semibold">{vehicleCount}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                      <CreditCard className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t('manager.subscription.plan')}</p>
+                        <p className="font-semibold">{chosenPlan?.name ?? '-'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                      <CreditCard className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t('manager.subscription.pricePerVehicle', 'Prijs/voertuig')}</p>
+                        <p className="font-semibold">€{chosenPlan?.price_per_vehicle.toFixed(2) ?? '-'}</p>
+                      </div>
+                    </div>
+                  </div>
+                  {chosenPlan && (
+                    <div className="rounded-lg p-4 bg-muted/50 space-y-2">
+                      <div className="flex justify-between items-baseline">
+                        <span className="text-sm text-muted-foreground">
+                          {vehicleCount} × €{chosenPlan.price_per_vehicle.toFixed(2)} + {t('manager.subscription.vat')}
+                        </span>
+                        <span className="text-xl font-bold">
+                          €{monthlyPreviewBTW.toFixed(2)}
+                          <span className="text-sm font-normal text-muted-foreground ml-1">/{t('manager.subscription.monthShort')}</span>
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  <Badge variant="outline" className="text-amber-600 border-amber-500/30">
+                    <Crown className="h-3 w-3 mr-1" />
+                    Demo Account
+                  </Badge>
+                </CardContent>
+              </Card>
+            );
+          })()}
+        </>
       ) : subscribed ? (
         /* Active Subscription - Check if trialing */
         isTrialing ? (
