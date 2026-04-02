@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import driverScreenshot from "@/assets/driver-app-screenshot.png";
+import { InstallAppBanner } from "@/components/InstallAppBanner";
 
 const DriverAppSection = () => {
   const { t } = useTranslation();
