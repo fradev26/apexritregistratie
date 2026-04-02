@@ -64,6 +64,7 @@ export function SubscriptionTab({
   onNextStep,
   showOnboardingCard,
   step,
+  isAdminPreview = false,
 }: SubscriptionTabProps) {
   const { t, i18n } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
