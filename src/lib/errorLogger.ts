@@ -56,4 +56,69 @@ export function initGlobalErrorLogging() {
       severity: 'error',
     });
   });
+
+  // Intercept fetch to log failed Supabase API calls
+  initNetworkErrorLogging();
+}
+
+// Supabase network error interceptor
+function initNetworkErrorLogging() {
+  const originalFetch = window.fetch;
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+
+  if (!supabaseUrl) return;
+
+  window.fetch = async function (...args: Parameters<typeof fetch>) {
+    const [input, init] = args;
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
+
+    // Only intercept Supabase calls
+    if (!url.startsWith(supabaseUrl)) {
+      return originalFetch.apply(window, args);
+    }
+
+    try {
+      const response = await originalFetch.apply(window, args);
+
+      // Log non-OK responses (skip 4xx auth errors on client_error_logs to avoid loops)
+      if (!response.ok && !url.includes('client_error_logs')) {
+        const pathSegment = url.replace(supabaseUrl, '');
+        const isEdgeFunction = pathSegment.startsWith('/functions/');
+        const isRestApi = pathSegment.startsWith('/rest/');
+
+        // Try to read error body (clone so caller can still read it)
+        let errorBody = '';
+        try {
+          const cloned = response.clone();
+          const text = await cloned.text();
+          errorBody = text.slice(0, 1000);
+        } catch { /* ignore */ }
+
+        const apiType = isEdgeFunction ? 'Edge Function' : isRestApi ? 'Database Query' : 'API';
+        const method = init?.method || (typeof input !== 'string' && 'method' in (input as Request) ? (input as Request).method : 'GET');
+
+        logClientError({
+          error_message: `${apiType} Error: ${method} ${pathSegment.split('?')[0]} → ${response.status} ${response.statusText}`,
+          error_stack: errorBody ? `Response body:\n${errorBody}` : undefined,
+          severity: response.status >= 500 ? 'critical' : 'warning',
+        });
+      }
+
+      return response;
+    } catch (networkError) {
+      // Log network failures (offline, DNS, CORS, etc.) — skip self-logging calls
+      if (!url.includes('client_error_logs')) {
+        const pathSegment = url.replace(supabaseUrl, '');
+        const errorMsg = networkError instanceof Error ? networkError.message : String(networkError);
+
+        logClientError({
+          error_message: `Network Error: ${pathSegment.split('?')[0]} → ${errorMsg}`,
+          error_stack: networkError instanceof Error ? networkError.stack : undefined,
+          severity: 'critical',
+        });
+      }
+
+      throw networkError;
+    }
+  };
 }
