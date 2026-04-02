@@ -21,28 +21,30 @@ interface ManagerDashboardLayoutProps {
   isAdminPreview?: boolean;
 }
 
-export function ManagerDashboardLayout({ companyId, onLogout }: ManagerDashboardLayoutProps) {
+export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = false }: ManagerDashboardLayoutProps) {
   const { t } = useTranslation();
   const [activeView, setActiveView] = useState('home');
   const [companyName, setCompanyName] = useState<string | undefined>();
+  const [isInternal, setIsInternal] = useState(false);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
-      fetchCompanyName();
+      fetchCompanyInfo();
     } else if (companyId === 'DEV_MODE') {
       setCompanyName(t('manager.layout.demoCompany'));
     }
   }, [companyId, t]);
 
-  const fetchCompanyName = async () => {
+  const fetchCompanyInfo = async () => {
     const { data } = await supabase
       .from('companies')
-      .select('name')
+      .select('name, is_internal')
       .eq('id', companyId)
       .single();
     
     if (data) {
       setCompanyName(data.name);
+      setIsInternal(!!data.is_internal);
     }
   };
 
