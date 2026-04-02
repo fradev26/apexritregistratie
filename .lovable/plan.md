@@ -1,21 +1,44 @@
 
 
-## Plan: Gekozen pakket tonen bij demo/interne accounts in admin preview
+## Plan: Installatie-instructies voor mobiele gebruikers (iOS & Android)
 
-### Probleem
-Bij interne/demo accounts toont de SubscriptionTab alleen de "Internal Account - Unlimited" kaart. De admin preview toont niet welk pakket het bedrijf oorspronkelijk heeft gekozen (`selected_plan_id` / `estimated_vehicles`).
+### Overzicht
+Maak een herbruikbaar `InstallAppBanner` component dat automatisch detecteert of de gebruiker op iOS of Android zit, en de juiste stap-voor-stap installatie-instructies toont. Toon dit op drie plekken: Driver login scherm, Driver dashboard, en de onboarding/landing page Driver App sectie.
 
-### Oplossing
-Wanneer `isAdminPreview && isInternal`, toon naast de bestaande "Internal Account" kaart óók een read-only overzicht van het gekozen pakket (als `selectedPlanId` beschikbaar is).
+### Nieuw component
 
-### Wijziging
+**`src/components/InstallAppBanner.tsx`**
 
-**`src/components/manager/tabs/SubscriptionTab.tsx`** (regels 274-292)
+- Detecteer platform via `navigator.userAgent`: iOS (iPhone/iPad) vs Android vs desktop
+- Toon alleen op mobiel (desktop = verborgen)
+- Dismissable (met localStorage flag `install-banner-dismissed`)
+- Inhoud per platform:
+  - **iOS**: "Tik op het Deel-icoon (⬆️) → 'Zet op beginscherm'"
+  - **Android**: "Tik op het menu (⋮) → 'Toevoegen aan startscherm'" of gebruik de native `beforeinstallprompt` event als beschikbaar
+- Compact card/alert stijl met iconen, afsluitbaar
+- Gebruik `useTranslation` voor NL/FR/EN teksten
 
-Na de bestaande Internal Account kaart, voeg een extra kaart toe wanneer `isAdminPreview && selectedPlanId`:
-- Toont het gekozen plan (naam, prijs/voertuig), aantal voertuigen, en berekende maandkosten incl. BTW
-- Hergebruikt exact dezelfde read-only layout als de bestaande admin preview kaart (regels 416-477)
-- Badge "Demo Account" in plaats van "Wacht op betaling"
+### Integratie op 3 plekken
 
-Dit vereist het verplaatsen van de `isAdminPreview && selectedPlanId` check zodat deze ook triggert binnen de `isInternal` branch, of het toevoegen van een aparte sectie na de Internal Account kaart.
+1. **`src/components/driver/DriverLoginScreen.tsx`** — Voeg `<InstallAppBanner />` toe onder het login formulier
+2. **`src/components/driver/DriverDashboard.tsx`** — Voeg `<InstallAppBanner />` toe bovenaan het dashboard (onder de offline indicator)
+3. **`src/components/onboarding/DriverAppSection.tsx`** — Voeg een subtielere versie toe onder de "Bekijk Driver App" knop, alleen zichtbaar op mobiel
+
+### Vertalingen
+
+Voeg keys toe aan `src/i18n/locales/nl.json`, `en.json`, `fr.json` onder `installApp`:
+- `installApp.title`: "Installeer als app"
+- `installApp.iosStep1`: "Tik op het Deel-icoon (⬆️) onderaan"
+- `installApp.iosStep2`: "Kies 'Zet op beginscherm'"
+- `installApp.androidStep1`: "Tik op het menu (⋮) rechtsboven"
+- `installApp.androidStep2`: "Kies 'Toevoegen aan startscherm'"
+- `installApp.androidInstall`: "Installeer"
+- `installApp.dismiss`: "Begrepen"
+
+### Technische details
+
+- Platform detectie: `/(iPhone|iPad|iPod)/i` voor iOS, `/Android/i` voor Android
+- `beforeinstallprompt` event opvangen voor Android native install prompt
+- Standalone check: `window.matchMedia('(display-mode: standalone)').matches` — verberg banner als app al geïnstalleerd is
+- Geen PWA service worker wijzigingen nodig (manifest.json bestaat al)
 
