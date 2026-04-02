@@ -1,28 +1,21 @@
 
 
-## Plan: Gekozen pakket tonen in admin preview
+## Plan: Gekozen pakket tonen bij demo/interne accounts in admin preview
 
 ### Probleem
-In de admin preview toont de SubscriptionTab altijd de pricing selector (kies een plan), ook wanneer het bedrijf al een plan heeft gekozen maar nog geen actief Stripe-abonnement heeft. De admin moet het gekozen pakket zien, niet de keuzewizard.
+Bij interne/demo accounts toont de SubscriptionTab alleen de "Internal Account - Unlimited" kaart. De admin preview toont niet welk pakket het bedrijf oorspronkelijk heeft gekozen (`selected_plan_id` / `estimated_vehicles`).
 
 ### Oplossing
-Geef `isAdminPreview` door aan `SubscriptionTab` en toon bij admin preview een read-only weergave van het gekozen plan (uit `selected_plan_id` en `estimated_vehicles` in de companies tabel) wanneer er geen actief Stripe-abonnement is maar wel een plankeuze is opgeslagen.
+Wanneer `isAdminPreview && isInternal`, toon naast de bestaande "Internal Account" kaart óók een read-only overzicht van het gekozen pakket (als `selectedPlanId` beschikbaar is).
 
-### Wijzigingen
+### Wijziging
 
-**1. `src/components/manager/ManagerLayout.tsx`** (regel 332-340)
-- Voeg `isAdminPreview={isAdminPreview}` toe aan de `SubscriptionTab` props.
+**`src/components/manager/tabs/SubscriptionTab.tsx`** (regels 274-292)
 
-**2. `src/components/manager/tabs/SubscriptionTab.tsx`**
-- Voeg `isAdminPreview?: boolean` toe aan de interface.
-- Fetch `selected_plan_id` naast `estimated_vehicles` bij het laden.
-- Wanneer `isAdminPreview && !subscribed && !isInternal && selectedPlanId`: toon een read-only kaart met het gekozen plan, aantal voertuigen en berekende kosten (i.p.v. de interactieve pricing selector met checkout-knop).
-- Bij demo-accounts (isInternal): de bestaande "Internal Account" weergave blijft zoals die is.
+Na de bestaande Internal Account kaart, voeg een extra kaart toe wanneer `isAdminPreview && selectedPlanId`:
+- Toont het gekozen plan (naam, prijs/voertuig), aantal voertuigen, en berekende maandkosten incl. BTW
+- Hergebruikt exact dezelfde read-only layout als de bestaande admin preview kaart (regels 416-477)
+- Badge "Demo Account" in plaats van "Wacht op betaling"
 
-### Read-only weergave bevat
-- Gekozen tier naam en prijs per voertuig
-- Aantal voertuigen (uit `estimated_vehicles`)
-- Berekende maandelijkse kosten
-- Een "Nog geen actief abonnement" indicatie als er geen Stripe subscription is
-- Geen slider, geen checkout-knop
+Dit vereist het verplaatsen van de `isAdminPreview && selectedPlanId` check zodat deze ook triggert binnen de `isInternal` branch, of het toevoegen van een aparte sectie na de Internal Account kaart.
 
