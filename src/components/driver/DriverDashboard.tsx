@@ -286,6 +286,9 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <OfflineIndicator />
+      <div className="px-4 pt-2">
+        <InstallAppBanner />
+      </div>
 
       <a
         href="#driver-main"
