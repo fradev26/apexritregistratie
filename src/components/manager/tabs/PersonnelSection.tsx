@@ -149,9 +149,11 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'active': return t('status.active');
-      case 'draft': return t('status.draft');
-      case 'suspended': return t('status.suspended');
+      case 'active': return t('manager.status.active');
+      case 'draft': return t('manager.status.draft');
+      case 'suspended': return t('manager.status.suspended');
+      case 'pending_validation': return t('manager.status.pending');
+      case 'expired': return t('manager.status.expired');
       default: return status;
     }
   };
