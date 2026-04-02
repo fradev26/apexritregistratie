@@ -73,6 +73,7 @@ export function SubscriptionTab({
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [isLoadingPlans, setIsLoadingPlans] = useState(!isDevMode);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 
   const getDateLocale = () => {
     if (i18n.language === 'fr') return fr;
