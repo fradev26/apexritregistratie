@@ -180,6 +180,9 @@ export function ErrorLogsTab() {
         </div>
       </div>
 
+      {/* Statistics */}
+      <ErrorLogsStats logs={logs} />
+
       {/* Error list */}
       {logs.length === 0 ? (
         <Card>
