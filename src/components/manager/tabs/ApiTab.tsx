@@ -17,6 +17,7 @@ interface ApiTabProps {
   onNextStep?: () => void;
   showOnboardingCard?: boolean;
   step?: { id: number; key: string; title: string; description: string; tab: string; isComplete: boolean; };
+  isAdminPreview?: boolean;
 }
 
 interface ApiCredential {
