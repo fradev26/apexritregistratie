@@ -14,6 +14,7 @@ import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, MapPin, Ban } from 'lucide-react';
 import { toast } from 'sonner';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { InstallAppBanner } from '@/components/InstallAppBanner';
 import {
   AlertDialog,
   AlertDialogAction,

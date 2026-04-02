@@ -89,6 +89,8 @@ const DriverAppSection = () => {
                 {t('driverApp.button', 'Bekijk Driver App')}
               </Link>
             </Button>
+
+            <InstallAppBanner variant="inline" />
           </div>
         </div>
       </div>

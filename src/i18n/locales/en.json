@@ -2142,5 +2142,14 @@
         "toc": { "why": "Why digitize?", "steps": "Steps", "benefits": "Benefits", "getStarted": "Getting started" }
       }
     }
+  },
+  "installApp": {
+    "title": "Install as app",
+    "iosStep1": "Tap the Share icon (⬆️) at the bottom",
+    "iosStep2": "Choose 'Add to Home Screen'",
+    "androidStep1": "Tap the menu (⋮) at the top right",
+    "androidStep2": "Choose 'Add to Home Screen'",
+    "androidInstall": "Install",
+    "dismiss": "Got it"
   }
 }

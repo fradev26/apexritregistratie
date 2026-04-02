@@ -121,6 +121,8 @@ export function DriverLoginScreen() {
               {t('auth.driver.noAccountMessage')}
             </AlertDescription>
           </Alert>
+
+          <InstallAppBanner />
         </CardContent>
       </Card>
     </div>
