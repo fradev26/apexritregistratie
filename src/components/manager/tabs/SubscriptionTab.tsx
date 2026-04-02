@@ -123,12 +123,15 @@ export function SubscriptionTab({
   const fetchCompanyVehicleCount = async () => {
     const { data } = await supabase
       .from('companies')
-      .select('estimated_vehicles')
+      .select('estimated_vehicles, selected_plan_id')
       .eq('id', companyId)
       .single();
 
     if (data?.estimated_vehicles) {
       setVehicleCount(data.estimated_vehicles);
+    }
+    if (data?.selected_plan_id) {
+      setSelectedPlanId(data.selected_plan_id);
     }
   };
 
