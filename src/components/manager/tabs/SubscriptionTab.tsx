@@ -412,6 +412,82 @@ export function SubscriptionTab({
           </Card>
         )
       ) : (
+        /* Admin Preview - Read-only view of selected plan */
+        isAdminPreview && selectedPlanId ? (
+          (() => {
+            const chosenPlan = plans.find(p => p.id === selectedPlanId);
+            const monthlyPreview = vehicleCount * (chosenPlan?.price_per_vehicle ?? 0);
+            const monthlyPreviewBTW = monthlyPreview * (1 + BTW_RATE);
+            return (
+              <Card className="border-muted">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CreditCard className="h-5 w-5 text-muted-foreground" />
+                    {t('manager.subscription.chosenPlan', 'Gekozen pakket')}
+                    {chosenPlan && <Badge variant="secondary">{chosenPlan.name}</Badge>}
+                  </CardTitle>
+                  <CardDescription>
+                    {t('manager.subscription.notYetActive', 'Dit bedrijf heeft een plan gekozen maar heeft nog geen actief abonnement.')}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                      <Car className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t('manager.subscription.vehicles')}</p>
+                        <p className="font-semibold">{vehicleCount}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                      <CreditCard className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t('manager.subscription.plan')}</p>
+                        <p className="font-semibold">{chosenPlan?.name ?? '-'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                      <CreditCard className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t('manager.subscription.pricePerVehicle', 'Prijs/voertuig')}</p>
+                        <p className="font-semibold">€{chosenPlan?.price_per_vehicle.toFixed(2) ?? '-'}</p>
+                      </div>
+                    </div>
+                  </div>
+                  {chosenPlan && (
+                    <div className="rounded-lg p-4 bg-muted/50 space-y-2">
+                      <div className="flex justify-between items-baseline">
+                        <span className="text-sm text-muted-foreground">
+                          {vehicleCount} × €{chosenPlan.price_per_vehicle.toFixed(2)} + {t('manager.subscription.vat')}
+                        </span>
+                        <span className="text-xl font-bold">
+                          €{monthlyPreviewBTW.toFixed(2)}
+                          <span className="text-sm font-normal text-muted-foreground ml-1">/{t('manager.subscription.monthShort')}</span>
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  <Badge variant="outline" className="text-muted-foreground">
+                    <Clock className="h-3 w-3 mr-1" />
+                    {t('manager.subscription.awaitingPayment', 'Wacht op betaling')}
+                  </Badge>
+                </CardContent>
+              </Card>
+            );
+          })()
+        ) : isAdminPreview && !selectedPlanId ? (
+          <Card className="border-muted">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-muted-foreground" />
+                {t('manager.subscription.chooseSubscription')}
+              </CardTitle>
+              <CardDescription>
+                {t('manager.subscription.noPlanChosen', 'Dit bedrijf heeft nog geen plan gekozen.')}
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        ) : (
         /* Pricing Selector with Integrated Checkout */
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader>
