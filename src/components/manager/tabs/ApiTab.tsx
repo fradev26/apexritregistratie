@@ -51,7 +51,7 @@ const MOCK_CREDENTIALS: ApiCredential[] = [
 
 type ConfigPhase = 'credentials' | 'testing' | 'production';
 
-export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: ApiTabProps) {
+export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step, isAdminPreview = false }: ApiTabProps) {
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
