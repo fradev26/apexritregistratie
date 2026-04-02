@@ -19,7 +19,7 @@ const POLLING_INTERVAL = 5000;
 // How long to poll after checkout opened (2 minutes)
 const POLLING_DURATION = 120000;
 
-export function useSubscription() {
+export function useSubscription(companyId?: string) {
   const [state, setState] = useState<SubscriptionState>({
     isLoading: true,
     subscribed: false,
