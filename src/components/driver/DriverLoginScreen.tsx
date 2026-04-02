@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Lock, Mail, AlertCircle, ArrowLeft, Info } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import apexLogo from '@/assets/apex-logo.png';
+import { InstallAppBanner } from '@/components/InstallAppBanner';
 
 export function DriverLoginScreen() {
   const { t } = useTranslation();
