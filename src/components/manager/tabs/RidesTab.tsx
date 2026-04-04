@@ -461,6 +461,25 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
   return (
     <div className="space-y-6">
+      {/* Stuck rides warning */}
+      {stuckRides.length > 0 && (
+        <Card className="border-orange-500/30 bg-orange-500/5">
+          <CardContent className="flex items-center justify-between py-4">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="h-5 w-5 text-orange-500" />
+              <div>
+                <p className="font-medium text-sm">{t('manager.rides.stuckRidesWarning', { count: stuckRides.length })}</p>
+                <p className="text-xs text-muted-foreground">{t('manager.rides.stuckRidesDesc')}</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={handleMarkAllStuckAsError} className="border-orange-500/30 text-orange-600 hover:bg-orange-500/10">
+              <AlertTriangle className="h-3 w-3 mr-1" />
+              {t('manager.rides.markAllStuckAsError')}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Stats Cards - Simplified */}
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
