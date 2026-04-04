@@ -33,7 +33,10 @@ interface DriverDashboardProps {
 
 export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const { t } = useTranslation();
-  const { activeTrip, startTrip, endTrip, isLoading } = useActiveTrip();
+  const { activeTrip, startTrip, endTrip, isLoading } = useActiveTrip({
+    driverId: config.driverId,
+    companyId: config.companyId,
+  });
   const { getCurrentPosition, isLoading: geoLoading, error: geoError } = useGeolocation();
   const isOnline = useOnlineStatus();
   const elapsedTime = useElapsedTime(activeTrip?.startTime || null);

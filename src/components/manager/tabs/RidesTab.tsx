@@ -269,7 +269,37 @@ export function RidesTab({ companyId }: RidesTabProps) {
     setCurrentPage(1);
   }, []);
 
-  const getChironStatusBadge = (status: string | null, isError: boolean) => {
+  const isRideStuck = (ride: Ride) => {
+    if (ride.chiron_status !== 'vertrek' || ride.is_error) return false;
+    if (!ride.start_time) return false;
+    const hoursAgo = (Date.now() - new Date(ride.start_time).getTime()) / (1000 * 60 * 60);
+    return hoursAgo > 4;
+  };
+
+  const stuckRides = useMemo(() => rides.filter(isRideStuck), [rides]);
+
+  const handleMarkAllStuckAsError = useCallback(async () => {
+    if (stuckRides.length === 0) return;
+    try {
+      for (const ride of stuckRides) {
+        await supabase
+          .from('rides')
+          .update({
+            is_error: true,
+            manager_note: 'Automatisch gedetecteerd: rit niet correct afgesloten (reload/crash)',
+          })
+          .eq('id', ride.id);
+      }
+      toast.success(t('manager.rides.stuckMarkedAsError', { count: stuckRides.length }));
+      fetchRides();
+      fetchStats();
+    } catch (err) {
+      console.error('Error marking stuck rides:', err);
+      toast.error(t('manager.rides.unexpectedError'));
+    }
+  }, [stuckRides, t, fetchRides, fetchStats]);
+
+  const getChironStatusBadge = (status: string | null, isError: boolean, ride?: Ride) => {
     if (isError) {
       return <Badge className="bg-destructive/10 text-destructive border-destructive/20">{t('manager.rides.error')}</Badge>;
     }
@@ -277,7 +307,17 @@ export function RidesTab({ companyId }: RidesTabProps) {
       case 'aankomst':
         return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">{t('manager.rides.completed')}</Badge>;
       case 'vertrek':
-        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">{t('manager.rides.inProgress')}</Badge>;
+        return (
+          <div className="flex items-center gap-1.5">
+            <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">{t('manager.rides.inProgress')}</Badge>
+            {ride && isRideStuck(ride) && (
+              <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 gap-1">
+                <AlertTriangle className="h-3 w-3" />
+                {t('manager.rides.possiblyStuck')}
+              </Badge>
+            )}
+          </div>
+        );
       case 'geannuleerd':
         return <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20">{t('manager.rides.cancelled')}</Badge>;
       default:
