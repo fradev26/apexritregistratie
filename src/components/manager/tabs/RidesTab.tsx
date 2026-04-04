@@ -616,7 +616,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
                           : '-'}
                       </TableCell>
                       <TableCell>
-                        {getChironStatusBadge(ride.chiron_status, ride.is_error)}
+                        {getChironStatusBadge(ride.chiron_status, ride.is_error, ride)}
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-1">
