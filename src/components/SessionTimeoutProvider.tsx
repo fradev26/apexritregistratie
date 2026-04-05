@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState, useEffect } from 'react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useSessionTimeout } from '@/hooks/useSessionTimeout';
 
@@ -16,12 +16,40 @@ function SessionTimeoutHandler({
   warningMinutes: number;
 }) {
   const { user } = useAuthContext();
-  
-  // Only enable session timeout when user is logged in
+  const [hasActiveTrip, setHasActiveTrip] = useState(() => {
+    try {
+      return !!localStorage.getItem('apex_active_trip');
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const checkTrip = () => {
+      try {
+        setHasActiveTrip(!!localStorage.getItem('apex_active_trip'));
+      } catch {
+        setHasActiveTrip(false);
+      }
+    };
+
+    // Listen for storage changes from other tabs
+    window.addEventListener('storage', checkTrip);
+
+    // Poll periodically for same-tab changes (storage event doesn't fire for same tab)
+    const interval = setInterval(checkTrip, 5000);
+
+    return () => {
+      window.removeEventListener('storage', checkTrip);
+      clearInterval(interval);
+    };
+  }, []);
+
+  // Disable session timeout when user has an active trip
   useSessionTimeout({
     timeoutMinutes,
     warningMinutes,
-    enabled: !!user,
+    enabled: !!user && !hasActiveTrip,
   });
 
   return null;
