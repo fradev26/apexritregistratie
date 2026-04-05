@@ -71,14 +71,25 @@ export function useActiveTrip(options?: UseActiveTripOptions) {
           toast.info(i18next.t('driver.tripResumed'));
           return; // Only resume 1
         } else {
-          // Mark as error
-          await supabase
-            .from('rides')
-            .update({
-              is_error: true,
-              manager_note: 'Automatisch gedetecteerd: rit niet correct afgesloten (reload/crash)',
-            })
-            .eq('id', ride.id);
+          // Close via Chiron API and mark as error
+          try {
+            const { error: fnError } = await supabase.functions.invoke('close-orphaned-ride', {
+              body: { rideId: ride.id },
+            });
+            if (fnError) {
+              console.error('[checkOrphanedRides] Edge function error:', fnError);
+              // Fallback: mark as error in DB only
+              await supabase
+                .from('rides')
+                .update({
+                  is_error: true,
+                  manager_note: 'Automatisch gedetecteerd: rit niet correct afgesloten (Chiron-afsluiting mislukt)',
+                })
+                .eq('id', ride.id);
+            }
+          } catch (err) {
+            console.error('[checkOrphanedRides] Failed to close orphaned ride via API:', err);
+          }
         }
       }
 
