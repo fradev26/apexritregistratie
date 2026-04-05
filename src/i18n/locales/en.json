@@ -847,7 +847,7 @@
     "cancelConfirmDescription": "Are you sure you want to cancel this trip? The trip will not be sent to Chiron as an arrival.",
     "tripCancelled": "Trip cancelled",
     "tripResumed": "A previous trip has been resumed",
-    "tripAutoFailed": "A previous trip was automatically marked as an error",
+    "tripAutoFailed": "A previous trip was automatically closed via the API and marked as an error",
     "noVehicleScreen": {
       "title": "No Vehicle Assigned",
       "description": "No vehicle is currently assigned to you. Contact your manager to have a vehicle assigned before you can start trips.",
@@ -1074,6 +1074,9 @@
       "stuckRidesDesc": "These rides may not have been properly closed due to an app crash or restart.",
       "markAllStuckAsError": "Mark as error",
       "stuckMarkedAsError": "{{count}} ride(s) marked as error",
+      "closingViaApi": "Closing rides via Chiron API...",
+      "stuckClosedViaApi": "{{count}} ride(s) closed via Chiron API",
+      "stuckClosedPartialFail": "{{count}} ride(s) could not be closed via Chiron (marked as error)",
       "noRides": "No rides registered yet",
       "noRidesDesc": "Rides will appear here once drivers start driving",
       "noRidesFound": "No rides found",

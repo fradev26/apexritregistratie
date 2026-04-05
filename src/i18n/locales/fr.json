@@ -847,7 +847,7 @@
     "cancelConfirmDescription": "Êtes-vous sûr de vouloir annuler ce trajet ? Le trajet ne sera pas envoyé à Chiron comme arrivée.",
     "tripCancelled": "Trajet annulé",
     "tripResumed": "Un trajet précédent a été repris",
-    "tripAutoFailed": "Un trajet précédent a été automatiquement marqué comme erreur",
+    "tripAutoFailed": "Un trajet précédent a été automatiquement clôturé via l'API et marqué comme erreur",
     "noVehicleScreen": {
       "title": "Aucun Véhicule Assigné",
       "description": "Aucun véhicule ne vous est actuellement assigné. Contactez votre manager pour vous faire assigner un véhicule avant de pouvoir démarrer des trajets.",
@@ -1074,6 +1074,9 @@
       "stuckRidesDesc": "Ces trajets n'ont peut-être pas été correctement clôturés en raison d'un crash ou d'un redémarrage de l'application.",
       "markAllStuckAsError": "Marquer comme erreur",
       "stuckMarkedAsError": "{{count}} trajet(s) marqué(s) comme erreur",
+      "closingViaApi": "Clôture des trajets via l'API Chiron...",
+      "stuckClosedViaApi": "{{count}} trajet(s) clôturé(s) via l'API Chiron",
+      "stuckClosedPartialFail": "{{count}} trajet(s) n'ont pas pu être clôturés via Chiron (marqués comme erreur)",
       "noRides": "Aucun trajet enregistré",
       "noRidesDesc": "Les trajets apparaîtront ici dès que les chauffeurs commenceront à conduire",
       "noRidesFound": "Aucun trajet trouvé",

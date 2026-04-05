@@ -847,7 +847,7 @@
     "cancelConfirmDescription": "Weet je zeker dat je deze rit wilt annuleren? De rit wordt niet naar Chiron verzonden als aankomst.",
     "tripCancelled": "Rit geannuleerd",
     "tripResumed": "Een vorige rit is hervat",
-    "tripAutoFailed": "Een vorige rit is automatisch als fout gemarkeerd",
+    "tripAutoFailed": "Een vorige rit is automatisch afgesloten via de API en als fout gemarkeerd",
     "noVehicleScreen": {
       "title": "Geen Voertuig Toegewezen",
       "description": "Er is momenteel geen voertuig aan u toegewezen. Neem contact op met uw manager om een voertuig te laten toewijzen voordat u ritten kunt starten.",
@@ -1074,6 +1074,9 @@
       "stuckRidesDesc": "Deze ritten zijn mogelijk niet correct afgesloten door een app-crash of herstart.",
       "markAllStuckAsError": "Markeer als fout",
       "stuckMarkedAsError": "{{count}} rit(ten) als fout gemarkeerd",
+      "closingViaApi": "Ritten afsluiten via Chiron API...",
+      "stuckClosedViaApi": "{{count}} rit(ten) afgesloten via Chiron API",
+      "stuckClosedPartialFail": "{{count}} rit(ten) konden niet via Chiron afgesloten worden (wel als fout gemarkeerd)",
       "noRides": "Nog geen ritten geregistreerd",
       "noRidesDesc": "Ritten verschijnen hier zodra chauffeurs starten met rijden",
       "noRidesFound": "Geen ritten gevonden",

@@ -280,17 +280,40 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
   const handleMarkAllStuckAsError = useCallback(async () => {
     if (stuckRides.length === 0) return;
+    toast.info(t('manager.rides.closingViaApi'));
     try {
+      let successCount = 0;
+      let failCount = 0;
       for (const ride of stuckRides) {
-        await supabase
-          .from('rides')
-          .update({
-            is_error: true,
-            manager_note: 'Automatisch gedetecteerd: rit niet correct afgesloten (reload/crash)',
-          })
-          .eq('id', ride.id);
+        try {
+          const { error: fnError } = await supabase.functions.invoke('close-orphaned-ride', {
+            body: { rideId: ride.id },
+          });
+          if (fnError) {
+            console.error(`[handleMarkAllStuckAsError] Edge function error for ${ride.id}:`, fnError);
+            // Fallback: mark in DB only
+            await supabase
+              .from('rides')
+              .update({
+                is_error: true,
+                manager_note: 'Handmatig als fout gemarkeerd (Chiron-afsluiting mislukt)',
+              })
+              .eq('id', ride.id);
+            failCount++;
+          } else {
+            successCount++;
+          }
+        } catch (err) {
+          console.error(`[handleMarkAllStuckAsError] Error for ride ${ride.id}:`, err);
+          failCount++;
+        }
       }
-      toast.success(t('manager.rides.stuckMarkedAsError', { count: stuckRides.length }));
+      if (successCount > 0) {
+        toast.success(t('manager.rides.stuckClosedViaApi', { count: successCount }));
+      }
+      if (failCount > 0) {
+        toast.warning(t('manager.rides.stuckClosedPartialFail', { count: failCount }));
+      }
       fetchRides();
       fetchStats();
     } catch (err) {
