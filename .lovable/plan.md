@@ -1,42 +1,76 @@
 
 
-# Plan: Merge "Compliance" en "Fouten" tabs tot een "Monitoring" tab
+# Plan: API Insights sub-tab toevoegen aan Monitoring
 
-## Huidige situatie
+## Wat wordt gebouwd
 
-- **Compliance tab**: Verlopende documenten, inactieve accounts, API-problemen. Drie stat cards + drie tabellen.
-- **Fouten tab**: Client error logs met resolve/delete/notes, severity filtering, ErrorLogsStats component. Expandable error details.
+Een derde sub-tab "API Insights" binnen de bestaande MonitoringTab, die een overzicht geeft van alle Chiron API-activiteit per bedrijf met visuele statusindicatoren.
 
-Beide gaan over platform-gezondheid en monitoring — logisch om samen te voegen.
+## Databronnen
 
-## Nieuwe structuur: "Monitoring" tab
+Twee bestaande tabellen, geen database-wijzigingen nodig:
 
-Eén tab met interne sub-tabs (of accordion/secties):
+- **`rides`** — bevat `chiron_status` (vertrek/aankomst), `is_error`, `company_id`, `created_at`
+- **`chiron_test_rides`** — bevat `status`, `success`, `error_message`, `chiron_response`, `company_id`
 
-### Layout
-Bovenaan: samengevoegde stat cards in 1 rij (6 kaarten):
-- Verlopen documenten | Binnenkort verlopend | Inactieve accounts | API-problemen | Onopgeloste fouten | Kritieke fouten
+## UI-ontwerp
 
-Daaronder: twee secties via interne sub-tabs:
-1. **Compliance** — verlopende documenten tabel, inactieve accounts tabel, API-problemen tabel (huidige ComplianceTab inhoud)
-2. **Foutmeldingen** — error logs lijst met resolve/delete/notes, toon/verberg opgeloste, ErrorLogsStats (huidige ErrorLogsTab inhoud)
+### Stat cards (bovenaan, 4 kaarten)
+- Ritten vandaag (aankomst, geen error)
+- Actieve ritten (vertrek, geen error)
+- Fouten (is_error = true, laatste 7 dagen)
+- Vastzittende ritten (vertrek > 4 uur geleden, geen error)
 
-### Technische wijzigingen
+### Tabel: Recente API-activiteit (laatste 100 rides)
+Kolommen: Ritnummer | Bedrijf | Chauffeur | Status | Tijdstip | Duur
+
+**Visuele status-badges:**
+- Groen (`bg-green-500/10 text-green-600`): aankomst, geen error — "Voltooid"
+- Blauw (`bg-blue-500/10 text-blue-600`): vertrek, geen error — "Onderweg"
+- Rood (`bg-red-500/10 text-red-600`): is_error = true — "Fout"
+- Oranje (`bg-orange-500/10 text-orange-600`): vertrek > 4u — "Vastgelopen"
+
+### Tabel: Recente testrit-fouten (chiron_test_rides met success=false)
+Kolommen: Bedrijf | Ritnummer | Foutmelding | Chiron Response (expandable) | Tijdstip
+
+## Technische wijzigingen
 
 | Bestand | Actie |
 |---|---|
-| `src/components/admin/tabs/MonitoringTab.tsx` | **Nieuw** — wrapper met stat cards + interne Tabs voor Compliance en Foutmeldingen |
-| `src/components/admin/tabs/ComplianceTab.tsx` | **Behouden** als sub-component (header/stat cards verwijderen, alleen tabellen exporteren) |
-| `src/components/admin/tabs/ErrorLogsTab.tsx` | **Behouden** als sub-component (header verwijderen, stats naar parent verplaatsen) |
-| `src/components/admin/AdminLayout.tsx` | Tab "Compliance" en "Fouten" vervangen door één "Monitoring" tab, grid-cols-5 → grid-cols-4 |
+| `src/components/admin/tabs/ApiInsightsTab.tsx` | **Nieuw** — component met stat cards + 2 tabellen |
+| `src/components/admin/tabs/MonitoringTab.tsx` | Sub-tab "API Insights" toevoegen met `Plug` icoon |
 
-### Aanpak
-1. Maak `MonitoringTab.tsx` die beide sub-componenten importeert
-2. Refactor `ComplianceTab` — verwijder header en stat cards, laat die aan parent over (of laat embedded, eenvoudiger)
-3. Refactor `ErrorLogsTab` — idem
-4. Update `AdminLayout.tsx` — vervang 2 tabs door 1 "Monitoring" tab met `ShieldCheck` icoon
+### Data-query in ApiInsightsTab
 
-Alternatief (eenvoudiger): `MonitoringTab` rendert gewoon `<ComplianceTab />` en `<ErrorLogsTab />` als interne tabs zonder ze te refactoren — elk behoudt eigen stat cards binnen hun sectie.
+```typescript
+// Recente rides met bedrijf + chauffeur info
+const { data: recentRides } = useQuery({
+  queryKey: ['admin-api-rides'],
+  queryFn: async () => {
+    const { data } = await supabase
+      .from('rides')
+      .select('id, ritnummer, chiron_status, is_error, start_time, end_time, created_at, companies(name), drivers(name)')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    return data;
+  }
+});
 
-### Geen database-wijzigingen nodig
+// Mislukte testritten
+const { data: failedTests } = useQuery({
+  queryKey: ['admin-failed-test-rides'],
+  queryFn: async () => {
+    const { data } = await supabase
+      .from('chiron_test_rides')
+      .select('id, ritnummer, status, error_message, chiron_response, created_at, companies(name)')
+      .eq('success', false)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    return data;
+  }
+});
+```
+
+### MonitoringTab update
+Voeg een derde TabsTrigger en TabsContent toe met `value="api"`.
 
