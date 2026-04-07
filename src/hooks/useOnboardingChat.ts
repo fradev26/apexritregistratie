@@ -94,6 +94,8 @@ export function useOnboardingChat({
   const sendMessage = useCallback(async (content: string) => {
     if (!content.trim() || isLoading) return;
 
+    const isFirstMessage = messages.length === 0;
+
     // Add user message to state
     const userMessage: ChatMessage = {
       id: `temp-${Date.now()}`,
@@ -110,6 +112,17 @@ export function useOnboardingChat({
       setMessages(prev => 
         prev.map(m => m.id === userMessage.id ? { ...m, id: savedUserId } : m)
       );
+    }
+
+    // Send email notification on first message of a conversation
+    if (isFirstMessage) {
+      supabase.functions.invoke('send-chat-notification', {
+        body: {
+          companyName: companyContext?.companyName || 'Onbekend bedrijf',
+          companyEmail: undefined,
+          firstMessage: content.trim(),
+        },
+      }).catch(err => console.error('Chat notification email failed:', err));
     }
 
     // Prepare messages for API (last 10 messages for context)
