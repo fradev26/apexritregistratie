@@ -201,9 +201,124 @@ export function AdminHelpTab() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-foreground">Help & Support</h2>
-        <p className="text-muted-foreground">Bekijk alle chatgesprekken van managers en stuur antwoorden</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground">Help & Support</h2>
+          <p className="text-muted-foreground">Bekijk alle chatgesprekken van managers en stuur antwoorden</p>
+        </div>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon">
+              <Settings className="h-4 w-4" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+            <SheetHeader>
+              <SheetTitle>AI Chatbot Instellingen</SheetTitle>
+              <SheetDescription>
+                Configuratie van de AI-assistent die managers helpt
+              </SheetDescription>
+            </SheetHeader>
+            <div className="space-y-6 mt-6">
+              {/* Model info */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Cpu className="h-4 w-4 text-primary" />
+                  <Label className="text-sm font-medium">AI Model</Label>
+                </div>
+                <div className="rounded-lg border border-border p-3 bg-muted/50">
+                  <p className="text-sm font-mono">google/gemini-3-flash-preview</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Snel en efficiënt model voor chat-interacties
+                  </p>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Streaming */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-primary" />
+                  <Label className="text-sm font-medium">Streaming</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="bg-green-500/10 text-green-700">Actief</Badge>
+                  <span className="text-xs text-muted-foreground">Antwoorden worden real-time gestreamd</span>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Edge function */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-primary" />
+                  <Label className="text-sm font-medium">Backend Functie</Label>
+                </div>
+                <div className="rounded-lg border border-border p-3 bg-muted/50">
+                  <p className="text-sm font-mono">onboarding-chat</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Verwerkt berichten en stuurt ze door naar de AI Gateway
+                  </p>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* System prompt */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-primary" />
+                  <Label className="text-sm font-medium">Systeemprompt</Label>
+                </div>
+                <div className="rounded-lg border border-border p-3 bg-muted/50">
+                  <ScrollArea className="max-h-[300px]">
+                    <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
+{`Je bent de APEX Tracker Onboarding Assistent. Je helpt taxi-exploitanten in Vlaanderen om hun account in te stellen en te verbinden met de Chiron API van de Vlaamse Overheid.
+
+KENNISGEBIEDEN:
+1. Chiron API Setup (credentials, test/productie omgeving)
+2. Onboarding Stappen (6 stappen: bedrijf, API, abonnement, voertuigen, personeel, activeren)
+3. Documenten (exploitatievergunning, keuringsbewijs, rijbewijs, bestuurderspas)
+4. Troubleshooting (ongeldige credentials, verbindingsfouten)
+5. Driver App (inloggen, ritten registreren, offline modus)
+
+STIJL:
+- Antwoord altijd in het Nederlands
+- Kort en bondig (max 3 paragrafen)
+- Bulletpoints voor stappen en lijsten
+- Vriendelijk, behulpzaam en geduldig`}
+                    </p>
+                  </ScrollArea>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  De volledige prompt bevat ook dynamische context per bedrijf (naam, KBO, huidige stap, etc.)
+                </p>
+              </div>
+
+              <Separator />
+
+              {/* Features */}
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Functies</Label>
+                <div className="space-y-2">
+                  {[
+                    { label: 'Contextbewust', desc: 'Past antwoorden aan op basis van bedrijfsgegevens en huidige stap' },
+                    { label: 'Meertalig', desc: 'Standaard Nederlands, past zich aan de gebruiker aan' },
+                    { label: 'Rate limiting', desc: 'Bescherming tegen overmatig gebruik (429/402 afhandeling)' },
+                    { label: 'Admin interventie', desc: 'Admin kan handmatig antwoorden in gesprekken' },
+                  ].map((feature) => (
+                    <div key={feature.label} className="flex items-start gap-2 rounded-lg border border-border p-2.5">
+                      <Badge variant="outline" className="text-xs mt-0.5 shrink-0">{feature.label}</Badge>
+                      <span className="text-xs text-muted-foreground">{feature.desc}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
 
       {/* Stat cards */}
