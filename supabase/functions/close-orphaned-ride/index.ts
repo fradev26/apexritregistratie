@@ -226,7 +226,7 @@ serve(async (req) => {
         ? 'https://mow.api.vlaanderen.be/chiron/taxirit'
         : 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
 
-      const response = await fetch(apiUrl, {
+      const response = await fetchWithRetry(apiUrl, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${accessToken}`,
