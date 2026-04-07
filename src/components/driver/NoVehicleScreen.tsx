@@ -3,7 +3,7 @@ import { Car, LogOut, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
-const WHATSAPP_NUMBER = "32495816006";
+const WHATSAPP_NUMBER = "32468350640";
 
 interface NoVehicleScreenProps {
   onLogout: () => void;
