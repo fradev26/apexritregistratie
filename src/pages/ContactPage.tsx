@@ -109,12 +109,12 @@ const ContactPage = () => {
       />
       <ContactPageSchema
         url="https://apextracker.be/contact"
-        telephone="+32 (0)2 123 45 67"
-        email="support@apextracker.be"
+        telephone="+32 468 35 06 40"
+        email="taxi@frades.be"
         address={{
           streetAddress: "België",
-          addressLocality: "Brussel",
-          postalCode: "1000",
+          addressLocality: "Gent",
+          postalCode: "9000",
           addressCountry: "BE",
         }}
       />
@@ -156,7 +156,7 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">{t('contact.info.email')}</h3>
-                    <p className="text-sm text-muted-foreground">support@apextracker.be</p>
+                    <p className="text-sm text-muted-foreground">taxi@frades.be</p>
                   </div>
                 </CardContent>
               </Card>
@@ -168,7 +168,7 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">{t('contact.info.phone')}</h3>
-                    <p className="text-sm text-muted-foreground">+32 (0)2 123 45 67</p>
+                    <p className="text-sm text-muted-foreground">0468 35 06 40</p>
                     <p className="text-xs text-muted-foreground mt-1">{t('contact.info.hours')}</p>
                   </div>
                 </CardContent>

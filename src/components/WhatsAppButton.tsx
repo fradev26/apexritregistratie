@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 
-const WHATSAPP_NUMBER = "32495816006";
+const WHATSAPP_NUMBER = "32468350640";
 const DEFAULT_MESSAGE = "Hallo! Ik heb een vraag over APEX Tracker.";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
