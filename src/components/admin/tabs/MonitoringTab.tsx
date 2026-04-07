@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ShieldCheck, Bug } from 'lucide-react';
+import { ShieldCheck, Bug, Plug } from 'lucide-react';
 import { ComplianceTab } from './ComplianceTab';
 import { ErrorLogsTab } from './ErrorLogsTab';
+import { ApiInsightsTab } from './ApiInsightsTab';
 
 export function MonitoringTab() {
   const [activeSubTab, setActiveSubTab] = useState('compliance');
