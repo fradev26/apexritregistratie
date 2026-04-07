@@ -112,7 +112,7 @@ serve(async (req: Request): Promise<Response> => {
                 <p style="color: #854d0e; font-size: 14px; margin: 0; line-height: 1.6;">
                   Ons team staat klaar om u te helpen met de setup. 
                   <a href="${appUrl}/contact" style="color: #3b82f6; text-decoration: underline;">Neem contact op</a> 
-                  of bel ons op <strong>+32 495 81 60 06</strong>.
+                  of bel ons op <strong>0468 35 06 40</strong>.
                 </p>
               </div>
               
