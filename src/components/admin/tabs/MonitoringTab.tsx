@@ -15,7 +15,7 @@ export function MonitoringTab() {
           <ShieldCheck className="h-6 w-6 text-primary" />
           Platform Monitoring
         </h2>
-        <p className="text-muted-foreground">Compliance, documenten en foutmeldingen in één overzicht</p>
+        <p className="text-muted-foreground">Compliance, foutmeldingen en API-activiteit in één overzicht</p>
       </div>
 
       <Tabs value={activeSubTab} onValueChange={setActiveSubTab}>
@@ -27,6 +27,10 @@ export function MonitoringTab() {
           <TabsTrigger value="errors" className="flex items-center gap-2">
             <Bug className="h-4 w-4" />
             Foutmeldingen
+          </TabsTrigger>
+          <TabsTrigger value="api" className="flex items-center gap-2">
+            <Plug className="h-4 w-4" />
+            API Insights
           </TabsTrigger>
         </TabsList>
 
