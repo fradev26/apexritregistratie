@@ -5,14 +5,14 @@ import {
   LayoutDashboard, 
   Building2, 
   ShieldCheck, 
-  MessageSquareQuote,
+  HelpCircle,
   LogOut
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { MonitoringTab } from './tabs/MonitoringTab';
-import { TestimonialsTab } from './tabs/TestimonialsTab';
+import { AdminHelpTab } from './tabs/AdminHelpTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
@@ -61,9 +61,9 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Monitoring</span>
             </TabsTrigger>
-            <TabsTrigger value="testimonials" className="flex items-center gap-2">
-              <MessageSquareQuote className="h-4 w-4" />
-              <span className="hidden sm:inline">Recensies</span>
+            <TabsTrigger value="help" className="flex items-center gap-2">
+              <HelpCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">Help</span>
             </TabsTrigger>
           </TabsList>
 
@@ -79,8 +79,8 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <MonitoringTab />
           </TabsContent>
 
-          <TabsContent value="testimonials">
-            <TestimonialsTab />
+          <TabsContent value="help">
+            <AdminHelpTab />
           </TabsContent>
         </Tabs>
       </main>
