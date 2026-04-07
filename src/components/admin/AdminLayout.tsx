@@ -6,15 +6,13 @@ import {
   Building2, 
   ShieldCheck, 
   MessageSquareQuote,
-  Bug,
   LogOut
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
-import { ComplianceTab } from './tabs/ComplianceTab';
+import { MonitoringTab } from './tabs/MonitoringTab';
 import { TestimonialsTab } from './tabs/TestimonialsTab';
-import { ErrorLogsTab } from './tabs/ErrorLogsTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
