@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ShieldCheck, Bug } from 'lucide-react';
+import { ShieldCheck, Bug, Plug } from 'lucide-react';
 import { ComplianceTab } from './ComplianceTab';
 import { ErrorLogsTab } from './ErrorLogsTab';
+import { ApiInsightsTab } from './ApiInsightsTab';
 
 export function MonitoringTab() {
   const [activeSubTab, setActiveSubTab] = useState('compliance');
@@ -14,7 +15,7 @@ export function MonitoringTab() {
           <ShieldCheck className="h-6 w-6 text-primary" />
           Platform Monitoring
         </h2>
-        <p className="text-muted-foreground">Compliance, documenten en foutmeldingen in één overzicht</p>
+        <p className="text-muted-foreground">Compliance, foutmeldingen en API-activiteit in één overzicht</p>
       </div>
 
       <Tabs value={activeSubTab} onValueChange={setActiveSubTab}>
@@ -27,6 +28,10 @@ export function MonitoringTab() {
             <Bug className="h-4 w-4" />
             Foutmeldingen
           </TabsTrigger>
+          <TabsTrigger value="api" className="flex items-center gap-2">
+            <Plug className="h-4 w-4" />
+            API Insights
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="compliance">
@@ -35,6 +40,10 @@ export function MonitoringTab() {
 
         <TabsContent value="errors">
           <ErrorLogsTab />
+        </TabsContent>
+
+        <TabsContent value="api">
+          <ApiInsightsTab />
         </TabsContent>
       </Tabs>
     </div>
