@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { 
   LayoutDashboard, 
   Building2, 
-  FileText, 
   ShieldCheck, 
   MessageSquareQuote,
   Bug,
