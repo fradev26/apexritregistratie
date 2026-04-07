@@ -1,0 +1,3 @@
+UPDATE client_error_logs SET resolved = true, resolved_at = now(), admin_notes = 'Auto-resolved: error filtering added in errorLogger.ts' WHERE resolved = false AND error_message IN ('API Error: POST /auth/v1/token → 400', 'Edge Function Error: POST /functions/v1/validate-api-credentials → 400');
+
+UPDATE client_error_logs SET resolved = true, resolved_at = now(), admin_notes = 'Auto-resolved: InstallAppBanner reference fixed' WHERE resolved = false AND error_message ILIKE '%InstallAppBanner%';
