@@ -447,7 +447,7 @@ serve(async (req) => {
 
     console.log('Sending to Chiron:', JSON.stringify(chironPayload));
 
-    const response = await fetch(apiUrl, {
+    const response = await fetchWithRetry(apiUrl, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${accessToken}`,
