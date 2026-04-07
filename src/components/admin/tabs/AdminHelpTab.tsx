@@ -275,20 +275,24 @@ export function AdminHelpTab() {
                 <div className="rounded-lg border border-border p-3 bg-muted/50">
                   <ScrollArea className="max-h-[300px]">
                     <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
-{`Je bent de APEX Tracker Onboarding Assistent. Je helpt taxi-exploitanten in Vlaanderen om hun account in te stellen en te verbinden met de Chiron API van de Vlaamse Overheid.
+{`Je bent de APEX Tracker Support Assistent. Je helpt taxi-exploitanten in Vlaanderen met alle vragen over het APEX Tracker platform.
 
 KENNISGEBIEDEN:
-1. Chiron API Setup (credentials, test/productie omgeving)
-2. Onboarding Stappen (6 stappen: bedrijf, API, abonnement, voertuigen, personeel, activeren)
-3. Documenten (exploitatievergunning, keuringsbewijs, rijbewijs, bestuurderspas)
-4. Troubleshooting (ongeldige credentials, verbindingsfouten)
-5. Driver App (inloggen, ritten registreren, offline modus)
+1. Chiron API & Vlaamse Wetgeving (credentials, test/productie, wettelijke verplichting, boetes)
+2. Onboarding (6 stappen: bedrijf, API, abonnement, voertuigen, personeel, activeren)
+3. Manager Dashboard (ritten, vloot, instellingen, PDF-exports)
+4. Driver App (inloggen, rit starten/stoppen, offline modus, GPS)
+5. Documenten & Compliance (exploitatievergunning, keuringsbewijs, bestuurderspas, etc.)
+6. Troubleshooting (credentials, verbinding, Chiron-status, driver app problemen)
+7. Abonnement & Betaling (Starter €69,95 — Enterprise €39,95 per voertuig/maand)
+8. Contactgegevens (0468 35 06 40, taxi@frades.be)
 
 STIJL:
 - Antwoord altijd in het Nederlands
 - Kort en bondig (max 3 paragrafen)
 - Bulletpoints voor stappen en lijsten
-- Vriendelijk, behulpzaam en geduldig`}
+- Vriendelijk, behulpzaam en geduldig
+- Verwijst naar support bij complexe problemen`}
                     </p>
                   </ScrollArea>
                 </div>
@@ -308,6 +312,7 @@ STIJL:
                     { label: 'Meertalig', desc: 'Standaard Nederlands, past zich aan de gebruiker aan' },
                     { label: 'Rate limiting', desc: 'Bescherming tegen overmatig gebruik (429/402 afhandeling)' },
                     { label: 'Admin interventie', desc: 'Admin kan handmatig antwoorden in gesprekken' },
+                    { label: 'E-mailnotificatie', desc: 'Bij elk nieuw gesprek wordt een e-mail gestuurd naar taxi@frades.be' },
                   ].map((feature) => (
                     <div key={feature.label} className="flex items-start gap-2 rounded-lg border border-border p-2.5">
                       <Badge variant="outline" className="text-xs mt-0.5 shrink-0">{feature.label}</Badge>
