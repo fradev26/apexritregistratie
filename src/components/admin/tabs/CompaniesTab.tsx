@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { format, subDays } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { 
   Building2, 
@@ -15,15 +15,20 @@ import {
   Route,
   Trash2,
   AlertTriangle,
-  PlayCircle
+  PlayCircle,
+  ExternalLink,
+  Key,
+  StickyNote,
+  Filter
 } from 'lucide-react';
 import { ChironTestPhaseSection } from './ChironTestPhaseSection';
 import { AdminCompanyOnboardingView } from '../AdminCompanyOnboardingView';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Table,
   TableBody,
@@ -50,6 +55,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -66,17 +78,25 @@ interface Company {
   onboarding_completed_at: string | null;
   selected_plan_id: string | null;
   created_at: string;
-  vehicles_count?: number;
-  drivers_count?: number;
-  rides_count?: number;
-  has_api?: boolean;
+  admin_verification_status: string | null;
+  admin_notes: string | null;
+  vehicles_count: number;
+  drivers_count: number;
+  rides_count: number;
+  has_api: boolean;
 }
+
+type VerificationFilter = 'all' | 'pending' | 'verified' | 'flagged' | 'recent';
 
 export function CompaniesTab() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [verificationFilter, setVerificationFilter] = useState<VerificationFilter>('all');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
   const [showOnboardingView, setShowOnboardingView] = useState(false);
+  const [showNotesDialog, setShowNotesDialog] = useState(false);
+  const [notesCompanyId, setNotesCompanyId] = useState<string | null>(null);
+  const [notes, setNotes] = useState('');
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
   const [showFirstConfirm, setShowFirstConfirm] = useState(false);
   const [showSecondConfirm, setShowSecondConfirm] = useState(false);
@@ -87,7 +107,6 @@ export function CompaniesTab() {
   const { data: companies = [], isLoading } = useQuery({
     queryKey: ['admin-companies'],
     queryFn: async (): Promise<Company[]> => {
-      // Fetch companies with related counts
       const { data: companiesData, error: companiesError } = await supabase
         .from('companies')
         .select('*')
@@ -95,7 +114,6 @@ export function CompaniesTab() {
 
       if (companiesError) throw companiesError;
 
-      // Get counts for each company
       const companiesWithCounts = await Promise.all(
         (companiesData || []).map(async (company) => {
           const [vehicles, drivers, rides, api] = await Promise.all([
@@ -106,7 +124,19 @@ export function CompaniesTab() {
           ]);
 
           return {
-            ...company,
+            id: company.id,
+            name: company.name,
+            kbo_number: company.kbo_number,
+            btw_number: company.btw_number,
+            contact_email: company.contact_email,
+            contact_phone: company.contact_phone,
+            status: company.status,
+            onboarding_step: company.onboarding_step,
+            onboarding_completed_at: company.onboarding_completed_at,
+            selected_plan_id: company.selected_plan_id,
+            created_at: company.created_at,
+            admin_verification_status: company.admin_verification_status,
+            admin_notes: company.admin_notes,
             vehicles_count: vehicles.count || 0,
             drivers_count: drivers.count || 0,
             rides_count: rides.count || 0,
@@ -119,11 +149,28 @@ export function CompaniesTab() {
     },
   });
 
-  const filteredCompanies = companies.filter(company =>
-    company.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    company.kbo_number.includes(searchQuery) ||
-    company.contact_email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Filters
+  const thirtyDaysAgo = subDays(new Date(), 30);
+
+  const filteredCompanies = companies
+    .filter(c =>
+      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.kbo_number.includes(searchQuery) ||
+      c.contact_email.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .filter(c => {
+      switch (verificationFilter) {
+        case 'pending': return !c.admin_verification_status || c.admin_verification_status === 'pending';
+        case 'verified': return c.admin_verification_status === 'verified';
+        case 'flagged': return c.admin_verification_status === 'flagged';
+        case 'recent': return new Date(c.created_at) >= thirtyDaysAgo;
+        default: return true;
+      }
+    });
+
+  // Stats
+  const newCount = companies.filter(c => new Date(c.created_at) >= thirtyDaysAgo && (!c.admin_verification_status || c.admin_verification_status === 'pending')).length;
+  const flaggedCount = companies.filter(c => c.admin_verification_status === 'flagged').length;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -138,103 +185,83 @@ export function CompaniesTab() {
     }
   };
 
+  const getVerificationBadge = (status: string | null) => {
+    switch (status) {
+      case 'verified':
+        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20"><CheckCircle className="h-3 w-3 mr-1" /> Geverifieerd</Badge>;
+      case 'flagged':
+        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20"><AlertTriangle className="h-3 w-3 mr-1" /> Probleem</Badge>;
+      default:
+        return <Badge variant="outline" className="text-yellow-600 border-yellow-500/50"><Clock className="h-3 w-3 mr-1" /> Nieuw</Badge>;
+    }
+  };
+
   const getOnboardingProgress = (company: Company) => {
     if (company.onboarding_completed_at) return 100;
-    // 4 onboarding steps: Company, Subscription, Fleet, API
     return Math.round(((company.onboarding_step || 1) / 4) * 100);
   };
 
+  // Verification status mutation
+  const updateVerification = useMutation({
+    mutationFn: async ({ companyId, status, notes: adminNotes }: { companyId: string; status?: string; notes?: string }) => {
+      const updateData: Record<string, string> = {};
+      if (status !== undefined) updateData.admin_verification_status = status;
+      if (adminNotes !== undefined) updateData.admin_notes = adminNotes;
+
+      const { error } = await supabase
+        .from('companies')
+        .update(updateData)
+        .eq('id', companyId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-companies'] });
+      toast.success('Bedrijf bijgewerkt');
+    },
+    onError: (error) => {
+      console.error('Error updating company:', error);
+      toast.error('Fout bij bijwerken bedrijf');
+    },
+  });
+
+  // Delete mutation
   const deleteCompanyMutation = useMutation({
     mutationFn: async (companyId: string) => {
-      // Delete in order: rides -> assignments -> driver_documents -> drivers -> 
-      // vehicle_documents -> vehicles -> company_documents -> company_api_credentials -> company
-      const { error: ridesError } = await supabase
-        .from('rides')
-        .delete()
-        .eq('company_id', companyId);
+      const { error: ridesError } = await supabase.from('rides').delete().eq('company_id', companyId);
       if (ridesError) throw new Error(`Fout bij verwijderen ritten: ${ridesError.message}`);
 
-      // Get driver IDs to delete their documents
-      const { data: drivers } = await supabase
-        .from('drivers')
-        .select('id')
-        .eq('company_id', companyId);
-      
+      const { data: drivers } = await supabase.from('drivers').select('id').eq('company_id', companyId);
       if (drivers && drivers.length > 0) {
         const driverIds = drivers.map(d => d.id);
-        
-        // Delete assignments
-        const { error: assignmentsError } = await supabase
-          .from('assignments')
-          .delete()
-          .in('driver_id', driverIds);
+        const { error: assignmentsError } = await supabase.from('assignments').delete().in('driver_id', driverIds);
         if (assignmentsError) throw new Error(`Fout bij verwijderen toewijzingen: ${assignmentsError.message}`);
-
-        // Delete driver documents
-        const { error: driverDocsError } = await supabase
-          .from('driver_documents')
-          .delete()
-          .in('driver_id', driverIds);
+        const { error: driverDocsError } = await supabase.from('driver_documents').delete().in('driver_id', driverIds);
         if (driverDocsError) throw new Error(`Fout bij verwijderen chauffeur documenten: ${driverDocsError.message}`);
       }
 
-      // Delete drivers
-      const { error: driversError } = await supabase
-        .from('drivers')
-        .delete()
-        .eq('company_id', companyId);
+      const { error: driversError } = await supabase.from('drivers').delete().eq('company_id', companyId);
       if (driversError) throw new Error(`Fout bij verwijderen chauffeurs: ${driversError.message}`);
 
-      // Get vehicle IDs to delete their documents
-      const { data: vehicles } = await supabase
-        .from('vehicles')
-        .select('id')
-        .eq('company_id', companyId);
-      
+      const { data: vehicles } = await supabase.from('vehicles').select('id').eq('company_id', companyId);
       if (vehicles && vehicles.length > 0) {
         const vehicleIds = vehicles.map(v => v.id);
-        
-        // Delete vehicle documents
-        const { error: vehicleDocsError } = await supabase
-          .from('vehicle_documents')
-          .delete()
-          .in('vehicle_id', vehicleIds);
+        const { error: vehicleDocsError } = await supabase.from('vehicle_documents').delete().in('vehicle_id', vehicleIds);
         if (vehicleDocsError) throw new Error(`Fout bij verwijderen voertuig documenten: ${vehicleDocsError.message}`);
       }
 
-      // Delete vehicles
-      const { error: vehiclesError } = await supabase
-        .from('vehicles')
-        .delete()
-        .eq('company_id', companyId);
+      const { error: vehiclesError } = await supabase.from('vehicles').delete().eq('company_id', companyId);
       if (vehiclesError) throw new Error(`Fout bij verwijderen voertuigen: ${vehiclesError.message}`);
 
-      // Delete company documents
-      const { error: companyDocsError } = await supabase
-        .from('company_documents')
-        .delete()
-        .eq('company_id', companyId);
+      const { error: companyDocsError } = await supabase.from('company_documents').delete().eq('company_id', companyId);
       if (companyDocsError) throw new Error(`Fout bij verwijderen bedrijfsdocumenten: ${companyDocsError.message}`);
 
-      // Delete API credentials
-      const { error: apiError } = await supabase
-        .from('company_api_credentials')
-        .delete()
-        .eq('company_id', companyId);
+      const { error: apiError } = await supabase.from('company_api_credentials').delete().eq('company_id', companyId);
       if (apiError) throw new Error(`Fout bij verwijderen API credentials: ${apiError.message}`);
 
-      // Delete user_roles for this company
-      const { error: rolesError } = await supabase
-        .from('user_roles')
-        .delete()
-        .eq('company_id', companyId);
+      const { error: rolesError } = await supabase.from('user_roles').delete().eq('company_id', companyId);
       if (rolesError) throw new Error(`Fout bij verwijderen gebruikersrollen: ${rolesError.message}`);
 
-      // Finally, delete the company
-      const { error: companyError } = await supabase
-        .from('companies')
-        .delete()
-        .eq('id', companyId);
+      const { error: companyError } = await supabase.from('companies').delete().eq('id', companyId);
       if (companyError) throw new Error(`Fout bij verwijderen bedrijf: ${companyError.message}`);
     },
     onSuccess: () => {
@@ -273,6 +300,22 @@ export function CompaniesTab() {
     setDeleteConfirmText('');
   };
 
+  const openKboSearch = (kboNumber: string) => {
+    window.open(
+      `https://kbopub.economie.fgov.be/kbopub/zoeknummerform.html?nummer=${kboNumber}`,
+      '_blank'
+    );
+  };
+
+  const handleSaveNotes = async () => {
+    if (notesCompanyId) {
+      await updateVerification.mutateAsync({ companyId: notesCompanyId, notes });
+      setShowNotesDialog(false);
+      setNotes('');
+      setNotesCompanyId(null);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -286,24 +329,39 @@ export function CompaniesTab() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold text-foreground">Bedrijven Overzicht</h2>
-        <p className="text-muted-foreground">Beheer alle geregistreerde bedrijven</p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-foreground">Bedrijven Overzicht</h2>
+          <p className="text-muted-foreground">Beheer alle geregistreerde bedrijven en verificatie</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Zoek op naam, KBO of email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select value={verificationFilter} onValueChange={(v) => setVerificationFilter(v as VerificationFilter)}>
+            <SelectTrigger className="w-[150px]">
+              <Filter className="h-4 w-4 mr-1" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Alle</SelectItem>
+              <SelectItem value="recent">Nieuw (30d)</SelectItem>
+              <SelectItem value="pending">Te verifiëren</SelectItem>
+              <SelectItem value="verified">Geverifieerd</SelectItem>
+              <SelectItem value="flagged">Geflagd</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Zoek op naam, KBO of email..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9"
-        />
-      </div>
-
-      {/* Stats Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-muted-foreground">Totaal</p>
@@ -328,6 +386,24 @@ export function CompaniesTab() {
             <p className="text-2xl font-bold">{companies.filter(c => c.onboarding_completed_at).length}</p>
           </CardContent>
         </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-1">
+              <Clock className="h-4 w-4 text-yellow-600" />
+              <p className="text-sm text-muted-foreground">Nieuw (30d)</p>
+            </div>
+            <p className="text-2xl font-bold">{newCount}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-1">
+              <AlertTriangle className="h-4 w-4 text-red-600" />
+              <p className="text-sm text-muted-foreground">Geflagd</p>
+            </div>
+            <p className="text-2xl font-bold">{flaggedCount}</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Companies Table */}
@@ -339,88 +415,147 @@ export function CompaniesTab() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Bedrijf</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Onboarding</TableHead>
-                <TableHead>API</TableHead>
-                <TableHead className="text-center">Voertuigen</TableHead>
-                <TableHead className="text-center">Chauffeurs</TableHead>
-                <TableHead className="text-center">Ritten</TableHead>
-                <TableHead className="text-right">Acties</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredCompanies.map((company) => (
-                <TableRow key={company.id}>
-                  <TableCell>
-                    <div>
-                      <p className="font-medium">{company.name}</p>
-                      <p className="text-xs text-muted-foreground font-mono">{company.kbo_number}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell>{getStatusBadge(company.status)}</TableCell>
-                  <TableCell>
-                    <div className="w-24">
-                      <Progress value={getOnboardingProgress(company)} className="h-2" />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {company.onboarding_completed_at ? 'Voltooid' : `Stap ${company.onboarding_step || 1}/4`}
-                      </p>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {company.has_api ? (
-                      <Plug className="h-4 w-4 text-green-500" />
-                    ) : (
-                      <Plug className="h-4 w-4 text-muted-foreground" />
-                    )}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1">
-                      <Car className="h-3 w-3 text-muted-foreground" />
-                      {company.vehicles_count}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1">
-                      <Users className="h-3 w-3 text-muted-foreground" />
-                      {company.drivers_count}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1">
-                      <Route className="h-3 w-3 text-muted-foreground" />
-                      {company.rides_count}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                        onClick={() => {
-                          setSelectedCompany(company);
-                          setShowDetailsDialog(true);
-                        }}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => handleDeleteClick(company)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Bedrijf</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Verificatie</TableHead>
+                  <TableHead>Onboarding</TableHead>
+                  <TableHead>API</TableHead>
+                  <TableHead className="text-center">V / C / R</TableHead>
+                  <TableHead>Geregistreerd</TableHead>
+                  <TableHead className="text-right">Acties</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredCompanies.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                      {searchQuery || verificationFilter !== 'all' ? 'Geen bedrijven gevonden' : 'Nog geen bedrijven'}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredCompanies.map((company) => (
+                    <TableRow key={company.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{company.name}</p>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="font-mono text-xs p-0 h-auto hover:bg-transparent hover:text-primary text-muted-foreground"
+                            onClick={() => openKboSearch(company.kbo_number)}
+                          >
+                            {company.kbo_number}
+                            <ExternalLink className="h-3 w-3 ml-1" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                      <TableCell>{getStatusBadge(company.status)}</TableCell>
+                      <TableCell>
+                        <Select
+                          value={company.admin_verification_status || 'pending'}
+                          onValueChange={(value) => updateVerification.mutate({ companyId: company.id, status: value })}
+                        >
+                          <SelectTrigger className="w-[140px] h-8">
+                            <SelectValue>
+                              {getVerificationBadge(company.admin_verification_status)}
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">
+                              <div className="flex items-center gap-2">
+                                <Clock className="h-3 w-3 text-yellow-600" />
+                                Nieuw
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="verified">
+                              <div className="flex items-center gap-2">
+                                <CheckCircle className="h-3 w-3 text-green-600" />
+                                Geverifieerd
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="flagged">
+                              <div className="flex items-center gap-2">
+                                <AlertTriangle className="h-3 w-3 text-red-600" />
+                                Probleem
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell>
+                        <div className="w-24">
+                          <Progress value={getOnboardingProgress(company)} className="h-2" />
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {company.onboarding_completed_at ? 'Voltooid' : `Stap ${company.onboarding_step || 1}/4`}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {company.has_api ? (
+                          <Badge variant="outline" className="text-green-600 border-green-500/50">
+                            <Key className="h-3 w-3 mr-1" />
+                            Gekoppeld
+                          </Badge>
+                        ) : (
+                          <Plug className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-0.5"><Car className="h-3 w-3" />{company.vehicles_count}</span>
+                          <span className="flex items-center gap-0.5"><Users className="h-3 w-3" />{company.drivers_count}</span>
+                          <span className="flex items-center gap-0.5"><Route className="h-3 w-3" />{company.rides_count}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {format(new Date(company.created_at), 'dd MMM yyyy', { locale: nl })}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            title="Details"
+                            onClick={() => {
+                              setSelectedCompany(company);
+                              setShowDetailsDialog(true);
+                            }}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            title="Notities"
+                            onClick={() => {
+                              setNotesCompanyId(company.id);
+                              setNotes(company.admin_notes || '');
+                              setShowNotesDialog(true);
+                            }}
+                          >
+                            <StickyNote className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            title="Verwijderen"
+                            onClick={() => handleDeleteClick(company)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
@@ -432,7 +567,6 @@ export function CompaniesTab() {
           </DialogHeader>
           {selectedCompany && (
             <div className="space-y-6">
-              {/* Basic Info */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Bedrijfsnaam</p>
@@ -440,11 +574,22 @@ export function CompaniesTab() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Status</p>
-                  {getStatusBadge(selectedCompany.status)}
+                  <div className="flex items-center gap-2">
+                    {getStatusBadge(selectedCompany.status)}
+                    {getVerificationBadge(selectedCompany.admin_verification_status)}
+                  </div>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">KBO Nummer</p>
-                  <p className="font-mono">{selectedCompany.kbo_number}</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="font-mono p-0 h-auto hover:bg-transparent hover:text-primary"
+                    onClick={() => openKboSearch(selectedCompany.kbo_number)}
+                  >
+                    {selectedCompany.kbo_number}
+                    <ExternalLink className="h-3 w-3 ml-1" />
+                  </Button>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">BTW Nummer</p>
@@ -459,6 +604,14 @@ export function CompaniesTab() {
                   <p>{selectedCompany.contact_phone || '-'}</p>
                 </div>
               </div>
+
+              {/* Admin Notes */}
+              {selectedCompany.admin_notes && (
+                <div className="border-t pt-4">
+                  <p className="text-sm text-muted-foreground mb-1">Admin Notities</p>
+                  <p className="text-sm bg-muted/50 p-3 rounded-md">{selectedCompany.admin_notes}</p>
+                </div>
+              )}
 
               {/* Onboarding Progress */}
               <div className="border-t pt-4">
@@ -509,8 +662,8 @@ export function CompaniesTab() {
               </div>
 
               {/* Chiron Test Phase Section */}
-              <ChironTestPhaseSection 
-                companyId={selectedCompany.id} 
+              <ChironTestPhaseSection
+                companyId={selectedCompany.id}
                 companyName={selectedCompany.name}
               />
 
@@ -541,6 +694,35 @@ export function CompaniesTab() {
         </DialogContent>
       </Dialog>
 
+      {/* Notes Dialog */}
+      <Dialog open={showNotesDialog} onOpenChange={setShowNotesDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Admin Notities</DialogTitle>
+            <DialogDescription>
+              Voeg interne notities toe over dit bedrijf (bijv. KBO verificatie resultaat).
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            placeholder="Notities..."
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={4}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowNotesDialog(false)}>
+              Annuleren
+            </Button>
+            <Button
+              onClick={handleSaveNotes}
+              disabled={updateVerification.isPending}
+            >
+              Opslaan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* First Confirmation Dialog */}
       <AlertDialog open={showFirstConfirm} onOpenChange={setShowFirstConfirm}>
         <AlertDialogContent>
@@ -550,12 +732,8 @@ export function CompaniesTab() {
               Bedrijf verwijderen?
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-2">
-              <p>
-                Weet je zeker dat je <strong>{companyToDelete?.name}</strong> wilt verwijderen?
-              </p>
-              <p className="text-destructive font-medium">
-                Dit zal OOK alle gerelateerde data permanent verwijderen:
-              </p>
+              <p>Weet je zeker dat je <strong>{companyToDelete?.name}</strong> wilt verwijderen?</p>
+              <p className="text-destructive font-medium">Dit zal OOK alle gerelateerde data permanent verwijderen:</p>
               <ul className="list-disc list-inside text-sm space-y-1 ml-2">
                 <li>{companyToDelete?.vehicles_count || 0} voertuigen en hun documenten</li>
                 <li>{companyToDelete?.drivers_count || 0} chauffeurs en hun documenten</li>
@@ -577,7 +755,7 @@ export function CompaniesTab() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Second Confirmation Dialog - Type company name */}
+      {/* Second Confirmation Dialog */}
       <Dialog open={showSecondConfirm} onOpenChange={(open) => !open && handleCancelDelete()}>
         <DialogContent>
           <DialogHeader>
@@ -598,9 +776,7 @@ export function CompaniesTab() {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={handleCancelDelete}>
-              Annuleren
-            </Button>
+            <Button variant="outline" onClick={handleCancelDelete}>Annuleren</Button>
             <Button
               variant="destructive"
               disabled={deleteConfirmText !== companyToDelete?.name || deleteCompanyMutation.isPending}

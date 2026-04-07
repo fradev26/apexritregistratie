@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
-import { RegistrationsTab } from './tabs/RegistrationsTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { ComplianceTab } from './tabs/ComplianceTab';
 import { TestimonialsTab } from './tabs/TestimonialsTab';
