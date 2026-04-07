@@ -130,39 +130,17 @@ serve(async (req) => {
       return await checkSubscriptionForEmail(lookupEmail, !!company.is_internal, false, stripeKey, corsHeaders);
     }
 
-    // Normal flow: check for the authenticated user
-    const { data: company } = await supabaseClient
-      .from('companies')
-      .select('is_internal')
-      .eq('contact_email', userEmail)
-      .single();
-
-    if (company?.is_internal) {
-      logStep("Internal company detected", { email: userEmail });
-      return new Response(JSON.stringify({
-        subscribed: true,
-        tier_name: "Internal",
-        vehicle_count: 999,
-        subscription_end: null,
-        subscription_id: null,
-        product_id: null,
-        is_internal: true,
-        is_admin: false
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
-      });
-    }
-
-    // Check if user is a platform admin
-    const { data: adminRole } = await supabaseClient
+    // Normal flow: lookup role via user_roles table
+    const { data: userRole } = await supabaseClient
       .from('user_roles')
-      .select('role')
+      .select('role, company_id')
       .eq('user_id', userId)
-      .eq('role', 'platform_admin')
       .maybeSingle();
 
-    if (adminRole) {
+    logStep("User role lookup", { role: userRole?.role, companyId: userRole?.company_id });
+
+    // Platform admin
+    if (userRole?.role === 'platform_admin') {
       logStep("Platform admin detected", { email: userEmail });
       return new Response(JSON.stringify({
         subscribed: true,
@@ -179,7 +157,42 @@ serve(async (req) => {
       });
     }
 
-    return await checkSubscriptionForEmail(userEmail, false, false, stripeKey, corsHeaders);
+    // Company manager - lookup company by ID
+    if (userRole?.role === 'company_manager' && userRole.company_id) {
+      const { data: company } = await supabaseClient
+        .from('companies')
+        .select('is_internal')
+        .eq('id', userRole.company_id)
+        .single();
+
+      if (company?.is_internal) {
+        logStep("Internal company detected via user_roles", { email: userEmail, companyId: userRole.company_id });
+        return new Response(JSON.stringify({
+          subscribed: true,
+          tier_name: "Internal",
+          vehicle_count: 999,
+          subscription_end: null,
+          subscription_id: null,
+          product_id: null,
+          is_internal: true,
+          is_admin: false
+        }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
+
+      // Use auth email for Stripe lookup (matches create-checkout flow)
+      logStep("Company manager - checking Stripe", { email: userEmail, companyId: userRole.company_id });
+      return await checkSubscriptionForEmail(userEmail, false, false, stripeKey, corsHeaders);
+    }
+
+    // Driver or other role - no subscription needed
+    logStep("No subscription role found", { role: userRole?.role });
+    return new Response(JSON.stringify({ subscribed: false }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     logStep("ERROR", { message: errorMessage });
