@@ -275,8 +275,7 @@ export function useAdminTestimonials() {
 
       if (error) throw error;
       if (!data) return null;
-      }
-      return data?.value as { platform: string; config: string } | null;
+      return data.value as { platform: string; config: string } | null;
     },
   });
 
