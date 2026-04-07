@@ -312,6 +312,7 @@ STIJL:
                     { label: 'Meertalig', desc: 'Standaard Nederlands, past zich aan de gebruiker aan' },
                     { label: 'Rate limiting', desc: 'Bescherming tegen overmatig gebruik (429/402 afhandeling)' },
                     { label: 'Admin interventie', desc: 'Admin kan handmatig antwoorden in gesprekken' },
+                    { label: 'E-mailnotificatie', desc: 'Bij elk nieuw gesprek wordt een e-mail gestuurd naar taxi@frades.be' },
                   ].map((feature) => (
                     <div key={feature.label} className="flex items-start gap-2 rounded-lg border border-border p-2.5">
                       <Badge variant="outline" className="text-xs mt-0.5 shrink-0">{feature.label}</Badge>
