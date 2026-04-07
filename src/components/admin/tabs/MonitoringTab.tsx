@@ -41,6 +41,10 @@ export function MonitoringTab() {
         <TabsContent value="errors">
           <ErrorLogsTab />
         </TabsContent>
+
+        <TabsContent value="api">
+          <ApiInsightsTab />
+        </TabsContent>
       </Tabs>
     </div>
   );
