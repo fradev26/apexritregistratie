@@ -1,55 +1,42 @@
 
 
-# Plan: Merge "Registraties" en "Bedrijven" tabs tot één "Bedrijven" tab
+# Plan: Merge "Compliance" en "Fouten" tabs tot een "Monitoring" tab
 
 ## Huidige situatie
 
-Er zijn twee aparte tabs in het Admin Dashboard die overlappende data tonen:
+- **Compliance tab**: Verlopende documenten, inactieve accounts, API-problemen. Drie stat cards + drie tabellen.
+- **Fouten tab**: Client error logs met resolve/delete/notes, severity filtering, ErrorLogsStats component. Expandable error details.
 
-- **Registraties tab** (`RegistrationsTab.tsx`): Toont bedrijven uit de `companies` tabel (via `useCompanyMonitoring` hook), gefilterd op de laatste 30 dagen. Biedt verificatiestatus-beheer (Nieuw/Geverifieerd/Probleem), KBO-link, admin-notities, en API-status badges. Heeft 3 stat cards (Nieuw, Geverifieerd, Geflagd).
+Beide gaan over platform-gezondheid en monitoring — logisch om samen te voegen.
 
-- **Bedrijven tab** (`CompaniesTab.tsx`): Toont alle bedrijven met voertuig/chauffeur/ritten-counts, onboarding-voortgang, status, API-koppeling, detail-dialog met Chiron test phase, onboarding preview, en bedrijf-verwijdering (dubbele bevestiging).
+## Nieuwe structuur: "Monitoring" tab
 
-Beide tabs gebruiken dezelfde `companies` tabel, dezelfde zoekfunctionaliteit, en tonen grotendeels dezelfde bedrijfsdata.
+Eén tab met interne sub-tabs (of accordion/secties):
 
-## Wat verandert
+### Layout
+Bovenaan: samengevoegde stat cards in 1 rij (6 kaarten):
+- Verlopen documenten | Binnenkort verlopend | Inactieve accounts | API-problemen | Onopgeloste fouten | Kritieke fouten
 
-Eén nieuwe "Bedrijven" tab die alle functionaliteit combineert:
+Daaronder: twee secties via interne sub-tabs:
+1. **Compliance** — verlopende documenten tabel, inactieve accounts tabel, API-problemen tabel (huidige ComplianceTab inhoud)
+2. **Foutmeldingen** — error logs lijst met resolve/delete/notes, toon/verberg opgeloste, ErrorLogsStats (huidige ErrorLogsTab inhoud)
 
-### 1. Samengevoegde data-hook
-- Eén query die alle velden ophaalt: bedrijfsinfo, verificatiestatus, admin_notes, voertuig/chauffeur/ritten-counts, API-status
-- Vervangt zowel `useCompanyMonitoring` als de inline query in `CompaniesTab`
-
-### 2. Samengevoegde stat cards (1 rij, 5-6 kaarten)
-- Totaal bedrijven | Actief | Met API | Onboarding voltooid | Nieuw (30d) | Geflagd
-
-### 3. Eén tabel met alle kolommen
-- Bedrijf (naam + KBO-link)
-- Status (active/draft/suspended)
-- Verificatie (Nieuw/Geverifieerd/Probleem — inline dropdown)
-- Onboarding (progress bar)
-- API
-- Voertuigen / Chauffeurs / Ritten
-- Acties: Details-knop, Notities-knop, Verwijder-knop
-
-### 4. Detail-dialog behoudt alles uit CompaniesTab
-- Bedrijfsinfo, onboarding progress, stats, Chiron test phase, onboarding preview, verwijder-actie
-
-### 5. Notities-dialog blijft beschikbaar (uit RegistrationsTab)
-
-### 6. Filter/sort opties
-- Bestaande zoekbalk
-- Optioneel: filter-dropdown op verificatiestatus of "alleen recent"
-
-## Technische wijzigingen
+### Technische wijzigingen
 
 | Bestand | Actie |
 |---|---|
-| `src/components/admin/tabs/CompaniesTab.tsx` | Herschrijven: merge alle functionaliteit van beide tabs |
-| `src/components/admin/tabs/RegistrationsTab.tsx` | Verwijderen |
-| `src/hooks/useCompanyMonitoring.ts` | Verwijderen (logica verplaatst naar CompaniesTab inline query) |
-| `src/components/admin/AdminLayout.tsx` | Tab "Registraties" verwijderen, TabsList van 6 → 5 kolommen |
+| `src/components/admin/tabs/MonitoringTab.tsx` | **Nieuw** — wrapper met stat cards + interne Tabs voor Compliance en Foutmeldingen |
+| `src/components/admin/tabs/ComplianceTab.tsx` | **Behouden** als sub-component (header/stat cards verwijderen, alleen tabellen exporteren) |
+| `src/components/admin/tabs/ErrorLogsTab.tsx` | **Behouden** als sub-component (header verwijderen, stats naar parent verplaatsen) |
+| `src/components/admin/AdminLayout.tsx` | Tab "Compliance" en "Fouten" vervangen door één "Monitoring" tab, grid-cols-5 → grid-cols-4 |
 
-## Geen database-wijzigingen nodig
-Beide tabs lezen dezelfde `companies` tabel. Alle velden (admin_verification_status, admin_notes, etc.) bestaan al.
+### Aanpak
+1. Maak `MonitoringTab.tsx` die beide sub-componenten importeert
+2. Refactor `ComplianceTab` — verwijder header en stat cards, laat die aan parent over (of laat embedded, eenvoudiger)
+3. Refactor `ErrorLogsTab` — idem
+4. Update `AdminLayout.tsx` — vervang 2 tabs door 1 "Monitoring" tab met `ShieldCheck` icoon
+
+Alternatief (eenvoudiger): `MonitoringTab` rendert gewoon `<ComplianceTab />` en `<ErrorLogsTab />` als interne tabs zonder ze te refactoren — elk behoudt eigen stat cards binnen hun sectie.
+
+### Geen database-wijzigingen nodig
 
