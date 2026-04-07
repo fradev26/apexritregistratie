@@ -161,7 +161,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Send notification email to APEX Tracker team
     const notificationResponse = await resend.emails.send({
       from: "APEX Tracker <noreply@apextracker.be>",
-      to: ["noreply@apextracker.be"],
+      to: ["taxi@frades.be"],
       reply_to: email,
       subject: `Nieuw contactformulier: ${safeSubject}`,
       html: `
