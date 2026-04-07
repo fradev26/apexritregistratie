@@ -48,7 +48,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -57,17 +57,13 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
               <Building2 className="h-4 w-4" />
               <span className="hidden sm:inline">Bedrijven</span>
             </TabsTrigger>
-            <TabsTrigger value="compliance" className="flex items-center gap-2">
+            <TabsTrigger value="monitoring" className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4" />
-              <span className="hidden sm:inline">Compliance</span>
+              <span className="hidden sm:inline">Monitoring</span>
             </TabsTrigger>
             <TabsTrigger value="testimonials" className="flex items-center gap-2">
               <MessageSquareQuote className="h-4 w-4" />
               <span className="hidden sm:inline">Recensies</span>
-            </TabsTrigger>
-            <TabsTrigger value="errors" className="flex items-center gap-2">
-              <Bug className="h-4 w-4" />
-              <span className="hidden sm:inline">Fouten</span>
             </TabsTrigger>
           </TabsList>
 
@@ -79,16 +75,12 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <CompaniesTab />
           </TabsContent>
 
-          <TabsContent value="compliance">
-            <ComplianceTab />
+          <TabsContent value="monitoring">
+            <MonitoringTab />
           </TabsContent>
 
           <TabsContent value="testimonials">
             <TestimonialsTab />
-          </TabsContent>
-
-          <TabsContent value="errors">
-            <ErrorLogsTab />
           </TabsContent>
         </Tabs>
       </main>
