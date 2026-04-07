@@ -94,6 +94,17 @@ function initNetworkErrorLogging() {
           errorBody = text.slice(0, 1000);
         } catch { /* ignore */ }
 
+        // Skip expected user-caused errors that are not system issues
+        const isAuthEndpoint = pathSegment.startsWith('/auth/v1/token') || pathSegment.startsWith('/auth/v1/signup');
+        const isValidationFunction = pathSegment.includes('validate-api-credentials');
+
+        if (response.status === 400 && (isAuthEndpoint || isValidationFunction)) {
+          return response;
+        }
+        if (response.status === 422 && isAuthEndpoint) {
+          return response;
+        }
+
         const apiType = isEdgeFunction ? 'Edge Function' : isRestApi ? 'Database Query' : 'API';
         const method = init?.method || (typeof input !== 'string' && 'method' in (input as Request) ? (input as Request).method : 'GET');
 
