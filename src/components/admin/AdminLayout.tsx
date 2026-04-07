@@ -61,9 +61,9 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Monitoring</span>
             </TabsTrigger>
-            <TabsTrigger value="testimonials" className="flex items-center gap-2">
-              <MessageSquareQuote className="h-4 w-4" />
-              <span className="hidden sm:inline">Recensies</span>
+            <TabsTrigger value="help" className="flex items-center gap-2">
+              <HelpCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">Help</span>
             </TabsTrigger>
           </TabsList>
 
@@ -79,8 +79,8 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <MonitoringTab />
           </TabsContent>
 
-          <TabsContent value="testimonials">
-            <TestimonialsTab />
+          <TabsContent value="help">
+            <AdminHelpTab />
           </TabsContent>
         </Tabs>
       </main>
