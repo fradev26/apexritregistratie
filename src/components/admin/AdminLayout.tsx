@@ -5,14 +5,14 @@ import {
   LayoutDashboard, 
   Building2, 
   ShieldCheck, 
-  MessageSquareQuote,
+  HelpCircle,
   LogOut
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { MonitoringTab } from './tabs/MonitoringTab';
-import { TestimonialsTab } from './tabs/TestimonialsTab';
+import { AdminHelpTab } from './tabs/AdminHelpTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
