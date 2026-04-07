@@ -1,19 +1,46 @@
 
 
-## Plan: Fix 406 fouten op company_api_credentials queries
+## Plan: Filter verwachte fouten uit de error logging
 
 ### Probleem
-Twee plekken gebruiken `.single()` zonder environment filter op de `company_api_credentials` tabel. Wanneer een bedrijf meerdere records heeft (bijv. test + productie), retourneert Postgres meer dan 1 rij en gooit een 406 error.
+De `initNetworkErrorLogging()` interceptor in `src/lib/errorLogger.ts` logt **alle** niet-OK Supabase responses, inclusief verwachte fouten zoals:
+- **Login-fouten (400)**: `invalid_credentials` op `/auth/v1/token` — normale user-fouten
+- **Validatiefouten (400)**: Edge Functions zoals `validate-api-credentials` die bewust 400 retourneren bij ongeldige input
+- **Auth signup fouten**: Duplicate emails, weak passwords op `/auth/v1/signup`
+
+Dit vervuilt de `client_error_logs` tabel met ~37 niet-actionable meldingen.
+
+### Oplossing
+Voeg een filter toe in de fetch interceptor die bekende verwachte foutpatronen overslaat voordat `logClientError` wordt aangeroepen.
 
 ### Wijzigingen
 
-**`src/hooks/useChironTestPhase.ts`** (regel 96-101)
-- Vervang `.single()` door `.maybeSingle()` op de credentials query (regel 101)
-- De error-check op `PGRST116` (regel 103) kan dan ook vereenvoudigd worden
+**`src/lib/errorLogger.ts`** — in de `initNetworkErrorLogging()` functie (rond regel 84-104):
 
-**`src/components/manager/tabs/api/ChironTestPhase.tsx`** (regel 53-59)
-- Vervang `.single()` door `.maybeSingle()` op de demo-mode check query (regel 59)
-- Voeg `.eq('is_active', true)` toe als extra filter (consistent met andere queries)
+Na het lezen van de `errorBody` en vóór de `logClientError` call, voeg een check toe:
 
-Beide fixes zijn minimaal: alleen de query-methode wijzigen van `.single()` naar `.maybeSingle()`. De rest van de code werkt al correct met `null` resultaten.
+```typescript
+// Skip expected/user-caused errors that are not system issues
+const isAuthEndpoint = pathSegment.startsWith('/auth/v1/token') || pathSegment.startsWith('/auth/v1/signup');
+const isValidationFunction = pathSegment.includes('validate-api-credentials');
+
+// 400s on auth endpoints = user input errors (wrong password, duplicate email)
+// 400s on validation endpoints = expected validation failures
+if (response.status === 400 && (isAuthEndpoint || isValidationFunction)) {
+  return response;
+}
+
+// 422 on auth endpoints = also user input (weak password, invalid email format)
+if (response.status === 422 && isAuthEndpoint) {
+  return response;
+}
+```
+
+Dit plaatsen we direct na de `errorBody` read (regel 95) en vóór de `logClientError` call (regel 100). De `return response` zorgt dat de response gewoon doorgestuurd wordt naar de caller zonder te loggen.
+
+### Resultaat
+- Login-fouten (`invalid_credentials`) worden niet meer gelogd
+- API-validatiefouten worden niet meer gelogd
+- Echte 500-fouten, netwerk-fouten en onverwachte 4xx fouten worden wél gelogd
+- Eén bestand, ~8 regels toegevoegd
 
