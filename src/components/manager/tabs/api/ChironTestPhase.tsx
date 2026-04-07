@@ -56,7 +56,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         .eq('company_id', companyId)
         .eq('provider', 'chiron')
         .eq('is_active', true)
-        .single();
+        .maybeSingle();
 
       const isDemo = data?.client_id?.startsWith('DEMO-') || data?.client_id?.startsWith('TEST-');
       setIsDemoMode(!!isDemo);

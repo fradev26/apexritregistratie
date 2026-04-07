@@ -98,9 +98,9 @@ export function useChironTestPhase(companyId: string | undefined) {
         .select('test_phase_completed_at')
         .eq('company_id', companyId)
         .eq('provider', 'chiron')
-        .single();
+        .maybeSingle();
 
-      if (credError && credError.code !== 'PGRST116') throw credError;
+      if (credError) throw credError;
 
       // Group rides by ritnummer
       const rideMap = new Map<string, TestRide>();
