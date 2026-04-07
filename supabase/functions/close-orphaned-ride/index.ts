@@ -53,6 +53,29 @@ async function getCompanyCredentials(supabase: any, companyId: string): Promise<
   return null;
 }
 
+async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 2): Promise<Response> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await fetch(url, options);
+      return response;
+    } catch (err) {
+      const isTransient = err instanceof Error && (
+        err.message.includes('close_notify') ||
+        err.message.includes('connection error') ||
+        err.message.includes('connection reset') ||
+        err.message.includes('ECONNRESET')
+      );
+      if (isTransient && attempt < maxRetries) {
+        console.warn(`[close-orphaned-ride] Transient error on attempt ${attempt + 1}, retrying...`);
+        await new Promise(r => setTimeout(r, (attempt + 1) * 500));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Unreachable');
+}
+
 async function getAccessToken(credentials: ChironCredentials): Promise<string> {
   const tokenUrl = credentials.environment === 'production'
     ? 'https://mow.api.vlaanderen.be/oauth/token'
@@ -60,7 +83,7 @@ async function getAccessToken(credentials: ChironCredentials): Promise<string> {
 
   const basicAuth = btoa(`${credentials.client_id}:${credentials.client_secret}`);
 
-  const response = await fetch(tokenUrl, {
+  const response = await fetchWithRetry(tokenUrl, {
     method: 'POST',
     headers: {
       'Authorization': `Basic ${basicAuth}`,
@@ -203,7 +226,7 @@ serve(async (req) => {
         ? 'https://mow.api.vlaanderen.be/chiron/taxirit'
         : 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
 
-      const response = await fetch(apiUrl, {
+      const response = await fetchWithRetry(apiUrl, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${accessToken}`,

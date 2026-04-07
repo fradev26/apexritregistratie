@@ -213,6 +213,29 @@ async function getCompanyCredentials(companyId: string): Promise<ChironCredentia
   };
 }
 
+async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 2): Promise<Response> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await fetch(url, options);
+      return response;
+    } catch (err) {
+      const isTransient = err instanceof Error && (
+        err.message.includes('close_notify') ||
+        err.message.includes('connection error') ||
+        err.message.includes('connection reset') ||
+        err.message.includes('ECONNRESET')
+      );
+      if (isTransient && attempt < maxRetries) {
+        console.warn(`[chiron-proxy] Transient error on attempt ${attempt + 1}, retrying in ${(attempt + 1) * 500}ms...`);
+        await new Promise(r => setTimeout(r, (attempt + 1) * 500));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Unreachable');
+}
+
 async function getAccessToken(credentials: ChironCredentials, cacheKey: string): Promise<string> {
   // Check if we have a valid cached token
   const cached = tokenCache.get(cacheKey);
@@ -226,7 +249,7 @@ async function getAccessToken(credentials: ChironCredentials, cacheKey: string):
   
   const basicAuth = btoa(`${credentials.client_id}:${credentials.client_secret}`);
 
-  const response = await fetch(tokenUrl, {
+  const response = await fetchWithRetry(tokenUrl, {
     method: 'POST',
     headers: {
       'Authorization': `Basic ${basicAuth}`,
@@ -424,7 +447,7 @@ serve(async (req) => {
 
     console.log('Sending to Chiron:', JSON.stringify(chironPayload));
 
-    const response = await fetch(apiUrl, {
+    const response = await fetchWithRetry(apiUrl, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${accessToken}`,

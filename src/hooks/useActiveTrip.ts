@@ -73,6 +73,20 @@ export function useActiveTrip(options?: UseActiveTripOptions) {
         } else {
           // Close via Chiron API and mark as error
           try {
+            // Check if we have a valid session before calling the edge function
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+              console.warn('[checkOrphanedRides] No auth session, skipping edge function call');
+              await supabase
+                .from('rides')
+                .update({
+                  is_error: true,
+                  manager_note: 'Automatisch gedetecteerd: rit niet correct afgesloten (geen sessie voor Chiron-afsluiting)',
+                })
+                .eq('id', ride.id);
+              continue;
+            }
+
             const { error: fnError } = await supabase.functions.invoke('close-orphaned-ride', {
               body: { rideId: ride.id },
             });
