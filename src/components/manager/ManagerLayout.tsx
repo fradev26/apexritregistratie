@@ -152,7 +152,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       .from('companies')
       .select('onboarding_completed_at')
       .eq('id', companyId)
-      .single();
+      .maybeSingle();
 
     setOnboardingCompletedAt(data?.onboarding_completed_at || null);
     setIsCheckingOnboarding(false);
@@ -164,7 +164,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         .from('companies')
         .select('name, kbo_number')
         .eq('id', companyId)
-        .single(),
+        .maybeSingle(),
       supabase
         .from('company_api_credentials')
         .select('id')
@@ -196,7 +196,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       .from('companies')
       .select('selected_plan_id, is_internal')
       .eq('id', companyId)
-      .single();
+      .maybeSingle();
 
     // Internal accounts have unlimited access without needing a plan
     setHasSelectedPlan(!!data?.selected_plan_id || !!data?.is_internal);

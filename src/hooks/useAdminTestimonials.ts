@@ -66,12 +66,10 @@ export function useAdminTestimonials() {
         .from('site_settings')
         .select('value')
         .eq('key', 'testimonials_visible')
-        .single();
+        .maybeSingle();
 
-      if (error) {
-        if (error.code === 'PGRST116') return true; // Not found, default to visible
-        throw error;
-      }
+      if (error) throw error;
+      if (!data) return true; // Not found, default to visible
       return (data?.value as { enabled?: boolean })?.enabled ?? true;
     },
   });
@@ -207,7 +205,7 @@ export function useAdminTestimonials() {
         .from('site_settings')
         .select('id')
         .eq('key', 'testimonials_visible')
-        .single();
+        .maybeSingle();
 
       if (existing) {
         const { error } = await supabase
@@ -240,7 +238,7 @@ export function useAdminTestimonials() {
         .from('site_settings')
         .select('id')
         .eq('key', 'review_platform')
-        .single();
+        .maybeSingle();
 
       if (existing) {
         const { error } = await supabase
@@ -273,11 +271,10 @@ export function useAdminTestimonials() {
         .from('site_settings')
         .select('value')
         .eq('key', 'review_platform')
-        .single();
+        .maybeSingle();
 
-      if (error) {
-        if (error.code === 'PGRST116') return null;
-        throw error;
+      if (error) throw error;
+      if (!data) return null;
       }
       return data?.value as { platform: string; config: string } | null;
     },

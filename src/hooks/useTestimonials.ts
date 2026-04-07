@@ -24,13 +24,13 @@ export function useTestimonials() {
         .from('site_settings')
         .select('value')
         .eq('key', 'testimonials_visible')
-        .single();
+        .maybeSingle();
 
       if (error) {
-        if (error.code === 'PGRST116') return true; // Not found, default to visible
         console.error('Error fetching visibility:', error);
         return true;
       }
+      if (!data) return true; // Not found, default to visible
       return (data?.value as { enabled?: boolean })?.enabled ?? true;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
