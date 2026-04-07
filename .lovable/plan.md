@@ -1,46 +1,55 @@
 
 
-## Plan: Filter verwachte fouten uit de error logging
+# Plan: Merge "Registraties" en "Bedrijven" tabs tot één "Bedrijven" tab
 
-### Probleem
-De `initNetworkErrorLogging()` interceptor in `src/lib/errorLogger.ts` logt **alle** niet-OK Supabase responses, inclusief verwachte fouten zoals:
-- **Login-fouten (400)**: `invalid_credentials` op `/auth/v1/token` — normale user-fouten
-- **Validatiefouten (400)**: Edge Functions zoals `validate-api-credentials` die bewust 400 retourneren bij ongeldige input
-- **Auth signup fouten**: Duplicate emails, weak passwords op `/auth/v1/signup`
+## Huidige situatie
 
-Dit vervuilt de `client_error_logs` tabel met ~37 niet-actionable meldingen.
+Er zijn twee aparte tabs in het Admin Dashboard die overlappende data tonen:
 
-### Oplossing
-Voeg een filter toe in de fetch interceptor die bekende verwachte foutpatronen overslaat voordat `logClientError` wordt aangeroepen.
+- **Registraties tab** (`RegistrationsTab.tsx`): Toont bedrijven uit de `companies` tabel (via `useCompanyMonitoring` hook), gefilterd op de laatste 30 dagen. Biedt verificatiestatus-beheer (Nieuw/Geverifieerd/Probleem), KBO-link, admin-notities, en API-status badges. Heeft 3 stat cards (Nieuw, Geverifieerd, Geflagd).
 
-### Wijzigingen
+- **Bedrijven tab** (`CompaniesTab.tsx`): Toont alle bedrijven met voertuig/chauffeur/ritten-counts, onboarding-voortgang, status, API-koppeling, detail-dialog met Chiron test phase, onboarding preview, en bedrijf-verwijdering (dubbele bevestiging).
 
-**`src/lib/errorLogger.ts`** — in de `initNetworkErrorLogging()` functie (rond regel 84-104):
+Beide tabs gebruiken dezelfde `companies` tabel, dezelfde zoekfunctionaliteit, en tonen grotendeels dezelfde bedrijfsdata.
 
-Na het lezen van de `errorBody` en vóór de `logClientError` call, voeg een check toe:
+## Wat verandert
 
-```typescript
-// Skip expected/user-caused errors that are not system issues
-const isAuthEndpoint = pathSegment.startsWith('/auth/v1/token') || pathSegment.startsWith('/auth/v1/signup');
-const isValidationFunction = pathSegment.includes('validate-api-credentials');
+Eén nieuwe "Bedrijven" tab die alle functionaliteit combineert:
 
-// 400s on auth endpoints = user input errors (wrong password, duplicate email)
-// 400s on validation endpoints = expected validation failures
-if (response.status === 400 && (isAuthEndpoint || isValidationFunction)) {
-  return response;
-}
+### 1. Samengevoegde data-hook
+- Eén query die alle velden ophaalt: bedrijfsinfo, verificatiestatus, admin_notes, voertuig/chauffeur/ritten-counts, API-status
+- Vervangt zowel `useCompanyMonitoring` als de inline query in `CompaniesTab`
 
-// 422 on auth endpoints = also user input (weak password, invalid email format)
-if (response.status === 422 && isAuthEndpoint) {
-  return response;
-}
-```
+### 2. Samengevoegde stat cards (1 rij, 5-6 kaarten)
+- Totaal bedrijven | Actief | Met API | Onboarding voltooid | Nieuw (30d) | Geflagd
 
-Dit plaatsen we direct na de `errorBody` read (regel 95) en vóór de `logClientError` call (regel 100). De `return response` zorgt dat de response gewoon doorgestuurd wordt naar de caller zonder te loggen.
+### 3. Eén tabel met alle kolommen
+- Bedrijf (naam + KBO-link)
+- Status (active/draft/suspended)
+- Verificatie (Nieuw/Geverifieerd/Probleem — inline dropdown)
+- Onboarding (progress bar)
+- API
+- Voertuigen / Chauffeurs / Ritten
+- Acties: Details-knop, Notities-knop, Verwijder-knop
 
-### Resultaat
-- Login-fouten (`invalid_credentials`) worden niet meer gelogd
-- API-validatiefouten worden niet meer gelogd
-- Echte 500-fouten, netwerk-fouten en onverwachte 4xx fouten worden wél gelogd
-- Eén bestand, ~8 regels toegevoegd
+### 4. Detail-dialog behoudt alles uit CompaniesTab
+- Bedrijfsinfo, onboarding progress, stats, Chiron test phase, onboarding preview, verwijder-actie
+
+### 5. Notities-dialog blijft beschikbaar (uit RegistrationsTab)
+
+### 6. Filter/sort opties
+- Bestaande zoekbalk
+- Optioneel: filter-dropdown op verificatiestatus of "alleen recent"
+
+## Technische wijzigingen
+
+| Bestand | Actie |
+|---|---|
+| `src/components/admin/tabs/CompaniesTab.tsx` | Herschrijven: merge alle functionaliteit van beide tabs |
+| `src/components/admin/tabs/RegistrationsTab.tsx` | Verwijderen |
+| `src/hooks/useCompanyMonitoring.ts` | Verwijderen (logica verplaatst naar CompaniesTab inline query) |
+| `src/components/admin/AdminLayout.tsx` | Tab "Registraties" verwijderen, TabsList van 6 → 5 kolommen |
+
+## Geen database-wijzigingen nodig
+Beide tabs lezen dezelfde `companies` tabel. Alle velden (admin_verification_status, admin_notes, etc.) bestaan al.
 
