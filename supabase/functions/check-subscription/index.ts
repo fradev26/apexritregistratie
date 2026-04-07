@@ -240,10 +240,16 @@ async function checkSubscriptionForEmail(
 
   if (validSubscription) {
     subscriptionId = validSubscription.id;
-    subscriptionEnd = new Date(validSubscription.current_period_end * 1000).toISOString();
+    if (validSubscription.current_period_end) {
+      try {
+        subscriptionEnd = new Date(validSubscription.current_period_end * 1000).toISOString();
+      } catch { /* invalid date */ }
+    }
     isTrialing = validSubscription.status === 'trialing';
     if (validSubscription.trial_end) {
-      trialEnd = new Date(validSubscription.trial_end * 1000).toISOString();
+      try {
+        trialEnd = new Date(validSubscription.trial_end * 1000).toISOString();
+      } catch { /* invalid date */ }
     }
     productId = validSubscription.items.data[0].price.product as string;
     tierName = PRODUCT_TO_TIER[productId] || "Unknown";
