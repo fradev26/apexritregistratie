@@ -1,12 +1,22 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import {
   MessageSquare,
   Send,
@@ -18,6 +28,10 @@ import {
   MessagesSquare,
   AlertCircle,
   CalendarDays,
+  Settings,
+  Cpu,
+  FileText,
+  Zap,
 } from 'lucide-react';
 import { formatDistanceToNow, isAfter, subDays, startOfDay } from 'date-fns';
 import { nl } from 'date-fns/locale';
