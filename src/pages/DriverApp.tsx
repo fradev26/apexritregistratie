@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { DriverLoginScreen } from '@/components/driver/DriverLoginScreen';
 import { DriverDashboard } from '@/components/driver/DriverDashboard';
 import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
@@ -47,98 +47,100 @@ const DriverContent = () => {
   // Check if admin is previewing (no driver ID means they're not actually a driver)
   const isAdminPreview = role === 'platform_admin' && !driverId;
 
-  useEffect(() => {
+  const fetchDriverConfig = useCallback(async () => {
     // If admin is previewing, use mock data
     if (isAdminPreview) {
       setDriverConfig(ADMIN_PREVIEW_CONFIG);
       setConfigLoading(false);
       return;
     }
+
+    if (!driverId || !companyId) {
+      setConfigLoading(false);
+      return;
+    }
     
-    const fetchDriverConfig = async () => {
-      if (!driverId || !companyId) {
-        setConfigLoading(false);
-        return;
+    setConfigLoading(true);
+    
+    try {
+      // Get driver info
+      const { data: driver } = await supabase
+        .from('drivers')
+        .select('name, bestuurderspasnummer, email')
+        .eq('id', driverId)
+        .single();
+
+      // Get active assignment (optional - driver can still view app without one)
+      const { data: assignment } = await supabase
+        .from('assignments')
+        .select('vehicle_id, vehicles(nummerplaat)')
+        .eq('driver_id', driverId)
+        .eq('is_active', true)
+        .maybeSingle();
+
+      // Get company info
+      const { data: company } = await supabase
+        .from('companies')
+        .select('name, kbo_number')
+        .eq('id', companyId)
+        .single();
+
+      // Check if company has active API credentials (robust query for multiple records)
+      console.log('[DriverApp] Checking API credentials for company:', companyId);
+      const { data: apiCredentials, error: apiError } = await supabase
+        .from('company_api_credentials')
+        .select('id, is_active, environment, test_phase_completed_at')
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (apiError) {
+        console.error('[DriverApp] API credentials query error:', apiError);
+      } else {
+        console.log('[DriverApp] API credentials result:', apiCredentials);
       }
-      
-      try {
-        // Get driver info
-        const { data: driver } = await supabase
-          .from('drivers')
-          .select('name, bestuurderspasnummer, email')
-          .eq('id', driverId)
-          .single();
 
-        // Get active assignment (optional - driver can still view app without one)
-        const { data: assignment } = await supabase
-          .from('assignments')
-          .select('vehicle_id, vehicles(nummerplaat)')
-          .eq('driver_id', driverId)
-          .eq('is_active', true)
-          .maybeSingle();
+      // Valid API connection: production credentials OR test credentials with completed test phase
+      const hasApiConnection = !!apiCredentials && (
+        apiCredentials.environment === 'production' || 
+        apiCredentials.test_phase_completed_at !== null
+      );
+      console.log('[DriverApp] Has API connection:', hasApiConnection);
 
-        // Get company info
-        const { data: company } = await supabase
-          .from('companies')
-          .select('name, kbo_number')
-          .eq('id', companyId)
-          .single();
-
-        // Check if company has active API credentials (robust query for multiple records)
-        console.log('[DriverApp] Checking API credentials for company:', companyId);
-        const { data: apiCredentials, error: apiError } = await supabase
-          .from('company_api_credentials')
-          .select('id, is_active, environment, test_phase_completed_at')
-          .eq('company_id', companyId)
-          .eq('provider', 'chiron')
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (apiError) {
-          console.error('[DriverApp] API credentials query error:', apiError);
-        } else {
-          console.log('[DriverApp] API credentials result:', apiCredentials);
-        }
-
-        // Valid API connection: production credentials OR test credentials with completed test phase
-        const hasApiConnection = !!apiCredentials && (
-          apiCredentials.environment === 'production' || 
-          apiCredentials.test_phase_completed_at !== null
-        );
-        console.log('[DriverApp] Has API connection:', hasApiConnection);
-
-        if (driver && company) {
-          const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
-          
-          // Use test data for test account without assignment
-          const isTestAccount = driver.email === 'chauffeur@demo.taxi';
-          const hasAssignment = !!vehicleData?.nummerplaat;
-          
-          setDriverConfig({
-            chauffeurNaam: driver.name,
-            bestuurderspasnummer: driver.bestuurderspasnummer || (isTestAccount ? 'BP-TEST-001' : ''),
-            nummerplaat: hasAssignment ? vehicleData.nummerplaat : (isTestAccount ? '1-TEST-123' : 'Geen voertuig'),
-            kboNummer: company.kbo_number,
-            bedrijfsnaam: company.name,
-            driverId: driverId,
-            vehicleId: assignment?.vehicle_id || '',
-            companyId: companyId,
-            hasVehicleAssignment: hasAssignment || isTestAccount,
-            // For test accounts, allow API even if not configured
-            hasApiConnection: hasApiConnection || isTestAccount,
-          });
-        }
-      } catch (error) {
-        console.error('Failed to fetch driver config:', error);
-      } finally {
-        setConfigLoading(false);
+      if (driver && company) {
+        const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
+        
+        // Use test data for test account without assignment
+        const isTestAccount = driver.email === 'chauffeur@demo.taxi';
+        const hasAssignment = !!vehicleData?.nummerplaat;
+        
+        setDriverConfig({
+          chauffeurNaam: driver.name,
+          bestuurderspasnummer: driver.bestuurderspasnummer || (isTestAccount ? 'BP-TEST-001' : ''),
+          nummerplaat: hasAssignment ? vehicleData.nummerplaat : (isTestAccount ? '1-TEST-123' : 'Geen voertuig'),
+          kboNummer: company.kbo_number,
+          bedrijfsnaam: company.name,
+          driverId: driverId,
+          vehicleId: assignment?.vehicle_id || '',
+          companyId: companyId,
+          hasVehicleAssignment: hasAssignment || isTestAccount,
+          // For test accounts, allow API even if not configured
+          hasApiConnection: hasApiConnection || isTestAccount,
+        });
       }
-    };
-
-    fetchDriverConfig();
+    } catch (error) {
+      console.error('Failed to fetch driver config:', error);
+    } finally {
+      setConfigLoading(false);
+    }
   }, [driverId, companyId, isAdminPreview]);
+
+  useEffect(() => {
+    fetchDriverConfig();
+  }, [fetchDriverConfig]);
 
   const handleLogout = async () => {
     await signOut();
