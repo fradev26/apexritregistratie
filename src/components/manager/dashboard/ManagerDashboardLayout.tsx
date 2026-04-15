@@ -29,10 +29,14 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
   const [activeView, setActiveView] = useState('home');
   const [companyName, setCompanyName] = useState<string | undefined>();
   const [isInternal, setIsInternal] = useState(false);
+  const [hasChironTest, setHasChironTest] = useState(true);
+  const [hasChironProduction, setHasChironProduction] = useState(true);
+  const hasShownApiToast = useState(false);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
       fetchCompanyInfo();
+      fetchApiStatus();
     } else if (companyId === 'DEV_MODE') {
       setCompanyName(t('manager.layout.demoCompany'));
     }
@@ -43,11 +47,29 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       .from('companies')
       .select('name, is_internal')
       .eq('id', companyId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setCompanyName(data.name);
       setIsInternal(!!data.is_internal);
+    }
+  };
+
+  const fetchApiStatus = async () => {
+    const { data } = await supabase.rpc('get_onboarding_status', { p_company_id: companyId });
+    if (data) {
+      const status = data as { has_chiron_test: boolean; has_chiron_production: boolean };
+      setHasChironTest(status.has_chiron_test);
+      setHasChironProduction(status.has_chiron_production);
+      
+      // Show toast warning on first load if API incomplete
+      if ((!status.has_chiron_test || !status.has_chiron_production) && !hasShownApiToast[0]) {
+        hasShownApiToast[1](true);
+        toast.warning(t('manager.apiWarning.toastTitle'), {
+          description: t('manager.apiWarning.toastDescription'),
+          duration: 8000,
+        });
+      }
     }
   };
 
