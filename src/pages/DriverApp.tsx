@@ -179,12 +179,12 @@ const DriverContent = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <AdminPreviewBanner viewingAs="driver" />
-        <DriverDashboard config={driverConfig} onLogout={handleLogout} />
+        <DriverDashboard config={driverConfig} onLogout={handleLogout} onRetry={fetchDriverConfig} />
       </div>
     );
   }
 
-  return <DriverDashboard config={driverConfig} onLogout={handleLogout} />;
+  return <DriverDashboard config={driverConfig} onLogout={handleLogout} onRetry={fetchDriverConfig} />;
 };
 
 const DriverApp = () => {
