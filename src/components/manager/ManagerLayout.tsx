@@ -100,19 +100,18 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         setActiveTab(firstIncompleteStep.tab);
       }
 
-      // Show welcome back toast for returning users with partial progress
-      const hasAnyProgress = steps.some(s => s.isComplete);
-      const isIncomplete = !steps.slice(0, 3).every(s => s.isComplete);
-      
-      if (hasAnyProgress && isIncomplete && !hasShownWelcomeBack.current && !isDevMode) {
+      // Show warning toast for incomplete onboarding steps
+      if (!hasShownWelcomeBack.current && !isDevMode) {
         hasShownWelcomeBack.current = true;
-        const currentStepTitle = firstIncompleteStep 
-          ? t(firstIncompleteStep.title)
-          : '';
-        toast.info(t('manager.welcomeBack.title'), {
-          description: t('manager.welcomeBack.description', { step: currentStepTitle }),
-          duration: 5000,
-        });
+        const incompleteSteps = steps.filter(s => !s.isComplete);
+        
+        if (incompleteSteps.length > 0) {
+          const stepNames = incompleteSteps.map(s => t(s.title)).join(', ');
+          toast.warning(t('manager.onboardingReminder.title'), {
+            description: t('manager.onboardingReminder.description', { steps: stepNames }),
+            duration: 8000,
+          });
+        }
       }
     }
   }, [isLoadingOnboarding, steps, t, isDevMode]);
