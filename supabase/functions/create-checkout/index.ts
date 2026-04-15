@@ -7,83 +7,25 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Helper logging function for enhanced debugging
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[CREATE-CHECKOUT] ${step}${detailsStr}`);
 };
 
-// Pricing tiers mapping based on vehicle count - Monthly prices (Production)
+// Pricing tiers mapping - Monthly prices (Production)
 const PRICING_TIERS_MONTHLY = {
-  starter: {
-    price_id: "price_1Sv2W7JTaFwog6N1TkSzFoW8",
-    product_id: "prod_Tso8ivbCXZTimr",
-    name: "Starter",
-    min_vehicles: 1,
-    max_vehicles: 1,
-    price_per_vehicle: 69.95,
-  },
-  team: {
-    price_id: "price_1Sv2WaJTaFwog6N1LWeInKwB",
-    product_id: "prod_Tso8mbwkMJr1Qv",
-    name: "Team",
-    min_vehicles: 2,
-    max_vehicles: 5,
-    price_per_vehicle: 59.95,
-  },
-  professional: {
-    price_id: "price_1Sv2WgJTaFwog6N1qxX7uA9Z",
-    product_id: "prod_Tso8lHZKC8JlUG",
-    name: "Professional",
-    min_vehicles: 6,
-    max_vehicles: 10,
-    price_per_vehicle: 49.95,
-  },
-  enterprise: {
-    price_id: "price_1Sv2WhJTaFwog6N1PxqR2Dht",
-    product_id: "prod_Tso8dsZo9jLtRA",
-    name: "Enterprise",
-    min_vehicles: 11,
-    max_vehicles: null,
-    price_per_vehicle: 39.95,
-  },
+  starter: { price_id: "price_1Sv2W7JTaFwog6N1TkSzFoW8", product_id: "prod_Tso8ivbCXZTimr", name: "Starter", min_vehicles: 1, max_vehicles: 1, price_per_vehicle: 69.95 },
+  team: { price_id: "price_1Sv2WaJTaFwog6N1LWeInKwB", product_id: "prod_Tso8mbwkMJr1Qv", name: "Team", min_vehicles: 2, max_vehicles: 5, price_per_vehicle: 59.95 },
+  professional: { price_id: "price_1Sv2WgJTaFwog6N1qxX7uA9Z", product_id: "prod_Tso8lHZKC8JlUG", name: "Professional", min_vehicles: 6, max_vehicles: 10, price_per_vehicle: 49.95 },
+  enterprise: { price_id: "price_1Sv2WhJTaFwog6N1PxqR2Dht", product_id: "prod_Tso8dsZo9jLtRA", name: "Enterprise", min_vehicles: 11, max_vehicles: null, price_per_vehicle: 39.95 },
 };
 
-// Pricing tiers mapping based on vehicle count - Yearly prices with monthly billing (10% discount) (Production)
-// These prices bill monthly but with a 12-month commitment via cancel_at
+// Yearly prices (10% discount, monthly billing with 12-month commitment)
 const PRICING_TIERS_YEARLY = {
-  starter: {
-    price_id: "price_1Sv37KJTaFwog6N1kiHJDCkP", // €62.96/month (yearly rate)
-    product_id: "prod_Tsok0UMma8tIOk",
-    name: "Starter Yearly",
-    min_vehicles: 1,
-    max_vehicles: 1,
-    price_per_vehicle: 62.96, // 69.95 * 0.90 (10% discount)
-  },
-  team: {
-    price_id: "price_1Sv37LJTaFwog6N1Qf1Q8K7V", // €53.96/month (yearly rate)
-    product_id: "prod_Tsokwiwkgm77ug",
-    name: "Team Yearly",
-    min_vehicles: 2,
-    max_vehicles: 5,
-    price_per_vehicle: 53.96, // 59.95 * 0.90 (10% discount)
-  },
-  professional: {
-    price_id: "price_1Sv37NJTaFwog6N1oqaumBsj", // €44.96/month (yearly rate)
-    product_id: "prod_TsokU6Sme4lk2P",
-    name: "Professional Yearly",
-    min_vehicles: 6,
-    max_vehicles: 10,
-    price_per_vehicle: 44.96, // 49.95 * 0.90 (10% discount)
-  },
-  enterprise: {
-    price_id: "price_1Sv37OJTaFwog6N1PQewu13K", // €35.96/month (yearly rate)
-    product_id: "prod_Tsok0CfQYAx82e",
-    name: "Enterprise Yearly",
-    min_vehicles: 11,
-    max_vehicles: null,
-    price_per_vehicle: 35.96, // 39.95 * 0.90 (10% discount)
-  },
+  starter: { price_id: "price_1Sv37KJTaFwog6N1kiHJDCkP", product_id: "prod_Tsok0UMma8tIOk", name: "Starter Yearly", min_vehicles: 1, max_vehicles: 1, price_per_vehicle: 62.96 },
+  team: { price_id: "price_1Sv37LJTaFwog6N1Qf1Q8K7V", product_id: "prod_Tsokwiwkgm77ug", name: "Team Yearly", min_vehicles: 2, max_vehicles: 5, price_per_vehicle: 53.96 },
+  professional: { price_id: "price_1Sv37NJTaFwog6N1oqaumBsj", product_id: "prod_TsokU6Sme4lk2P", name: "Professional Yearly", min_vehicles: 6, max_vehicles: 10, price_per_vehicle: 44.96 },
+  enterprise: { price_id: "price_1Sv37OJTaFwog6N1PQewu13K", product_id: "prod_Tsok0CfQYAx82e", name: "Enterprise Yearly", min_vehicles: 11, max_vehicles: null, price_per_vehicle: 35.96 },
 };
 
 type PricingTier = {
@@ -97,7 +39,6 @@ type PricingTier = {
 
 function getTierByVehicleCount(vehicleCount: number, billingCycle: 'monthly' | 'yearly'): PricingTier {
   const tiers = billingCycle === 'yearly' ? PRICING_TIERS_YEARLY : PRICING_TIERS_MONTHLY;
-  
   if (vehicleCount <= 1) return tiers.starter;
   if (vehicleCount <= 5) return tiers.team;
   if (vehicleCount <= 10) return tiers.professional;
@@ -114,6 +55,12 @@ serve(async (req) => {
     Deno.env.get("SUPABASE_ANON_KEY") ?? ""
   );
 
+  // Admin client to bypass RLS for company data lookup
+  const supabaseAdmin = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+  );
+
   try {
     logStep("Function started");
 
@@ -125,9 +72,7 @@ serve(async (req) => {
     }
 
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      throw new Error("No authorization header provided");
-    }
+    if (!authHeader) throw new Error("No authorization header provided");
     const token = authHeader.replace("Bearer ", "");
     const { data } = await supabaseClient.auth.getUser(token);
     const user = data.user;
@@ -136,40 +81,78 @@ serve(async (req) => {
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY is not set");
-
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    
-    // Get the appropriate tier based on vehicle count and billing cycle
+
     const tier = getTierByVehicleCount(vehicleCount, billingCycle as 'monthly' | 'yearly');
     logStep("Selected tier", { tierName: tier.name, priceId: tier.price_id, billingCycle });
 
-    // Normalize email to lowercase for consistent Stripe lookups
     const normalizedEmail = user.email.toLowerCase();
-    logStep("Normalized email for Stripe lookup", { original: user.email, normalized: normalizedEmail });
-    
-    // Check if a Stripe customer record exists for this user
+
+    // Fetch company data (name + btw_number) from database
+    const { data: companyData, error: companyError } = await supabaseAdmin
+      .from('companies')
+      .select('name, btw_number')
+      .eq('id', companyId)
+      .single();
+
+    if (companyError) {
+      logStep("Warning: could not fetch company data", { error: companyError.message });
+    }
+    logStep("Company data fetched", { name: companyData?.name, hasBtw: !!companyData?.btw_number });
+
+    // Find or create Stripe customer with company details and tax ID
     const customers = await stripe.customers.list({ email: normalizedEmail, limit: 1 });
-    let customerId;
+    let customerId: string;
+
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
       logStep("Found existing customer", { customerId });
+
+      // Update customer name if we have company data
+      if (companyData?.name) {
+        await stripe.customers.update(customerId, { name: companyData.name });
+        logStep("Updated customer name");
+      }
+
+      // Add tax ID if btw_number exists and not already on customer
+      if (companyData?.btw_number) {
+        try {
+          const taxIds = await stripe.customers.listTaxIds(customerId);
+          const hasVat = taxIds.data.some((t: any) => t.value === companyData.btw_number);
+          if (!hasVat) {
+            await stripe.customers.createTaxId(customerId, {
+              type: 'eu_vat',
+              value: companyData.btw_number,
+            });
+            logStep("Added VAT tax ID to existing customer", { btw: companyData.btw_number });
+          } else {
+            logStep("Customer already has matching VAT tax ID");
+          }
+        } catch (taxError: any) {
+          logStep("Warning: could not add tax ID", { error: taxError.message });
+        }
+      }
+    } else {
+      // Create new Stripe customer with company name and tax ID
+      const createParams: any = {
+        email: normalizedEmail,
+        name: companyData?.name || undefined,
+        metadata: { company_id: companyId },
+      };
+      if (companyData?.btw_number) {
+        createParams.tax_id_data = [{ type: 'eu_vat', value: companyData.btw_number }];
+      }
+      const newCustomer = await stripe.customers.create(createParams);
+      customerId = newCustomer.id;
+      logStep("Created new customer with tax ID", { customerId, hasBtw: !!companyData?.btw_number });
     }
 
-    // Calculate cancel_at for yearly subscriptions (12 month commitment after trial)
-    // For yearly billing: subscription runs for 12 months after the 7-day trial
     const isYearly = billingCycle === 'yearly';
     const trialDays = 7;
-    
-    // Create checkout session with the appropriate price and 7-day trial
+
     const sessionConfig: any = {
       customer: customerId,
-      customer_email: customerId ? undefined : normalizedEmail,
-      line_items: [
-        {
-          price: tier.price_id,
-          quantity: vehicleCount,
-        },
-      ],
+      line_items: [{ price: tier.price_id, quantity: vehicleCount }],
       mode: "subscription",
       payment_method_collection: 'always',
       success_url: `${req.headers.get("origin")}/manager?payment=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -190,13 +173,11 @@ serve(async (req) => {
       },
     };
 
-    // For yearly billing, add description to clarify 12-month commitment
     if (isYearly) {
       sessionConfig.subscription_data.description = "Jaarcontract - 12 maanden commitment met maandelijkse facturering";
     }
 
     const session = await stripe.checkout.sessions.create(sessionConfig);
-
     logStep("Checkout session created", { sessionId: session.id, url: session.url, billingCycle });
 
     return new Response(JSON.stringify({ url: session.url }), {
