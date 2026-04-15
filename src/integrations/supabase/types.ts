@@ -286,6 +286,7 @@ export type Database = {
           kbo_number: string
           name: string
           onboarding_completed_at: string | null
+          onboarding_reminder_sent_at: string | null
           onboarding_step: number | null
           plan_selected_at: string | null
           selected_plan_id: string | null
@@ -310,6 +311,7 @@ export type Database = {
           kbo_number: string
           name: string
           onboarding_completed_at?: string | null
+          onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
           plan_selected_at?: string | null
           selected_plan_id?: string | null
@@ -334,6 +336,7 @@ export type Database = {
           kbo_number?: string
           name?: string
           onboarding_completed_at?: string | null
+          onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
           plan_selected_at?: string | null
           selected_plan_id?: string | null
