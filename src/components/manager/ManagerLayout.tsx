@@ -283,12 +283,11 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       {/* Main content */}
       <main id="manager-main" className="container mx-auto p-4" role="main" aria-label="Manager dashboard">
         {/* Onboarding Progress Bar */}
-        {!isLoadingOnboarding && !tourDismissed && !isComplete && (
+        {!isLoadingOnboarding && !isComplete && (
           <OnboardingProgress
             steps={steps}
             currentStep={currentStep}
             onStepClick={handleStepClick}
-            onDismiss={handleDismissTour}
             isComplete={isComplete}
           />
         )}
@@ -323,7 +322,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               companyId={companyId} 
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('company')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'company')}
             />
           </TabsContent>
@@ -335,7 +334,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               onPlanSelected={handlePlanSelected}
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('subscription')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'subscription')}
               isAdminPreview={isAdminPreview}
             />
@@ -347,7 +346,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               hasSelectedPlan={hasSelectedPlan}
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('fleet')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'fleet')}
               onRefreshProgress={refreshProgress}
             />
@@ -358,7 +357,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               companyId={companyId} 
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('api')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'api')}
               isAdminPreview={isAdminPreview}
             />
