@@ -899,6 +899,19 @@
     }
   },
   "manager": {
+    "onboardingReminder": {
+      "title": "Onboarding incomplete",
+      "description": "The following steps are not yet completed: {{steps}}"
+    },
+    "apiWarning": {
+      "banner": "Your API connection is not fully configured.",
+      "missingBoth": "Both test and production credentials are missing.",
+      "missingTest": "Test credentials are missing.",
+      "missingProduction": "Production credentials are missing.",
+      "goToSettings": "Settings",
+      "toastTitle": "API connection incomplete",
+      "toastDescription": "Your Chiron API connection is not fully configured. Please add both test and production credentials."
+    },
     "welcomeBack": {
       "title": "Welcome back!",
       "description": "You were working on: {{step}}"

@@ -899,6 +899,19 @@
     }
   },
   "manager": {
+    "onboardingReminder": {
+      "title": "Onboarding niet voltooid",
+      "description": "De volgende stappen zijn nog niet afgerond: {{steps}}"
+    },
+    "apiWarning": {
+      "banner": "Uw API-koppeling is nog niet volledig ingesteld.",
+      "missingBoth": "Zowel test- als productie-credentials ontbreken.",
+      "missingTest": "Test-credentials ontbreken.",
+      "missingProduction": "Productie-credentials ontbreken.",
+      "goToSettings": "Instellingen",
+      "toastTitle": "API-koppeling onvolledig",
+      "toastDescription": "Uw Chiron API-koppeling is nog niet volledig geconfigureerd. Voeg zowel test- als productie-credentials toe."
+    },
     "welcomeBack": {
       "title": "Welkom terug!",
       "description": "U was bezig met: {{step}}"

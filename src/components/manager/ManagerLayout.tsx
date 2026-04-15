@@ -100,19 +100,18 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         setActiveTab(firstIncompleteStep.tab);
       }
 
-      // Show welcome back toast for returning users with partial progress
-      const hasAnyProgress = steps.some(s => s.isComplete);
-      const isIncomplete = !steps.slice(0, 3).every(s => s.isComplete);
-      
-      if (hasAnyProgress && isIncomplete && !hasShownWelcomeBack.current && !isDevMode) {
+      // Show warning toast for incomplete onboarding steps
+      if (!hasShownWelcomeBack.current && !isDevMode) {
         hasShownWelcomeBack.current = true;
-        const currentStepTitle = firstIncompleteStep 
-          ? t(firstIncompleteStep.title)
-          : '';
-        toast.info(t('manager.welcomeBack.title'), {
-          description: t('manager.welcomeBack.description', { step: currentStepTitle }),
-          duration: 5000,
-        });
+        const incompleteSteps = steps.filter(s => !s.isComplete);
+        
+        if (incompleteSteps.length > 0) {
+          const stepNames = incompleteSteps.map(s => t(s.title)).join(', ');
+          toast.warning(t('manager.onboardingReminder.title'), {
+            description: t('manager.onboardingReminder.description', { steps: stepNames }),
+            duration: 8000,
+          });
+        }
       }
     }
   }, [isLoadingOnboarding, steps, t, isDevMode]);
@@ -283,12 +282,11 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       {/* Main content */}
       <main id="manager-main" className="container mx-auto p-4" role="main" aria-label="Manager dashboard">
         {/* Onboarding Progress Bar */}
-        {!isLoadingOnboarding && !tourDismissed && !isComplete && (
+        {!isLoadingOnboarding && !isComplete && (
           <OnboardingProgress
             steps={steps}
             currentStep={currentStep}
             onStepClick={handleStepClick}
-            onDismiss={handleDismissTour}
             isComplete={isComplete}
           />
         )}
@@ -323,7 +321,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               companyId={companyId} 
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('company')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'company')}
             />
           </TabsContent>
@@ -335,7 +333,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               onPlanSelected={handlePlanSelected}
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('subscription')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'subscription')}
               isAdminPreview={isAdminPreview}
             />
@@ -347,7 +345,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               hasSelectedPlan={hasSelectedPlan}
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('fleet')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'fleet')}
               onRefreshProgress={refreshProgress}
             />
@@ -358,7 +356,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               companyId={companyId} 
               onStepComplete={refreshProgress}
               onNextStep={() => navigateToNextTab('api')}
-              showOnboardingCard={!tourDismissed && !isComplete}
+              showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'api')}
               isAdminPreview={isAdminPreview}
             />

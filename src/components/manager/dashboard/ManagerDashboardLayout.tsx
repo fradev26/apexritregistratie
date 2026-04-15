@@ -12,8 +12,11 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
 import { Badge } from '@/components/ui/badge';
-import { Crown } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Crown, AlertTriangle, Settings } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
@@ -26,10 +29,14 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
   const [activeView, setActiveView] = useState('home');
   const [companyName, setCompanyName] = useState<string | undefined>();
   const [isInternal, setIsInternal] = useState(false);
+  const [hasChironTest, setHasChironTest] = useState(true);
+  const [hasChironProduction, setHasChironProduction] = useState(true);
+  const hasShownApiToast = useState(false);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
       fetchCompanyInfo();
+      fetchApiStatus();
     } else if (companyId === 'DEV_MODE') {
       setCompanyName(t('manager.layout.demoCompany'));
     }
@@ -40,11 +47,29 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       .from('companies')
       .select('name, is_internal')
       .eq('id', companyId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setCompanyName(data.name);
       setIsInternal(!!data.is_internal);
+    }
+  };
+
+  const fetchApiStatus = async () => {
+    const { data } = await supabase.rpc('get_onboarding_status', { p_company_id: companyId });
+    if (data) {
+      const status = data as { has_chiron_test: boolean; has_chiron_production: boolean };
+      setHasChironTest(status.has_chiron_test);
+      setHasChironProduction(status.has_chiron_production);
+      
+      // Show toast warning on first load if API incomplete
+      if ((!status.has_chiron_test || !status.has_chiron_production) && !hasShownApiToast[0]) {
+        hasShownApiToast[1](true);
+        toast.warning(t('manager.apiWarning.toastTitle'), {
+          description: t('manager.apiWarning.toastDescription'),
+          duration: 8000,
+        });
+      }
     }
   };
 
@@ -132,6 +157,35 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             <LanguageSwitcher />
             <ThemeToggle />
           </header>
+
+          {/* API Warning Banner */}
+          {(!hasChironTest || !hasChironProduction) && (
+            <div className="px-6 pt-4">
+              <Alert variant="destructive" className="border-destructive/50 bg-destructive/10">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription className="flex items-center justify-between gap-4">
+                  <span>
+                    {t('manager.apiWarning.banner')}
+                    {!hasChironTest && !hasChironProduction
+                      ? ` ${t('manager.apiWarning.missingBoth')}`
+                      : !hasChironTest
+                        ? ` ${t('manager.apiWarning.missingTest')}`
+                        : ` ${t('manager.apiWarning.missingProduction')}`
+                    }
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setActiveView('settings')}
+                    className="shrink-0"
+                  >
+                    <Settings className="h-4 w-4 mr-1" />
+                    {t('manager.apiWarning.goToSettings')}
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            </div>
+          )}
 
           {/* Main Content */}
           <main id="dashboard-main" className="flex-1 p-6" role="main" aria-label={t('manager.layout.contentArea', { view: getViewLabel(activeView) })}>

@@ -899,6 +899,19 @@
     }
   },
   "manager": {
+    "onboardingReminder": {
+      "title": "Onboarding incomplète",
+      "description": "Les étapes suivantes ne sont pas encore terminées : {{steps}}"
+    },
+    "apiWarning": {
+      "banner": "Votre connexion API n'est pas entièrement configurée.",
+      "missingBoth": "Les identifiants de test et de production sont manquants.",
+      "missingTest": "Les identifiants de test sont manquants.",
+      "missingProduction": "Les identifiants de production sont manquants.",
+      "goToSettings": "Paramètres",
+      "toastTitle": "Connexion API incomplète",
+      "toastDescription": "Votre connexion API Chiron n'est pas entièrement configurée. Veuillez ajouter les identifiants de test et de production."
+    },
     "welcomeBack": {
       "title": "Bon retour!",
       "description": "Vous étiez en train de: {{step}}"

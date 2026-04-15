@@ -1,6 +1,5 @@
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { OnboardingStep } from '@/hooks/useOnboardingProgress';
 
@@ -8,7 +7,6 @@ interface OnboardingProgressProps {
   steps: OnboardingStep[];
   currentStep: number;
   onStepClick: (tab: string) => void;
-  onDismiss: () => void;
   isComplete: boolean;
 }
 
@@ -16,7 +14,6 @@ export function OnboardingProgress({
   steps, 
   currentStep, 
   onStepClick, 
-  onDismiss,
   isComplete 
 }: OnboardingProgressProps) {
   const { t } = useTranslation();
@@ -30,20 +27,9 @@ export function OnboardingProgress({
   }
 
   return (
-    <div className="bg-card border border-border rounded-lg p-4 mb-6 relative">
-      {/* Close button */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="absolute top-2 right-2 h-6 w-6"
-        onClick={onDismiss}
-        aria-label={t('common.close')}
-      >
-        <X className="h-4 w-4" />
-      </Button>
-
+    <div className="bg-card border border-border rounded-lg p-4 mb-6">
       {/* Header */}
-      <div className="mb-4 pr-8">
+      <div className="mb-4">
         <h3 className="font-semibold text-foreground">
           {t('manager.onboardingProgress.welcome')}
         </h3>
