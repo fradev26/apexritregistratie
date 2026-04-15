@@ -158,6 +158,35 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             <ThemeToggle />
           </header>
 
+          {/* API Warning Banner */}
+          {(!hasChironTest || !hasChironProduction) && (
+            <div className="px-6 pt-4">
+              <Alert variant="destructive" className="border-destructive/50 bg-destructive/10">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription className="flex items-center justify-between gap-4">
+                  <span>
+                    {t('manager.apiWarning.banner')}
+                    {!hasChironTest && !hasChironProduction
+                      ? ` ${t('manager.apiWarning.missingBoth')}`
+                      : !hasChironTest
+                        ? ` ${t('manager.apiWarning.missingTest')}`
+                        : ` ${t('manager.apiWarning.missingProduction')}`
+                    }
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setActiveView('settings')}
+                    className="shrink-0"
+                  >
+                    <Settings className="h-4 w-4 mr-1" />
+                    {t('manager.apiWarning.goToSettings')}
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            </div>
+          )}
+
           {/* Main Content */}
           <main id="dashboard-main" className="flex-1 p-6" role="main" aria-label={t('manager.layout.contentArea', { view: getViewLabel(activeView) })}>
             {renderContent()}
