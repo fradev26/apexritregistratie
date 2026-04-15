@@ -1,43 +1,38 @@
 
 
-## Plan: API-stap onboarding pas voltooien bij test + productie credentials
+## Plan: Onboarding-stappen altijd zichtbaar + herinneringsmeldingen
 
 ### Probleem
-De onboarding API-stap wordt momenteel als voltooid gemarkeerd zodra er één actieve Chiron credential bestaat (`has_chiron_active`). De vereiste is dat ZOWEL test- als productie-credentials moeten bestaan voordat de stap als voltooid geldt. De testfase zelf (20 berichten) is geen vereiste.
+1. De onboarding-voortgangsbalk kan worden **weggedrukt** (X-knop / `dismissTour`), waardoor onvoltooide stappen onzichtbaar worden.
+2. Na voltooiing van stappen 1-3 schakelt het systeem direct naar het dashboard — stap 4 (API) verdwijnt volledig uit beeld.
+3. Er zijn geen herinneringsmeldingen bij het inloggen als stappen nog open staan.
 
 ### Wijzigingen
 
-**1. Database-migratie: `get_onboarding_status` functie aanpassen**
+**1. Verwijder de dismiss-mogelijkheid van de onboarding-voortgang**
 
-Huidige logica:
-```sql
-SELECT EXISTS(
-  SELECT 1 FROM company_api_credentials 
-  WHERE company_id = p_company_id AND provider = 'chiron' AND is_active = true
-) INTO v_has_chiron_active;
-```
+- `OnboardingProgress.tsx`: Verwijder de X-knop (close button) volledig. De voortgangsbalk blijft altijd zichtbaar zolang niet alle stappen voltooid zijn.
+- `ManagerLayout.tsx`: Verwijder de `!tourDismissed` conditie uit de render-check van `<OnboardingProgress>`. De bar toont altijd bij onvoltooide onboarding.
 
-Nieuwe logica — controleert of er zowel een test- als een productie-credential actief is:
-```sql
-SELECT EXISTS(
-  SELECT 1 FROM company_api_credentials 
-  WHERE company_id = p_company_id AND provider = 'chiron' AND is_active = true AND environment = 'test'
-) INTO v_has_chiron_test;
+**2. Toon een onboarding-statusbanner in het dashboard (na stappen 1-3)**
 
-SELECT EXISTS(
-  SELECT 1 FROM company_api_credentials 
-  WHERE company_id = p_company_id AND provider = 'chiron' AND is_active = true AND environment = 'production'
-) INTO v_has_chiron_production;
-```
+Wanneer de manager het dashboard bereikt (onboarding_completed_at is gezet) maar stap 4 (API) nog niet voltooid is:
+- `ManagerDashboardLayout.tsx`: Voeg een persistente waarschuwingsbanner toe bovenaan het dashboard die aangeeft dat de API-koppeling nog niet volledig is (test + productie). Met een knop om naar de instellingen te navigeren.
+- Haal `has_chiron_test` en `has_chiron_production` op via de bestaande `get_onboarding_status` RPC.
 
-Retourneer twee nieuwe velden (`has_chiron_test`, `has_chiron_production`) in plaats van `has_chiron_active`.
+**3. Toast-herinneringen bij inloggen**
 
-**2. `useOnboardingProgress.ts` aanpassen**
+- `ManagerLayout.tsx`: Bij het laden van de onboarding-status, als er onvoltooide stappen zijn, toon een `toast.warning` met een samenvatting van wat nog ontbreekt (bijv. "API-koppeling nog niet volledig ingesteld").
+- Dit werkt zowel in de onboarding-view als in het dashboard.
 
-- Update `OnboardingStatusResult` interface: vervang `has_chiron_active` door `has_chiron_test` en `has_chiron_production`
-- Step 4 logica wordt: `step4Complete = status.has_chiron_test && status.has_chiron_production`
+**4. Vertalingen toevoegen (NL/EN/FR)**
 
-**3. Geen andere wijzigingen nodig**
+Nieuwe i18n-keys voor:
+- De dashboard API-waarschuwingsbanner tekst
+- De toast-herinneringsberichten per ontbrekende stap
 
-De `DriverApp.tsx` logica en RLS policies blijven ongewijzigd — die kijken naar de credential-records zelf, niet naar de onboarding status.
+### Wat NIET wijzigt
+- De `dismissTour` functie blijft bestaan in de database maar wordt niet meer aangeroepen vanuit de UI.
+- De onboarding completion-logica (stappen 1-3 = voltooid) blijft ongewijzigd.
+- De `OnboardingCompletionModal` blijft bestaan.
 
