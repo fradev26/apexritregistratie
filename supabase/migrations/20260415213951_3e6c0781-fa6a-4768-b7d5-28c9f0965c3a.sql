@@ -1,0 +1,1 @@
+ALTER TABLE public.companies ADD COLUMN IF NOT EXISTS onboarding_reminder_sent_at TIMESTAMPTZ DEFAULT NULL;

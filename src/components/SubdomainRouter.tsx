@@ -49,6 +49,7 @@ import DigitaliseringArticle from '@/pages/blog/articles/DigitaliseringArticle';
 import RitregistratieVerplichtArticle from '@/pages/blog/articles/RitregistratieVerplichtArticle';
 import ExploitatievergunningArticle from '@/pages/blog/articles/ExploitatievergunningArticle';
 import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
+import UnsubscribePage from '@/pages/UnsubscribePage';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
@@ -162,6 +163,7 @@ export const SubdomainRouter = () => {
       <Route path="/blog/ritregistratie-verplicht-belgie" element={<RitregistratieVerplichtArticle />} />
       <Route path="/blog/exploitatievergunning-uitleg" element={<ExploitatievergunningArticle />} />
       <Route path="/blog/taxi-boetes-belgie" element={<TaxiBoetesBelgieArticle />} />
+      <Route path="/unsubscribe" element={<UnsubscribePage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
