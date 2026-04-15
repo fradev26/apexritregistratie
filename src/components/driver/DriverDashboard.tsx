@@ -32,7 +32,7 @@ interface DriverDashboardProps {
   onRetry?: () => void;
 }
 
-export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
+export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardProps) {
   const { t } = useTranslation();
   const { activeTrip, startTrip, endTrip, isLoading } = useActiveTrip({
     driverId: config.driverId,
