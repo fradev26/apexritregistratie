@@ -143,8 +143,12 @@ serve(async (req) => {
     const tier = getTierByVehicleCount(vehicleCount, billingCycle as 'monthly' | 'yearly');
     logStep("Selected tier", { tierName: tier.name, priceId: tier.price_id, billingCycle });
 
+    // Normalize email to lowercase for consistent Stripe lookups
+    const normalizedEmail = user.email.toLowerCase();
+    logStep("Normalized email for Stripe lookup", { original: user.email, normalized: normalizedEmail });
+    
     // Check if a Stripe customer record exists for this user
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    const customers = await stripe.customers.list({ email: normalizedEmail, limit: 1 });
     let customerId;
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
@@ -159,7 +163,7 @@ serve(async (req) => {
     // Create checkout session with the appropriate price and 7-day trial
     const sessionConfig: any = {
       customer: customerId,
-      customer_email: customerId ? undefined : user.email,
+      customer_email: customerId ? undefined : normalizedEmail,
       line_items: [
         {
           price: tier.price_id,

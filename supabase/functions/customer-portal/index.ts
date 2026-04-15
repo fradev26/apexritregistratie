@@ -43,7 +43,9 @@ serve(async (req) => {
     logStep("User authenticated", { userId: user.id, email: user.email });
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    const normalizedEmail = user.email.toLowerCase();
+    logStep("Normalized email for Stripe lookup", { original: user.email, normalized: normalizedEmail });
+    const customers = await stripe.customers.list({ email: normalizedEmail, limit: 1 });
     if (customers.data.length === 0) {
       throw new Error("No Stripe customer found for this user");
     }

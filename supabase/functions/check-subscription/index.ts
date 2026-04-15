@@ -13,6 +13,17 @@ const logStep = (step: string, details?: any) => {
 };
 
 const PRODUCT_TO_TIER: Record<string, string> = {
+  // Monthly products
+  "prod_Tso8ivbCXZTimr": "Starter",
+  "prod_Tso8mbwkMJr1Qv": "Team",
+  "prod_Tso8lHZKC8JlUG": "Professional",
+  "prod_Tso8dsZo9jLtRA": "Enterprise",
+  // Yearly products
+  "prod_Tsok0UMma8tIOk": "Starter",
+  "prod_Tsokwiwkgm77ug": "Team",
+  "prod_TsokU6Sme4lk2P": "Professional",
+  "prod_Tsok0CfQYAx82e": "Enterprise",
+  // Legacy products (backwards compatibility)
   "prod_Tn9YX12WF9t7zK": "Starter",
   "prod_Tn9a67OXZONmOb": "Team",
   "prod_Tn9alZvSQ16rtV": "Professional",
@@ -227,7 +238,9 @@ async function checkSubscriptionForEmail(
   }
 
   const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-  const customers = await stripe.customers.list({ email, limit: 1 });
+  const normalizedEmail = email.toLowerCase();
+  logStep("Stripe customer lookup", { originalEmail: email, normalizedEmail });
+  const customers = await stripe.customers.list({ email: normalizedEmail, limit: 1 });
 
   if (customers.data.length === 0) {
     logStep("No customer found", { email });

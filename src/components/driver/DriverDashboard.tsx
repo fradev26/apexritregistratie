@@ -29,9 +29,10 @@ import {
 interface DriverDashboardProps {
   config: DriverConfig;
   onLogout: () => void;
+  onRetry?: () => void;
 }
 
-export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
+export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardProps) {
   const { t } = useTranslation();
   const { activeTrip, startTrip, endTrip, isLoading } = useActiveTrip({
     driverId: config.driverId,
@@ -274,7 +275,7 @@ export function DriverDashboard({ config, onLogout }: DriverDashboardProps) {
   const hasGps = !!currentPosition && !geoError;
 
   if (!config.hasApiConnection) {
-    return <NoApiConnectionScreen onLogout={onLogout} companyName={config.bedrijfsnaam} />;
+    return <NoApiConnectionScreen onLogout={onLogout} onRetry={onRetry} companyName={config.bedrijfsnaam} />;
   }
 
   if (!config.hasVehicleAssignment) {

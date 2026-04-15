@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Plug, LogOut, MessageCircle } from 'lucide-react';
+import { Plug, LogOut, MessageCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
@@ -7,10 +7,11 @@ const WHATSAPP_NUMBER = "32468350640";
 
 interface NoApiConnectionScreenProps {
   onLogout: () => void;
+  onRetry?: () => void;
   companyName?: string;
 }
 
-export function NoApiConnectionScreen({ onLogout, companyName }: NoApiConnectionScreenProps) {
+export function NoApiConnectionScreen({ onLogout, onRetry, companyName }: NoApiConnectionScreenProps) {
   const { t } = useTranslation();
 
   const handleWhatsAppClick = () => {
@@ -45,6 +46,17 @@ export function NoApiConnectionScreen({ onLogout, companyName }: NoApiConnection
           )}
           
           <div className="flex flex-col gap-3 w-full">
+            {onRetry && (
+              <Button 
+                onClick={onRetry}
+                variant="default"
+                className="gap-2"
+              >
+                <RefreshCw className="h-4 w-4" />
+                {t('common.retry', 'Opnieuw proberen')}
+              </Button>
+            )}
+            
             <Button 
               onClick={handleWhatsAppClick}
               className="gap-2 bg-[#25D366] hover:bg-[#20BD5A] text-white"
