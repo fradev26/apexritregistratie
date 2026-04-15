@@ -1,70 +1,51 @@
 project_id = "sbehsnndszeamowstrya"
 
-[functions.seed-dev-data]
-verify_jwt = false
-
-[functions.seed-demo-data]
-verify_jwt = false
-
-[functions.send-document-review-email]
-verify_jwt = false
-
-[functions.create-manager-user]
-verify_jwt = false
-
-[functions.send-manager-credentials-email]
-verify_jwt = false
-
-[functions.encrypt-credentials]
-verify_jwt = false
-
-[functions.migrate-credentials]
-verify_jwt = false
-
-[functions.onboarding-chat]
-verify_jwt = false
-
-[functions.get-subscription-stats]
-verify_jwt = false
-
-[functions.send-driver-credentials-email]
-verify_jwt = false
-
-[functions.create-driver-user]
-verify_jwt = false
-
-[functions.chiron-test-ride]
-verify_jwt = false
-
-[functions.chiron-test-batch]
-verify_jwt = false
-
-[functions.resend-driver-credentials-email]
-verify_jwt = false
-
-[functions.get-public-stats]
-verify_jwt = false
-
-[functions.simulate-demo-rides]
-verify_jwt = false
-
-[functions.update-driver-password]
-verify_jwt = false
-
-[functions.reset-frades-password]
-verify_jwt = false
-
-[functions.stripe-webhook]
-verify_jwt = false
-
-[functions.create-sales-user]
-verify_jwt = false
-
-[functions.sales-assistant]
-verify_jwt = false
-
-[functions.generate-sample-rides]
-verify_jwt = false
-
-[functions.process-email-queue]
-verify_jwt = true
+[functions]
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.chiron-test-batch]
+    verify_jwt = false
+  [functions.chiron-test-ride]
+    verify_jwt = false
+  [functions.create-driver-user]
+    verify_jwt = false
+  [functions.create-manager-user]
+    verify_jwt = false
+  [functions.create-sales-user]
+    verify_jwt = false
+  [functions.encrypt-credentials]
+    verify_jwt = false
+  [functions.generate-sample-rides]
+    verify_jwt = false
+  [functions.get-public-stats]
+    verify_jwt = false
+  [functions.get-subscription-stats]
+    verify_jwt = false
+  [functions.migrate-credentials]
+    verify_jwt = false
+  [functions.onboarding-chat]
+    verify_jwt = false
+  [functions.process-email-queue]
+    verify_jwt = true
+  [functions.resend-driver-credentials-email]
+    verify_jwt = false
+  [functions.reset-frades-password]
+    verify_jwt = false
+  [functions.sales-assistant]
+    verify_jwt = false
+  [functions.seed-demo-data]
+    verify_jwt = false
+  [functions.seed-dev-data]
+    verify_jwt = false
+  [functions.send-document-review-email]
+    verify_jwt = false
+  [functions.send-driver-credentials-email]
+    verify_jwt = false
+  [functions.send-manager-credentials-email]
+    verify_jwt = false
+  [functions.simulate-demo-rides]
+    verify_jwt = false
+  [functions.stripe-webhook]
+    verify_jwt = false
+  [functions.update-driver-password]
+    verify_jwt = false
