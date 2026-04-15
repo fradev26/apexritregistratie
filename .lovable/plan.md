@@ -1,69 +1,41 @@
 
 
-## Probleem: Stripe ontvangt geen BTW-nummer van klanten
+## Probleem: Chauffeurs zien "geen API-koppeling" ondanks actieve credentials
 
-### Analyse
+### Oorzaak
 
-De `create-checkout` edge function maakt checkout sessies aan zonder het BTW-nummer van het bedrijf door te geven aan Stripe. Wanneer er geen bestaande klant is, wordt alleen `customer_email` meegegeven. Wanneer er wel een bestaande klant is, wordt het BTW-nummer ook niet als tax ID toegevoegd. Hierdoor mist Billit het BTW-nummer op facturen en kunnen deze niet automatisch worden doorgestuurd.
+De RLS-policy op `company_api_credentials` voor chauffeurs is:
 
-Het BTW-nummer (`btw_number`) is beschikbaar in de `companies` tabel en wordt ingevuld door de manager in het CompanyTab.
+```sql
+has_role(auth.uid(), 'driver'::app_role) 
+AND (company_id = get_driver_company_id(auth.uid()))
+```
+
+De functie `has_role()` zoekt **alleen in de `user_roles` tabel**. Maar chauffeurs krijgen hun rol via de `drivers` tabel (het systeem gebruikt `get_current_user_auth_info` dat een driver-rol afleidt als de gebruiker in `drivers` bestaat). Chauffeurs hebben dus **geen rij in `user_roles`**, waardoor `has_role(auth.uid(), 'driver')` altijd `false` retourneert.
+
+Resultaat: de query in `DriverApp.tsx` (regel 90-98) retourneert silently geen rijen vanwege RLS, en `hasApiConnection` wordt `false`.
 
 ### Oplossing
 
-Wijzig de `create-checkout` edge function om:
+Pas de RLS SELECT-policy op `company_api_credentials` aan zodat deze ook werkt voor chauffeurs die alleen in de `drivers` tabel staan:
 
-1. **Bedrijfsgegevens ophalen uit de database** -- Haal `name`, `btw_number`, en `contact_email` op uit de `companies` tabel met het meegegeven `companyId`.
-
-2. **Stripe customer aanmaken of updaten met bedrijfsgegevens** -- Als er geen bestaande Stripe customer is, maak er een aan met `stripe.customers.create()` inclusief `name` (bedrijfsnaam) en `tax_id_data` (BTW-nummer als `eu_vat` type). Als er wel een bestaande customer is, controleer of er al een BTW tax ID bestaat; zo niet, voeg die toe met `stripe.customers.createTaxId()` en update de naam.
-
-3. **Altijd `customerId` gebruiken in de checkout sessie** -- In plaats van soms `customer_email` te gebruiken, gebruik altijd de aangemaakte/gevonden `customerId`.
-
-### Bestanden die gewijzigd worden
-
-1. `supabase/functions/create-checkout/index.ts` -- Bedrijfsdata ophalen, Stripe customer aanmaken/updaten met BTW-nummer als tax ID.
-
-### Technische details
-
-```
-// Pseudo-code voor de wijziging in create-checkout:
-
-// 1. Fetch company data
-const { data: companyData } = await supabaseAdmin
-  .from('companies')
-  .select('name, btw_number')
-  .eq('id', companyId)
-  .single();
-
-// 2. Ensure Stripe customer exists with tax ID
-if (!customerId) {
-  const newCustomer = await stripe.customers.create({
-    email: normalizedEmail,
-    name: companyData.name,
-    tax_id_data: companyData.btw_number 
-      ? [{ type: 'eu_vat', value: companyData.btw_number }] 
-      : undefined,
-    metadata: { company_id: companyId }
-  });
-  customerId = newCustomer.id;
-} else {
-  // Update name if needed
-  await stripe.customers.update(customerId, { name: companyData.name });
-  // Check if tax ID exists, add if not
-  if (companyData.btw_number) {
-    const taxIds = await stripe.customers.listTaxIds(customerId);
-    const hasVat = taxIds.data.some(t => t.value === companyData.btw_number);
-    if (!hasVat) {
-      await stripe.customers.createTaxId(customerId, {
-        type: 'eu_vat', value: companyData.btw_number
-      });
-    }
-  }
-}
-
-// 3. Always use customerId (never customer_email)
-sessionConfig.customer = customerId;
-// Remove customer_email entirely
+**Huidige policy** (werkt niet):
+```sql
+has_role(auth.uid(), 'driver'::app_role) 
+AND (company_id = get_driver_company_id(auth.uid()))
 ```
 
-Dit zorgt ervoor dat elke Stripe customer een BTW-nummer als tax ID heeft, waardoor Billit het automatisch kan meenemen op facturen. Een `SUPABASE_SERVICE_ROLE_KEY` wordt al gebruikt in andere functions en is beschikbaar als secret -- deze is nodig om de company data op te halen zonder RLS-beperkingen.
+**Nieuwe policy**:
+```sql
+(company_id = get_driver_company_id(auth.uid()))
+AND get_driver_company_id(auth.uid()) IS NOT NULL
+```
+
+Dit controleert direct of de gebruiker een chauffeur is (via `get_driver_company_id`) zonder afhankelijk te zijn van `user_roles`. De `IS NOT NULL` check voorkomt dat niet-chauffeurs toegang krijgen.
+
+### Implementatie
+
+1. **Database-migratie**: Drop de bestaande "Drivers can check if their company has API credentials" policy en vervang door de gecorrigeerde versie.
+
+Dat is alles — geen codewijzigingen nodig. Het probleem zit puur in de RLS-policy.
 
