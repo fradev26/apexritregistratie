@@ -49,6 +49,7 @@ import DigitaliseringArticle from '@/pages/blog/articles/DigitaliseringArticle';
 import RitregistratieVerplichtArticle from '@/pages/blog/articles/RitregistratieVerplichtArticle';
 import ExploitatievergunningArticle from '@/pages/blog/articles/ExploitatievergunningArticle';
 import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
+import UnsubscribePage from '@/pages/UnsubscribePage';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
