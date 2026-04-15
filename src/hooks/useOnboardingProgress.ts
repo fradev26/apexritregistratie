@@ -63,7 +63,8 @@ interface OnboardingStatusResult {
   onboarding_completed_at: string | null;
   vehicle_count: number;
   driver_with_login_count: number;
-  has_chiron_active: boolean;
+  has_chiron_test: boolean;
+  has_chiron_production: boolean;
 }
 
 export function useOnboardingProgress(
@@ -134,8 +135,8 @@ export function useOnboardingProgress(
       // Step 3: Fleet - at least 1 vehicle AND 1 driver with login
       const step3Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
-      // Step 4: API - Chiron credentials connected and active (optional)
-      const step4Complete = status.has_chiron_active;
+      // Step 4: API - Both test AND production Chiron credentials active (optional)
+      const step4Complete = status.has_chiron_test && status.has_chiron_production;
 
       const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete];
 
