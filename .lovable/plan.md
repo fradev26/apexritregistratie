@@ -1,41 +1,43 @@
 
 
-## Probleem: Chauffeurs zien "geen API-koppeling" ondanks actieve credentials
+## Plan: API-stap onboarding pas voltooien bij test + productie credentials
 
-### Oorzaak
+### Probleem
+De onboarding API-stap wordt momenteel als voltooid gemarkeerd zodra er één actieve Chiron credential bestaat (`has_chiron_active`). De vereiste is dat ZOWEL test- als productie-credentials moeten bestaan voordat de stap als voltooid geldt. De testfase zelf (20 berichten) is geen vereiste.
 
-De RLS-policy op `company_api_credentials` voor chauffeurs is:
+### Wijzigingen
 
+**1. Database-migratie: `get_onboarding_status` functie aanpassen**
+
+Huidige logica:
 ```sql
-has_role(auth.uid(), 'driver'::app_role) 
-AND (company_id = get_driver_company_id(auth.uid()))
+SELECT EXISTS(
+  SELECT 1 FROM company_api_credentials 
+  WHERE company_id = p_company_id AND provider = 'chiron' AND is_active = true
+) INTO v_has_chiron_active;
 ```
 
-De functie `has_role()` zoekt **alleen in de `user_roles` tabel**. Maar chauffeurs krijgen hun rol via de `drivers` tabel (het systeem gebruikt `get_current_user_auth_info` dat een driver-rol afleidt als de gebruiker in `drivers` bestaat). Chauffeurs hebben dus **geen rij in `user_roles`**, waardoor `has_role(auth.uid(), 'driver')` altijd `false` retourneert.
-
-Resultaat: de query in `DriverApp.tsx` (regel 90-98) retourneert silently geen rijen vanwege RLS, en `hasApiConnection` wordt `false`.
-
-### Oplossing
-
-Pas de RLS SELECT-policy op `company_api_credentials` aan zodat deze ook werkt voor chauffeurs die alleen in de `drivers` tabel staan:
-
-**Huidige policy** (werkt niet):
+Nieuwe logica — controleert of er zowel een test- als een productie-credential actief is:
 ```sql
-has_role(auth.uid(), 'driver'::app_role) 
-AND (company_id = get_driver_company_id(auth.uid()))
+SELECT EXISTS(
+  SELECT 1 FROM company_api_credentials 
+  WHERE company_id = p_company_id AND provider = 'chiron' AND is_active = true AND environment = 'test'
+) INTO v_has_chiron_test;
+
+SELECT EXISTS(
+  SELECT 1 FROM company_api_credentials 
+  WHERE company_id = p_company_id AND provider = 'chiron' AND is_active = true AND environment = 'production'
+) INTO v_has_chiron_production;
 ```
 
-**Nieuwe policy**:
-```sql
-(company_id = get_driver_company_id(auth.uid()))
-AND get_driver_company_id(auth.uid()) IS NOT NULL
-```
+Retourneer twee nieuwe velden (`has_chiron_test`, `has_chiron_production`) in plaats van `has_chiron_active`.
 
-Dit controleert direct of de gebruiker een chauffeur is (via `get_driver_company_id`) zonder afhankelijk te zijn van `user_roles`. De `IS NOT NULL` check voorkomt dat niet-chauffeurs toegang krijgen.
+**2. `useOnboardingProgress.ts` aanpassen**
 
-### Implementatie
+- Update `OnboardingStatusResult` interface: vervang `has_chiron_active` door `has_chiron_test` en `has_chiron_production`
+- Step 4 logica wordt: `step4Complete = status.has_chiron_test && status.has_chiron_production`
 
-1. **Database-migratie**: Drop de bestaande "Drivers can check if their company has API credentials" policy en vervang door de gecorrigeerde versie.
+**3. Geen andere wijzigingen nodig**
 
-Dat is alles — geen codewijzigingen nodig. Het probleem zit puur in de RLS-policy.
+De `DriverApp.tsx` logica en RLS policies blijven ongewijzigd — die kijken naar de credential-records zelf, niet naar de onboarding status.
 
