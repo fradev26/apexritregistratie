@@ -162,6 +162,7 @@ export const SubdomainRouter = () => {
       <Route path="/blog/ritregistratie-verplicht-belgie" element={<RitregistratieVerplichtArticle />} />
       <Route path="/blog/exploitatievergunning-uitleg" element={<ExploitatievergunningArticle />} />
       <Route path="/blog/taxi-boetes-belgie" element={<TaxiBoetesBelgieArticle />} />
+      <Route path="/unsubscribe" element={<UnsubscribePage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
