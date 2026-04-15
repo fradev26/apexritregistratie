@@ -7,10 +7,11 @@ const WHATSAPP_NUMBER = "32468350640";
 
 interface NoApiConnectionScreenProps {
   onLogout: () => void;
+  onRetry?: () => void;
   companyName?: string;
 }
 
-export function NoApiConnectionScreen({ onLogout, companyName }: NoApiConnectionScreenProps) {
+export function NoApiConnectionScreen({ onLogout, onRetry, companyName }: NoApiConnectionScreenProps) {
   const { t } = useTranslation();
 
   const handleWhatsAppClick = () => {
