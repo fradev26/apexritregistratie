@@ -8,6 +8,7 @@ import { RidesTab } from '../tabs/RidesTab';
 import { VehiclesSection } from '../tabs/VehiclesSection';
 import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
+import { ApiTab } from '../tabs/ApiTab';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
@@ -80,6 +81,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       drivers: t('manager.layout.menu.drivers'),
       vehicles: t('manager.layout.menu.vehicles'),
       assignments: t('manager.layout.menu.assignments'),
+      api: t('manager.layout.menu.api'),
       settings: t('manager.layout.menu.settings'),
     };
     return labels[view] || view;
@@ -110,6 +112,13 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           <div className="space-y-6">
             <h2 className="text-2xl font-bold">{t('manager.layout.menu.assignments')}</h2>
             <AssignmentsSection companyId={companyId} />
+          </div>
+        );
+      case 'api':
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold">{t('manager.layout.menu.api')}</h2>
+            <ApiTab companyId={companyId} showOnboardingCard={false} />
           </div>
         );
       case 'settings':
@@ -176,7 +185,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setActiveView('settings')}
+                    onClick={() => setActiveView('api')}
                     className="shrink-0"
                   >
                     <Settings className="h-4 w-4 mr-1" />

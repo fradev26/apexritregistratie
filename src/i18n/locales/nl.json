@@ -961,6 +961,7 @@
         "drivers": "Chauffeurs",
         "vehicles": "Voertuigen",
         "assignments": "Toewijzingen",
+        "api": "API Koppeling",
         "settings": "Instellingen"
       },
       "skipToContent": "Ga naar hoofdinhoud",
