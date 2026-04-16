@@ -1298,6 +1298,13 @@
       "testConnection": "Test Verbinding"
     },
     "api": {
+      "wizard": {
+        "step1": "Credentials",
+        "step2": "Testfase",
+        "step3": "Productie",
+        "stepLabel": "Stap {{step}}",
+        "completeStep1First": "Voltooi eerst Stap 1 om verder te gaan."
+      },
       "step1Title": "Stap 1: Chiron TEST Credentials",
       "step1Description": "Vlaamse Overheid - Taxirit registratie API (Testomgeving)",
       "saved": "Opgeslagen",

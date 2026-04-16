@@ -1298,6 +1298,13 @@
       "testConnection": "Tester la connexion"
     },
     "api": {
+      "wizard": {
+        "step1": "Identifiants",
+        "step2": "Phase de test",
+        "step3": "Production",
+        "stepLabel": "Étape {{step}}",
+        "completeStep1First": "Complétez d'abord l'étape 1 pour continuer."
+      },
       "step1Title": "Étape 1 : Identifiants Chiron TEST",
       "step1Description": "Gouvernement Flamand - API d'enregistrement de trajets taxi (Environnement de test)",
       "saved": "Enregistré",

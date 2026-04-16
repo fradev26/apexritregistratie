@@ -1298,6 +1298,13 @@
       "testConnection": "Test Connection"
     },
     "api": {
+      "wizard": {
+        "step1": "Credentials",
+        "step2": "Test Phase",
+        "step3": "Production",
+        "stepLabel": "Step {{step}}",
+        "completeStep1First": "Complete Step 1 first to continue."
+      },
       "step1Title": "Step 1: Chiron TEST Credentials",
       "step1Description": "Flemish Government - Taxi trip registration API (Test environment)",
       "saved": "Saved",
