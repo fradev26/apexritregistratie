@@ -189,6 +189,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       toast.success(t('manager.api.toasts.savedStartTest'));
       await fetchCredentials();
       setCredentialsVersion(v => v + 1);
+      setActiveStep('testing');
 
       // Generate sample rides if none exist yet
       try {
