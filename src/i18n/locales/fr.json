@@ -961,6 +961,7 @@
         "drivers": "Chauffeurs",
         "vehicles": "Véhicules",
         "assignments": "Affectations",
+        "api": "Connexion API",
         "settings": "Paramètres"
       },
       "skipToContent": "Aller au contenu principal",

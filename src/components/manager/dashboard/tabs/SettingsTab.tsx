@@ -18,7 +18,7 @@ import { Building2, CreditCard, LogOut, ExternalLink, AlertTriangle } from 'luci
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { ApiTab } from '@/components/manager/tabs/ApiTab';
+
 
 interface SettingsTabProps {
   companyId: string;
@@ -125,12 +125,6 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
           )}
         </CardContent>
       </Card>
-
-      {/* API Connections - Reuse full ApiTab component */}
-      <ApiTab 
-        companyId={companyId} 
-        showOnboardingCard={false}
-      />
 
       {/* Subscription */}
       <Card>

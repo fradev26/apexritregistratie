@@ -961,6 +961,7 @@
         "drivers": "Drivers",
         "vehicles": "Vehicles",
         "assignments": "Assignments",
+        "api": "API Connection",
         "settings": "Settings"
       },
       "skipToContent": "Skip to main content",
