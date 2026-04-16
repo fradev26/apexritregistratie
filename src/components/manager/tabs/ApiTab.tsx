@@ -63,7 +63,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const [connectionStatus, setConnectionStatus] = useState<'success' | 'error' | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [credentialsVersion, setCredentialsVersion] = useState(0);
-
+  const [activeStep, setActiveStep] = useState<WizardStep | null>(null);
   // Form state for Chiron
   const [chironForm, setChironForm] = useState({
     client_id: '',
