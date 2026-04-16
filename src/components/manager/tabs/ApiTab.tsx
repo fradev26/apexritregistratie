@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet } from 'lucide-react';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
+import { ApiWizardStepper, WizardStep } from './api/ApiWizardStepper';
 import { downloadVervoersbewijs, downloadRittenstaat } from '@/lib/rideDocuments';
 interface ApiTabProps {
   companyId: string;
