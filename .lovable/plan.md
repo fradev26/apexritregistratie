@@ -1,38 +1,46 @@
 
 
-## Plan: Onboarding-stappen altijd zichtbaar + herinneringsmeldingen
+## Plan: API Wizard consistent maken op alle locaties
 
-### Probleem
-1. De onboarding-voortgangsbalk kan worden **weggedrukt** (X-knop / `dismissTour`), waardoor onvoltooide stappen onzichtbaar worden.
-2. Na voltooiing van stappen 1-3 schakelt het systeem direct naar het dashboard — stap 4 (API) verdwijnt volledig uit beeld.
-3. Er zijn geen herinneringsmeldingen bij het inloggen als stappen nog open staan.
+### Analyse huidige situatie
+
+De API wizard stepper (`ApiWizardStepper`) wordt momenteel alleen gebruikt in:
+- **`ApiTab.tsx`** (onboarding flow) — heeft de wizard ✓
+- **`SettingsTab.tsx`** (dashboard) — hergebruikt `<ApiTab>` dus heeft de wizard ✓
+
+Plaatsen waar API-setup verschijnt ZONDER de wizard:
+1. **Dashboard sidebar** — geen apart "API" menu-item; API zit verborgen onder "Settings"
+2. **API waarschuwingsbanner** (`ManagerDashboardLayout.tsx`) — stuurt naar Settings, niet direct naar de API wizard
+3. **`EditCredentialsDialog.tsx`** — losstaand dialog zonder wizard context, en wordt nergens geïmporteerd (dode code)
+4. **Admin `ChironTestPhaseSection.tsx`** — admin-specifieke compacte weergave zonder wizard
 
 ### Wijzigingen
 
-**1. Verwijder de dismiss-mogelijkheid van de onboarding-voortgang**
+**1. Eigen "API" menu-item toevoegen aan Dashboard sidebar**
 
-- `OnboardingProgress.tsx`: Verwijder de X-knop (close button) volledig. De voortgangsbalk blijft altijd zichtbaar zolang niet alle stappen voltooid zijn.
-- `ManagerLayout.tsx`: Verwijder de `!tourDismissed` conditie uit de render-check van `<OnboardingProgress>`. De bar toont altijd bij onvoltooide onboarding.
+In `DashboardSidebar.tsx`: voeg een `{ id: 'api', title: 'API', icon: Plug }` menu-item toe tussen "assignments" en "settings".
 
-**2. Toon een onboarding-statusbanner in het dashboard (na stappen 1-3)**
+In `ManagerDashboardLayout.tsx`: voeg een `case 'api'` toe aan `renderContent()` die `<ApiTab companyId={companyId} showOnboardingCard={false} />` rendert — dezelfde wizard als in Settings, maar direct bereikbaar.
 
-Wanneer de manager het dashboard bereikt (onboarding_completed_at is gezet) maar stap 4 (API) nog niet voltooid is:
-- `ManagerDashboardLayout.tsx`: Voeg een persistente waarschuwingsbanner toe bovenaan het dashboard die aangeeft dat de API-koppeling nog niet volledig is (test + productie). Met een knop om naar de instellingen te navigeren.
-- Haal `has_chiron_test` en `has_chiron_production` op via de bestaande `get_onboarding_status` RPC.
+**2. API waarschuwingsbanner linkt naar "API" view ipv "Settings"**
 
-**3. Toast-herinneringen bij inloggen**
+In `ManagerDashboardLayout.tsx`: wijzig `onClick={() => setActiveView('settings')}` naar `setActiveView('api')` zodat de banner direct naar de API wizard navigeert.
 
-- `ManagerLayout.tsx`: Bij het laden van de onboarding-status, als er onvoltooide stappen zijn, toon een `toast.warning` met een samenvatting van wat nog ontbreekt (bijv. "API-koppeling nog niet volledig ingesteld").
-- Dit werkt zowel in de onboarding-view als in het dashboard.
+**3. Verwijder `EditCredentialsDialog.tsx` (dode code)**
 
-**4. Vertalingen toevoegen (NL/EN/FR)**
+Dit component wordt nergens geïmporteerd en dupliceert functionaliteit die al in de wizard zit. Opruimen.
 
-Nieuwe i18n-keys voor:
-- De dashboard API-waarschuwingsbanner tekst
-- De toast-herinneringsberichten per ontbrekende stap
+**4. Verwijder API sectie uit SettingsTab**
 
-### Wat NIET wijzigt
-- De `dismissTour` functie blijft bestaan in de database maar wordt niet meer aangeroepen vanuit de UI.
-- De onboarding completion-logica (stappen 1-3 = voltooid) blijft ongewijzigd.
-- De `OnboardingCompletionModal` blijft bestaan.
+Omdat API nu een eigen menu-item heeft, hoeft `<ApiTab>` niet meer in `SettingsTab.tsx` te staan. Verwijder de import en het `<ApiTab>` blok uit de Settings pagina.
+
+**5. Vertalingen toevoegen**
+
+Voeg `manager.layout.menu.api` toe aan NL/EN/FR voor het sidebar menu label ("API Koppeling" / "API Connection" / "Connexion API").
+
+### Resultaat
+- Eén duidelijke "API" bestemming in het dashboard met de 3-staps wizard
+- Waarschuwingsbanner navigeert direct naar de wizard
+- Geen dubbele API-secties meer (Settings vs apart)
+- Dode code opgeruimd
 
