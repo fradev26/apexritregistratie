@@ -1,46 +1,48 @@
 
+De gebruiker wil dat het aanmaken van een account betrouwbaarder wordt door wachtwoord-vereisten duidelijk te tonen. Er bestaat al een `PasswordRequirements` component (`src/components/ui/password-requirements.tsx`) die exact toont wat nodig is: 8 tekens, hoofdletter, kleine letter, cijfer, plus een waarschuwing over gelekte wachtwoorden.
 
-## Plan: API Wizard consistent maken op alle locaties
+Ik moet uitzoeken waar accounts worden aangemaakt / wachtwoorden worden ingesteld zonder dit component. Kandidaten:
+- `RegistrationForm.tsx` (onboarding/manager signup)
+- `ResetPasswordPage.tsx` (waarschijnlijk al OK)
+- `ForgotPasswordPage.tsx`
+- `GenerateCredentialsDialog.tsx` / `ChangePasswordDialog.tsx` (managers die wachtwoorden voor drivers zetten)
+- `DriverLoginScreen.tsx` (login, geen signup — niet nodig)
+- `CrmLogin.tsx` (login, geen signup)
 
-### Analyse huidige situatie
+Ik ga eerst de relevante bestanden inspecteren om te bepalen waar `PasswordRequirements` ontbreekt en of inline-hint bestaat.
 
-De API wizard stepper (`ApiWizardStepper`) wordt momenteel alleen gebruikt in:
-- **`ApiTab.tsx`** (onboarding flow) — heeft de wizard ✓
-- **`SettingsTab.tsx`** (dashboard) — hergebruikt `<ApiTab>` dus heeft de wizard ✓
+## Plan: Wachtwoord-vereisten verduidelijken bij account-creatie
 
-Plaatsen waar API-setup verschijnt ZONDER de wizard:
-1. **Dashboard sidebar** — geen apart "API" menu-item; API zit verborgen onder "Settings"
-2. **API waarschuwingsbanner** (`ManagerDashboardLayout.tsx`) — stuurt naar Settings, niet direct naar de API wizard
-3. **`EditCredentialsDialog.tsx`** — losstaand dialog zonder wizard context, en wordt nergens geïmporteerd (dode code)
-4. **Admin `ChironTestPhaseSection.tsx`** — admin-specifieke compacte weergave zonder wizard
+### Doel
+Verhoog de slaagkans bij wachtwoord-creatie door overal waar een nieuw wachtwoord wordt ingesteld een live, visuele checklist te tonen met de vereisten: minimaal 8 tekens, 1 hoofdletter, 1 kleine letter, 1 cijfer.
+
+### Aanpak
+Hergebruik het bestaande `PasswordRequirements` component (`src/components/ui/password-requirements.tsx`) — dat toont al precies de juiste vier regels met groene/grijze checkmarks die live updaten terwijl de gebruiker typt.
 
 ### Wijzigingen
 
-**1. Eigen "API" menu-item toevoegen aan Dashboard sidebar**
+**1. Registratieformulier (`src/components/onboarding/RegistrationForm.tsx`)**
+- Plaats `<PasswordRequirements password={password} />` direct onder het wachtwoord-veld zodat nieuwe managers tijdens signup zien wat geldig is.
 
-In `DashboardSidebar.tsx`: voeg een `{ id: 'api', title: 'API', icon: Plug }` menu-item toe tussen "assignments" en "settings".
+**2. Manager wachtwoord-wijzig dialog (`src/components/manager/dialogs/ChangePasswordDialog.tsx`)**
+- Voeg het component toe onder het "nieuw wachtwoord" veld.
 
-In `ManagerDashboardLayout.tsx`: voeg een `case 'api'` toe aan `renderContent()` die `<ApiTab companyId={companyId} showOnboardingCard={false} />` rendert — dezelfde wizard als in Settings, maar direct bereikbaar.
+**3. Driver-credentials genereren (`src/components/manager/dialogs/GenerateCredentialsDialog.tsx`)**
+- Toon de vereisten als de manager handmatig een wachtwoord intypt (niet bij auto-generate).
 
-**2. API waarschuwingsbanner linkt naar "API" view ipv "Settings"**
+**4. Wachtwoord-vergeten / reset flow**
+- `ResetPasswordPage.tsx`: controleren — voegen indien nog niet aanwezig.
+- `ForgotPasswordPage.tsx`: alleen e-mail, geen wachtwoord — geen wijziging nodig.
 
-In `ManagerDashboardLayout.tsx`: wijzig `onClick={() => setActiveView('settings')}` naar `setActiveView('api')` zodat de banner direct naar de API wizard navigeert.
+**5. Tekst-verduidelijking in placeholder/label**
+- Update de wachtwoord-input placeholder/helper waar nuttig naar "Min. 8 tekens, 1 hoofdletter, 1 cijfer" zodat de eis al zichtbaar is vóór de gebruiker begint te typen.
 
-**3. Verwijder `EditCredentialsDialog.tsx` (dode code)**
+**6. Vertalingen controleren**
+- Zorg dat `auth.resetPasswordPage.requirements.*` keys bestaan in NL/EN/FR. Indien een taal ontbreekt, aanvullen.
 
-Dit component wordt nergens geïmporteerd en dupliceert functionaliteit die al in de wizard zit. Opruimen.
-
-**4. Verwijder API sectie uit SettingsTab**
-
-Omdat API nu een eigen menu-item heeft, hoeft `<ApiTab>` niet meer in `SettingsTab.tsx` te staan. Verwijder de import en het `<ApiTab>` blok uit de Settings pagina.
-
-**5. Vertalingen toevoegen**
-
-Voeg `manager.layout.menu.api` toe aan NL/EN/FR voor het sidebar menu label ("API Koppeling" / "API Connection" / "Connexion API").
+### Niet wijzigen
+- Driver/Manager/CRM **login**-schermen (geen account-creatie, geen vereisten nodig).
+- De server-side validatie blijft zoals ze is (8+ tekens, hoofdletter, kleine letter, cijfer in `update-driver-password` edge function) — die is al consistent met wat we tonen.
 
 ### Resultaat
-- Eén duidelijke "API" bestemming in het dashboard met de 3-staps wizard
-- Waarschuwingsbanner navigeert direct naar de wizard
-- Geen dubbele API-secties meer (Settings vs apart)
-- Dode code opgeruimd
-
+Op elk punt waar een wachtwoord wordt aangemaakt of gewijzigd ziet de gebruiker een live checklist die groen wordt naarmate aan de regels wordt voldaan, plus de discrete waarschuwing over gelekte wachtwoorden. Dit elimineert de meest voorkomende oorzaak van mislukte signups.
