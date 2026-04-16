@@ -334,7 +334,7 @@ export function ManagerLoginScreen() {
                     <Input
                       id="reg-password"
                       type="password"
-                      placeholder="••••••••"
+                      placeholder={t('auth.resetPasswordPage.passwordHint')}
                       value={regData.password}
                       onChange={(e) => setRegData({ ...regData, password: e.target.value })}
                       className="pl-10"
