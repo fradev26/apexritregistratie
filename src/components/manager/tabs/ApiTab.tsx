@@ -270,6 +270,16 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
 
   const isCredentialsSaved = !!chironCredential?.is_active;
   const isTestPhaseComplete = !!chironCredential?.test_phase_completed_at;
+  const hasProductionCredentials = isTestPhaseComplete && chironCredential?.environment === 'production';
+
+  // Compute completed steps for stepper
+  const completedSteps: WizardStep[] = [];
+  if (isCredentialsSaved) completedSteps.push('credentials');
+  if (isTestPhaseComplete) completedSteps.push('testing');
+  if (hasProductionCredentials) completedSteps.push('production');
+
+  // The displayed step defaults to the current phase
+  const displayedStep: WizardStep = activeStep ?? currentPhase;
 
   return (
     <div className="space-y-6">
@@ -283,138 +293,160 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           checklist={[
             { label: t('manager.api.checklist.credentialsSaved'), isComplete: isCredentialsSaved },
             { label: t('manager.api.checklist.testPhaseComplete'), isComplete: isTestPhaseComplete },
-            { label: t('manager.api.checklist.productionCredentials'), isComplete: isTestPhaseComplete && chironCredential?.environment === 'production' },
+            { label: t('manager.api.checklist.productionCredentials'), isComplete: hasProductionCredentials },
           ]}
-          isComplete={isTestPhaseComplete && chironCredential?.environment === 'production'}
+          isComplete={hasProductionCredentials}
           tip={t('manager.api.tip')}
           onNextStep={onNextStep}
           nextStepLabel={t('manager.api.nextStep')}
         />
       )}
 
-      {/* Phase 1: Credentials Input - editable until test phase complete */}
-      <Card className={currentPhase === 'production' ? 'opacity-60' : ''}>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Plug className="h-5 w-5" />
-                {t('manager.api.step1Title')}
-                {isCredentialsSaved && (
-                  <Badge className="bg-green-500/20 text-green-500">
-                    <CheckCircle2 className="h-3 w-3 mr-1" />
-                    {t('manager.api.saved')}
-                  </Badge>
-                )}
-              </CardTitle>
-              <CardDescription>
-                {t('manager.api.step1Description')}
-              </CardDescription>
-            </div>
-            {connectionStatus === 'success' && (
-              <CheckCircle2 className="h-6 w-6 text-green-500" />
-            )}
-            {connectionStatus === 'error' && (
-              <XCircle className="h-6 w-6 text-destructive" />
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Button
-            variant="outline"
-            className="gap-2 w-full justify-start border-blue-200 bg-blue-50/50 hover:bg-blue-100/50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-300 dark:hover:bg-blue-900/30"
-            onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
-          >
-            <ExternalLink className="h-4 w-4" />
-            {t('manager.api.openTestPlatform')}
-          </Button>
-
-          <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="chiron-client-id">{t('manager.api.clientId')}</Label>
-              <Input
-                id="chiron-client-id"
-                value={chironForm.client_id}
-                onChange={(e) => setChironForm({ ...chironForm, client_id: e.target.value })}
-                placeholder={t('manager.api.clientIdPlaceholder')}
-                disabled={!canEditCredentials}
-              />
-            </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="chiron-client-secret">{t('manager.api.clientSecret')}</Label>
-              <div className="relative">
-                <Input
-                  id="chiron-client-secret"
-                  type={showSecret ? 'text' : 'password'}
-                  value={chironForm.client_secret}
-                  onChange={(e) => setChironForm({ ...chironForm, client_secret: e.target.value })}
-                  placeholder={t('manager.api.clientSecretPlaceholder')}
-                  disabled={!canEditCredentials}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-2 top-1/2 -translate-y-1/2"
-                  onClick={() => setShowSecret(!showSecret)}
-                >
-                  {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {canEditCredentials && (
-            <div className="flex gap-2 pt-4">
-              <Button
-                variant="outline"
-                onClick={testConnection}
-                disabled={testingConnection || !chironForm.client_id || !chironForm.client_secret}
-              >
-                {testingConnection ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    {t('manager.api.testing')}
-                  </>
-                ) : (
-                  t('manager.api.testConnection')
-                )}
-              </Button>
-              <Button
-                onClick={saveCredential}
-                disabled={!chironForm.client_id || !chironForm.client_secret || isSaving}
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    {t('common.saving')}
-                  </>
-                ) : currentPhase === 'testing' ? (
-                  t('manager.api.updateCredentials')
-                ) : (
-                  t('manager.api.saveAndStartTest')
-                )}
-              </Button>
-            </div>
-          )}
-
-          {currentPhase === 'production' && (
-            <p className="text-sm text-muted-foreground">
-              {t('manager.api.testPhaseCompletedLocked')}
-            </p>
-          )}
+      {/* Wizard Stepper */}
+      <Card>
+        <CardContent className="pt-6 pb-4">
+          <ApiWizardStepper
+            currentPhase={currentPhase}
+            completedSteps={completedSteps}
+            activeStep={displayedStep}
+            onStepClick={(step) => setActiveStep(step)}
+          />
         </CardContent>
       </Card>
 
-      {/* Phase 2 & 3: Test Phase & Production */}
-      {isCredentialsSaved && (
-        <ChironTestPhase
-          companyId={companyId}
-          onProductionActivated={handleProductionActivated}
-          credentialsVersion={credentialsVersion}
-        />
+      {/* Step 1: Credentials Input */}
+      {displayedStep === 'credentials' && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Plug className="h-5 w-5" />
+                  {t('manager.api.step1Title')}
+                  {isCredentialsSaved && (
+                    <Badge className="bg-green-500/20 text-green-500">
+                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                      {t('manager.api.saved')}
+                    </Badge>
+                  )}
+                </CardTitle>
+                <CardDescription>
+                  {t('manager.api.step1Description')}
+                </CardDescription>
+              </div>
+              {connectionStatus === 'success' && (
+                <CheckCircle2 className="h-6 w-6 text-green-500" />
+              )}
+              {connectionStatus === 'error' && (
+                <XCircle className="h-6 w-6 text-destructive" />
+              )}
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              variant="outline"
+              className="gap-2 w-full justify-start border-blue-200 bg-blue-50/50 hover:bg-blue-100/50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-300 dark:hover:bg-blue-900/30"
+              onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
+            >
+              <ExternalLink className="h-4 w-4" />
+              {t('manager.api.openTestPlatform')}
+            </Button>
+
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="chiron-client-id">{t('manager.api.clientId')}</Label>
+                <Input
+                  id="chiron-client-id"
+                  value={chironForm.client_id}
+                  onChange={(e) => setChironForm({ ...chironForm, client_id: e.target.value })}
+                  placeholder={t('manager.api.clientIdPlaceholder')}
+                  disabled={!canEditCredentials}
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="chiron-client-secret">{t('manager.api.clientSecret')}</Label>
+                <div className="relative">
+                  <Input
+                    id="chiron-client-secret"
+                    type={showSecret ? 'text' : 'password'}
+                    value={chironForm.client_secret}
+                    onChange={(e) => setChironForm({ ...chironForm, client_secret: e.target.value })}
+                    placeholder={t('manager.api.clientSecretPlaceholder')}
+                    disabled={!canEditCredentials}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-2 top-1/2 -translate-y-1/2"
+                    onClick={() => setShowSecret(!showSecret)}
+                  >
+                    {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {canEditCredentials && (
+              <div className="flex gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={testConnection}
+                  disabled={testingConnection || !chironForm.client_id || !chironForm.client_secret}
+                >
+                  {testingConnection ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      {t('manager.api.testing')}
+                    </>
+                  ) : (
+                    t('manager.api.testConnection')
+                  )}
+                </Button>
+                <Button
+                  onClick={saveCredential}
+                  disabled={!chironForm.client_id || !chironForm.client_secret || isSaving}
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      {t('common.saving')}
+                    </>
+                  ) : currentPhase === 'testing' ? (
+                    t('manager.api.updateCredentials')
+                  ) : (
+                    t('manager.api.saveAndStartTest')
+                  )}
+                </Button>
+              </div>
+            )}
+
+            {currentPhase === 'production' && (
+              <p className="text-sm text-muted-foreground">
+                {t('manager.api.testPhaseCompletedLocked')}
+              </p>
+            )}
+          </CardContent>
+        </Card>
       )}
+
+      {/* Step 2: Test Phase & Step 3: Production */}
+      {displayedStep === 'testing' || displayedStep === 'production' ? (
+        isCredentialsSaved ? (
+          <ChironTestPhase
+            companyId={companyId}
+            onProductionActivated={handleProductionActivated}
+            credentialsVersion={credentialsVersion}
+          />
+        ) : (
+          <Card>
+            <CardContent className="py-8 text-center text-muted-foreground">
+              <p>{t('manager.api.wizard.completeStep1First', 'Voltooi eerst Stap 1 om verder te gaan.')}</p>
+            </CardContent>
+          </Card>
+        )
+      ) : null}
 
       {/* Document Downloads - visible when API is configured */}
       {isCredentialsSaved && companyInfo && (
