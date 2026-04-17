@@ -115,17 +115,19 @@ serve(async (req) => {
     const bestuurderspasnummer = driver.bestuurderspasnummer;
     console.log(`Using real data: nummerplaat="${nummerplaat}", bestuurderspasnummer="${bestuurderspasnummer}"`);
 
-    // Fetch API credentials - prioritize test environment for test rides
-    const { data: credentials, error: credError } = await supabase
+    // Fetch API credentials - ALWAYS prefer test-environment credentials (regardless of is_active),
+    // because test credentials are often deactivated when production goes live.
+    const { data: credentials } = await supabase
       .from('company_api_credentials')
       .select('*')
       .eq('company_id', companyId)
       .eq('provider', 'chiron')
-      .eq('is_active', true)
       .eq('environment', 'test')
+      .order('created_at', { ascending: false })
+      .limit(1)
       .maybeSingle();
 
-    // If no test credentials, try production as fallback (but still use test API endpoints)
+    // If no test credentials, fall back to any active credentials (production), but STILL use test API endpoints below.
     let finalCredentials = credentials;
     if (!credentials) {
       const { data: prodCredentials, error: prodCredError } = await supabase
