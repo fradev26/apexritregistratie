@@ -1,48 +1,74 @@
 
-De gebruiker wil dat het aanmaken van een account betrouwbaarder wordt door wachtwoord-vereisten duidelijk te tonen. Er bestaat al een `PasswordRequirements` component (`src/components/ui/password-requirements.tsx`) die exact toont wat nodig is: 8 tekens, hoofdletter, kleine letter, cijfer, plus een waarschuwing over gelekte wachtwoorden.
+De gebruiker meldt: accounts die van trial naar betaald zijn overgegaan zien nog steeds onterecht "geen abonnement". Ik moet diepgaand analyseren waar de echte oorzaak zit zodat ik niet dubbel werk doe bovenop het vorige plan.
 
-Ik moet uitzoeken waar accounts worden aangemaakt / wachtwoorden worden ingesteld zonder dit component. Kandidaten:
-- `RegistrationForm.tsx` (onboarding/manager signup)
-- `ResetPasswordPage.tsx` (waarschijnlijk al OK)
-- `ForgotPasswordPage.tsx`
-- `GenerateCredentialsDialog.tsx` / `ChangePasswordDialog.tsx` (managers die wachtwoorden voor drivers zetten)
-- `DriverLoginScreen.tsx` (login, geen signup — niet nodig)
-- `CrmLogin.tsx` (login, geen signup)
+Diepgaande analyse:
 
-Ik ga eerst de relevante bestanden inspecteren om te bepalen waar `PasswordRequirements` ontbreekt en of inline-hint bestaat.
+**1. Bekijk `useSubscription` hook:** Initiële state is `subscribed: false`. Bij fout (geen sessie, edge function error) blijft `subscribed: false`. De `setState(prev => ...)` calls in error-paden zetten `isLoading: false` maar laten `subscribed: false` staan — geen probleem op zich.
 
-## Plan: Wachtwoord-vereisten verduidelijken bij account-creatie
+**2. Bekijk `check-subscription` edge function logica** (zie geheugen `mem://technical/subscription/authorization-logic`): zoekt eerst op rol+company_id, dan op auth-email. Mogelijk probleem: als de Stripe customer onder een ander e-mailadres is aangemaakt dan het huidige auth-email, wordt geen subscription gevonden → returnt `subscribed: false` ondanks actieve subscription.
 
-### Doel
-Verhoog de slaagkans bij wachtwoord-creatie door overal waar een nieuw wachtwoord wordt ingesteld een live, visuele checklist te tonen met de vereisten: minimaal 8 tekens, 1 hoofdletter, 1 kleine letter, 1 cijfer.
+**3. SettingsTab gebruikt `useSubscription(companyId)`** — passes companyId, zodat admin/manager-context werkt. OK.
 
-### Aanpak
-Hergebruik het bestaande `PasswordRequirements` component (`src/components/ui/password-requirements.tsx`) — dat toont al precies de juiste vier regels met groene/grijze checkmarks die live updaten terwijl de gebruiker typt.
+**4. Trial→Paid transition specifiek:** Stripe subscription heeft status `trialing` tijdens trial, daarna `active`. De check-subscription functie zou beide moeten herkennen. Als iemand van trial naar paid gaat:
+   - Stripe: status verandert van `trialing` → `active`
+   - DB `companies` tabel kan een cached `subscription_status` of `is_trialing` veld hebben dat niet updatet
+   - Stripe webhook `customer.subscription.updated` zou dit moeten syncen
+
+**5. Mogelijke root causes (te valideren door bestanden te lezen):**
+   - a) `check-subscription` filtert alleen op `status: 'active'` en mist `trialing` — of omgekeerd
+   - b) `check-subscription` returnt `subscribed: true` correct, maar SettingsTab toont de verkeerde branch door bug in conditie
+   - c) Stripe customer email mismatch (company.contact_email vs auth.user.email) — geen lookup-fallback
+   - d) Webhook update niet goed gesynced naar DB (als check-subscription deels DB-driven is)
+   - e) De `subscriptionId` wordt mogelijk null bij trial-graduates door verkeerde Stripe query
+
+Ik moet `check-subscription/index.ts` lezen om te bevestigen waar de logica faalt voor trial→paid accounts. Maar in read-only mode kan ik dat doen — toch is het slimmer om dit in de implementatiefase te doen, met een plan dat de root cause aanpakt.
+
+**Verstandige aanpak — vermijd dubbel werk:**
+
+Het vorige plan focust op de UI-laag (4 weergave-states in SettingsTab). Dat lost het probleem voor *interne accounts* en *huidige trials* op. Maar voor *trial→paid graduates* die nu `subscribed=false` krijgen ondanks actief abonnement, ligt de bug **niet in de UI** maar in:
+- ofwel `check-subscription` edge function (verkeerde Stripe query / e-mail lookup)
+- ofwel een DB cache die niet wordt ververst
+
+Het UI-plan en het backend-fix plan zijn **complementair, niet overlappend**. We hebben beiden nodig.
+
+## Plan: Volledige fix voor abonnementsweergave (UI + backend)
+
+### Diagnose
+Drie groepen krijgen onterecht "geen abonnement":
+1. **Interne accounts** (`is_internal=true`) — UI checkt alleen `subscribed`
+2. **Actieve trial-gebruikers** (`isTrialing=true, subscribed=false`) — UI checkt alleen `subscribed`
+3. **Trial→Paid graduates** — `check-subscription` retourneert mogelijk `subscribed: false` ondanks actief Stripe-abonnement (root cause in edge function)
+
+Punten 1 en 2 zijn UI-bugs (vorig plan). Punt 3 is een **backend/data-bug** die het vorige plan niet oplost.
 
 ### Wijzigingen
 
-**1. Registratieformulier (`src/components/onboarding/RegistrationForm.tsx`)**
-- Plaats `<PasswordRequirements password={password} />` direct onder het wachtwoord-veld zodat nieuwe managers tijdens signup zien wat geldig is.
+**A. UI laag — `SettingsTab.tsx`** (zoals vorig plan, ongewijzigd)
+- Vier duidelijke states: intern / trial / paid / geen
+- Gebruik `isInternal`, `isTrialing`, `trialEnd`, `subscribed` uit `useSubscription`
+- Toon trial-einddatum + "Betaalmethode beheren" knop tijdens trial
+- Toon "Intern account — onbeperkt" voor interne accounts
+- Vertaalsleutels in NL/EN/FR
 
-**2. Manager wachtwoord-wijzig dialog (`src/components/manager/dialogs/ChangePasswordDialog.tsx`)**
-- Voeg het component toe onder het "nieuw wachtwoord" veld.
+**B. Backend laag — `check-subscription` edge function**
+Inspecteer en fix de Stripe-query zodat trial→paid graduates correct als `subscribed: true` worden gemarkeerd:
+- Zorg dat de subscription-lookup status `['active', 'trialing', 'past_due']` accepteert i.p.v. enkel één status
+- Bij e-mail mismatch (auth-email ≠ Stripe customer email): fallback naar `companies.contact_email` lookup → al deels aanwezig volgens geheugen, maar valideren dat dit ook werkt na trial-conversie
+- Voeg een `subscription_status` veld toe aan response zodat frontend kan onderscheiden tussen `trialing`/`active`/`past_due`
+- Cache-busting: zorg dat de hook bij window-focus ververst (al aanwezig in `useSubscription`)
 
-**3. Driver-credentials genereren (`src/components/manager/dialogs/GenerateCredentialsDialog.tsx`)**
-- Toon de vereisten als de manager handmatig een wachtwoord intypt (niet bij auto-generate).
+**C. `useSubscription` hook**
+- Voeg `subscriptionStatus` toe aan state (waarde: `'active' | 'trialing' | 'past_due' | 'canceled' | null`) zodat UI nauwkeuriger kan beslissen
+- `subscribed` blijft true voor zowel `active` als `trialing`/`past_due` (gracieuze periode)
 
-**4. Wachtwoord-vergeten / reset flow**
-- `ResetPasswordPage.tsx`: controleren — voegen indien nog niet aanwezig.
-- `ForgotPasswordPage.tsx`: alleen e-mail, geen wachtwoord — geen wijziging nodig.
+**D. Geen DB-migratie nodig** — alle data komt live van Stripe via de edge function.
 
-**5. Tekst-verduidelijking in placeholder/label**
-- Update de wachtwoord-input placeholder/helper waar nuttig naar "Min. 8 tekens, 1 hoofdletter, 1 cijfer" zodat de eis al zichtbaar is vóór de gebruiker begint te typen.
-
-**6. Vertalingen controleren**
-- Zorg dat `auth.resetPasswordPage.requirements.*` keys bestaan in NL/EN/FR. Indien een taal ontbreekt, aanvullen.
-
-### Niet wijzigen
-- Driver/Manager/CRM **login**-schermen (geen account-creatie, geen vereisten nodig).
-- De server-side validatie blijft zoals ze is (8+ tekens, hoofdletter, kleine letter, cijfer in `update-driver-password` edge function) — die is al consistent met wat we tonen.
+### Verificatie-stappen na implementatie
+1. Test met intern account → "Intern" status zichtbaar
+2. Test met actieve trial → trial-einddatum zichtbaar
+3. Test met betaald abonnement → plan + vernieuwingsdatum
+4. Test met trial→paid graduate → toont nu correct als betaald (was vorige bug)
+5. Geen abonnement → fallback boodschap
 
 ### Resultaat
-Op elk punt waar een wachtwoord wordt aangemaakt of gewijzigd ziet de gebruiker een live checklist die groen wordt naarmate aan de regels wordt voldaan, plus de discrete waarschuwing over gelekte wachtwoorden. Dit elimineert de meest voorkomende oorzaak van mislukte signups.
+Eén samenhangende fix die zowel de UI-bug (states) als de backend-bug (trial→paid detectie) oplost zonder overlap of herwerk.
