@@ -1491,7 +1491,16 @@
       "account": "Account",
       "redirectingToPortal": "Redirecting to subscription management...",
       "portalError": "Could not open subscription management",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "internalAccount": "Internal account",
+      "internalBadge": "Unlimited",
+      "internalAccountDesc": "Unlimited access — no subscription required.",
+      "trialActive": "Trial active",
+      "trialBadge": "Trial",
+      "trialEnds": "Trial ends",
+      "trialEndsOn": "Your trial ends on {{date}}. Add a payment method to continue.",
+      "addPaymentMethod": "Add payment method",
+      "pastDueWarning": "Your last payment failed. Update your payment method to avoid interruption."
     },
     "status": {
       "active": "Active",

@@ -10,6 +10,7 @@ interface SubscriptionState {
   vehicleCount: number | null;
   subscriptionEnd: string | null;
   subscriptionId: string | null;
+  subscriptionStatus: string | null;
   isInternal: boolean;
   isAdmin: boolean;
 }
@@ -29,6 +30,7 @@ export function useSubscription(companyId?: string) {
     vehicleCount: null,
     subscriptionEnd: null,
     subscriptionId: null,
+    subscriptionStatus: null,
     isInternal: false,
     isAdmin: false,
   });
@@ -84,6 +86,7 @@ export function useSubscription(companyId?: string) {
         vehicleCount: data.vehicle_count || null,
         subscriptionEnd: data.subscription_end || null,
         subscriptionId: data.subscription_id || null,
+        subscriptionStatus: data.subscription_status || null,
         isInternal: data.is_internal || false,
         isAdmin: data.is_admin || false,
       };
