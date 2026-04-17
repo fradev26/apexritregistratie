@@ -14,7 +14,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Building2, CreditCard, LogOut, ExternalLink, AlertTriangle } from 'lucide-react';
+import { Building2, CreditCard, LogOut, ExternalLink, AlertTriangle, Infinity as InfinityIcon, Clock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -35,7 +36,7 @@ interface CompanyData {
 
 export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const { t, i18n } = useTranslation();
-  const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading } = useSubscription(companyId);
+  const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading, isInternal, isTrialing, trialEnd, subscriptionStatus } = useSubscription(companyId);
   const [companyData, setCompanyData] = useState<CompanyData | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
@@ -140,8 +141,34 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         <CardContent className="space-y-4">
           {isLoading ? (
             <p className="text-muted-foreground">{t('common.loading')}</p>
+          ) : isInternal ? (
+            <div className="flex items-start gap-3 p-4 rounded-lg bg-primary/5 border border-primary/20">
+              <InfinityIcon className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="font-medium">{t('manager.settings.internalAccount')}</span>
+                  <Badge variant="secondary">{t('manager.settings.internalBadge')}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">{t('manager.settings.internalAccountDesc')}</p>
+              </div>
+            </div>
           ) : subscribed ? (
             <>
+              {isTrialing && (
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-accent/30 border border-border">
+                  <Clock className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-medium">{t('manager.settings.trialActive')}</span>
+                      <Badge variant="secondary">{t('manager.settings.trialBadge')}</Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {t('manager.settings.trialEndsOn', { date: formatDate(trialEnd) })}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="grid gap-3">
                 <div className="flex justify-between py-2 border-b border-border">
                   <span className="text-muted-foreground">{t('manager.settings.plan')}</span>
@@ -154,8 +181,10 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
                   </div>
                 )}
                 <div className="flex justify-between py-2">
-                  <span className="text-muted-foreground">{t('manager.settings.renewal')}</span>
-                  <span>{formatDate(subscriptionEnd)}</span>
+                  <span className="text-muted-foreground">
+                    {isTrialing ? t('manager.settings.trialEnds') : t('manager.settings.renewal')}
+                  </span>
+                  <span>{formatDate(isTrialing ? trialEnd : subscriptionEnd)}</span>
                 </div>
               </div>
 
@@ -164,36 +193,42 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button onClick={openCustomerPortal} variant="outline" className="flex-1">
                   <ExternalLink className="h-4 w-4 mr-2" />
-                  {t('manager.settings.manageSubscription')}
+                  {isTrialing ? t('manager.settings.addPaymentMethod') : t('manager.settings.manageSubscription')}
                 </Button>
 
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="flex-1">
-                      <AlertTriangle className="h-4 w-4 mr-2" />
-                      {t('manager.settings.cancelSubscription')}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{t('manager.settings.cancelConfirmTitle')}</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {t('manager.settings.cancelConfirmDesc', { date: formatDate(subscriptionEnd) })}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleCancelSubscription}
-                        disabled={isCancelling}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        {isCancelling ? t('common.loading') : t('manager.settings.yesCancel')}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                {!isTrialing && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" className="flex-1">
+                        <AlertTriangle className="h-4 w-4 mr-2" />
+                        {t('manager.settings.cancelSubscription')}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t('manager.settings.cancelConfirmTitle')}</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {t('manager.settings.cancelConfirmDesc', { date: formatDate(subscriptionEnd) })}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={handleCancelSubscription}
+                          disabled={isCancelling}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          {isCancelling ? t('common.loading') : t('manager.settings.yesCancel')}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
               </div>
+
+              {subscriptionStatus === 'past_due' && (
+                <p className="text-sm text-destructive">{t('manager.settings.pastDueWarning')}</p>
+              )}
             </>
           ) : (
             <div className="text-center py-4">
