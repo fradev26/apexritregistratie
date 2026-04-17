@@ -138,19 +138,37 @@ serve(async (req) => {
     const bestuurderspasnummer = driver.bestuurderspasnummer;
     console.log(`Using real data: nummerplaat="${nummerplaat}", bestuurderspasnummer="${bestuurderspasnummer}"`);
 
-    // Fetch active Chiron credentials
-    const { data: credentials, error: credError } = await supabase
+    // Fetch Chiron credentials — ALWAYS prefer test-environment credentials for the test phase,
+    // regardless of is_active flag (test credentials are often deactivated once production goes live).
+    let { data: credentials, error: credError } = await supabase
       .from('company_api_credentials')
       .select('*')
       .eq('company_id', companyId)
       .eq('provider', 'chiron')
-      .eq('is_active', true)
-      .single();
+      .eq('environment', 'test')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    // Fallback: any active credentials (production), but we will STILL use the test API endpoints below.
+    if (!credentials) {
+      const { data: fallback, error: fallbackErr } = await supabase
+        .from('company_api_credentials')
+        .select('*')
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      credentials = fallback;
+      credError = fallbackErr;
+    }
 
     if (credError || !credentials) {
       console.error('Credentials fetch error:', credError);
       return new Response(
-        JSON.stringify({ success: false, error: 'No active Chiron credentials found' }),
+        JSON.stringify({ success: false, error: 'No Chiron credentials found' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -168,7 +186,8 @@ serve(async (req) => {
     let accessToken = 'DEMO-TOKEN';
 
     if (!isDemoMode) {
-      const tokenUrl = CHIRON_TOKEN_URLS[credentials.environment as keyof typeof CHIRON_TOKEN_URLS] || CHIRON_TOKEN_URLS.test;
+      // ALWAYS use test endpoints in the test-batch function, even if credentials are flagged as production.
+      const tokenUrl = CHIRON_TOKEN_URLS.test;
       console.log(`Fetching OAuth token from: ${tokenUrl}`);
       const authHeader = btoa(`${credentials.client_id}:${clientSecret}`);
       const tokenResponse = await fetch(tokenUrl, {
@@ -270,7 +289,7 @@ serve(async (req) => {
             error_message: null,
           });
         } else {
-          const apiUrl = CHIRON_API_URLS[credentials.environment as keyof typeof CHIRON_API_URLS] || CHIRON_API_URLS.test;
+          const apiUrl = CHIRON_API_URLS.test;
           const vertrekResponse = await fetch(apiUrl, {
             method: 'POST',
             headers: {
@@ -360,7 +379,7 @@ serve(async (req) => {
               error_message: null,
             });
           } else {
-            const apiUrl = CHIRON_API_URLS[credentials.environment as keyof typeof CHIRON_API_URLS] || CHIRON_API_URLS.test;
+            const apiUrl = CHIRON_API_URLS.test;
             const aankomstResponse = await fetch(apiUrl, {
               method: 'POST',
               headers: {
