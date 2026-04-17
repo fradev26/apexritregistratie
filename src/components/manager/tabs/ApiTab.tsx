@@ -7,11 +7,14 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet } from 'lucide-react';
+import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet, LifeBuoy, Clock, X } from 'lucide-react';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
 import { ApiWizardStepper, WizardStep } from './api/ApiWizardStepper';
 import { downloadVervoersbewijs, downloadRittenstaat } from '@/lib/rideDocuments';
+import { RequestApiHelpDialog } from '../dialogs/RequestApiHelpDialog';
+import { useApiSetupRequest } from '@/hooks/useApiSetupRequest';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 interface ApiTabProps {
   companyId: string;
   onStepComplete?: () => void;
