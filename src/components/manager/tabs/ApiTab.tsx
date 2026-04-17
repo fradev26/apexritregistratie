@@ -433,9 +433,56 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 {t('manager.api.testPhaseCompletedLocked')}
               </p>
             )}
+
+            {/* Hulp aanvragen — escape hatch */}
+            {!isAdminPreview && !isDevMode && currentPhase === 'credentials' && (
+              <div className="mt-6 rounded-lg border border-dashed border-border bg-muted/40 p-4">
+                {helpRequest ? (
+                  <Alert>
+                    <Clock className="h-4 w-4" />
+                    <AlertTitle>Hulp aangevraagd</AlertTitle>
+                    <AlertDescription className="space-y-2">
+                      <p>
+                        Wij hebben uw aanvraag van{' '}
+                        {new Date(helpRequest.created_at).toLocaleDateString('nl-BE')} ontvangen
+                        {helpRequest.status === 'in_progress' ? ' en zijn ermee aan de slag.' : ' en nemen contact op.'}
+                      </p>
+                      {helpRequest.status === 'pending' && (
+                        <Button size="sm" variant="ghost" onClick={cancelHelp} className="gap-1">
+                          <X className="h-3 w-3" /> Aanvraag annuleren
+                        </Button>
+                      )}
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <LifeBuoy className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                      <div>
+                        <p className="font-medium text-sm">Loopt het vast? Laat ons het voor u doen.</p>
+                        <p className="text-xs text-muted-foreground">
+                          Wij koppelen Chiron voor u — gratis ondersteuning binnen 1 werkdag.
+                        </p>
+                      </div>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => setHelpDialogOpen(true)} className="gap-2 shrink-0">
+                      <LifeBuoy className="h-4 w-4" />
+                      Hulp aanvragen
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
+
+      <RequestApiHelpDialog
+        open={helpDialogOpen}
+        onOpenChange={setHelpDialogOpen}
+        onSubmitted={refreshHelp}
+        defaultPhone={companyInfo?.contact_phone}
+      />
 
       {/* Step 2: Test Phase & Step 3: Production */}
       {displayedStep === 'testing' || displayedStep === 'production' ? (
