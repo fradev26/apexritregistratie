@@ -1491,7 +1491,16 @@
       "account": "Compte",
       "redirectingToPortal": "Redirection vers la gestion des abonnements...",
       "portalError": "Impossible d'ouvrir la gestion des abonnements",
-      "unknown": "Inconnu"
+      "unknown": "Inconnu",
+      "internalAccount": "Compte interne",
+      "internalBadge": "Illimité",
+      "internalAccountDesc": "Accès illimité — aucun abonnement requis.",
+      "trialActive": "Période d'essai active",
+      "trialBadge": "Essai",
+      "trialEnds": "Fin de l'essai",
+      "trialEndsOn": "Votre essai se termine le {{date}}. Ajoutez un moyen de paiement pour continuer.",
+      "addPaymentMethod": "Ajouter un moyen de paiement",
+      "pastDueWarning": "Votre dernier paiement a échoué. Mettez à jour votre moyen de paiement pour éviter une interruption."
     },
     "status": {
       "active": "Actif",

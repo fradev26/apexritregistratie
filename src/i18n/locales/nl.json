@@ -1491,7 +1491,16 @@
       "account": "Account",
       "redirectingToPortal": "Je wordt doorgestuurd naar het abonnementsbeheer...",
       "portalError": "Kon abonnementsbeheer niet openen",
-      "unknown": "Onbekend"
+      "unknown": "Onbekend",
+      "internalAccount": "Intern account",
+      "internalBadge": "Onbeperkt",
+      "internalAccountDesc": "Onbeperkte toegang zonder abonnement vereist.",
+      "trialActive": "Proefperiode actief",
+      "trialBadge": "Trial",
+      "trialEnds": "Proefperiode eindigt",
+      "trialEndsOn": "Je proefperiode eindigt op {{date}}. Voeg een betaalmethode toe om door te gaan.",
+      "addPaymentMethod": "Betaalmethode toevoegen",
+      "pastDueWarning": "Je laatste betaling is mislukt. Werk je betaalmethode bij om onderbreking te vermijden."
     },
     "status": {
       "active": "Actief",
