@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { ChironTestPhaseSection } from './ChironTestPhaseSection';
 import { AdminCompanyOnboardingView } from '../AdminCompanyOnboardingView';
+import { ApiHelpRequestsSection } from './ApiHelpRequestsSection';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
