@@ -67,6 +67,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const [isSaving, setIsSaving] = useState(false);
   const [credentialsVersion, setCredentialsVersion] = useState(0);
   const [activeStep, setActiveStep] = useState<WizardStep | null>(null);
+  const [helpDialogOpen, setHelpDialogOpen] = useState(false);
+  const { activeRequest: helpRequest, refresh: refreshHelp, cancel: cancelHelp } = useApiSetupRequest(isDevMode ? undefined : companyId);
   // Form state for Chiron
   const [chironForm, setChironForm] = useState({
     client_id: '',
