@@ -252,9 +252,12 @@ async function checkSubscriptionForEmail(
 
   const customerId = customers.data[0].id;
   const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 10 });
-  const validSubscription = subscriptions.data.find(
-    (sub: Stripe.Subscription) => sub.status === 'active' || sub.status === 'trialing'
-  );
+  // Accept active, trialing, and past_due (grace period) as "subscribed"
+  // Prioritize active > trialing > past_due so trial→paid graduates are correctly detected
+  const statusPriority = ['active', 'trialing', 'past_due'];
+  const validSubscription = [...subscriptions.data]
+    .filter((sub: Stripe.Subscription) => statusPriority.includes(sub.status))
+    .sort((a, b) => statusPriority.indexOf(a.status) - statusPriority.indexOf(b.status))[0];
 
   let productId = null;
   let tierName = null;
@@ -263,9 +266,11 @@ async function checkSubscriptionForEmail(
   let subscriptionId = null;
   let isTrialing = false;
   let trialEnd = null;
+  let subscriptionStatus: string | null = null;
 
   if (validSubscription) {
     subscriptionId = validSubscription.id;
+    subscriptionStatus = validSubscription.status;
     if (validSubscription.current_period_end) {
       try {
         subscriptionEnd = new Date(validSubscription.current_period_end * 1000).toISOString();
@@ -287,6 +292,7 @@ async function checkSubscriptionForEmail(
 
   return new Response(JSON.stringify({
     subscribed: !!validSubscription,
+    subscription_status: subscriptionStatus,
     is_trialing: isTrialing,
     trial_end: trialEnd,
     product_id: productId,
