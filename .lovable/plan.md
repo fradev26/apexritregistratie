@@ -1,74 +1,62 @@
 
-De gebruiker meldt: accounts die van trial naar betaald zijn overgegaan zien nog steeds onterecht "geen abonnement". Ik moet diepgaand analyseren waar de echte oorzaak zit zodat ik niet dubbel werk doe bovenop het vorige plan.
+Keuzes: **1A** (volledige Chiron testfase) + **2A** (nieuw "Frades BV Test" bedrijf) + **2B** (bestaand Frades account hergebruiken). Combinatie 2A+2B is tegenstrijdig, dus interpreteer ik als: kijk eerst of er al een Frades-bedrijf bestaat → zo ja, hergebruik; zo nee, maak een nieuwe "Frades BV Test" entiteit aan. Credentials staan al in DB (vorige antwoord).
 
-Diepgaande analyse:
+## Plan: Volledige audit + live testfase met Frades BV
 
-**1. Bekijk `useSubscription` hook:** Initiële state is `subscribed: false`. Bij fout (geen sessie, edge function error) blijft `subscribed: false`. De `setState(prev => ...)` calls in error-paden zetten `isLoading: false` maar laten `subscribed: false` staan — geen probleem op zich.
+### Stap 1 — Inventaris (DB read-only)
+Query de database om te bevestigen:
+- Bestaat er al een `companies` rij voor Frades BV (KBO 0700.123.456 uit memory)?
+- Heeft die al `company_api_credentials` met `provider='chiron'`, `is_active=true`?
+- Zijn er een actief voertuig + chauffeur met `bestuurderspasnummer` (vereist voor `chiron-test-batch`)?
+- Bestaat er een manager-login (`user_roles` met `company_manager` voor dat company_id)?
 
-**2. Bekijk `check-subscription` edge function logica** (zie geheugen `mem://technical/subscription/authorization-logic`): zoekt eerst op rol+company_id, dan op auth-email. Mogelijk probleem: als de Stripe customer onder een ander e-mailadres is aangemaakt dan het huidige auth-email, wordt geen subscription gevonden → returnt `subscribed: false` ondanks actieve subscription.
+### Stap 2 — Code-audit Chiron stack (read-only)
+Lees en review:
+- `supabase/functions/chiron-proxy/index.ts` — license-plate stripping, LocalDateTime-format, fetchWithRetry, error handling, credential-decryptie
+- `supabase/functions/chiron-test-batch/index.ts` — batch-logica, progress tracking, idempotentie
+- `supabase/functions/chiron-test-ride/index.ts` — single-rit flow
+- `supabase/functions/validate-api-credentials/index.ts` — OAuth-validatie (al deels gezien)
+- `supabase/functions/_shared/crypto.ts` — AES-256-GCM encryptie/decryptie
+- `src/lib/chironApi.ts` — client-side wrapper, offline queue
+- `src/hooks/useChironTestPhase.ts` — UI state management
 
-**3. SettingsTab gebruikt `useSubscription(companyId)`** — passes companyId, zodat admin/manager-context werkt. OK.
+Audit-checklist: secrets-leakage, error-paths, retry-strategie, environment-switching (test↔prod), license-plate normalisatie, datetime-correctheid, idempotentie van retries.
 
-**4. Trial→Paid transition specifiek:** Stripe subscription heeft status `trialing` tijdens trial, daarna `active`. De check-subscription functie zou beide moeten herkennen. Als iemand van trial naar paid gaat:
-   - Stripe: status verandert van `trialing` → `active`
-   - DB `companies` tabel kan een cached `subscription_status` of `is_trialing` veld hebben dat niet updatet
-   - Stripe webhook `customer.subscription.updated` zou dit moeten syncen
+### Stap 3 — Testaccount opzetten (afhankelijk van Stap 1)
 
-**5. Mogelijke root causes (te valideren door bestanden te lezen):**
-   - a) `check-subscription` filtert alleen op `status: 'active'` en mist `trialing` — of omgekeerd
-   - b) `check-subscription` returnt `subscribed: true` correct, maar SettingsTab toont de verkeerde branch door bug in conditie
-   - c) Stripe customer email mismatch (company.contact_email vs auth.user.email) — geen lookup-fallback
-   - d) Webhook update niet goed gesynced naar DB (als check-subscription deels DB-driven is)
-   - e) De `subscriptionId` wordt mogelijk null bij trial-graduates door verkeerde Stripe query
+**Scenario A — Frades bestaat al + heeft credentials + heeft voertuig/chauffeur:**
+- Geen aanmaak nodig. Resetten van `chiron_test_rides` voor schone audit-run.
 
-Ik moet `check-subscription/index.ts` lezen om te bevestigen waar de logica faalt voor trial→paid accounts. Maar in read-only mode kan ik dat doen — toch is het slimmer om dit in de implementatiefase te doen, met een plan dat de root cause aanpakt.
+**Scenario B — Frades bestaat, maar mist data:**
+- Insert ontbrekende `vehicles` (test-nummerplaat zoals `1-TST-001`)
+- Insert ontbrekende `drivers` met `bestuurderspasnummer` (bv. `BP-FRADES-001`)
+- Insert `assignments` om voertuig+chauffeur te koppelen
+- Verifieer credentials via `validate-api-credentials` edge function
 
-**Verstandige aanpak — vermijd dubbel werk:**
+**Scenario C — Frades bestaat helemaal niet:**
+- Migratie: insert `companies` (`name='Frades BV Test'`, `is_internal=true`, `kbo_number` uit memory, `status='active'`, `onboarding_step=4`)
+- Vraag wachtwoord via `add_secret` voor manager-login (NIET in chat in plain-text)
+- Edge function `create-manager-user` aanroepen om Auth-account + `user_roles` rij te maken
+- Insert demo voertuig/chauffeur/assignment
+- **Credentials kopiëren** uit bestaande Frades-installatie (al in DB volgens gebruiker) of via `add_secret` opvragen indien niet aanwezig
 
-Het vorige plan focust op de UI-laag (4 weergave-states in SettingsTab). Dat lost het probleem voor *interne accounts* en *huidige trials* op. Maar voor *trial→paid graduates* die nu `subscribed=false` krijgen ondanks actief abonnement, ligt de bug **niet in de UI** maar in:
-- ofwel `check-subscription` edge function (verkeerde Stripe query / e-mail lookup)
-- ofwel een DB cache die niet wordt ververst
+### Stap 4 — Live testfase draaien
+- Aanroep `chiron-test-batch` edge function met `companyId` van het Frades testbedrijf via `supabase--curl_edge_functions`
+- Wacht op resultaat (10 ritten × 2 messages = 20 succesvolle Chiron-calls verwacht)
+- Lees `chiron_test_rides` tabel uit voor verificatie
 
-Het UI-plan en het backend-fix plan zijn **complementair, niet overlappend**. We hebben beiden nodig.
+### Stap 5 — Verificatie & rapport
+- Check edge function logs voor errors/warnings
+- Verifieer in DB: `successfulMessages >= 20` en `test_phase_completed_at` indien batch dat zet
+- Controleer dat `chiron_correlation_id` is opgeslagen en `chiron_status` correct is gezet
+- Lever auditrapport: bevindingen per laag (proxy/encryptie/retry/UI), met aanbevelingen
 
-## Plan: Volledige fix voor abonnementsweergave (UI + backend)
+### Wat ik NIET ga doen
+- Geen credentials in chat tonen (PII-policy)
+- Geen wijzigingen aan productie-`environment` zonder expliciete bevestiging — testfase blijft op `test`
+- Geen wijzigingen aan `chiron-proxy` of audit-targets tijdens de audit zelf (eerst lezen, dan rapporteren)
 
-### Diagnose
-Drie groepen krijgen onterecht "geen abonnement":
-1. **Interne accounts** (`is_internal=true`) — UI checkt alleen `subscribed`
-2. **Actieve trial-gebruikers** (`isTrialing=true, subscribed=false`) — UI checkt alleen `subscribed`
-3. **Trial→Paid graduates** — `check-subscription` retourneert mogelijk `subscribed: false` ondanks actief Stripe-abonnement (root cause in edge function)
-
-Punten 1 en 2 zijn UI-bugs (vorig plan). Punt 3 is een **backend/data-bug** die het vorige plan niet oplost.
-
-### Wijzigingen
-
-**A. UI laag — `SettingsTab.tsx`** (zoals vorig plan, ongewijzigd)
-- Vier duidelijke states: intern / trial / paid / geen
-- Gebruik `isInternal`, `isTrialing`, `trialEnd`, `subscribed` uit `useSubscription`
-- Toon trial-einddatum + "Betaalmethode beheren" knop tijdens trial
-- Toon "Intern account — onbeperkt" voor interne accounts
-- Vertaalsleutels in NL/EN/FR
-
-**B. Backend laag — `check-subscription` edge function**
-Inspecteer en fix de Stripe-query zodat trial→paid graduates correct als `subscribed: true` worden gemarkeerd:
-- Zorg dat de subscription-lookup status `['active', 'trialing', 'past_due']` accepteert i.p.v. enkel één status
-- Bij e-mail mismatch (auth-email ≠ Stripe customer email): fallback naar `companies.contact_email` lookup → al deels aanwezig volgens geheugen, maar valideren dat dit ook werkt na trial-conversie
-- Voeg een `subscription_status` veld toe aan response zodat frontend kan onderscheiden tussen `trialing`/`active`/`past_due`
-- Cache-busting: zorg dat de hook bij window-focus ververst (al aanwezig in `useSubscription`)
-
-**C. `useSubscription` hook**
-- Voeg `subscriptionStatus` toe aan state (waarde: `'active' | 'trialing' | 'past_due' | 'canceled' | null`) zodat UI nauwkeuriger kan beslissen
-- `subscribed` blijft true voor zowel `active` als `trialing`/`past_due` (gracieuze periode)
-
-**D. Geen DB-migratie nodig** — alle data komt live van Stripe via de edge function.
-
-### Verificatie-stappen na implementatie
-1. Test met intern account → "Intern" status zichtbaar
-2. Test met actieve trial → trial-einddatum zichtbaar
-3. Test met betaald abonnement → plan + vernieuwingsdatum
-4. Test met trial→paid graduate → toont nu correct als betaald (was vorige bug)
-5. Geen abonnement → fallback boodschap
-
-### Resultaat
-Eén samenhangende fix die zowel de UI-bug (states) als de backend-bug (trial→paid detectie) oplost zonder overlap of herwerk.
+### Eindresultaat
+1. Bevestiging dat Chiron-koppeling end-to-end werkt voor Frades BV in sandbox
+2. Auditrapport met (a) sterke punten, (b) potentiële issues, (c) aanbevolen fixes
+3. Werkend testaccount dat hergebruikt kan worden voor toekomstige regressies
