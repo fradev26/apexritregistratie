@@ -44,6 +44,51 @@ export type Database = {
         }
         Relationships: []
       }
+      api_setup_requests: {
+        Row: {
+          admin_notes: string | null
+          assigned_admin_id: string | null
+          company_id: string
+          completed_at: string | null
+          contact_phone: string | null
+          created_at: string
+          id: string
+          preferred_contact_method: Database["public"]["Enums"]["contact_method"]
+          reason: string | null
+          requested_by: string
+          status: Database["public"]["Enums"]["api_help_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_admin_id?: string | null
+          company_id: string
+          completed_at?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          preferred_contact_method?: Database["public"]["Enums"]["contact_method"]
+          reason?: string | null
+          requested_by: string
+          status?: Database["public"]["Enums"]["api_help_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_admin_id?: string | null
+          company_id?: string
+          completed_at?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          preferred_contact_method?: Database["public"]["Enums"]["contact_method"]
+          reason?: string | null
+          requested_by?: string
+          status?: Database["public"]["Enums"]["api_help_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       assignments: {
         Row: {
           created_at: string
@@ -1354,9 +1399,11 @@ export type Database = {
     }
     Enums: {
       api_environment: "test" | "production"
+      api_help_status: "pending" | "in_progress" | "completed" | "cancelled"
       api_provider: "chiron" | "uber" | "bolt" | "other"
       app_role: "platform_admin" | "company_manager" | "driver" | "sales"
       company_document_type: "exploitatievergunning"
+      contact_method: "email" | "phone"
       driver_document_type: "passport_id" | "rijbewijs" | "bestuurderspas"
       entity_status:
         | "draft"
@@ -1497,9 +1544,11 @@ export const Constants = {
   public: {
     Enums: {
       api_environment: ["test", "production"],
+      api_help_status: ["pending", "in_progress", "completed", "cancelled"],
       api_provider: ["chiron", "uber", "bolt", "other"],
       app_role: ["platform_admin", "company_manager", "driver", "sales"],
       company_document_type: ["exploitatievergunning"],
+      contact_method: ["email", "phone"],
       driver_document_type: ["passport_id", "rijbewijs", "bestuurderspas"],
       entity_status: [
         "draft",
