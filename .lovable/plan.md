@@ -1,62 +1,66 @@
 
-Keuzes: **1A** (volledige Chiron testfase) + **2A** (nieuw "Frades BV Test" bedrijf) + **2B** (bestaand Frades account hergebruiken). Combinatie 2A+2B is tegenstrijdig, dus interpreteer ik als: kijk eerst of er al een Frades-bedrijf bestaat → zo ja, hergebruik; zo nee, maak een nieuwe "Frades BV Test" entiteit aan. Credentials staan al in DB (vorige antwoord).
+Gebruiker wil: klanten moeten admin-hulp kunnen aanvragen voor het instellen van hun API-koppeling. Dit bouwt voort op het vorige plan (admin kan API koppelen voor klanten).
 
-## Plan: Volledige audit + live testfase met Frades BV
+Bekijk huidige flow: in `ApiTab.tsx` zien klanten Stap 1 (credentials invoeren). Als ze vastlopen is er nu geen knop om hulp te vragen. Het Help-systeem bestaat al (`mem://features/admin-dashboard/support-system` — hybride chatbot + admin intervention).
 
-### Stap 1 — Inventaris (DB read-only)
-Query de database om te bevestigen:
-- Bestaat er al een `companies` rij voor Frades BV (KBO 0700.123.456 uit memory)?
-- Heeft die al `company_api_credentials` met `provider='chiron'`, `is_active=true`?
-- Zijn er een actief voertuig + chauffeur met `bestuurderspasnummer` (vereist voor `chiron-test-batch`)?
-- Bestaat er een manager-login (`user_roles` met `company_manager` voor dat company_id)?
+## Plan: "Hulp aanvragen bij API-koppeling"
 
-### Stap 2 — Code-audit Chiron stack (read-only)
-Lees en review:
-- `supabase/functions/chiron-proxy/index.ts` — license-plate stripping, LocalDateTime-format, fetchWithRetry, error handling, credential-decryptie
-- `supabase/functions/chiron-test-batch/index.ts` — batch-logica, progress tracking, idempotentie
-- `supabase/functions/chiron-test-ride/index.ts` — single-rit flow
-- `supabase/functions/validate-api-credentials/index.ts` — OAuth-validatie (al deels gezien)
-- `supabase/functions/_shared/crypto.ts` — AES-256-GCM encryptie/decryptie
-- `src/lib/chironApi.ts` — client-side wrapper, offline queue
-- `src/hooks/useChironTestPhase.ts` — UI state management
+### 1. Nieuwe tabel: `api_setup_requests`
+```
+- id, company_id, requested_by (user_id)
+- status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
+- reason (text, optioneel — wat lukt niet)
+- contact_phone (optioneel — voor terugbellen)
+- preferred_contact_method: 'email' | 'phone'
+- admin_notes, assigned_admin_id
+- created_at, updated_at, completed_at
+```
+RLS: managers zien/maken eigen requests; admins zien/beheren alle.
 
-Audit-checklist: secrets-leakage, error-paths, retry-strategie, environment-switching (test↔prod), license-plate normalisatie, datetime-correctheid, idempotentie van retries.
+### 2. UI in `ApiTab.tsx` (Stap 1)
+- Nieuwe sectie onderaan credentials-form: **"Loopt het vast? Laat ons het voor u doen"**
+- Knop "Hulp aanvragen" → opent `RequestApiHelpDialog`
+- Dialog vraagt: reden (vrije tekst), telefoon (optioneel), voorkeur contact (email/telefoon)
+- Bij verzending: insert in `api_setup_requests` + edge function stuurt notificatie naar admin
+- Na verzending: status-badge "Hulp aangevraagd op [datum] — wij nemen contact op"
 
-### Stap 3 — Testaccount opzetten (afhankelijk van Stap 1)
+### 3. Edge function: `request-api-help`
+- Ontvangt request, valideert input (zod)
+- Insert in `api_setup_requests`
+- Stuurt e-mail naar `ADMIN_NOTIFICATION_EMAIL` met klantgegevens + reden
+- Stuurt bevestigingsmail naar klant
 
-**Scenario A — Frades bestaat al + heeft credentials + heeft voertuig/chauffeur:**
-- Geen aanmaak nodig. Resetten van `chiron_test_rides` voor schone audit-run.
+### 4. Admin dashboard: nieuwe sectie in `CompaniesTab`
+- Filter/badge "API-hulp aangevraagd" bovenaan
+- Per request: klant info, reden, contact-voorkeur, knoppen: "Toewijzen aan mij", "Markeer als opgelost", "Open onboarding preview" (bestaande `AdminCompanyOnboardingView`)
+- Vanuit preview kan admin via bestaand admin-API-flow (uit vorig plan) credentials invoeren namens klant
 
-**Scenario B — Frades bestaat, maar mist data:**
-- Insert ontbrekende `vehicles` (test-nummerplaat zoals `1-TST-001`)
-- Insert ontbrekende `drivers` met `bestuurderspasnummer` (bv. `BP-FRADES-001`)
-- Insert `assignments` om voertuig+chauffeur te koppelen
-- Verifieer credentials via `validate-api-credentials` edge function
+### 5. Notificatie-loop terug naar klant
+- Wanneer admin status → 'completed' zet: edge function stuurt e-mail "Uw API-koppeling is geactiveerd"
+- In `ApiTab` toont klant nu credentials-saved status (testfase start automatisch)
 
-**Scenario C — Frades bestaat helemaal niet:**
-- Migratie: insert `companies` (`name='Frades BV Test'`, `is_internal=true`, `kbo_number` uit memory, `status='active'`, `onboarding_step=4`)
-- Vraag wachtwoord via `add_secret` voor manager-login (NIET in chat in plain-text)
-- Edge function `create-manager-user` aanroepen om Auth-account + `user_roles` rij te maken
-- Insert demo voertuig/chauffeur/assignment
-- **Credentials kopiëren** uit bestaande Frades-installatie (al in DB volgens gebruiker) of via `add_secret` opvragen indien niet aanwezig
+### 6. i18n
+- NL/EN/FR vertalingen voor knop, dialog, statusberichten, e-mails
 
-### Stap 4 — Live testfase draaien
-- Aanroep `chiron-test-batch` edge function met `companyId` van het Frades testbedrijf via `supabase--curl_edge_functions`
-- Wacht op resultaat (10 ritten × 2 messages = 20 succesvolle Chiron-calls verwacht)
-- Lees `chiron_test_rides` tabel uit voor verificatie
+### Bestanden (nieuw / gewijzigd)
+**Nieuw:**
+- migration: `api_setup_requests` tabel + RLS
+- `supabase/functions/request-api-help/index.ts`
+- `supabase/functions/notify-api-help-completed/index.ts` (of trigger via DB-update + bestaande mail-queue)
+- `src/components/manager/dialogs/RequestApiHelpDialog.tsx`
+- `src/components/admin/tabs/ApiHelpRequestsTab.tsx` (of sectie in CompaniesTab)
+- `src/hooks/useApiSetupRequest.ts`
 
-### Stap 5 — Verificatie & rapport
-- Check edge function logs voor errors/warnings
-- Verifieer in DB: `successfulMessages >= 20` en `test_phase_completed_at` indien batch dat zet
-- Controleer dat `chiron_correlation_id` is opgeslagen en `chiron_status` correct is gezet
-- Lever auditrapport: bevindingen per laag (proxy/encryptie/retry/UI), met aanbevelingen
+**Gewijzigd:**
+- `src/components/manager/tabs/ApiTab.tsx` — hulp-knop + status-banner
+- `src/components/admin/tabs/CompaniesTab.tsx` — badge "Hulp gevraagd" + actie
+- `src/i18n/locales/{nl,en,fr}.json` — nieuwe sleutels onder `manager.api.help.*` en `admin.apiHelp.*`
 
-### Wat ik NIET ga doen
-- Geen credentials in chat tonen (PII-policy)
-- Geen wijzigingen aan productie-`environment` zonder expliciete bevestiging — testfase blijft op `test`
-- Geen wijzigingen aan `chiron-proxy` of audit-targets tijdens de audit zelf (eerst lezen, dan rapporteren)
+### Veiligheid & UX
+- Geen credentials in dialog (klant geeft alleen reden door)
+- Rate-limit: 1 actieve request per company tegelijk
+- Klant kan eigen request annuleren zolang status = 'pending'
+- Admin actie wordt gelogd in `admin_activity_log`
 
-### Eindresultaat
-1. Bevestiging dat Chiron-koppeling end-to-end werkt voor Frades BV in sandbox
-2. Auditrapport met (a) sterke punten, (b) potentiële issues, (c) aanbevolen fixes
-3. Werkend testaccount dat hergebruikt kan worden voor toekomstige regressies
+### Resultaat
+Klant ziet duidelijke escape-hatch op de moeilijkste onboarding-stap. Admin krijgt een overzicht van alle hulpverzoeken en kan met één klik de bestaande "preview & koppel namens klant"-flow openen. Klant ontvangt e-mail wanneer alles klaar is.
