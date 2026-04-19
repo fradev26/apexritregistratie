@@ -1,66 +1,60 @@
 
-Gebruiker wil: klanten moeten admin-hulp kunnen aanvragen voor het instellen van hun API-koppeling. Dit bouwt voort op het vorige plan (admin kan API koppelen voor klanten).
+## Bevindingen Inventaris (read-only)
 
-Bekijk huidige flow: in `ApiTab.tsx` zien klanten Stap 1 (credentials invoeren). Als ze vastlopen is er nu geen knop om hulp te vragen. Het Help-systeem bestaat al (`mem://features/admin-dashboard/support-system` — hybride chatbot + admin intervention).
+**Bedrijf**: Ionmobiliteitplus (`871f1f23-0019-4eac-8670-d517e875d878`), KBO 1032944189, onboarding voltooid op 2026-04-02.
 
-## Plan: "Hulp aanvragen bij API-koppeling"
+**Credentials**: 
+- Actieve test-credentials aanwezig (`cFVC3u4DwfqYdxnVvibck3Ad6xfFOxS7`, environment=test, is_active=true, aangemaakt 19/04 18:39).
+- **20 inactieve duplicaten** van dezelfde client_id — wijst op herhaalde mislukte opslag-pogingen door de klant.
 
-### 1. Nieuwe tabel: `api_setup_requests`
+**Vloot**: 1 actief voertuig, 1 chauffeur met bestuurderspasnummer, 1 actieve assignment. Voldoende om test-batch te draaien.
+
+**Test-historie**: 220 records in `chiron_test_rides` (eerdere pogingen, geen `success`-kolom samenvatting nu nodig).
+
+**Live OAuth-test (zojuist uitgevoerd vanuit sandbox)**:
 ```
-- id, company_id, requested_by (user_id)
-- status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
-- reason (text, optioneel — wat lukt niet)
-- contact_phone (optioneel — voor terugbellen)
-- preferred_contact_method: 'email' | 'phone'
-- admin_notes, assigned_admin_id
-- created_at, updated_at, completed_at
+POST https://mow-acc.api.vlaanderen.be/oauth/token  →  HTTP 200
+access_token = Nj4WeTFfFuwlppneYsfNvdr4mdsH (Bearer, expires_in=3599)
 ```
-RLS: managers zien/maken eigen requests; admins zien/beheren alle.
+Credentials zijn **valide** tegen de Chiron acceptance-omgeving.
 
-### 2. UI in `ApiTab.tsx` (Stap 1)
-- Nieuwe sectie onderaan credentials-form: **"Loopt het vast? Laat ons het voor u doen"**
-- Knop "Hulp aanvragen" → opent `RequestApiHelpDialog`
-- Dialog vraagt: reden (vrije tekst), telefoon (optioneel), voorkeur contact (email/telefoon)
-- Bij verzending: insert in `api_setup_requests` + edge function stuurt notificatie naar admin
-- Na verzending: status-badge "Hulp aangevraagd op [datum] — wij nemen contact op"
+## Plan: End-to-end Chiron-test voor Ionmobiliteitplus
 
-### 3. Edge function: `request-api-help`
-- Ontvangt request, valideert input (zod)
-- Insert in `api_setup_requests`
-- Stuurt e-mail naar `ADMIN_NOTIFICATION_EMAIL` met klantgegevens + reden
-- Stuurt bevestigingsmail naar klant
+### Stap 1 — Validatie via platform (geen wijziging)
+Roep `validate-api-credentials` edge function aan met `companyId=871f1f23...` om te bevestigen dat de platform-flow (decryptie → OAuth) ook slaagt. Verwacht: `{success:true}`.
 
-### 4. Admin dashboard: nieuwe sectie in `CompaniesTab`
-- Filter/badge "API-hulp aangevraagd" bovenaan
-- Per request: klant info, reden, contact-voorkeur, knoppen: "Toewijzen aan mij", "Markeer als opgelost", "Open onboarding preview" (bestaande `AdminCompanyOnboardingView`)
-- Vanuit preview kan admin via bestaand admin-API-flow (uit vorig plan) credentials invoeren namens klant
+### Stap 2 — Opschonen duplicaten
+20 inactieve credential-rijen verwijderen via migratie (`DELETE FROM company_api_credentials WHERE company_id='871f...' AND is_active=false`). Houdt DB schoon en voorkomt verwarring in admin-overzicht.
 
-### 5. Notificatie-loop terug naar klant
-- Wanneer admin status → 'completed' zet: edge function stuurt e-mail "Uw API-koppeling is geactiveerd"
-- In `ApiTab` toont klant nu credentials-saved status (testfase start automatisch)
+### Stap 3 — Reset test-historie
+220 oude `chiron_test_rides` voor dit bedrijf wissen via migratie zodat we een schone batch-run kunnen uitvoeren en duidelijk zien of huidige flow werkt.
 
-### 6. i18n
-- NL/EN/FR vertalingen voor knop, dialog, statusberichten, e-mails
+### Stap 4 — Live test-batch
+Roep `chiron-test-batch` edge function aan via `supabase--curl_edge_functions` met `companyId=871f...`. Verwacht: 10 ritten × 2 messages = 20 succesvolle Chiron-calls (vertrek + aankomst).
 
-### Bestanden (nieuw / gewijzigd)
-**Nieuw:**
-- migration: `api_setup_requests` tabel + RLS
-- `supabase/functions/request-api-help/index.ts`
-- `supabase/functions/notify-api-help-completed/index.ts` (of trigger via DB-update + bestaande mail-queue)
-- `src/components/manager/dialogs/RequestApiHelpDialog.tsx`
-- `src/components/admin/tabs/ApiHelpRequestsTab.tsx` (of sectie in CompaniesTab)
-- `src/hooks/useApiSetupRequest.ts`
+### Stap 5 — Verificatie & foutafhandeling
+- Lees `chiron_test_rides` na batch: alle 20 messages moeten `success=true` hebben.
+- Check `edge_function_logs` voor `chiron-test-batch` en `chiron-proxy` op warnings/errors.
+- Test bewust een ongeldige call (verkeerd ritnummer-formaat) om te bevestigen dat fouten correct worden gelogd in `chiron_test_rides.error_message` en `client_error_logs`.
 
-**Gewijzigd:**
-- `src/components/manager/tabs/ApiTab.tsx` — hulp-knop + status-banner
-- `src/components/admin/tabs/CompaniesTab.tsx` — badge "Hulp gevraagd" + actie
-- `src/i18n/locales/{nl,en,fr}.json` — nieuwe sleutels onder `manager.api.help.*` en `admin.apiHelp.*`
+### Stap 6 — Token refresh & stabiliteit
+- `chiron-proxy` haalt voor elke proxied call een nieuw token op (geen lange cache) — dit is acceptabel binnen test-batch (10 sequentiële calls). Bevestig in logs dat geen 401's optreden.
+- Bij meerdere opeenvolgende calls verifieer ik via `fetchWithRetry` (memory: edge-functions/resilience) dat tijdelijke 5xx's worden hersteld.
 
-### Veiligheid & UX
-- Geen credentials in dialog (klant geeft alleen reden door)
-- Rate-limit: 1 actieve request per company tegelijk
-- Klant kan eigen request annuleren zolang status = 'pending'
-- Admin actie wordt gelogd in `admin_activity_log`
+### Stap 7 — Iteratief fixen indien nodig
+Als enige stap faalt:
+1. Lees logs (`edge_function_logs`)
+2. Identificeer oorzaak (formaat, headers, endpoint, encryptie)
+3. Pas `chiron-proxy` of `chiron-test-batch` aan via `code--line_replace`
+4. Deploy (`supabase--deploy_edge_functions`) en herhaal Stap 4
 
-### Resultaat
-Klant ziet duidelijke escape-hatch op de moeilijkste onboarding-stap. Admin krijgt een overzicht van alle hulpverzoeken en kan met één klik de bestaande "preview & koppel namens klant"-flow openen. Klant ontvangt e-mail wanneer alles klaar is.
+### Eindresultaat
+- Bevestigde werkende API-koppeling voor Ionmobiliteitplus
+- Schone DB-status (geen credential-duplicaten, schone test-rides)
+- Beknopt rapport: validatie ✓, batch ✓, foutafhandeling ✓, stabiliteit ✓
+- Indien fixes nodig: gedocumenteerde wijzigingen + before/after logs
+
+### Wat ik NIET doe
+- Geen wijziging aan productie-environment of andere bedrijven
+- Credentials niet in chat tonen na deze plan-fase (PII-policy)
+- Geen aanpassingen aan `validate-api-credentials` of `chiron-proxy` zonder bewezen fout
