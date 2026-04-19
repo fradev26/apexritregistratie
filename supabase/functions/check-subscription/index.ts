@@ -87,7 +87,8 @@ serve(async (req) => {
       // No body or invalid JSON - that's fine
     }
 
-    // If admin is overriding company_id, verify they are a platform_admin
+    // If a company_id was passed, only honor it for platform admins.
+    // Non-admins fall through to their own normal lookup (don't 403 them).
     if (overrideCompanyId) {
       const { data: adminRole } = await supabaseClient
         .from('user_roles')
@@ -97,58 +98,65 @@ serve(async (req) => {
         .maybeSingle();
 
       if (!adminRole) {
-        logStep("Non-admin tried to override company_id", { userId });
-        return new Response(JSON.stringify({ error: "Unauthorized: admin role required" }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 403,
-        });
+        logStep("Non-admin passed company_id, ignoring override and using own context", { userId });
+        overrideCompanyId = null;
+      } else {
+        logStep("Admin override - checking subscription for company", { companyId: overrideCompanyId });
+
+        const { data: company } = await supabaseClient
+          .from('companies')
+          .select('contact_email, is_internal')
+          .eq('id', overrideCompanyId)
+          .single();
+
+        if (!company) {
+          return new Response(JSON.stringify({ error: "Company not found" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 404,
+          });
+        }
+
+        const { data: managerRole } = await supabaseClient
+          .from('user_roles')
+          .select('user_id')
+          .eq('company_id', overrideCompanyId)
+          .eq('role', 'company_manager')
+          .maybeSingle();
+
+        let managerAuthEmail: string | null = null;
+        if (managerRole?.user_id) {
+          const { data: authUser } = await supabaseClient.auth.admin.getUserById(managerRole.user_id);
+          managerAuthEmail = authUser?.user?.email || null;
+        }
+
+        const lookupEmail = managerAuthEmail || company.contact_email;
+        logStep("Admin override - using email for Stripe lookup", { lookupEmail });
+
+        return await checkSubscriptionForEmail(lookupEmail, !!company.is_internal, false, stripeKey, corsHeaders);
       }
-
-      logStep("Admin override - checking subscription for company", { companyId: overrideCompanyId });
-
-      // Fetch the company details for the override
-      const { data: company } = await supabaseClient
-        .from('companies')
-        .select('contact_email, is_internal')
-        .eq('id', overrideCompanyId)
-        .single();
-
-      if (!company) {
-        return new Response(JSON.stringify({ error: "Company not found" }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 404,
-        });
-      }
-
-      // Also get the auth email of the company manager (used by create-checkout for Stripe customer)
-      const { data: managerRole } = await supabaseClient
-        .from('user_roles')
-        .select('user_id')
-        .eq('company_id', overrideCompanyId)
-        .eq('role', 'company_manager')
-        .maybeSingle();
-
-      let managerAuthEmail: string | null = null;
-      if (managerRole?.user_id) {
-        const { data: authUser } = await supabaseClient.auth.admin.getUserById(managerRole.user_id);
-        managerAuthEmail = authUser?.user?.email || null;
-      }
-
-      // Try manager auth email first (matches create-checkout), fallback to contact_email
-      const lookupEmail = managerAuthEmail || company.contact_email;
-      logStep("Admin override - using email for Stripe lookup", { lookupEmail, contactEmail: company.contact_email, managerAuthEmail });
-
-      return await checkSubscriptionForEmail(lookupEmail, !!company.is_internal, false, stripeKey, corsHeaders);
     }
 
-    // Normal flow: lookup role via user_roles table
-    const { data: userRole } = await supabaseClient
+    // Normal flow: lookup ALL roles via user_roles table (user can have multiple)
+    const { data: userRoles } = await supabaseClient
       .from('user_roles')
       .select('role, company_id')
-      .eq('user_id', userId)
-      .maybeSingle();
+      .eq('user_id', userId);
 
-    logStep("User role lookup", { role: userRole?.role, companyId: userRole?.company_id });
+    if (userRoles && userRoles.length > 1) {
+      logStep("WARNING: User has multiple roles", { userId, count: userRoles.length, roles: userRoles.map(r => r.role) });
+    }
+
+    // Pick highest-priority role for subscription check
+    const rolePriority = ['platform_admin', 'company_manager', 'driver', 'sales'];
+    const userRole = (userRoles ?? [])
+      .slice()
+      .sort((a, b) => {
+        const ai = rolePriority.indexOf(a.role);
+        const bi = rolePriority.indexOf(b.role);
+        return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+      })[0];
+
+    logStep("User role lookup", { role: userRole?.role, companyId: userRole?.company_id, totalRoles: userRoles?.length ?? 0 });
 
     // Platform admin
     if (userRole?.role === 'platform_admin') {
