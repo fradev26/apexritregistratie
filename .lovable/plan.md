@@ -1,57 +1,48 @@
 
-## Root cause
 
-De gebruiker `fkkdlrtpyyxhkmizmm@jbsze.com` (Test Ion) heeft **twee rijen** in `user_roles`: `company_manager` én `driver` (omdat hij zichzelf als chauffeur heeft aangemaakt). 
+## Doel
+Eén consistent **"API"** label in de admin bedrijven-tabel met 3 kleuren (groen / geel / rood) op basis van de werkelijke API-status van het bedrijf.
 
-In `supabase/functions/check-subscription/index.ts` wordt de rol opgezocht met:
-```ts
-.from('user_roles').select('role, company_id').eq('user_id', userId).maybeSingle();
-```
+## Status-logica
 
-`.maybeSingle()` retourneert `null` zodra er meer dan één rij bestaat → de functie valt in de tak `"No subscription role found"` en geeft `subscribed: false` terug. **Stripe heeft het abonnement (status `trialing`, Starter Yearly) wél correct aangemaakt**, maar de UI ziet het nooit.
+| Status | Label | Kleur | Voorwaarde |
+|---|---|---|---|
+| **Volledig** | API | 🟢 Groen | Active credential bestaat (`is_active=true`, provider=`chiron`), `environment='production'`, `test_phase_completed_at IS NOT NULL`, en `rides_count > 0` |
+| **Gedeeltelijk** | API | 🟡 Geel | Active credential bestaat maar minstens één van: `environment='test'`, geen `test_phase_completed_at`, of `rides_count = 0` |
+| **Geen** | API | 🔴 Rood | Geen actieve credential gevonden |
 
-De logs bevestigen dit exact: `"User role lookup - {}"` gevolgd door `"No subscription role found"`.
+Deze logica is volledig af te leiden uit bestaande velden — **geen nieuwe DB-kolom nodig**.
 
-## Structurele fix (2 lagen)
+## Implementatie (1 bestand)
 
-### 1. `check-subscription` robuust maken tegen meerdere rollen
-Vervang de single-row lookup door een lijst en kies de hoogst geprivilegieerde rol:
-- `platform_admin` > `company_manager` > `driver`
-- Voor abonnementscheck heeft `company_manager` voorrang (heeft `company_id`).
+**`src/components/admin/tabs/CompaniesTab.tsx`**
 
-```ts
-const { data: roles } = await supabaseClient
-  .from('user_roles').select('role, company_id').eq('user_id', userId);
-
-const priority = ['platform_admin','company_manager','driver','sales'];
-const userRole = roles?.sort((a,b) => priority.indexOf(a.role) - priority.indexOf(b.role))[0];
-```
-
-Hierdoor blijft de logica correct ook al heeft een gebruiker meerdere rollen.
-
-### 2. Database-constraint om herhaling te voorkomen
-Voeg een **UNIQUE constraint** toe op `user_roles(user_id)` is te streng (admins hebben soms meerdere rollen nodig in andere systemen). In plaats daarvan: voorkom duplicaten op (user_id, role) — die constraint bestaat mogelijk al, controleer.
-
-Voor het echte probleem (één persoon = manager én chauffeur tegelijk binnen hetzelfde bedrijf): voeg een **trigger of CHECK** toe die voorkomt dat dezelfde user zowel `company_manager` als `driver` is. Of, pragmatisch: laat het toe maar zorg dat `check-subscription` het altijd correct afhandelt (fix #1).
-
-Aanvullend: voeg in `create-driver-user` een check toe dat het e-mailadres niet al een `company_manager`-rol heeft → toon duidelijke foutmelding.
-
-### 3. Data-fix voor Test Ion
-Verwijder de `driver`-rij uit `user_roles` voor user `3d1c162b...` (de gebruiker heeft een manager-rol nodig, niet ook een driver-rol — driverschap loopt via de `drivers`-tabel + `get_current_user_auth_info` fallback).
-
-### 4. Defensieve logging
-Voeg in `check-subscription` een waarschuwing toe wanneer er >1 rol gevonden wordt, zodat dit in de toekomst direct opvalt in `edge_function_logs`.
-
-## Bestanden gewijzigd
-- `supabase/functions/check-subscription/index.ts` — multi-role-lookup + warning log
-- `supabase/functions/create-driver-user/index.ts` — pre-check op bestaande manager-rol
-- Migratie/insert: verwijder dubbele `driver`-rij voor user `3d1c162b...`
+1. Vervang `has_api: boolean` door `api_status: 'full' | 'partial' | 'none'` in `Company` interface.
+2. In de query op regel 124: vervang de `select('id')` door `select('id, environment, test_phase_completed_at')` zodat we de richtige status kunnen bepalen.
+3. Voeg helper toe:
+   ```ts
+   function computeApiStatus(cred, ridesCount): 'full'|'partial'|'none' {
+     if (!cred) return 'none';
+     if (cred.environment === 'production' && cred.test_phase_completed_at && ridesCount > 0) return 'full';
+     return 'partial';
+   }
+   ```
+4. Vervang het cell-blok op regels 512-521 door één `<Badge>`-component met dezelfde styling als `getStatusBadge` / `getVerificationBadge`:
+   - Groen: `bg-green-500/10 text-green-600 border-green-500/20` + `CheckCircle` icoon
+   - Geel: `bg-yellow-500/10 text-yellow-600 border-yellow-500/20` + `Clock` icoon
+   - Rood: `bg-red-500/10 text-red-600 border-red-500/20` + `XCircle` icoon
+   - Tekst altijd: **"API"**
+   - Tooltip via `title` met uitleg ("Volledige integratie" / "Gedeeltelijk: nog geen ritten" / etc.)
+5. Update de stat-card "Met API" (regel 395) naar tellen op `api_status === 'full'` en hernoem naar **"API volledig"**. Voeg evt. een tweede regel "(+N gedeeltelijk)" toe.
 
 ## Validatie
-1. Deploy `check-subscription` → `supabase--curl_edge_functions` aanroepen als Test Ion → verifieer `subscribed: true, tier_name: "Starter", is_trialing: true`.
-2. UI verversen — abonnement zichtbaar in `SubscriptionTab`.
-3. Check `edge_function_logs` op nieuwe warning-log voor multi-role users.
+- Alle 5 zichtbare bedrijven controleren in de UI:
+  - Demo Taxi BV / Frades BV / Ionmobiliteitplus → groen verwacht (production + ritten)
+  - Vitacore Proxy → geel/rood (Stap 1/4 onboarding)
+  - Rijo Francisco → rood (geen Plug icoon = geen API)
+- Edge case: handmatig 1 record op `environment=test` zetten via DB → moet geel worden.
 
 ## Wat ik NIET doe
-- Geen wijziging aan Stripe-data of webhook-logica (werken correct).
-- Geen wijziging aan `companies.selected_plan_id` direct — die wordt door de webhook geüpdatet zodra trial → active gaat (en is sowieso niet de bron voor de subscription-display).
+- Geen migratie / nieuwe kolom — bestaande velden volstaan.
+- Geen wijziging aan andere tabs/views.
+
