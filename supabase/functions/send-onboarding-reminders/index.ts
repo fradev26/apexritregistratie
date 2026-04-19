@@ -1,13 +1,31 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-// This edge function is invoked by pg_cron daily.
-// It finds companies that registered 48+ hours ago but have not completed
-// onboarding (steps 1-3), and sends a reminder email to each.
-// A company only receives ONE reminder (tracked via onboarding_reminder_sent_at).
+// Unified customer reminder cron.
+// Runs daily and sends ONE shared sequence of reminders per company:
+//   stage 1 = 24h after signup
+//   stage 2 = 3 days after signup
+//   stage 3 = 7 days after signup
+//
+// For each due company we decide WHICH email to send:
+//   - onboarding incomplete (steps 1-3 not done) → 'onboarding-reminder'
+//   - onboarding complete + api_status != 'full'  → 'api-setup-help'
+//   - api_status === 'full'                       → no email, skip entirely
+//
+// One shared `reminder_stage` counter on `companies` ensures no overlap
+// or duplicate sends across the two reminder types.
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+function targetStageForAge(createdAt: string): number {
+  const ageMs = Date.now() - new Date(createdAt).getTime()
+  const hours = ageMs / (1000 * 60 * 60)
+  if (hours >= 7 * 24) return 3
+  if (hours >= 3 * 24) return 2
+  if (hours >= 24) return 1
+  return 0
 }
 
 Deno.serve(async (req) => {
@@ -28,21 +46,17 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-  // Find companies that:
-  // 1. Were created more than 48 hours ago
-  // 2. Have NOT completed onboarding (onboarding_completed_at IS NULL)
-  // 3. Have NOT already received a reminder (onboarding_reminder_sent_at IS NULL)
-  // 4. Are not internal accounts
-  const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()
+  // Pull candidates: companies older than 24h, less than 3 reminders sent,
+  // not internal. We filter for api_status='full' in code below.
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
 
   const { data: companies, error: fetchError } = await supabase
     .from('companies')
-    .select('id, name, contact_email, kbo_number, exploitatievergunning_nummer, onboarding_step')
-    .is('onboarding_completed_at', null)
-    .is('onboarding_reminder_sent_at', null)
+    .select('id, name, contact_email, kbo_number, exploitatievergunning_nummer, created_at, onboarding_completed_at, reminder_stage')
     .or('is_internal.is.null,is_internal.eq.false')
     .lt('created_at', cutoff)
-    .limit(50)
+    .lt('reminder_stage', 3)
+    .limit(100)
 
   if (fetchError) {
     console.error('Failed to fetch companies for reminders', { error: fetchError })
@@ -60,30 +74,57 @@ Deno.serve(async (req) => {
   }
 
   let sentCount = 0
+  let skippedFullApi = 0
+  let skippedNothingToSay = 0
 
   for (const company of companies) {
-    // Determine incomplete steps for this company
-    const incompleteSteps: string[] = []
+    const targetStage = targetStageForAge(company.created_at)
+    const currentStage = company.reminder_stage ?? 0
 
-    // Step 1: Company info
+    if (targetStage <= currentStage) continue
+
+    // === Determine api_status (safety net even with query filter) ===
+    const { data: cred } = await supabase
+      .from('company_api_credentials')
+      .select('environment, test_phase_completed_at')
+      .eq('company_id', company.id)
+      .eq('provider', 'chiron')
+      .eq('is_active', true)
+      .maybeSingle()
+
+    let apiStatus: 'full' | 'partial' | 'none' = 'none'
+    if (cred) {
+      if (
+        cred.environment === 'production' &&
+        cred.test_phase_completed_at
+      ) {
+        const { count: ridesCount } = await supabase
+          .from('rides')
+          .select('id', { count: 'exact', head: true })
+          .eq('company_id', company.id)
+        apiStatus = (ridesCount && ridesCount > 0) ? 'full' : 'partial'
+      } else {
+        apiStatus = 'partial'
+      }
+    }
+
+    if (apiStatus === 'full') {
+      skippedFullApi++
+      continue
+    }
+
+    // === Determine onboarding completeness (steps 1-3) ===
     const hasName = company.name && company.name.trim() !== ''
     const hasKbo = company.kbo_number && company.kbo_number.trim() !== ''
     const hasExploitatie = company.exploitatievergunning_nummer && company.exploitatievergunning_nummer.trim() !== ''
-    if (!hasName || !hasKbo || !hasExploitatie) {
-      incompleteSteps.push('Bedrijfsgegevens vervolledigen (naam, KBO, exploitatievergunning)')
-    }
 
-    // Step 2: Subscription - check via edge function would be complex, check plan selection instead
     const { data: subCheck } = await supabase
       .from('companies')
       .select('selected_plan_id')
       .eq('id', company.id)
       .maybeSingle()
-    if (!subCheck?.selected_plan_id) {
-      incompleteSteps.push('Abonnement activeren')
-    }
+    const hasPlan = !!subCheck?.selected_plan_id
 
-    // Step 3: Fleet - vehicles + drivers with login
     const { count: vehicleCount } = await supabase
       .from('vehicles')
       .select('id', { count: 'exact', head: true })
@@ -95,50 +136,95 @@ Deno.serve(async (req) => {
       .eq('company_id', company.id)
       .not('user_id', 'is', null)
 
-    if (!vehicleCount || vehicleCount === 0 || !driverCount || driverCount === 0) {
-      incompleteSteps.push('Voertuigen en chauffeurs toevoegen')
+    const onboardingIncomplete =
+      !hasName || !hasKbo || !hasExploitatie ||
+      !hasPlan ||
+      !vehicleCount || vehicleCount === 0 ||
+      !driverCount || driverCount === 0
+
+    let templateName: string
+    let templateData: Record<string, any>
+
+    if (onboardingIncomplete) {
+      const incompleteSteps: string[] = []
+      if (!hasName || !hasKbo || !hasExploitatie) {
+        incompleteSteps.push('Bedrijfsgegevens vervolledigen (naam, KBO, exploitatievergunning)')
+      }
+      if (!hasPlan) incompleteSteps.push('Abonnement activeren')
+      if (!vehicleCount || vehicleCount === 0 || !driverCount || driverCount === 0) {
+        incompleteSteps.push('Voertuigen en chauffeurs toevoegen')
+      }
+      templateName = 'onboarding-reminder'
+      templateData = {
+        companyName: company.name,
+        incompleteSteps,
+        loginUrl: 'https://apexritregistratie.lovable.app/manager',
+      }
+    } else {
+      // Onboarding done but API not full → API help reminder
+      templateName = 'api-setup-help'
+      templateData = {
+        companyName: company.name,
+        stage: targetStage,
+        dashboardUrl: 'https://apexritregistratie.lovable.app/manager',
+        supportEmail: 'support@frades.be',
+      }
     }
 
-    if (incompleteSteps.length === 0) {
-      // Company might actually be complete — skip
+    if (!templateName) {
+      skippedNothingToSay++
       continue
     }
 
-    // Send reminder email via send-transactional-email
     const { error: sendError } = await supabase.functions.invoke('send-transactional-email', {
       body: {
-        templateName: 'onboarding-reminder',
+        templateName,
         recipientEmail: company.contact_email,
-        idempotencyKey: `onboarding-reminder-${company.id}`,
-        templateData: {
-          companyName: company.name,
-          incompleteSteps,
-          loginUrl: 'https://apexritregistratie.lovable.app/manager',
-        },
+        idempotencyKey: `reminder-${company.id}-stage${targetStage}`,
+        templateData,
       },
     })
 
     if (sendError) {
-      console.error('Failed to send onboarding reminder', {
+      console.error('Failed to send reminder', {
         companyId: company.id,
+        templateName,
+        stage: targetStage,
         error: sendError,
       })
       continue
     }
 
-    // Mark reminder as sent
+    const updatePayload: Record<string, any> = {
+      reminder_stage: targetStage,
+      reminder_last_sent_at: new Date().toISOString(),
+    }
+    // Keep historical onboarding_reminder_sent_at populated on first onboarding mail
+    if (templateName === 'onboarding-reminder' && currentStage === 0) {
+      updatePayload.onboarding_reminder_sent_at = new Date().toISOString()
+    }
+
     await supabase
       .from('companies')
-      .update({ onboarding_reminder_sent_at: new Date().toISOString() })
+      .update(updatePayload)
       .eq('id', company.id)
 
     sentCount++
   }
 
-  console.log('Onboarding reminders processed', { checked: companies.length, sent: sentCount })
+  console.log('Customer reminders processed', {
+    checked: companies.length,
+    sent: sentCount,
+    skipped_full_api: skippedFullApi,
+    skipped_nothing_to_say: skippedNothingToSay,
+  })
 
   return new Response(
-    JSON.stringify({ sent: sentCount, checked: companies.length }),
+    JSON.stringify({
+      sent: sentCount,
+      checked: companies.length,
+      skipped_full_api: skippedFullApi,
+    }),
     { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
   )
 })
