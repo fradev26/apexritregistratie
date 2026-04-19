@@ -100,6 +100,14 @@ serve(async (req) => {
     }
     logStep("Company data fetched", { name: companyData?.name, hasBtw: !!companyData?.btw_number });
 
+    // Validate Belgian VAT format: BE + 10 digits, first digit 0 or 1
+    // Stripe rejects malformed VATs and would fail the entire checkout
+    const rawBtw = companyData?.btw_number?.replace(/[\s.\-]/g, '').toUpperCase() ?? '';
+    const validBtw = /^BE[01]\d{9}$/.test(rawBtw) ? rawBtw : null;
+    if (companyData?.btw_number && !validBtw) {
+      logStep("Skipping invalid BTW format", { btw: companyData.btw_number });
+    }
+
     // Find or create Stripe customer with company details and tax ID
     const customers = await stripe.customers.list({ email: normalizedEmail, limit: 1 });
     let customerId: string;
