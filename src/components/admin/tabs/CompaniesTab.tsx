@@ -84,7 +84,16 @@ interface Company {
   vehicles_count: number;
   drivers_count: number;
   rides_count: number;
-  has_api: boolean;
+  api_status: 'full' | 'partial' | 'none';
+}
+
+function computeApiStatus(
+  cred: { environment: string | null; test_phase_completed_at: string | null } | null | undefined,
+  ridesCount: number
+): 'full' | 'partial' | 'none' {
+  if (!cred) return 'none';
+  if (cred.environment === 'production' && cred.test_phase_completed_at && ridesCount > 0) return 'full';
+  return 'partial';
 }
 
 type VerificationFilter = 'all' | 'pending' | 'verified' | 'flagged' | 'recent';
