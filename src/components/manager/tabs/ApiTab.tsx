@@ -79,8 +79,12 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const [latestRide, setLatestRide] = useState<any>(null);
   const [recentRides, setRecentRides] = useState<any[]>([]);
 
-  // Determine current phase
-  const chironCredential = credentials.find(c => c.provider === 'chiron');
+  // Determine current phase — prefer production credential if both exist
+  const activeChironCreds = credentials.filter(c => c.provider === 'chiron' && c.is_active);
+  const chironCredential =
+    activeChironCreds.find(c => c.environment === 'production') ??
+    activeChironCreds.find(c => c.environment === 'test') ??
+    credentials.find(c => c.provider === 'chiron');
   
   const getCurrentPhase = (): ConfigPhase => {
     if (!chironCredential?.is_active) return 'credentials';
