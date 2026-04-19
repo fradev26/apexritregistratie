@@ -1,78 +1,84 @@
 
 
-## Aanpassing: Sync met bestaande onboarding-reminders + skip voor actieve API
+## Doel
+Email naar `taxi@frades.be` enkel wanneer de AI-chatbot detecteert dat een gebruiker echt **gecontacteerd wil worden** (niet bij elke chat). Gebruikersgegevens + transcript meesturen.
 
-### Wat verandert er t.o.v. de vorige plan
+## Huidige situatie
+- `OnboardingChat` (manager dashboard) → `useOnboardingChat` → roept bij **elke eerste chat-message** `send-chat-notification` aan. Dit is te luidruchtig en bevat geen contactgegevens of transcript.
+- Geen intent-detectie, geen rate limiting, geen retry-logging.
 
-De gebruiker wil **één geconsolideerde reminder-flow** in plaats van twee aparte cron jobs (`send-onboarding-reminders` + nieuwe `send-api-setup-reminders`). En klanten met `api_status='full'` mogen geen enkele reminder krijgen.
+## Architectuur
 
-### Nieuwe architectuur: één gecombineerde reminder-flow
+### 1. Intent-detectie via AI tool calling
+Breid `onboarding-chat` edge function uit met een **tool-definitie** `notify_human_support`. Het AI-model roept die tool aan wanneer het detecteert dat de gebruiker contact wil. Voordeel: betrouwbaarder dan keyword-matching, werkt in NL/FR/EN, vangt ook subtiele intents ("kan iemand mij bellen?", "ik wil graag een offerte").
 
-**Refactor `send-onboarding-reminders` → `send-customer-reminders`** (of houd dezelfde naam, breid uit). Deze ene cron job stuurt — afhankelijk van wat ontbreekt — de juiste reminder:
-
-| Situatie bij klant | Welke reminder | Template |
-|---|---|---|
-| Onboarding stap 1-3 niet voltooid | Onboarding-reminder (bestaand) | `onboarding-reminder` |
-| Onboarding voltooid + `api_status` ≠ `full` | API-help reminder (nieuw) | `api-setup-help` |
-| `api_status = 'full'` | **Geen reminder** | — |
-
-### Synced timing (zelfde schema voor beide types)
-
-Eén `reminder_stage` veld op `companies` (smallint, default 0):
-- **Stage 1** = 24u na `created_at`
-- **Stage 2** = 3 dagen na `created_at`
-- **Stage 3** = 7 dagen na `created_at`
-
-Op elke cron-run: bepaal de huidige doel-stage op basis van leeftijd, en als `reminder_stage < doel-stage` én er is iets te melden → stuur de juiste mail en hoog stage op.
-
-**Belangrijk:** Eén stage-teller voor alle reminders — geen overlap, geen dubbele mails. Als een klant op dag 3 onboarding afrondt maar nog geen API heeft, krijgt hij op dag 7 de API-mail (stage 3), niet opnieuw stage 1.
-
-### DB-wijzigingen (migratie)
-
-```sql
-ALTER TABLE companies 
-  ADD COLUMN reminder_stage smallint NOT NULL DEFAULT 0,
-  ADD COLUMN reminder_last_sent_at timestamptz;
-
--- Backfill: bestaande companies met onboarding_reminder_sent_at krijgen stage 1
-UPDATE companies SET reminder_stage = 1, reminder_last_sent_at = onboarding_reminder_sent_at
-WHERE onboarding_reminder_sent_at IS NOT NULL;
+```ts
+tools: [{
+  type: "function",
+  function: {
+    name: "notify_human_support",
+    description: "Triggert wanneer gebruiker menselijk contact wil (bellen, mailen, demo, offerte, hulp van team)",
+    parameters: {
+      type: "object",
+      properties: {
+        reason: { type: "string", enum: ["call_request", "email_request", "demo_request", "quote_request", "general_help"] },
+        user_name: { type: "string" },
+        user_phone: { type: "string" },
+        user_email: { type: "string" },
+        summary: { type: "string", description: "Korte samenvatting van de vraag" }
+      },
+      required: ["reason", "summary"]
+    }
+  }
+}]
 ```
 
-Het oude `onboarding_reminder_sent_at` veld blijft staan (voor audit/historie) maar wordt niet meer geschreven.
+Wanneer het model deze tool aanroept tijdens streaming, geven we een normaal antwoord ("Ik heb uw aanvraag doorgegeven, ons team neemt contact op") + sturen we **server-side** de notificatie-email.
 
-### Hard-skip voor `api_status='full'`
+### 2. Verwijder bestaande "first-message" trigger
+In `useOnboardingChat.ts` → verwijder het `if (isFirstMessage) supabase.functions.invoke('send-chat-notification', ...)` blok. Email wordt vanaf nu enkel verzonden bij echte intent.
 
-In de cron-query filteren we direct via een join + subquery:
-- Bedrijf wordt overgeslagen als er een `company_api_credentials` rij bestaat met `is_active=true`, `provider='chiron'`, `environment='production'`, `test_phase_completed_at IS NOT NULL`, EN `(SELECT count(*) FROM rides WHERE company_id = c.id) > 0`.
+### 3. Email + logging
+Refactor bestaande `send-chat-notification` → uitbreiden met:
+- **Velden**: naam, email, telefoon, bedrijfsnaam, KBO, intent-reden, AI-samenvatting, **laatste 8 chat-berichten** (transcript), timestamp
+- **Onderwerp**: "Nieuwe contactaanvraag via AI chatbot — {reason} — {bedrijf}"
+- **Ontvanger**: `taxi@frades.be`
+- **Retry**: 3 pogingen met exponential backoff (1s, 3s, 9s) bij Resend-fouten
+- **Logging**: insert in `email_send_log` met `template_name='chat_contact_request'` en `status='sent'|'failed'`. Bij definitieve failure → status `dlq`.
 
-Per-bedrijf check ook in-code als safety net (race-condition tussen query en send).
+### 4. Rate limiting (anti-spam)
+Per company: max **1 contactaanvraag per 30 min**. Check via `email_send_log`:
+```sql
+SELECT count(*) FROM email_send_log 
+WHERE template_name = 'chat_contact_request' 
+  AND metadata->>'company_id' = $1 
+  AND created_at > now() - interval '30 minutes' 
+  AND status = 'sent'
+```
+Bij rate-limit hit: skip email maar log toch met `status='rate_limited'` voor audit.
 
-### Bestanden
+## Te wijzigen bestanden
 
-1. **Migratie**: nieuwe kolommen `reminder_stage` + `reminder_last_sent_at` op `companies` + backfill.
-2. **Template** (nieuw): `supabase/functions/_shared/transactional-email-templates/api-setup-help.tsx` — exacte body uit user-spec, CTA "Plan installatie" → `mailto:support@frades.be`, secundair "Naar dashboard" → `/manager`.
-3. **Registry update**: voeg `api-setup-help` toe aan `_shared/transactional-email-templates/registry.ts`.
-4. **Edge function refactor**: `supabase/functions/send-onboarding-reminders/index.ts` wordt uitgebreid:
-   - Hernoem variabelen waar nodig (interne logica)
-   - Per company: bepaal `target_stage` op basis van leeftijd, skip als `reminder_stage >= target_stage`
-   - Bepaal: ontbreekt onboarding? → `templateName='onboarding-reminder'`. Anders: check `api_status` → indien niet `full`, `templateName='api-setup-help'`. Anders skip.
-   - Idempotency-key: `reminder-{company_id}-stage{N}`
-   - Update `reminder_stage` na succes
-5. **Bestaande cron** (dagelijkse job naar `send-onboarding-reminders`) blijft draaien — geen wijziging nodig aan schedule.
+1. **`supabase/functions/onboarding-chat/index.ts`** — voeg tool-definitie toe; bij detectie van tool-call in stream → invoke `send-chat-notification` server-side met volledige context (haalt company-info uit DB op via `companyContext.companyId`)
+2. **`supabase/functions/send-chat-notification/index.ts`** — uitbreiden met:
+   - Nieuwe payload-schema (Zod): naam, email, telefoon, bedrijfsnaam, intent_reason, summary, transcript, company_id
+   - Verbeterd email-template (zelfde styling, met transcript-blok)
+   - Retry-loop (3x) rond `resend.emails.send`
+   - `email_send_log` insert (sent/failed/rate_limited)
+   - Rate-limit check vooraf
+3. **`src/hooks/useOnboardingChat.ts`** — verwijder de `isFirstMessage` notificatie-call (regels rond `if (isFirstMessage)`)
+4. **`supabase/config.toml`** — `send-chat-notification` op `verify_jwt = false` (wordt server-to-server aangeroepen)
 
-### Validatie
+## Validatie
+- Stuur "wat kost het?" → geen email (info-vraag, geen tool-call)
+- Stuur "kan iemand mij bellen op 0470..." → email naar taxi@frades.be met telefoon + transcript
+- Stuur 2× achter elkaar contact-request → 2e wordt rate-limited (gelogd, geen email)
+- Forceer Resend-fout (tijdelijke 500) → retry 3x, dan log `failed`
+- Email bevat: bedrijfsnaam, KBO, contact-info uit chat, samenvatting, laatste 8 berichten
 
-- Bedrijf 25u oud, onboarding incompleet → onboarding-mail (stage 1)
-- Bedrijf 4 dagen oud, onboarding voltooid, geen API → API-help mail (stage 2)
-- Bedrijf 8 dagen oud, API in test-environment (`partial`) → laatste API-help mail (stage 3)
-- Bedrijf met `api_status='full'` → komt niet door query-filter, geen mail
-- 2× zelfde dag triggeren → tweede run skipped (stage al opgehoogd)
-- Bedrijf activeert API tussen stage 1 en 2 → krijgt geen verdere mails
-
-### Wat ik NIET doe
-
-- Geen aparte tweede cron job aanmaken — alles via bestaande `send-onboarding-reminders` schedule
-- Geen wijziging aan `onboarding_reminder_sent_at` semantiek (blijft als historische marker)
-- Geen open/click tracking (buiten scope)
+## Wat ik NIET doe
+- Geen aparte tabel `chat_contact_requests` — `email_send_log.metadata` volstaat als audit trail
+- Geen wijziging aan landingspagina (geen publieke chatbot aanwezig)
+- Geen wijziging aan `chat_leads` tabel (ongebruikt, blijft ongemoeid)
+- Geen webhook open/click tracking (out of scope)
 
