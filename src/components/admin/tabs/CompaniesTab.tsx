@@ -402,8 +402,11 @@ export function CompaniesTab() {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">Met API</p>
-            <p className="text-2xl font-bold">{companies.filter(c => c.has_api).length}</p>
+            <p className="text-sm text-muted-foreground">API volledig</p>
+            <p className="text-2xl font-bold">{companies.filter(c => c.api_status === 'full').length}</p>
+            {companies.filter(c => c.api_status === 'partial').length > 0 && (
+              <p className="text-xs text-yellow-600 mt-0.5">+{companies.filter(c => c.api_status === 'partial').length} gedeeltelijk</p>
+            )}
           </CardContent>
         </Card>
         <Card>
