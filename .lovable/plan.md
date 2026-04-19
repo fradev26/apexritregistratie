@@ -1,60 +1,57 @@
 
-## Bevindingen Inventaris (read-only)
+## Root cause
 
-**Bedrijf**: Ionmobiliteitplus (`871f1f23-0019-4eac-8670-d517e875d878`), KBO 1032944189, onboarding voltooid op 2026-04-02.
+De gebruiker `fkkdlrtpyyxhkmizmm@jbsze.com` (Test Ion) heeft **twee rijen** in `user_roles`: `company_manager` én `driver` (omdat hij zichzelf als chauffeur heeft aangemaakt). 
 
-**Credentials**: 
-- Actieve test-credentials aanwezig (`cFVC3u4DwfqYdxnVvibck3Ad6xfFOxS7`, environment=test, is_active=true, aangemaakt 19/04 18:39).
-- **20 inactieve duplicaten** van dezelfde client_id — wijst op herhaalde mislukte opslag-pogingen door de klant.
-
-**Vloot**: 1 actief voertuig, 1 chauffeur met bestuurderspasnummer, 1 actieve assignment. Voldoende om test-batch te draaien.
-
-**Test-historie**: 220 records in `chiron_test_rides` (eerdere pogingen, geen `success`-kolom samenvatting nu nodig).
-
-**Live OAuth-test (zojuist uitgevoerd vanuit sandbox)**:
+In `supabase/functions/check-subscription/index.ts` wordt de rol opgezocht met:
+```ts
+.from('user_roles').select('role, company_id').eq('user_id', userId).maybeSingle();
 ```
-POST https://mow-acc.api.vlaanderen.be/oauth/token  →  HTTP 200
-access_token = Nj4WeTFfFuwlppneYsfNvdr4mdsH (Bearer, expires_in=3599)
+
+`.maybeSingle()` retourneert `null` zodra er meer dan één rij bestaat → de functie valt in de tak `"No subscription role found"` en geeft `subscribed: false` terug. **Stripe heeft het abonnement (status `trialing`, Starter Yearly) wél correct aangemaakt**, maar de UI ziet het nooit.
+
+De logs bevestigen dit exact: `"User role lookup - {}"` gevolgd door `"No subscription role found"`.
+
+## Structurele fix (2 lagen)
+
+### 1. `check-subscription` robuust maken tegen meerdere rollen
+Vervang de single-row lookup door een lijst en kies de hoogst geprivilegieerde rol:
+- `platform_admin` > `company_manager` > `driver`
+- Voor abonnementscheck heeft `company_manager` voorrang (heeft `company_id`).
+
+```ts
+const { data: roles } = await supabaseClient
+  .from('user_roles').select('role, company_id').eq('user_id', userId);
+
+const priority = ['platform_admin','company_manager','driver','sales'];
+const userRole = roles?.sort((a,b) => priority.indexOf(a.role) - priority.indexOf(b.role))[0];
 ```
-Credentials zijn **valide** tegen de Chiron acceptance-omgeving.
 
-## Plan: End-to-end Chiron-test voor Ionmobiliteitplus
+Hierdoor blijft de logica correct ook al heeft een gebruiker meerdere rollen.
 
-### Stap 1 — Validatie via platform (geen wijziging)
-Roep `validate-api-credentials` edge function aan met `companyId=871f1f23...` om te bevestigen dat de platform-flow (decryptie → OAuth) ook slaagt. Verwacht: `{success:true}`.
+### 2. Database-constraint om herhaling te voorkomen
+Voeg een **UNIQUE constraint** toe op `user_roles(user_id)` is te streng (admins hebben soms meerdere rollen nodig in andere systemen). In plaats daarvan: voorkom duplicaten op (user_id, role) — die constraint bestaat mogelijk al, controleer.
 
-### Stap 2 — Opschonen duplicaten
-20 inactieve credential-rijen verwijderen via migratie (`DELETE FROM company_api_credentials WHERE company_id='871f...' AND is_active=false`). Houdt DB schoon en voorkomt verwarring in admin-overzicht.
+Voor het echte probleem (één persoon = manager én chauffeur tegelijk binnen hetzelfde bedrijf): voeg een **trigger of CHECK** toe die voorkomt dat dezelfde user zowel `company_manager` als `driver` is. Of, pragmatisch: laat het toe maar zorg dat `check-subscription` het altijd correct afhandelt (fix #1).
 
-### Stap 3 — Reset test-historie
-220 oude `chiron_test_rides` voor dit bedrijf wissen via migratie zodat we een schone batch-run kunnen uitvoeren en duidelijk zien of huidige flow werkt.
+Aanvullend: voeg in `create-driver-user` een check toe dat het e-mailadres niet al een `company_manager`-rol heeft → toon duidelijke foutmelding.
 
-### Stap 4 — Live test-batch
-Roep `chiron-test-batch` edge function aan via `supabase--curl_edge_functions` met `companyId=871f...`. Verwacht: 10 ritten × 2 messages = 20 succesvolle Chiron-calls (vertrek + aankomst).
+### 3. Data-fix voor Test Ion
+Verwijder de `driver`-rij uit `user_roles` voor user `3d1c162b...` (de gebruiker heeft een manager-rol nodig, niet ook een driver-rol — driverschap loopt via de `drivers`-tabel + `get_current_user_auth_info` fallback).
 
-### Stap 5 — Verificatie & foutafhandeling
-- Lees `chiron_test_rides` na batch: alle 20 messages moeten `success=true` hebben.
-- Check `edge_function_logs` voor `chiron-test-batch` en `chiron-proxy` op warnings/errors.
-- Test bewust een ongeldige call (verkeerd ritnummer-formaat) om te bevestigen dat fouten correct worden gelogd in `chiron_test_rides.error_message` en `client_error_logs`.
+### 4. Defensieve logging
+Voeg in `check-subscription` een waarschuwing toe wanneer er >1 rol gevonden wordt, zodat dit in de toekomst direct opvalt in `edge_function_logs`.
 
-### Stap 6 — Token refresh & stabiliteit
-- `chiron-proxy` haalt voor elke proxied call een nieuw token op (geen lange cache) — dit is acceptabel binnen test-batch (10 sequentiële calls). Bevestig in logs dat geen 401's optreden.
-- Bij meerdere opeenvolgende calls verifieer ik via `fetchWithRetry` (memory: edge-functions/resilience) dat tijdelijke 5xx's worden hersteld.
+## Bestanden gewijzigd
+- `supabase/functions/check-subscription/index.ts` — multi-role-lookup + warning log
+- `supabase/functions/create-driver-user/index.ts` — pre-check op bestaande manager-rol
+- Migratie/insert: verwijder dubbele `driver`-rij voor user `3d1c162b...`
 
-### Stap 7 — Iteratief fixen indien nodig
-Als enige stap faalt:
-1. Lees logs (`edge_function_logs`)
-2. Identificeer oorzaak (formaat, headers, endpoint, encryptie)
-3. Pas `chiron-proxy` of `chiron-test-batch` aan via `code--line_replace`
-4. Deploy (`supabase--deploy_edge_functions`) en herhaal Stap 4
+## Validatie
+1. Deploy `check-subscription` → `supabase--curl_edge_functions` aanroepen als Test Ion → verifieer `subscribed: true, tier_name: "Starter", is_trialing: true`.
+2. UI verversen — abonnement zichtbaar in `SubscriptionTab`.
+3. Check `edge_function_logs` op nieuwe warning-log voor multi-role users.
 
-### Eindresultaat
-- Bevestigde werkende API-koppeling voor Ionmobiliteitplus
-- Schone DB-status (geen credential-duplicaten, schone test-rides)
-- Beknopt rapport: validatie ✓, batch ✓, foutafhandeling ✓, stabiliteit ✓
-- Indien fixes nodig: gedocumenteerde wijzigingen + before/after logs
-
-### Wat ik NIET doe
-- Geen wijziging aan productie-environment of andere bedrijven
-- Credentials niet in chat tonen na deze plan-fase (PII-policy)
-- Geen aanpassingen aan `validate-api-credentials` of `chiron-proxy` zonder bewezen fout
+## Wat ik NIET doe
+- Geen wijziging aan Stripe-data of webhook-logica (werken correct).
+- Geen wijziging aan `companies.selected_plan_id` direct — die wordt door de webhook geüpdatet zodra trial → active gaat (en is sowieso niet de bron voor de subscription-display).
