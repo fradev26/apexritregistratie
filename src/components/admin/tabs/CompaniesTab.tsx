@@ -130,8 +130,10 @@ export function CompaniesTab() {
             supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
             supabase.from('drivers').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
             supabase.from('rides').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
-            supabase.from('company_api_credentials').select('id').eq('company_id', company.id).eq('is_active', true).eq('provider', 'chiron').maybeSingle(),
+            supabase.from('company_api_credentials').select('id, environment, test_phase_completed_at').eq('company_id', company.id).eq('is_active', true).eq('provider', 'chiron').maybeSingle(),
           ]);
+
+          const ridesCount = rides.count || 0;
 
           return {
             id: company.id,
@@ -149,8 +151,8 @@ export function CompaniesTab() {
             admin_notes: company.admin_notes,
             vehicles_count: vehicles.count || 0,
             drivers_count: drivers.count || 0,
-            rides_count: rides.count || 0,
-            has_api: !!api.data,
+            rides_count: ridesCount,
+            api_status: computeApiStatus(api.data, ridesCount),
           };
         })
       );
