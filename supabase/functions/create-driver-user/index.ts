@@ -145,6 +145,30 @@ serve(async (req) => {
       );
     }
 
+    // Prevent linking a driver account to an existing company_manager (avoids dual-role conflicts)
+    const { data: managerRoleConflict } = await supabaseAdmin
+      .from('user_roles')
+      .select('user_id, role, company_id')
+      .eq('role', 'company_manager');
+
+    if (managerRoleConflict && managerRoleConflict.length > 0) {
+      // Check if the email being used belongs to a manager
+      const { data: existingUsersForCheck } = await supabaseAdmin.auth.admin.listUsers();
+      const matchingUser = existingUsersForCheck?.users.find(
+        u => u.email?.toLowerCase() === email.toLowerCase()
+      );
+      if (matchingUser && managerRoleConflict.some(r => r.user_id === matchingUser.id)) {
+        return new Response(
+          JSON.stringify({
+            error: 'email_belongs_to_manager',
+            code: 'manager_email_conflict',
+            details: 'Dit e-mailadres is al gekoppeld aan een manager-account. Gebruik een ander e-mailadres voor de chauffeur.'
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     // Check if email already exists in auth.users
     const { data: existingUsers, error: listError } = await supabaseAdmin.auth.admin.listUsers();
     
