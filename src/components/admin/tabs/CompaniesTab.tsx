@@ -524,13 +524,18 @@ export function CompaniesTab() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {company.has_api ? (
-                          <Badge variant="outline" className="text-green-600 border-green-500/50">
-                            <Key className="h-3 w-3 mr-1" />
-                            Gekoppeld
+                        {company.api_status === 'full' ? (
+                          <Badge className="bg-green-500/10 text-green-600 border-green-500/20" title="Volledige integratie: productie + ritten">
+                            <CheckCircle className="h-3 w-3 mr-1" /> API
+                          </Badge>
+                        ) : company.api_status === 'partial' ? (
+                          <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20" title="Gedeeltelijk: nog in test of geen ritten">
+                            <Clock className="h-3 w-3 mr-1" /> API
                           </Badge>
                         ) : (
-                          <Plug className="h-4 w-4 text-muted-foreground" />
+                          <Badge className="bg-red-500/10 text-red-600 border-red-500/20" title="Geen API koppeling">
+                            <XCircle className="h-3 w-3 mr-1" /> API
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-center">
