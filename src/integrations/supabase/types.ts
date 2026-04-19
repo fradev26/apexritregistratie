@@ -334,6 +334,8 @@ export type Database = {
           onboarding_reminder_sent_at: string | null
           onboarding_step: number | null
           plan_selected_at: string | null
+          reminder_last_sent_at: string | null
+          reminder_stage: number
           selected_plan_id: string | null
           status: Database["public"]["Enums"]["entity_status"]
           tour_dismissed: boolean | null
@@ -359,6 +361,8 @@ export type Database = {
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
           plan_selected_at?: string | null
+          reminder_last_sent_at?: string | null
+          reminder_stage?: number
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           tour_dismissed?: boolean | null
@@ -384,6 +388,8 @@ export type Database = {
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
           plan_selected_at?: string | null
+          reminder_last_sent_at?: string | null
+          reminder_stage?: number
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           tour_dismissed?: boolean | null
