@@ -231,6 +231,9 @@ export function CompaniesTab() {
       const { error: ridesError } = await supabase.from('rides').delete().eq('company_id', companyId);
       if (ridesError) throw new Error(`Fout bij verwijderen ritten: ${ridesError.message}`);
 
+      const { error: testRidesError } = await supabase.from('chiron_test_rides').delete().eq('company_id', companyId);
+      if (testRidesError) throw new Error(`Fout bij verwijderen test-ritten: ${testRidesError.message}`);
+
       const { data: drivers } = await supabase.from('drivers').select('id').eq('company_id', companyId);
       if (drivers && drivers.length > 0) {
         const driverIds = drivers.map(d => d.id);
