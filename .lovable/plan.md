@@ -1,48 +1,78 @@
 
 
-## Doel
-Eén consistent **"API"** label in de admin bedrijven-tabel met 3 kleuren (groen / geel / rood) op basis van de werkelijke API-status van het bedrijf.
+## Aanpassing: Sync met bestaande onboarding-reminders + skip voor actieve API
 
-## Status-logica
+### Wat verandert er t.o.v. de vorige plan
 
-| Status | Label | Kleur | Voorwaarde |
-|---|---|---|---|
-| **Volledig** | API | 🟢 Groen | Active credential bestaat (`is_active=true`, provider=`chiron`), `environment='production'`, `test_phase_completed_at IS NOT NULL`, en `rides_count > 0` |
-| **Gedeeltelijk** | API | 🟡 Geel | Active credential bestaat maar minstens één van: `environment='test'`, geen `test_phase_completed_at`, of `rides_count = 0` |
-| **Geen** | API | 🔴 Rood | Geen actieve credential gevonden |
+De gebruiker wil **één geconsolideerde reminder-flow** in plaats van twee aparte cron jobs (`send-onboarding-reminders` + nieuwe `send-api-setup-reminders`). En klanten met `api_status='full'` mogen geen enkele reminder krijgen.
 
-Deze logica is volledig af te leiden uit bestaande velden — **geen nieuwe DB-kolom nodig**.
+### Nieuwe architectuur: één gecombineerde reminder-flow
 
-## Implementatie (1 bestand)
+**Refactor `send-onboarding-reminders` → `send-customer-reminders`** (of houd dezelfde naam, breid uit). Deze ene cron job stuurt — afhankelijk van wat ontbreekt — de juiste reminder:
 
-**`src/components/admin/tabs/CompaniesTab.tsx`**
+| Situatie bij klant | Welke reminder | Template |
+|---|---|---|
+| Onboarding stap 1-3 niet voltooid | Onboarding-reminder (bestaand) | `onboarding-reminder` |
+| Onboarding voltooid + `api_status` ≠ `full` | API-help reminder (nieuw) | `api-setup-help` |
+| `api_status = 'full'` | **Geen reminder** | — |
 
-1. Vervang `has_api: boolean` door `api_status: 'full' | 'partial' | 'none'` in `Company` interface.
-2. In de query op regel 124: vervang de `select('id')` door `select('id, environment, test_phase_completed_at')` zodat we de richtige status kunnen bepalen.
-3. Voeg helper toe:
-   ```ts
-   function computeApiStatus(cred, ridesCount): 'full'|'partial'|'none' {
-     if (!cred) return 'none';
-     if (cred.environment === 'production' && cred.test_phase_completed_at && ridesCount > 0) return 'full';
-     return 'partial';
-   }
-   ```
-4. Vervang het cell-blok op regels 512-521 door één `<Badge>`-component met dezelfde styling als `getStatusBadge` / `getVerificationBadge`:
-   - Groen: `bg-green-500/10 text-green-600 border-green-500/20` + `CheckCircle` icoon
-   - Geel: `bg-yellow-500/10 text-yellow-600 border-yellow-500/20` + `Clock` icoon
-   - Rood: `bg-red-500/10 text-red-600 border-red-500/20` + `XCircle` icoon
-   - Tekst altijd: **"API"**
-   - Tooltip via `title` met uitleg ("Volledige integratie" / "Gedeeltelijk: nog geen ritten" / etc.)
-5. Update de stat-card "Met API" (regel 395) naar tellen op `api_status === 'full'` en hernoem naar **"API volledig"**. Voeg evt. een tweede regel "(+N gedeeltelijk)" toe.
+### Synced timing (zelfde schema voor beide types)
 
-## Validatie
-- Alle 5 zichtbare bedrijven controleren in de UI:
-  - Demo Taxi BV / Frades BV / Ionmobiliteitplus → groen verwacht (production + ritten)
-  - Vitacore Proxy → geel/rood (Stap 1/4 onboarding)
-  - Rijo Francisco → rood (geen Plug icoon = geen API)
-- Edge case: handmatig 1 record op `environment=test` zetten via DB → moet geel worden.
+Eén `reminder_stage` veld op `companies` (smallint, default 0):
+- **Stage 1** = 24u na `created_at`
+- **Stage 2** = 3 dagen na `created_at`
+- **Stage 3** = 7 dagen na `created_at`
 
-## Wat ik NIET doe
-- Geen migratie / nieuwe kolom — bestaande velden volstaan.
-- Geen wijziging aan andere tabs/views.
+Op elke cron-run: bepaal de huidige doel-stage op basis van leeftijd, en als `reminder_stage < doel-stage` én er is iets te melden → stuur de juiste mail en hoog stage op.
+
+**Belangrijk:** Eén stage-teller voor alle reminders — geen overlap, geen dubbele mails. Als een klant op dag 3 onboarding afrondt maar nog geen API heeft, krijgt hij op dag 7 de API-mail (stage 3), niet opnieuw stage 1.
+
+### DB-wijzigingen (migratie)
+
+```sql
+ALTER TABLE companies 
+  ADD COLUMN reminder_stage smallint NOT NULL DEFAULT 0,
+  ADD COLUMN reminder_last_sent_at timestamptz;
+
+-- Backfill: bestaande companies met onboarding_reminder_sent_at krijgen stage 1
+UPDATE companies SET reminder_stage = 1, reminder_last_sent_at = onboarding_reminder_sent_at
+WHERE onboarding_reminder_sent_at IS NOT NULL;
+```
+
+Het oude `onboarding_reminder_sent_at` veld blijft staan (voor audit/historie) maar wordt niet meer geschreven.
+
+### Hard-skip voor `api_status='full'`
+
+In de cron-query filteren we direct via een join + subquery:
+- Bedrijf wordt overgeslagen als er een `company_api_credentials` rij bestaat met `is_active=true`, `provider='chiron'`, `environment='production'`, `test_phase_completed_at IS NOT NULL`, EN `(SELECT count(*) FROM rides WHERE company_id = c.id) > 0`.
+
+Per-bedrijf check ook in-code als safety net (race-condition tussen query en send).
+
+### Bestanden
+
+1. **Migratie**: nieuwe kolommen `reminder_stage` + `reminder_last_sent_at` op `companies` + backfill.
+2. **Template** (nieuw): `supabase/functions/_shared/transactional-email-templates/api-setup-help.tsx` — exacte body uit user-spec, CTA "Plan installatie" → `mailto:support@frades.be`, secundair "Naar dashboard" → `/manager`.
+3. **Registry update**: voeg `api-setup-help` toe aan `_shared/transactional-email-templates/registry.ts`.
+4. **Edge function refactor**: `supabase/functions/send-onboarding-reminders/index.ts` wordt uitgebreid:
+   - Hernoem variabelen waar nodig (interne logica)
+   - Per company: bepaal `target_stage` op basis van leeftijd, skip als `reminder_stage >= target_stage`
+   - Bepaal: ontbreekt onboarding? → `templateName='onboarding-reminder'`. Anders: check `api_status` → indien niet `full`, `templateName='api-setup-help'`. Anders skip.
+   - Idempotency-key: `reminder-{company_id}-stage{N}`
+   - Update `reminder_stage` na succes
+5. **Bestaande cron** (dagelijkse job naar `send-onboarding-reminders`) blijft draaien — geen wijziging nodig aan schedule.
+
+### Validatie
+
+- Bedrijf 25u oud, onboarding incompleet → onboarding-mail (stage 1)
+- Bedrijf 4 dagen oud, onboarding voltooid, geen API → API-help mail (stage 2)
+- Bedrijf 8 dagen oud, API in test-environment (`partial`) → laatste API-help mail (stage 3)
+- Bedrijf met `api_status='full'` → komt niet door query-filter, geen mail
+- 2× zelfde dag triggeren → tweede run skipped (stage al opgehoogd)
+- Bedrijf activeert API tussen stage 1 en 2 → krijgt geen verdere mails
+
+### Wat ik NIET doe
+
+- Geen aparte tweede cron job aanmaken — alles via bestaande `send-onboarding-reminders` schedule
+- Geen wijziging aan `onboarding_reminder_sent_at` semantiek (blijft als historische marker)
+- Geen open/click tracking (buiten scope)
 
