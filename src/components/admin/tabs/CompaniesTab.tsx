@@ -84,7 +84,16 @@ interface Company {
   vehicles_count: number;
   drivers_count: number;
   rides_count: number;
-  has_api: boolean;
+  api_status: 'full' | 'partial' | 'none';
+}
+
+function computeApiStatus(
+  cred: { environment: string | null; test_phase_completed_at: string | null } | null | undefined,
+  ridesCount: number
+): 'full' | 'partial' | 'none' {
+  if (!cred) return 'none';
+  if (cred.environment === 'production' && cred.test_phase_completed_at && ridesCount > 0) return 'full';
+  return 'partial';
 }
 
 type VerificationFilter = 'all' | 'pending' | 'verified' | 'flagged' | 'recent';
@@ -121,8 +130,10 @@ export function CompaniesTab() {
             supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
             supabase.from('drivers').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
             supabase.from('rides').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
-            supabase.from('company_api_credentials').select('id').eq('company_id', company.id).eq('is_active', true).eq('provider', 'chiron').maybeSingle(),
+            supabase.from('company_api_credentials').select('id, environment, test_phase_completed_at').eq('company_id', company.id).eq('is_active', true).eq('provider', 'chiron').maybeSingle(),
           ]);
+
+          const ridesCount = rides.count || 0;
 
           return {
             id: company.id,
@@ -140,8 +151,8 @@ export function CompaniesTab() {
             admin_notes: company.admin_notes,
             vehicles_count: vehicles.count || 0,
             drivers_count: drivers.count || 0,
-            rides_count: rides.count || 0,
-            has_api: !!api.data,
+            rides_count: ridesCount,
+            api_status: computeApiStatus(api.data, ridesCount),
           };
         })
       );
@@ -391,8 +402,11 @@ export function CompaniesTab() {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">Met API</p>
-            <p className="text-2xl font-bold">{companies.filter(c => c.has_api).length}</p>
+            <p className="text-sm text-muted-foreground">API volledig</p>
+            <p className="text-2xl font-bold">{companies.filter(c => c.api_status === 'full').length}</p>
+            {companies.filter(c => c.api_status === 'partial').length > 0 && (
+              <p className="text-xs text-yellow-600 mt-0.5">+{companies.filter(c => c.api_status === 'partial').length} gedeeltelijk</p>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -510,13 +524,18 @@ export function CompaniesTab() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {company.has_api ? (
-                          <Badge variant="outline" className="text-green-600 border-green-500/50">
-                            <Key className="h-3 w-3 mr-1" />
-                            Gekoppeld
+                        {company.api_status === 'full' ? (
+                          <Badge className="bg-green-500/10 text-green-600 border-green-500/20" title="Volledige integratie: productie + ritten">
+                            <CheckCircle className="h-3 w-3 mr-1" /> API
+                          </Badge>
+                        ) : company.api_status === 'partial' ? (
+                          <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20" title="Gedeeltelijk: nog in test of geen ritten">
+                            <Clock className="h-3 w-3 mr-1" /> API
                           </Badge>
                         ) : (
-                          <Plug className="h-4 w-4 text-muted-foreground" />
+                          <Badge className="bg-red-500/10 text-red-600 border-red-500/20" title="Geen API koppeling">
+                            <XCircle className="h-3 w-3 mr-1" /> API
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-center">
@@ -657,7 +676,7 @@ export function CompaniesTab() {
                 </div>
                 <div className="text-center">
                   <Plug className="h-5 w-5 mx-auto text-muted-foreground mb-1" />
-                  <p className="text-xl font-bold">{selectedCompany.has_api ? 'Ja' : 'Nee'}</p>
+                  <p className="text-xl font-bold">{selectedCompany.api_status === 'full' ? 'Volledig' : selectedCompany.api_status === 'partial' ? 'Deels' : 'Nee'}</p>
                   <p className="text-xs text-muted-foreground">API Actief</p>
                 </div>
               </div>
