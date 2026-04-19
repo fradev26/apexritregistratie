@@ -92,15 +92,23 @@ export function useChironTestPhase(companyId: string | undefined) {
 
       if (ridesError) throw ridesError;
 
-      // Fetch credentials to check if test phase is complete
-      const { data: credentials, error: credError } = await supabase
+      // Fetch credentials to check if test phase is complete.
+      // A company can have both a 'test' and 'production' row for chiron;
+      // prefer the production row (test phase completed) and fall back to test.
+      const { data: credentialsList, error: credError } = await supabase
         .from('company_api_credentials')
-        .select('test_phase_completed_at')
+        .select('test_phase_completed_at, environment')
         .eq('company_id', companyId)
         .eq('provider', 'chiron')
-        .maybeSingle();
+        .eq('is_active', true)
+        .order('environment', { ascending: false }); // 'production' > 'test' alphabetically reversed
 
       if (credError) throw credError;
+
+      const credentials =
+        credentialsList?.find((c) => c.environment === 'production') ||
+        credentialsList?.[0] ||
+        null;
 
       // Group rides by ritnummer
       const rideMap = new Map<string, TestRide>();
