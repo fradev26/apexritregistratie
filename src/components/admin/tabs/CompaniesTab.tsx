@@ -676,7 +676,7 @@ export function CompaniesTab() {
                 </div>
                 <div className="text-center">
                   <Plug className="h-5 w-5 mx-auto text-muted-foreground mb-1" />
-                  <p className="text-xl font-bold">{selectedCompany.has_api ? 'Ja' : 'Nee'}</p>
+                  <p className="text-xl font-bold">{selectedCompany.api_status === 'full' ? 'Volledig' : selectedCompany.api_status === 'partial' ? 'Deels' : 'Nee'}</p>
                   <p className="text-xs text-muted-foreground">API Actief</p>
                 </div>
               </div>
