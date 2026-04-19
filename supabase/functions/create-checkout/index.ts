@@ -100,6 +100,14 @@ serve(async (req) => {
     }
     logStep("Company data fetched", { name: companyData?.name, hasBtw: !!companyData?.btw_number });
 
+    // Validate Belgian VAT format: BE + 10 digits, first digit 0 or 1
+    // Stripe rejects malformed VATs and would fail the entire checkout
+    const rawBtw = companyData?.btw_number?.replace(/[\s.\-]/g, '').toUpperCase() ?? '';
+    const validBtw = /^BE[01]\d{9}$/.test(rawBtw) ? rawBtw : null;
+    if (companyData?.btw_number && !validBtw) {
+      logStep("Skipping invalid BTW format", { btw: companyData.btw_number });
+    }
+
     // Find or create Stripe customer with company details and tax ID
     const customers = await stripe.customers.list({ email: normalizedEmail, limit: 1 });
     let customerId: string;
@@ -115,16 +123,16 @@ serve(async (req) => {
       }
 
       // Add tax ID if btw_number exists and not already on customer
-      if (companyData?.btw_number) {
+      if (validBtw) {
         try {
           const taxIds = await stripe.customers.listTaxIds(customerId);
-          const hasVat = taxIds.data.some((t: any) => t.value === companyData.btw_number);
+          const hasVat = taxIds.data.some((t: any) => t.value === validBtw);
           if (!hasVat) {
             await stripe.customers.createTaxId(customerId, {
               type: 'eu_vat',
-              value: companyData.btw_number,
+              value: validBtw,
             });
-            logStep("Added VAT tax ID to existing customer", { btw: companyData.btw_number });
+            logStep("Added VAT tax ID to existing customer");
           } else {
             logStep("Customer already has matching VAT tax ID");
           }
@@ -139,12 +147,20 @@ serve(async (req) => {
         name: companyData?.name || undefined,
         metadata: { company_id: companyId },
       };
-      if (companyData?.btw_number) {
-        createParams.tax_id_data = [{ type: 'eu_vat', value: companyData.btw_number }];
+      if (validBtw) {
+        createParams.tax_id_data = [{ type: 'eu_vat', value: validBtw }];
       }
-      const newCustomer = await stripe.customers.create(createParams);
-      customerId = newCustomer.id;
-      logStep("Created new customer with tax ID", { customerId, hasBtw: !!companyData?.btw_number });
+      try {
+        const newCustomer = await stripe.customers.create(createParams);
+        customerId = newCustomer.id;
+        logStep("Created new customer", { customerId, hasBtw: !!validBtw });
+      } catch (createErr: any) {
+        // If tax ID is rejected by Stripe, retry without it so checkout still works
+        logStep("Customer create failed, retrying without tax ID", { error: createErr.message });
+        delete createParams.tax_id_data;
+        const newCustomer = await stripe.customers.create(createParams);
+        customerId = newCustomer.id;
+      }
     }
 
     const isYearly = billingCycle === 'yearly';
