@@ -123,16 +123,16 @@ serve(async (req) => {
       }
 
       // Add tax ID if btw_number exists and not already on customer
-      if (companyData?.btw_number) {
+      if (validBtw) {
         try {
           const taxIds = await stripe.customers.listTaxIds(customerId);
-          const hasVat = taxIds.data.some((t: any) => t.value === companyData.btw_number);
+          const hasVat = taxIds.data.some((t: any) => t.value === validBtw);
           if (!hasVat) {
             await stripe.customers.createTaxId(customerId, {
               type: 'eu_vat',
-              value: companyData.btw_number,
+              value: validBtw,
             });
-            logStep("Added VAT tax ID to existing customer", { btw: companyData.btw_number });
+            logStep("Added VAT tax ID to existing customer");
           } else {
             logStep("Customer already has matching VAT tax ID");
           }
@@ -147,12 +147,20 @@ serve(async (req) => {
         name: companyData?.name || undefined,
         metadata: { company_id: companyId },
       };
-      if (companyData?.btw_number) {
-        createParams.tax_id_data = [{ type: 'eu_vat', value: companyData.btw_number }];
+      if (validBtw) {
+        createParams.tax_id_data = [{ type: 'eu_vat', value: validBtw }];
       }
-      const newCustomer = await stripe.customers.create(createParams);
-      customerId = newCustomer.id;
-      logStep("Created new customer with tax ID", { customerId, hasBtw: !!companyData?.btw_number });
+      try {
+        const newCustomer = await stripe.customers.create(createParams);
+        customerId = newCustomer.id;
+        logStep("Created new customer", { customerId, hasBtw: !!validBtw });
+      } catch (createErr: any) {
+        // If tax ID is rejected by Stripe, retry without it so checkout still works
+        logStep("Customer create failed, retrying without tax ID", { error: createErr.message });
+        delete createParams.tax_id_data;
+        const newCustomer = await stripe.customers.create(createParams);
+        customerId = newCustomer.id;
+      }
     }
 
     const isYearly = billingCycle === 'yearly';
