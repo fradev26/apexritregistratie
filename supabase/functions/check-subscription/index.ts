@@ -141,14 +141,27 @@ serve(async (req) => {
       return await checkSubscriptionForEmail(lookupEmail, !!company.is_internal, false, stripeKey, corsHeaders);
     }
 
-    // Normal flow: lookup role via user_roles table
-    const { data: userRole } = await supabaseClient
+    // Normal flow: lookup ALL roles via user_roles table (user can have multiple)
+    const { data: userRoles } = await supabaseClient
       .from('user_roles')
       .select('role, company_id')
-      .eq('user_id', userId)
-      .maybeSingle();
+      .eq('user_id', userId);
 
-    logStep("User role lookup", { role: userRole?.role, companyId: userRole?.company_id });
+    if (userRoles && userRoles.length > 1) {
+      logStep("WARNING: User has multiple roles", { userId, count: userRoles.length, roles: userRoles.map(r => r.role) });
+    }
+
+    // Pick highest-priority role for subscription check
+    const rolePriority = ['platform_admin', 'company_manager', 'driver', 'sales'];
+    const userRole = (userRoles ?? [])
+      .slice()
+      .sort((a, b) => {
+        const ai = rolePriority.indexOf(a.role);
+        const bi = rolePriority.indexOf(b.role);
+        return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+      })[0];
+
+    logStep("User role lookup", { role: userRole?.role, companyId: userRole?.company_id, totalRoles: userRoles?.length ?? 0 });
 
     // Platform admin
     if (userRole?.role === 'platform_admin') {
