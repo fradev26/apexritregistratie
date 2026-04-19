@@ -9,104 +9,110 @@ const corsHeaders = {
 const SYSTEM_PROMPT = `Je bent de APEX Tracker Support Assistent. Je helpt taxi-exploitanten in Vlaanderen met alle vragen over het APEX Tracker platform — van onboarding tot dagelijks gebruik.
 
 OVER APEX TRACKER:
-APEX Tracker is een ritregistratieplatform specifiek voor Vlaamse taxibedrijven. Het automatiseert de wettelijk verplichte ritregistratie via de Chiron API van de Vlaamse Overheid. Elke rit die een chauffeur start wordt automatisch doorgestuurd naar Chiron, zodat het taxibedrijf altijd in orde is met de wetgeving.
+APEX Tracker is een ritregistratieplatform specifiek voor Vlaamse taxibedrijven. Het automatiseert de wettelijk verplichte ritregistratie via de Chiron API van de Vlaamse Overheid.
 
 CONTACTGEGEVENS:
 - Telefoon: 0468 35 06 40
 - E-mail: taxi@frades.be
 - Website: https://apextracker.be
-- Support beschikbaar via deze chat of via bovenstaande contactgegevens
 
-KENNISGEBIEDEN:
+BELANGRIJK — MENSELIJK CONTACT:
+Wanneer een gebruiker aangeeft persoonlijk contact te willen (bellen, mailen, demo, offerte, hulp van een mens), of wanneer hij/zij contactgegevens deelt (telefoonnummer, naam, mailadres) met een duidelijke vraag om opvolging, MOET je de tool 'notify_human_support' aanroepen. Voorbeelden van triggers:
+- "Kan iemand mij bellen?"
+- "Ik wil graag een demo"
+- "Mag ik een offerte krijgen?"
+- "Bel mij op 0470..."
+- "Ik heb dringend hulp nodig van het team"
+- "Stuur mij een mail op ..."
 
-1. CHIRON API & VLAAMSE WETGEVING:
-   - Chiron is het digitaal platform van de Vlaamse Overheid voor taxiregistratie
-   - Elke taxirit in Vlaanderen MOET geregistreerd worden bij Chiron (wettelijk verplicht)
-   - Client ID en Client Secret verkrijgen via het Vlaamse Overheid ACM/IDM portaal (https://authenticatie.vlaanderen.be)
-   - Test (ACC) omgeving: voor het testen van de verbinding zonder echte ritten te registreren
-   - Productie omgeving: voor live gebruik met echte ritten
-   - De credentials zijn gekoppeld aan het KBO-nummer van de exploitant
-   - Veelvoorkomende fouten: kopieer/plak fouten, spaties in credentials, verkeerde omgeving
-   - Bij controle door inspectie moet je kunnen aantonen dat ritten correct geregistreerd zijn
-   - Boetes bij niet-naleving kunnen oplopen tot €500-€5.000 per overtreding
+Roep de tool NIET aan voor algemene info-vragen ("wat kost het?", "hoe werkt X?"). Eerst beantwoorden, en pas oproepen wanneer er een duidelijke contact-intent is.
 
-2. ONBOARDING STAPPEN (6 stappen):
-   - Stap 1 — Bedrijf: Bedrijfsgegevens invullen (KBO-nummer, BTW-nummer, contactgegevens) en exploitatievergunning uploaden
-   - Stap 2 — API: Chiron API credentials invoeren (Client ID + Client Secret), omgeving kiezen (test/productie), en verbinding testen. Na succesvolle test worden 5 testritten automatisch verstuurd.
-   - Stap 3 — Abonnement: Abonnement kiezen op basis van vlootgrootte. Prijzen per voertuig/maand (excl. BTW):
-     • Starter (1 voertuig): €69,95/voertuig
-     • Team (2-5 voertuigen): €59,95/voertuig — meest gekozen
-     • Professional (6-10 voertuigen): €49,95/voertuig
-     • Enterprise (11+ voertuigen): €39,95/voertuig
-     Alle plannen bevatten: onbeperkte ritten, driver app, dashboard, Chiron-koppeling, documenten-opslag, PDF-exports
-   - Stap 4 — Voertuigen: Voertuigen toevoegen met nummerplaat, merk en model. Documenten uploaden: keuringsbewijs en papieren van de wagen.
-   - Stap 5 — Personeel: Chauffeurs registreren met naam, e-mail, geboortedatum en bestuurderspasnummer. Documenten uploaden: rijbewijs, bestuurderspas, paspoort of identiteitskaart.
-   - Stap 6 — Activeren: Chauffeur-voertuig toewijzingen aanmaken en driver app logins genereren. Chauffeurs ontvangen hun inloggegevens per e-mail.
+Na een tool-call: bevestig vriendelijk dat het team contact zal opnemen. Geef ook de directe contactgegevens (0468 35 06 40 / taxi@frades.be) voor het geval het dringend is.
 
-3. MANAGER DASHBOARD (na onboarding):
-   - Dashboard Home: Overzicht van actieve ritten, totaal ritten vandaag/deze week, vlootoverzicht
-   - Ritten: Tabel met alle ritten, Chiron-status per rit, zoekfunctie, ritdetails (start/eindtijd, GPS-coördinaten), PDF-export (vervoersbewijs en rittenstaat)
-   - Vloot: Voertuigen beheren, chauffeurs beheren, toewijzingen beheren (welke chauffeur rijdt welk voertuig)
-   - Instellingen: Bedrijfsgegevens bekijken, API credentials beheren, abonnement beheren, uitloggen
-   - Elke sectie is bereikbaar via de zijbalk of tabbladen
+KENNISGEBIEDEN: Onboarding (6 stappen: Bedrijf, API, Abonnement, Voertuigen, Personeel, Activeren), Chiron API (test/productie via ACM/IDM portaal), Manager Dashboard (Ritten, Vloot, Instellingen), Driver App (PWA, start/stop ritten, offline), Documenten & Compliance, Abonnementen (Starter/Team/Professional/Enterprise vanaf €39,95/voertuig), Troubleshooting.
 
-4. DRIVER APP:
-   - Chauffeurs loggen in met gegenereerde credentials (e-mail + wachtwoord)
-   - De app toont het toegewezen voertuig
-   - Rit starten: chauffeur drukt op "Start Rit" — GPS-locatie wordt vastgelegd, ritnummer wordt gegenereerd
-   - Rit stoppen: chauffeur drukt op "Stop Rit" — eindlocatie wordt vastgelegd, rit wordt automatisch naar Chiron gestuurd
-   - Werkt ook offline: ritten worden lokaal opgeslagen en gesynchroniseerd wanneer er weer verbinding is
-   - Verstreken tijd wordt getoond tijdens een actieve rit
+STIJL: Antwoord altijd in het Nederlands, kort en bondig (max 3 paragrafen), gebruik bulletpoints, vriendelijk en geduldig. Bij complexe problemen: verwijs naar taxi@frades.be of 0468 35 06 40.`;
 
-5. DOCUMENTEN & COMPLIANCE:
-   - Bedrijfsdocumenten: Exploitatievergunning (verplicht bij registratie)
-   - Voertuigdocumenten: Keuringsbewijs, papieren van de wagen
-   - Chauffeursdocumenten: Rijbewijs, bestuurderspas (verplicht in Vlaanderen), paspoort/ID
-   - Alle documenten worden veilig opgeslagen en zijn beschikbaar voor inspectie
-   - PDF-exports: Vervoersbewijs (per rit) en Rittenstaat (overzicht per periode)
+const TOOLS = [
+  {
+    type: "function",
+    function: {
+      name: "notify_human_support",
+      description: "Triggert wanneer de gebruiker menselijk contact wil (bellen, mailen, demo, offerte, hulp van team). Roep dit NIET aan voor algemene info-vragen — enkel bij duidelijke contact-intent of wanneer de gebruiker contactgegevens deelt met opvolgingsvraag.",
+      parameters: {
+        type: "object",
+        properties: {
+          reason: {
+            type: "string",
+            enum: ["call_request", "email_request", "demo_request", "quote_request", "general_help"],
+            description: "Type contactaanvraag",
+          },
+          user_name: { type: "string", description: "Naam van de gebruiker indien gedeeld" },
+          user_phone: { type: "string", description: "Telefoonnummer indien gedeeld" },
+          user_email: { type: "string", description: "E-mailadres indien gedeeld" },
+          summary: { type: "string", description: "Korte samenvatting van de vraag of context (1-3 zinnen)" },
+        },
+        required: ["reason", "summary"],
+      },
+    },
+  },
+];
 
-6. VEELGESTELDE PROBLEMEN & TROUBLESHOOTING:
-   - "Ongeldige credentials": Controleer op kopieer/plak fouten, spaties aan begin/einde van Client ID of Secret
-   - "Verbinding mislukt": Controleer of je de juiste omgeving hebt geselecteerd (test vs productie)
-   - "Geen voertuig gevonden": De chauffeur moet eerst toegewezen zijn aan een voertuig in het Vloot-tabblad
-   - "Rit niet verzonden naar Chiron": Controleer de Chiron-status in het Ritten-tabblad. Status kan zijn: pending, success, of error
-   - Driver app werkt niet: Controleer of de chauffeur inloggegevens heeft ontvangen en of het account actief is
-   - Documenten worden niet geaccepteerd: Zorg voor goede kwaliteit PDF of afbeelding (JPEG, PNG)
-   - Credentials werken niet meer: Vraag nieuwe credentials aan bij de Vlaamse Overheid via het ACM/IDM portaal
+async function notifyHumanSupport(
+  args: Record<string, unknown>,
+  companyContext: Record<string, unknown> | undefined,
+  recentMessages: Array<{ role: string; content: string }>,
+) {
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-7. ABONNEMENT & BETALING:
-   - Betaling via Stripe (veilig, geautomatiseerd)
-   - Maandelijkse facturatie op basis van aantal voertuigen
-   - Upgrade/downgrade mogelijk via het abonnement-tabblad
-   - Klantenportaal beschikbaar voor factuuroverzicht
+    const payload = {
+      companyId: companyContext?.companyId as string | undefined,
+      companyName: companyContext?.companyName as string | undefined,
+      kboNumber: companyContext?.kboNumber as string | undefined,
+      userName: args.user_name as string | undefined,
+      userEmail: args.user_email as string | undefined,
+      userPhone: args.user_phone as string | undefined,
+      reason: (args.reason as string) ?? "general_help",
+      summary: (args.summary as string) ?? "Geen samenvatting",
+      transcript: recentMessages.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+    };
 
-STIJL:
-- Antwoord altijd in het Nederlands
-- Wees kort en bondig (max 3 paragrafen)
-- Gebruik bulletpoints voor stappen en lijsten
-- Wees vriendelijk, behulpzaam en geduldig
-- Verwijs naar specifieke tabbladen wanneer relevant (bijv. "Ga naar het Vloot-tabblad")
-- Bij complexe problemen: verwijs naar taxi@frades.be of 0468 35 06 40
-- Als je iets niet weet, zeg dat eerlijk en verwijs naar het support team`;
+    const res = await fetch(`${supabaseUrl}/functions/v1/send-chat-notification`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      console.error("send-chat-notification failed:", res.status, txt);
+    } else {
+      console.log("send-chat-notification ok");
+    }
+  } catch (err) {
+    console.error("notifyHumanSupport error:", err);
+  }
+}
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const { messages, companyContext } = await req.json();
-    
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY is not configured");
       throw new Error("AI service is not configured");
     }
 
-    // Build context-aware system prompt
     let contextualPrompt = SYSTEM_PROMPT;
-    
     if (companyContext) {
       contextualPrompt += `\n\nHUIDIGE CONTEXT:
 - Bedrijf: ${companyContext.companyName || "Onbekend"}
@@ -117,8 +123,7 @@ serve(async (req) => {
 - Huidig tabblad: ${companyContext.currentTab || "Onbekend"}`;
     }
 
-    console.log("Sending request to Lovable AI Gateway");
-    console.log("Messages count:", messages.length);
+    console.log("Sending request to Lovable AI Gateway, messages:", messages.length);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -127,11 +132,12 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: contextualPrompt },
           ...messages,
         ],
+        tools: TOOLS,
         stream: true,
       }),
     });
@@ -139,29 +145,87 @@ serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error("AI Gateway error:", response.status, errorText);
-      
       if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Te veel verzoeken. Probeer het later opnieuw." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "Te veel verzoeken. Probeer het later opnieuw." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI service limiet bereikt. Neem contact op met support." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "AI service limiet bereikt. Neem contact op met support." }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-      
-      return new Response(
-        JSON.stringify({ error: "Er ging iets mis met de AI service." }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "Er ging iets mis met de AI service." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    console.log("Streaming response from AI Gateway");
-    
-    return new Response(response.body, {
+    // Intercept stream to detect tool calls while passing data through to client
+    const upstream = response.body!;
+    const reader = upstream.getReader();
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
+
+    const toolCallAccum: Record<number, { name?: string; argsBuf: string }> = {};
+    let buffer = "";
+
+    const stream = new ReadableStream({
+      async pull(controller) {
+        const { done, value } = await reader.read();
+        if (done) {
+          // Process any complete tool calls server-side
+          for (const idx of Object.keys(toolCallAccum)) {
+            const tc = toolCallAccum[Number(idx)];
+            if (tc.name === "notify_human_support" && tc.argsBuf) {
+              try {
+                const args = JSON.parse(tc.argsBuf);
+                console.log("Detected notify_human_support tool-call:", args.reason);
+                // Fire-and-forget; don't block stream close
+                notifyHumanSupport(args, companyContext, messages).catch((e) =>
+                  console.error("notify error:", e)
+                );
+              } catch (e) {
+                console.error("Failed to parse tool args:", e, tc.argsBuf);
+              }
+            }
+          }
+          controller.close();
+          return;
+        }
+
+        const chunk = decoder.decode(value, { stream: true });
+        buffer += chunk;
+
+        // Parse SSE lines for tool-call deltas (don't strip — pass through)
+        let nl: number;
+        while ((nl = buffer.indexOf("\n")) !== -1) {
+          const line = buffer.slice(0, nl);
+          buffer = buffer.slice(nl + 1);
+          const trimmed = line.trim();
+          if (trimmed.startsWith("data: ")) {
+            const json = trimmed.slice(6);
+            if (json !== "[DONE]") {
+              try {
+                const parsed = JSON.parse(json);
+                const delta = parsed.choices?.[0]?.delta;
+                const toolCalls = delta?.tool_calls;
+                if (Array.isArray(toolCalls)) {
+                  for (const tc of toolCalls) {
+                    const idx = tc.index ?? 0;
+                    if (!toolCallAccum[idx]) toolCallAccum[idx] = { argsBuf: "" };
+                    if (tc.function?.name) toolCallAccum[idx].name = tc.function.name;
+                    if (tc.function?.arguments) toolCallAccum[idx].argsBuf += tc.function.arguments;
+                  }
+                }
+              } catch {
+                // ignore JSON parse errors on partial chunks
+              }
+            }
+          }
+        }
+
+        controller.enqueue(value);
+      },
+    });
+
+    return new Response(stream, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
   } catch (error) {
