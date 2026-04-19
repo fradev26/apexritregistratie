@@ -98,13 +98,13 @@ serve(async (req) => {
     // Use service role for database operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Deactivate existing credentials for this company/provider/environment to prevent duplicates
+    // Deactivate ALL existing active credentials for this company/provider to prevent
+    // stale records from previous environments (e.g. test record left active after production switch)
     const { error: deactivateError } = await supabase
       .from('company_api_credentials')
       .update({ is_active: false, updated_at: new Date().toISOString() })
       .eq('company_id', input.companyId)
       .eq('provider', input.provider)
-      .eq('environment', input.environment)
       .eq('is_active', true);
 
     if (deactivateError) {
