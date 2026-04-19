@@ -1,0 +1,1 @@
+UPDATE public.company_api_credentials SET is_active=false, updated_at=now() WHERE company_id='542b56ae-28d0-472e-afc4-1f2f2cd644d3' AND provider='chiron' AND environment='test' AND is_active=true;
