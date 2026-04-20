@@ -162,11 +162,21 @@ async function handleSubscriptionChange(
   }
 
   // Get subscription details
-  const productId = subscription.items.data[0]?.price?.product as string;
+  const item = subscription.items.data[0];
+  const productId = item?.price?.product as string;
   const tierName = PRODUCT_TO_TIER[productId] || "Unknown";
-  const vehicleCount = subscription.items.data[0]?.quantity || 1;
-  const priceAmount = subscription.items.data[0]?.price?.unit_amount || 0;
-  const monthlyTotal = (priceAmount * vehicleCount) / 100;
+  const vehicleCount = item?.quantity || 1;
+  const priceAmount = item?.price?.unit_amount || 0;
+  const interval = item?.price?.recurring?.interval || "month";
+  const billingCycle: "monthly" | "yearly" = interval === "year" ? "yearly" : "monthly";
+
+  // Price per unit per MONTH (yearly stored as annual amount → divide by 12)
+  const pricePerUnitMonthly = billingCycle === "yearly"
+    ? (priceAmount / 12) / 100
+    : priceAmount / 100;
+  const mrr = Math.round(pricePerUnitMonthly * vehicleCount * 100) / 100;
+  const arr = Math.round(mrr * 12 * 100) / 100;
+  const monthlyTotal = mrr; // backwards-compat for welcome email
 
   // Find or get pricing plan
   const { data: pricingPlan } = await supabase
@@ -186,6 +196,13 @@ async function handleSubscriptionChange(
       updateData.selected_plan_id = pricingPlan.id;
     }
     updateData.estimated_vehicles = vehicleCount;
+    updateData.billing_plan_name = tierName;
+    updateData.billing_vehicle_count = vehicleCount;
+    updateData.billing_price_per_unit = pricePerUnitMonthly;
+    updateData.billing_mrr = mrr;
+    updateData.billing_cycle = billingCycle;
+    updateData.billing_activated_at = new Date().toISOString();
+    updateData.stripe_subscription_id = subscription.id;
   } else if (subscription.status === "past_due") {
     updateData.status = "suspended";
   }
