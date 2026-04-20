@@ -201,6 +201,22 @@ export function CompaniesTab() {
       }
     });
 
+  const sortedCompanies = mrrSortDir === 'none'
+    ? filteredCompanies
+    : [...filteredCompanies].sort((a, b) => {
+        const av = a.billing_mrr;
+        const bv = b.billing_mrr;
+        // nulls always at the bottom
+        if (av === null && bv === null) return 0;
+        if (av === null) return 1;
+        if (bv === null) return -1;
+        return mrrSortDir === 'desc' ? bv - av : av - bv;
+      });
+
+  const totalMrr = companies
+    .filter(c => c.status === 'active' && c.billing_mrr !== null)
+    .reduce((sum, c) => sum + (c.billing_mrr ?? 0), 0);
+
   // Stats
   const newCount = companies.filter(c => new Date(c.created_at) >= thirtyDaysAgo && (!c.admin_verification_status || c.admin_verification_status === 'pending')).length;
   const flaggedCount = companies.filter(c => c.admin_verification_status === 'flagged').length;
@@ -421,6 +437,15 @@ export function CompaniesTab() {
             <p className="text-2xl font-bold">{companies.filter(c => c.status === 'active').length}</p>
           </CardContent>
         </Card>
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-1">
+              <Euro className="h-4 w-4 text-primary" />
+              <p className="text-sm text-muted-foreground">Totaal MRR</p>
+            </div>
+            <p className="text-2xl font-bold text-primary">{fmtEur(totalMrr)}<span className="text-sm font-normal text-muted-foreground">/m</span></p>
+          </CardContent>
+        </Card>
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-muted-foreground">API volledig</p>
@@ -428,12 +453,6 @@ export function CompaniesTab() {
             {companies.filter(c => c.api_status === 'partial').length > 0 && (
               <p className="text-xs text-yellow-600 mt-0.5">+{companies.filter(c => c.api_status === 'partial').length} gedeeltelijk</p>
             )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">Onboarding voltooid</p>
-            <p className="text-2xl font-bold">{companies.filter(c => c.onboarding_completed_at).length}</p>
           </CardContent>
         </Card>
         <Card>
