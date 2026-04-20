@@ -19,7 +19,11 @@ import {
   ExternalLink,
   Key,
   StickyNote,
-  Filter
+  Filter,
+  ArrowUpDown,
+  ArrowDown,
+  ArrowUp,
+  Euro
 } from 'lucide-react';
 import { ChironTestPhaseSection } from './ChironTestPhaseSection';
 import { AdminCompanyOnboardingView } from '../AdminCompanyOnboardingView';
@@ -85,7 +89,18 @@ interface Company {
   drivers_count: number;
   rides_count: number;
   api_status: 'full' | 'partial' | 'none';
+  billing_plan_name: string | null;
+  billing_vehicle_count: number | null;
+  billing_mrr: number | null;
+  billing_cycle: string | null;
+  billing_price_per_unit: number | null;
+  billing_activated_at: string | null;
 }
+
+const fmtEur = (v: number) =>
+  new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+const fmtEur2 = (v: number) =>
+  new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(v);
 
 function computeApiStatus(
   cred: { environment: string | null; test_phase_completed_at: string | null } | null | undefined,
