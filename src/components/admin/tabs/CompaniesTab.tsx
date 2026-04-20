@@ -492,6 +492,19 @@ export function CompaniesTab() {
                   <TableHead>Bedrijf</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Verificatie</TableHead>
+                  <TableHead>Pakket</TableHead>
+                  <TableHead className="text-center">Voertuigen</TableHead>
+                  <TableHead className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => setMrrSortDir(d => d === 'desc' ? 'asc' : d === 'asc' ? 'none' : 'desc')}
+                      className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                      title="Sorteer op MRR"
+                    >
+                      MRR
+                      {mrrSortDir === 'desc' ? <ArrowDown className="h-3 w-3" /> : mrrSortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowUpDown className="h-3 w-3 opacity-50" />}
+                    </button>
+                  </TableHead>
                   <TableHead>Onboarding</TableHead>
                   <TableHead>API</TableHead>
                   <TableHead className="text-center">V / C / R</TableHead>
@@ -500,14 +513,14 @@ export function CompaniesTab() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredCompanies.length === 0 ? (
+                {sortedCompanies.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                       {searchQuery || verificationFilter !== 'all' ? 'Geen bedrijven gevonden' : 'Nog geen bedrijven'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredCompanies.map((company) => (
+                  sortedCompanies.map((company) => (
                     <TableRow key={company.id}>
                       <TableCell>
                         <div>
