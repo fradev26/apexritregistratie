@@ -715,6 +715,36 @@ export function CompaniesTab() {
                 </div>
               </div>
 
+              {/* Abonnement (billing snapshot) */}
+              <div className="border-t pt-4">
+                <p className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Euro className="h-4 w-4 text-primary" />
+                  Abonnement
+                </p>
+                {selectedCompany.billing_plan_name ? (
+                  <div className="grid grid-cols-2 gap-4 bg-muted/30 p-4 rounded-md">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Pakket</p>
+                      <p className="font-medium">{selectedCompany.billing_plan_name} <span className="text-xs text-muted-foreground">({selectedCompany.billing_cycle === 'yearly' ? 'jaarlijks' : 'maandelijks'})</span></p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Voertuigen</p>
+                      <p className="font-medium">{selectedCompany.billing_vehicle_count ?? '—'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Prijs / voertuig</p>
+                      <p className="font-medium">{selectedCompany.billing_price_per_unit !== null ? `${fmtEur2(selectedCompany.billing_price_per_unit)}/m` : '—'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">MRR</p>
+                      <p className="font-bold text-primary text-lg">{selectedCompany.billing_mrr !== null ? `${fmtEur2(selectedCompany.billing_mrr)}/m` : '—'}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground italic">Nog geen actief abonnement</p>
+                )}
+              </div>
+
               {/* Admin Notes */}
               {selectedCompany.admin_notes && (
                 <div className="border-t pt-4">
