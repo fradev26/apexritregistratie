@@ -168,6 +168,12 @@ export function CompaniesTab() {
             drivers_count: drivers.count || 0,
             rides_count: ridesCount,
             api_status: computeApiStatus(api.data, ridesCount),
+            billing_plan_name: company.billing_plan_name ?? null,
+            billing_vehicle_count: company.billing_vehicle_count ?? null,
+            billing_mrr: company.billing_mrr !== null && company.billing_mrr !== undefined ? Number(company.billing_mrr) : null,
+            billing_cycle: company.billing_cycle ?? null,
+            billing_price_per_unit: company.billing_price_per_unit !== null && company.billing_price_per_unit !== undefined ? Number(company.billing_price_per_unit) : null,
+            billing_activated_at: company.billing_activated_at ?? null,
           };
         })
       );
