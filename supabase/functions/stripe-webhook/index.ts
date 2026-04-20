@@ -152,7 +152,7 @@ async function handleSubscriptionChange(
   // Find company by manager email
   const { data: company, error: companyError } = await supabase
     .from("companies")
-    .select("id, name, contact_email")
+    .select("id, name, contact_email, kbo_number")
     .eq("contact_email", email)
     .single();
 
@@ -162,11 +162,21 @@ async function handleSubscriptionChange(
   }
 
   // Get subscription details
-  const productId = subscription.items.data[0]?.price?.product as string;
+  const item = subscription.items.data[0];
+  const productId = item?.price?.product as string;
   const tierName = PRODUCT_TO_TIER[productId] || "Unknown";
-  const vehicleCount = subscription.items.data[0]?.quantity || 1;
-  const priceAmount = subscription.items.data[0]?.price?.unit_amount || 0;
-  const monthlyTotal = (priceAmount * vehicleCount) / 100;
+  const vehicleCount = item?.quantity || 1;
+  const priceAmount = item?.price?.unit_amount || 0;
+  const interval = item?.price?.recurring?.interval || "month";
+  const billingCycle: "monthly" | "yearly" = interval === "year" ? "yearly" : "monthly";
+
+  // Price per unit per MONTH (yearly stored as annual amount → divide by 12)
+  const pricePerUnitMonthly = billingCycle === "yearly"
+    ? (priceAmount / 12) / 100
+    : priceAmount / 100;
+  const mrr = Math.round(pricePerUnitMonthly * vehicleCount * 100) / 100;
+  const arr = Math.round(mrr * 12 * 100) / 100;
+  const monthlyTotal = mrr; // backwards-compat for welcome email
 
   // Find or get pricing plan
   const { data: pricingPlan } = await supabase
@@ -186,6 +196,13 @@ async function handleSubscriptionChange(
       updateData.selected_plan_id = pricingPlan.id;
     }
     updateData.estimated_vehicles = vehicleCount;
+    updateData.billing_plan_name = tierName;
+    updateData.billing_vehicle_count = vehicleCount;
+    updateData.billing_price_per_unit = pricePerUnitMonthly;
+    updateData.billing_mrr = mrr;
+    updateData.billing_cycle = billingCycle;
+    updateData.billing_activated_at = new Date().toISOString();
+    updateData.stripe_subscription_id = subscription.id;
   } else if (subscription.status === "past_due") {
     updateData.status = "suspended";
   }
@@ -322,6 +339,85 @@ async function handleSubscriptionChange(
     } catch (emailError: unknown) {
       const message = emailError instanceof Error ? emailError.message : "Unknown error";
       logStep("ERROR: Failed to send subscription activation email", { error: message });
+    }
+
+    // === Admin notification email (taxi@frades.be) ===
+    try {
+      const activatedAt = new Date().toLocaleString('nl-BE', {
+        timeZone: 'Europe/Brussels',
+        dateStyle: 'full',
+        timeStyle: 'short',
+      });
+      const fmtEur = (v: number) => new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(v);
+      const adminEmail = "taxi@frades.be";
+      const cycleLabel = billingCycle === 'yearly' ? '/jaar' : '/maand';
+
+      const adminHtml = `
+        <!DOCTYPE html>
+        <html><body style="font-family: 'Segoe UI', Tahoma, sans-serif; background:#f4f4f5; margin:0; padding:24px;">
+          <div style="max-width:600px; margin:0 auto; background:white; border-radius:12px; padding:32px; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
+            <h1 style="color:#16a34a; margin:0 0 8px 0; font-size:22px;">💰 Nieuwe Subscription</h1>
+            <p style="color:#71717a; margin:0 0 24px 0; font-size:14px;">${activatedAt}</p>
+
+            <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:16px; border-radius:8px; margin-bottom:20px;">
+              <p style="margin:0; font-size:14px; color:#166534;">MRR (maandelijkse waarde)</p>
+              <p style="margin:4px 0 0 0; font-size:32px; font-weight:700; color:#15803d;">${fmtEur(mrr)}</p>
+              <p style="margin:4px 0 0 0; font-size:13px; color:#15803d;">ARR: ${fmtEur(arr)} · ${billingCycle === 'yearly' ? 'Jaarlijkse facturatie' : 'Maandelijkse facturatie'}</p>
+            </div>
+
+            <table style="width:100%; border-collapse:collapse; font-size:14px;">
+              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Bedrijf</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-weight:600;">${company.name}</td></tr>
+              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Bedrijf ID</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-family:monospace; font-size:12px;">${company.id}</td></tr>
+              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">KBO</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-family:monospace;">${company.kbo_number || '-'}</td></tr>
+              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Contact email</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7;">${company.contact_email}</td></tr>
+              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Pakket</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-weight:600;">${tierName} <span style="color:#71717a; font-weight:400;">${cycleLabel}</span></td></tr>
+              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Voertuigen</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-weight:600;">${vehicleCount}</td></tr>
+              <tr><td style="color:#71717a; padding:8px 0;">Prijs / voertuig</td><td style="text-align:right; padding:8px 0; font-weight:600;">${fmtEur(pricePerUnitMonthly)}/m</td></tr>
+            </table>
+
+            <div style="margin-top:24px; text-align:center;">
+              <a href="https://apextracker.be/admin" style="display:inline-block; background:#18181b; color:white; padding:12px 24px; text-decoration:none; border-radius:8px; font-weight:600;">Bekijk in admin dashboard →</a>
+            </div>
+          </div>
+        </body></html>
+      `;
+
+      await resend.emails.send({
+        from: "APEX Tracker <noreply@apextracker.be>",
+        to: [adminEmail],
+        subject: `Nieuwe subscription — ${company.name} — ${tierName}`,
+        html: adminHtml,
+      });
+
+      // Log for audit
+      await supabase.from('email_send_log').insert({
+        template_name: 'admin_subscription_created',
+        recipient_email: adminEmail,
+        status: 'sent',
+        metadata: {
+          company_id: company.id,
+          company_name: company.name,
+          tier: tierName,
+          mrr,
+          arr,
+          billing_cycle: billingCycle,
+          vehicle_count: vehicleCount,
+        },
+      });
+
+      logStep("Admin subscription notification sent", { adminEmail, mrr, tier: tierName });
+    } catch (adminEmailError: unknown) {
+      const message = adminEmailError instanceof Error ? adminEmailError.message : "Unknown error";
+      logStep("ERROR: Failed to send admin notification", { error: message });
+      try {
+        await supabase.from('email_send_log').insert({
+          template_name: 'admin_subscription_created',
+          recipient_email: 'taxi@frades.be',
+          status: 'failed',
+          error_message: message,
+          metadata: { company_id: company.id, mrr },
+        });
+      } catch { /* swallow */ }
     }
   }
 }

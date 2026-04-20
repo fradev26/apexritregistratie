@@ -19,7 +19,11 @@ import {
   ExternalLink,
   Key,
   StickyNote,
-  Filter
+  Filter,
+  ArrowUpDown,
+  ArrowDown,
+  ArrowUp,
+  Euro
 } from 'lucide-react';
 import { ChironTestPhaseSection } from './ChironTestPhaseSection';
 import { AdminCompanyOnboardingView } from '../AdminCompanyOnboardingView';
@@ -85,7 +89,18 @@ interface Company {
   drivers_count: number;
   rides_count: number;
   api_status: 'full' | 'partial' | 'none';
+  billing_plan_name: string | null;
+  billing_vehicle_count: number | null;
+  billing_mrr: number | null;
+  billing_cycle: string | null;
+  billing_price_per_unit: number | null;
+  billing_activated_at: string | null;
 }
+
+const fmtEur = (v: number) =>
+  new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+const fmtEur2 = (v: number) =>
+  new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(v);
 
 function computeApiStatus(
   cred: { environment: string | null; test_phase_completed_at: string | null } | null | undefined,
@@ -111,6 +126,7 @@ export function CompaniesTab() {
   const [showFirstConfirm, setShowFirstConfirm] = useState(false);
   const [showSecondConfirm, setShowSecondConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [mrrSortDir, setMrrSortDir] = useState<'none' | 'desc' | 'asc'>('none');
 
   const queryClient = useQueryClient();
 
@@ -153,6 +169,12 @@ export function CompaniesTab() {
             drivers_count: drivers.count || 0,
             rides_count: ridesCount,
             api_status: computeApiStatus(api.data, ridesCount),
+            billing_plan_name: company.billing_plan_name ?? null,
+            billing_vehicle_count: company.billing_vehicle_count ?? null,
+            billing_mrr: company.billing_mrr !== null && company.billing_mrr !== undefined ? Number(company.billing_mrr) : null,
+            billing_cycle: company.billing_cycle ?? null,
+            billing_price_per_unit: company.billing_price_per_unit !== null && company.billing_price_per_unit !== undefined ? Number(company.billing_price_per_unit) : null,
+            billing_activated_at: company.billing_activated_at ?? null,
           };
         })
       );
@@ -179,6 +201,22 @@ export function CompaniesTab() {
         default: return true;
       }
     });
+
+  const sortedCompanies = mrrSortDir === 'none'
+    ? filteredCompanies
+    : [...filteredCompanies].sort((a, b) => {
+        const av = a.billing_mrr;
+        const bv = b.billing_mrr;
+        // nulls always at the bottom
+        if (av === null && bv === null) return 0;
+        if (av === null) return 1;
+        if (bv === null) return -1;
+        return mrrSortDir === 'desc' ? bv - av : av - bv;
+      });
+
+  const totalMrr = companies
+    .filter(c => c.status === 'active' && c.billing_mrr !== null)
+    .reduce((sum, c) => sum + (c.billing_mrr ?? 0), 0);
 
   // Stats
   const newCount = companies.filter(c => new Date(c.created_at) >= thirtyDaysAgo && (!c.admin_verification_status || c.admin_verification_status === 'pending')).length;
@@ -400,6 +438,15 @@ export function CompaniesTab() {
             <p className="text-2xl font-bold">{companies.filter(c => c.status === 'active').length}</p>
           </CardContent>
         </Card>
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-1">
+              <Euro className="h-4 w-4 text-primary" />
+              <p className="text-sm text-muted-foreground">Totaal MRR</p>
+            </div>
+            <p className="text-2xl font-bold text-primary">{fmtEur(totalMrr)}<span className="text-sm font-normal text-muted-foreground">/m</span></p>
+          </CardContent>
+        </Card>
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-muted-foreground">API volledig</p>
@@ -407,12 +454,6 @@ export function CompaniesTab() {
             {companies.filter(c => c.api_status === 'partial').length > 0 && (
               <p className="text-xs text-yellow-600 mt-0.5">+{companies.filter(c => c.api_status === 'partial').length} gedeeltelijk</p>
             )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">Onboarding voltooid</p>
-            <p className="text-2xl font-bold">{companies.filter(c => c.onboarding_completed_at).length}</p>
           </CardContent>
         </Card>
         <Card>
@@ -451,6 +492,19 @@ export function CompaniesTab() {
                   <TableHead>Bedrijf</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Verificatie</TableHead>
+                  <TableHead>Pakket</TableHead>
+                  <TableHead className="text-center">Voertuigen</TableHead>
+                  <TableHead className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => setMrrSortDir(d => d === 'desc' ? 'asc' : d === 'asc' ? 'none' : 'desc')}
+                      className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                      title="Sorteer op MRR"
+                    >
+                      MRR
+                      {mrrSortDir === 'desc' ? <ArrowDown className="h-3 w-3" /> : mrrSortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowUpDown className="h-3 w-3 opacity-50" />}
+                    </button>
+                  </TableHead>
                   <TableHead>Onboarding</TableHead>
                   <TableHead>API</TableHead>
                   <TableHead className="text-center">V / C / R</TableHead>
@@ -459,14 +513,14 @@ export function CompaniesTab() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredCompanies.length === 0 ? (
+                {sortedCompanies.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                       {searchQuery || verificationFilter !== 'all' ? 'Geen bedrijven gevonden' : 'Nog geen bedrijven'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredCompanies.map((company) => (
+                  sortedCompanies.map((company) => (
                     <TableRow key={company.id}>
                       <TableCell>
                         <div>
@@ -514,6 +568,28 @@ export function CompaniesTab() {
                             </SelectItem>
                           </SelectContent>
                         </Select>
+                      </TableCell>
+                      <TableCell>
+                        {company.billing_plan_name ? (
+                          <div className="flex flex-col">
+                            <Badge variant="outline" className="w-fit">{company.billing_plan_name.replace(/^APEX\s+/i, '')}</Badge>
+                            <span className="text-[10px] text-muted-foreground mt-0.5">
+                              {company.billing_cycle === 'yearly' ? '/jaar' : '/maand'}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {company.billing_vehicle_count ?? <span className="text-muted-foreground">—</span>}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold">
+                        {company.billing_mrr !== null ? (
+                          <span className="text-foreground">{fmtEur(company.billing_mrr)}<span className="text-xs text-muted-foreground font-normal">/m</span></span>
+                        ) : (
+                          <span className="text-muted-foreground font-normal">—</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div className="w-24">
@@ -637,6 +713,36 @@ export function CompaniesTab() {
                   <p className="text-sm text-muted-foreground">Telefoon</p>
                   <p>{selectedCompany.contact_phone || '-'}</p>
                 </div>
+              </div>
+
+              {/* Abonnement (billing snapshot) */}
+              <div className="border-t pt-4">
+                <p className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Euro className="h-4 w-4 text-primary" />
+                  Abonnement
+                </p>
+                {selectedCompany.billing_plan_name ? (
+                  <div className="grid grid-cols-2 gap-4 bg-muted/30 p-4 rounded-md">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Pakket</p>
+                      <p className="font-medium">{selectedCompany.billing_plan_name} <span className="text-xs text-muted-foreground">({selectedCompany.billing_cycle === 'yearly' ? 'jaarlijks' : 'maandelijks'})</span></p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Voertuigen</p>
+                      <p className="font-medium">{selectedCompany.billing_vehicle_count ?? '—'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Prijs / voertuig</p>
+                      <p className="font-medium">{selectedCompany.billing_price_per_unit !== null ? `${fmtEur2(selectedCompany.billing_price_per_unit)}/m` : '—'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">MRR</p>
+                      <p className="font-bold text-primary text-lg">{selectedCompany.billing_mrr !== null ? `${fmtEur2(selectedCompany.billing_mrr)}/m` : '—'}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground italic">Nog geen actief abonnement</p>
+                )}
               </div>
 
               {/* Admin Notes */}
