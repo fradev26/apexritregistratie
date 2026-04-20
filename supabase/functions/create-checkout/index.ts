@@ -84,7 +84,9 @@ serve(async (req) => {
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
     const tier = getTierByVehicleCount(vehicleCount, billingCycle as 'monthly' | 'yearly');
-    logStep("Selected tier", { tierName: tier.name, priceId: tier.price_id, billingCycle });
+    // Enforce minimum vehicles per tier so customers can't pay less by under-reporting fleet size
+    const billedQuantity = Math.max(vehicleCount, tier.min_vehicles);
+    logStep("Selected tier", { tierName: tier.name, priceId: tier.price_id, billingCycle, requestedQty: vehicleCount, billedQty: billedQuantity });
 
     const normalizedEmail = user.email.toLowerCase();
 
