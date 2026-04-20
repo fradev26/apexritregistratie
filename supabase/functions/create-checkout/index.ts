@@ -170,7 +170,7 @@ serve(async (req) => {
 
     const sessionConfig: any = {
       customer: customerId,
-      line_items: [{ price: tier.price_id, quantity: vehicleCount }],
+      line_items: [{ price: tier.price_id, quantity: billedQuantity }],
       mode: "subscription",
       payment_method_collection: 'always',
       success_url: `${req.headers.get("origin")}/manager?payment=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -178,7 +178,9 @@ serve(async (req) => {
       metadata: {
         company_id: companyId,
         vehicle_count: vehicleCount.toString(),
+        billed_quantity: billedQuantity.toString(),
         tier_name: tier.name,
+        tier_min_vehicles: tier.min_vehicles.toString(),
         billing_cycle: billingCycle,
       },
       subscription_data: {
@@ -186,6 +188,7 @@ serve(async (req) => {
         metadata: {
           company_id: companyId,
           vehicle_count: vehicleCount.toString(),
+          billed_quantity: billedQuantity.toString(),
           billing_cycle: billingCycle,
         },
       },
