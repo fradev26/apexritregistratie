@@ -126,6 +126,7 @@ export function CompaniesTab() {
   const [showFirstConfirm, setShowFirstConfirm] = useState(false);
   const [showSecondConfirm, setShowSecondConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [mrrSortDir, setMrrSortDir] = useState<'none' | 'desc' | 'asc'>('none');
 
   const queryClient = useQueryClient();
 
