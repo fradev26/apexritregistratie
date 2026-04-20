@@ -570,6 +570,28 @@ export function CompaniesTab() {
                         </Select>
                       </TableCell>
                       <TableCell>
+                        {company.billing_plan_name ? (
+                          <div className="flex flex-col">
+                            <Badge variant="outline" className="w-fit">{company.billing_plan_name.replace(/^APEX\s+/i, '')}</Badge>
+                            <span className="text-[10px] text-muted-foreground mt-0.5">
+                              {company.billing_cycle === 'yearly' ? '/jaar' : '/maand'}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {company.billing_vehicle_count ?? <span className="text-muted-foreground">—</span>}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold">
+                        {company.billing_mrr !== null ? (
+                          <span className="text-foreground">{fmtEur(company.billing_mrr)}<span className="text-xs text-muted-foreground font-normal">/m</span></span>
+                        ) : (
+                          <span className="text-muted-foreground font-normal">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
                         <div className="w-24">
                           <Progress value={getOnboardingProgress(company)} className="h-2" />
                           <p className="text-xs text-muted-foreground mt-1">
