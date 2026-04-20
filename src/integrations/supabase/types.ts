@@ -319,6 +319,12 @@ export type Database = {
           admin_notes: string | null
           admin_verification_status: string | null
           assignments_setup_complete: boolean | null
+          billing_activated_at: string | null
+          billing_cycle: string | null
+          billing_mrr: number | null
+          billing_plan_name: string | null
+          billing_price_per_unit: number | null
+          billing_vehicle_count: number | null
           btw_number: string | null
           contact_email: string
           contact_phone: string | null
@@ -338,6 +344,7 @@ export type Database = {
           reminder_stage: number
           selected_plan_id: string | null
           status: Database["public"]["Enums"]["entity_status"]
+          stripe_subscription_id: string | null
           tour_dismissed: boolean | null
           updated_at: string
           vehicles_setup_complete: boolean | null
@@ -346,6 +353,12 @@ export type Database = {
           admin_notes?: string | null
           admin_verification_status?: string | null
           assignments_setup_complete?: boolean | null
+          billing_activated_at?: string | null
+          billing_cycle?: string | null
+          billing_mrr?: number | null
+          billing_plan_name?: string | null
+          billing_price_per_unit?: number | null
+          billing_vehicle_count?: number | null
           btw_number?: string | null
           contact_email: string
           contact_phone?: string | null
@@ -365,6 +378,7 @@ export type Database = {
           reminder_stage?: number
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
+          stripe_subscription_id?: string | null
           tour_dismissed?: boolean | null
           updated_at?: string
           vehicles_setup_complete?: boolean | null
@@ -373,6 +387,12 @@ export type Database = {
           admin_notes?: string | null
           admin_verification_status?: string | null
           assignments_setup_complete?: boolean | null
+          billing_activated_at?: string | null
+          billing_cycle?: string | null
+          billing_mrr?: number | null
+          billing_plan_name?: string | null
+          billing_price_per_unit?: number | null
+          billing_vehicle_count?: number | null
           btw_number?: string | null
           contact_email?: string
           contact_phone?: string | null
@@ -392,6 +412,7 @@ export type Database = {
           reminder_stage?: number
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
+          stripe_subscription_id?: string | null
           tour_dismissed?: boolean | null
           updated_at?: string
           vehicles_setup_complete?: boolean | null
