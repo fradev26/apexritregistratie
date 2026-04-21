@@ -17,6 +17,7 @@ export default function CallBlock() {
   const [sessions, setSessions] = useState<CallBlockSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
+  const [showBulk, setShowBulk] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [active, setActive] = useState<CallBlockSession | null>(null);
 
