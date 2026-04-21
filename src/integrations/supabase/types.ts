@@ -137,6 +137,45 @@ export type Database = {
           },
         ]
       }
+      call_block_sessions: {
+        Row: {
+          call_results: Json
+          created_at: string
+          created_by: string
+          current_index: number
+          id: string
+          lead_ids: string[]
+          prep_notes: Json
+          scheduled_date: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          call_results?: Json
+          created_at?: string
+          created_by: string
+          current_index?: number
+          id?: string
+          lead_ids?: string[]
+          prep_notes?: Json
+          scheduled_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          call_results?: Json
+          created_at?: string
+          created_by?: string
+          current_index?: number
+          id?: string
+          lead_ids?: string[]
+          prep_notes?: Json
+          scheduled_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       chat_leads: {
         Row: {
           conversation_summary: string | null
@@ -818,6 +857,95 @@ export type Database = {
             columns: ["performed_by"]
             isOneToOne: false
             referencedRelation: "sales_team"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_categories: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      lead_category_assignments: {
+        Row: {
+          category_id: string
+          created_at: string
+          lead_id: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          lead_id: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          lead_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_category_assignments_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "lead_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_category_assignments_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_notes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          lead_id: string
+          note: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id: string
+          note: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_id?: string
+          note?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_notes_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_leads"
             referencedColumns: ["id"]
           },
         ]
