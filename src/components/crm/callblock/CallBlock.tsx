@@ -132,6 +132,11 @@ export default function CallBlock() {
         onClose={() => setShowNew(false)}
         onCreated={(id) => { setShowNew(false); loadSessions(); openSession(id); }}
       />
+      <BulkPlanningSheet
+        open={showBulk}
+        onClose={() => setShowBulk(false)}
+        onCreated={() => { loadSessions(); }}
+      />
     </div>
   );
 }
