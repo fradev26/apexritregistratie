@@ -2,26 +2,13 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { PRODUCT_TO_TIER } from "../_shared/pricing.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
 const logStep = (step: string, details?: Record<string, unknown>) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[STRIPE-WEBHOOK] ${step}${detailsStr}`);
-};
-
-// Map Stripe product IDs to tier names (Production)
-const PRODUCT_TO_TIER: Record<string, string> = {
-  // Monthly plans
-  'prod_Tso8ivbCXZTimr': 'APEX Starter',
-  'prod_Tso8mbwkMJr1Qv': 'APEX Team', 
-  'prod_Tso8lHZKC8JlUG': 'APEX Professional',
-  'prod_Tso8dsZo9jLtRA': 'APEX Enterprise',
-  // Yearly plans
-  'prod_Tso91z4fgyDHzX': 'APEX Starter Yearly',
-  'prod_Tso997uA1vwaJi': 'APEX Team Yearly',
-  'prod_Tso9auBrFeJDh2': 'APEX Professional Yearly',
-  'prod_Tso9YR5Wm86C6p': 'APEX Enterprise Yearly',
 };
 
 serve(async (req) => {

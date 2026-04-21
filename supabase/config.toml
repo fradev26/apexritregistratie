@@ -61,3 +61,5 @@ project_id = "sbehsnndszeamowstrya"
     verify_jwt = false
   [functions.update-driver-password]
     verify_jwt = false
+  [functions.verify-pricing-sync]
+    verify_jwt = false
