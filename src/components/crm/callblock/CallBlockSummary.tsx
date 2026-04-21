@@ -58,7 +58,7 @@ export default function CallBlockSummary({ session, onClose }: Props) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-green-600" />Belblok afgerond</h2>
+          <h2 className="text-lg font-semibold flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-primary" />Belblok afgerond</h2>
           <p className="text-sm text-muted-foreground">{leads.length} leads gebeld</p>
         </div>
         <Button onClick={handleClose} disabled={closing}>
