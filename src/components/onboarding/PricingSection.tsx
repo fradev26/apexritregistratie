@@ -7,14 +7,15 @@ import { Check, Sparkles, ArrowRight, Users, ShieldCheck, ChevronLeft, ChevronRi
 import { useTranslation } from "react-i18next";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
+import { TIER_LIST, YEARLY_DISCOUNT } from "@/config/pricing";
 
 interface PricingSectionProps {
   onScrollToForm: () => void;
 }
 
-const planKeys = ['starter', 'team', 'professional', 'enterprise'] as const;
-const planPrices = [69.95, 59.95, 49.95, 39.95];
-const planRecommended = [false, true, false, false];
+const planKeys = TIER_LIST.map(t => t.key);
+const planPrices = TIER_LIST.map(t => t.monthly);
+const planRecommended = TIER_LIST.map(t => t.key === 'team');
 
 // USP Highlight Banner Component
 const USPHighlightBanner = () => {
@@ -108,7 +109,7 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
   const [activePlanIndex, setActivePlanIndex] = useState(1); // Team plan (recommended)
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const yearlyDiscount = 0.10;
+  const yearlyDiscount = YEARLY_DISCOUNT;
 
   const getPrice = (monthlyPrice: number) => {
     if (isYearly) {

@@ -22,13 +22,15 @@ interface PricingPlan {
   price_per_vehicle: number;
 }
 
-// Mock pricing plans for dev mode
-const MOCK_PRICING_PLANS: PricingPlan[] = [
-  { id: '1', name: 'Starter', min_vehicles: 1, max_vehicles: 1, price_per_vehicle: 69.95 },
-  { id: '2', name: 'Team', min_vehicles: 2, max_vehicles: 5, price_per_vehicle: 59.95 },
-  { id: '3', name: 'Professional', min_vehicles: 6, max_vehicles: 10, price_per_vehicle: 49.95 },
-  { id: '4', name: 'Enterprise', min_vehicles: 11, max_vehicles: null, price_per_vehicle: 39.95 },
-];
+// Mock pricing plans for dev mode — derived from central config
+import { TIER_LIST } from '@/config/pricing';
+const MOCK_PRICING_PLANS: PricingPlan[] = TIER_LIST.map((t, idx) => ({
+  id: String(idx + 1),
+  name: t.key.charAt(0).toUpperCase() + t.key.slice(1),
+  min_vehicles: t.minVehicles,
+  max_vehicles: t.maxVehicles,
+  price_per_vehicle: t.monthly,
+}));
 
 const BTW_RATE = 0.21;
 
