@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { UserPlus, Users, Copy, MessageCircle, Loader2 } from "lucide-react";
+import { UserPlus, Users, Copy, MessageCircle, Loader2, Tag, Plus, Trash2 } from "lucide-react";
+import { fetchCategories, createCategory, deleteCategory, type LeadCategory } from "@/lib/crm-notes";
 
 interface SalesMember {
   id: string;
@@ -24,15 +25,38 @@ export default function CrmSettingsTab() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [tempPassword, setTempPassword] = useState("");
   const [showWhatsApp, setShowWhatsApp] = useState(false);
+  const [cats, setCats] = useState<LeadCategory[]>([]);
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatColor, setNewCatColor] = useState("#6366f1");
 
   useEffect(() => {
     loadTeam();
+    loadCats();
   }, []);
 
   const loadTeam = async () => {
     const { data } = await (supabase.from("sales_team") as any).select("*").order("created_at");
     setTeam(data || []);
     setLoading(false);
+  };
+
+  const loadCats = async () => {
+    try { setCats(await fetchCategories()); } catch {}
+  };
+
+  const handleAddCat = async () => {
+    if (!newCatName.trim()) return;
+    try {
+      await createCategory(newCatName.trim(), newCatColor);
+      setNewCatName("");
+      await loadCats();
+      toast.success("Categorie toegevoegd");
+    } catch (e: any) { toast.error(e.message); }
+  };
+
+  const handleDeleteCat = async (id: string) => {
+    if (!confirm("Categorie verwijderen?")) return;
+    try { await deleteCategory(id); await loadCats(); } catch (e: any) { toast.error(e.message); }
   };
 
   const handleCreate = async () => {
@@ -127,6 +151,37 @@ export default function CrmSettingsTab() {
                 <div key={m.id} className="flex items-center justify-between border rounded-md px-3 py-2 text-sm">
                   <span className="font-medium">{m.name}</span>
                   <span className="text-muted-foreground">{m.email}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Tag className="h-4 w-4" />
+            Lead-categorieën
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-2">
+            <Input placeholder="Naam (bv. Antwerpen)" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} className="flex-1" />
+            <input type="color" value={newCatColor} onChange={(e) => setNewCatColor(e.target.value)} className="h-10 w-12 rounded border cursor-pointer" />
+            <Button onClick={handleAddCat} disabled={!newCatName.trim()}><Plus className="h-4 w-4" />Toevoegen</Button>
+          </div>
+          {cats.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nog geen categorieën</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {cats.map((c) => (
+                <div key={c.id} className="flex items-center gap-1.5 border rounded-full pl-2 pr-1 py-0.5 text-sm" style={{ borderColor: c.color }}>
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.color }} />
+                  {c.name}
+                  <Button size="icon" variant="ghost" className="h-5 w-5" onClick={() => handleDeleteCat(c.id)}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
                 </div>
               ))}
             </div>
