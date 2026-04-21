@@ -44,16 +44,18 @@ interface SubscriptionTabProps {
   isAdminPreview?: boolean;
 }
 
-// Mock pricing plans for dev mode
-const MOCK_PRICING_PLANS: PricingPlan[] = [
-  { id: '1', name: 'Starter', min_vehicles: 1, max_vehicles: 1, price_per_vehicle: 69.95 },
-  { id: '2', name: 'Team', min_vehicles: 2, max_vehicles: 5, price_per_vehicle: 59.95 },
-  { id: '3', name: 'Professional', min_vehicles: 6, max_vehicles: 10, price_per_vehicle: 49.95 },
-  { id: '4', name: 'Enterprise', min_vehicles: 11, max_vehicles: null, price_per_vehicle: 39.95 },
-];
+// Mock pricing plans for dev mode — derived from central config
+import { TIER_LIST, YEARLY_DISCOUNT as CONFIG_YEARLY_DISCOUNT } from '@/config/pricing';
+const MOCK_PRICING_PLANS: PricingPlan[] = TIER_LIST.map((t, idx) => ({
+  id: String(idx + 1),
+  name: t.key.charAt(0).toUpperCase() + t.key.slice(1),
+  min_vehicles: t.minVehicles,
+  max_vehicles: t.maxVehicles,
+  price_per_vehicle: t.monthly,
+}));
 
 const BTW_RATE = 0.21;
-const YEARLY_DISCOUNT = 0.10;
+const YEARLY_DISCOUNT = CONFIG_YEARLY_DISCOUNT;
 
 export function SubscriptionTab({
   companyId,
@@ -146,7 +148,7 @@ export function SubscriptionTab({
 
   const selectedPlan = getSelectedPlan();
   // Fallback to Starter plan price if no plan is selected yet
-  const effectivePricePerVehicle = selectedPlan?.price_per_vehicle ?? 69.95;
+  const effectivePricePerVehicle = selectedPlan?.price_per_vehicle ?? TIER_LIST[0].monthly;
   const monthlyTotal = vehicleCount * effectivePricePerVehicle;
   const monthlyTotalWithBTW = monthlyTotal * (1 + BTW_RATE);
   const yearlyTotal = monthlyTotal * 12;
