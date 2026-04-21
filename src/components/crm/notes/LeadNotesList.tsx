@@ -121,6 +121,12 @@ export default function LeadNotesList() {
                 <CategoryManager leadId={selected.id} onChange={load} />
               </div>
               <LeadNoteEditor leadId={selected.id} />
+              <LeadDetailsEditor
+                lead={selected}
+                onUpdated={(updated) =>
+                  setLeads((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)))
+                }
+              />
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Selecteer een lead</p>
