@@ -4,10 +4,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { fetchUserSessions, fetchSession, deleteSession, type CallBlockSession } from "@/lib/crm-call-blocks";
 import NewBlockSheet from "./NewBlockSheet";
+import BulkPlanningSheet from "./BulkPlanningSheet";
 import CallBlockPrep from "./CallBlockPrep";
 import CallBlockSessionView from "./CallBlockSession";
 import CallBlockSummary from "./CallBlockSummary";
-import { Plus, PhoneCall, Loader2, Trash2, ArrowLeft } from "lucide-react";
+import { Plus, PhoneCall, Loader2, Trash2, ArrowLeft, CalendarDays } from "lucide-react";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { toast } from "sonner";
@@ -16,6 +17,7 @@ export default function CallBlock() {
   const [sessions, setSessions] = useState<CallBlockSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
+  const [showBulk, setShowBulk] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [active, setActive] = useState<CallBlockSession | null>(null);
 
@@ -79,7 +81,10 @@ export default function CallBlock() {
           <h2 className="text-lg font-semibold flex items-center gap-2"><PhoneCall className="h-5 w-5" />Belblokken</h2>
           <p className="text-xs text-muted-foreground">Gestructureerde belrondes voor sales</p>
         </div>
-        <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" />Nieuw belblok</Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setShowBulk(true)}><CalendarDays className="h-4 w-4" />Bulk planning</Button>
+          <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" />Nieuw belblok</Button>
+        </div>
       </div>
 
       {loading ? (
@@ -126,6 +131,11 @@ export default function CallBlock() {
         open={showNew}
         onClose={() => setShowNew(false)}
         onCreated={(id) => { setShowNew(false); loadSessions(); openSession(id); }}
+      />
+      <BulkPlanningSheet
+        open={showBulk}
+        onClose={() => setShowBulk(false)}
+        onCreated={() => { loadSessions(); }}
       />
     </div>
   );
