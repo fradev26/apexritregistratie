@@ -3,10 +3,12 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { Target, LayoutDashboard, Kanban, Settings, LogOut } from "lucide-react";
+import { Target, LayoutDashboard, Kanban, Settings, LogOut, PhoneCall, StickyNote } from "lucide-react";
 import CrmDashboardTab from "./tabs/CrmDashboardTab";
 import CrmPipelineTab from "./tabs/CrmPipelineTab";
 import CrmSettingsTab from "./tabs/CrmSettingsTab";
+import CrmCallBlockTab from "./tabs/CrmCallBlockTab";
+import CrmNotesTab from "./tabs/CrmNotesTab";
 import type { AppRole } from "@/contexts/AuthContext";
 
 interface CrmLayoutProps {
@@ -46,6 +48,14 @@ export default function CrmLayout({ role }: CrmLayoutProps) {
               <Kanban className="h-4 w-4" />
               Leads
             </TabsTrigger>
+            <TabsTrigger value="callblock" className="data-[state=active]:bg-muted rounded-b-none px-4 py-2 gap-1.5">
+              <PhoneCall className="h-4 w-4" />
+              Belblok
+            </TabsTrigger>
+            <TabsTrigger value="notes" className="data-[state=active]:bg-muted rounded-b-none px-4 py-2 gap-1.5">
+              <StickyNote className="h-4 w-4" />
+              Notities
+            </TabsTrigger>
             {role === "platform_admin" && (
               <TabsTrigger value="settings" className="data-[state=active]:bg-muted rounded-b-none px-4 py-2 gap-1.5">
                 <Settings className="h-4 w-4" />
@@ -61,6 +71,12 @@ export default function CrmLayout({ role }: CrmLayoutProps) {
           </TabsContent>
           <TabsContent value="pipeline" className="mt-0">
             <CrmPipelineTab />
+          </TabsContent>
+          <TabsContent value="callblock" className="mt-0">
+            <CrmCallBlockTab />
+          </TabsContent>
+          <TabsContent value="notes" className="mt-0">
+            <CrmNotesTab />
           </TabsContent>
           {role === "platform_admin" && (
             <TabsContent value="settings" className="mt-0">

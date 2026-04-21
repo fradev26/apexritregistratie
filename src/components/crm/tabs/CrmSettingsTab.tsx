@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { UserPlus, Users, Copy, MessageCircle, Loader2 } from "lucide-react";
+import { UserPlus, Users, Copy, MessageCircle, Loader2, Tag, Plus, Trash2 } from "lucide-react";
+import { fetchCategories, createCategory, deleteCategory, type LeadCategory } from "@/lib/crm-notes";
 
 interface SalesMember {
   id: string;
@@ -24,15 +25,38 @@ export default function CrmSettingsTab() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [tempPassword, setTempPassword] = useState("");
   const [showWhatsApp, setShowWhatsApp] = useState(false);
+  const [cats, setCats] = useState<LeadCategory[]>([]);
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatColor, setNewCatColor] = useState("#6366f1");
 
   useEffect(() => {
     loadTeam();
+    loadCats();
   }, []);
 
   const loadTeam = async () => {
     const { data } = await (supabase.from("sales_team") as any).select("*").order("created_at");
     setTeam(data || []);
     setLoading(false);
+  };
+
+  const loadCats = async () => {
+    try { setCats(await fetchCategories()); } catch {}
+  };
+
+  const handleAddCat = async () => {
+    if (!newCatName.trim()) return;
+    try {
+      await createCategory(newCatName.trim(), newCatColor);
+      setNewCatName("");
+      await loadCats();
+      toast.success("Categorie toegevoegd");
+    } catch (e: any) { toast.error(e.message); }
+  };
+
+  const handleDeleteCat = async (id: string) => {
+    if (!confirm("Categorie verwijderen?")) return;
+    try { await deleteCategory(id); await loadCats(); } catch (e: any) { toast.error(e.message); }
   };
 
   const handleCreate = async () => {
