@@ -87,15 +87,24 @@ export async function deleteCategory(id: string): Promise<void> {
 
 export async function fetchAssignmentsForLeads(leadIds: string[]): Promise<Record<string, string[]>> {
   if (leadIds.length === 0) return {};
-  const { data, error } = await (supabase.from("lead_category_assignments") as any)
-    .select("lead_id, category_id")
-    .in("lead_id", leadIds);
-  if (error) throw error;
+
   const map: Record<string, string[]> = {};
-  (data || []).forEach((row: any) => {
-    if (!map[row.lead_id]) map[row.lead_id] = [];
-    map[row.lead_id].push(row.category_id);
-  });
+  const chunkSize = 200;
+
+  for (let i = 0; i < leadIds.length; i += chunkSize) {
+    const chunk = leadIds.slice(i, i + chunkSize);
+    const { data, error } = await (supabase.from("lead_category_assignments") as any)
+      .select("lead_id, category_id")
+      .in("lead_id", chunk);
+
+    if (error) throw error;
+
+    (data || []).forEach((row: any) => {
+      if (!map[row.lead_id]) map[row.lead_id] = [];
+      map[row.lead_id].push(row.category_id);
+    });
+  }
+
   return map;
 }
 

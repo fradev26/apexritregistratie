@@ -25,12 +25,16 @@ export default function LeadNotesList() {
         fetchAllRows<PipelineLead>("pipeline_leads", "*", undefined, { column: "company", ascending: true }),
         fetchCategories(),
       ]);
-      const ids = allLeads.map((l) => l.id);
-      const ass = await fetchAssignmentsForLeads(ids);
+
       setLeads(allLeads);
       setCategories(cats);
-      setAssignments(ass);
       if (allLeads.length > 0 && !selectedId) setSelectedId(allLeads[0].id);
+
+      const ids = allLeads.map((l) => l.id);
+      const ass = await fetchAssignmentsForLeads(ids);
+      setAssignments(ass);
+    } catch (error) {
+      console.error("Failed to load lead notes list", error);
     } finally {
       setLoading(false);
     }
