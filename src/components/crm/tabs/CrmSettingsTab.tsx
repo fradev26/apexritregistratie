@@ -157,6 +157,37 @@ export default function CrmSettingsTab() {
           )}
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Tag className="h-4 w-4" />
+            Lead-categorieën
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-2">
+            <Input placeholder="Naam (bv. Antwerpen)" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} className="flex-1" />
+            <input type="color" value={newCatColor} onChange={(e) => setNewCatColor(e.target.value)} className="h-10 w-12 rounded border cursor-pointer" />
+            <Button onClick={handleAddCat} disabled={!newCatName.trim()}><Plus className="h-4 w-4" />Toevoegen</Button>
+          </div>
+          {cats.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nog geen categorieën</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {cats.map((c) => (
+                <div key={c.id} className="flex items-center gap-1.5 border rounded-full pl-2 pr-1 py-0.5 text-sm" style={{ borderColor: c.color }}>
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.color }} />
+                  {c.name}
+                  <Button size="icon" variant="ghost" className="h-5 w-5" onClick={() => handleDeleteCat(c.id)}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
