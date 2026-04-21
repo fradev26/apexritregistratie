@@ -81,7 +81,10 @@ export default function CallBlock() {
           <h2 className="text-lg font-semibold flex items-center gap-2"><PhoneCall className="h-5 w-5" />Belblokken</h2>
           <p className="text-xs text-muted-foreground">Gestructureerde belrondes voor sales</p>
         </div>
-        <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" />Nieuw belblok</Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setShowBulk(true)}><CalendarDays className="h-4 w-4" />Bulk planning</Button>
+          <Button onClick={() => setShowNew(true)}><Plus className="h-4 w-4" />Nieuw belblok</Button>
+        </div>
       </div>
 
       {loading ? (
