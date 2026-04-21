@@ -5,6 +5,7 @@ import { fetchAllRows, PIPELINE_STATUSES } from "@/lib/crm-utils";
 import { fetchAssignmentsForLeads, fetchCategories, type LeadCategory } from "@/lib/crm-notes";
 import type { PipelineLead } from "../tabs/CrmPipelineTab";
 import LeadNoteEditor from "./LeadNoteEditor";
+import LeadDetailsEditor from "./LeadDetailsEditor";
 import CategoryFilter from "../shared/CategoryFilter";
 import CategoryManager from "../shared/CategoryManager";
 import { Search, Loader2 } from "lucide-react";
@@ -120,6 +121,12 @@ export default function LeadNotesList() {
                 <CategoryManager leadId={selected.id} onChange={load} />
               </div>
               <LeadNoteEditor leadId={selected.id} />
+              <LeadDetailsEditor
+                lead={selected}
+                onUpdated={(updated) =>
+                  setLeads((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)))
+                }
+              />
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Selecteer een lead</p>

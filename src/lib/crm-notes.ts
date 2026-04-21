@@ -114,6 +114,17 @@ export async function assignCategory(leadId: string, categoryId: string): Promis
   if (error && !String(error.message).includes("duplicate")) throw error;
 }
 
+export async function updateLeadDetails(leadId: string, patch: Record<string, any>): Promise<any> {
+  if (!patch || Object.keys(patch).length === 0) return null;
+  const { data, error } = await (supabase.from("pipeline_leads") as any)
+    .update(patch)
+    .eq("id", leadId)
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function removeCategory(leadId: string, categoryId: string): Promise<void> {
   const { error } = await (supabase.from("lead_category_assignments") as any)
     .delete()
