@@ -3,491 +3,286 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { safeDecrypt } from "../_shared/crypto.ts";
 import { formatKboNumber } from "../_shared/kbo.ts";
+import {
+  buildVertrekPayload,
+  buildAankomstPayload,
+  validateChironPayload,
+  parseChironResponse,
+} from "../_shared/chiron-payload.ts";
+import {
+  getChironAccessToken,
+  postToChiron,
+  type ChironOAuthCredentials,
+} from "../_shared/chiron-oauth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-// ============= HELPER FUNCTIONS =============
+// ============= INPUT SCHEMA (van driver app) =============
 
-/**
- * Formats a timestamp to Chiron-compatible LocalDateTime format.
- * Chiron requires: "2026-02-07T20:29:55" (no milliseconds or timezone)
- * Input can be ISO string with timezone (e.g., "2026-02-07T20:29:55.978+00:00")
- */
-function formatChironDateTime(isoString: string): string {
-  const date = new Date(isoString);
-  // Return YYYY-MM-DDTHH:mm:ss format (slice removes milliseconds and Z)
-  return date.toISOString().slice(0, 19);
-}
-
-/**
- * Normalizes license plate by removing all non-alphanumeric characters.
- * Chiron API only accepts alphanumeric characters (CH1212 error).
- * Example: "T-XAS-686" -> "TXAS686"
- */
-function normalizeLicensePlate(plate: string): string {
-  return plate.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-}
-
-interface RideDepartureData {
-  start_time: string;
-  start_lat: number;
-  start_lng: number;
-}
-
-/**
- * Fetches departure data from rides table for arrival payload completion.
- * Chiron requires full trip data (departure + arrival) in the arrival message.
- */
-async function getDepartureData(ritnummer: string, companyId: string): Promise<RideDepartureData | null> {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  const supabase = createClient(supabaseUrl, supabaseKey);
-
-  console.log(`[getDepartureData] Looking for ride: ${ritnummer}, company: ${companyId}`);
-
-  const { data, error } = await supabase
-    .from('rides')
-    .select('start_time, start_lat, start_lng')
-    .eq('ritnummer', ritnummer)
-    .eq('company_id', companyId)
-    .maybeSingle();
-
-  if (error) {
-    console.error('[getDepartureData] Database error:', error);
-    return null;
-  }
-
-  if (!data || !data.start_time || data.start_lat === null || data.start_lng === null) {
-    console.log('[getDepartureData] Incomplete departure data:', data);
-    return null;
-  }
-
-  console.log('[getDepartureData] Found departure data:', {
-    start_time: data.start_time,
-    start_lat: data.start_lat,
-    start_lng: data.start_lng
-  });
-
-  return {
-    start_time: data.start_time,
-    start_lat: data.start_lat,
-    start_lng: data.start_lng,
-  };
-}
-
-// ============= END HELPER FUNCTIONS =============
-
-// ============= INPUT VALIDATION SCHEMAS =============
-
-// Base payload schema with common required fields
-const basePayloadSchema = z.object({
-  status: z.enum(['vertrek', 'aankomst'], {
-    errorMap: () => ({ message: "Status must be 'vertrek' or 'aankomst'" })
-  }),
-  ritnummer: z.string()
-    .min(1, "Ritnummer is required")
-    .max(50, "Ritnummer must be 50 characters or less")
-    .regex(/^[A-Z0-9\-_]+$/i, "Ritnummer contains invalid characters"),
-  nummerplaatVoertuig: z.string()
-    .min(1, "License plate is required")
-    .max(15, "License plate must be 15 characters or less")
-    .regex(/^[A-Z0-9\-]+$/i, "License plate contains invalid characters"),
-  bestuurderspasnummer: z.string()
-    .min(1, "Driver pass number is required")
-    .max(20, "Driver pass number must be 20 characters or less"),
-  kboNummerExploitant: z.string()
-    .min(1, "KBO number is required")
-    .max(15, "KBO number must be 15 characters or less")
-    .transform(val => formatKboNumber(val) || val)
-    .refine(val => /^\d{10}$/.test(val), "KBO number must be exactly 10 digits"),
-  companyId: z.string().uuid("Invalid company ID format").optional(),
+const baseSchema = z.object({
+  status: z.enum(['vertrek', 'aankomst']),
+  ritnummer: z.string().min(1).max(50).regex(/^[A-Z0-9\-_]+$/i),
+  nummerplaatVoertuig: z.string().min(1).max(15),
+  bestuurderspasnummer: z.string().min(1).max(20),
+  kboNummerExploitant: z
+    .string()
+    .min(1)
+    .transform((v) => formatKboNumber(v) || v)
+    .refine((v) => /^\d{10}$/.test(v), 'KBO-nummer moet 10 cijfers zijn'),
+  companyId: z.string().uuid().optional(),
 });
 
-// Departure (vertrek) specific fields
-const departureSchema = basePayloadSchema.extend({
+const vertrekSchema = baseSchema.extend({
   status: z.literal('vertrek'),
-  vertrektijdstip: z.string()
-    .min(1, "Departure time is required")
-    .refine((val) => !isNaN(Date.parse(val)), "Invalid datetime format"),
-  vertrekpuntLengtegraad: z.number()
-    .min(-180, "Longitude must be >= -180")
-    .max(180, "Longitude must be <= 180"),
-  vertrekpuntBreedtegraad: z.number()
-    .min(-90, "Latitude must be >= -90")
-    .max(90, "Latitude must be <= 90"),
+  vertrektijdstip: z.string().min(1),
+  vertrekpuntLengtegraad: z.number().min(-180).max(180),
+  vertrekpuntBreedtegraad: z.number().min(-90).max(90),
 });
 
-// Arrival (aankomst) specific fields
-const arrivalSchema = basePayloadSchema.extend({
+const aankomstSchema = baseSchema.extend({
   status: z.literal('aankomst'),
-  aankomsttijdstip: z.string()
-    .min(1, "Arrival time is required")
-    .refine((val) => !isNaN(Date.parse(val)), "Invalid datetime format"),
-  aankomstpuntLengtegraad: z.number()
-    .min(-180, "Longitude must be >= -180")
-    .max(180, "Longitude must be <= 180"),
-  aankomstpuntBreedtegraad: z.number()
-    .min(-90, "Latitude must be >= -90")
-    .max(90, "Latitude must be <= 90"),
+  aankomsttijdstip: z.string().min(1),
+  aankomstpuntLengtegraad: z.number().min(-180).max(180),
+  aankomstpuntBreedtegraad: z.number().min(-90).max(90),
 });
 
-// Combined schema using discriminated union
-const chironPayloadSchema = z.discriminatedUnion('status', [departureSchema, arrivalSchema]);
+const requestSchema = z.discriminatedUnion('status', [vertrekSchema, aankomstSchema]);
 
-// ============= END VALIDATION SCHEMAS =============
+// ============= CREDENTIAL FETCH =============
 
-// Token cache per company
-const tokenCache: Map<string, { token: string; expiresAt: number }> = new Map();
-
-interface ChironCredentials {
-  client_id: string;
-  client_secret: string;
-  environment: 'test' | 'production';
-}
-
-async function getCompanyCredentials(companyId: string): Promise<ChironCredentials | null> {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
-  const supabase = createClient(supabaseUrl, supabaseKey);
-
-  console.log(`[getCompanyCredentials] Looking for credentials for company: ${companyId}`);
-
-  // Try to get production credentials first, then fall back to test
-  const { data: prodData, error: prodError } = await supabase
+async function getCompanyCredentials(
+  supabase: ReturnType<typeof createClient>,
+  companyId: string,
+  encryptionKey: string | undefined,
+): Promise<ChironOAuthCredentials | null> {
+  // Prefer production
+  const { data: prod } = await supabase
     .from('company_api_credentials')
-    .select('client_id, client_secret, environment')
+    .select('client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key')
     .eq('company_id', companyId)
     .eq('provider', 'chiron')
     .eq('is_active', true)
     .eq('environment', 'production')
     .maybeSingle();
 
-  console.log(`[getCompanyCredentials] Production query result:`, { prodData: prodData ? 'found' : null, prodError });
-
-  let data = prodData;
-  
-  // Fall back to test environment if no production credentials
-  if (!data) {
-    const { data: testData, error: testError } = await supabase
+  let row: any = prod;
+  if (!row) {
+    const { data: test } = await supabase
       .from('company_api_credentials')
-      .select('client_id, client_secret, environment')
+      .select('client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key')
       .eq('company_id', companyId)
       .eq('provider', 'chiron')
       .eq('is_active', true)
       .eq('environment', 'test')
       .maybeSingle();
-    
-    console.log(`[getCompanyCredentials] Test query result:`, { testData: testData ? 'found' : null, testError });
-    data = testData;
+    row = test;
   }
+  if (!row?.client_id) return null;
 
-  if (!data) {
-    console.log('[getCompanyCredentials] No company-specific Chiron credentials found, falling back to global');
-    return null;
-  }
+  let secret = row.client_secret;
+  if (encryptionKey && secret) secret = (await safeDecrypt(secret, encryptionKey)) || secret;
 
-  console.log(`[getCompanyCredentials] Found credentials:`, { 
-    client_id: data.client_id?.substring(0, 10) + '...', 
-    environment: data.environment 
-  });
-
-  if (!data.client_id || !data.client_secret) {
-    console.log('[getCompanyCredentials] Missing client_id or client_secret');
-    return null;
-  }
-
-  // Decrypt client_secret if encryption key is available
-  let clientSecret = data.client_secret;
-  if (encryptionKey) {
-    clientSecret = await safeDecrypt(data.client_secret, encryptionKey) || data.client_secret;
-  }
+  let pkey = row.jwt_private_key as string | null;
+  if (encryptionKey && pkey) pkey = (await safeDecrypt(pkey, encryptionKey)) || pkey;
 
   return {
-    client_id: data.client_id,
-    client_secret: clientSecret,
-    environment: data.environment as 'test' | 'production',
+    client_id: row.client_id,
+    client_secret: secret,
+    environment: row.environment,
+    auth_method: row.auth_method ?? 'client_credentials',
+    jwt_kid: row.jwt_kid,
+    jwt_private_key: pkey,
   };
 }
 
-async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 2): Promise<Response> {
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      const response = await fetch(url, options);
-      return response;
-    } catch (err) {
-      const isTransient = err instanceof Error && (
-        err.message.includes('close_notify') ||
-        err.message.includes('connection error') ||
-        err.message.includes('connection reset') ||
-        err.message.includes('ECONNRESET')
-      );
-      if (isTransient && attempt < maxRetries) {
-        console.warn(`[chiron-proxy] Transient error on attempt ${attempt + 1}, retrying in ${(attempt + 1) * 500}ms...`);
-        await new Promise(r => setTimeout(r, (attempt + 1) * 500));
-        continue;
-      }
-      throw err;
-    }
-  }
-  throw new Error('Unreachable');
-}
-
-async function getAccessToken(credentials: ChironCredentials, cacheKey: string): Promise<string> {
-  // Check if we have a valid cached token
-  const cached = tokenCache.get(cacheKey);
-  if (cached && Date.now() < cached.expiresAt) {
-    return cached.token;
-  }
-
-  const tokenUrl = credentials.environment === 'production'
-    ? 'https://mow.api.vlaanderen.be/oauth/token'
-    : 'https://mow-acc.api.vlaanderen.be/oauth/token';
-  
-  const basicAuth = btoa(`${credentials.client_id}:${credentials.client_secret}`);
-
-  const response = await fetchWithRetry(tokenUrl, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Basic ${basicAuth}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: 'grant_type=client_credentials',
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    console.error('OAuth error:', errorText);
-    throw new Error(`OAuth failed: ${response.status}`);
-  }
-
-  const data = await response.json();
-  
-  // Cache the token (expires_in is in seconds, subtract 60 for safety margin)
-  tokenCache.set(cacheKey, {
-    token: data.access_token,
-    expiresAt: Date.now() + (data.expires_in - 60) * 1000,
-  });
-
-  return data.access_token;
-}
+// ============= MAIN =============
 
 serve(async (req) => {
-  // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const rawPayload = await req.json();
-    
-    console.log('Received payload:', JSON.stringify(rawPayload));
-
-    // Validate input using Zod schema
-    const validationResult = chironPayloadSchema.safeParse(rawPayload);
-    
-    if (!validationResult.success) {
-      const errors = validationResult.error.errors.map(e => ({
-        field: e.path.join('.'),
-        message: e.message
-      }));
-      console.error('Validation errors:', errors);
+    const raw = await req.json();
+    const parsed = requestSchema.safeParse(raw);
+    if (!parsed.success) {
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Validation failed',
-          details: errors
+          details: parsed.error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
         }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
+    const input = parsed.data;
 
-    const payload = validationResult.data;
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
+    const supabase = createClient(supabaseUrl, serviceKey);
 
-    // Try to get company-specific credentials first
-    let credentials: ChironCredentials | null = null;
+    // Resolve company info + credentials
+    let companyName = 'Onbekend Taxibedrijf';
+    let credentials: ChironOAuthCredentials | null = null;
     let cacheKey = 'global';
-    let companyName = 'Onbekend Taxibedrijf';  // Default name
 
-    if (payload.companyId) {
-      credentials = await getCompanyCredentials(payload.companyId);
-      if (credentials) {
-        cacheKey = payload.companyId;
-      }
-      
-      // Fetch company name
-      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-      const supabase = createClient(supabaseUrl, supabaseKey);
-      
+    if (input.companyId) {
       const { data: company } = await supabase
         .from('companies')
         .select('name')
-        .eq('id', payload.companyId)
+        .eq('id', input.companyId)
         .maybeSingle();
-      
-      if (company?.name) {
-        companyName = company.name;
-      }
+      if (company?.name) companyName = company.name;
+
+      credentials = await getCompanyCredentials(supabase, input.companyId, encryptionKey);
+      if (credentials) cacheKey = input.companyId;
     }
 
-    // Fall back to global credentials if no company credentials found
     if (!credentials) {
-      const globalClientId = Deno.env.get('CHIRON_CLIENT_ID');
-      const globalClientSecret = Deno.env.get('CHIRON_CLIENT_SECRET');
-
-      if (!globalClientId || !globalClientSecret) {
-        console.error('No Chiron credentials found for company:', payload.companyId);
+      const cid = Deno.env.get('CHIRON_CLIENT_ID');
+      const cs = Deno.env.get('CHIRON_CLIENT_SECRET');
+      if (!cid || !cs) {
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             error: 'API-koppeling niet ingesteld',
             code: 'NO_API_CONNECTION',
-            message: 'Uw bedrijf heeft nog geen Chiron API-koppeling geconfigureerd. Vraag uw manager om de API-instellingen te configureren.'
+            message: 'Uw bedrijf heeft nog geen Chiron API-koppeling geconfigureerd.',
           }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
-
       credentials = {
-        client_id: globalClientId,
-        client_secret: globalClientSecret,
+        client_id: cid,
+        client_secret: cs,
         environment: 'test',
+        auth_method: 'client_credentials',
       };
     }
 
-    // Get access token
-    const accessToken = await getAccessToken(credentials, cacheKey);
-
-    // Use environment-specific API URL
-    const apiUrl = credentials.environment === 'production'
-      ? 'https://mow.api.vlaanderen.be/chiron/taxirit'
-      : 'https://mow-acc.api.vlaanderen.be/chiron/taxirit';
-
-    // Build the request body according to Chiron API spec using NESTED structure
-    const now = new Date();
-    
-    // Normalize license plate - remove all non-alphanumeric characters (CH1212 fix)
-    const normalizedPlate = normalizeLicensePlate(payload.nummerplaatVoertuig);
-    console.log(`[chiron-proxy] License plate normalized: "${payload.nummerplaatVoertuig}" -> "${normalizedPlate}"`);
-    
-    // Base nested structure - use formatChironDateTime for all timestamps
-    const chironPayload: Record<string, unknown> = {
-      status: payload.status,
-      ritnummer: payload.ritnummer,
-      broncreatiedatum: formatChironDateTime(now.toISOString()),
-      rit: {
-        taxibedrijf: {
-          aanbieder: {
-            registratie: payload.kboNummerExploitant,
-            naam: companyName,
-          }
-        },
-        voertuig: {
-          nummerplaat: normalizedPlate,  // Use normalized plate
-        },
-        uitvoerder: {
-          bestuurderspasnummer: payload.bestuurderspasnummer,
-        },
-      },
-    };
-
-    const rit = chironPayload.rit as Record<string, unknown>;
-
-    if (payload.status === 'vertrek') {
-      // Format vertrektijdstip to Chiron-compatible LocalDateTime
-      rit.vertrektijdstip = formatChironDateTime(payload.vertrektijdstip);
-      rit.vertrekpunt = {
-        lengtegraad: payload.vertrekpuntLengtegraad,
-        breedtegraad: payload.vertrekpuntBreedtegraad,
-      };
-    } else if (payload.status === 'aankomst') {
-      // For arrival: fetch departure data from database (CH1102, CH1103, CH1104 fix)
-      // Chiron requires full trip data in arrival message
-      let departureData: RideDepartureData | null = null;
-      
-      if (payload.companyId) {
-        departureData = await getDepartureData(payload.ritnummer, payload.companyId);
-      }
-      
-      if (!departureData) {
-        console.error('[chiron-proxy] Could not fetch departure data for arrival message');
+    // Build payload
+    let payload;
+    if (input.status === 'vertrek') {
+      payload = buildVertrekPayload({
+        ritnummer: input.ritnummer,
+        kboNummer: input.kboNummerExploitant,
+        bedrijfsnaam: companyName,
+        nummerplaat: input.nummerplaatVoertuig,
+        bestuurderspasnummer: input.bestuurderspasnummer,
+        vertrektijdstip: input.vertrektijdstip,
+        vertrekLat: input.vertrekpuntBreedtegraad,
+        vertrekLng: input.vertrekpuntLengtegraad,
+      });
+    } else {
+      // Fetch full ride from DB to get departure + afstand + kostprijs + contract data
+      if (!input.companyId) {
         return new Response(
-          JSON.stringify({ 
-            error: 'Vertrekgegevens niet gevonden',
-            code: 'DEPARTURE_DATA_MISSING',
-            message: 'De vertrekgegevens voor deze rit konden niet worden opgehaald uit de database. Zorg ervoor dat de rit correct is gestart.'
-          }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          JSON.stringify({ error: 'companyId is verplicht voor aankomst-bericht' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
-      
-      // Add departure data to the arrival payload - FORMAT to Chiron LocalDateTime
-      rit.vertrektijdstip = formatChironDateTime(departureData.start_time);
-      rit.vertrekpunt = {
-        lengtegraad: departureData.start_lng,
-        breedtegraad: departureData.start_lat,
-      };
-      
-      // Add arrival data - FORMAT to Chiron LocalDateTime
-      rit.aankomsttijdstip = formatChironDateTime(payload.aankomsttijdstip);
-      rit.aankomstpunt = {
-        lengtegraad: payload.aankomstpuntLengtegraad,
-        breedtegraad: payload.aankomstpuntBreedtegraad,
-      };
-      
-      console.log('[chiron-proxy] Arrival payload with departure data:', {
-        vertrektijdstip: formatChironDateTime(departureData.start_time),
-        vertrekpunt: { lat: departureData.start_lat, lng: departureData.start_lng },
-        aankomsttijdstip: formatChironDateTime(payload.aankomsttijdstip),
-        aankomstpunt: { lat: payload.aankomstpuntBreedtegraad, lng: payload.aankomstpuntLengtegraad }
+      const { data: ride } = await supabase
+        .from('rides')
+        .select('start_time, start_lat, start_lng, afstand_km, kostprijs_eur, contractnummer, contractant, subregistratie')
+        .eq('ritnummer', input.ritnummer)
+        .eq('company_id', input.companyId)
+        .maybeSingle();
+
+      if (!ride || !ride.start_time || ride.start_lat == null || ride.start_lng == null) {
+        return new Response(
+          JSON.stringify({
+            error: 'Vertrekgegevens niet gevonden',
+            code: 'DEPARTURE_DATA_MISSING',
+            message: 'De vertrekgegevens voor deze rit konden niet worden opgehaald.',
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (ride.afstand_km == null || ride.kostprijs_eur == null) {
+        return new Response(
+          JSON.stringify({
+            error: 'Afstand of kostprijs ontbreekt',
+            code: 'DISTANCE_OR_PRICE_MISSING',
+            message: 'Vul afstand en kostprijs in voordat de rit naar Chiron verstuurd wordt.',
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      payload = buildAankomstPayload({
+        ritnummer: input.ritnummer,
+        kboNummer: input.kboNummerExploitant,
+        bedrijfsnaam: companyName,
+        nummerplaat: input.nummerplaatVoertuig,
+        bestuurderspasnummer: input.bestuurderspasnummer,
+        vertrektijdstip: ride.start_time as string,
+        vertrekLat: ride.start_lat as number,
+        vertrekLng: ride.start_lng as number,
+        aankomsttijdstip: input.aankomsttijdstip,
+        aankomstLat: input.aankomstpuntBreedtegraad,
+        aankomstLng: input.aankomstpuntLengtegraad,
+        afstandKm: Number(ride.afstand_km),
+        kostprijsEur: Number(ride.kostprijs_eur),
+        contractnummer: ride.contractnummer,
+        contractant: ride.contractant,
+        subregistratie: ride.subregistratie,
       });
     }
 
-    console.log('Sending to Chiron:', JSON.stringify(chironPayload));
-
-    const response = await fetchWithRetry(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(chironPayload),
-    });
-
-    const responseText = await response.text();
-    console.log('Chiron response:', response.status, responseText);
-
-    if (!response.ok) {
+    // Pre-submit validation
+    const validation = validateChironPayload(payload);
+    if (!validation.valid) {
+      console.error('[chiron-proxy] Pre-submit validation failed:', validation.errors);
       return new Response(
-        JSON.stringify({ 
-          error: `Chiron API error: ${response.status}`,
-          details: responseText 
+        JSON.stringify({
+          error: 'Chiron payload validation failed',
+          details: validation.errors,
         }),
-        { status: response.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
 
-    // Parse response if it's JSON
-    let responseData;
-    try {
-      responseData = responseText ? JSON.parse(responseText) : { success: true };
-    } catch {
-      responseData = { success: true, raw: responseText };
+    // Send
+    const accessToken = await getChironAccessToken(credentials, cacheKey);
+    const { httpStatus, bodyText } = await postToChiron(payload, accessToken, credentials.environment);
+    const result = parseChironResponse(httpStatus, bodyText);
+
+    console.log('[chiron-proxy] Response:', { httpStatus, success: result.success, errorCodes: result.errorCodes });
+
+    if (!result.success) {
+      // Mark ride as error
+      if (input.companyId) {
+        await supabase
+          .from('rides')
+          .update({
+            is_error: true,
+            manager_note: `Chiron afgewezen: ${result.errorMessage ?? 'onbekende fout'}`,
+          })
+          .eq('ritnummer', input.ritnummer)
+          .eq('company_id', input.companyId);
+      }
+      return new Response(
+        JSON.stringify({
+          error: result.errorMessage ?? 'Chiron API afwijzing',
+          errorCodes: result.errorCodes,
+          httpStatus,
+          chironResponse: result.rawResponse,
+        }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
     }
 
-    return new Response(
-      JSON.stringify(responseData),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-
+    return new Response(JSON.stringify(result.rawResponse ?? { success: true }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   } catch (error) {
-    console.error('Proxy error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('[chiron-proxy] Error:', error);
     return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   }
 });
