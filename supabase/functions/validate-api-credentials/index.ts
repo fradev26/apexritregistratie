@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { safeDecrypt, encrypt, isEncrypted } from "../_shared/crypto.ts";
+import { getChironAccessToken, type ChironOAuthCredentials } from "../_shared/chiron-oauth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -108,15 +109,22 @@ serve(async (req) => {
     if (provider === 'chiron') {
       // Decrypt credentials before validation
       let clientSecret = credentials.client_secret;
-      
       if (encryptionKey && credentials.client_secret) {
         clientSecret = await safeDecrypt(credentials.client_secret, encryptionKey);
+      }
+      let privateKey = credentials.jwt_private_key as string | null;
+      if (encryptionKey && privateKey) {
+        privateKey = await safeDecrypt(privateKey, encryptionKey);
       }
 
       const result = await validateChiron({
         client_id: credentials.client_id,
         client_secret: clientSecret,
         environment: targetEnvironment,
+        auth_method: (credentials.auth_method as any) ?? 'client_credentials',
+        jwt_kid: credentials.jwt_kid,
+        jwt_private_key: privateKey,
+        cacheKey: `validate-${companyId}`,
       });
       return new Response(
         JSON.stringify(result),
@@ -144,9 +152,13 @@ async function validateChiron(credentials: {
   client_id: string | null;
   client_secret: string | null;
   environment: 'test' | 'production';
+  auth_method?: 'client_credentials' | 'jwt_assertion';
+  jwt_kid?: string | null;
+  jwt_private_key?: string | null;
+  cacheKey?: string;
 }): Promise<{ success: boolean; error?: string; demo?: boolean }> {
-  if (!credentials.client_id || !credentials.client_secret) {
-    return { success: false, error: 'Client ID en Secret zijn vereist' };
+  if (!credentials.client_id) {
+    return { success: false, error: 'Client ID is vereist' };
   }
 
   // Check for DEMO mode - accept demo credentials as valid
@@ -155,39 +167,33 @@ async function validateChiron(credentials: {
     return { success: true, demo: true };
   }
 
-  const tokenUrl = credentials.environment === 'production'
-    ? 'https://mow.api.vlaanderen.be/oauth/token'
-    : 'https://mow-acc.api.vlaanderen.be/oauth/token';
+  const method = credentials.auth_method ?? 'client_credentials';
 
-  console.log(`Validating Chiron credentials against ${credentials.environment} environment: ${tokenUrl}`);
+  if (method === 'client_credentials' && !credentials.client_secret) {
+    return { success: false, error: 'Client Secret is vereist voor client_credentials auth' };
+  }
+  if (method === 'jwt_assertion' && (!credentials.jwt_kid || !credentials.jwt_private_key)) {
+    return { success: false, error: 'jwt_kid en jwt_private_key zijn vereist voor JWT auth' };
+  }
 
   try {
-    const basicAuth = btoa(`${credentials.client_id}:${credentials.client_secret}`);
-
-    const response = await fetch(tokenUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${basicAuth}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: 'grant_type=client_credentials',
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Chiron OAuth error:', errorText);
-      return { success: false, error: 'Ongeldige credentials - authenticatie mislukt' };
-    }
-
-    const data = await response.json();
-    if (data.access_token) {
-      console.log(`Chiron ${credentials.environment} authentication successful`);
+    const oauthCreds: ChironOAuthCredentials = {
+      client_id: credentials.client_id,
+      client_secret: credentials.client_secret ?? undefined,
+      environment: credentials.environment,
+      auth_method: method,
+      jwt_kid: credentials.jwt_kid ?? undefined,
+      jwt_private_key: credentials.jwt_private_key ?? undefined,
+    };
+    const token = await getChironAccessToken(oauthCreds, credentials.cacheKey ?? 'validate');
+    if (token) {
+      console.log(`Chiron ${credentials.environment} (${method}) authentication successful`);
       return { success: true };
     }
-
     return { success: false, error: 'Geen access token ontvangen' };
   } catch (error) {
-    console.error('Chiron validation error:', error);
-    return { success: false, error: 'Kon geen verbinding maken met Chiron API' };
+    const msg = error instanceof Error ? error.message : 'Onbekende fout';
+    console.error('Chiron validation error:', msg);
+    return { success: false, error: `Authenticatie mislukt: ${msg}` };
   }
 }

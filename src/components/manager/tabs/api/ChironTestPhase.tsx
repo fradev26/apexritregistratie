@@ -174,7 +174,15 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">{t('manager.testPhase.title')}</CardTitle>
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-lg">{t('manager.testPhase.title')}</CardTitle>
+            {progress.successfulMessages >= 20 && !progress.hasLegacyData && (
+              <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-300">
+                <CheckCircle2 className="h-3 w-3 mr-1" />
+                Conform Chiron r3.0
+              </Badge>
+            )}
+          </div>
           {isDemoMode && (
             <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-300">
               <FlaskConical className="h-3 w-3 mr-1" />
@@ -190,6 +198,37 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {progress.hasLegacyData && (
+          <Alert variant="destructive" className="border-amber-300 bg-amber-50 dark:bg-amber-950/20">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Eerdere testfase mogelijk niet geldig</AlertTitle>
+            <AlertDescription className="space-y-2">
+              <p>
+                Uw testritten zijn geregistreerd vóór de Chiron r3.0-conformiteit-update.
+                Reset en herstart om volledige conformiteit te garanderen.
+              </p>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="gap-2">
+                    <RotateCcw className="h-3 w-3" />
+                    Reset testfase nu
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('manager.testPhase.resetTitle')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('manager.testPhase.resetDescription')}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={resetTestPhase}>{t('manager.testPhase.reset')}</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </AlertDescription>
+          </Alert>
+        )}
+
         {/* Test Data Preview */}
         <TestDataPreview
           vehiclePlate={testAssets.vehiclePlate}

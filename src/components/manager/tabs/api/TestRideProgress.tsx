@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle2, Circle, XCircle, Loader2 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { TestRide, BatchProgress } from '@/hooks/useChironTestPhase';
+import { describeChironError } from '@/lib/chiron-error-codes';
 
 interface TestRideProgressProps {
   successfulMessages: number;
@@ -10,20 +12,55 @@ interface TestRideProgressProps {
   batchProgress?: BatchProgress;
 }
 
+function StatusIcon({
+  success,
+  errorCodes,
+  errorMessage,
+}: {
+  success: boolean | null;
+  errorCodes?: string[];
+  errorMessage?: string | null;
+}) {
+  if (success === null) {
+    return <Circle className="h-4 w-4 text-muted-foreground" />;
+  }
+  if (success) {
+    return <CheckCircle2 className="h-4 w-4 text-green-600" />;
+  }
+
+  const codes = errorCodes ?? [];
+  const tooltipContent = (
+    <div className="space-y-1 text-xs max-w-xs">
+      {codes.length > 0 ? (
+        codes.map((code) => (
+          <div key={code}>
+            <span className="font-mono font-semibold">{code}</span>: {describeChironError(code)}
+          </div>
+        ))
+      ) : errorMessage ? (
+        <div>{errorMessage}</div>
+      ) : (
+        <div>Onbekende fout</div>
+      )}
+    </div>
+  );
+
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <XCircle className="h-4 w-4 text-destructive cursor-help" />
+        </TooltipTrigger>
+        <TooltipContent side="left">{tooltipContent}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 export function TestRideProgress({ successfulMessages, totalRequired, rides, batchProgress }: TestRideProgressProps) {
   const { t } = useTranslation();
   const percentage = Math.min((successfulMessages / totalRequired) * 100, 100);
   const isRunningBatch = batchProgress?.isRunning ?? false;
-
-  const getStatusIcon = (success: boolean | null) => {
-    if (success === null) {
-      return <Circle className="h-4 w-4 text-muted-foreground" />;
-    }
-    if (success) {
-      return <CheckCircle2 className="h-4 w-4 text-green-600" />;
-    }
-    return <XCircle className="h-4 w-4 text-destructive" />;
-  };
 
   return (
     <div className="space-y-4">
@@ -65,11 +102,19 @@ export function TestRideProgress({ successfulMessages, totalRequired, rides, bat
                 <span className="font-mono text-xs">{ride.ritnummer}</span>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
-                    {getStatusIcon(ride.vertrekSuccess)}
+                    <StatusIcon
+                      success={ride.vertrekSuccess}
+                      errorCodes={ride.vertrekErrorCodes}
+                      errorMessage={ride.vertrekError}
+                    />
                     <span className="text-xs text-muted-foreground">{t('manager.testPhase.progress.departure')}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {getStatusIcon(ride.aankomstSuccess)}
+                    <StatusIcon
+                      success={ride.aankomstSuccess}
+                      errorCodes={ride.aankomstErrorCodes}
+                      errorMessage={ride.aankomstError}
+                    />
                     <span className="text-xs text-muted-foreground">{t('manager.testPhase.progress.arrival')}</span>
                   </div>
                 </div>
