@@ -1533,6 +1533,24 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      get_admin_api_overview: {
+        Args: never
+        Returns: {
+          auth_method: string
+          company_id: string
+          company_name: string
+          environment: string
+          errors_7d: number
+          is_active: boolean
+          kbo_number: string
+          last_error_at: string
+          last_error_note: string
+          rides_24h: number
+          test_completed_at: string
+          test_success_unique: number
+          test_total: number
+        }[]
+      }
       get_admin_company_details: {
         Args: { company_uuid: string }
         Returns: Json
