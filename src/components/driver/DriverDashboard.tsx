@@ -174,7 +174,7 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
 
   const handleStop = async () => {
     if (!activeTrip) return;
-    
+
     let position = currentPosition;
     try {
       position = await getCurrentPosition();
@@ -186,8 +186,56 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
       }
     }
 
+    // Bereken estimate via Haversine
+    const estimatedKm = activeTrip.startLocation
+      ? calculateDistance(
+          activeTrip.startLocation.latitude,
+          activeTrip.startLocation.longitude,
+          position.latitude,
+          position.longitude,
+        )
+      : 0;
+
+    setCompletionContext({ position, estimatedKm });
+    setShowCompletionModal(true);
+  };
+
+  const handleCompletionConfirm = async (data: TripCompletionData) => {
+    if (!activeTrip || !completionContext) return;
+
+    setShowCompletionModal(false);
     setPendingEndTrip(true);
+
+    const position = completionContext.position;
     const now = new Date();
+
+    // Sla afstand/kostprijs/contract op rides-row VOOR de Chiron-call
+    if (activeTrip.rideId) {
+      try {
+        const { error: preErr } = await supabase
+          .from('rides')
+          .update({
+            afstand_km: data.afstandKm,
+            kostprijs_eur: data.kostprijsEur,
+            contractnummer: data.contractnummer ?? null,
+            contractant: data.contractant ?? null,
+            end_lat: position.latitude,
+            end_lng: position.longitude,
+          })
+          .eq('id', activeTrip.rideId);
+        if (preErr) {
+          console.error('[handleCompletionConfirm] DB update failed:', preErr);
+          toast.error(preErr.message || t('driver.databaseError'));
+          setPendingEndTrip(false);
+          return;
+        }
+      } catch (dbError) {
+        console.error('[handleCompletionConfirm] DB exception:', dbError);
+        toast.error(t('driver.databaseError'));
+        setPendingEndTrip(false);
+        return;
+      }
+    }
 
     const payload: ChironTaxiritRequest = {
       ritnummer: activeTrip.ritnummer,
@@ -210,12 +258,10 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
             .from('rides')
             .update({
               end_time: now.toISOString(),
-              end_lat: position.latitude,
-              end_lng: position.longitude,
               chiron_status: 'aankomst',
             })
             .eq('id', activeTrip.rideId);
-          
+
           if (error) {
             console.error('Failed to update ride in database:', error);
           }
@@ -223,7 +269,7 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
           console.error('Database error updating ride:', dbError);
         }
       }
-      
+
       setConfirmationData({
         ritnummer: activeTrip.ritnummer,
         startTime: activeTrip.startTime,
@@ -231,11 +277,12 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
         startLocation: activeTrip.startLocation,
         endLocation: position,
       });
-      
+
       endTrip();
       setPendingEndTrip(false);
+      setCompletionContext(null);
       setShowConfirmationModal(true);
-      
+
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
       toast.success(isOffline ? t('driver.tripEndedOffline') : t('driver.tripEnded'));
     } else {
@@ -470,6 +517,16 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
           setConfirmationData(null);
         }}
         data={confirmationData}
+      />
+
+      <TripCompletionModal
+        open={showCompletionModal}
+        onClose={() => {
+          setShowCompletionModal(false);
+          setCompletionContext(null);
+        }}
+        onConfirm={handleCompletionConfirm}
+        estimatedDistanceKm={completionContext?.estimatedKm ?? 0}
       />
     </div>
   );
