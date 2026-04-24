@@ -40,12 +40,17 @@ export function useAdminChironTestPhase() {
       // Get test rides
       const { data: testRides, error: ridesError } = await supabase
         .from('chiron_test_rides')
-        .select('*')
+        .select('ritnummer, status, success')
         .eq('company_id', companyId);
 
       if (ridesError) throw ridesError;
 
-      const successfulMessages = testRides?.filter(r => r.success).length || 0;
+      // Count UNIQUE (ritnummer, status) successful messages — matches manager-side logic
+      const uniqueSuccess = new Set<string>();
+      (testRides ?? []).forEach((r) => {
+        if (r.success) uniqueSuccess.add(`${r.ritnummer}::${r.status}`);
+      });
+      const successfulMessages = uniqueSuccess.size;
       const totalMessages = testRides?.length || 0;
 
       return {
