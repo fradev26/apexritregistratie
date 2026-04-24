@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { ShieldCheck, Bug, Plug, RefreshCw, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { ComplianceTab } from './ComplianceTab';
 import { ErrorLogsTab } from './ErrorLogsTab';
-import { ApiInsightsTab } from './ApiInsightsTab';
+import { ApiComplianceTab } from './api-compliance/ApiComplianceTab';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -164,7 +164,7 @@ export function MonitoringTab() {
           </TabsTrigger>
           <TabsTrigger value="api" className="flex items-center gap-2">
             <Plug className="h-4 w-4" />
-            API Insights
+            API Compliance
           </TabsTrigger>
         </TabsList>
 
@@ -177,7 +177,7 @@ export function MonitoringTab() {
         </TabsContent>
 
         <TabsContent value="api">
-          <ApiInsightsTab />
+          <ApiComplianceTab />
         </TabsContent>
       </Tabs>
     </div>
