@@ -1,155 +1,89 @@
-# Chiron API r3.0 — Volledige conformiteit
+# Chiron r3.0 — afronden tot 100% conform & werkend
 
-Implementatie om 100% conform te zijn met de Chiron Technische Handleiding r3.0. De huidige integratie mist verplichte velden in `aankomst`-berichten (`afstand`, `kostprijs`) en valideert de Chiron `fouten[]` response niet — daardoor blijven testritten in onze DB als "success" gemarkeerd terwijl Chiron ze afwijst, en kunnen klanten niet door naar productie.
+De backend (payload-builders, validator, response-parser, OAuth, DB-schema, edge functions, validatie-trigger) staat al. Wat resteert is de **driver-flow integratie** en **UI-feedback** zodat élk pad in productie correct werkt en de manager kan zien wát er fout gaat.
 
-## Probleemanalyse
+## Probleemanalyse — wat ontbreekt nog
 
-**Root cause klantklacht** ("aankomst niet correct doorgegeven, geen productie credentials"):
-1. Onze `aankomst`-payload mist `rit.afstand.waarde` en `rit.kostprijs.waarde` → Chiron registreert de rit niet als afgerond
-2. We checken alleen HTTP status, niet `response.fouten[]` → een 200 met `fouten:["CH1108","CH1109"]` wordt foutief als success opgeslagen
-3. `chiron_test_rides.success=true` ondanks Chiron-rejectie → UI toont "20/20 voltooid" maar productie-activatie blijft geblokkeerd of de echte testfase is nooit geldig afgerond
+### 1. Driver app — kritieke gap (blokker)
+`DriverDashboard.tsx` importeert `TripCompletionModal` maar **gebruikt hem niet**. Bij STOP wordt nog steeds een aankomst-bericht gestuurd zonder `afstand_km` of `kostprijs_eur` op de rides-row → `chiron-proxy` weigert (HTTP 400 `DISTANCE_OR_PRICE_MISSING`) → chauffeur ziet alleen "tripEndError" toast en de rit blijft hangen.
 
-**Schema gap**: `rides` tabel heeft geen `afstand_km` of `kostprijs_eur` kolommen.
+### 2. Manager UI — zichtbaarheid van Chiron-fouten
+- `useChironTestPhase.ts` leest `error_codes` niet uit DB → CH1108/CH1109 etc. zijn onzichtbaar.
+- `TestRideProgress.tsx` toont alleen ✓/✗ icon zonder uitleg → manager weet niet *waarom* een rit faalt.
+- Geen "legacy testfase" detectie: bedrijven die testen vóór deze fix afrondden, hebben `success=true` rijen die Chiron in werkelijkheid heeft afgewezen. Ze moeten resetten.
+
+### 3. validate-api-credentials — JWT-pad ontbreekt
+Functie ondersteunt alleen Client Credentials. Voor bedrijven die op `auth_method=jwt_assertion` staan faalt de validatie altijd. Moet `getChironAccessToken` van shared module gebruiken.
+
+### 4. Types & misc
+- `ChironTaxiritRequest` in `src/types/driver.ts` mist optionele velden (geen blokker, wel cleanup).
+- `chiron-test-batch` markeert `successfulRides >= 10` — moet `>= 10` blijven maar UI moet 20 *berichten* checken (al correct in hook, dubbelchecken).
 
 ## Wat we bouwen
 
-### 1. Database migratie — rit-velden voor Chiron-conformiteit
+### A. Driver app: completion-flow live zetten
 
-Nieuwe kolommen op `public.rides`:
-- `afstand_km numeric(8,3)` — kilometers, 3 decimalen
-- `kostprijs_eur numeric(10,2)` — euro, 2 decimalen
-- `contractnummer text` — optioneel, voor factuurritten
-- `contractant text` — optioneel
-- `subregistratie text` — optioneel, voor tussenpersonen
+In `DriverDashboard.tsx`:
 
-Validatie-trigger (geen CHECK want we mengen kolommen):
-- `kostprijs_eur = 0` → `contractnummer` en `contractant` verplicht
-- `subregistratie` en `contractnummer` mogen nooit beide gezet zijn (mutually exclusive)
+1. **`handleStop`** splitsen in twee fases:
+   - Fase 1 (nu): GPS ophalen → bereken `estimatedKm` via `calculateDistance(activeTrip.startLocation, position)` → toon `TripCompletionModal` met estimate vooringevuld. Géén Chiron-call nog.
+   - Fase 2 (nieuw `handleCompletionConfirm(data: TripCompletionData)`): 
+     - UPDATE `rides` row: `afstand_km`, `kostprijs_eur`, `contractnummer`, `contractant`, `end_lat`, `end_lng`, `end_time` → vóór de Chiron-call (validatie-trigger checkt mutual-exclusion + €0 rule)
+     - Stuur dan `chiron-proxy` aankomst-bericht
+     - Bij success: huidige confirmation-modal flow
+     - Bij Chiron-rejectie (parsed errorCodes): toon toast met CH-codes, laat rit als `is_error=true` staan (proxy doet dit al)
 
-### 2. Gedeelde Chiron payload-builder — `supabase/functions/_shared/chiron-payload.ts`
+2. **State**: gebruik bestaande `showCompletionModal` + `completionContext` (al gedeclareerd, niet aangesloten).
 
-Eén autoritatieve module voor alle 3 edge functions. Bevat:
+3. **Render** `<TripCompletionModal>` aan einde van JSX met `estimatedDistanceKm={completionContext?.estimatedKm ?? 0}`.
 
-```text
-- buildReservatiePayload(input)   → reservatie-bericht
-- buildVertrekPayload(input)      → vertrek-bericht
-- buildAankomstPayload(input)     → aankomst-bericht (met afstand + kostprijs)
-- validateChironPayload(payload)  → pre-submit validator
-- parseChironResponse(httpStatus, body) → leest fouten[] en bepaalt echte success
-- formatChironDateTime(iso)       → "YYYY-MM-DDTHH:mm:ssZ" UTC
-- normalizeLicensePlate(plate)
-- formatGeo(coord)                → 5 decimalen
-- formatAfstand(km)               → 3 decimalen, punt
-- formatKostprijs(eur)            → 2 decimalen, punt
-```
+### B. Manager UI: Chiron-fouten zichtbaar maken
 
-**Pre-submit validator** blokkeert verzending als:
-- verplichte velden per status ontbreken
-- timestamp niet ISO-8601 UTC met `Z`
-- coordinaten buiten EPSG:4326 range
-- afstand/kostprijs precisie fout
-- `subregistratie` + `contract` gecombineerd
-- `kostprijs=0` zonder contract
-- ritnummer leeg of >50 chars
+**`useChironTestPhase.ts`**
+- `TestRide` interface uitbreiden met `vertrekErrorCodes: string[]` en `aankomstErrorCodes: string[]`.
+- Mappen vanuit `ride.error_codes` (al in DB).
+- Detect legacy: als minstens 1 `success=true` rij `error_codes IS NULL` (oude data vóór migratie) → zet vlag `hasLegacyData: boolean` op return.
 
-**Chiron response parser**:
-```text
-parseChironResponse(status, body) → {
-  success: boolean,        // alleen true als HTTP 2xx EN fouten[].length === 0
-  errorCodes: string[],    // bv. ["CH1108", "CH1109"]
-  errorMessage: string | null,
-  rawResponse: object
-}
-```
+**`TestRideProgress.tsx`**
+- Bij ✗ icon: render `Tooltip` met de CH-codes + NL-uitleg. Hergebruik `describeChironError` via een lichte client-side mapping (kopie van keys uit `chiron-error-codes.ts` of fetch via nieuwe lookup-function — kies kopie voor simpliciteit, ~30 regels).
+- Voeg ook `error_message` weer in tooltip toe.
 
-Lijst van bekende error codes (CH1102–CH1212) met NL-vertalingen voor user-facing feedback.
+**`ChironTestPhase.tsx`**
+- Boven aan: toon `Alert` (warning) als `hasLegacyData` → "Eerdere testfase mogelijk niet geldig. Reset en herstart om volledige Chiron r3.0-conformiteit te garanderen." met inline reset-knop.
+- Bij volledige success: kleine `Badge` "Conform Chiron r3.0" naast titel.
 
-### 3. OAuth module — `supabase/functions/_shared/chiron-oauth.ts`
+### C. validate-api-credentials: JWT-pad
 
-Centraliseert token-flow. Ondersteunt:
-- **Client Credentials** (huidige flow, default)
-- **JWT client assertion (RS256)** — nieuw, optioneel per company
+Vervang inline `fetch(tokenUrl, basicAuth)` in `validateChiron()` door:
+- Bouw `ChironOAuthCredentials` object (client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key)
+- Roep `getChironAccessToken(creds, 'validate-${companyId}')` aan
+- Success als token terugkomt; foutmelding doorsturen
+- Voor het direct-credential-pad (nieuwe creds testen vóór save): blijft Client Credentials only (UI ondersteunt nog geen JWT-input — uit scope).
 
-Schema-uitbreiding op `company_api_credentials`:
-- `auth_method text default 'client_credentials'` — `'client_credentials' | 'jwt_assertion'`
-- `jwt_kid text` — voor JWT header
-- `jwt_private_key text` — encrypted PEM (RS256), via bestaande `safeDecrypt`
+### D. Types cleanup
 
-JWT-builder:
-- header `{kid, alg:"RS256", typ:"JWT"}`
-- payload `{sub, iss, aud, jti:crypto.randomUUID(), iat, exp:iat+1200}` (max 20 min)
-- signing via Web Crypto `SubtleCrypto.importKey + sign('RSASSA-PKCS1-v1_5')`
-- form body: `grant_type=client_credentials&client_assertion_type=...&client_assertion=<jwt>`
+`src/types/driver.ts` — `ChironTaxiritRequest` blijft camelCase (frontend interface), geen wijziging nodig. Geen changes hier; we hadden al alle velden via `TripCompletionData` flow.
 
-Token-cache per company + auth-method, expires 60s vóór `expires_in`.
+### E. Edge function deploys
 
-### 4. Edge functions refactoren
-
-**`chiron-proxy/index.ts`** (productie verkeer):
-- Vervang inline payload-bouw door `buildVertrekPayload` / `buildAankomstPayload`
-- Voor aankomst: lees `afstand_km`, `kostprijs_eur`, `contractnummer`, `contractant`, `subregistratie` uit `rides` tabel
-- Run `validateChironPayload` vóór POST
-- Vervang HTTP-status check door `parseChironResponse` — bij `fouten[]` non-empty → return 400 met details
-- Update `rides.is_error=true` en `rides.manager_note` als Chiron fouten teruggeeft
-
-**`chiron-test-batch/index.ts`** (10 ritten automatisch):
-- Genereer realistische `afstand` (5–25 km) en `kostprijs` (€10–€50) per testrit
-- Gebruik echte aankomst-coordinaten (5–10 km verwijderd van vertrek, niet random Brussel)
-- Gebruik gedeelde payload-builder + validator
-- Sla `success` in `chiron_test_rides` alleen op als `parseChironResponse.success === true`
-- Sla `error_codes` array op (nieuwe kolom op `chiron_test_rides`)
-
-**`chiron-test-ride/index.ts`** (handmatige test):
-- Zelfde refactor als batch
-- Voor `aankomst`: include `afstand` en `kostprijs` (mock waardes)
-
-### 5. Nieuwe kolom `chiron_test_rides.error_codes text[]`
-
-Migratie voegt array kolom toe zodat UI per testrit kan tonen welke specifieke CH-codes terugkwamen.
-
-### 6. UI updates
-
-**`useChironTestPhase.ts`**:
-- Trek `error_codes` mee in fetch
-- Hercompute `successfulMessages` op basis van `success=true` (al correct), maar voeg waarschuwing toe als oudere "success" rijen geen `error_codes=null` hebben → "Mogelijk ongeldige eerdere testfase, reset aanbevolen"
-
-**`TestRideProgress.tsx`**:
-- Tooltip per gefaalde rit toont CH-codes met NL-uitleg (bv. "CH1108: Afstand ontbreekt")
-
-**`ChironTestPhase.tsx`**:
-- Banner bovenaan als systeem detecteert legacy testfase (success rijen zonder `error_codes` veld) → CTA "Reset testfase en herstart" om opnieuw te draaien met de nieuwe payload
-- Toon kleine "✓ Conform Chiron r3.0" badge als alle 20 berichten geldig zijn
-
-**Driver app — `DriverDashboard.tsx`**:
-- Bij STOP: bereken `afstand_km` via bestaande `calculateDistance` (Haversine) tussen start_lat/lng en huidige positie
-- Vraag chauffeur om `kostprijs` in te voeren via een eenvoudige modal (numeriek toetsenbord, default `0` voor contract-ritten)
-  - Optioneel: contract-toggle in modal → toont `contractnummer` + `contractant` velden
-- Update `rides` row met deze velden vóór `chiron-proxy` aanroep
+Na wijzigingen redeploy:
+- `chiron-proxy` (al up-to-date — dependency op andere edge functions niet)
+- `validate-api-credentials` (nieuw)
 
 ## Bestanden
 
-**Nieuw**
-- `supabase/migrations/<ts>_chiron_r3_compliance.sql` — kolommen + validatie-trigger
-- `supabase/functions/_shared/chiron-payload.ts` — builders + validator + response parser
-- `supabase/functions/_shared/chiron-oauth.ts` — Client Credentials + JWT RS256
-- `supabase/functions/_shared/chiron-error-codes.ts` — CH-codes mapping NL
-- `src/components/driver/TripCompletionModal.tsx` — modal voor kostprijs input
-
 **Gewijzigd**
-- `supabase/functions/chiron-proxy/index.ts` — gebruik gedeelde modules
-- `supabase/functions/chiron-test-batch/index.ts` — idem + realistische data
-- `supabase/functions/chiron-test-ride/index.ts` — idem
-- `supabase/functions/validate-api-credentials/index.ts` — ondersteun JWT-validatie
-- `src/hooks/useChironTestPhase.ts` — error_codes + legacy-detectie
+- `src/components/driver/DriverDashboard.tsx` — completion-modal flow aansluiten
+- `src/hooks/useChironTestPhase.ts` — `error_codes` lezen + `hasLegacyData` flag
 - `src/components/manager/tabs/api/TestRideProgress.tsx` — tooltips met CH-codes
-- `src/components/manager/tabs/api/ChironTestPhase.tsx` — reset-banner + conformiteit-badge
-- `src/components/driver/DriverDashboard.tsx` — distance + kostprijs flow
-- `src/types/driver.ts` — `ChironTaxiritRequest` uitbreiden met `afstand`, `kostprijs`, `contract*`, `subregistratie`
+- `src/components/manager/tabs/api/ChironTestPhase.tsx` — legacy-banner + conformiteit-badge
+- `supabase/functions/validate-api-credentials/index.ts` — JWT-support via gedeelde module
+
+**Nieuw**
+- `src/lib/chiron-error-codes.ts` — client-side kopie van CH-code → NL beschrijvingen (gedeeld zou edge-context vereisen, te zwaar)
 
 ## Aannames
-
-- **Reservatie-status** wordt voorlopig niet uitgerold in de driver app (huidig gedrag is direct vertrek). Builder is wel aanwezig voor toekomstig gebruik en wordt in test-batch óók verstuurd om volledige flow te valideren.
-- **Kostprijs-invoer** door chauffeur: simpelste oplossing voor minimale UX-impact. Alternatief (vast tarief per km) kan later via company-settings.
-- **JWT auth-method** is opt-in per company — bestaande klanten blijven Client Credentials gebruiken zonder wijziging.
-- **Legacy testritten**: bestaande `chiron_test_rides` met `success=true` blijven staan; de banner adviseert reset maar forceert het niet (geen data-verlies).
-- We doen geen wijziging aan `supabase/config.toml` — alle functies behouden huidige `verify_jwt` setting.
+- Bestaande "success" testritten in productie blijven onaangeroerd; banner adviseert reset, dwingt het niet af.
+- JWT-credential **invoer** (PEM upload, kid input) is buiten scope — alleen runtime ondersteuning. Bedrijven met JWT moeten via DB ingesteld worden tot UI dat ondersteunt.
+- Driver-app modal vereist altijd een waarde; geen "skip" knop. Standaard kostprijs `0.00` met contract-toggle dekt zowel particuliere als factuur-ritten.
+- `calculateDistance` (Haversine) is voldoende als estimate; chauffeur kan corrigeren in modal.
