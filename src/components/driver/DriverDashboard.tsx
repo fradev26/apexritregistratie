@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { TripConfirmationModal } from '@/components/driver/TripConfirmationModal';
+import { TripCompletionModal, TripCompletionData } from '@/components/driver/TripCompletionModal';
 import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
 import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
@@ -9,6 +10,7 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
+import { calculateDistance } from '@/lib/distance';
 import { supabase } from '@/integrations/supabase/client';
 import { DriverConfig, ChironTaxiritRequest } from '@/types/driver';
 import { LogOut, MapPin, Ban } from 'lucide-react';
@@ -52,6 +54,11 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
   const [pendingEndTrip, setPendingEndTrip] = useState(false);
   const [currentPosition, setCurrentPosition] = useState<{ latitude: number; longitude: number } | null>(null);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [completionContext, setCompletionContext] = useState<{
+    position: { latitude: number; longitude: number };
+    estimatedKm: number;
+  } | null>(null);
 
   // Get initial position and sync pending trips when coming online
   useEffect(() => {

@@ -253,6 +253,7 @@ export type Database = {
           chiron_response: Json | null
           company_id: string
           created_at: string
+          error_codes: string[] | null
           error_message: string | null
           id: string
           ritnummer: string
@@ -264,6 +265,7 @@ export type Database = {
           chiron_response?: Json | null
           company_id: string
           created_at?: string
+          error_codes?: string[] | null
           error_message?: string | null
           id?: string
           ritnummer: string
@@ -275,6 +277,7 @@ export type Database = {
           chiron_response?: Json | null
           company_id?: string
           created_at?: string
+          error_codes?: string[] | null
           error_message?: string | null
           id?: string
           ritnummer?: string
@@ -469,6 +472,7 @@ export type Database = {
       company_api_credentials: {
         Row: {
           api_key: string | null
+          auth_method: string
           client_id: string | null
           client_secret: string | null
           company_id: string
@@ -477,6 +481,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["api_environment"]
           id: string
           is_active: boolean
+          jwt_kid: string | null
+          jwt_private_key: string | null
           provider: Database["public"]["Enums"]["api_provider"]
           test_phase_completed_at: string | null
           updated_at: string
@@ -484,6 +490,7 @@ export type Database = {
         }
         Insert: {
           api_key?: string | null
+          auth_method?: string
           client_id?: string | null
           client_secret?: string | null
           company_id: string
@@ -492,6 +499,8 @@ export type Database = {
           environment?: Database["public"]["Enums"]["api_environment"]
           id?: string
           is_active?: boolean
+          jwt_kid?: string | null
+          jwt_private_key?: string | null
           provider: Database["public"]["Enums"]["api_provider"]
           test_phase_completed_at?: string | null
           updated_at?: string
@@ -499,6 +508,7 @@ export type Database = {
         }
         Update: {
           api_key?: string | null
+          auth_method?: string
           client_id?: string | null
           client_secret?: string | null
           company_id?: string
@@ -507,6 +517,8 @@ export type Database = {
           environment?: Database["public"]["Enums"]["api_environment"]
           id?: string
           is_active?: boolean
+          jwt_kid?: string | null
+          jwt_private_key?: string | null
           provider?: Database["public"]["Enums"]["api_provider"]
           test_phase_completed_at?: string | null
           updated_at?: string
@@ -1057,9 +1069,12 @@ export type Database = {
       }
       rides: {
         Row: {
+          afstand_km: number | null
           chiron_correlation_id: string | null
           chiron_status: string | null
           company_id: string
+          contractant: string | null
+          contractnummer: string | null
           created_at: string
           driver_id: string
           end_lat: number | null
@@ -1067,17 +1082,22 @@ export type Database = {
           end_time: string | null
           id: string
           is_error: boolean | null
+          kostprijs_eur: number | null
           manager_note: string | null
           ritnummer: string
           start_lat: number | null
           start_lng: number | null
           start_time: string | null
+          subregistratie: string | null
           vehicle_id: string
         }
         Insert: {
+          afstand_km?: number | null
           chiron_correlation_id?: string | null
           chiron_status?: string | null
           company_id: string
+          contractant?: string | null
+          contractnummer?: string | null
           created_at?: string
           driver_id: string
           end_lat?: number | null
@@ -1085,17 +1105,22 @@ export type Database = {
           end_time?: string | null
           id?: string
           is_error?: boolean | null
+          kostprijs_eur?: number | null
           manager_note?: string | null
           ritnummer: string
           start_lat?: number | null
           start_lng?: number | null
           start_time?: string | null
+          subregistratie?: string | null
           vehicle_id: string
         }
         Update: {
+          afstand_km?: number | null
           chiron_correlation_id?: string | null
           chiron_status?: string | null
           company_id?: string
+          contractant?: string | null
+          contractnummer?: string | null
           created_at?: string
           driver_id?: string
           end_lat?: number | null
@@ -1103,11 +1128,13 @@ export type Database = {
           end_time?: string | null
           id?: string
           is_error?: boolean | null
+          kostprijs_eur?: number | null
           manager_note?: string | null
           ritnummer?: string
           start_lat?: number | null
           start_lng?: number | null
           start_time?: string | null
+          subregistratie?: string | null
           vehicle_id?: string
         }
         Relationships: [
