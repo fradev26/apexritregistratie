@@ -1,85 +1,155 @@
+# Chiron API r3.0 — Volledige conformiteit
 
+Implementatie om 100% conform te zijn met de Chiron Technische Handleiding r3.0. De huidige integratie mist verplichte velden in `aankomst`-berichten (`afstand`, `kostprijs`) en valideert de Chiron `fouten[]` response niet — daardoor blijven testritten in onze DB als "success" gemarkeerd terwijl Chiron ze afwijst, en kunnen klanten niet door naar productie.
 
-# Inline bedrijfsgegevens bewerken in Notities-tab
+## Probleemanalyse
 
-Sales kan vanaf de Notities-tab direct lead-gegevens corrigeren onder de notitielijst — zonder naar de Pipeline te springen.
+**Root cause klantklacht** ("aankomst niet correct doorgegeven, geen productie credentials"):
+1. Onze `aankomst`-payload mist `rit.afstand.waarde` en `rit.kostprijs.waarde` → Chiron registreert de rit niet als afgerond
+2. We checken alleen HTTP status, niet `response.fouten[]` → een 200 met `fouten:["CH1108","CH1109"]` wordt foutief als success opgeslagen
+3. `chiron_test_rides.success=true` ondanks Chiron-rejectie → UI toont "20/20 voltooid" maar productie-activatie blijft geblokkeerd of de echte testfase is nooit geldig afgerond
+
+**Schema gap**: `rides` tabel heeft geen `afstand_km` of `kostprijs_eur` kolommen.
 
 ## Wat we bouwen
 
-### Nieuwe component: `LeadDetailsEditor.tsx`
-Geplaatst onder `LeadNoteEditor` in `LeadNotesList.tsx`, binnen het rechter paneel.
+### 1. Database migratie — rit-velden voor Chiron-conformiteit
 
-**Read-only view (default)**
-- Compacte kaart met alle velden in 2 kolommen
-- Per veld label + waarde; lege velden tonen "—" in muted kleur
-- Rechtsboven: "Bewerken"-knop (Pencil icon)
-- Footer: "Laatst aangepast: {datum}" (uit `pipeline_leads.updated_at`)
-- Copy-knop naast telefoon en email (clipboard + toast)
-- Highlight: ontbrekende kernvelden (telefoon/email/website) krijgen subtiel oranje randje
+Nieuwe kolommen op `public.rides`:
+- `afstand_km numeric(8,3)` — kilometers, 3 decimalen
+- `kostprijs_eur numeric(10,2)` — euro, 2 decimalen
+- `contractnummer text` — optioneel, voor factuurritten
+- `contractant text` — optioneel
+- `subregistratie text` — optioneel, voor tussenpersonen
 
-**Edit mode**
-- Klik "Bewerken" → form rendert met dezelfde grid, auto-focus op `company`
-- Velden: `company`, `contact_name`, `phone`, `email`, `website`, `street`, `house_number`, `postcode`, `city`, `notes`
-- Validatie via zod (client-side):
-  - `company` verplicht, max 200
-  - `email` optioneel, valid email, max 255
-  - `phone` optioneel, regex `^[\d\s+()\-]{6,20}$`
-  - `website` optioneel, valid URL of leeg
-- Footer-rij: "Opslaan" (primary) + "Annuleren" (ghost)
-- Dirty-detectie: bij Annuleren met wijzigingen → confirm dialog
-- "Opslaan" disabled als geen wijzigingen of validatie-fout
+Validatie-trigger (geen CHECK want we mengen kolommen):
+- `kostprijs_eur = 0` → `contractnummer` en `contractant` verplicht
+- `subregistratie` en `contractnummer` mogen nooit beide gezet zijn (mutually exclusive)
 
-**Permissions**
-- Hergebruik bestaande RLS: `is_sales_with_access` regelt UPDATE op `pipeline_leads`
-- UI-zijde: "Bewerken"-knop verborgen als update-poging niet toegestaan. We detecteren dit door bij mount één test te doen via `assigned_to`-vergelijking met huidige sales user (uit `sales_team`); admins zien de knop altijd
-- Bij forbidden update (RLS error) tonen we toast "Je hebt geen rechten om deze lead te bewerken"
+### 2. Gedeelde Chiron payload-builder — `supabase/functions/_shared/chiron-payload.ts`
 
-### Optimistic update flow
+Eén autoritatieve module voor alle 3 edge functions. Bevat:
 
 ```text
-1. User klikt Opslaan
-2. setSaving(true) + optimistic merge in lokale state
-3. supabase.update(...).eq('id', leadId).select().single()
-4a. Success → toast "Opgeslagen", isEditing=false, propageer naar parent
-4b. Error → revert lokale state, toast error, blijf in edit mode
+- buildReservatiePayload(input)   → reservatie-bericht
+- buildVertrekPayload(input)      → vertrek-bericht
+- buildAankomstPayload(input)     → aankomst-bericht (met afstand + kostprijs)
+- validateChironPayload(payload)  → pre-submit validator
+- parseChironResponse(httpStatus, body) → leest fouten[] en bepaalt echte success
+- formatChironDateTime(iso)       → "YYYY-MM-DDTHH:mm:ssZ" UTC
+- normalizeLicensePlate(plate)
+- formatGeo(coord)                → 5 decimalen
+- formatAfstand(km)               → 3 decimalen, punt
+- formatKostprijs(eur)            → 2 decimalen, punt
 ```
 
-Geen full refetch. `LeadNotesList` krijgt callback `onLeadUpdated(updatedLead)` om de lead in zijn `leads` array te patchen, zodat de zijbalk-naam direct meeverandert.
+**Pre-submit validator** blokkeert verzending als:
+- verplichte velden per status ontbreken
+- timestamp niet ISO-8601 UTC met `Z`
+- coordinaten buiten EPSG:4326 range
+- afstand/kostprijs precisie fout
+- `subregistratie` + `contract` gecombineerd
+- `kostprijs=0` zonder contract
+- ritnummer leeg of >50 chars
 
-### Wijzigingen in bestaande bestanden
+**Chiron response parser**:
+```text
+parseChironResponse(status, body) → {
+  success: boolean,        // alleen true als HTTP 2xx EN fouten[].length === 0
+  errorCodes: string[],    // bv. ["CH1108", "CH1109"]
+  errorMessage: string | null,
+  rawResponse: object
+}
+```
 
-**`src/components/crm/notes/LeadNotesList.tsx`**
-- Voeg `<LeadDetailsEditor lead={selected} onUpdated={handleLeadUpdated} />` toe onder `<LeadNoteEditor>`
-- Implementeer `handleLeadUpdated` die de lead in `leads` array patcht (geen reload)
-- Bewaar `isEditing`-state in `LeadDetailsEditor` zelf, maar exposeer "dirty" via een `beforeunload`-listener om accidentele tab-close te waarschuwen
+Lijst van bekende error codes (CH1102–CH1212) met NL-vertalingen voor user-facing feedback.
 
-**`src/lib/crm-notes.ts`** (mini uitbreiding)
-- `updateLeadDetails(leadId, patch)` → wrapper rond `supabase.from('pipeline_leads').update(patch).eq('id', leadId).select().maybeSingle()`
-- Returnt de geüpdate lead of throwt op RLS-fout
+### 3. OAuth module — `supabase/functions/_shared/chiron-oauth.ts`
 
-### Geen database-wijzigingen nodig
-Alle velden bestaan al op `pipeline_leads`. RLS-policy "Sales can update accessible leads" via `is_sales_with_access` regelt autorisatie correct.
+Centraliseert token-flow. Ondersteunt:
+- **Client Credentials** (huidige flow, default)
+- **JWT client assertion (RS256)** — nieuw, optioneel per company
 
-## Technische details
+Schema-uitbreiding op `company_api_credentials`:
+- `auth_method text default 'client_credentials'` — `'client_credentials' | 'jwt_assertion'`
+- `jwt_kid text` — voor JWT header
+- `jwt_private_key text` — encrypted PEM (RS256), via bestaande `safeDecrypt`
 
-- **Form lib**: lichtgewicht `useState`-gebaseerd form (consistent met rest van CRM, geen react-hook-form overhead voor 10 velden)
-- **Validatie**: inline zod schema, errors per veld onder input
-- **Dirty detection**: `JSON.stringify(values) !== JSON.stringify(initialValues)`
-- **Toast**: sonner (`toast.success` / `toast.error`)
-- **Icons**: `Pencil`, `Save`, `X`, `Copy`, `ExternalLink`, `AlertCircle` uit lucide-react
-- **Layout**: `Card` van shadcn met `CardHeader` (titel + edit knop) en `CardContent` (grid)
+JWT-builder:
+- header `{kid, alg:"RS256", typ:"JWT"}`
+- payload `{sub, iss, aud, jti:crypto.randomUUID(), iat, exp:iat+1200}` (max 20 min)
+- signing via Web Crypto `SubtleCrypto.importKey + sign('RSASSA-PKCS1-v1_5')`
+- form body: `grant_type=client_credentials&client_assertion_type=...&client_assertion=<jwt>`
+
+Token-cache per company + auth-method, expires 60s vóór `expires_in`.
+
+### 4. Edge functions refactoren
+
+**`chiron-proxy/index.ts`** (productie verkeer):
+- Vervang inline payload-bouw door `buildVertrekPayload` / `buildAankomstPayload`
+- Voor aankomst: lees `afstand_km`, `kostprijs_eur`, `contractnummer`, `contractant`, `subregistratie` uit `rides` tabel
+- Run `validateChironPayload` vóór POST
+- Vervang HTTP-status check door `parseChironResponse` — bij `fouten[]` non-empty → return 400 met details
+- Update `rides.is_error=true` en `rides.manager_note` als Chiron fouten teruggeeft
+
+**`chiron-test-batch/index.ts`** (10 ritten automatisch):
+- Genereer realistische `afstand` (5–25 km) en `kostprijs` (€10–€50) per testrit
+- Gebruik echte aankomst-coordinaten (5–10 km verwijderd van vertrek, niet random Brussel)
+- Gebruik gedeelde payload-builder + validator
+- Sla `success` in `chiron_test_rides` alleen op als `parseChironResponse.success === true`
+- Sla `error_codes` array op (nieuwe kolom op `chiron_test_rides`)
+
+**`chiron-test-ride/index.ts`** (handmatige test):
+- Zelfde refactor als batch
+- Voor `aankomst`: include `afstand` en `kostprijs` (mock waardes)
+
+### 5. Nieuwe kolom `chiron_test_rides.error_codes text[]`
+
+Migratie voegt array kolom toe zodat UI per testrit kan tonen welke specifieke CH-codes terugkwamen.
+
+### 6. UI updates
+
+**`useChironTestPhase.ts`**:
+- Trek `error_codes` mee in fetch
+- Hercompute `successfulMessages` op basis van `success=true` (al correct), maar voeg waarschuwing toe als oudere "success" rijen geen `error_codes=null` hebben → "Mogelijk ongeldige eerdere testfase, reset aanbevolen"
+
+**`TestRideProgress.tsx`**:
+- Tooltip per gefaalde rit toont CH-codes met NL-uitleg (bv. "CH1108: Afstand ontbreekt")
+
+**`ChironTestPhase.tsx`**:
+- Banner bovenaan als systeem detecteert legacy testfase (success rijen zonder `error_codes` veld) → CTA "Reset testfase en herstart" om opnieuw te draaien met de nieuwe payload
+- Toon kleine "✓ Conform Chiron r3.0" badge als alle 20 berichten geldig zijn
+
+**Driver app — `DriverDashboard.tsx`**:
+- Bij STOP: bereken `afstand_km` via bestaande `calculateDistance` (Haversine) tussen start_lat/lng en huidige positie
+- Vraag chauffeur om `kostprijs` in te voeren via een eenvoudige modal (numeriek toetsenbord, default `0` voor contract-ritten)
+  - Optioneel: contract-toggle in modal → toont `contractnummer` + `contractant` velden
+- Update `rides` row met deze velden vóór `chiron-proxy` aanroep
 
 ## Bestanden
 
 **Nieuw**
-- `src/components/crm/notes/LeadDetailsEditor.tsx`
+- `supabase/migrations/<ts>_chiron_r3_compliance.sql` — kolommen + validatie-trigger
+- `supabase/functions/_shared/chiron-payload.ts` — builders + validator + response parser
+- `supabase/functions/_shared/chiron-oauth.ts` — Client Credentials + JWT RS256
+- `supabase/functions/_shared/chiron-error-codes.ts` — CH-codes mapping NL
+- `src/components/driver/TripCompletionModal.tsx` — modal voor kostprijs input
 
 **Gewijzigd**
-- `src/components/crm/notes/LeadNotesList.tsx` — render editor + lead-patch callback
-- `src/lib/crm-notes.ts` — `updateLeadDetails` helper
+- `supabase/functions/chiron-proxy/index.ts` — gebruik gedeelde modules
+- `supabase/functions/chiron-test-batch/index.ts` — idem + realistische data
+- `supabase/functions/chiron-test-ride/index.ts` — idem
+- `supabase/functions/validate-api-credentials/index.ts` — ondersteun JWT-validatie
+- `src/hooks/useChironTestPhase.ts` — error_codes + legacy-detectie
+- `src/components/manager/tabs/api/TestRideProgress.tsx` — tooltips met CH-codes
+- `src/components/manager/tabs/api/ChironTestPhase.tsx` — reset-banner + conformiteit-badge
+- `src/components/driver/DriverDashboard.tsx` — distance + kostprijs flow
+- `src/types/driver.ts` — `ChironTaxiritRequest` uitbreiden met `afstand`, `kostprijs`, `contract*`, `subregistratie`
 
 ## Aannames
-- "BTW/KBO" velden bestaan niet op `pipeline_leads` (alleen op `companies`); we laten ze weg om scope te beperken. Als nodig later toe te voegen via migratie.
-- "Open in detailpagina" knop laten we vallen — Notities IS de detailpagina nu.
-- Geen autosave (debounced) — Save-knop is voorspelbaarder voor sales en voorkomt race-conditions met RLS-failures.
 
+- **Reservatie-status** wordt voorlopig niet uitgerold in de driver app (huidig gedrag is direct vertrek). Builder is wel aanwezig voor toekomstig gebruik en wordt in test-batch óók verstuurd om volledige flow te valideren.
+- **Kostprijs-invoer** door chauffeur: simpelste oplossing voor minimale UX-impact. Alternatief (vast tarief per km) kan later via company-settings.
+- **JWT auth-method** is opt-in per company — bestaande klanten blijven Client Credentials gebruiken zonder wijziging.
+- **Legacy testritten**: bestaande `chiron_test_rides` met `success=true` blijven staan; de banner adviseert reset maar forceert het niet (geen data-verlies).
+- We doen geen wijziging aan `supabase/config.toml` — alle functies behouden huidige `verify_jwt` setting.
