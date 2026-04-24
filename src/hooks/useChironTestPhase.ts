@@ -7,9 +7,11 @@ export interface TestRide {
   vertrekSuccess: boolean | null;
   vertrekSentAt: string | null;
   vertrekError: string | null;
+  vertrekErrorCodes: string[];
   aankomstSuccess: boolean | null;
   aankomstSentAt: string | null;
   aankomstError: string | null;
+  aankomstErrorCodes: string[];
 }
 
 export interface TestPhaseProgress {
@@ -18,6 +20,7 @@ export interface TestPhaseProgress {
   rides: TestRide[];
   isComplete: boolean;
   completedAt: string | null;
+  hasLegacyData: boolean;
 }
 
 export interface BatchProgress {
@@ -39,6 +42,7 @@ export function useChironTestPhase(companyId: string | undefined) {
     rides: [],
     isComplete: false,
     completedAt: null,
+    hasLegacyData: false,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -113,25 +117,31 @@ export function useChironTestPhase(companyId: string | undefined) {
       // Group rides by ritnummer
       const rideMap = new Map<string, TestRide>();
       
-      testRides?.forEach((ride) => {
+      testRides?.forEach((ride: any) => {
         const existing = rideMap.get(ride.ritnummer) || {
           ritnummer: ride.ritnummer,
           vertrekSuccess: null,
           vertrekSentAt: null,
           vertrekError: null,
+          vertrekErrorCodes: [] as string[],
           aankomstSuccess: null,
           aankomstSentAt: null,
           aankomstError: null,
+          aankomstErrorCodes: [] as string[],
         };
+
+        const codes: string[] = Array.isArray(ride.error_codes) ? ride.error_codes : [];
 
         if (ride.status === 'vertrek') {
           existing.vertrekSuccess = ride.success;
           existing.vertrekSentAt = ride.sent_at;
           existing.vertrekError = ride.error_message;
+          existing.vertrekErrorCodes = codes;
         } else if (ride.status === 'aankomst') {
           existing.aankomstSuccess = ride.success;
           existing.aankomstSentAt = ride.sent_at;
           existing.aankomstError = ride.error_message;
+          existing.aankomstErrorCodes = codes;
         }
 
         rideMap.set(ride.ritnummer, existing);
@@ -139,6 +149,10 @@ export function useChironTestPhase(companyId: string | undefined) {
 
       const rides = Array.from(rideMap.values());
       const successfulMessages = testRides?.filter((r) => r.success).length || 0;
+      // Legacy detectie: success-rijen zonder error_codes veld zijn van vóór de r3.0-conformiteit
+      const hasLegacyData = !!testRides?.some(
+        (r: any) => r.success === true && r.error_codes == null,
+      );
 
       setProgress({
         totalMessages: testRides?.length || 0,
@@ -146,6 +160,7 @@ export function useChironTestPhase(companyId: string | undefined) {
         rides,
         isComplete: successfulMessages >= 20,
         completedAt: credentials?.test_phase_completed_at || null,
+        hasLegacyData,
       });
     } catch (error) {
       console.error('Error fetching test rides:', error);
