@@ -247,6 +247,12 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
       aankomstpuntLengtegraad: position.longitude,
       aankomstpuntBreedtegraad: position.latitude,
       companyId: config.companyId,
+      // Include completion data in payload — needed for offline-sync replays
+      // where the rides DB row may not yet exist when chiron-proxy runs
+      afstandKm: data.afstandKm,
+      kostprijsEur: data.kostprijsEur,
+      contractnummer: data.contractnummer,
+      contractant: data.contractant,
     };
 
     const result = await sendChironRequest(payload, isOnline);

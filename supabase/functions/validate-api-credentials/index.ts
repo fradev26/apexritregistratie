@@ -22,6 +22,9 @@ const validateCredentialsSchema = z.object({
   // Optional: direct credentials for testing before saving
   clientId: z.string().optional(),
   clientSecret: z.string().optional(),
+  authMethod: z.enum(['client_credentials', 'jwt_assertion']).optional(),
+  jwtKid: z.string().optional(),
+  jwtPrivateKey: z.string().optional(),
 });
 
 // ============= END VALIDATION SCHEMA =============
@@ -54,7 +57,16 @@ serve(async (req) => {
       );
     }
 
-    const { provider, companyId, environment: explicitEnvironment, clientId: directClientId, clientSecret: directClientSecret } = validationResult.data;
+    const {
+      provider,
+      companyId,
+      environment: explicitEnvironment,
+      clientId: directClientId,
+      clientSecret: directClientSecret,
+      authMethod: directAuthMethod,
+      jwtKid: directJwtKid,
+      jwtPrivateKey: directJwtPrivateKey,
+    } = validationResult.data;
 
     // Create Supabase client with service role
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -63,14 +75,23 @@ serve(async (req) => {
     const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
 
     // If direct credentials are provided, validate them directly (for testing new credentials)
-    if (directClientId && directClientSecret && explicitEnvironment) {
-      console.log(`Validating direct credentials for ${provider} in ${explicitEnvironment} environment`);
-      
+    const hasDirectCreds =
+      directClientId &&
+      explicitEnvironment &&
+      (directClientSecret || (directAuthMethod === 'jwt_assertion' && directJwtKid && directJwtPrivateKey));
+
+    if (hasDirectCreds) {
+      console.log(`Validating direct credentials for ${provider} in ${explicitEnvironment} (${directAuthMethod ?? 'client_credentials'})`);
+
       if (provider === 'chiron') {
         const result = await validateChiron({
           client_id: directClientId,
-          client_secret: directClientSecret,
+          client_secret: directClientSecret ?? null,
           environment: explicitEnvironment,
+          auth_method: directAuthMethod ?? 'client_credentials',
+          jwt_kid: directJwtKid ?? null,
+          jwt_private_key: directJwtPrivateKey ?? null,
+          cacheKey: `direct-${companyId}-${Date.now()}`,
         });
         return new Response(
           JSON.stringify(result),

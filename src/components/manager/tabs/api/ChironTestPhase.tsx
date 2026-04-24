@@ -198,6 +198,17 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {progress.totalMessages === 0 && !progress.hasLegacyData && (
+          <Alert className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/20">
+            <AlertCircle className="h-4 w-4 text-blue-600" />
+            <AlertTitle>Chiron r3.0 vereisten</AlertTitle>
+            <AlertDescription className="text-xs">
+              Minstens <strong>10 testritten</strong> (20 succesvolle berichten — vertrek + aankomst per rit) zonder fouten.
+              De automatische test voltooit dit in één klik.
+            </AlertDescription>
+          </Alert>
+        )}
+
         {progress.hasLegacyData && (
           <Alert variant="destructive" className="border-amber-300 bg-amber-50 dark:bg-amber-950/20">
             <AlertCircle className="h-4 w-4" />

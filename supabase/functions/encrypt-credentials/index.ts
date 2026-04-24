@@ -20,6 +20,10 @@ const credentialsSchema = z.object({
   environment: z.enum(['test', 'production']).default('test'),
   isActive: z.boolean().default(true),
   testPhaseCompletedAt: z.string().optional().nullable(), // ISO date string
+  // JWT assertion auth (RS256) — optional alternative to client_secret
+  authMethod: z.enum(['client_credentials', 'jwt_assertion']).optional(),
+  jwtKid: z.string().optional().nullable(),
+  jwtPrivateKey: z.string().optional().nullable(), // PEM
 });
 
 serve(async (req) => {
@@ -86,6 +90,7 @@ serve(async (req) => {
     // Encrypt sensitive fields only if not already encrypted
     let encryptedClientSecret = input.clientSecret;
     let encryptedApiKey = input.apiKey;
+    let encryptedJwtPrivateKey = input.jwtPrivateKey;
 
     if (input.clientSecret && !isEncrypted(input.clientSecret)) {
       encryptedClientSecret = await encrypt(input.clientSecret, encryptionKey);
@@ -93,6 +98,10 @@ serve(async (req) => {
 
     if (input.apiKey && !isEncrypted(input.apiKey)) {
       encryptedApiKey = await encrypt(input.apiKey, encryptionKey);
+    }
+
+    if (input.jwtPrivateKey && !isEncrypted(input.jwtPrivateKey)) {
+      encryptedJwtPrivateKey = await encrypt(input.jwtPrivateKey, encryptionKey);
     }
 
     // Use service role for database operations
@@ -131,6 +140,9 @@ serve(async (req) => {
       webhook_url: input.webhookUrl || null,
       environment: input.environment,
       is_active: input.isActive,
+      auth_method: input.authMethod ?? 'client_credentials',
+      jwt_kid: input.jwtKid || null,
+      jwt_private_key: encryptedJwtPrivateKey || null,
       updated_at: new Date().toISOString(),
     };
 

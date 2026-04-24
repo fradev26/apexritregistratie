@@ -48,6 +48,17 @@ const aankomstSchema = baseSchema.extend({
   aankomsttijdstip: z.string().min(1),
   aankomstpuntLengtegraad: z.number().min(-180).max(180),
   aankomstpuntBreedtegraad: z.number().min(-90).max(90),
+  // Optional completion fields — when supplied (e.g. offline-sync replay),
+  // we use them directly instead of relying solely on the rides DB row.
+  afstandKm: z.number().min(0).optional(),
+  kostprijsEur: z.number().min(0).optional(),
+  contractnummer: z.string().max(50).optional(),
+  contractant: z.string().max(255).optional(),
+  subregistratie: z.string().max(50).optional(),
+  // Optional vertrek-data fallback for offline-sync where the DB row may not exist
+  vertrektijdstip: z.string().min(1).optional(),
+  vertrekpuntLengtegraad: z.number().min(-180).max(180).optional(),
+  vertrekpuntBreedtegraad: z.number().min(-90).max(90).optional(),
 });
 
 const requestSchema = z.discriminatedUnion('status', [vertrekSchema, aankomstSchema]);
@@ -175,21 +186,25 @@ serve(async (req) => {
         vertrekLng: input.vertrekpuntLengtegraad,
       });
     } else {
-      // Fetch full ride from DB to get departure + afstand + kostprijs + contract data
-      if (!input.companyId) {
-        return new Response(
-          JSON.stringify({ error: 'companyId is verplicht voor aankomst-bericht' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+      // Fetch ride from DB if available; payload-supplied values take precedence so
+      // offline-sync replays still work when the row is missing.
+      let dbRide: any = null;
+      if (input.companyId) {
+        const { data } = await supabase
+          .from('rides')
+          .select('start_time, start_lat, start_lng, afstand_km, kostprijs_eur, contractnummer, contractant, subregistratie')
+          .eq('ritnummer', input.ritnummer)
+          .eq('company_id', input.companyId)
+          .maybeSingle();
+        dbRide = data;
       }
-      const { data: ride } = await supabase
-        .from('rides')
-        .select('start_time, start_lat, start_lng, afstand_km, kostprijs_eur, contractnummer, contractant, subregistratie')
-        .eq('ritnummer', input.ritnummer)
-        .eq('company_id', input.companyId)
-        .maybeSingle();
 
-      if (!ride || !ride.start_time || ride.start_lat == null || ride.start_lng == null) {
+      const inputAny = input as any;
+      const vertrektijdstip = (dbRide?.start_time as string | undefined) ?? inputAny.vertrektijdstip;
+      const vertrekLat = dbRide?.start_lat ?? inputAny.vertrekpuntBreedtegraad;
+      const vertrekLng = dbRide?.start_lng ?? inputAny.vertrekpuntLengtegraad;
+
+      if (!vertrektijdstip || vertrekLat == null || vertrekLng == null) {
         return new Response(
           JSON.stringify({
             error: 'Vertrekgegevens niet gevonden',
@@ -200,7 +215,10 @@ serve(async (req) => {
         );
       }
 
-      if (ride.afstand_km == null || ride.kostprijs_eur == null) {
+      const afstandKm = inputAny.afstandKm ?? (dbRide?.afstand_km != null ? Number(dbRide.afstand_km) : null);
+      const kostprijsEur = inputAny.kostprijsEur ?? (dbRide?.kostprijs_eur != null ? Number(dbRide.kostprijs_eur) : null);
+
+      if (afstandKm == null || kostprijsEur == null) {
         return new Response(
           JSON.stringify({
             error: 'Afstand of kostprijs ontbreekt',
@@ -217,17 +235,17 @@ serve(async (req) => {
         bedrijfsnaam: companyName,
         nummerplaat: input.nummerplaatVoertuig,
         bestuurderspasnummer: input.bestuurderspasnummer,
-        vertrektijdstip: ride.start_time as string,
-        vertrekLat: ride.start_lat as number,
-        vertrekLng: ride.start_lng as number,
+        vertrektijdstip,
+        vertrekLat,
+        vertrekLng,
         aankomsttijdstip: input.aankomsttijdstip,
         aankomstLat: input.aankomstpuntBreedtegraad,
         aankomstLng: input.aankomstpuntLengtegraad,
-        afstandKm: Number(ride.afstand_km),
-        kostprijsEur: Number(ride.kostprijs_eur),
-        contractnummer: ride.contractnummer,
-        contractant: ride.contractant,
-        subregistratie: ride.subregistratie,
+        afstandKm: Number(afstandKm),
+        kostprijsEur: Number(kostprijsEur),
+        contractnummer: inputAny.contractnummer ?? dbRide?.contractnummer,
+        contractant: inputAny.contractant ?? dbRide?.contractant,
+        subregistratie: inputAny.subregistratie ?? dbRide?.subregistratie,
       });
     }
 
