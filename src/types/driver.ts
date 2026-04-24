@@ -47,6 +47,12 @@ export interface ChironTaxiritRequest {
   kboNummerExploitant: string;
   // Required for chiron-proxy to find company-specific API credentials
   companyId?: string;
+  // Optional completion fields (used at aankomst, also for offline-sync where DB row may not exist)
+  afstandKm?: number;
+  kostprijsEur?: number;
+  contractnummer?: string;
+  contractant?: string;
+  subregistratie?: string;
 }
 
 export interface ChironResponse {

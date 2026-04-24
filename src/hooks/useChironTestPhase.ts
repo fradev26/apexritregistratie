@@ -148,7 +148,16 @@ export function useChironTestPhase(companyId: string | undefined) {
       });
 
       const rides = Array.from(rideMap.values());
-      const successfulMessages = testRides?.filter((r) => r.success).length || 0;
+      // Count UNIQUE (ritnummer, status) successful messages — retries on the same
+      // ritnummer/status combination must not be double-counted toward the 20-message threshold.
+      const seenSuccess = new Set<string>();
+      const successfulMessages = (testRides ?? []).reduce((acc: number, r: any) => {
+        if (!r.success) return acc;
+        const key = `${r.ritnummer}::${r.status}`;
+        if (seenSuccess.has(key)) return acc;
+        seenSuccess.add(key);
+        return acc + 1;
+      }, 0);
       // Legacy detectie: success-rijen zonder error_codes veld zijn van vóór de r3.0-conformiteit
       const hasLegacyData = !!testRides?.some(
         (r: any) => r.success === true && r.error_codes == null,
