@@ -42,6 +42,7 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
     companyId: config.companyId,
   });
   const { getCurrentPosition, isLoading: geoLoading, error: geoError } = useGeolocation();
+  const { start: startDistanceTracking, stop: stopDistanceTracking, reset: resetDistanceTracking, cumulativeKm: trackedKm } = useTripDistance();
   const isOnline = useOnlineStatus();
   const elapsedTime = useElapsedTime(activeTrip?.startTime || null);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
