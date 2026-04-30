@@ -167,6 +167,8 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
         },
         rideId,
       });
+      // Begin continuous distance tracking for this trip
+      startDistanceTracking();
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
       toast.success(isOffline ? t('driver.tripStartedOffline') : t('driver.tripStarted'));
     } else {
