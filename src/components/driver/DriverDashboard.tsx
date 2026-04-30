@@ -292,6 +292,8 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
       });
 
       endTrip();
+      stopDistanceTracking();
+      resetDistanceTracking();
       setPendingEndTrip(false);
       setCompletionContext(null);
       setShowConfirmationModal(true);
