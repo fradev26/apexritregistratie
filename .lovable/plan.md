@@ -1,68 +1,59 @@
-# Strikte completion-validatie + opkuis historische ritten
+# Automatische afstandberekening tijdens de rit
 
-## Achtergrond
+## Probleem
 
-Uit de analyse van Ionmobiliteitplus blijkt dat 10 live ritten in onze database als `chiron_status='aankomst'` met `is_error=false` staan, maar dat **`afstand_km` en `kostprijs_eur` NULL zijn**. Chiron heeft die aankomstberichten dus altijd geweigerd met **CH1108 (Afstand ontbreekt)** en **CH1109 (Kostprijs ontbreekt)** — vandaar 0 succesvolle aankomstberichten in het Chiron-portaal.
+Vandaag berekent de driver-app de afstand pas bij STOP, met **Haversine** tussen alleen het start- en eindpunt. Dat is vogelvluchtafstand → in de praktijk 20–40 % korter dan de werkelijke wegafstand. Daarom moet de chauffeur het veld vaak manueel corrigeren voor een geldig Chiron-aankomstbericht.
 
-De huidige `chiron-proxy` weigert vandaag aankomstpayloads zonder die velden, maar:
-1. De `TripCompletionModal` heeft `kostprijs="0.00"` als default — een driver kan onbedoeld een rit afsluiten met €0 zonder contract.
-2. Default `afstand` = GPS-Haversine-schatting (kan 0 zijn bij slecht signaal).
-3. Geen visuele blokkade bij lege velden voordat de gebruiker op "Bevestigen" drukt.
+## Oplossing
 
-## Wat dit plan oplevert
+**Continue GPS-tracking via `watchPosition`** tijdens een actieve rit. Bij elk nieuw GPS-punt wordt het Haversine-segment naar het vorige punt opgeteld. Bij STOP is de gecumuleerde afstand een realistische benadering van de afgelegde route — geen externe API, geen kost, werkt offline.
 
-1. **Driver flow blokkeert effectief** elke aankomst zonder geldige afstand én kostprijs.
-2. **Historische "fantoom-aankomsten" worden gewist** zodat de manager een schone testbatch kan opnieuw draaien.
+### Waarom geen routing-API?
 
----
+- Google/Mapbox routing kost geld per call en vereist een geldige API-key per klant.
+- Werkt niet offline → breekt de PWA-belofte.
+- Routing geeft de "kortste" of "snelste" route, niet noodzakelijk wat de chauffeur reëel reed.
+- Voor compliance volstaat een onderbouwde meting; Chiron eist geen exacte routing.
 
 ## Wijzigingen
 
-### 1. `src/components/driver/TripCompletionModal.tsx` — strikte validatie
+### 1. Nieuwe hook `src/hooks/useTripDistance.ts`
 
-- Default-waarde voor `afstand` = leeg veld als GPS-schatting 0 is (geen misleidende "0.000" tonen).
-- Default-waarde voor `kostprijs` = **leeg** (geen "0.00") zodat de driver het bewust moet invullen.
-- `handleConfirm` weigert met expliciete Chiron-foutcodes:
-  - leeg afstandveld → "Afstand is verplicht voor Chiron (CH1108)"
-  - leeg kostprijsveld → "Kostprijs is verplicht voor Chiron (CH1109)"
-  - `afstand <= 0` → "Afstand moet groter zijn dan 0 km"
-  - `kostprijs == 0` zonder contract → "Bij kostprijs €0 zijn contractnummer en contractant verplicht (CH1110)"
-- "Bevestigen"-knop blijft **disabled** tot beide velden iets bevatten (defense in depth).
+- Start `navigator.geolocation.watchPosition` met `enableHighAccuracy: true`.
+- Houdt `cumulativeKm` bij in state.
+- Filter ruis weg:
+  - negeer punten met `accuracy > 50 m` (slecht GPS-signaal)
+  - negeer segmenten < 5 m (jitter wanneer voertuig stilstaat)
+  - negeer segmenten met snelheid > 200 km/u (GPS-glitch)
+- Geeft `start()`, `stop()`, `cumulativeKm`, `lastPosition` terug.
+- Cleanup: `clearWatch` op unmount of `stop()`.
 
-### 2. Opkuis historische data Ionmobiliteitplus
+### 2. `src/components/driver/DriverDashboard.tsx`
 
-Via insert-tool uitvoeren:
+- Bij START van een rit: `useTripDistance.start()` aanroepen.
+- Bij STOP: gebruik `cumulativeKm` als `estimatedKm` in plaats van Haversine over alleen start↔eind.
+- Fallback: als watchPosition faalt of 0 km oplevert (bv. permissie geweigerd onderweg), val terug op de huidige Haversine-berekening.
 
-```sql
--- Wis 10 fantoom-aankomsten zonder afstand/kostprijs
-DELETE FROM rides
-WHERE company_id = '871f1f23-0019-4eac-8670-d517e875d878'
-  AND afstand_km IS NULL
-  AND kostprijs_eur IS NULL;
+### 3. `src/components/driver/TripCompletionModal.tsx`
 
--- Wis oude testritten (10 vertrek + 10 aankomst van 2026-04-19) zodat manager opnieuw kan testen
-DELETE FROM chiron_test_rides
-WHERE company_id = '871f1f23-0019-4eac-8670-d517e875d878';
+- Het afstand-veld wordt nu **vooraf ingevuld** met de getrackte waarde (al het geval).
+- Hint-tekst aanpassen: "Automatisch berekend via GPS-tracking ({n} km). Pas aan indien nodig."
+- Veld blijft bewerkbaar — chauffeur kan corrigeren bij omleiding/extra stops.
 
--- Reset testfase-vlag op credentials
-UPDATE company_api_credentials
-SET test_phase_completed_at = NULL
-WHERE company_id = '871f1f23-0019-4eac-8670-d517e875d878'
-  AND provider = 'chiron';
-```
+### 4. Performance & batterij
 
-### 3. Geen wijziging nodig in `chiron-proxy`
-
-Bevat al de `DISTANCE_OR_PRICE_MISSING`-guard. Server-side validatie blijft als laatste vangnet.
+- `watchPosition` met `maximumAge: 5000` (max 5 s oude positie hergebruiken) → balans tussen accuratesse en batterijgebruik.
+- Tracking stopt automatisch bij `endTrip()` of bij navigatie weg van de driver-pagina.
 
 ## Wat dit NIET doet
 
-- Geen wijziging aan de test-batch edge function (werkt al correct met afstand+kostprijs).
-- Geen retroactieve "alsnog naar Chiron sturen" voor de 10 gewiste ritten — die zijn historisch verloren en moeten door de manager met een nieuwe testbatch worden vervangen.
-- Geen wijziging aan i18n-keys — foutmeldingen blijven in NL omdat ze direct naar Chiron-foutcodes verwijzen (consistent met bestaande modal).
+- Geen kaartweergave of route-visualisatie (out of scope, focus op compliance).
+- Geen wijziging aan offline-sync of Chiron-payload structuur.
+- Geen wijziging aan validatie — afstand blijft verplicht en bewerkbaar.
+- De automatische **kostprijs** blijft handmatig (vereist tariefberekening per bedrijf, valt buiten Chiron-compliance scope per memory).
 
 ## Test na deploy
 
-1. Manager logt in → API-tab → "Genereer 10 testritten" → moet nu 10/10 succesvol tonen (vertrek + aankomst).
-2. Driver opent de PWA → start rit → tikt STOP → completion-modal kan **niet** worden bevestigd zonder afstand én kostprijs.
-3. Chiron-portaal van Ionmobiliteitplus toont na nieuwe testbatch: 10 vertrek + 10 aankomst succesvol.
+1. Start een rit, rij/loop ±1 km, stop → modal toont automatisch ±1 km in het veld.
+2. Permissie geweigerd → fallback Haversine wordt gebruikt, geen crash.
+3. Stilstaande rit (geen GPS-beweging) → `cumulativeKm = 0`, chauffeur moet manueel invullen.

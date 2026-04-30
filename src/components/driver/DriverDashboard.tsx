@@ -7,6 +7,7 @@ import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
 import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { useTripDistance } from '@/hooks/useTripDistance';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
@@ -41,6 +42,7 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
     companyId: config.companyId,
   });
   const { getCurrentPosition, isLoading: geoLoading, error: geoError } = useGeolocation();
+  const { start: startDistanceTracking, stop: stopDistanceTracking, reset: resetDistanceTracking, cumulativeKm: trackedKm } = useTripDistance();
   const isOnline = useOnlineStatus();
   const elapsedTime = useElapsedTime(activeTrip?.startTime || null);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
@@ -165,6 +167,8 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
         },
         rideId,
       });
+      // Begin continuous distance tracking for this trip
+      startDistanceTracking();
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
       toast.success(isOffline ? t('driver.tripStartedOffline') : t('driver.tripStarted'));
     } else {
@@ -186,8 +190,10 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
       }
     }
 
-    // Bereken estimate via Haversine
-    const estimatedKm = activeTrip.startLocation
+    // Prefer continuously-tracked distance (realistic route length).
+    // Fall back to Haversine start↔end if tracking yielded nothing
+    // (permission denied mid-trip, very short trip, app reload, etc.)
+    const haversineKm = activeTrip.startLocation
       ? calculateDistance(
           activeTrip.startLocation.latitude,
           activeTrip.startLocation.longitude,
@@ -195,6 +201,7 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
           position.longitude,
         )
       : 0;
+    const estimatedKm = trackedKm > 0 ? Math.round(trackedKm * 1000) / 1000 : haversineKm;
 
     setCompletionContext({ position, estimatedKm });
     setShowCompletionModal(true);
@@ -285,6 +292,8 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
       });
 
       endTrip();
+      stopDistanceTracking();
+      resetDistanceTracking();
       setPendingEndTrip(false);
       setCompletionContext(null);
       setShowConfirmationModal(true);
@@ -317,6 +326,8 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
     }
 
     endTrip();
+    stopDistanceTracking();
+    resetDistanceTracking();
     setShowCancelDialog(false);
     toast.success(t('driver.tripCancelled'));
   };
