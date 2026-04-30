@@ -1,180 +1,68 @@
+# Strikte completion-validatie + opkuis historische ritten
 
-# Deel 1 — Overzicht: hoe de Chiron-API integratie werkt
+## Achtergrond
 
-## 1. Componenten
+Uit de analyse van Ionmobiliteitplus blijkt dat 10 live ritten in onze database als `chiron_status='aankomst'` met `is_error=false` staan, maar dat **`afstand_km` en `kostprijs_eur` NULL zijn**. Chiron heeft die aankomstberichten dus altijd geweigerd met **CH1108 (Afstand ontbreekt)** en **CH1109 (Kostprijs ontbreekt)** — vandaar 0 succesvolle aankomstberichten in het Chiron-portaal.
 
-```text
-Driver App (PWA)                        Manager Dashboard
-   |                                       |
-   | trip start/stop + completion-modal    | onboarding · API-tab · testfase
-   v                                       v
-+---------------------+              +--------------------------+
-| chiron-proxy        | <----------- | chiron-test-batch        |
-| (live taxiritten)   |              | chiron-test-ride         |
-+---------------------+              | validate-api-credentials |
-   |        |                        +--------------------------+
-   |        |                                |
-   |        v                                v
-   |   shared/chiron-payload.ts (builders + validator + response-parser)
-   |   shared/chiron-oauth.ts   (Client Credentials + RS256 JWT-assertion + token cache)
-   |   shared/chiron-error-codes.ts (CH11xx/CH12xx → NL)
-   v
-Chiron Vlaanderen API   (acceptatie:  mow-acc.api.vlaanderen.be / productie: mow.api.vlaanderen.be)
-   ^
-   |
-   +-- response { message, fouten[] }  → success ALLEEN als HTTP 2xx EN fouten[].length === 0
-```
+De huidige `chiron-proxy` weigert vandaag aankomstpayloads zonder die velden, maar:
+1. De `TripCompletionModal` heeft `kostprijs="0.00"` als default — een driver kan onbedoeld een rit afsluiten met €0 zonder contract.
+2. Default `afstand` = GPS-Haversine-schatting (kan 0 zijn bij slecht signaal).
+3. Geen visuele blokkade bij lege velden voordat de gebruiker op "Bevestigen" drukt.
 
-## 2. Data-flow per rit (live)
+## Wat dit plan oplevert
 
-1. Driver drukt **START** → DB-insert in `rides` (status=`vertrek`, GPS+tijdstip).
-2. `chiron-proxy` bouwt `vertrek`-payload → OAuth-token op (cached per `companyId+env+method`) → POST.
-3. Driver drukt **STOP** → `TripCompletionModal` vraagt `afstand_km` + `kostprijs_eur` (+ optioneel contract/subregistratie).
-4. `rides`-row wordt geüpdatet (trigger `validate_ride_chiron_rules` blokkeert contract⊕subregistratie en eist contract bij €0).
-5. `chiron-proxy` bouwt `aankomst`-payload met DB-data, fallback naar payload-velden voor offline-sync.
-6. Pre-submit `validateChironPayload` controleert: ISO-UTC, geo-range, decimal precision, contract/subregistratie exclusie, contract bij €0.
-7. POST → `parseChironResponse` checkt `fouten[]`. Bij fout → `rides.is_error = true`, `manager_note = "Chiron afgewezen: …"`.
-
-## 3. Testfase (verplicht voor productie-toegang)
-
-- 5 ritten = 10 berichten (5× vertrek + 5× aankomst).
-- `chiron-test-batch` doet alles in één call → schrijft `chiron_test_rides` rows met `success`, `error_codes[]`, `chiron_response`.
-- `useChironTestPhase` telt **unieke** `(ritnummer, status)` succesvolle berichten via een `Set`.
-- Bij 10/10 → manager kan switchen naar productie via `ProductionCredentialsForm` (Client Credentials of JWT RS256 met PEM + `kid`).
-
-## 4. Authenticatie
-
-- **Client Credentials**: `Basic base64(client_id:secret)` + `grant_type=client_credentials`.
-- **JWT Assertion (RS256)**: header `{kid,alg:RS256,typ:JWT}`, payload `{sub,iss,aud,jti,iat,exp≤iat+20m}`, body `client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer`.
-- Geheimen versleuteld opgeslagen in `company_api_credentials` (AES-256-GCM via `encrypt-credentials`).
-- Tokens gecached in-memory in elke edge function-instance.
-
-## 5. Wat de huidige admin-pagina toont (`MonitoringTab` → `ApiInsightsTab`)
-
-Beperkt: 4 KPI's, 100 laatste ritten globaal, 50 mislukte testritten met JSON-dump. **Niet per klant filterbaar, geen acties, geen logboek per rit, geen retry, geen credential-overzicht.**
+1. **Driver flow blokkeert effectief** elke aankomst zonder geldige afstand én kostprijs.
+2. **Historische "fantoom-aankomsten" worden gewist** zodat de manager een schone testbatch kan opnieuw draaien.
 
 ---
 
-# Deel 2 — Plan: nieuw "API Compliance & Toezicht" centrum
+## Wijzigingen
 
-## Doel
+### 1. `src/components/driver/TripCompletionModal.tsx` — strikte validatie
 
-Eén pagina waar admin kan:
-1. Per klant zien hoe de API ervoor staat (env, testfase, foutratio, laatste 24u).
-2. Inzoomen op één klant: credentials inzien/aanpassen, testfase resetten, ruwe Chiron-responses doorzoeken.
-3. Een **doorzoekbaar foutlogboek** raadplegen (ritten + testritten gecombineerd, gefilterd op CH-code/bedrijf/datum).
-4. Ingrijpen: rit als 'opgelost' markeren, testfase resetten, credentials deactiveren, retry forceren.
+- Default-waarde voor `afstand` = leeg veld als GPS-schatting 0 is (geen misleidende "0.000" tonen).
+- Default-waarde voor `kostprijs` = **leeg** (geen "0.00") zodat de driver het bewust moet invullen.
+- `handleConfirm` weigert met expliciete Chiron-foutcodes:
+  - leeg afstandveld → "Afstand is verplicht voor Chiron (CH1108)"
+  - leeg kostprijsveld → "Kostprijs is verplicht voor Chiron (CH1109)"
+  - `afstand <= 0` → "Afstand moet groter zijn dan 0 km"
+  - `kostprijs == 0` zonder contract → "Bij kostprijs €0 zijn contractnummer en contractant verplicht (CH1110)"
+- "Bevestigen"-knop blijft **disabled** tot beide velden iets bevatten (defense in depth).
 
-## Schermstructuur
+### 2. Opkuis historische data Ionmobiliteitplus
 
-```text
-Admin → Monitoring → "API Compliance" (vervangt huidige "API Insights")
-├── KPI-strip       (vandaag · 7d · openstaande fouten · klanten met fouten)
-├── Tabs:
-│   ├── Klanten     (overzichtstabel — primaire view)
-│   ├── Foutlogboek (alle Chiron-fouten doorzoekbaar/filterbaar)
-│   └── Testritten  (ruwe testrit-historiek, ook geslaagde)
-└── Detail-drawer   (opent rechts bij klant-klik)
-```
-
-### Tab "Klanten" — kerntabel
-
-Kolommen per bedrijf met Chiron-credentials:
-
-| Bedrijf | Env | Auth | Testfase | Ritten 24u | Fouten 7d | Laatste fout | Acties |
-|---|---|---|---|---|---|---|---|
-| Taxi ABC | Prod | JWT | 10/10 ✅ | 42 | 2 | CH1108 (3u geleden) | [Detail] [Reset] |
-
-Filters: zoeken op naam/KBO, env (test/prod), "alleen met fouten 7d", "testfase incompleet".
-
-### Detail-drawer (klant)
-
-Vier secties in één paneel (rechts uitschuivend):
-
-1. **Credentials**
-   - Env, auth_method, client_id (gemaskeerd, copy), `jwt_kid`, laatste update.
-   - Acties: deactiveren (`is_active=false`), reset testfase, "Open in onboarding-preview" (bestaande `AdminCompanyOnboardingView`).
-   - Knop **"Test verbinding"** → roept `validate-api-credentials` aan en toont resultaat.
-
-2. **Testfase-status**
-   - Hergebruikt `ChironTestPhaseSection` (al uitgebreid met `error_codes`).
-   - Toont **unieke** `(ritnummer,status)`-progress (zelfde logica als `useChironTestPhase`, nu ook in `useAdminChironTestPhase`).
-
-3. **Recente ritten** (laatste 50 voor deze klant)
-   - Tabel met ritnummer, chauffeur, status-badge, CH-codes, `manager_note`.
-   - Klik → JSON-detail van laatste Chiron-response.
-   - Acties per rij: "Markeer opgelost" (`is_error=false`, `manager_note` clear).
-
-4. **Foutlogboek (klant-scope)**
-   - Aggregaat per CH-code: hoe vaak voorkomt CH1108 deze maand bij dit bedrijf?
-   - Snelle drill-down naar betrokken ritten.
-
-### Tab "Foutlogboek" — globaal
-
-Doorzoekbare unified view (UNION over `rides` met `is_error` én `chiron_test_rides` met `success=false`).
-
-Kolommen: tijd, bedrijf, bron (live/test), ritnummer, CH-codes (badges), foutboodschap (NL via `chiron-error-codes.ts`), expand → ruwe response.
-
-Filters:
-- Datumbereik (preset: 24u/7d/30d/custom).
-- Bedrijf (combobox).
-- CH-code (multi-select uit `CHIRON_ERROR_CODES`).
-- Bron: live ritten / testritten / beide.
-- Vrij zoekveld op ritnummer.
-
-Per rij actie: "Open klantdetail" → drawer.
-
-### Tab "Testritten"
-
-Volledige historiek (ook geslaagde, niet enkel mislukte zoals nu): bedrijf-filter, status-filter, tijdlijn-weergave per ritnummer (vertrek → aankomst koppeling visueel).
-
-## Backend-wijzigingen (klein)
-
-Geen schema-migratie nodig. Wel één nieuwe **read-only RPC** `get_admin_api_overview()` (security definer, `platform_admin`-check) die per company aggregaten teruggeeft:
+Via insert-tool uitvoeren:
 
 ```sql
-RETURN TABLE (
-  company_id uuid, company_name text, kbo text,
-  environment text, auth_method text,
-  test_total int, test_success_unique int, test_completed_at timestamptz,
-  rides_24h int, errors_7d int,
-  last_error_at timestamptz, last_error_codes text[]
-);
+-- Wis 10 fantoom-aankomsten zonder afstand/kostprijs
+DELETE FROM rides
+WHERE company_id = '871f1f23-0019-4eac-8670-d517e875d878'
+  AND afstand_km IS NULL
+  AND kostprijs_eur IS NULL;
+
+-- Wis oude testritten (10 vertrek + 10 aankomst van 2026-04-19) zodat manager opnieuw kan testen
+DELETE FROM chiron_test_rides
+WHERE company_id = '871f1f23-0019-4eac-8670-d517e875d878';
+
+-- Reset testfase-vlag op credentials
+UPDATE company_api_credentials
+SET test_phase_completed_at = NULL
+WHERE company_id = '871f1f23-0019-4eac-8670-d517e875d878'
+  AND provider = 'chiron';
 ```
 
-Reden: vermijdt N+1 queries vanuit de admin-tab.
+### 3. Geen wijziging nodig in `chiron-proxy`
 
-Eén nieuwe edge-action: in `validate-api-credentials` accepteren we al `companyId` — we voegen een admin-bypass toe (`platform_admin` mag andermans creds testen zonder ze te decrypten op de client).
+Bevat al de `DISTANCE_OR_PRICE_MISSING`-guard. Server-side validatie blijft als laatste vangnet.
 
-## Frontend-bestanden
+## Wat dit NIET doet
 
-| Status | Bestand |
-|---|---|
-| **Nieuw** | `src/components/admin/tabs/api-compliance/ApiComplianceTab.tsx` (root, vervangt `ApiInsightsTab`) |
-| **Nieuw** | `src/components/admin/tabs/api-compliance/CompaniesOverviewTable.tsx` |
-| **Nieuw** | `src/components/admin/tabs/api-compliance/CompanyApiDrawer.tsx` |
-| **Nieuw** | `src/components/admin/tabs/api-compliance/ErrorLogTable.tsx` |
-| **Nieuw** | `src/components/admin/tabs/api-compliance/TestRidesTable.tsx` |
-| **Nieuw** | `src/hooks/useAdminApiOverview.ts` (RPC + react-query) |
-| **Nieuw** | `src/hooks/useAdminChironErrorLog.ts` (filters + paginatie) |
-| **Edit** | `src/components/admin/tabs/MonitoringTab.tsx` — vervang `<ApiInsightsTab />` door `<ApiComplianceTab />`, hernoem tab-label naar "API Compliance". |
-| **Edit** | `src/hooks/useAdminChironTestPhase.ts` — voeg unique-counting toe (zelfde logica als manager-side hook). |
-| **Behoud** | `ApiInsightsTab.tsx` blijft een tijdje als `_legacy/` voor referentie, dan verwijderen. |
+- Geen wijziging aan de test-batch edge function (werkt al correct met afstand+kostprijs).
+- Geen retroactieve "alsnog naar Chiron sturen" voor de 10 gewiste ritten — die zijn historisch verloren en moeten door de manager met een nieuwe testbatch worden vervangen.
+- Geen wijziging aan i18n-keys — foutmeldingen blijven in NL omdat ze direct naar Chiron-foutcodes verwijzen (consistent met bestaande modal).
 
-## Migratie-volgorde (uitvoeringsstappen)
+## Test na deploy
 
-1. Migratie: nieuwe RPC `get_admin_api_overview()`.
-2. Hooks: `useAdminApiOverview`, `useAdminChironErrorLog`.
-3. Component-skelet `ApiComplianceTab` met 3 tabs (Klanten/Foutlogboek/Testritten).
-4. `CompaniesOverviewTable` + `CompanyApiDrawer` (hergebruikt `ChironTestPhaseSection`).
-5. `ErrorLogTable` met filters + CH-code-badges + JSON-expand.
-6. `TestRidesTable` (vereenvoudigde versie van bestaande tabel).
-7. `MonitoringTab` koppelt nieuwe component, oude `ApiInsightsTab` verwijderen.
-8. Testen: admin-account met 1 klant met fouten → drawer + filters + acties.
-
-## Aannames
-
-- "Test verbinding" via `validate-api-credentials` is acceptabel (geen aparte ping-endpoint nodig — Chiron heeft `/chiron/hello` maar OAuth-validatie is voldoende bewijs).
-- We tonen **geen** ontsleutelde `client_secret`/`jwt_private_key` in de UI — enkel masking + "vervangen" via de bestaande encryptie-flow.
-- Geen realtime-subscriptions: 30s react-query-refetch volstaat voor admin-monitoring.
-- "Markeer opgelost" hergebruikt bestaande `is_error`-toggle (geen nieuw veld).
+1. Manager logt in → API-tab → "Genereer 10 testritten" → moet nu 10/10 succesvol tonen (vertrek + aankomst).
+2. Driver opent de PWA → start rit → tikt STOP → completion-modal kan **niet** worden bevestigd zonder afstand én kostprijs.
+3. Chiron-portaal van Ionmobiliteitplus toont na nieuwe testbatch: 10 vertrek + 10 aankomst succesvol.
