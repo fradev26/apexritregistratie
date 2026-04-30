@@ -1,59 +1,59 @@
-# Automatische afstandberekening tijdens de rit
+## Doel
+Maak het kostprijsveld in de driver-app gebruiksvriendelijk en foutbestendig. Zet het afstandsveld op read-only zodat de GPS-waarde niet per ongeluk wordt overschreven.
 
-## Probleem
+## Wijzigingen — `src/components/driver/TripCompletionModal.tsx`
 
-Vandaag berekent de driver-app de afstand pas bij STOP, met **Haversine** tussen alleen het start- en eindpunt. Dat is vogelvluchtafstand → in de praktijk 20–40 % korter dan de werkelijke wegafstand. Daarom moet de chauffeur het veld vaak manueel corrigeren voor een geldig Chiron-aankomstbericht.
+### 1. Afstand → read-only
+- Veld krijgt `readOnly` + visueel disabled stijl (`bg-muted cursor-not-allowed`).
+- Wijzig naar `type="text"` zodat de waarde altijd met komma getoond wordt (bv. `12,345`).
+- Helptekst: "Automatisch berekend via GPS — niet aanpasbaar".
+- Als `estimatedDistanceKm === 0`: toon waarschuwing "GPS-tracking niet beschikbaar — neem contact op met manager" en blokkeer submit.
 
-## Oplossing
+### 2. Kostprijs → robuuste vrije invoer
+Vervang `type="number"` door `type="text"` met `inputMode="decimal"` (mobiele numpad mét komma).
 
-**Continue GPS-tracking via `watchPosition`** tijdens een actieve rit. Bij elk nieuw GPS-punt wordt het Haversine-segment naar het vorige punt opgeteld. Bij STOP is de gecumuleerde afstand een realistische benadering van de afgelegde route — geen externe API, geen kost, werkt offline.
+**`sanitizePriceInput(raw)` helper:**
+- Strip alle tekens behalve cijfers, `,`, `.`
+- Reduceer meerdere opeenvolgende scheidingstekens tot één (`10..50` → `10.50`, `10,,50` → `10,50`)
+- Sta maximaal één scheidingsteken toe (extra wordt gestript)
+- Kap af op max 2 decimalen
+- Lege invoer blijft leeg — geen automatische herinvulling
 
-### Waarom geen routing-API?
+**`parsePrice(value)` helper:**
+- Trim, vervang `,` met `.`
+- Lege string → `null`
+- `parseFloat`, return `null` bij `NaN`
 
-- Google/Mapbox routing kost geld per call en vereist een geldige API-key per klant.
-- Werkt niet offline → breekt de PWA-belofte.
-- Routing geeft de "kortste" of "snelste" route, niet noodzakelijk wat de chauffeur reëel reed.
-- Voor compliance volstaat een onderbouwde meting; Chiron eist geen exacte routing.
+**`formatPriceOnBlur(value)` helper:**
+- Geldige waarde → 2 decimalen met komma (`10,5` → `10,50`, `0` → `0,00`)
+- Lege invoer blijft leeg
+- Ongeldige invoer blijft staan + validatiefout
 
-## Wijzigingen
+### 3. State & handlers
+- `onChange` → `sanitizePriceInput`
+- `onBlur` → `formatPriceOnBlur`
+- `canSubmit` → niet-lege afstand + geldige `parsePrice` resultaat ≥ 0
+- `handleConfirm` gebruikt `parsePrice` (gestandaardiseerd float met punt) voor de Chiron-payload
 
-### 1. Nieuwe hook `src/hooks/useTripDistance.ts`
+### 4. Validatiefouten
+Inline onder het veld, bovenop bestaande Chiron-codes (CH1108/1109/1110):
+- "Voer een geldig bedrag in"
+- "Bedrag moet 0 of meer zijn"
 
-- Start `navigator.geolocation.watchPosition` met `enableHighAccuracy: true`.
-- Houdt `cumulativeKm` bij in state.
-- Filter ruis weg:
-  - negeer punten met `accuracy > 50 m` (slecht GPS-signaal)
-  - negeer segmenten < 5 m (jitter wanneer voertuig stilstaat)
-  - negeer segmenten met snelheid > 200 km/u (GPS-glitch)
-- Geeft `start()`, `stop()`, `cumulativeKm`, `lastPosition` terug.
-- Cleanup: `clearWatch` op unmount of `stop()`.
+### 5. Edge cases gedekt
+| Invoer | Na sanitize | Na blur | Parsed |
+|---|---|---|---|
+| `""` | `""` | `""` | `null` (blokt submit) |
+| `"0"` | `"0"` | `"0,00"` | `0` |
+| `"10,50"` | `"10,50"` | `"10,50"` | `10.5` |
+| `"10.50"` | `"10.50"` | `"10,50"` | `10.5` |
+| `"10..50"` | `"10.50"` | `"10,50"` | `10.5` |
+| `"10,,50"` | `"10,50"` | `"10,50"` | `10.5` |
+| `"abc12,5x"` | `"12,5"` | `"12,50"` | `12.5` |
+| `"10,555"` | `"10,55"` | `"10,55"` | `10.55` |
+| `"10000,50"` | `"10000,50"` | `"10000,50"` | `10000.5` |
 
-### 2. `src/components/driver/DriverDashboard.tsx`
+## Bestanden
+- **Edit**: `src/components/driver/TripCompletionModal.tsx`
 
-- Bij START van een rit: `useTripDistance.start()` aanroepen.
-- Bij STOP: gebruik `cumulativeKm` als `estimatedKm` in plaats van Haversine over alleen start↔eind.
-- Fallback: als watchPosition faalt of 0 km oplevert (bv. permissie geweigerd onderweg), val terug op de huidige Haversine-berekening.
-
-### 3. `src/components/driver/TripCompletionModal.tsx`
-
-- Het afstand-veld wordt nu **vooraf ingevuld** met de getrackte waarde (al het geval).
-- Hint-tekst aanpassen: "Automatisch berekend via GPS-tracking ({n} km). Pas aan indien nodig."
-- Veld blijft bewerkbaar — chauffeur kan corrigeren bij omleiding/extra stops.
-
-### 4. Performance & batterij
-
-- `watchPosition` met `maximumAge: 5000` (max 5 s oude positie hergebruiken) → balans tussen accuratesse en batterijgebruik.
-- Tracking stopt automatisch bij `endTrip()` of bij navigatie weg van de driver-pagina.
-
-## Wat dit NIET doet
-
-- Geen kaartweergave of route-visualisatie (out of scope, focus op compliance).
-- Geen wijziging aan offline-sync of Chiron-payload structuur.
-- Geen wijziging aan validatie — afstand blijft verplicht en bewerkbaar.
-- De automatische **kostprijs** blijft handmatig (vereist tariefberekening per bedrijf, valt buiten Chiron-compliance scope per memory).
-
-## Test na deploy
-
-1. Start een rit, rij/loop ±1 km, stop → modal toont automatisch ±1 km in het veld.
-2. Permissie geweigerd → fallback Haversine wordt gebruikt, geen crash.
-3. Stilstaande rit (geen GPS-beweging) → `cumulativeKm = 0`, chauffeur moet manueel invullen.
+Geen database-, edge function- of i18n-wijzigingen. Chiron-payload blijft float met punt.
