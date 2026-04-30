@@ -102,13 +102,17 @@ export function TripCompletionModal({
               step="0.001"
               min="0"
               inputMode="decimal"
+              required
+              placeholder="Verplicht"
               value={afstand}
               onChange={(e) => setAfstand(e.target.value)}
               className="text-lg h-12"
             />
-            <p className="text-xs text-muted-foreground">
-              GPS-schatting: {estimatedDistanceKm.toFixed(3)} km
-            </p>
+            {estimatedDistanceKm > 0 && (
+              <p className="text-xs text-muted-foreground">
+                GPS-schatting: {estimatedDistanceKm.toFixed(3)} km
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -121,6 +125,8 @@ export function TripCompletionModal({
               step="0.01"
               min="0"
               inputMode="decimal"
+              required
+              placeholder="Verplicht (0 = contractrit)"
               value={kostprijs}
               onChange={(e) => setKostprijs(e.target.value)}
               className="text-lg h-12"
