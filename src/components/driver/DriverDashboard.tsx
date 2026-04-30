@@ -326,6 +326,8 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
     }
 
     endTrip();
+    stopDistanceTracking();
+    resetDistanceTracking();
     setShowCancelDialog(false);
     toast.success(t('driver.tripCancelled'));
   };
