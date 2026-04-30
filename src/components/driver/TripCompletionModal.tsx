@@ -35,30 +35,44 @@ export function TripCompletionModal({
   estimatedDistanceKm,
 }: TripCompletionModalProps) {
   const { t } = useTranslation();
-  const [afstand, setAfstand] = useState(estimatedDistanceKm.toFixed(3));
-  const [kostprijs, setKostprijs] = useState('0.00');
+  const [afstand, setAfstand] = useState(estimatedDistanceKm > 0 ? estimatedDistanceKm.toFixed(3) : '');
+  const [kostprijs, setKostprijs] = useState('');
   const [isContract, setIsContract] = useState(false);
   const [contractnummer, setContractnummer] = useState('');
   const [contractant, setContractant] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const handleConfirm = () => {
-    const km = parseFloat(afstand.replace(',', '.'));
-    const eur = parseFloat(kostprijs.replace(',', '.'));
+  const trimmedAfstand = afstand.trim();
+  const trimmedKostprijs = kostprijs.trim();
+  const canSubmit = trimmedAfstand !== '' && trimmedKostprijs !== '';
 
-    if (isNaN(km) || km < 0) {
-      setError('Afstand moet een geldig getal zijn');
+  const handleConfirm = () => {
+    if (!trimmedAfstand) {
+      setError('Afstand is verplicht voor Chiron (CH1108)');
+      return;
+    }
+    if (!trimmedKostprijs) {
+      setError('Kostprijs is verplicht voor Chiron (CH1109)');
+      return;
+    }
+
+    const km = parseFloat(trimmedAfstand.replace(',', '.'));
+    const eur = parseFloat(trimmedKostprijs.replace(',', '.'));
+
+    if (isNaN(km) || km <= 0) {
+      setError('Afstand moet groter zijn dan 0 km');
       return;
     }
     if (isNaN(eur) || eur < 0) {
-      setError('Kostprijs moet een geldig getal zijn');
+      setError('Kostprijs moet 0 of meer zijn');
       return;
     }
     if ((isContract || eur === 0) && (!contractnummer.trim() || !contractant.trim())) {
-      setError('Bij contractrit (of kostprijs €0) zijn contractnummer en contractant verplicht');
+      setError('Bij contractrit (of kostprijs €0) zijn contractnummer en contractant verplicht (CH1110)');
       return;
     }
 
+    setError(null);
     onConfirm({
       afstandKm: km,
       kostprijsEur: eur,
