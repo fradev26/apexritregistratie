@@ -173,7 +173,7 @@ export function TripCompletionModal({
           <Button variant="outline" onClick={onClose}>
             Annuleren
           </Button>
-          <Button onClick={handleConfirm} className="flex-1">
+          <Button onClick={handleConfirm} className="flex-1" disabled={!canSubmit}>
             Bevestigen & versturen
           </Button>
         </DialogFooter>
