@@ -7,6 +7,7 @@ import { NoVehicleScreen } from '@/components/driver/NoVehicleScreen';
 import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { useTripDistance } from '@/hooks/useTripDistance';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useElapsedTime } from '@/hooks/useElapsedTime';
 import { sendChironRequest, generateRitnummer, syncPendingTrips } from '@/lib/chironApi';
