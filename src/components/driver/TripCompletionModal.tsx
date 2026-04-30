@@ -110,7 +110,7 @@ export function TripCompletionModal({
             />
             {estimatedDistanceKm > 0 && (
               <p className="text-xs text-muted-foreground">
-                GPS-schatting: {estimatedDistanceKm.toFixed(3)} km
+                Automatisch berekend via GPS-tracking ({estimatedDistanceKm.toFixed(3)} km). Pas aan indien nodig.
               </p>
             )}
           </div>
