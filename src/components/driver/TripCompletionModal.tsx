@@ -28,6 +28,61 @@ interface TripCompletionModalProps {
   estimatedDistanceKm: number;
 }
 
+/**
+ * Sanitizes raw price input: keeps only digits + one separator, max 2 decimals.
+ * Never auto-fills — empty stays empty.
+ */
+function sanitizePriceInput(raw: string): string {
+  if (!raw) return '';
+  // Strip everything except digits, comma, dot
+  let v = raw.replace(/[^\d.,]/g, '');
+  if (v === '') return '';
+
+  // Find first separator, strip all subsequent separators
+  const firstSepMatch = v.match(/[.,]/);
+  if (firstSepMatch) {
+    const sep = firstSepMatch[0];
+    const idx = firstSepMatch.index!;
+    const intPart = v.slice(0, idx).replace(/[.,]/g, '');
+    const decPart = v.slice(idx + 1).replace(/[.,]/g, '');
+    v = intPart + sep + decPart.slice(0, 2); // max 2 decimals
+  }
+
+  return v;
+}
+
+/**
+ * Parses sanitized price string to number. Empty/invalid → null.
+ */
+function parsePrice(value: string): number | null {
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+  const normalized = trimmed.replace(',', '.');
+  // A trailing separator (e.g. "10,") should not be considered fully valid yet
+  if (normalized.endsWith('.')) {
+    const n = parseFloat(normalized);
+    return isNaN(n) ? null : n;
+  }
+  const n = parseFloat(normalized);
+  return isNaN(n) ? null : n;
+}
+
+/**
+ * Formats a sanitized price string to display form with comma + 2 decimals.
+ * Empty stays empty.
+ */
+function formatPriceOnBlur(value: string): string {
+  if (value.trim() === '') return '';
+  const n = parsePrice(value);
+  if (n === null) return value; // leave invalid as-is so error shows
+  return n.toFixed(2).replace('.', ',');
+}
+
+function formatDistanceDisplay(km: number): string {
+  if (!km || km <= 0) return '';
+  return km.toFixed(3).replace('.', ',');
+}
+
 export function TripCompletionModal({
   open,
   onClose,
@@ -35,49 +90,57 @@ export function TripCompletionModal({
   estimatedDistanceKm,
 }: TripCompletionModalProps) {
   const { t } = useTranslation();
-  const [afstand, setAfstand] = useState(estimatedDistanceKm > 0 ? estimatedDistanceKm.toFixed(3) : '');
   const [kostprijs, setKostprijs] = useState('');
   const [isContract, setIsContract] = useState(false);
   const [contractnummer, setContractnummer] = useState('');
   const [contractant, setContractant] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const trimmedAfstand = afstand.trim();
+  const distanceAvailable = estimatedDistanceKm > 0;
+  const distanceDisplay = formatDistanceDisplay(estimatedDistanceKm);
+
   const trimmedKostprijs = kostprijs.trim();
-  const canSubmit = trimmedAfstand !== '' && trimmedKostprijs !== '';
+  const parsedPrice = parsePrice(trimmedKostprijs);
+  const priceValid = parsedPrice !== null && parsedPrice >= 0;
+  const canSubmit = distanceAvailable && trimmedKostprijs !== '' && priceValid;
+
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setKostprijs(sanitizePriceInput(e.target.value));
+    if (error) setError(null);
+  };
+
+  const handlePriceBlur = () => {
+    setKostprijs((prev) => formatPriceOnBlur(prev));
+  };
 
   const handleConfirm = () => {
-    if (!trimmedAfstand) {
-      setError('Afstand is verplicht voor Chiron (CH1108)');
+    if (!distanceAvailable) {
+      setError('GPS-tracking niet beschikbaar — neem contact op met uw manager');
       return;
     }
-    if (!trimmedKostprijs) {
+    if (trimmedKostprijs === '') {
       setError('Kostprijs is verplicht voor Chiron (CH1109)');
       return;
     }
-
-    const km = parseFloat(trimmedAfstand.replace(',', '.'));
-    const eur = parseFloat(trimmedKostprijs.replace(',', '.'));
-
-    if (isNaN(km) || km <= 0) {
-      setError('Afstand moet groter zijn dan 0 km');
+    if (parsedPrice === null) {
+      setError('Voer een geldig bedrag in');
       return;
     }
-    if (isNaN(eur) || eur < 0) {
-      setError('Kostprijs moet 0 of meer zijn');
+    if (parsedPrice < 0) {
+      setError('Bedrag moet 0 of meer zijn');
       return;
     }
-    if ((isContract || eur === 0) && (!contractnummer.trim() || !contractant.trim())) {
+    if ((isContract || parsedPrice === 0) && (!contractnummer.trim() || !contractant.trim())) {
       setError('Bij contractrit (of kostprijs €0) zijn contractnummer en contractant verplicht (CH1110)');
       return;
     }
 
     setError(null);
     onConfirm({
-      afstandKm: km,
-      kostprijsEur: eur,
-      contractnummer: isContract || eur === 0 ? contractnummer.trim() : undefined,
-      contractant: isContract || eur === 0 ? contractant.trim() : undefined,
+      afstandKm: estimatedDistanceKm,
+      kostprijsEur: parsedPrice,
+      contractnummer: isContract || parsedPrice === 0 ? contractnummer.trim() : undefined,
+      contractant: isContract || parsedPrice === 0 ? contractant.trim() : undefined,
     });
   };
 
@@ -87,7 +150,7 @@ export function TripCompletionModal({
         <DialogHeader>
           <DialogTitle>Rit afronden</DialogTitle>
           <DialogDescription>
-            Vul afstand en kostprijs in. Deze gegevens zijn verplicht voor Chiron.
+            Vul de kostprijs in. De afstand is automatisch via GPS berekend.
           </DialogDescription>
         </DialogHeader>
 
@@ -98,21 +161,19 @@ export function TripCompletionModal({
             </Label>
             <Input
               id="afstand"
-              type="number"
-              step="0.001"
-              min="0"
-              inputMode="decimal"
-              required
-              placeholder="Verplicht"
-              value={afstand}
-              onChange={(e) => setAfstand(e.target.value)}
-              className="text-lg h-12"
+              type="text"
+              inputMode="none"
+              readOnly
+              tabIndex={-1}
+              value={distanceAvailable ? distanceDisplay : ''}
+              placeholder={distanceAvailable ? '' : 'Niet beschikbaar'}
+              className="text-lg h-12 bg-muted cursor-not-allowed"
             />
-            {estimatedDistanceKm > 0 && (
-              <p className="text-xs text-muted-foreground">
-                Automatisch berekend via GPS-tracking ({estimatedDistanceKm.toFixed(3)} km). Pas aan indien nodig.
-              </p>
-            )}
+            <p className="text-xs text-muted-foreground">
+              {distanceAvailable
+                ? 'Automatisch berekend via GPS — niet aanpasbaar.'
+                : 'GPS-tracking niet beschikbaar. Neem contact op met uw manager.'}
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -121,16 +182,19 @@ export function TripCompletionModal({
             </Label>
             <Input
               id="kostprijs"
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
               inputMode="decimal"
+              autoComplete="off"
               required
               placeholder="Verplicht (0 = contractrit)"
               value={kostprijs}
-              onChange={(e) => setKostprijs(e.target.value)}
+              onChange={handlePriceChange}
+              onBlur={handlePriceBlur}
               className="text-lg h-12"
             />
+            <p className="text-xs text-muted-foreground">
+              Komma of punt toegestaan, max 2 decimalen (bv. 10,50 of 10.50).
+            </p>
           </div>
 
           <div className="flex items-center justify-between rounded-lg border p-3">
@@ -141,7 +205,7 @@ export function TripCompletionModal({
             <Switch id="contract" checked={isContract} onCheckedChange={setIsContract} />
           </div>
 
-          {(isContract || parseFloat(kostprijs.replace(',', '.')) === 0) && (
+          {(isContract || parsedPrice === 0) && (
             <div className="space-y-3 rounded-lg bg-muted/40 p-3">
               <div className="space-y-2">
                 <Label htmlFor="contractnummer">Contractnummer</Label>
