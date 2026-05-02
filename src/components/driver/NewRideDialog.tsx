@@ -49,6 +49,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateRitnummer } from "@/lib/chironApi";
 import { useCompanyPricing } from "@/hooks/useCompanyPricing";
 import { calculateRidePrice, formatEuro } from "@/lib/pricing";
+import { parsePriceInput } from "@/lib/priceInput";
+import { PriceInput } from "@/components/ui/price-input";
 import type { DriverConfig } from "@/types/driver";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -154,7 +156,17 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   }, [submitting, pickupAddress]);
 
   const handleSubmit = async () => {
-    const priceNum = priceEur ? parseFloat(priceEur.replace(",", ".")) : null;
+    let priceNum: number | null = null;
+    if (priceEur.trim()) {
+      const parsedPrice = parsePriceInput(priceEur);
+      if (!parsedPrice.ok) {
+        toast.error(t("common.price.invalidFormat"));
+        return;
+      }
+      priceNum = parsedPrice.value;
+      // Reflect normalisatie in UI ("12,5" → "12.50")
+      if (parsedPrice.formatted !== priceEur) setPriceEur(parsedPrice.formatted);
+    }
     const parsed = schema.safeParse({
       pickup_address: pickupAddress,
       dropoff_address: dropoffAddress,
@@ -294,15 +306,10 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
               <Euro className="h-4 w-4" />
               {t("driver.newRide.ridePrice")}
             </Label>
-            <Input
+            <PriceInput
               id="price"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0"
               value={priceEur}
-              onChange={(e) => setPriceEur(e.target.value)}
-              placeholder="0.00"
+              onChange={setPriceEur}
               className="text-lg font-semibold"
             />
             {suggestedPrice > 0 && (

@@ -26,6 +26,10 @@ import {
 import type { PaymentMethod } from "@/lib/rideStateMachine";
 import { useCompanyPricing } from "@/hooks/useCompanyPricing";
 import { calculateRidePrice, formatEuro } from "@/lib/pricing";
+import { parsePriceInput } from "@/lib/priceInput";
+import { PriceInput } from "@/components/ui/price-input";
+import { useTranslation as _u } from "react-i18next"; // type-only avoid; existing import already imports useTranslation
+import { toast } from "sonner";
 
 export interface RideCompletionInput {
   priceEur: number;
