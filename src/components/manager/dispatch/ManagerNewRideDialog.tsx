@@ -38,6 +38,8 @@ import { Search, ChevronDown, Hand, User, Circle, AlertCircle } from "lucide-rea
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomers } from "@/hooks/useCustomers";
 import { useDriverSuggestions, type DriverSuggestion } from "@/hooks/useManagerDispatch";
+import { useCompanyPricing } from "@/hooks/useCompanyPricing";
+import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
 import { toast } from "sonner";
