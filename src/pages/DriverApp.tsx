@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { DriverLoginScreen } from '@/components/driver/DriverLoginScreen';
-import { DriverDashboard } from '@/components/driver/DriverDashboard';
+import { DispatchDashboard } from '@/components/driver/DispatchDashboard';
 import { NoApiConnectionScreen } from '@/components/driver/NoApiConnectionScreen';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
