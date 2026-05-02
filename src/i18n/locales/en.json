@@ -930,7 +930,16 @@
       "time": "Time",
       "passengers": "Passengers",
       "notes": "Notes",
-      "notesPlaceholder": "E.g. flight number, extra info..."
+      "notesPlaceholder": "E.g. flight number, extra info...",
+      "routeCalculating": "Calculating route…",
+      "routeUnavailable": "Route unavailable",
+      "routeSummary": "{{km}} km · {{min}} min",
+      "routeRequired": "Select valid addresses before creating a ride",
+      "addressSelectFromList": "Pick an address from the suggestions",
+      "noResults": "No results",
+      "priceAutoCalculated": "Auto-calculated ({{amount}} €)",
+      "priceManualOverride": "Manually overridden",
+      "suggestedFromTariffs": "Suggested from tariffs: {{amount}} €"
     },
     "rideStatus": {
       "draft": "Draft",

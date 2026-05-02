@@ -930,7 +930,16 @@
       "time": "Heure",
       "passengers": "Passagers",
       "notes": "Notes",
-      "notesPlaceholder": "Ex. numéro de vol, info supplémentaire..."
+      "notesPlaceholder": "Ex. numéro de vol, info supplémentaire...",
+      "routeCalculating": "Calcul de l'itinéraire…",
+      "routeUnavailable": "Itinéraire indisponible",
+      "routeSummary": "{{km}} km · {{min}} min",
+      "routeRequired": "Sélectionnez des adresses valides avant de créer une course",
+      "addressSelectFromList": "Choisissez une adresse parmi les suggestions",
+      "noResults": "Aucun résultat",
+      "priceAutoCalculated": "Calculé automatiquement ({{amount}} €)",
+      "priceManualOverride": "Modifié manuellement",
+      "suggestedFromTariffs": "Suggéré selon les tarifs : {{amount}} €"
     },
     "rideStatus": {
       "draft": "Brouillon",
