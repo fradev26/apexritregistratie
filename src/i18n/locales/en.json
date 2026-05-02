@@ -292,28 +292,20 @@
     "driverLogin": "Driver App"
   },
   "footer": {
-    "ctaTitle": "Ready to get started?",
-    "registerNow": "Register now",
+    "ctaTitle": "Ready to become compliant?",
+    "registerNow": "Start your trial",
     "contactUs": "Contact us",
-    "belgianCompany": "A Belgian company",
-    "contact": "Contact",
-    "terms": "Terms & Conditions",
+    "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
     "cookies": "Cookie Policy",
+    "cookiePrefs": "Cookie preferences",
+    "copyright": "All rights reserved",
+    "contact": "Contact",
     "sla": "SLA",
     "dpa": "Data Processing Agreement",
-    "status": "Status",
-    "chiron": "Chiron Legislation",
-    "cookiePrefs": "Cookie preferences",
-    "copyright": "All rights reserved.",
-    "knowledgeBase": "Resources",
-    "blogLinks": {
-      "legislation": "Chiron Legislation",
-      "automation": "Automatic Registration",
-      "fines": "Avoid Fines",
-      "compliance": "Compliance Flanders",
-      "viewAll": "All articles →"
-    }
+    "status": "System Status",
+    "belgianCompany": "Belgian company",
+    "chiron": "Chiron Legislation"
   },
   "inspection": {
     "title": "What happens during an inspection?",
@@ -660,22 +652,6 @@
       "noEmail": "Didn't receive an email? Check your spam folder or contact us."
     }
   },
-  "footer": {
-    "ctaTitle": "Ready to become compliant?",
-    "registerNow": "Start your trial",
-    "contactUs": "Contact us",
-    "terms": "Terms and Conditions",
-    "privacy": "Privacy Policy",
-    "cookies": "Cookie Policy",
-    "cookiePrefs": "Cookie preferences",
-    "copyright": "All rights reserved",
-    "contact": "Contact",
-    "sla": "SLA",
-    "dpa": "Data Processing Agreement",
-    "status": "System Status",
-    "belgianCompany": "Belgian company",
-    "chiron": "Chiron Legislation"
-  },
   "contact": {
     "title": "Contact us",
     "subtitle": "Have questions about APEX Tracker or our services? We're happy to help.",
@@ -819,7 +795,7 @@
     "noVehicleDesc": "Contact your company manager",
     "gpsActive": "GPS active",
     "gpsInactive": "GPS not available",
-    "offline": "Offline mode",
+    "offline": "OFFLINE",
     "syncing": "Syncing...",
     "tripNumber": "Trip number",
     "duration": "Duration",
@@ -833,7 +809,6 @@
     "tripStartedOffline": "Trip started (saved offline)",
     "tripStartError": "Could not start trip",
     "databaseError": "Database unavailable. Please check your internet connection.",
-    "tripEnded": "Trip ended",
     "tripEndedOffline": "Trip ended (saved offline)",
     "tripEndError": "Could not end trip",
     "tripsSynced": "{{count}} trip(s) synchronized",
@@ -896,6 +871,46 @@
       "time": "Time",
       "sentToChiron": "✓ Successfully sent to Chiron",
       "close": "Close"
+    },
+    "online": "ONLINE",
+    "goOnline": "Go online",
+    "goOffline": "Go offline",
+    "tapToGoOnline": "Tap to go online",
+    "tapToGoOffline": "Tap to go offline",
+    "myRides": "My rides",
+    "openRides": "Open rides",
+    "noMyRides": "No active rides. Go online to receive rides.",
+    "noPoolRides": "No open rides available.",
+    "newRide": "New ride",
+    "newRideComingSoon": "Creating new rides is coming soon.",
+    "rideStatus": {
+      "draft": "Draft",
+      "assigned": "Assigned",
+      "started": "On the way",
+      "arrived": "Arrived",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "actions": {
+      "claim": "Claim",
+      "start": "Start",
+      "complete": "Finish",
+      "cancel": "Cancel"
+    },
+    "payment": {
+      "cash": "Cash",
+      "card": "Card",
+      "contract": "Contract",
+      "app": "App"
+    },
+    "completion": {
+      "title": "Finish ride",
+      "description": "Enter the price and payment method to send the ride to Chiron.",
+      "price": "Price (€)",
+      "paymentMethod": "Payment method",
+      "contractNumber": "Contract number",
+      "contractParty": "Contract party",
+      "distance": "Distance (km)"
     }
   },
   "manager": {
@@ -1363,21 +1378,21 @@
       "sendArrivalFor": "Send the arrival message for ride",
       "sendDeparture": "Send Test Departure",
       "sendArrival": "Send Test Arrival",
-       "clickToStart": "Click the button above to automatically run through the test phase.",
-       "testDataPreview": "Test Data Preview",
-       "licensePlate": "License Plate",
-       "driverLicense": "Driver License",
-       "missingAssets": "Vehicle and Driver Required",
-       "progress": {
-         "title": "Progress",
-         "autoTestRunning": "Automatic test running...",
-         "messagesSuccess": "{{success}}/{{total}} messages successful",
-         "sendingRides": "10 test rides are being sent to the Chiron TEST environment...",
-         "testRides": "Test Rides",
-         "departure": "Departure",
-         "arrival": "Arrival",
-         "noRidesYet": "No test rides sent yet. Click the button above to start."
-       }
+      "clickToStart": "Click the button above to automatically run through the test phase.",
+      "testDataPreview": "Test Data Preview",
+      "licensePlate": "License Plate",
+      "driverLicense": "Driver License",
+      "missingAssets": "Vehicle and Driver Required",
+      "progress": {
+        "title": "Progress",
+        "autoTestRunning": "Automatic test running...",
+        "messagesSuccess": "{{success}}/{{total}} messages successful",
+        "sendingRides": "10 test rides are being sent to the Chiron TEST environment...",
+        "testRides": "Test Rides",
+        "departure": "Departure",
+        "arrival": "Arrival",
+        "noRidesYet": "No test rides sent yet. Click the button above to start."
+      }
     },
     "production": {
       "title": "Step 3: Production Credentials",
@@ -2111,13 +2126,19 @@
     "minRead": "min read",
     "readMore": "Read more",
     "backToOverview": "Back to overview",
-    "toc": { "title": "In this article" },
+    "toc": {
+      "title": "In this article"
+    },
     "sections": {
       "featured": "Featured articles",
       "allArticles": "All articles"
     },
-    "related": { "title": "Related articles" },
-    "relatedPages": { "title": "Related pages" },
+    "related": {
+      "title": "Related articles"
+    },
+    "relatedPages": {
+      "title": "Related pages"
+    },
     "cta": {
       "title": "Ready to start with automatic Chiron registration?",
       "subtitle": "Try APEX Tracker free for 7 days. No payment details required.",
@@ -2134,52 +2155,107 @@
       "chironWetgeving": {
         "title": "Chiron Legislation 2024: Everything You Need to Know",
         "description": "Complete guide on Flemish Chiron legislation for taxi companies. Obligations, sanctions and how to stay compliant.",
-        "toc": { "whatIs": "What is Chiron?", "legalFramework": "Legal framework", "obligations": "Obligations", "sanctions": "Sanctions", "solution": "The solution" }
+        "toc": {
+          "whatIs": "What is Chiron?",
+          "legalFramework": "Legal framework",
+          "obligations": "Obligations",
+          "sanctions": "Sanctions",
+          "solution": "The solution"
+        }
       },
       "automatischeRitregistratie": {
         "title": "7 Benefits of Automatic Trip Registration",
         "description": "Discover why automatic Chiron registration saves time, eliminates errors and protects your business.",
-        "toc": { "comparison": "Manual vs. Automatic", "benefit1": "Time savings", "benefit2": "100% Compliance", "benefit3": "Offline mode", "conclusion": "Conclusion" }
+        "toc": {
+          "comparison": "Manual vs. Automatic",
+          "benefit1": "Time savings",
+          "benefit2": "100% Compliance",
+          "benefit3": "Offline mode",
+          "conclusion": "Conclusion"
+        }
       },
       "boetesVermijden": {
         "title": "Avoiding Chiron Fines: Complete Guide",
         "description": "Learn what fines exist for Chiron violations and how to avoid them with the right approach.",
-        "toc": { "overview": "Fines overview", "commonViolations": "Common violations", "prevention": "Prevention", "inspection": "During an inspection", "solution": "The solution" }
+        "toc": {
+          "overview": "Fines overview",
+          "commonViolations": "Common violations",
+          "prevention": "Prevention",
+          "inspection": "During an inspection",
+          "solution": "The solution"
+        }
       },
       "fleetManagement": {
         "title": "Fleet Management Tips for Taxi Companies",
         "description": "Practical tips for efficient fleet management: centralize information, automate processes and train your team.",
-        "toc": { "challenges": "Challenges", "tip1": "Centralize information", "tip2": "Automate", "tip3": "Training", "conclusion": "Conclusion" }
+        "toc": {
+          "challenges": "Challenges",
+          "tip1": "Centralize information",
+          "tip2": "Automate",
+          "tip3": "Training",
+          "conclusion": "Conclusion"
+        }
       },
       "apiIntegratie": {
         "title": "Chiron API Integration: Technical Guide",
         "description": "Technical guide for developers: authentication, endpoints, error handling and best practices.",
-        "toc": { "whatIsApi": "What is the API?", "chironApi": "Trip registration", "implementation": "Implementation", "errorHandling": "Error handling", "bestPractices": "Best practices" }
+        "toc": {
+          "whatIsApi": "What is the API?",
+          "chironApi": "Trip registration",
+          "implementation": "Implementation",
+          "errorHandling": "Error handling",
+          "bestPractices": "Best practices"
+        }
       },
       "complianceVlaanderen": {
         "title": "Taxi Compliance Flanders: Checklist",
         "description": "Complete checklist for Flemish taxi companies: all requirements for operators, drivers and vehicles.",
-        "toc": { "overview": "Overview", "checklist": "Checklist", "documents": "Documents", "tips": "Tips" }
+        "toc": {
+          "overview": "Overview",
+          "checklist": "Checklist",
+          "documents": "Documents",
+          "tips": "Tips"
+        }
       },
       "veelgemaakteFouten": {
         "title": "10 Common Chiron Registration Mistakes",
         "description": "Avoid these common mistakes that lead to fines and compliance issues.",
-        "toc": { "error1": "Entering afterwards", "error2": "Wrong credentials", "error3": "No offline strategy", "error4": "Incomplete data", "error5": "No monitoring" }
+        "toc": {
+          "error1": "Entering afterwards",
+          "error2": "Wrong credentials",
+          "error3": "No offline strategy",
+          "error4": "Incomplete data",
+          "error5": "No monitoring"
+        }
       },
       "bestPractices": {
         "title": "Trip Registration Best Practices",
         "description": "Practical tips for drivers and managers to correctly register every trip.",
-        "toc": { "forDrivers": "For drivers", "forManagers": "For managers", "dailyRoutine": "Daily routine" }
+        "toc": {
+          "forDrivers": "For drivers",
+          "forManagers": "For managers",
+          "dailyRoutine": "Daily routine"
+        }
       },
       "controleVoorbereiden": {
         "title": "Chiron Inspection: How to Prepare?",
         "description": "Everything you need to know about taxi inspections: preparation, procedure and what to do afterwards.",
-        "toc": { "whatToExpect": "What to expect", "preparation": "Preparation", "during": "During inspection", "after": "After the inspection" }
+        "toc": {
+          "whatToExpect": "What to expect",
+          "preparation": "Preparation",
+          "during": "During inspection",
+          "after": "After the inspection"
+        }
       },
       "digitalisering": {
         "title": "Digitizing Your Taxi Company",
         "description": "From paper to software: step-by-step guide to modernize your taxi company and make it more efficient.",
-        "toc": { "why": "Why digitize?", "steps": "Steps", "benefits": "Benefits", "getStarted": "Getting started" }
+        "toc": {
+          "why": "Why digitize?",
+          "steps": "Steps",
+          "benefits": "Benefits",
+          "getStarted": "Getting started"
+        }
       }
     }
   },
