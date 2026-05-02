@@ -3,7 +3,7 @@
  * Vraagt prijs + betaalmethode + (optioneel) contract-info.
  * Gebruikt door DispatchDashboard via useRideActions.complete().
  */
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
