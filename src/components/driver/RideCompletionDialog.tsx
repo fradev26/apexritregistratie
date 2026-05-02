@@ -28,7 +28,6 @@ import { useCompanyPricing } from "@/hooks/useCompanyPricing";
 import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import { parsePriceInput } from "@/lib/priceInput";
 import { PriceInput } from "@/components/ui/price-input";
-import { useTranslation as _u } from "react-i18next"; // type-only avoid; existing import already imports useTranslation
 import { toast } from "sonner";
 
 export interface RideCompletionInput {
@@ -83,15 +82,29 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, co
   }, [pricing, estimatedKm, startedAt]);
 
   const handleSubmit = async () => {
-    const price = parseFloat(priceEur.replace(",", "."));
-    if (isNaN(price) || price < 0) return;
+    const parsedPrice = parsePriceInput(priceEur);
+    if (!parsedPrice.ok) {
+      toast.error(t("common.price.invalidFormat"));
+      return;
+    }
+    if (parsedPrice.formatted !== priceEur) setPriceEur(parsedPrice.formatted);
+    let kmNum: number | undefined;
+    if (afstandKm.trim()) {
+      const parsedKm = parsePriceInput(afstandKm);
+      if (!parsedKm.ok) {
+        toast.error(t("common.price.invalidFormat"));
+        return;
+      }
+      kmNum = parsedKm.value;
+      if (parsedKm.formatted !== afstandKm) setAfstandKm(parsedKm.formatted);
+    }
     setSubmitting(true);
     const ok = await onConfirm({
-      priceEur: price,
+      priceEur: parsedPrice.value,
       paymentMethod,
       contractnummer: paymentMethod === "contract" ? contractnummer || undefined : undefined,
       contractant: paymentMethod === "contract" ? contractant || undefined : undefined,
-      afstandKm: afstandKm ? parseFloat(afstandKm.replace(",", ".")) : undefined,
+      afstandKm: kmNum,
     });
     setSubmitting(false);
     if (ok) onClose();
@@ -108,15 +121,11 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, co
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="price">{t("driver.completion.price")}</Label>
-            <Input
+            <PriceInput
               id="price"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0"
               value={priceEur}
-              onChange={(e) => setPriceEur(e.target.value)}
-              placeholder="0.00"
+              onChange={setPriceEur}
+              required
               autoFocus
             />
           </div>

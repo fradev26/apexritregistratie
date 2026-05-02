@@ -40,6 +40,8 @@ import { useCustomers } from "@/hooks/useCustomers";
 import { useDriverSuggestions, type DriverSuggestion } from "@/hooks/useManagerDispatch";
 import { useCompanyPricing } from "@/hooks/useCompanyPricing";
 import { calculateRidePrice, formatEuro } from "@/lib/pricing";
+import { parsePriceInput } from "@/lib/priceInput";
+import { PriceInput } from "@/components/ui/price-input";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
 import { toast } from "sonner";
