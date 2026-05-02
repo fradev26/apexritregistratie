@@ -999,7 +999,8 @@
         "assignments": "Assignments",
         "api": "API Connection",
         "settings": "Settings",
-        "dispatch": "Dispatch"
+        "dispatch": "Dispatch",
+        "customers": "Customers"
       },
       "skipToContent": "Skip to main content",
       "fleet": "Fleet"

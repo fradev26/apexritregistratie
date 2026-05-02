@@ -999,7 +999,8 @@
         "assignments": "Affectations",
         "api": "Connexion API",
         "settings": "Paramètres",
-        "dispatch": "Dispatch"
+        "dispatch": "Dispatch",
+        "customers": "Clients"
       },
       "skipToContent": "Aller au contenu principal",
       "fleet": "Flotte"
