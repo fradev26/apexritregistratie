@@ -918,7 +918,13 @@
       "dropoffPlaceholderShort": "Où aller ?",
       "locating": "Localisation...",
       "geoNotSupported": "Localisation non prise en charge sur cet appareil",
-      "geoFailed": "Impossible de déterminer la position"
+      "geoFailed": "Impossible de déterminer la position",
+      "minimal": "Minimal",
+      "date": "Date",
+      "time": "Heure",
+      "passengers": "Passagers",
+      "notes": "Notes",
+      "notesPlaceholder": "Ex. numéro de vol, info supplémentaire..."
     },
     "rideStatus": {
       "draft": "Brouillon",
