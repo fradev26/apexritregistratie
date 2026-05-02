@@ -1,5 +1,11 @@
 {
   "common": {
+    "price": {
+      "invalidFormat": "Invalid price format. Use e.g. 12.50 or 12,50",
+      "negative": "Price cannot be negative",
+      "tooLarge": "Price is too high",
+      "required": "Please enter a price"
+    },
     "loading": "Loading...",
     "save": "Save",
     "saving": "Saving...",
