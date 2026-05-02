@@ -249,6 +249,40 @@ serve(async (req) => {
       });
     }
 
+    // ============= IDEMPOTENCY CHECK =============
+    // Als er al een succesvolle call bestaat voor (company_id, ritnummer, direction),
+    // retourneer cached success zonder Chiron opnieuw te bellen.
+    if (input.companyId) {
+      const { data: prior } = await supabase
+        .from('chiron_api_calls')
+        .select('response_body, http_status, created_at')
+        .eq('company_id', input.companyId)
+        .eq('ritnummer', input.ritnummer)
+        .eq('direction', input.status)
+        .eq('success', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (prior) {
+        console.log('[chiron-proxy] Idempotent hit:', {
+          ritnummer: input.ritnummer,
+          direction: input.status,
+          originalAt: prior.created_at,
+        });
+        return new Response(
+          JSON.stringify({
+            ...(typeof prior.response_body === 'object' && prior.response_body !== null
+              ? prior.response_body
+              : { success: true }),
+            idempotent: true,
+            originallyProcessedAt: prior.created_at,
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+    }
+
     // Pre-submit validation
     const validation = validateChironPayload(payload);
     if (!validation.valid) {
