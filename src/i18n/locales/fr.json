@@ -998,7 +998,8 @@
         "vehicles": "Véhicules",
         "assignments": "Affectations",
         "api": "Connexion API",
-        "settings": "Paramètres"
+        "settings": "Paramètres",
+        "dispatch": "Dispatch"
       },
       "skipToContent": "Aller au contenu principal",
       "fleet": "Flotte"
@@ -1603,6 +1604,50 @@
       "activatedDemo": "Abonnement activé (mode démo)",
       "checkoutOpened": "Paiement Stripe ouvert dans un nouvel onglet",
       "checkoutError": "Impossible de démarrer le paiement. Veuillez réessayer."
+    },
+    "dispatch": {
+      "title": "Dispatch",
+      "subtitle": "Gérez les courses en direct et assignez les chauffeurs",
+      "newRide": "Nouvelle course",
+      "newRideTitle": "Créer une nouvelle course",
+      "newRideDescription": "Renseignez le client, l'itinéraire et l'assignation. Le chauffeur démarre la course.",
+      "customer": "Client",
+      "routeAndTime": "Itinéraire & heure",
+      "assignment": "Assignation",
+      "assignDriver": "Assigner un chauffeur",
+      "toPool": "Vers le pool",
+      "poolHint": "La course va dans le pool sans chauffeur. Les chauffeurs en ligne peuvent la prendre.",
+      "advanced": "Options avancées",
+      "vehicle": "Véhicule",
+      "vehiclePlaceholder": "Sélectionner un véhicule (optionnel)",
+      "priceUpfront": "Prix à l'avance (€)",
+      "createRide": "Créer la course",
+      "assignedToDriver": "Course assignée au chauffeur",
+      "sentToPool": "Course envoyée au pool",
+      "cancelled": "Course annulée",
+      "cancelTitle": "Annuler la course ?",
+      "cancelDescription": "La course #{{ritnummer}} sera annulée. Cette action est irréversible.",
+      "noActiveRides": "Aucune course active.",
+      "allRides": "Toutes",
+      "liveDrivers": "Chauffeurs en ligne",
+      "noOnlineDrivers": "Aucun chauffeur en ligne.",
+      "poolPanel": "Pool",
+      "poolEmpty": "Le pool est vide.",
+      "noDrivers": "Aucun chauffeur disponible.",
+      "noVehicle": "Aucun véhicule",
+      "busy": "Occupé",
+      "free": "Libre",
+      "inPool": "Dans le pool",
+      "customerCreateFailed": "Échec de création du client",
+      "col": {
+        "ritnummer": "Course",
+        "customer": "Client",
+        "route": "Itinéraire",
+        "driver": "Chauffeur",
+        "pickupTime": "Heure de prise",
+        "status": "Statut",
+        "actions": "Actions"
+      }
     }
   },
   "pagination": {
