@@ -803,7 +803,9 @@ export type Database = {
           date_of_birth: string | null
           email: string
           id: string
+          is_online: boolean
           name: string
+          online_since: string | null
           status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
           user_id: string | null
@@ -815,7 +817,9 @@ export type Database = {
           date_of_birth?: string | null
           email: string
           id?: string
+          is_online?: boolean
           name: string
+          online_since?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
           user_id?: string | null
@@ -827,7 +831,9 @@ export type Database = {
           date_of_birth?: string | null
           email?: string
           id?: string
+          is_online?: boolean
           name?: string
+          online_since?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
           user_id?: string | null
