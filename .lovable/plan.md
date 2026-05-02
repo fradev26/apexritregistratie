@@ -1,148 +1,158 @@
+# Optie A — Dispatch Platform Migratie
 
-# Gap-analyse & Migratievoorstel — Driver App
+Volledige product-pivot van compliance-tool naar dispatch-platform. Op basis van keuzes:
+- **Hybride invoer**: manager én chauffeur kunnen ritten aanmaken
+- **CRM klantentabel**: herbruikbaar klantenbestand per bedrijf
+- **Chiron auto** bij `started` + `completed`
+- **Backfill placeholders** voor bestaande rides
 
-Dit is een **onderzoeksdocument**, geen bouwopdracht. Doel: helder maken wat de voorgestelde prompt vraagt, hoe dat zich verhoudt tot het bestaande APEX product, en welke route het meest verstandig is. Geen code, geen DB-wijzigingen.
+Geschatte scope: **4–6 weken**, opgesplitst in 6 fases. Elke fase is op zichzelf werkend en deploybaar.
 
 ---
 
-## 1. Wat doet de driver app vandaag?
+## Strategische impact (lees dit eerst)
 
-- **Eén-knops meter**: chauffeur drukt START bij vertrek, STOP bij aankomst. Geen lijst van vooraf toegewezen ritten.
-- **Ritnummer wordt ter plekke gegenereerd** (`generateRitnummer`) — niet vooraf gepland.
-- **Chiron is de hoofdfunctie**: elke START/STOP triggert een `vertrek`/`aankomst` POST naar MOW (Vlaamse overheid), met `chiron-proxy` edge function.
-- **Voltooiingsmodal** vraagt afstand, kostprijs, contractnummer/contractant — Chiron-verplichte velden, géén UI voor klant/pickup/dropoff/betaalmethode.
-- **Offline**: requests worden in `localStorage` gequeued en vanzelf verstuurd via `syncPendingTrips`.
-- **Realtime audit**: `chiron_api_calls` tabel + `validate_ride_status_consistency` trigger (recent toegevoegd).
-- **Strikte memory-rule**: *"No revenue or distance calculations in UI"* — APEX positioneert zich expliciet als compliance-tool, niet als dispatch/fleet-management.
+1. **Memory `minimalist-compliance-focus` vervalt** — prijs/afstand/klant komen prominent in UI.
+2. **Sales-positionering** ("alleen Chiron compliance", lage prijs) is niet langer accuraat. Pricing-pagina, blog-artikelen, landing copy moeten herzien — *apart traject*.
+3. **Bestaande klanten** (ionmobiliteitplus, …) zien plots een dispatch-app. Communicatie + opt-in nodig vóór live.
+4. **Chiron blijft wettelijk verplicht** — volledige `chiron_api_calls` audit en `validate_ride_status_consistency` trigger blijven.
+5. **GDPR**: klantgegevens (naam/tel/adres) opslaan vereist DPA-update en privacy-pagina aanpassing — *apart traject*.
 
-## 2. Wat vraagt de prompt?
+---
 
-Een **ride-dispatch app** (Uber/taxi-bestelling-stijl):
-- Vooraf geplande ritten met klant, pickup, dropoff, prijs, betaalmethode
-- Statussen `assigned → started → arrived → completed → cancelled`
-- Tabs Vandaag/Geplande/Voltooid + ritdetail-pagina
-- Bottom-nav met "Verdiensten" tab
-- Externe navigatie deeplinks (Waze/Google Maps)
-- State machine, retry-deeplink, IndexedDB queue, Zustand
-- Generieke "ride event" sync (Chiron-style maar niet Chiron-specifiek)
+## Fase 1 — Datamodel & RLS (week 1)
 
-## 3. Conflict-matrix
+**Nieuwe tabel `customers`**: `id, company_id, name, phone, email, default_pickup_address, default_dropoff_address, notes, created_by, timestamps`. RLS: managers + drivers van eigen company kunnen lezen; managers kunnen muteren, drivers kunnen INSERT met `created_by=self`.
 
+**Uitbreiding `rides`**:
+- `customer_id` (uuid, nullable, FK customers)
+- `pickup_address`, `pickup_lat`, `pickup_lng`
+- `dropoff_address`, `dropoff_lat`, `dropoff_lng`
+- `scheduled_pickup_time` (timestamptz)
+- `price_eur` (numeric)
+- `payment_method` (enum: cash | card | invoice | app)
+- `ride_status` (enum: assigned | started | arrived | completed | cancelled)
+- `created_by_role` (enum: manager | driver)
+- `assigned_at`, `arrived_at` (timestamptz)
+
+`ride_status` is de nieuwe state-machine kolom. `chiron_status` blijft als compliance-spiegel — twee kolommen, twee verantwoordelijkheden.
+
+**State-machine trigger**: `assigned → started → arrived → completed`, `cancelled` vanaf elke non-terminal state. Reject illegale transities op DB-niveau.
+
+**Backfill**:
 ```text
-Onderwerp                  | Huidig APEX                       | Prompt                             | Conflict?
----------------------------+-----------------------------------+------------------------------------+----------
-Wie maakt de rit?          | Chauffeur ad-hoc                  | Vooraf gepland (manager/dispatch)  | JA — kern
-Klantgegevens in UI        | Niet aanwezig                     | Verplicht (naam, tel, adres)       | JA
-Prijs/betaalmethode in UI  | Verboden door memory-rule         | Verplicht                          | JA
-"Verdiensten" tab          | Verboden door memory-rule         | Verplicht                          | JA
-Status-model               | vertrek/aankomst/geannuleerd      | assigned/started/arrived/completed | JA — naming
-Chiron als externe API     | Hardcoded, hoofdfunctie           | "generieke ride-event sync"        | Deels
-State machine              | Impliciet (booleans + chiron_status)| Expliciet centraal bestand        | Nee — pure win
-formatLocalISOString       | Niet aanwezig (gebruikt toISOString)| Verplicht                         | Nee — pure win
-Retry-deeplink             | Niet aanwezig                     | Verplicht                          | Nee — pure win
-IndexedDB queue            | localStorage queue                | IndexedDB                          | Nee — upgrade
-Zustand                    | useState + custom hooks           | Zustand                            | Nee — refactor
-ride_event_log audit       | chiron_api_calls (al bestaat)     | ride_event_log                     | Naming overlap
-Bottom navigation 4 tabs   | Geen (full-screen meter)          | 4 tabs                             | JA — UX-kern
+ride_status = afgeleid uit chiron_status (vertrek=started, aankomst=completed, geannuleerd=cancelled)
+pickup_address = dropoff_address = 'Onbekend (legacy)'
+price_eur = COALESCE(kostprijs_eur, 0)
+payment_method = 'cash'
+created_by_role = 'driver'
 ```
 
-**Vier conflicten zijn product-strategisch, niet technisch.** Ze raken de positionering "minimalist Chiron compliance" die in `mem://strategy/minimalist-compliance-focus` is vastgelegd.
+**RLS uitbreiding `rides`**: managers krijgen INSERT-recht (vandaag alleen UPDATE).
 
-## 4. Drie strategische opties
+---
 
-### Optie A — Volledig dispatch-model (volg prompt 1-op-1)
+## Fase 2 — Service-layer & state machine (week 1-2)
 
-Wat: nieuwe tabellen (`customers`, klant/adres/prijs op `rides`), manager moet ritten plannen, chauffeur werkt vanuit queue. APEX wordt een dispatch-platform.
+Geen UI, pure logic. Voorkomt rommel in fase 3+.
 
-- **Voor**: voldoet aan prompt; aantrekkelijker voor grotere taxibedrijven
-- **Tegen**: 
-  - Botst met huidige positionering en pricing (compliance-only, lage prijs)
-  - Manager dashboard heeft nu géén "rit plannen"-flow → maand werk
-  - Chiron-flow moet behouden blijven (wettelijk) → twee parallelle datamodellen
-  - Memory `minimalist-compliance-focus` moet vervallen
-- **Geschatte scope**: 4–6 weken werk
+- `src/lib/timeUtils.ts` — `formatLocalISOString(date)`, `enforceStartBeforeEnd(start, end)`. Vervangt alle `.toISOString()` in driver-flow.
+- `src/lib/rideStateMachine.ts` — `canTransition(from, to)`, `getAllowedActions(status)`.
+- `src/services/rides.ts` — `createRide`, `transitionRide`, `cancelRide`, `getRidesForDriver`, `getRidesForCompany`.
+- `src/services/customers.ts` — CRUD klanten.
+- `src/services/chironSync.ts` — wrapt `chironApi.ts`, idempotent op `(ride_id, event_type)`. Triggered door `transitionRide` bij `started`/`completed`.
+- **Edge function `chiron-proxy` upgrade**: idempotency-check tegen `chiron_api_calls` — als success-record al bestaat voor `(ritnummer, direction)`, return cached response.
+- **Vitest-units**: state machine (alle paden), timeUtils (timezone edges), idempotency.
 
-### Optie B — Robuustheidsupgrade op huidige meter (architectuur-deel van de prompt)
+---
 
-Neem alle goede architectuur-ideeën uit de prompt over zónder het product-model te veranderen.
+## Fase 3 — Driver App herbouw (week 2-3)
 
-Wat wordt geadopteerd:
-1. **Expliciete state machine** in `src/lib/rideStateMachine.ts` — transitie-tabel `null → vertrek → aankomst | geannuleerd`. Vervangt de impliciete logica in `DriverDashboard.tsx`.
-2. **`formatLocalISOString` helper** in `src/lib/timeUtils.ts` — vervangt alle `.toISOString()` calls in de driver-flow. Voorkomt timezone-bugs (CH1405-klasse).
-3. **Hard guarantee** `start_time < end_time` met fallback `end_time - 60s` als `start_time` ontbreekt.
-4. **Idempotency-key** `(ride_id, event_type)` in `chiron-proxy` om duplicate POSTs bij retry te voorkomen.
-5. **Retry-deeplink** `/driver?retry=<rideId>&event=aankomst` voor admin-trigger vanuit error-mails:
-   - Validatie: UUID-check → rit bestaat → `is_error=true` → `event` matcht
-   - Highlight + scrollIntoView + auto-trigger
-   - Rode banner met IDs bij faal (geen silent fail)
-6. **Generieke `useRetry(action, options)` hook** met exponential backoff.
-7. **IndexedDB queue** vervangt huidige `localStorage` queue (groter, robuuster, structured).
-8. **`visibilitychange` session-refresh** voor mobile background-kill.
-9. **Service-layer regel**: alle Supabase-calls verhuizen uit `DriverDashboard.tsx` naar `src/services/rides.ts`.
-10. **HTTP success check** in `chiron-proxy`: `status >= 200 && status < 300` (al meestal correct, audit nodig).
-11. **`pt-safe`/`pb-safe` + 16px input-fonts** waar nog niet toegepast.
+Volledig nieuwe driver UI. Huidige `DriverDashboard.tsx` wordt vervangen.
 
-Wat NIET wordt geadopteerd (botst met product):
-- Klant/pickup/dropoff/prijs/betaalmethode UI
-- "Verdiensten" tab
-- Bottom-nav met 4 tabs (meter blijft full-screen focus)
-- Statusnamen `assigned/started/arrived/completed` (we houden Chiron-naming `vertrek/aankomst/geannuleerd` om audit/DB consistent te houden)
+**Bottom nav (3 tabs)**: Vandaag / Geplande / Voltooid. Profiel via header-icoon.
+*(Geen "Verdiensten" tab — voorkomt loon-discussies. Chauffeur ziet wel prijs per rit.)*
 
-- **Voor**: lost echte risico's op (timezone, duplicates, silent failures), behoudt positionering, één product
-- **Tegen**: voldoet niet aan letter van de prompt
-- **Scope**: 1 week werk, gefaseerd in 3–4 PRs
+**Sticky header**: logo links, status-dot center (online/offline/on_ride), kentekenplaat rechts.
 
-### Optie C — Hybride: optionele queue bovenop meter
+**Ritlijst**: card per rit met klantnaam, pickup/dropoff (afgekort), tijd, status-badge `bg-foreground text-background`, prijs.
 
-Voeg een tweede tab "Geplande ritten" toe waar managers vooraf ritten kunnen aanmaken (klantnaam + adres optioneel, geen prijs). Chauffeur kan kiezen: queue-item starten of ad-hoc START. Chiron-flow identiek voor beide.
+**Rit detail** (`/driver/ride/:id`):
+- Klantnaam + telefoon (`tel:` link)
+- Pickup/dropoff adres + "Open in Waze" + "Open in Google Maps"
+- Prijs + betaalmethode + notities
+- Action button (groot, mobile): `Start rit` | `Markeer aankomst` | `Voltooi rit` (afhankelijk van state machine)
 
-- **Voor**: opent deur naar dispatch zonder positionering meteen op te geven; concurrent-feature voor sales
-- **Tegen**: dubbel datamodel; manager-UI uitbreiden; "Verdiensten" tab nog steeds taboe → prompt deels niet vervuld
-- **Scope**: 2–3 weken
+**Ad-hoc rit aanmaken** (chauffeur): FAB op Vandaag → modal met klant-autocomplete uit `customers` of "Nieuwe klant", pickup/dropoff/prijs/payment. Direct in `assigned`, kan meteen `Start rit`.
 
-## 5. Aanbeveling
+**Real-time**: Supabase channel op `rides` filter `driver_id=eq.<id>`.
 
-**Optie B**, met deur open naar Optie C in een later traject.
+**Behoud uit huidige app**: `OfflineIndicator`, `InstallAppBanner`, geolocation-hooks (pickup/dropoff GPS-fallback), session-timeout disable tijdens actieve rit.
 
-Redenen:
-- De prompt is duidelijk gekopieerd uit een generiek Uber-achtig template; veel ervan is goed maar een deel botst met je strategische keuze "minimalist compliance".
-- De **architectuurverbeteringen** (state machine, timezone helper, idempotency, retry-deeplink, IndexedDB) lossen reële pijnpunten op die we recent zagen (CH1304/ionmobiliteitplus, recente audit-trigger toevoeging).
-- Een dispatch-product bouwen verandert je sales-positionering, pricing en doelmarkt. Dat is een business-beslissing, geen technische.
+**Verwijderd**: circular meter, `useActiveTrip`, `TripCompletionModal`, `TripConfirmationModal`. Memory `driver-app/interface` herschrijven.
 
-## 6. Voorgesteld gefaseerd plan voor Optie B
+---
 
-```text
-Fase 1 (kern-robuustheid)
-  - lib/timeUtils.ts met formatLocalISOString + start<end-guarantee
-  - lib/rideStateMachine.ts (transitietabel + canTransition)
-  - Refactor DriverDashboard naar service-layer src/services/rides.ts
-  - Tests voor state machine + timeUtils
+## Fase 4 — Manager Dispatch UI (week 3-4)
 
-Fase 2 (resilience)
-  - Idempotency-key in chiron-proxy (op chiron_api_calls.ritnummer+direction)
-  - useRetry hook
-  - IndexedDB queue (offline) ter vervanging van localStorage
-  - visibilitychange session refresh
+Nieuwe sidebar items in manager dashboard.
 
-Fase 3 (operations)
-  - Retry-deeplink /driver?retry=<rideId>&event=<vertrek|aankomst>
-  - Banner-component met IDs voor support
-  - Admin "Opnieuw versturen" knop in API Insights die deze deeplink genereert
-  - Email-template uitbreiding met deeplink
+**Klanten-tab**:
+- Tabel: naam, telefoon, laatste rit, totaal ritten
+- CRUD modals
+- CSV-import (later, niet in MVP)
 
-Fase 4 (UX-polish, optioneel)
-  - pt-safe/pb-safe audit
-  - 16px input-fonts audit
-  - Skeletons + Loader2 ipv blanco states
-```
+**Ritten-tab uitbreiding**:
+- Bestaande tabel krijgt kolommen: klant, prijs, betaalmethode, ride_status (naast chiron_status)
+- "+ Nieuwe rit"-knop → modal: klant-selector / nieuwe klant, pickup/dropoff, scheduled_pickup_time, chauffeur-selector (active drivers), voertuig (auto via assignment), prijs, payment, notities. Submit = `ride_status='assigned'` + real-time push naar driver app.
+- Filters per status
 
-Elke fase is in één PR/iteratie te leveren en is op zichzelf nuttig. Stop wanneer waarde te laag wordt.
+**Geen omzet-aggregaten in MVP** — alleen per-rit info. Aggregaten in fase X.
 
-## 7. Open vragen vóór bouw
+---
 
-1. **Akkoord met Optie B** of toch Optie A/C?
-2. Bij Optie B: gaan we **alle 4 fases** doen of stoppen na fase 1+2 (kern-fixes)?
-3. Hernoemen van `chiron_api_calls` naar `ride_event_log` (generieker) of laten staan? Ik zou laten staan — naam beschrijft wat het is en migratie kost moeite zonder waarde.
-4. Memory `minimalist-compliance-focus` blijft staan? (bij Optie A moet die weg)
+## Fase 5 — Resilience & retry-deeplink (week 4-5)
 
-Geef antwoord op vraag 1 en 2 en ik werk de gekozen route uit in een implementatieplan met bestandslijst per fase.
+Architectuur-deel uit oorspronkelijke prompt, geadopteerd op nieuwe model.
+
+- **IndexedDB queue** (vervangt `localStorage`): pending state-transitions wanneer offline. Op reconnect: replay in volgorde via `chironSync`. Library: `idb-keyval`.
+- **`useRetry(action, options)`** hook — exponential backoff, max attempts, observable status.
+- **Retry-deeplink** `/driver/ride/:id?retry=<event>` en `/manager/rides/:id?retry=<event>` — admin/email kan recipient direct naar de rit sturen met auto-retry. Validatie: rit bestaat, `is_error=true`, event matcht state-machine. Bij faal: rode banner met IDs.
+- **`visibilitychange`** session refresh — voorkomt mobile background-kill.
+- **Chiron error mailing** uitbreiden: link naar deeplink. Geen silent failures.
+- **React Query** voor ritlijst-cache: `staleTime: 30s` + `persistQueryClient` (lokale cache laatste 7 dagen).
+
+---
+
+## Fase 6 — Migratie, communicatie, cleanup (week 5-6)
+
+- **Feature-flag** `companies.dispatch_enabled` boolean. Fase 1-5 deployt achter flag. Testbedrijf eerst.
+- **In-app announcement** voor bestaande managers: uitleg + opt-in.
+- **DPA + privacy-pagina** update (klantgegevens-verwerking).
+- **Memory-updates**: `minimalist-compliance-focus` archiveren, `driver-app/interface` herschrijven, nieuwe `dispatch-model` aanmaken.
+- **Sales/pricing copy**: apart traject, must-do vóór algemene go-live.
+- **Verwijderen na 2 weken stabiliteit**: `useActiveTrip`, `useTripDistance`, oude trip modals, oude `localStorage` queue chiron-deel.
+
+---
+
+## Risico's en mitigaties
+
+| Risico | Mitigatie |
+|---|---|
+| Bestaande klanten verwarren | Feature-flag + opt-in + uitleg vooraf |
+| Dubbel datamodel (chiron_status + ride_status) bugs | DB-trigger valideert consistentie |
+| GDPR klantgegevens | DPA-update + privacy-page + RLS strikt per company |
+| Verkeerde verwachting omzet/factuur | Geen aggregaten in MVP |
+| Chiron-call mist bij offline `started` | IndexedDB queue + idempotency-key in chiron-proxy |
+| Pricing-pagina blijft "compliance only" | Apart traject vóór go-live |
+
+---
+
+## Vraag vóór bouw
+
+Ga je akkoord met deze volgorde fase 1 → 6, of wil je een **versnelde MVP**:
+- **Fase 1 + 3 alleen** (DB-schema + nieuwe driver app, geen manager-dispatch nog)
+- Manager moet ritten via SQL of bestaande UI invoeren tijdens proof-of-concept
+- 2 weken tijdwinst, snellere feedback
+
+Bevestig "akkoord plan" of "MVP eerst" en ik begin met Fase 1 (DB-migratie).
