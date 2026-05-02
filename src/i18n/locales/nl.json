@@ -41,7 +41,10 @@
     "info": "Info",
     "showMore": "Meer tonen",
     "step": "Stap",
-    "of": "van"
+    "of": "van",
+    "all": "Alle",
+    "validationError": "Controleer de ingevulde gegevens",
+    "somethingWentWrong": "Er ging iets mis"
   },
   "freeTrial": {
     "badge": "7 dagen gratis uitproberen",
