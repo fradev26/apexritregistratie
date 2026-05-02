@@ -305,6 +305,11 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
               placeholder="0.00"
               className="text-lg font-semibold"
             />
+            {suggestedPrice > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t("driver.newRide.suggestedFromTariffs", { amount: formatEuro(suggestedPrice) })}
+              </p>
+            )}
           </div>
 
           {/* Extended (collapsible, default open zoals screenshot) */}
