@@ -92,13 +92,12 @@ export const PriceInput = forwardRef<HTMLInputElement, PriceInputProps>(
         return;
       }
       const result = parsePriceInput(value);
-      if (result.ok) {
+      if (result.ok === true) {
         setError(null);
         if (result.formatted !== value) onChange(result.formatted);
         onValidChange?.(result.value);
       } else {
-        const r: PriceParseReason = result.reason;
-        setError(t(reasonToKey(r)));
+        setError(t(reasonToKey(result.reason)));
       }
     };
 
