@@ -3,7 +3,7 @@
  * Vraagt prijs + betaalmethode + (optioneel) contract-info.
  * Gebruikt door DispatchDashboard via useRideActions.complete().
  */
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -24,6 +24,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
+import { useCompanyPricing } from "@/hooks/useCompanyPricing";
+import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 
 export interface RideCompletionInput {
   priceEur: number;
@@ -38,10 +40,13 @@ interface Props {
   onClose: () => void;
   onConfirm: (data: RideCompletionInput) => Promise<boolean>;
   estimatedKm?: number;
+  companyId?: string;
+  startedAt?: string | null;
 }
 
-export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm }: Props) {
+export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, companyId, startedAt }: Props) {
   const { t } = useTranslation();
+  const { config: pricing } = useCompanyPricing(companyId ?? null);
   const [priceEur, setPriceEur] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [contractnummer, setContractnummer] = useState("");
@@ -51,14 +56,27 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm }: 
 
   useEffect(() => {
     if (open) {
-      setPriceEur("");
+      const km = estimatedKm ?? 0;
+      const min = startedAt
+        ? Math.max(0, (Date.now() - new Date(startedAt).getTime()) / 60000)
+        : 0;
+      const suggested = calculateRidePrice(pricing, km, min);
+      setPriceEur(suggested > 0 ? suggested.toFixed(2) : "");
       setPaymentMethod("cash");
       setContractnummer("");
       setContractant("");
       setAfstandKm(estimatedKm ? estimatedKm.toFixed(2) : "");
       setSubmitting(false);
     }
-  }, [open, estimatedKm]);
+  }, [open, estimatedKm, startedAt, pricing]);
+
+  const suggestedDisplay = useMemo(() => {
+    const km = estimatedKm ?? 0;
+    const min = startedAt
+      ? Math.max(0, (Date.now() - new Date(startedAt).getTime()) / 60000)
+      : 0;
+    return formatEuro(calculateRidePrice(pricing, km, min));
+  }, [pricing, estimatedKm, startedAt]);
 
   const handleSubmit = async () => {
     const price = parseFloat(priceEur.replace(",", "."));

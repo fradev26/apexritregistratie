@@ -38,6 +38,8 @@ import { Search, ChevronDown, Hand, User, Circle, AlertCircle } from "lucide-rea
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomers } from "@/hooks/useCustomers";
 import { useDriverSuggestions, type DriverSuggestion } from "@/hooks/useManagerDispatch";
+import { useCompanyPricing } from "@/hooks/useCompanyPricing";
+import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
 import { toast } from "sonner";
@@ -78,6 +80,8 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   const { suggestions, loading: suggLoading, refetch: refetchSuggestions } = useDriverSuggestions(
     companyId,
   );
+  const { config: pricing } = useCompanyPricing(companyId);
+  const suggestedPrice = useMemo(() => calculateRidePrice(pricing, 0, 0), [pricing]);
 
   // Klant
   const [customerMode, setCustomerMode] = useState<CustomerMode>("existing");
@@ -121,7 +125,7 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
       setSelectedDriverId(null);
       setAdvancedOpen(false);
       setSelectedVehicleId(null);
-      setPriceEur("");
+      setPriceEur(suggestedPrice > 0 ? suggestedPrice.toFixed(2) : "");
       setPaymentMethod("");
       setContractnummer("");
       setContractant("");
@@ -425,6 +429,11 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
                 <div className="space-y-2">
                   <Label htmlFor="m-price">{t("manager.dispatch.priceUpfront")}</Label>
                   <Input id="m-price" type="number" inputMode="decimal" step="0.01" min="0" value={priceEur} onChange={(e) => setPriceEur(e.target.value)} placeholder="0.00" />
+                  {suggestedPrice > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("driver.newRide.suggestedFromTariffs", { amount: formatEuro(suggestedPrice) })}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="m-payment">{t("driver.completion.paymentMethod")}</Label>

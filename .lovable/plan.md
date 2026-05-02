@@ -1,158 +1,154 @@
-# Optie A — Dispatch Platform Migratie
+## Doel
 
-Volledige product-pivot van compliance-tool naar dispatch-platform. Op basis van keuzes:
-- **Hybride invoer**: manager én chauffeur kunnen ritten aanmaken
-- **CRM klantentabel**: herbruikbaar klantenbestand per bedrijf
-- **Chiron auto** bij `started` + `completed`
-- **Backfill placeholders** voor bestaande rides
+Managers krijgen in het tabblad **Instellingen → Prijsconfiguratie** een eenvoudige editor voor het tarief van hun bedrijf. Diezelfde tarieven worden centraal gebruikt om ritprijzen automatisch te berekenen — bij driver quick‑book, manager bookings én bij het afronden van een rit.
 
-Geschatte scope: **4–6 weken**, opgesplitst in 6 fases. Elke fase is op zichzelf werkend en deploybaar.
+## 1. Datamodel — tabel `company_pricing_config`
 
----
+Nieuwe tabel, één actieve config per company (tenant):
 
-## Strategische impact (lees dit eerst)
-
-1. **Memory `minimalist-compliance-focus` vervalt** — prijs/afstand/klant komen prominent in UI.
-2. **Sales-positionering** ("alleen Chiron compliance", lage prijs) is niet langer accuraat. Pricing-pagina, blog-artikelen, landing copy moeten herzien — *apart traject*.
-3. **Bestaande klanten** (ionmobiliteitplus, …) zien plots een dispatch-app. Communicatie + opt-in nodig vóór live.
-4. **Chiron blijft wettelijk verplicht** — volledige `chiron_api_calls` audit en `validate_ride_status_consistency` trigger blijven.
-5. **GDPR**: klantgegevens (naam/tel/adres) opslaan vereist DPA-update en privacy-pagina aanpassing — *apart traject*.
-
----
-
-## Fase 1 — Datamodel & RLS (week 1)
-
-**Nieuwe tabel `customers`**: `id, company_id, name, phone, email, default_pickup_address, default_dropoff_address, notes, created_by, timestamps`. RLS: managers + drivers van eigen company kunnen lezen; managers kunnen muteren, drivers kunnen INSERT met `created_by=self`.
-
-**Uitbreiding `rides`**:
-- `customer_id` (uuid, nullable, FK customers)
-- `pickup_address`, `pickup_lat`, `pickup_lng`
-- `dropoff_address`, `dropoff_lat`, `dropoff_lng`
-- `scheduled_pickup_time` (timestamptz)
-- `price_eur` (numeric)
-- `payment_method` (enum: cash | card | invoice | app)
-- `ride_status` (enum: assigned | started | arrived | completed | cancelled)
-- `created_by_role` (enum: manager | driver)
-- `assigned_at`, `arrived_at` (timestamptz)
-
-`ride_status` is de nieuwe state-machine kolom. `chiron_status` blijft als compliance-spiegel — twee kolommen, twee verantwoordelijkheden.
-
-**State-machine trigger**: `assigned → started → arrived → completed`, `cancelled` vanaf elke non-terminal state. Reject illegale transities op DB-niveau.
-
-**Backfill**:
 ```text
-ride_status = afgeleid uit chiron_status (vertrek=started, aankomst=completed, geannuleerd=cancelled)
-pickup_address = dropoff_address = 'Onbekend (legacy)'
-price_eur = COALESCE(kostprijs_eur, 0)
-payment_method = 'cash'
-created_by_role = 'driver'
+company_pricing_config
+  id               uuid PK
+  company_id       uuid NOT NULL  -- tenant
+  start_fee_eur    numeric(6,2) NOT NULL DEFAULT 0     -- starttarief
+  price_per_km     numeric(6,2) NOT NULL DEFAULT 0
+  price_per_min    numeric(6,2) NOT NULL DEFAULT 0
+  min_price_eur    numeric(6,2) NOT NULL DEFAULT 0     -- minimumprijs
+  is_active        boolean NOT NULL DEFAULT true
+  created_at       timestamptz NOT NULL DEFAULT now()
+  updated_at       timestamptz NOT NULL DEFAULT now()
+
+  CHECK (start_fee_eur  >= 0 AND start_fee_eur  <= 9999)
+  CHECK (price_per_km   >= 0 AND price_per_km   <= 9999)
+  CHECK (price_per_min  >= 0 AND price_per_min  <= 9999)
+  CHECK (min_price_eur  >= 0 AND min_price_eur  <= 9999)
 ```
 
-**RLS uitbreiding `rides`**: managers krijgen INSERT-recht (vandaag alleen UPDATE).
+**Geen duplicaten — exact 1 actieve rij per tenant:**
 
----
+```sql
+CREATE UNIQUE INDEX ux_pricing_active_per_company
+  ON company_pricing_config (company_id) WHERE is_active = true;
+```
 
-## Fase 2 — Service-layer & state machine (week 1-2)
+**RLS** (mirror van bestaande customers/api-credentials policies):
+- SELECT: managers van eigen company + drivers van eigen company (zodat de driver-app kan rekenen) + platform_admin.
+- INSERT/UPDATE/DELETE: alleen managers van eigen company + platform_admin.
 
-Geen UI, pure logic. Voorkomt rommel in fase 3+.
+**Trigger** `set_updated_at` op UPDATE (hergebruikt `update_updated_at_column`).
 
-- `src/lib/timeUtils.ts` — `formatLocalISOString(date)`, `enforceStartBeforeEnd(start, end)`. Vervangt alle `.toISOString()` in driver-flow.
-- `src/lib/rideStateMachine.ts` — `canTransition(from, to)`, `getAllowedActions(status)`.
-- `src/services/rides.ts` — `createRide`, `transitionRide`, `cancelRide`, `getRidesForDriver`, `getRidesForCompany`.
-- `src/services/customers.ts` — CRUD klanten.
-- `src/services/chironSync.ts` — wrapt `chironApi.ts`, idempotent op `(ride_id, event_type)`. Triggered door `transitionRide` bij `started`/`completed`.
-- **Edge function `chiron-proxy` upgrade**: idempotency-check tegen `chiron_api_calls` — als success-record al bestaat voor `(ritnummer, direction)`, return cached response.
-- **Vitest-units**: state machine (alle paden), timeUtils (timezone edges), idempotency.
+**Geen migratie van bestaande companies vereist:** de RPC hieronder geeft veilige defaults wanneer er nog geen rij is, en de UI doet een `upsert` op (`company_id`, `is_active=true`).
 
----
+## 2. Centrale prijsberekening
 
-## Fase 3 — Driver App herbouw (week 2-3)
+Eén bron van waarheid in `src/lib/pricing.ts`:
 
-Volledig nieuwe driver UI. Huidige `DriverDashboard.tsx` wordt vervangen.
+```ts
+export interface PricingConfig {
+  startFeeEur: number;
+  pricePerKm: number;
+  pricePerMin: number;
+  minPriceEur: number;
+}
 
-**Bottom nav (3 tabs)**: Vandaag / Geplande / Voltooid. Profiel via header-icoon.
-*(Geen "Verdiensten" tab — voorkomt loon-discussies. Chauffeur ziet wel prijs per rit.)*
+export const DEFAULT_PRICING: PricingConfig = {
+  startFeeEur: 0, pricePerKm: 0, pricePerMin: 0, minPriceEur: 0,
+};
 
-**Sticky header**: logo links, status-dot center (online/offline/on_ride), kentekenplaat rechts.
+export function calculateRidePrice(
+  cfg: PricingConfig,
+  distanceKm: number,
+  durationMin: number,
+): number {
+  const km   = Math.max(0, Number.isFinite(distanceKm) ? distanceKm : 0);
+  const min  = Math.max(0, Number.isFinite(durationMin) ? durationMin : 0);
+  const raw  = cfg.startFeeEur + km * cfg.pricePerKm + min * cfg.pricePerMin;
+  const final = Math.max(raw, cfg.minPriceEur);
+  return Math.round(final * 100) / 100;        // altijd 2 decimalen
+}
+```
 
-**Ritlijst**: card per rit met klantnaam, pickup/dropoff (afgekort), tijd, status-badge `bg-foreground text-background`, prijs.
+**Edge cases die deze functie afdekt:**
+- Alle tarieven 0 → `0.00` (gratis ritten blijven mogelijk).
+- Onvolledige GPS (km=0, min>0 of omgekeerd) → telt alleen het component dat data heeft.
+- NaN / negatief → geclamped naar 0.
+- Grote bedragen → numeriek geldig, maar UI toont waarschuwing wanneer config-velden boven 9999 gaan (zod max).
 
-**Rit detail** (`/driver/ride/:id`):
-- Klantnaam + telefoon (`tel:` link)
-- Pickup/dropoff adres + "Open in Waze" + "Open in Google Maps"
-- Prijs + betaalmethode + notities
-- Action button (groot, mobile): `Start rit` | `Markeer aankomst` | `Voltooi rit` (afhankelijk van state machine)
+## 3. Hook `useCompanyPricing`
 
-**Ad-hoc rit aanmaken** (chauffeur): FAB op Vandaag → modal met klant-autocomplete uit `customers` of "Nieuwe klant", pickup/dropoff/prijs/payment. Direct in `assigned`, kan meteen `Start rit`.
+`src/hooks/useCompanyPricing.ts`:
+- Laadt actieve config voor `companyId` via `.maybeSingle()`.
+- Geeft `{ config, isLoading, isFallback, save(input) }` terug.
+- Wanneer geen rij gevonden:
+  - `config = DEFAULT_PRICING`, `isFallback = true`.
+  - Stuurt `console.warn('[pricing] using fallback for company', companyId)` éénmalig — zo per tenant detecteerbaar in `client_error_logs` (de bestaande fetch-interceptor pikt dit op via Sentry-stijl logging die we al hebben).
+- `save()` doet een **upsert** met `onConflict: 'company_id'` waar `is_active=true`. Door de unique partial index is een tweede actieve rij onmogelijk, dus race-conditions tussen twee tabbladen falen netjes met een DB-fout in plaats van duplicate data.
 
-**Real-time**: Supabase channel op `rides` filter `driver_id=eq.<id>`.
+## 4. UI — `PricingConfigCard`
 
-**Behoud uit huidige app**: `OfflineIndicator`, `InstallAppBanner`, geolocation-hooks (pickup/dropoff GPS-fallback), session-timeout disable tijdens actieve rit.
+Nieuw component in `src/components/manager/dashboard/tabs/PricingConfigCard.tsx`, gerenderd binnen `SettingsTab` boven de subscription card.
 
-**Verwijderd**: circular meter, `useActiveTrip`, `TripCompletionModal`, `TripConfirmationModal`. Memory `driver-app/interface` herschrijven.
+- 4 numerieke inputs (start-tarief, €/km, €/min, minimumprijs) met `inputMode="decimal"`, `step="0.01"`.
+- Komma → punt normalisatie bij `onBlur`.
+- Validatie via **zod** (zelfde patroon als CustomerFormDialog):
+  ```
+  z.object({
+    start_fee_eur:  z.number().min(0).max(9999),
+    price_per_km:   z.number().min(0).max(9999),
+    price_per_min:  z.number().min(0).max(9999),
+    min_price_eur:  z.number().min(0).max(9999),
+  })
+  ```
+  - Lege velden → fout “Veld is verplicht”.
+  - Negatief / niet‑numeriek → fout “Ongeldige waarde”.
+  - >2 decimalen → afgekapt naar 2 decimalen vóór opslag.
+- Inline error per veld; **expliciete “Opslaan” knop** (geen autosave — voorkomt onbedoelde opslag tijdens typen).
+- **Live preview** onder de inputs:
+  > “Voorbeeld: 10 km / 15 min → **€{calculateRidePrice(form,10,15)}**”
+  Reageert direct op invoer, ook vóór opslag.
+- i18n‑keys NL/EN/FR onder `manager.pricing.*`.
 
----
+## 5. Integratie met ritcreatie & afronding
 
-## Fase 4 — Manager Dispatch UI (week 3-4)
+Alle drie de plekken die nu een prijs vragen worden gekoppeld aan `useCompanyPricing(companyId)`:
 
-Nieuwe sidebar items in manager dashboard.
+| Plek | Gedrag |
+|------|--------|
+| `src/components/driver/NewRideDialog.tsx` (Quick Book) | Prijs‑input wordt **vóórgevuld** met `calculateRidePrice(cfg, 0, 0)` (= start_fee of min_price). Driver kan overschrijven. |
+| `src/components/manager/dispatch/ManagerNewRideDialog.tsx` | Idem: voorvulling + handmatige overschrijving toegestaan. |
+| `src/components/driver/RideCompletionDialog.tsx` | Bij open: bereken `durationMin` uit `start_time → now`, gebruik `afstandKm` uit GPS-tracking, en vul `priceEur` voor met `calculateRidePrice(cfg, km, min)`. Toont onder het veld: “Berekend op basis van uw tarieven (10,2 km × €{km} + 18 min × €{min})”. |
 
-**Klanten-tab**:
-- Tabel: naam, telefoon, laatste rit, totaal ritten
-- CRUD modals
-- CSV-import (later, niet in MVP)
+Belangrijk: de driver/manager mag het bedrag handmatig wijzigen (cash hails, kortingen, contracten) — de configurator levert een **suggestie**, niet een lock. Hierdoor verandert er niets aan bestaande flows voor klanten zonder config (regressievrij).
 
-**Ritten-tab uitbreiding**:
-- Bestaande tabel krijgt kolommen: klant, prijs, betaalmethode, ride_status (naast chiron_status)
-- "+ Nieuwe rit"-knop → modal: klant-selector / nieuwe klant, pickup/dropoff, scheduled_pickup_time, chauffeur-selector (active drivers), voertuig (auto via assignment), prijs, payment, notities. Submit = `ride_status='assigned'` + real-time push naar driver app.
-- Filters per status
+## 6. Validatie & beveiliging samengevat
 
-**Geen omzet-aggregaten in MVP** — alleen per-rit info. Aggregaten in fase X.
+- **Frontend**: zod + komma/punt normalisatie + max 2 decimalen + verplicht veld.
+- **DB**: NOT NULL + CHECK (>=0, <=9999) + unique partial index op actieve rij + RLS per tenant.
+- **Edge cases**: 0‑waarden, ontbrekende GPS, afronding, multi‑tab races: alle gedekt door de hierboven beschreven `Math.max`/clamp/unique‑index aanpak.
 
----
+## 7. Testen
 
-## Fase 5 — Resilience & retry-deeplink (week 4-5)
+1. **Bestaande klanten zonder config**: openen ritcreatie, prijs blijft leeg/0, geen crash, console toont `[pricing] using fallback`.
+2. **Nieuwe tenant** maakt config aan (€2 start, €1.5/km, €0.40/min, €5 min) → quick‑book toont voorvulling, completion na 10 km / 15 min toont **€23.00** en min‑clamp activeert wanneer km=0/min=0.
+3. **Race**: twee tabbladen die tegelijk opslaan → tweede insert faalt door unique index, UI toont toast “Configuratie inmiddels gewijzigd, herlaad”.
+4. **Multi‑tenant isolatie**: SELECT vanuit company A levert nooit data van company B (RLS).
+5. **Frontend ↔ formule**: dezelfde `calculateRidePrice` draait in alle drie de dialogen — geen risico op afwijkingen.
 
-Architectuur-deel uit oorspronkelijke prompt, geadopteerd op nieuwe model.
+## Bestanden
 
-- **IndexedDB queue** (vervangt `localStorage`): pending state-transitions wanneer offline. Op reconnect: replay in volgorde via `chironSync`. Library: `idb-keyval`.
-- **`useRetry(action, options)`** hook — exponential backoff, max attempts, observable status.
-- **Retry-deeplink** `/driver/ride/:id?retry=<event>` en `/manager/rides/:id?retry=<event>` — admin/email kan recipient direct naar de rit sturen met auto-retry. Validatie: rit bestaat, `is_error=true`, event matcht state-machine. Bij faal: rode banner met IDs.
-- **`visibilitychange`** session refresh — voorkomt mobile background-kill.
-- **Chiron error mailing** uitbreiden: link naar deeplink. Geen silent failures.
-- **React Query** voor ritlijst-cache: `staleTime: 30s` + `persistQueryClient` (lokale cache laatste 7 dagen).
+**Nieuw**
+- `supabase/migrations/<ts>_company_pricing_config.sql` (tabel, index, RLS, trigger)
+- `src/lib/pricing.ts`
+- `src/hooks/useCompanyPricing.ts`
+- `src/components/manager/dashboard/tabs/PricingConfigCard.tsx`
 
----
+**Aangepast**
+- `src/components/manager/dashboard/tabs/SettingsTab.tsx` (PricingConfigCard inhaken)
+- `src/components/driver/NewRideDialog.tsx` (voorvulling + preview)
+- `src/components/manager/dispatch/ManagerNewRideDialog.tsx` (voorvulling + preview)
+- `src/components/driver/RideCompletionDialog.tsx` (auto‑bereken voorvulling)
+- `src/i18n/locales/{nl,en,fr}.json` (`manager.pricing.*`)
 
-## Fase 6 — Migratie, communicatie, cleanup (week 5-6)
-
-- **Feature-flag** `companies.dispatch_enabled` boolean. Fase 1-5 deployt achter flag. Testbedrijf eerst.
-- **In-app announcement** voor bestaande managers: uitleg + opt-in.
-- **DPA + privacy-pagina** update (klantgegevens-verwerking).
-- **Memory-updates**: `minimalist-compliance-focus` archiveren, `driver-app/interface` herschrijven, nieuwe `dispatch-model` aanmaken.
-- **Sales/pricing copy**: apart traject, must-do vóór algemene go-live.
-- **Verwijderen na 2 weken stabiliteit**: `useActiveTrip`, `useTripDistance`, oude trip modals, oude `localStorage` queue chiron-deel.
-
----
-
-## Risico's en mitigaties
-
-| Risico | Mitigatie |
-|---|---|
-| Bestaande klanten verwarren | Feature-flag + opt-in + uitleg vooraf |
-| Dubbel datamodel (chiron_status + ride_status) bugs | DB-trigger valideert consistentie |
-| GDPR klantgegevens | DPA-update + privacy-page + RLS strikt per company |
-| Verkeerde verwachting omzet/factuur | Geen aggregaten in MVP |
-| Chiron-call mist bij offline `started` | IndexedDB queue + idempotency-key in chiron-proxy |
-| Pricing-pagina blijft "compliance only" | Apart traject vóór go-live |
-
----
-
-## Vraag vóór bouw
-
-Ga je akkoord met deze volgorde fase 1 → 6, of wil je een **versnelde MVP**:
-- **Fase 1 + 3 alleen** (DB-schema + nieuwe driver app, geen manager-dispatch nog)
-- Manager moet ritten via SQL of bestaande UI invoeren tijdens proof-of-concept
-- 2 weken tijdwinst, snellere feedback
-
-Bevestig "akkoord plan" of "MVP eerst" en ik begin met Fase 1 (DB-migratie).
+**Memory**
+- `mem://features/manager-dashboard/pricing-config.md` (nieuw)
+- `mem://index.md` (verwijzing toevoegen)

@@ -640,6 +640,42 @@ export type Database = {
           },
         ]
       }
+      company_pricing_config: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          is_active: boolean
+          min_price_eur: number
+          price_per_km: number
+          price_per_min: number
+          start_fee_eur: number
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          min_price_eur?: number
+          price_per_km?: number
+          price_per_min?: number
+          start_fee_eur?: number
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          min_price_eur?: number
+          price_per_km?: number
+          price_per_min?: number
+          start_fee_eur?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       company_registrations: {
         Row: {
           btw_number: string | null
