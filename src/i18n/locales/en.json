@@ -41,7 +41,10 @@
     "info": "Info",
     "showMore": "Show more",
     "step": "Step",
-    "of": "of"
+    "of": "of",
+    "all": "All",
+    "validationError": "Please check the entered data",
+    "somethingWentWrong": "Something went wrong"
   },
   "freeTrial": {
     "badge": "7-day free trial",

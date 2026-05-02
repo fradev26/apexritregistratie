@@ -41,7 +41,10 @@
     "info": "Info",
     "showMore": "Afficher plus",
     "step": "Étape",
-    "of": "sur"
+    "of": "sur",
+    "all": "Tous",
+    "validationError": "Veuillez vérifier les données saisies",
+    "somethingWentWrong": "Une erreur est survenue"
   },
   "freeTrial": {
     "badge": "7 jours d'essai gratuit",
