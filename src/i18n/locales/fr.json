@@ -1606,6 +1606,55 @@
       "checkoutOpened": "Paiement Stripe ouvert dans un nouvel onglet",
       "checkoutError": "Impossible de démarrer le paiement. Veuillez réessayer."
     },
+    "customers": {
+      "title": "Clients",
+      "subtitle": "Gérez votre base de clients, contrats et adresses par défaut",
+      "newCustomer": "Nouveau client",
+      "newTitle": "Créer un client",
+      "editTitle": "Modifier le client",
+      "searchPlaceholder": "Rechercher par nom, téléphone, e-mail ou numéro de contrat",
+      "showArchived": "Afficher archivés",
+      "empty": "Aucun client trouvé",
+      "created": "Client créé",
+      "updated": "Client mis à jour",
+      "archived": "Client archivé",
+      "restored": "Client restauré",
+      "addressHint": "Les adresses par défaut seront pré-remplies lors de la création de nouvelles courses pour ce client.",
+      "businessHint": "Sélectionnez 'Entreprise' ou 'Contrat' comme type pour remplir les informations professionnelles.",
+      "stats": {
+        "total": "Total actif"
+      },
+      "tabs": {
+        "general": "Général",
+        "addresses": "Adresses",
+        "business": "Entreprise"
+      },
+      "types": {
+        "particulier": "Particulier",
+        "zakelijk": "Entreprise",
+        "contract": "Contrat"
+      },
+      "fields": {
+        "name": "Nom",
+        "type": "Type",
+        "phone": "Téléphone",
+        "email": "E-mail",
+        "notes": "Notes",
+        "contact": "Contact",
+        "addresses": "Adresses",
+        "contract": "Contrat",
+        "defaultPickup": "Adresse de prise en charge par défaut",
+        "defaultDropoff": "Destination par défaut",
+        "companyName": "Nom de l'entreprise",
+        "btw": "Numéro de TVA",
+        "invoiceAddress": "Adresse de facturation",
+        "contractNumber": "Numéro de contrat",
+        "contractParty": "Partie contractante"
+      },
+      "placeholders": {
+        "address": "Rue, numéro, code postal, ville"
+      }
+    },
     "dispatch": {
       "title": "Dispatch",
       "subtitle": "Gérez les courses en direct et assignez les chauffeurs",
