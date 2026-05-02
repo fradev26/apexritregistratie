@@ -168,15 +168,10 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, co
 
           <div className="space-y-2">
             <Label htmlFor="km">{t("driver.completion.distance")}</Label>
-            <Input
+            <PriceInput
               id="km"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0"
               value={afstandKm}
-              onChange={(e) => setAfstandKm(e.target.value)}
-              placeholder="0.00"
+              onChange={setAfstandKm}
             />
           </div>
         </div>
