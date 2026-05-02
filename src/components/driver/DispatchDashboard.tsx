@@ -1,0 +1,292 @@
+/**
+ * Nieuw chauffeur-hoofdscherm voor het Dispatch Platform.
+ * - Cirkel boven: online/offline toggle (drivers.is_online)
+ * - Lijst "Mijn ritten": toegewezen + actieve ritten van deze chauffeur
+ * - Lijst "Open ritten (pool)": claimbare ritten (alleen zichtbaar als online)
+ * - FAB "+ Nieuwe rit": placeholder voor Fase 3b (chauffeur maakt zelf rit)
+ *
+ * Vervangt het oude single-tap START/STOP scherm.
+ */
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { OfflineIndicator } from "@/components/OfflineIndicator";
+import { NoVehicleScreen } from "@/components/driver/NoVehicleScreen";
+import { NoApiConnectionScreen } from "@/components/driver/NoApiConnectionScreen";
+import { RideCard } from "@/components/driver/RideCard";
+import { RideCompletionDialog } from "@/components/driver/RideCompletionDialog";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
+import { useDriverOnline } from "@/hooks/useDriverOnline";
+import { useRideActions } from "@/hooks/useRideActions";
+import type { DriverConfig } from "@/types/driver";
+import { LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { InstallAppBanner } from "@/components/InstallAppBanner";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+interface Props {
+  config: DriverConfig;
+  onLogout: () => void;
+  onRetry?: () => void;
+}
+
+export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
+  const { t } = useTranslation();
+  const isNetworkOnline = useOnlineStatus();
+  const { getCurrentPosition, error: geoError } = useGeolocation();
+  const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+
+  const { isOnline, loading: onlineLoading, updating: onlineUpdating, setOnline } = useDriverOnline(
+    config.driverId,
+  );
+  const { myRides, poolRides, loading: ridesLoading, refetch } = useDriverRides({
+    driverId: config.driverId,
+    companyId: config.companyId,
+  });
+
+  const actions = useRideActions({
+    config,
+    isOnline: isNetworkOnline,
+    position: position ?? undefined,
+  });
+
+  const [completingRide, setCompletingRide] = useState<DriverRide | null>(null);
+  const [cancellingRide, setCancellingRide] = useState<DriverRide | null>(null);
+
+  // Get GPS position once on mount; refresh on online toggle
+  useEffect(() => {
+    getCurrentPosition().then(setPosition).catch(() => {});
+  }, [getCurrentPosition, isOnline]);
+
+  if (!config.hasApiConnection) {
+    return <NoApiConnectionScreen onLogout={onLogout} onRetry={onRetry} companyName={config.bedrijfsnaam} />;
+  }
+  if (!config.hasVehicleAssignment) {
+    return <NoVehicleScreen onLogout={onLogout} />;
+  }
+
+  const handleToggle = async () => {
+    if (onlineUpdating || onlineLoading) return;
+    const next = !isOnline;
+    if (next) {
+      // Refresh GPS bij online gaan
+      try {
+        const pos = await getCurrentPosition();
+        setPosition(pos);
+      } catch {
+        toast.error(t("driver.gpsNotAvailable"));
+        return;
+      }
+    }
+    await setOnline(next);
+  };
+
+  const size = 240;
+  const strokeWidth = 8;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const hasGps = !!position && !geoError;
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <OfflineIndicator />
+      <div className="px-4 pt-2">
+        <InstallAppBanner />
+      </div>
+
+      <header className="flex items-center justify-end gap-3 p-4 pt-safe" role="banner">
+        <LanguageSwitcher />
+        <div
+          className={`flex items-center justify-center w-8 h-8 rounded-full ${hasGps ? "text-primary" : "text-destructive"}`}
+          role="status"
+          aria-label={hasGps ? t("driver.gpsConnected") : t("driver.gpsNotAvailable")}
+        >
+          <MapPin className="h-5 w-5" aria-hidden />
+        </div>
+        <button
+          onClick={onLogout}
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
+          aria-label={t("common.logout")}
+        >
+          <LogOut className="h-5 w-5" aria-hidden />
+        </button>
+      </header>
+
+      <main className="flex-1 flex flex-col items-center px-4 pb-24" role="main">
+        {/* Online toggle cirkel */}
+        <button
+          onClick={handleToggle}
+          disabled={onlineUpdating || onlineLoading}
+          aria-pressed={isOnline}
+          aria-label={isOnline ? t("driver.goOffline") : t("driver.goOnline")}
+          className={`
+            relative flex items-center justify-center
+            w-[240px] h-[240px] rounded-full mb-6
+            transition-all duration-300
+            ${onlineUpdating || onlineLoading ? "opacity-50 cursor-wait" : "cursor-pointer active:scale-95"}
+            ${isOnline ? "gauge-glow-stop" : "gauge-glow-start"}
+          `}
+        >
+          <svg className="absolute inset-0 -rotate-90" width={size} height={size}>
+            <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} className="text-muted/30" />
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke="url(#dispatchGradient)"
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={isOnline ? 0 : circumference * 0.25}
+              className="transition-all duration-700"
+            />
+            <defs>
+              <linearGradient id="dispatchGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                {isOnline ? (
+                  <>
+                    <stop offset="0%" stopColor="hsl(var(--stop))" />
+                    <stop offset="100%" stopColor="hsl(0, 84%, 60%)" />
+                  </>
+                ) : (
+                  <>
+                    <stop offset="0%" stopColor="hsl(var(--start))" />
+                    <stop offset="100%" stopColor="hsl(142, 76%, 45%)" />
+                  </>
+                )}
+              </linearGradient>
+            </defs>
+          </svg>
+          <div
+            className={`relative z-10 flex flex-col items-center justify-center w-[200px] h-[200px] rounded-full ${
+              isOnline
+                ? "bg-gradient-to-br from-red-600/20 to-red-900/30 border-2 border-red-500/50"
+                : "bg-gradient-to-br from-green-600/20 to-green-900/30 border-2 border-green-500/50"
+            }`}
+          >
+            <span className="text-3xl font-bold text-white tracking-wider">
+              {isOnline ? t("driver.online") : t("driver.offline")}
+            </span>
+            <span className="text-xs text-white/70 mt-3 uppercase tracking-widest">
+              {isOnline ? t("driver.tapToGoOffline") : t("driver.tapToGoOnline")}
+            </span>
+          </div>
+        </button>
+
+        {/* Mijn ritten */}
+        <section aria-labelledby="my-rides" className="w-full max-w-2xl space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 id="my-rides" className="text-lg font-semibold">
+              {t("driver.myRides")} {myRides.length > 0 && <span className="text-muted-foreground">({myRides.length})</span>}
+            </h2>
+            <Button variant="ghost" size="sm" onClick={refetch} aria-label={t("common.refresh")}>
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+          </div>
+          {ridesLoading ? (
+            <div className="py-8 flex justify-center"><LoadingSpinner size="md" /></div>
+          ) : myRides.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-6">{t("driver.noMyRides")}</p>
+          ) : (
+            myRides.map((ride) => (
+              <RideCard
+                key={ride.id}
+                ride={ride}
+                variant="mine"
+                busy={actions.busyRideId === ride.id}
+                onStart={(r) => actions.start(r)}
+                onComplete={(r) => setCompletingRide(r)}
+                onCancel={(r) => setCancellingRide(r)}
+              />
+            ))
+          )}
+        </section>
+
+        {/* Pool ritten — alleen als online */}
+        {isOnline && (
+          <section aria-labelledby="pool-rides" className="w-full max-w-2xl space-y-3 mt-8">
+            <h2 id="pool-rides" className="text-lg font-semibold">
+              {t("driver.openRides")} {poolRides.length > 0 && <span className="text-muted-foreground">({poolRides.length})</span>}
+            </h2>
+            {poolRides.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">{t("driver.noPoolRides")}</p>
+            ) : (
+              poolRides.map((ride) => (
+                <RideCard
+                  key={ride.id}
+                  ride={ride}
+                  variant="pool"
+                  busy={actions.busyRideId === ride.id}
+                  onClaim={(r) => actions.claim(r)}
+                />
+              ))
+            )}
+          </section>
+        )}
+      </main>
+
+      {/* FAB Nieuwe rit (Fase 3b) */}
+      <button
+        onClick={() => toast.info(t("driver.newRideComingSoon"))}
+        className="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform pb-safe"
+        aria-label={t("driver.newRide")}
+      >
+        <Plus className="h-6 w-6" aria-hidden />
+      </button>
+
+      <footer className="p-4 pb-safe text-center space-y-1">
+        <p className="text-sm font-medium text-foreground">
+          {config.chauffeurNaam} · {config.nummerplaat}
+        </p>
+        <p className="text-xs text-muted-foreground">{config.bedrijfsnaam}</p>
+      </footer>
+
+      {/* Completion dialog */}
+      <RideCompletionDialog
+        open={!!completingRide}
+        onClose={() => setCompletingRide(null)}
+        onConfirm={async (data) => {
+          if (!completingRide) return false;
+          return actions.complete(completingRide, data);
+        }}
+      />
+
+      {/* Cancel dialog */}
+      <AlertDialog open={!!cancellingRide} onOpenChange={(v) => !v && setCancellingRide(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("driver.cancelConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("driver.cancelConfirmDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                if (cancellingRide) await actions.cancel(cancellingRide);
+                setCancellingRide(null);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t("driver.cancelTrip")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
