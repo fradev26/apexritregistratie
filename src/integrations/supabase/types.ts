@@ -1736,6 +1736,21 @@ export type Database = {
           user_role: Database["public"]["Enums"]["app_role"]
         }[]
       }
+      get_dispatch_driver_suggestions: {
+        Args: { company_uuid: string; pickup_lat?: number; pickup_lng?: number }
+        Returns: {
+          active_ride_status: string
+          distance_km: number
+          driver_id: string
+          driver_name: string
+          has_active_ride: boolean
+          is_online: boolean
+          last_known_lat: number
+          last_known_lng: number
+          nummerplaat: string
+          vehicle_id: string
+        }[]
+      }
       get_driver_company_id: { Args: { _user_id: string }; Returns: string }
       get_onboarding_status: { Args: { p_company_id: string }; Returns: Json }
       get_rides_stats: { Args: { p_company_id: string }; Returns: Json }
