@@ -682,6 +682,69 @@ export type Database = {
         }
         Relationships: []
       }
+      customers: {
+        Row: {
+          btw_number: string | null
+          company_id: string
+          company_name: string | null
+          contract_number: string | null
+          contract_party: string | null
+          created_at: string
+          created_by: string | null
+          customer_type: Database["public"]["Enums"]["customer_type"]
+          default_dropoff_address: string | null
+          default_pickup_address: string | null
+          email: string | null
+          id: string
+          invoice_address: string | null
+          is_archived: boolean
+          name: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          btw_number?: string | null
+          company_id: string
+          company_name?: string | null
+          contract_number?: string | null
+          contract_party?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_type?: Database["public"]["Enums"]["customer_type"]
+          default_dropoff_address?: string | null
+          default_pickup_address?: string | null
+          email?: string | null
+          id?: string
+          invoice_address?: string | null
+          is_archived?: boolean
+          name: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          btw_number?: string | null
+          company_id?: string
+          company_name?: string | null
+          contract_number?: string | null
+          contract_party?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_type?: Database["public"]["Enums"]["customer_type"]
+          default_dropoff_address?: string | null
+          default_pickup_address?: string | null
+          email?: string | null
+          id?: string
+          invoice_address?: string | null
+          is_archived?: boolean
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       driver_documents: {
         Row: {
           admin_feedback: string | null
@@ -1112,13 +1175,24 @@ export type Database = {
       rides: {
         Row: {
           afstand_km: number | null
+          arrived_at: string | null
+          assigned_at: string | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
           chiron_correlation_id: string | null
           chiron_status: string | null
           company_id: string
+          completed_at: string | null
           contractant: string | null
           contractnummer: string | null
           created_at: string
-          driver_id: string
+          created_by: string | null
+          created_by_role: string | null
+          customer_id: string | null
+          driver_id: string | null
+          dropoff_address: string | null
+          dropoff_lat: number | null
+          dropoff_lng: number | null
           end_lat: number | null
           end_lng: number | null
           end_time: string | null
@@ -1126,22 +1200,40 @@ export type Database = {
           is_error: boolean | null
           kostprijs_eur: number | null
           manager_note: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          pickup_address: string | null
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_time: string | null
+          price_eur: number | null
+          ride_status: Database["public"]["Enums"]["ride_status"]
           ritnummer: string
           start_lat: number | null
           start_lng: number | null
           start_time: string | null
           subregistratie: string | null
-          vehicle_id: string
+          vehicle_id: string | null
         }
         Insert: {
           afstand_km?: number | null
+          arrived_at?: string | null
+          assigned_at?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           chiron_correlation_id?: string | null
           chiron_status?: string | null
           company_id: string
+          completed_at?: string | null
           contractant?: string | null
           contractnummer?: string | null
           created_at?: string
-          driver_id: string
+          created_by?: string | null
+          created_by_role?: string | null
+          customer_id?: string | null
+          driver_id?: string | null
+          dropoff_address?: string | null
+          dropoff_lat?: number | null
+          dropoff_lng?: number | null
           end_lat?: number | null
           end_lng?: number | null
           end_time?: string | null
@@ -1149,22 +1241,40 @@ export type Database = {
           is_error?: boolean | null
           kostprijs_eur?: number | null
           manager_note?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          pickup_address?: string | null
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_time?: string | null
+          price_eur?: number | null
+          ride_status?: Database["public"]["Enums"]["ride_status"]
           ritnummer: string
           start_lat?: number | null
           start_lng?: number | null
           start_time?: string | null
           subregistratie?: string | null
-          vehicle_id: string
+          vehicle_id?: string | null
         }
         Update: {
           afstand_km?: number | null
+          arrived_at?: string | null
+          assigned_at?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           chiron_correlation_id?: string | null
           chiron_status?: string | null
           company_id?: string
+          completed_at?: string | null
           contractant?: string | null
           contractnummer?: string | null
           created_at?: string
-          driver_id?: string
+          created_by?: string | null
+          created_by_role?: string | null
+          customer_id?: string | null
+          driver_id?: string | null
+          dropoff_address?: string | null
+          dropoff_lat?: number | null
+          dropoff_lng?: number | null
           end_lat?: number | null
           end_lng?: number | null
           end_time?: string | null
@@ -1172,12 +1282,19 @@ export type Database = {
           is_error?: boolean | null
           kostprijs_eur?: number | null
           manager_note?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          pickup_address?: string | null
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_time?: string | null
+          price_eur?: number | null
+          ride_status?: Database["public"]["Enums"]["ride_status"]
           ritnummer?: string
           start_lat?: number | null
           start_lng?: number | null
           start_time?: string | null
           subregistratie?: string | null
-          vehicle_id?: string
+          vehicle_id?: string | null
         }
         Relationships: [
           {
@@ -1192,6 +1309,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rides_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
             referencedColumns: ["id"]
           },
           {
@@ -1638,6 +1762,8 @@ export type Database = {
           read_ct: number
         }[]
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       api_environment: "test" | "production"
@@ -1646,6 +1772,7 @@ export type Database = {
       app_role: "platform_admin" | "company_manager" | "driver" | "sales"
       company_document_type: "exploitatievergunning"
       contact_method: "email" | "phone"
+      customer_type: "particulier" | "zakelijk" | "contract"
       driver_document_type: "passport_id" | "rijbewijs" | "bestuurderspas"
       entity_status:
         | "draft"
@@ -1654,6 +1781,14 @@ export type Database = {
         | "suspended"
         | "expired"
         | "rejected"
+      payment_method: "cash" | "card" | "contract" | "app"
+      ride_status:
+        | "draft"
+        | "assigned"
+        | "started"
+        | "arrived"
+        | "completed"
+        | "cancelled"
       vehicle_document_type:
         | "keuringsbewijs"
         | "papieren_wagen"
@@ -1791,6 +1926,7 @@ export const Constants = {
       app_role: ["platform_admin", "company_manager", "driver", "sales"],
       company_document_type: ["exploitatievergunning"],
       contact_method: ["email", "phone"],
+      customer_type: ["particulier", "zakelijk", "contract"],
       driver_document_type: ["passport_id", "rijbewijs", "bestuurderspas"],
       entity_status: [
         "draft",
@@ -1799,6 +1935,15 @@ export const Constants = {
         "suspended",
         "expired",
         "rejected",
+      ],
+      payment_method: ["cash", "card", "contract", "app"],
+      ride_status: [
+        "draft",
+        "assigned",
+        "started",
+        "arrived",
+        "completed",
+        "cancelled",
       ],
       vehicle_document_type: [
         "keuringsbewijs",
