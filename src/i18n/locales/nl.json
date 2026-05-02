@@ -998,7 +998,8 @@
         "vehicles": "Voertuigen",
         "assignments": "Toewijzingen",
         "api": "API Koppeling",
-        "settings": "Instellingen"
+        "settings": "Instellingen",
+        "dispatch": "Dispatch"
       },
       "skipToContent": "Ga naar hoofdinhoud",
       "fleet": "Vloot"
@@ -1603,6 +1604,50 @@
       "activatedDemo": "Abonnement geactiveerd (demo modus)",
       "checkoutOpened": "Stripe checkout geopend in een nieuw tabblad",
       "checkoutError": "Kon checkout niet starten. Probeer het opnieuw."
+    },
+    "dispatch": {
+      "title": "Dispatch",
+      "subtitle": "Beheer live ritten en wijs chauffeurs toe",
+      "newRide": "Nieuwe rit",
+      "newRideTitle": "Nieuwe rit aanmaken",
+      "newRideDescription": "Vul klant, route en toewijzing in. Chauffeur start de rit zelf.",
+      "customer": "Klant",
+      "routeAndTime": "Route & tijd",
+      "assignment": "Toewijzing",
+      "assignDriver": "Wijs chauffeur toe",
+      "toPool": "Naar pool",
+      "poolHint": "Rit komt zonder chauffeur in de pool. Online chauffeurs kunnen hem zelf claimen.",
+      "advanced": "Geavanceerde opties",
+      "vehicle": "Voertuig",
+      "vehiclePlaceholder": "Selecteer voertuig (optioneel)",
+      "priceUpfront": "Prijs vooraf (€)",
+      "createRide": "Maak rit aan",
+      "assignedToDriver": "Rit toegewezen aan chauffeur",
+      "sentToPool": "Rit naar pool gestuurd",
+      "cancelled": "Rit geannuleerd",
+      "cancelTitle": "Rit annuleren?",
+      "cancelDescription": "Rit #{{ritnummer}} wordt geannuleerd. Dit kan niet ongedaan gemaakt worden.",
+      "noActiveRides": "Geen actieve ritten.",
+      "allRides": "Alle",
+      "liveDrivers": "Online chauffeurs",
+      "noOnlineDrivers": "Geen chauffeurs online.",
+      "poolPanel": "Pool",
+      "poolEmpty": "Pool is leeg.",
+      "noDrivers": "Geen chauffeurs beschikbaar.",
+      "noVehicle": "Geen voertuig",
+      "busy": "Bezig",
+      "free": "Vrij",
+      "inPool": "In pool",
+      "customerCreateFailed": "Kon klant niet aanmaken",
+      "col": {
+        "ritnummer": "Rit",
+        "customer": "Klant",
+        "route": "Route",
+        "driver": "Chauffeur",
+        "pickupTime": "Ophaaltijd",
+        "status": "Status",
+        "actions": "Acties"
+      }
     }
   },
   "pagination": {

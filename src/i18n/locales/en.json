@@ -998,7 +998,8 @@
         "vehicles": "Vehicles",
         "assignments": "Assignments",
         "api": "API Connection",
-        "settings": "Settings"
+        "settings": "Settings",
+        "dispatch": "Dispatch"
       },
       "skipToContent": "Skip to main content",
       "fleet": "Fleet"
@@ -1603,6 +1604,50 @@
       "activatedDemo": "Subscription activated (demo mode)",
       "checkoutOpened": "Stripe checkout opened in a new tab",
       "checkoutError": "Could not start checkout. Please try again."
+    },
+    "dispatch": {
+      "title": "Dispatch",
+      "subtitle": "Manage live rides and assign drivers",
+      "newRide": "New ride",
+      "newRideTitle": "Create new ride",
+      "newRideDescription": "Fill in customer, route and assignment. Driver starts the ride.",
+      "customer": "Customer",
+      "routeAndTime": "Route & time",
+      "assignment": "Assignment",
+      "assignDriver": "Assign driver",
+      "toPool": "To pool",
+      "poolHint": "Ride goes to the pool without a driver. Online drivers can claim it themselves.",
+      "advanced": "Advanced options",
+      "vehicle": "Vehicle",
+      "vehiclePlaceholder": "Select vehicle (optional)",
+      "priceUpfront": "Price upfront (€)",
+      "createRide": "Create ride",
+      "assignedToDriver": "Ride assigned to driver",
+      "sentToPool": "Ride sent to pool",
+      "cancelled": "Ride cancelled",
+      "cancelTitle": "Cancel ride?",
+      "cancelDescription": "Ride #{{ritnummer}} will be cancelled. This cannot be undone.",
+      "noActiveRides": "No active rides.",
+      "allRides": "All",
+      "liveDrivers": "Online drivers",
+      "noOnlineDrivers": "No drivers online.",
+      "poolPanel": "Pool",
+      "poolEmpty": "Pool is empty.",
+      "noDrivers": "No drivers available.",
+      "noVehicle": "No vehicle",
+      "busy": "Busy",
+      "free": "Free",
+      "inPool": "In pool",
+      "customerCreateFailed": "Failed to create customer",
+      "col": {
+        "ritnummer": "Ride",
+        "customer": "Customer",
+        "route": "Route",
+        "driver": "Driver",
+        "pickupTime": "Pickup time",
+        "status": "Status",
+        "actions": "Actions"
+      }
     }
   },
   "pagination": {
