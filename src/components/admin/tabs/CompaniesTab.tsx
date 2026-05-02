@@ -170,7 +170,7 @@ export function CompaniesTab() {
             vehicles_count: vehicles.count || 0,
             drivers_count: drivers.count || 0,
             rides_count: ridesCount,
-            api_status: computeApiStatus(api.data, ridesCount),
+            api_status: computeApiStatus(apiRow, ridesCount),
             billing_plan_name: company.billing_plan_name ?? null,
             billing_vehicle_count: company.billing_vehicle_count ?? null,
             billing_mrr: company.billing_mrr !== null && company.billing_mrr !== undefined ? Number(company.billing_mrr) : null,
