@@ -125,7 +125,7 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
       setSelectedDriverId(null);
       setAdvancedOpen(false);
       setSelectedVehicleId(null);
-      setPriceEur("");
+      setPriceEur(suggestedPrice > 0 ? suggestedPrice.toFixed(2) : "");
       setPaymentMethod("");
       setContractnummer("");
       setContractant("");
