@@ -292,28 +292,20 @@
     "driverLogin": "Chauffeur App"
   },
   "footer": {
-    "ctaTitle": "Klaar om te starten?",
-    "registerNow": "Registreer nu",
-    "contactUs": "Neem contact op",
-    "belgianCompany": "Een Belgisch bedrijf",
-    "contact": "Contact",
-    "terms": "Algemene voorwaarden",
+    "ctaTitle": "Klaar om compliant te worden?",
+    "registerNow": "Start uw proefperiode",
+    "contactUs": "Bel ons",
+    "terms": "Algemene Voorwaarden",
     "privacy": "Privacybeleid",
     "cookies": "Cookiebeleid",
+    "cookiePrefs": "Cookie-voorkeuren",
+    "copyright": "Alle rechten voorbehouden",
+    "contact": "Contact",
     "sla": "SLA",
     "dpa": "Verwerkersovereenkomst",
-    "status": "Status",
-    "chiron": "Chiron Wetgeving",
-    "cookiePrefs": "Cookie voorkeuren",
-    "copyright": "Alle rechten voorbehouden.",
-    "knowledgeBase": "Bronnen",
-    "blogLinks": {
-      "legislation": "Chiron Wetgeving",
-      "automation": "Automatische Registratie",
-      "fines": "Boetes Vermijden",
-      "compliance": "Compliance Vlaanderen",
-      "viewAll": "Alle artikelen →"
-    }
+    "status": "Systeemstatus",
+    "belgianCompany": "Belgisch bedrijf",
+    "chiron": "Chiron Wetgeving"
   },
   "inspection": {
     "title": "Wat gebeurt er bij een controle?",
@@ -660,22 +652,6 @@
       "noEmail": "Geen email ontvangen? Check uw spam folder of neem contact met ons op."
     }
   },
-  "footer": {
-    "ctaTitle": "Klaar om compliant te worden?",
-    "registerNow": "Start uw proefperiode",
-    "contactUs": "Bel ons",
-    "terms": "Algemene Voorwaarden",
-    "privacy": "Privacybeleid",
-    "cookies": "Cookiebeleid",
-    "cookiePrefs": "Cookie-voorkeuren",
-    "copyright": "Alle rechten voorbehouden",
-    "contact": "Contact",
-    "sla": "SLA",
-    "dpa": "Verwerkersovereenkomst",
-    "status": "Systeemstatus",
-    "belgianCompany": "Belgisch bedrijf",
-    "chiron": "Chiron Wetgeving"
-  },
   "contact": {
     "title": "Neem contact met ons op",
     "subtitle": "Heeft u vragen over APEX Tracker of onze diensten? Wij helpen u graag verder.",
@@ -819,7 +795,7 @@
     "noVehicleDesc": "Neem contact op met uw bedrijfsbeheerder",
     "gpsActive": "GPS actief",
     "gpsInactive": "GPS niet beschikbaar",
-    "offline": "Offline modus",
+    "offline": "OFFLINE",
     "syncing": "Synchroniseren...",
     "tripNumber": "Ritnummer",
     "duration": "Duur",
@@ -833,7 +809,6 @@
     "tripStartedOffline": "Rit gestart (offline opgeslagen)",
     "tripStartError": "Kon rit niet starten",
     "databaseError": "Database niet beschikbaar. Controleer uw internetverbinding.",
-    "tripEnded": "Rit beëindigd",
     "tripEndedOffline": "Rit beëindigd (offline opgeslagen)",
     "tripEndError": "Kon rit niet beëindigen",
     "tripsSynced": "{{count}} rit(ten) gesynchroniseerd",
@@ -896,6 +871,46 @@
       "time": "Tijdstip",
       "sentToChiron": "✓ Succesvol verzonden naar Chiron",
       "close": "Sluiten"
+    },
+    "online": "ONLINE",
+    "goOnline": "Ga online",
+    "goOffline": "Ga offline",
+    "tapToGoOnline": "Tap om online te gaan",
+    "tapToGoOffline": "Tap om offline te gaan",
+    "myRides": "Mijn ritten",
+    "openRides": "Open ritten",
+    "noMyRides": "Geen actieve ritten. Ga online om beschikbaar te zijn voor ritten.",
+    "noPoolRides": "Geen open ritten beschikbaar.",
+    "newRide": "Nieuwe rit",
+    "newRideComingSoon": "Nieuwe rit aanmaken komt binnenkort.",
+    "rideStatus": {
+      "draft": "Concept",
+      "assigned": "Toegewezen",
+      "started": "Onderweg",
+      "arrived": "Aangekomen",
+      "completed": "Voltooid",
+      "cancelled": "Geannuleerd"
+    },
+    "actions": {
+      "claim": "Claim",
+      "start": "Start rit",
+      "complete": "Beëindig",
+      "cancel": "Annuleer"
+    },
+    "payment": {
+      "cash": "Cash",
+      "card": "Kaart",
+      "contract": "Contract",
+      "app": "App"
+    },
+    "completion": {
+      "title": "Rit afronden",
+      "description": "Vul de prijs en betaalmethode in om de rit naar Chiron te versturen.",
+      "price": "Prijs (€)",
+      "paymentMethod": "Betaalmethode",
+      "contractNumber": "Contractnummer",
+      "contractParty": "Contractant",
+      "distance": "Afstand (km)"
     }
   },
   "manager": {
@@ -1363,21 +1378,21 @@
       "sendArrivalFor": "Verstuur nu het aankomst bericht voor rit",
       "sendDeparture": "Verstuur Test Vertrek",
       "sendArrival": "Verstuur Test Aankomst",
-       "clickToStart": "Klik op de knop hierboven om de testfase automatisch te doorlopen.",
-       "testDataPreview": "Testgegevens Preview",
-       "licensePlate": "Nummerplaat",
-       "driverLicense": "Bestuurderspas",
-       "missingAssets": "Voertuig en Chauffeur Vereist",
-       "progress": {
-         "title": "Voortgang",
-         "autoTestRunning": "Automatische test bezig...",
-         "messagesSuccess": "{{success}}/{{total}} berichten succesvol",
-         "sendingRides": "10 testritten worden verzonden naar de Chiron TEST omgeving...",
-         "testRides": "Testritten",
-         "departure": "Vertrek",
-         "arrival": "Aankomst",
-         "noRidesYet": "Nog geen testritten verzonden. Klik op de knop hierboven om te starten."
-       }
+      "clickToStart": "Klik op de knop hierboven om de testfase automatisch te doorlopen.",
+      "testDataPreview": "Testgegevens Preview",
+      "licensePlate": "Nummerplaat",
+      "driverLicense": "Bestuurderspas",
+      "missingAssets": "Voertuig en Chauffeur Vereist",
+      "progress": {
+        "title": "Voortgang",
+        "autoTestRunning": "Automatische test bezig...",
+        "messagesSuccess": "{{success}}/{{total}} berichten succesvol",
+        "sendingRides": "10 testritten worden verzonden naar de Chiron TEST omgeving...",
+        "testRides": "Testritten",
+        "departure": "Vertrek",
+        "arrival": "Aankomst",
+        "noRidesYet": "Nog geen testritten verzonden. Klik op de knop hierboven om te starten."
+      }
     },
     "production": {
       "title": "Stap 3: Productie Credentials",
@@ -2111,13 +2126,19 @@
     "minRead": "min",
     "readMore": "Lees meer",
     "backToOverview": "Terug naar overzicht",
-    "toc": { "title": "In dit artikel" },
+    "toc": {
+      "title": "In dit artikel"
+    },
     "sections": {
       "featured": "Uitgelichte artikelen",
       "allArticles": "Alle artikelen"
     },
-    "related": { "title": "Gerelateerde artikelen" },
-    "relatedPages": { "title": "Gerelateerde pagina's" },
+    "related": {
+      "title": "Gerelateerde artikelen"
+    },
+    "relatedPages": {
+      "title": "Gerelateerde pagina's"
+    },
     "cta": {
       "title": "Klaar om te starten met automatische Chiron registratie?",
       "subtitle": "Probeer APEX Tracker 7 dagen gratis. Geen betaalgegevens nodig.",
@@ -2134,52 +2155,107 @@
       "chironWetgeving": {
         "title": "Chiron Wetgeving 2024: Alles Wat U Moet Weten",
         "description": "Complete gids over de Vlaamse Chiron-wetgeving voor taxibedrijven. Verplichtingen, sancties en hoe u compliant blijft.",
-        "toc": { "whatIs": "Wat is Chiron?", "legalFramework": "Wettelijk kader", "obligations": "Verplichtingen", "sanctions": "Sancties", "solution": "De oplossing" }
+        "toc": {
+          "whatIs": "Wat is Chiron?",
+          "legalFramework": "Wettelijk kader",
+          "obligations": "Verplichtingen",
+          "sanctions": "Sancties",
+          "solution": "De oplossing"
+        }
       },
       "automatischeRitregistratie": {
         "title": "7 Voordelen van Automatische Ritregistratie",
         "description": "Ontdek waarom automatische Chiron-registratie tijd bespaart, fouten elimineert en uw bedrijf beschermt.",
-        "toc": { "comparison": "Handmatig vs. Automatisch", "benefit1": "Tijdsbesparing", "benefit2": "100% Compliance", "benefit3": "Offline modus", "conclusion": "Conclusie" }
+        "toc": {
+          "comparison": "Handmatig vs. Automatisch",
+          "benefit1": "Tijdsbesparing",
+          "benefit2": "100% Compliance",
+          "benefit3": "Offline modus",
+          "conclusion": "Conclusie"
+        }
       },
       "boetesVermijden": {
         "title": "Chiron Boetes Vermijden: Complete Gids",
         "description": "Leer welke boetes er bestaan voor Chiron-overtredingen en hoe u ze kunt vermijden met de juiste aanpak.",
-        "toc": { "overview": "Overzicht boetes", "commonViolations": "Veelvoorkomende overtredingen", "prevention": "Preventie", "inspection": "Bij een controle", "solution": "De oplossing" }
+        "toc": {
+          "overview": "Overzicht boetes",
+          "commonViolations": "Veelvoorkomende overtredingen",
+          "prevention": "Preventie",
+          "inspection": "Bij een controle",
+          "solution": "De oplossing"
+        }
       },
       "fleetManagement": {
         "title": "Fleet Management Tips voor Taxibedrijven",
         "description": "Praktische tips voor efficiënt vlootbeheer: centraliseer informatie, automatiseer processen en train uw team.",
-        "toc": { "challenges": "Uitdagingen", "tip1": "Centraliseer informatie", "tip2": "Automatiseer", "tip3": "Training", "conclusion": "Conclusie" }
+        "toc": {
+          "challenges": "Uitdagingen",
+          "tip1": "Centraliseer informatie",
+          "tip2": "Automatiseer",
+          "tip3": "Training",
+          "conclusion": "Conclusie"
+        }
       },
       "apiIntegratie": {
         "title": "Chiron API Integratie: Technische Gids",
         "description": "Technische handleiding voor developers: authenticatie, endpoints, foutafhandeling en best practices.",
-        "toc": { "whatIsApi": "Wat is de API?", "chironApi": "Rit registratie", "implementation": "Implementatie", "errorHandling": "Foutafhandeling", "bestPractices": "Best practices" }
+        "toc": {
+          "whatIsApi": "Wat is de API?",
+          "chironApi": "Rit registratie",
+          "implementation": "Implementatie",
+          "errorHandling": "Foutafhandeling",
+          "bestPractices": "Best practices"
+        }
       },
       "complianceVlaanderen": {
         "title": "Taxi Compliance Vlaanderen: Checklist",
         "description": "Complete checklist voor Vlaamse taxibedrijven: alle vereisten voor exploitant, chauffeurs en voertuigen.",
-        "toc": { "overview": "Overzicht", "checklist": "Checklist", "documents": "Documenten", "tips": "Tips" }
+        "toc": {
+          "overview": "Overzicht",
+          "checklist": "Checklist",
+          "documents": "Documenten",
+          "tips": "Tips"
+        }
       },
       "veelgemaakteFouten": {
         "title": "10 Veelgemaakte Fouten bij Chiron Registratie",
         "description": "Vermijd deze veelvoorkomende fouten die leiden tot boetes en compliance-problemen.",
-        "toc": { "error1": "Achteraf invoeren", "error2": "Verkeerde credentials", "error3": "Geen offline-strategie", "error4": "Onvolledige gegevens", "error5": "Geen monitoring" }
+        "toc": {
+          "error1": "Achteraf invoeren",
+          "error2": "Verkeerde credentials",
+          "error3": "Geen offline-strategie",
+          "error4": "Onvolledige gegevens",
+          "error5": "Geen monitoring"
+        }
       },
       "bestPractices": {
         "title": "Ritregistratie Best Practices",
         "description": "Praktische tips voor chauffeurs en managers om elke rit correct te registreren.",
-        "toc": { "forDrivers": "Voor chauffeurs", "forManagers": "Voor managers", "dailyRoutine": "Dagelijkse routine" }
+        "toc": {
+          "forDrivers": "Voor chauffeurs",
+          "forManagers": "Voor managers",
+          "dailyRoutine": "Dagelijkse routine"
+        }
       },
       "controleVoorbereiden": {
         "title": "Chiron Controle: Hoe Bereidt U Zich Voor?",
         "description": "Alles wat u moet weten over taxi-inspecties: voorbereiding, procedure en wat te doen na afloop.",
-        "toc": { "whatToExpect": "Wat verwachten", "preparation": "Voorbereiding", "during": "Tijdens controle", "after": "Na de controle" }
+        "toc": {
+          "whatToExpect": "Wat verwachten",
+          "preparation": "Voorbereiding",
+          "during": "Tijdens controle",
+          "after": "Na de controle"
+        }
       },
       "digitalisering": {
         "title": "Digitalisering van Uw Taxibedrijf",
         "description": "Van papier naar software: stapsgewijze gids om uw taxibedrijf te moderniseren en efficiënter te maken.",
-        "toc": { "why": "Waarom digitaliseren?", "steps": "Stappen", "benefits": "Voordelen", "getStarted": "Beginnen" }
+        "toc": {
+          "why": "Waarom digitaliseren?",
+          "steps": "Stappen",
+          "benefits": "Voordelen",
+          "getStarted": "Beginnen"
+        }
       }
     }
   },
