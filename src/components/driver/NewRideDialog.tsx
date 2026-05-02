@@ -86,6 +86,7 @@ function nowTimeString() {
 
 export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const { t } = useTranslation();
+  const { config: pricing } = useCompanyPricing(config.companyId);
 
   const [pickupAddress, setPickupAddress] = useState("");
   const [dropoffAddress, setDropoffAddress] = useState("");
@@ -98,6 +99,12 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [locating, setLocating] = useState<"pickup" | "dropoff" | "time" | null>(null);
 
+  // Voorgevulde prijs op basis van tarieven (start_fee of min_price; km/min nog 0)
+  const suggestedPrice = useMemo(
+    () => calculateRidePrice(pricing, 0, 0),
+    [pricing],
+  );
+
   // Reset on open
   useEffect(() => {
     if (open) {
@@ -105,14 +112,14 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
       setDropoffAddress("");
       setDate(todayDateString());
       setTime(nowTimeString());
-      setPriceEur("");
+      setPriceEur(suggestedPrice > 0 ? suggestedPrice.toFixed(2) : "");
       setPassengers(1);
       setNotes("");
       setExtendedOpen(true);
       setSubmitting(false);
       setLocating(null);
     }
-  }, [open]);
+  }, [open, suggestedPrice]);
 
   const useCurrentLocation = (target: "pickup" | "dropoff") => {
     if (!navigator.geolocation) {
