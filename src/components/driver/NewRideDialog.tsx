@@ -47,6 +47,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { generateRitnummer } from "@/lib/chironApi";
+import { useCompanyPricing } from "@/hooks/useCompanyPricing";
+import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import type { DriverConfig } from "@/types/driver";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
