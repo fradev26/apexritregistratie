@@ -930,7 +930,16 @@
       "time": "Tijd",
       "passengers": "Passagiers",
       "notes": "Notities",
-      "notesPlaceholder": "Bv. vluchtnummer, extra info..."
+      "notesPlaceholder": "Bv. vluchtnummer, extra info...",
+      "routeCalculating": "Route berekenen…",
+      "routeUnavailable": "Route niet beschikbaar",
+      "routeSummary": "{{km}} km · {{min}} min",
+      "routeRequired": "Selecteer geldige adressen voordat je een rit aanmaakt",
+      "addressSelectFromList": "Kies een adres uit de suggesties",
+      "noResults": "Geen resultaten",
+      "priceAutoCalculated": "Automatisch berekend ({{amount}} €)",
+      "priceManualOverride": "Handmatig aangepast",
+      "suggestedFromTariffs": "Voorstel op basis van tarieven: {{amount}} €"
     },
     "rideStatus": {
       "draft": "Concept",
