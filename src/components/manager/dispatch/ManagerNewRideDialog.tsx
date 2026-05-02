@@ -155,24 +155,25 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
     [customers, selectedCustomerId],
   );
 
-  // Pre-fill addresses from customer
+  // Pre-fill from selected customer (overschrijft bij klantwissel)
   useEffect(() => {
-    if (selectedCustomer) {
-      if (selectedCustomer.default_pickup_address && !pickupAddress) {
-        setPickupAddress(selectedCustomer.default_pickup_address);
-      }
-      if (selectedCustomer.default_dropoff_address && !dropoffAddress) {
-        setDropoffAddress(selectedCustomer.default_dropoff_address);
-      }
-      if (selectedCustomer.contract_number && !contractnummer) {
-        setContractnummer(selectedCustomer.contract_number);
-      }
-      if (selectedCustomer.contract_party && !contractant) {
-        setContractant(selectedCustomer.contract_party);
-      }
+    if (!selectedCustomer) return;
+    if (selectedCustomer.default_pickup_address) {
+      setPickupAddress(selectedCustomer.default_pickup_address);
+    }
+    if (selectedCustomer.default_dropoff_address) {
+      setDropoffAddress(selectedCustomer.default_dropoff_address);
+    }
+    if (selectedCustomer.contract_number) {
+      setContractnummer(selectedCustomer.contract_number);
+      // Open advanced section automatisch bij contract klant
+      setAdvancedOpen(true);
+    }
+    if (selectedCustomer.contract_party) {
+      setContractant(selectedCustomer.contract_party);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCustomer]);
+  }, [selectedCustomer?.id]);
 
   const canSubmit = useMemo(() => {
     if (submitting) return false;
