@@ -1,16 +1,19 @@
 /**
  * Quick Book Ride dialog voor chauffeurs.
  *
- * Bewust minimalistisch: chauffeurs hebben in het veld geen tijd voor klantbeheer.
- * Klanten/contracten/CRM zijn voor managers (zie ManagerNewRideDialog + Customers tab).
+ * Bewust minimalistisch (zie screenshot): chauffeurs hebben in het veld geen
+ * tijd voor klantbeheer. Klanten/contracten/CRM zijn voor managers
+ * (zie ManagerNewRideDialog + Customers tab).
  *
- * Velden:
- * - Pickup adres (verplicht) + "Mijn locatie" snelknop (geolocation)
- * - Bestemming (optioneel) + "Mijn locatie" snelknop
- * - Prijs in EUR (optioneel)
- * - Extended (collapsible): geplande ophaaltijd
+ * Layout:
+ *  - Pickup adres (verplicht) + "Mijn locatie" snelknop
+ *  - Bestemming (optioneel) + "Mijn locatie" snelknop
+ *  - Prijs in EUR (optioneel)
+ *  - Collapsible "Minimaal" sectie: datum, tijd, passagiers, notities
  *
- * Rit wordt direct als 'assigned' aan deze chauffeur aangemaakt zonder klant.
+ * Passagiers + notities worden opgeslagen in `manager_note` (er zijn geen
+ * dedicated kolommen). Rit wordt direct als 'assigned' aan deze chauffeur
+ * aangemaakt zonder klant.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,23 +28,37 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Phone, MapPin, Navigation, Crosshair, Euro, ChevronDown, Zap } from "lucide-react";
+import {
+  Phone,
+  MapPin,
+  Navigation,
+  Crosshair,
+  Euro,
+  ChevronDown,
+  Users,
+  StickyNote,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { DriverConfig } from "@/types/driver";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const schema = z.object({
   pickup_address: z.string().trim().min(1).max(255),
   dropoff_address: z.string().trim().max(255).optional().or(z.literal("")),
-  pickup_time: z.string().optional(),
+  date: z.string().optional(),
+  time: z.string().optional(),
   price_eur: z.number().min(0).max(99999).optional().nullable(),
+  passengers: z.number().int().min(1).max(8),
+  notes: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
 interface Props {
@@ -51,25 +68,45 @@ interface Props {
   onCreated?: () => void;
 }
 
+const PASSENGER_OPTIONS = [1, 2, 3, 4] as const;
+
+function todayDateString() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function nowTimeString() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const { t } = useTranslation();
 
   const [pickupAddress, setPickupAddress] = useState("");
   const [dropoffAddress, setDropoffAddress] = useState("");
-  const [pickupTime, setPickupTime] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [priceEur, setPriceEur] = useState<string>("");
-  const [extendedOpen, setExtendedOpen] = useState(false);
+  const [passengers, setPassengers] = useState<number>(1);
+  const [notes, setNotes] = useState("");
+  const [extendedOpen, setExtendedOpen] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [locating, setLocating] = useState<"pickup" | "dropoff" | null>(null);
+  const [locating, setLocating] = useState<"pickup" | "dropoff" | "time" | null>(null);
 
   // Reset on open
   useEffect(() => {
     if (open) {
       setPickupAddress("");
       setDropoffAddress("");
-      setPickupTime("");
+      setDate(todayDateString());
+      setTime(nowTimeString());
       setPriceEur("");
-      setExtendedOpen(false);
+      setPassengers(1);
+      setNotes("");
+      setExtendedOpen(true);
       setSubmitting(false);
       setLocating(null);
     }
@@ -96,8 +133,9 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
     );
   };
 
-  const handleQuickPickup = () => {
-    useCurrentLocation("pickup");
+  const setNow = () => {
+    setDate(todayDateString());
+    setTime(nowTimeString());
   };
 
   const canSubmit = useMemo(() => {
@@ -111,8 +149,11 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
     const parsed = schema.safeParse({
       pickup_address: pickupAddress,
       dropoff_address: dropoffAddress,
-      pickup_time: pickupTime,
+      date,
+      time,
       price_eur: priceNum,
+      passengers,
+      notes,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -122,8 +163,19 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
     setSubmitting(true);
     try {
       const ritnummer = generateRitnummer();
-      const pickupIso = pickupTime ? new Date(pickupTime).toISOString() : null;
+      // Combine date + time → ISO. Fallback: now.
+      let pickupIso: string | null = null;
+      if (date && time) {
+        const dt = new Date(`${date}T${time}`);
+        if (!isNaN(dt.getTime())) pickupIso = dt.toISOString();
+      }
       const userId = (await supabase.auth.getUser()).data.user?.id;
+
+      // Stash passengers + notes in manager_note (geen dedicated kolommen).
+      const noteParts: string[] = [];
+      noteParts.push(`pax:${passengers}`);
+      if (notes.trim()) noteParts.push(notes.trim());
+      const managerNote = noteParts.join(" — ");
 
       const { error } = await supabase.from("rides").insert({
         ritnummer,
@@ -135,6 +187,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         dropoff_address: dropoffAddress.trim() || null,
         pickup_time: pickupIso,
         price_eur: priceNum,
+        manager_note: managerNote,
         ride_status: "assigned",
         assigned_at: new Date().toISOString(),
         created_by: userId,
@@ -168,20 +221,6 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto space-y-5 -mx-6 px-6">
-          {/* Quick pickup snelknop */}
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full gap-2 h-12"
-            onClick={handleQuickPickup}
-            disabled={locating === "pickup"}
-          >
-            <Zap className="h-4 w-4" />
-            {locating === "pickup"
-              ? t("driver.newRide.locating")
-              : t("driver.newRide.quickPickup")}
-          </Button>
-
           {/* Pickup */}
           <div className="space-y-2">
             <Label htmlFor="pickup">{t("driver.newRide.pickupAddress")}</Label>
@@ -196,19 +235,19 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
                 className="pl-9"
               />
             </div>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => useCurrentLocation("pickup")}
-                disabled={locating === "pickup"}
-                className="gap-1.5"
-              >
-                <Crosshair className="h-3.5 w-3.5" />
-                {t("driver.newRide.myLocation")}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => useCurrentLocation("pickup")}
+              disabled={locating === "pickup"}
+              className="gap-1.5"
+            >
+              <Crosshair className="h-3.5 w-3.5" />
+              {locating === "pickup"
+                ? t("driver.newRide.locating")
+                : t("driver.newRide.myLocation")}
+            </Button>
           </div>
 
           {/* Dropoff */}
@@ -225,19 +264,19 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
                 className="pl-9"
               />
             </div>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => useCurrentLocation("dropoff")}
-                disabled={locating === "dropoff"}
-                className="gap-1.5"
-              >
-                <Crosshair className="h-3.5 w-3.5" />
-                {t("driver.newRide.myLocation")}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => useCurrentLocation("dropoff")}
+              disabled={locating === "dropoff"}
+              className="gap-1.5"
+            >
+              <Crosshair className="h-3.5 w-3.5" />
+              {locating === "dropoff"
+                ? t("driver.newRide.locating")
+                : t("driver.newRide.myLocation")}
+            </Button>
           </div>
 
           {/* Price */}
@@ -259,24 +298,93 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
             />
           </div>
 
-          {/* Extended */}
+          {/* Extended (collapsible, default open zoals screenshot) */}
           <Collapsible open={extendedOpen} onOpenChange={setExtendedOpen}>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="sm" className="w-full justify-center gap-1">
-                <ChevronDown className={`h-4 w-4 transition-transform ${extendedOpen ? "rotate-180" : ""}`} />
-                {t("driver.newRide.extended")}
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full justify-center gap-1"
+              >
+                <ChevronDown
+                  className={cn(
+                    "h-4 w-4 transition-transform",
+                    extendedOpen && "rotate-180",
+                  )}
+                />
+                {t("driver.newRide.minimal")}
               </Button>
             </CollapsibleTrigger>
-            <CollapsibleContent className="space-y-3 pt-2">
+            <CollapsibleContent className="space-y-4 pt-4">
+              {/* Date + Time + now-shortcut */}
+              <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                <div className="space-y-2">
+                  <Label htmlFor="date">{t("driver.newRide.date")}</Label>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="time">{t("driver.newRide.time")}</Label>
+                  <Input
+                    id="time"
+                    type="time"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={setNow}
+                  aria-label={t("driver.newRide.pickupTimeHint")}
+                >
+                  <Crosshair className="h-4 w-4" />
+                </Button>
+              </div>
+
+              {/* Passengers */}
               <div className="space-y-2">
-                <Label htmlFor="pickup-time">{t("driver.newRide.pickupTime")}</Label>
-                <Input
-                  id="pickup-time"
-                  type="datetime-local"
-                  value={pickupTime}
-                  onChange={(e) => setPickupTime(e.target.value)}
+                <Label className="flex items-center gap-1.5">
+                  <Users className="h-4 w-4" />
+                  {t("driver.newRide.passengers")}
+                </Label>
+                <div className="grid grid-cols-4 gap-2">
+                  {PASSENGER_OPTIONS.map((n) => {
+                    const selected = passengers === n || (n === 4 && passengers >= 4);
+                    return (
+                      <Button
+                        key={n}
+                        type="button"
+                        variant={selected ? "default" : "outline"}
+                        onClick={() => setPassengers(n === 4 ? 4 : n)}
+                        className="h-11"
+                      >
+                        {n === 4 ? "4+" : n}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Notes */}
+              <div className="space-y-2">
+                <Label htmlFor="notes" className="flex items-center gap-1.5">
+                  <StickyNote className="h-4 w-4" />
+                  {t("driver.newRide.notes")}
+                </Label>
+                <Textarea
+                  id="notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder={t("driver.newRide.notesPlaceholder")}
                 />
-                <p className="text-xs text-muted-foreground">{t("driver.newRide.pickupTimeHint")}</p>
               </div>
             </CollapsibleContent>
           </Collapsible>

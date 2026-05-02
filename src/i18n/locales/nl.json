@@ -918,7 +918,13 @@
       "dropoffPlaceholderShort": "Waar naartoe?",
       "locating": "Bezig met lokaliseren...",
       "geoNotSupported": "Locatie niet ondersteund op dit toestel",
-      "geoFailed": "Kon locatie niet bepalen"
+      "geoFailed": "Kon locatie niet bepalen",
+      "minimal": "Minimaal",
+      "date": "Datum",
+      "time": "Tijd",
+      "passengers": "Passagiers",
+      "notes": "Notities",
+      "notesPlaceholder": "Bv. vluchtnummer, extra info..."
     },
     "rideStatus": {
       "draft": "Concept",
