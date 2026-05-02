@@ -244,7 +244,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
       <button
         onClick={() => setNewRideOpen(true)}
         className="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform pb-safe"
-        aria-label={t("driver.newRide")}
+        aria-label={t("driver.newRide.title")}
       >
         <Plus className="h-6 w-6" aria-hidden />
       </button>
