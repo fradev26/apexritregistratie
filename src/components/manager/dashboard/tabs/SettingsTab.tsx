@@ -128,6 +128,11 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         </CardContent>
       </Card>
 
+      {/* Prijsconfiguratie */}
+      {companyId && companyId !== 'DEV_MODE' && (
+        <PricingConfigCard companyId={companyId} />
+      )}
+
       {/* Subscription */}
       <Card>
         <CardHeader>
