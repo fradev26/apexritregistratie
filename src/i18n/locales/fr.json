@@ -905,7 +905,20 @@
       "pickupTimeHint": "Laisser vide = maintenant",
       "create": "Créer la course",
       "created": "Course créée et prête à démarrer",
-      "customerCreateFailed": "Échec de la création du client"
+      "customerCreateFailed": "Échec de la création du client",
+      "quickBookTitle": "Réservation rapide",
+      "quickBookDescription": "Enregistrez rapidement une course sans détails client",
+      "quickPickup": "Prise en charge rapide",
+      "myLocation": "Ma position",
+      "destination": "Destination",
+      "ridePrice": "Prix de la course",
+      "extended": "Étendu",
+      "bookRide": "Réserver",
+      "pickupPlaceholderShort": "Lieu de prise en charge ?",
+      "dropoffPlaceholderShort": "Où aller ?",
+      "locating": "Localisation...",
+      "geoNotSupported": "Localisation non prise en charge sur cet appareil",
+      "geoFailed": "Impossible de déterminer la position"
     },
     "rideStatus": {
       "draft": "Brouillon",
