@@ -1,5 +1,11 @@
 {
   "common": {
+    "price": {
+      "invalidFormat": "Format de prix invalide. Utilisez par ex. 12,50 ou 12.50",
+      "negative": "Le prix ne peut pas être négatif",
+      "tooLarge": "Le prix est trop élevé",
+      "required": "Veuillez saisir un prix"
+    },
     "loading": "Chargement...",
     "save": "Enregistrer",
     "saving": "Enregistrement...",

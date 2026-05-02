@@ -1,5 +1,11 @@
 {
   "common": {
+    "price": {
+      "invalidFormat": "Ongeldig prijsformaat. Gebruik bv. 12,50 of 12.50",
+      "negative": "Prijs mag niet negatief zijn",
+      "tooLarge": "Prijs is te hoog",
+      "required": "Vul een prijs in"
+    },
     "loading": "Laden...",
     "save": "Opslaan",
     "saving": "Opslaan...",

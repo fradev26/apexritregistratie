@@ -40,6 +40,8 @@ import { useCustomers } from "@/hooks/useCustomers";
 import { useDriverSuggestions, type DriverSuggestion } from "@/hooks/useManagerDispatch";
 import { useCompanyPricing } from "@/hooks/useCompanyPricing";
 import { calculateRidePrice, formatEuro } from "@/lib/pricing";
+import { parsePriceInput } from "@/lib/priceInput";
+import { PriceInput } from "@/components/ui/price-input";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
 import { toast } from "sonner";
@@ -189,7 +191,16 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   }, [submitting, pickupAddress, customerMode, selectedCustomerId, newName, assignmentMode, selectedDriverId]);
 
   const handleSubmit = async () => {
-    const priceNum = priceEur ? parseFloat(priceEur.replace(",", ".")) : null;
+    let priceNum: number | null = null;
+    if (priceEur.trim()) {
+      const parsedPrice = parsePriceInput(priceEur);
+      if (!parsedPrice.ok) {
+        toast.error(t("common.price.invalidFormat"));
+        return;
+      }
+      priceNum = parsedPrice.value;
+      if (parsedPrice.formatted !== priceEur) setPriceEur(parsedPrice.formatted);
+    }
     const parse = rideSchema.safeParse({
       pickup_address: pickupAddress,
       dropoff_address: dropoffAddress,
@@ -428,7 +439,7 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-2">
                   <Label htmlFor="m-price">{t("manager.dispatch.priceUpfront")}</Label>
-                  <Input id="m-price" type="number" inputMode="decimal" step="0.01" min="0" value={priceEur} onChange={(e) => setPriceEur(e.target.value)} placeholder="0.00" />
+                  <PriceInput id="m-price" value={priceEur} onChange={setPriceEur} />
                   {suggestedPrice > 0 && (
                     <p className="text-xs text-muted-foreground">
                       {t("driver.newRide.suggestedFromTariffs", { amount: formatEuro(suggestedPrice) })}
