@@ -5,6 +5,7 @@ import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardHomeTab } from './tabs/DashboardHomeTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import { RidesTab } from '../tabs/RidesTab';
+import { DispatchTab } from '../dispatch/DispatchTab';
 import { VehiclesSection } from '../tabs/VehiclesSection';
 import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
@@ -77,6 +78,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
   const getViewLabel = (view: string) => {
     const labels: Record<string, string> = {
       home: t('manager.layout.menu.overview'),
+      dispatch: t('manager.layout.menu.dispatch'),
       rides: t('manager.layout.menu.rides'),
       drivers: t('manager.layout.menu.drivers'),
       vehicles: t('manager.layout.menu.vehicles'),
@@ -91,6 +93,8 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
     switch (activeView) {
       case 'home':
         return <DashboardHomeTab companyId={companyId} companyName={companyName} />;
+      case 'dispatch':
+        return <DispatchTab companyId={companyId} />;
       case 'rides':
         return <RidesTab companyId={companyId} />;
       case 'drivers':
