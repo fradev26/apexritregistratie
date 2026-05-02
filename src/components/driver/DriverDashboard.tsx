@@ -301,7 +301,9 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
       const isOffline = result.data && typeof result.data === 'object' && 'offline' in result.data;
       toast.success(isOffline ? t('driver.tripEndedOffline') : t('driver.tripEnded'));
     } else {
-      toast.error(result.error || t('driver.tripEndError'));
+      // Show specific Chiron error (incl. CH-code + actiehint) instead of generic message.
+      // Toast duration extended so the driver can read the actiehint.
+      toast.error(result.error || t('driver.tripEndError'), { duration: 12000 });
       setPendingEndTrip(false);
     }
   };
