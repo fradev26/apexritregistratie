@@ -248,6 +248,48 @@ export type Database = {
           },
         ]
       }
+      chiron_api_calls: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          direction: string
+          environment: string | null
+          error_codes: string[] | null
+          http_status: number | null
+          id: string
+          request_payload: Json | null
+          response_body: Json | null
+          ritnummer: string | null
+          success: boolean
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          direction: string
+          environment?: string | null
+          error_codes?: string[] | null
+          http_status?: number | null
+          id?: string
+          request_payload?: Json | null
+          response_body?: Json | null
+          ritnummer?: string | null
+          success?: boolean
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          direction?: string
+          environment?: string | null
+          error_codes?: string[] | null
+          http_status?: number | null
+          id?: string
+          request_payload?: Json | null
+          response_body?: Json | null
+          ritnummer?: string | null
+          success?: boolean
+        }
+        Relationships: []
+      }
       chiron_test_rides: {
         Row: {
           chiron_response: Json | null
