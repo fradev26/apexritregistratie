@@ -905,7 +905,20 @@
       "pickupTimeHint": "Leeg laten = nu",
       "create": "Maak rit aan",
       "created": "Rit aangemaakt en klaar om te starten",
-      "customerCreateFailed": "Kon klant niet aanmaken"
+      "customerCreateFailed": "Kon klant niet aanmaken",
+      "quickBookTitle": "Snelle rit boeken",
+      "quickBookDescription": "Snel een rit registreren zonder klantgegevens",
+      "quickPickup": "Snelle ophaling",
+      "myLocation": "Mijn locatie",
+      "destination": "Bestemming",
+      "ridePrice": "Ritprijs",
+      "extended": "Uitgebreid",
+      "bookRide": "Rit boeken",
+      "pickupPlaceholderShort": "Waar ophalen?",
+      "dropoffPlaceholderShort": "Waar naartoe?",
+      "locating": "Bezig met lokaliseren...",
+      "geoNotSupported": "Locatie niet ondersteund op dit toestel",
+      "geoFailed": "Kon locatie niet bepalen"
     },
     "rideStatus": {
       "draft": "Concept",

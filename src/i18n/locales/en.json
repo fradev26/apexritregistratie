@@ -905,7 +905,20 @@
       "pickupTimeHint": "Leave empty = now",
       "create": "Create ride",
       "created": "Ride created and ready to start",
-      "customerCreateFailed": "Failed to create customer"
+      "customerCreateFailed": "Failed to create customer",
+      "quickBookTitle": "Quick Book Ride",
+      "quickBookDescription": "Quickly register a ride without customer details",
+      "quickPickup": "Quick Pickup",
+      "myLocation": "My location",
+      "destination": "Destination",
+      "ridePrice": "Ride price",
+      "extended": "Extended",
+      "bookRide": "Book Ride",
+      "pickupPlaceholderShort": "Where to pick up?",
+      "dropoffPlaceholderShort": "Where to?",
+      "locating": "Locating...",
+      "geoNotSupported": "Location not supported on this device",
+      "geoFailed": "Could not determine location"
     },
     "rideStatus": {
       "draft": "Draft",

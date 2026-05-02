@@ -1,12 +1,16 @@
 /**
- * Dialog waarmee een chauffeur zelf een rit aanmaakt.
- * - Klantkeuze: bestaand uit lijst (zoekbaar) OF nieuw (snelle inline create)
- *   OF anoniem (geen klant) voor straat-hails.
- * - Adressen: pickup + dropoff (vrij tekstveld, optioneel pre-filled van klantvoorkeur).
- * - Rit wordt aangemaakt met status 'assigned' en driver_id = self.
- *   Chauffeur start hem daarna via Mijn Ritten lijst.
+ * Quick Book Ride dialog voor chauffeurs.
  *
- * Gebruikt zod voor input-validatie client-side; RLS + DB constraints serverside.
+ * Bewust minimalistisch: chauffeurs hebben in het veld geen tijd voor klantbeheer.
+ * Klanten/contracten/CRM zijn voor managers (zie ManagerNewRideDialog + Customers tab).
+ *
+ * Velden:
+ * - Pickup adres (verplicht) + "Mijn locatie" snelknop (geolocation)
+ * - Bestemming (optioneel) + "Mijn locatie" snelknop
+ * - Prijs in EUR (optioneel)
+ * - Extended (collapsible): geplande ophaaltijd
+ *
+ * Rit wordt direct als 'assigned' aan deze chauffeur aangemaakt zonder klant.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,28 +26,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search, UserPlus, User, X } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Phone, MapPin, Navigation, Crosshair, Euro, ChevronDown, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useCustomers, type Customer } from "@/hooks/useCustomers";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { DriverConfig } from "@/types/driver";
 import { toast } from "sonner";
 
-const newCustomerSchema = z.object({
-  name: z.string().trim().min(1, "Naam vereist").max(100),
-  phone: z.string().trim().max(30).optional().or(z.literal("")),
-  email: z.string().trim().email("Ongeldig e-mailadres").max(255).optional().or(z.literal("")),
-});
-
-const rideSchema = z.object({
-  pickup_address: z.string().trim().min(1, "Ophaaladres vereist").max(255),
+const schema = z.object({
+  pickup_address: z.string().trim().min(1).max(255),
   dropoff_address: z.string().trim().max(255).optional().or(z.literal("")),
   pickup_time: z.string().optional(),
+  price_eur: z.number().min(0).max(99999).optional().nullable(),
 });
-
-type Mode = "existing" | "new" | "anonymous";
 
 interface Props {
   open: boolean;
@@ -54,114 +53,91 @@ interface Props {
 
 export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const { t } = useTranslation();
-  const { customers, search, setSearch, create: createCustomer, loading } = useCustomers(config.companyId);
 
-  const [mode, setMode] = useState<Mode>("existing");
-  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-
-  // New customer fields
-  const [newName, setNewName] = useState("");
-  const [newPhone, setNewPhone] = useState("");
-  const [newEmail, setNewEmail] = useState("");
-
-  // Ride fields
   const [pickupAddress, setPickupAddress] = useState("");
   const [dropoffAddress, setDropoffAddress] = useState("");
   const [pickupTime, setPickupTime] = useState("");
+  const [priceEur, setPriceEur] = useState<string>("");
+  const [extendedOpen, setExtendedOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [locating, setLocating] = useState<"pickup" | "dropoff" | null>(null);
 
   // Reset on open
   useEffect(() => {
     if (open) {
-      setMode("existing");
-      setSelectedCustomer(null);
-      setNewName("");
-      setNewPhone("");
-      setNewEmail("");
       setPickupAddress("");
       setDropoffAddress("");
       setPickupTime("");
-      setSearch("");
+      setPriceEur("");
+      setExtendedOpen(false);
       setSubmitting(false);
+      setLocating(null);
     }
-  }, [open, setSearch]);
+  }, [open]);
 
-  // Pre-fill addresses from selected customer
-  useEffect(() => {
-    if (selectedCustomer) {
-      if (selectedCustomer.default_pickup_address && !pickupAddress) {
-        setPickupAddress(selectedCustomer.default_pickup_address);
-      }
-      if (selectedCustomer.default_dropoff_address && !dropoffAddress) {
-        setDropoffAddress(selectedCustomer.default_dropoff_address);
-      }
+  const useCurrentLocation = (target: "pickup" | "dropoff") => {
+    if (!navigator.geolocation) {
+      toast.error(t("driver.newRide.geoNotSupported"));
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCustomer]);
+    setLocating(target);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+        if (target === "pickup") setPickupAddress(value);
+        else setDropoffAddress(value);
+        setLocating(null);
+      },
+      () => {
+        toast.error(t("driver.newRide.geoFailed"));
+        setLocating(null);
+      },
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
+  };
+
+  const handleQuickPickup = () => {
+    useCurrentLocation("pickup");
+  };
 
   const canSubmit = useMemo(() => {
+    if (submitting) return false;
     if (!pickupAddress.trim()) return false;
-    if (mode === "existing" && !selectedCustomer) return false;
-    if (mode === "new" && !newName.trim()) return false;
-    return !submitting;
-  }, [mode, selectedCustomer, newName, pickupAddress, submitting]);
+    return true;
+  }, [submitting, pickupAddress]);
 
   const handleSubmit = async () => {
-    // Validate ride fields
-    const rideParse = rideSchema.safeParse({
+    const priceNum = priceEur ? parseFloat(priceEur.replace(",", ".")) : null;
+    const parsed = schema.safeParse({
       pickup_address: pickupAddress,
       dropoff_address: dropoffAddress,
       pickup_time: pickupTime,
+      price_eur: priceNum,
     });
-    if (!rideParse.success) {
-      toast.error(rideParse.error.issues[0].message);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
       return;
     }
 
     setSubmitting(true);
     try {
-      let customerId: string | null = null;
-
-      if (mode === "existing") {
-        customerId = selectedCustomer?.id ?? null;
-      } else if (mode === "new") {
-        const parse = newCustomerSchema.safeParse({
-          name: newName,
-          phone: newPhone,
-          email: newEmail,
-        });
-        if (!parse.success) {
-          toast.error(parse.error.issues[0].message);
-          return;
-        }
-        const created = await createCustomer({
-          name: parse.data.name,
-          phone: parse.data.phone || undefined,
-          email: parse.data.email || undefined,
-        });
-        if (!created) {
-          toast.error(t("driver.newRide.customerCreateFailed"));
-          return;
-        }
-        customerId = created.id;
-      }
-      // mode === "anonymous": customerId stays null
-
       const ritnummer = generateRitnummer();
       const pickupIso = pickupTime ? new Date(pickupTime).toISOString() : null;
+      const userId = (await supabase.auth.getUser()).data.user?.id;
 
       const { error } = await supabase.from("rides").insert({
         ritnummer,
         company_id: config.companyId,
         driver_id: config.driverId,
         vehicle_id: config.vehicleId || null,
-        customer_id: customerId,
+        customer_id: null, // chauffeurs maken altijd anonieme/quick ritten
         pickup_address: pickupAddress.trim(),
         dropoff_address: dropoffAddress.trim() || null,
         pickup_time: pickupIso,
+        price_eur: priceNum,
         ride_status: "assigned",
         assigned_at: new Date().toISOString(),
-        created_by: (await supabase.auth.getUser()).data.user?.id,
+        created_by: userId,
         created_by_role: "driver",
       });
 
@@ -180,156 +156,138 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && !submitting && onClose()}>
-      <DialogContent className="max-w-lg max-h-[90vh] flex flex-col">
+      <DialogContent className="max-w-md max-h-[92vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>{t("driver.newRide.title")}</DialogTitle>
-          <DialogDescription>{t("driver.newRide.description")}</DialogDescription>
+          <DialogTitle className="flex items-center gap-2">
+            <Phone className="h-5 w-5" />
+            {t("driver.newRide.quickBookTitle")}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            {t("driver.newRide.quickBookDescription")}
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto space-y-4 -mx-6 px-6">
-          {/* Klantkeuze */}
-          <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="existing">{t("driver.newRide.existingCustomer")}</TabsTrigger>
-              <TabsTrigger value="new">{t("driver.newRide.newCustomer")}</TabsTrigger>
-              <TabsTrigger value="anonymous">{t("driver.newRide.anonymous")}</TabsTrigger>
-            </TabsList>
+        <div className="flex-1 overflow-y-auto space-y-5 -mx-6 px-6">
+          {/* Quick pickup snelknop */}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full gap-2 h-12"
+            onClick={handleQuickPickup}
+            disabled={locating === "pickup"}
+          >
+            <Zap className="h-4 w-4" />
+            {locating === "pickup"
+              ? t("driver.newRide.locating")
+              : t("driver.newRide.quickPickup")}
+          </Button>
 
-            <TabsContent value="existing" className="space-y-3 mt-3">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={t("driver.newRide.searchCustomer")}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-              {selectedCustomer ? (
-                <div className="flex items-center justify-between p-3 rounded-md border bg-accent">
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{selectedCustomer.name}</p>
-                    {selectedCustomer.phone && (
-                      <p className="text-xs text-muted-foreground">{selectedCustomer.phone}</p>
-                    )}
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={() => setSelectedCustomer(null)}>
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <ScrollArea className="h-48 rounded-md border">
-                  {loading ? (
-                    <p className="p-4 text-sm text-muted-foreground text-center">{t("common.loading")}</p>
-                  ) : customers.length === 0 ? (
-                    <p className="p-4 text-sm text-muted-foreground text-center">
-                      {t("driver.newRide.noCustomers")}
-                    </p>
-                  ) : (
-                    <ul className="divide-y">
-                      {customers.map((c) => (
-                        <li key={c.id}>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedCustomer(c)}
-                            className="w-full text-left p-3 hover:bg-accent transition-colors flex items-center gap-3"
-                          >
-                            <User className="h-4 w-4 text-muted-foreground shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <p className="font-medium truncate">{c.name}</p>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {[c.phone, c.company_name].filter(Boolean).join(" · ")}
-                              </p>
-                            </div>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </ScrollArea>
-              )}
-            </TabsContent>
-
-            <TabsContent value="new" className="space-y-3 mt-3">
-              <div className="space-y-2">
-                <Label htmlFor="cust-name">{t("driver.newRide.customerName")} *</Label>
-                <Input id="cust-name" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={100} />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="space-y-2">
-                  <Label htmlFor="cust-phone">{t("driver.newRide.customerPhone")}</Label>
-                  <Input
-                    id="cust-phone"
-                    type="tel"
-                    value={newPhone}
-                    onChange={(e) => setNewPhone(e.target.value)}
-                    maxLength={30}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="cust-email">{t("driver.newRide.customerEmail")}</Label>
-                  <Input
-                    id="cust-email"
-                    type="email"
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                    maxLength={255}
-                  />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <UserPlus className="h-3 w-3" /> {t("driver.newRide.willBeAdded")}
-              </p>
-            </TabsContent>
-
-            <TabsContent value="anonymous" className="mt-3">
-              <p className="text-sm text-muted-foreground p-3 rounded-md border bg-muted/30">
-                {t("driver.newRide.anonymousHint")}
-              </p>
-            </TabsContent>
-          </Tabs>
-
-          {/* Adressen + tijd */}
-          <div className="space-y-3 pt-2 border-t">
-            <div className="space-y-2">
-              <Label htmlFor="pickup">{t("driver.newRide.pickupAddress")} *</Label>
+          {/* Pickup */}
+          <div className="space-y-2">
+            <Label htmlFor="pickup">{t("driver.newRide.pickupAddress")}</Label>
+            <div className="relative">
+              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-success" />
               <Input
                 id="pickup"
                 value={pickupAddress}
                 onChange={(e) => setPickupAddress(e.target.value)}
                 maxLength={255}
-                placeholder={t("driver.newRide.pickupPlaceholder")}
+                placeholder={t("driver.newRide.pickupPlaceholderShort")}
+                className="pl-9"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="dropoff">{t("driver.newRide.dropoffAddress")}</Label>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => useCurrentLocation("pickup")}
+                disabled={locating === "pickup"}
+                className="gap-1.5"
+              >
+                <Crosshair className="h-3.5 w-3.5" />
+                {t("driver.newRide.myLocation")}
+              </Button>
+            </div>
+          </div>
+
+          {/* Dropoff */}
+          <div className="space-y-2">
+            <Label htmlFor="dropoff">{t("driver.newRide.destination")}</Label>
+            <div className="relative">
+              <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="dropoff"
                 value={dropoffAddress}
                 onChange={(e) => setDropoffAddress(e.target.value)}
                 maxLength={255}
-                placeholder={t("driver.newRide.dropoffPlaceholder")}
+                placeholder={t("driver.newRide.dropoffPlaceholderShort")}
+                className="pl-9"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="pickup-time">{t("driver.newRide.pickupTime")}</Label>
-              <Input
-                id="pickup-time"
-                type="datetime-local"
-                value={pickupTime}
-                onChange={(e) => setPickupTime(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">{t("driver.newRide.pickupTimeHint")}</p>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => useCurrentLocation("dropoff")}
+                disabled={locating === "dropoff"}
+                className="gap-1.5"
+              >
+                <Crosshair className="h-3.5 w-3.5" />
+                {t("driver.newRide.myLocation")}
+              </Button>
             </div>
           </div>
+
+          {/* Price */}
+          <div className="space-y-2">
+            <Label htmlFor="price" className="flex items-center gap-1.5">
+              <Euro className="h-4 w-4" />
+              {t("driver.newRide.ridePrice")}
+            </Label>
+            <Input
+              id="price"
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              value={priceEur}
+              onChange={(e) => setPriceEur(e.target.value)}
+              placeholder="0.00"
+              className="text-lg font-semibold"
+            />
+          </div>
+
+          {/* Extended */}
+          <Collapsible open={extendedOpen} onOpenChange={setExtendedOpen}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="sm" className="w-full justify-center gap-1">
+                <ChevronDown className={`h-4 w-4 transition-transform ${extendedOpen ? "rotate-180" : ""}`} />
+                {t("driver.newRide.extended")}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-3 pt-2">
+              <div className="space-y-2">
+                <Label htmlFor="pickup-time">{t("driver.newRide.pickupTime")}</Label>
+                <Input
+                  id="pickup-time"
+                  type="datetime-local"
+                  value={pickupTime}
+                  onChange={(e) => setPickupTime(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">{t("driver.newRide.pickupTimeHint")}</p>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={submitting}>
-            {t("common.cancel")}
+        <DialogFooter className="flex-col gap-2 sm:flex-col sm:gap-2">
+          <Button onClick={handleSubmit} disabled={!canSubmit} className="w-full h-12">
+            {submitting ? t("common.saving") : t("driver.newRide.bookRide")}
           </Button>
-          <Button onClick={handleSubmit} disabled={!canSubmit}>
-            {submitting ? t("common.saving") : t("driver.newRide.create")}
+          <Button variant="outline" onClick={onClose} disabled={submitting} className="w-full">
+            {t("common.cancel")}
           </Button>
         </DialogFooter>
       </DialogContent>
