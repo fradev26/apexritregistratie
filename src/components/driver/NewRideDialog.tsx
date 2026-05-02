@@ -1,21 +1,18 @@
 /**
  * Quick Book Ride dialog voor chauffeurs.
  *
- * Bewust minimalistisch (zie screenshot): chauffeurs hebben in het veld geen
- * tijd voor klantbeheer. Klanten/contracten/CRM zijn voor managers
- * (zie ManagerNewRideDialog + Customers tab).
+ * Bewust minimalistisch: chauffeurs hebben in het veld geen tijd voor klantbeheer.
+ * Klanten/contracten/CRM zijn voor managers (zie ManagerNewRideDialog + Customers tab).
  *
- * Layout:
- *  - Pickup adres (verplicht) + "Mijn locatie" snelknop
- *  - Bestemming (optioneel) + "Mijn locatie" snelknop
- *  - Prijs in EUR (optioneel)
- *  - Collapsible "Minimaal" sectie: datum, tijd, passagiers, notities
- *
- * Passagiers + notities worden opgeslagen in `manager_note` (er zijn geen
- * dedicated kolommen). Rit wordt direct als 'assigned' aan deze chauffeur
- * aangemaakt zonder klant.
+ * Routing & prijs:
+ *  - Adresvelden gebruiken Mapbox autocomplete via `AddressAutocomplete`.
+ *  - Zodra zowel pickup als dropoff een geldige Place hebben → `useRoute` haalt
+ *    afstand + duur op via Mapbox Directions (driving-traffic).
+ *  - Prijs wordt automatisch gevuld via `calculateRidePrice(pricing, km, min)`.
+ *  - Manuele edit blijft staan tot een adres wijzigt (dan opnieuw auto-fill).
+ *  - Submit is geblokkeerd tot er een geldige route is.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import {
@@ -37,13 +34,14 @@ import {
 } from "@/components/ui/collapsible";
 import {
   Phone,
-  MapPin,
-  Navigation,
   Crosshair,
   Euro,
   ChevronDown,
   Users,
   StickyNote,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { generateRitnummer } from "@/lib/chironApi";
@@ -51,13 +49,14 @@ import { useCompanyPricing } from "@/hooks/useCompanyPricing";
 import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import { parsePriceInput } from "@/lib/priceInput";
 import { PriceInput } from "@/components/ui/price-input";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
+import { useRoute } from "@/hooks/useRoute";
+import type { Place } from "@/lib/mapsClient";
 import type { DriverConfig } from "@/types/driver";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const schema = z.object({
-  pickup_address: z.string().trim().min(1).max(255),
-  dropoff_address: z.string().trim().max(255).optional().or(z.literal("")),
   date: z.string().optional(),
   time: z.string().optional(),
   price_eur: z.number().min(0).max(99999).optional().nullable(),
@@ -90,58 +89,55 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const { t } = useTranslation();
   const { config: pricing } = useCompanyPricing(config.companyId);
 
-  const [pickupAddress, setPickupAddress] = useState("");
-  const [dropoffAddress, setDropoffAddress] = useState("");
+  const [pickup, setPickup] = useState<Place | null>(null);
+  const [dropoff, setDropoff] = useState<Place | null>(null);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [priceEur, setPriceEur] = useState<string>("");
+  const [priceManuallyEdited, setPriceManuallyEdited] = useState(false);
   const [passengers, setPassengers] = useState<number>(1);
   const [notes, setNotes] = useState("");
   const [extendedOpen, setExtendedOpen] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [locating, setLocating] = useState<"pickup" | "dropoff" | "time" | null>(null);
+  const lastAutoPrice = useRef<string>("");
 
-  // Voorgevulde prijs op basis van tarieven (start_fee of min_price; km/min nog 0)
-  const suggestedPrice = useMemo(
-    () => calculateRidePrice(pricing, 0, 0),
-    [pricing],
-  );
+  const { route, status: routeStatus } = useRoute(pickup, dropoff);
 
   // Reset on open
   useEffect(() => {
     if (open) {
-      setPickupAddress("");
-      setDropoffAddress("");
+      setPickup(null);
+      setDropoff(null);
       setDate(todayDateString());
       setTime(nowTimeString());
-      setPriceEur(suggestedPrice > 0 ? suggestedPrice.toFixed(2) : "");
+      setPriceEur("");
+      setPriceManuallyEdited(false);
       setPassengers(1);
       setNotes("");
       setExtendedOpen(true);
       setSubmitting(false);
-      setLocating(null);
+      lastAutoPrice.current = "";
     }
-  }, [open, suggestedPrice]);
+  }, [open]);
 
-  const useCurrentLocation = (target: "pickup" | "dropoff") => {
-    if (!navigator.geolocation) {
-      toast.error(t("driver.newRide.geoNotSupported"));
-      return;
-    }
-    setLocating(target);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
-        if (target === "pickup") setPickupAddress(value);
-        else setDropoffAddress(value);
-        setLocating(null);
-      },
-      () => {
-        toast.error(t("driver.newRide.geoFailed"));
-        setLocating(null);
-      },
-      { enableHighAccuracy: true, timeout: 8000 },
-    );
+  // Reset manual edit flag wanneer adres wijzigt → volgende route triggert auto-fill
+  useEffect(() => {
+    setPriceManuallyEdited(false);
+  }, [pickup?.lng, pickup?.lat, dropoff?.lng, dropoff?.lat]);
+
+  // Auto-fill prijs wanneer route binnenkomt
+  useEffect(() => {
+    if (routeStatus !== "ok" || !route) return;
+    if (priceManuallyEdited) return;
+    const auto = calculateRidePrice(pricing, route.distanceKm, route.durationMin);
+    const formatted = auto.toFixed(2);
+    lastAutoPrice.current = formatted;
+    setPriceEur(formatted);
+  }, [route, routeStatus, pricing, priceManuallyEdited]);
+
+  const handlePriceChange = (v: string) => {
+    setPriceEur(v);
+    if (v !== lastAutoPrice.current) setPriceManuallyEdited(true);
   };
 
   const setNow = () => {
@@ -151,11 +147,21 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
 
   const canSubmit = useMemo(() => {
     if (submitting) return false;
-    if (!pickupAddress.trim()) return false;
+    if (!pickup || !dropoff) return false;
+    if (routeStatus !== "ok") return false;
     return true;
-  }, [submitting, pickupAddress]);
+  }, [submitting, pickup, dropoff, routeStatus]);
 
   const handleSubmit = async () => {
+    if (!pickup || !dropoff) {
+      toast.error(t("driver.newRide.routeRequired"));
+      return;
+    }
+    if (routeStatus !== "ok" || !route) {
+      toast.error(t("driver.newRide.routeRequired"));
+      return;
+    }
+
     let priceNum: number | null = null;
     if (priceEur.trim()) {
       const parsedPrice = parsePriceInput(priceEur);
@@ -164,12 +170,9 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         return;
       }
       priceNum = parsedPrice.value;
-      // Reflect normalisatie in UI ("12,5" → "12.50")
       if (parsedPrice.formatted !== priceEur) setPriceEur(parsedPrice.formatted);
     }
     const parsed = schema.safeParse({
-      pickup_address: pickupAddress,
-      dropoff_address: dropoffAddress,
       date,
       time,
       price_eur: priceNum,
@@ -184,7 +187,6 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
     setSubmitting(true);
     try {
       const ritnummer = generateRitnummer();
-      // Combine date + time → ISO. Fallback: now.
       let pickupIso: string | null = null;
       if (date && time) {
         const dt = new Date(`${date}T${time}`);
@@ -192,9 +194,9 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
       }
       const userId = (await supabase.auth.getUser()).data.user?.id;
 
-      // Stash passengers + notes in manager_note (geen dedicated kolommen).
       const noteParts: string[] = [];
       noteParts.push(`pax:${passengers}`);
+      noteParts.push(`route:${route.distanceKm}km/${route.durationMin}min`);
       if (notes.trim()) noteParts.push(notes.trim());
       const managerNote = noteParts.join(" — ");
 
@@ -203,9 +205,13 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         company_id: config.companyId,
         driver_id: config.driverId,
         vehicle_id: config.vehicleId || null,
-        customer_id: null, // chauffeurs maken altijd anonieme/quick ritten
-        pickup_address: pickupAddress.trim(),
-        dropoff_address: dropoffAddress.trim() || null,
+        customer_id: null,
+        pickup_address: pickup.address,
+        dropoff_address: dropoff.address,
+        start_lat: pickup.lat,
+        start_lng: pickup.lng,
+        end_lat: dropoff.lat,
+        end_lng: dropoff.lng,
         pickup_time: pickupIso,
         price_eur: priceNum,
         manager_note: managerNote,
@@ -228,6 +234,11 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
     }
   };
 
+  // Pickup proximity helps suggest dropoffs near pickup
+  const dropoffProximity: [number, number] | undefined = pickup
+    ? [pickup.lng, pickup.lat]
+    : undefined;
+
   return (
     <Dialog open={open} onOpenChange={(v) => !v && !submitting && onClose()}>
       <DialogContent className="max-w-md max-h-[92vh] flex flex-col">
@@ -245,59 +256,62 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
           {/* Pickup */}
           <div className="space-y-2">
             <Label htmlFor="pickup">{t("driver.newRide.pickupAddress")}</Label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-success" />
-              <Input
-                id="pickup"
-                value={pickupAddress}
-                onChange={(e) => setPickupAddress(e.target.value)}
-                maxLength={255}
-                placeholder={t("driver.newRide.pickupPlaceholderShort")}
-                className="pl-9"
-              />
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => useCurrentLocation("pickup")}
-              disabled={locating === "pickup"}
-              className="gap-1.5"
-            >
-              <Crosshair className="h-3.5 w-3.5" />
-              {locating === "pickup"
-                ? t("driver.newRide.locating")
-                : t("driver.newRide.myLocation")}
-            </Button>
+            <AddressAutocomplete
+              id="pickup"
+              value={pickup}
+              onChange={setPickup}
+              placeholder={t("driver.newRide.pickupPlaceholderShort")}
+              iconClassName="text-success"
+            />
           </div>
 
           {/* Dropoff */}
           <div className="space-y-2">
             <Label htmlFor="dropoff">{t("driver.newRide.destination")}</Label>
-            <div className="relative">
-              <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="dropoff"
-                value={dropoffAddress}
-                onChange={(e) => setDropoffAddress(e.target.value)}
-                maxLength={255}
-                placeholder={t("driver.newRide.dropoffPlaceholderShort")}
-                className="pl-9"
-              />
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => useCurrentLocation("dropoff")}
-              disabled={locating === "dropoff"}
-              className="gap-1.5"
-            >
-              <Crosshair className="h-3.5 w-3.5" />
-              {locating === "dropoff"
-                ? t("driver.newRide.locating")
-                : t("driver.newRide.myLocation")}
-            </Button>
+            <AddressAutocomplete
+              id="dropoff"
+              value={dropoff}
+              onChange={setDropoff}
+              placeholder={t("driver.newRide.dropoffPlaceholderShort")}
+              proximity={dropoffProximity}
+              iconClassName="text-muted-foreground"
+            />
+
+            {/* Route summary */}
+            {pickup && dropoff && (
+              <div
+                className="text-xs flex items-center gap-1.5"
+                aria-live="polite"
+              >
+                {routeStatus === "loading" && (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                    <span className="text-muted-foreground">
+                      {t("driver.newRide.routeCalculating")}
+                    </span>
+                  </>
+                )}
+                {routeStatus === "ok" && route && (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                    <span className="text-foreground font-medium">
+                      {t("driver.newRide.routeSummary", {
+                        km: route.distanceKm.toFixed(1).replace(".", ","),
+                        min: route.durationMin,
+                      })}
+                    </span>
+                  </>
+                )}
+                {routeStatus === "error" && (
+                  <>
+                    <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+                    <span className="text-destructive">
+                      {t("driver.newRide.routeUnavailable")}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Price */}
@@ -309,17 +323,24 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
             <PriceInput
               id="price"
               value={priceEur}
-              onChange={setPriceEur}
+              onChange={handlePriceChange}
               className="text-lg font-semibold"
             />
-            {suggestedPrice > 0 && (
+            {routeStatus === "ok" && !priceManuallyEdited && priceEur && (
               <p className="text-xs text-muted-foreground">
-                {t("driver.newRide.suggestedFromTariffs", { amount: formatEuro(suggestedPrice) })}
+                {t("driver.newRide.priceAutoCalculated", {
+                  amount: formatEuro(parseFloat(priceEur) || 0),
+                })}
+              </p>
+            )}
+            {priceManuallyEdited && (
+              <p className="text-xs text-muted-foreground">
+                {t("driver.newRide.priceManualOverride")}
               </p>
             )}
           </div>
 
-          {/* Extended (collapsible, default open zoals screenshot) */}
+          {/* Extended */}
           <Collapsible open={extendedOpen} onOpenChange={setExtendedOpen}>
             <CollapsibleTrigger asChild>
               <Button
@@ -337,7 +358,6 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-4 pt-4">
-              {/* Date + Time + now-shortcut */}
               <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
                 <div className="space-y-2">
                   <Label htmlFor="date">{t("driver.newRide.date")}</Label>
@@ -368,7 +388,6 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
                 </Button>
               </div>
 
-              {/* Passengers */}
               <div className="space-y-2">
                 <Label className="flex items-center gap-1.5">
                   <Users className="h-4 w-4" />
@@ -392,7 +411,6 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
                 </div>
               </div>
 
-              {/* Notes */}
               <div className="space-y-2">
                 <Label htmlFor="notes" className="flex items-center gap-1.5">
                   <StickyNote className="h-4 w-4" />
