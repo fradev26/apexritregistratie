@@ -1,59 +1,42 @@
-## Doel
-Maak het kostprijsveld in de driver-app gebruiksvriendelijk en foutbestendig. Zet het afstandsveld op read-only zodat de GPS-waarde niet per ongeluk wordt overschreven.
+## Structurele fix Chiron rit-afsluiting (CH13xx + state integriteit)
 
-## Wijzigingen — `src/components/driver/TripCompletionModal.tsx`
+Implementatie in één doorlopende build, in deze volgorde:
 
-### 1. Afstand → read-only
-- Veld krijgt `readOnly` + visueel disabled stijl (`bg-muted cursor-not-allowed`).
-- Wijzig naar `type="text"` zodat de waarde altijd met komma getoond wordt (bv. `12,345`).
-- Helptekst: "Automatisch berekend via GPS — niet aanpasbaar".
-- Als `estimatedDistanceKm === 0`: toon waarschuwing "GPS-tracking niet beschikbaar — neem contact op met manager" en blokkeer submit.
+### 1. Uitbreiden Chiron foutcode mapping
+- `supabase/functions/_shared/chiron-error-codes.ts` en `src/lib/chiron-error-codes.ts`: toevoegen CH1301–CH1307 (autorisatie/activatie reeks), met duidelijke NL omschrijving + actiehint (bv. "MOW productie-activatie nog niet voltooid — contacteer MOW of gebruik test-omgeving").
 
-### 2. Kostprijs → robuuste vrije invoer
-Vervang `type="number"` door `type="text"` met `inputMode="decimal"` (mobiele numpad mét komma).
+### 2. Robuuste foutpropagatie naar UI
+- `src/lib/chironApi.ts`: parse `errorCodes` + `chironResponse` uit edge function response en geef gestructureerde `ChironError { code, message, hint }` terug i.p.v. losse string.
+- `src/components/driver/DriverDashboard.tsx` (handleStopTrip): toon specifieke Chiron code + omschrijving + actiehint via toast (i.p.v. generieke "non-2xx").
 
-**`sanitizePriceInput(raw)` helper:**
-- Strip alle tekens behalve cijfers, `,`, `.`
-- Reduceer meerdere opeenvolgende scheidingstekens tot één (`10..50` → `10.50`, `10,,50` → `10,50`)
-- Sta maximaal één scheidingsteken toe (extra wordt gestript)
-- Kap af op max 2 decimalen
-- Lege invoer blijft leeg — geen automatische herinvulling
+### 3. Atomische cancel-flow na fout
+- `handleCancelTrip` in `DriverDashboard.tsx`: bij annuleren na fout altijd `is_error=false`, `chiron_status='geannuleerd'`, `end_time=now()` in één update — voorkomt corrupte combinaties.
 
-**`parsePrice(value)` helper:**
-- Trim, vervang `,` met `.`
-- Lege string → `null`
-- `parseFloat`, return `null` bij `NaN`
+### 4. Database integriteit
+- Migration: trigger `validate_ride_status_consistency` op `rides` die afwijst:
+  - `chiron_status='geannuleerd' AND is_error=true`
+  - `chiron_status='aankomst' AND end_time IS NULL`
+- Migration: nieuwe tabel `chiron_api_calls` (company_id, ritnummer, direction, http_status, request_payload, response_body, error_codes[], created_at) + RLS (admin + eigen company manager read).
+- `chiron-proxy/index.ts`: log elke call (request + response) naar `chiron_api_calls` voor permanente audittrail.
 
-**`formatPriceOnBlur(value)` helper:**
-- Geldige waarde → 2 decimalen met komma (`10,5` → `10,50`, `0` → `0,00`)
-- Lege invoer blijft leeg
-- Ongeldige invoer blijft staan + validatiefout
+### 5. Pre-flight credential validatie
+- Bestaande `validate-api-credentials` edge function uitbreiden: bij activeren van production credentials een test-vertrek+aankomst sturen; als CH13xx → credentials NIET als `is_active=true` markeren en duidelijke fout naar manager.
+- Frontend manager API-tab: toon resultaat van pre-flight check inline.
 
-### 3. State & handlers
-- `onChange` → `sanitizePriceInput`
-- `onBlur` → `formatPriceOnBlur`
-- `canSubmit` → niet-lege afstand + geldige `parsePrice` resultaat ≥ 0
-- `handleConfirm` gebruikt `parsePrice` (gestandaardiseerd float met punt) voor de Chiron-payload
+### 6. Cleanup ionmobiliteitplus
+- Migration data fix: zet voor de specifieke corrupte rit `is_error=false`, `chiron_status='geannuleerd'`, `end_time=COALESCE(end_time, now())`, `manager_note` met root cause notitie.
 
-### 4. Validatiefouten
-Inline onder het veld, bovenop bestaande Chiron-codes (CH1108/1109/1110):
-- "Voer een geldig bedrag in"
-- "Bedrag moet 0 of meer zijn"
+### 7. QA scenario's
+- Manueel testen na deploy:
+  - ionmobiliteitplus rit afsluiten (verwacht: duidelijke CH1304 melding ipv generieke fout)
+  - Test-klant met geldige productie credentials (regressie)
+  - Annuleren na fout (state moet clean zijn)
+  - Lege/0 prijs, grote bedragen, slechte GPS
+  - Test én production environment
 
-### 5. Edge cases gedekt
-| Invoer | Na sanitize | Na blur | Parsed |
-|---|---|---|---|
-| `""` | `""` | `""` | `null` (blokt submit) |
-| `"0"` | `"0"` | `"0,00"` | `0` |
-| `"10,50"` | `"10,50"` | `"10,50"` | `10.5` |
-| `"10.50"` | `"10.50"` | `"10,50"` | `10.5` |
-| `"10..50"` | `"10.50"` | `"10,50"` | `10.5` |
-| `"10,,50"` | `"10,50"` | `"10,50"` | `10.5` |
-| `"abc12,5x"` | `"12,5"` | `"12,50"` | `12.5` |
-| `"10,555"` | `"10,55"` | `"10,55"` | `10.55` |
-| `"10000,50"` | `"10000,50"` | `"10000,50"` | `10000.5` |
+### Risico's / side effects
+- Trigger op rides kan bestaande corrupte rijen blokkeren bij update → cleanup (stap 6) uitvoeren vóór trigger activeren in dezelfde migration.
+- Logging tabel groeit snel → retention policy (90 dagen) als follow-up.
+- Pre-flight kost één extra Chiron call bij activatie (acceptabel).
 
-## Bestanden
-- **Edit**: `src/components/driver/TripCompletionModal.tsx`
-
-Geen database-, edge function- of i18n-wijzigingen. Chiron-payload blijft float met punt.
+Geen secrets nodig — alle benodigde keys (CREDENTIALS_ENCRYPTION_KEY, SUPABASE_SERVICE_ROLE_KEY) zijn al geconfigureerd.

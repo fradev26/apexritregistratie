@@ -269,6 +269,25 @@ serve(async (req) => {
 
     console.log('[chiron-proxy] Response:', { httpStatus, success: result.success, errorCodes: result.errorCodes });
 
+    // Audit log — best-effort, never block the response on log failure
+    try {
+      let parsedResponse: unknown = bodyText;
+      try { parsedResponse = JSON.parse(bodyText); } catch { /* keep text */ }
+      await supabase.from('chiron_api_calls').insert({
+        company_id: input.companyId ?? null,
+        ritnummer: input.ritnummer,
+        direction: input.status,
+        http_status: httpStatus,
+        request_payload: payload as any,
+        response_body: typeof parsedResponse === 'string' ? { raw: parsedResponse } : parsedResponse as any,
+        error_codes: result.errorCodes ?? null,
+        success: result.success,
+        environment: credentials.environment,
+      });
+    } catch (logErr) {
+      console.error('[chiron-proxy] Audit log failed (non-fatal):', logErr);
+    }
+
     if (!result.success) {
       // Mark ride as error
       if (input.companyId) {

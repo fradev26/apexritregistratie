@@ -1,30 +1,51 @@
 /**
- * Client-side kopie van bekende Chiron foutcodes (CH11xx / CH12xx) met NL omschrijving.
- * Bron: Chiron Technische Handleiding r3.0. Sync met
+ * Client-side kopie van bekende Chiron foutcodes (CH11xx / CH12xx / CH13xx) met NL omschrijving.
+ * Bron: Chiron Technische Handleiding r3.0 + MOW autorisatie reeks. Sync met
  * `supabase/functions/_shared/chiron-error-codes.ts`.
  */
-export const CHIRON_ERROR_CODES: Record<string, string> = {
-  CH1101: 'Ritnummer ontbreekt of ongeldig',
-  CH1102: 'Vertrektijdstip ontbreekt of komt niet overeen',
-  CH1103: 'Vertrekpunt (lengte/breedtegraad) ontbreekt',
-  CH1104: 'Vertrekgegevens incompleet',
-  CH1105: 'Aankomsttijdstip ontbreekt',
-  CH1106: 'Aankomstpunt (lengte/breedtegraad) ontbreekt',
-  CH1107: 'Status sequencing fout (aankomst zonder vertrek)',
-  CH1108: 'Afstand (rit.afstand.waarde) ontbreekt of ongeldig',
-  CH1109: 'Kostprijs (rit.kostprijs.waarde) ontbreekt of ongeldig',
-  CH1110: 'Contract verplicht wanneer kostprijs = 0',
-  CH1111: 'Contract en subregistratie mogen niet gecombineerd worden',
-  CH1112: 'Bestuurderspasnummer ontbreekt of ongeldig',
-  CH1113: 'KBO/registratie ontbreekt of ongeldig',
-  CH1201: 'Duplicate status update voor dit ritnummer',
-  CH1202: 'Ritnummer reeds afgesloten',
-  CH1203: 'Onbekende taxibedrijf-registratie',
-  CH1204: 'Ongeldige timestamp (geen ISO 8601 UTC)',
-  CH1205: 'Coordinaten buiten geldige range (EPSG:4326)',
-  CH1212: 'Nummerplaat bevat ongeldige tekens',
+export interface ChironErrorInfo {
+  message: string;
+  hint?: string;
+}
+
+export const CHIRON_ERROR_CODES: Record<string, ChironErrorInfo> = {
+  CH1101: { message: 'Ritnummer ontbreekt of ongeldig' },
+  CH1102: { message: 'Vertrektijdstip ontbreekt of komt niet overeen' },
+  CH1103: { message: 'Vertrekpunt (lengte/breedtegraad) ontbreekt' },
+  CH1104: { message: 'Vertrekgegevens incompleet' },
+  CH1105: { message: 'Aankomsttijdstip ontbreekt' },
+  CH1106: { message: 'Aankomstpunt (lengte/breedtegraad) ontbreekt' },
+  CH1107: { message: 'Status sequencing fout (aankomst zonder vertrek)' },
+  CH1108: { message: 'Afstand ontbreekt of ongeldig', hint: 'Vul een geldige afstand in km in.' },
+  CH1109: { message: 'Kostprijs ontbreekt of ongeldig', hint: 'Vul een geldige prijs in EUR in.' },
+  CH1110: { message: 'Contract verplicht wanneer kostprijs = 0', hint: 'Voeg contractnummer + contractant toe of gebruik een prijs > 0.' },
+  CH1111: { message: 'Contract en subregistratie mogen niet gecombineerd worden' },
+  CH1112: { message: 'Bestuurderspasnummer ontbreekt of ongeldig' },
+  CH1113: { message: 'KBO/registratie ontbreekt of ongeldig' },
+  CH1201: { message: 'Duplicate status update voor dit ritnummer' },
+  CH1202: { message: 'Ritnummer reeds afgesloten' },
+  CH1203: { message: 'Onbekende taxibedrijf-registratie', hint: 'KBO-nummer is niet bekend bij MOW.' },
+  CH1204: { message: 'Ongeldige timestamp (geen ISO 8601 UTC)' },
+  CH1205: { message: 'Coordinaten buiten geldige range (EPSG:4326)' },
+  CH1212: { message: 'Nummerplaat bevat ongeldige tekens' },
+  CH1301: { message: 'Authenticatie mislukt', hint: 'Controleer client_id en client_secret bij MOW.' },
+  CH1302: { message: 'Token verlopen of ongeldig', hint: 'Probeer opnieuw; als het probleem blijft, controleer credentials.' },
+  CH1303: { message: 'Onvoldoende rechten voor deze actie', hint: 'Contacteer MOW om de juiste scopes toe te kennen.' },
+  CH1304: {
+    message: 'Productie-toegang nog niet geactiveerd door MOW',
+    hint: 'Uw productie-credentials zijn ingevoerd maar MOW heeft de account nog niet vrijgegeven. Contacteer MOW of gebruik tijdelijk de test-omgeving.',
+  },
+  CH1305: { message: 'KBO-nummer niet gekoppeld aan deze API-account', hint: 'Controleer dat het KBO-nummer overeenkomt met MOW.' },
+  CH1306: { message: 'API-account geblokkeerd of opgeschort', hint: 'Contacteer MOW support.' },
+  CH1307: { message: 'Test-omgeving niet beschikbaar voor productie credentials' },
 };
 
 export function describeChironError(code: string): string {
-  return CHIRON_ERROR_CODES[code] ?? `Onbekende Chiron foutcode (${code})`;
+  const info = CHIRON_ERROR_CODES[code];
+  if (!info) return `Onbekende Chiron foutcode (${code})`;
+  return info.hint ? `${info.message} — ${info.hint}` : info.message;
+}
+
+export function getChironErrorInfo(code: string): ChironErrorInfo {
+  return CHIRON_ERROR_CODES[code] ?? { message: `Onbekende Chiron foutcode (${code})` };
 }
