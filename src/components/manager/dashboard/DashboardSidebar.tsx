@@ -1,4 +1,4 @@
-import { LayoutDashboard, Route, Users, Car, Link2, Plug, Settings, LogOut, Radio } from 'lucide-react';
+import { LayoutDashboard, Route, Users, Car, Link2, Plug, Settings, LogOut, Radio, Contact } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Sidebar,
@@ -32,6 +32,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
     { id: 'home', title: t('manager.layout.menu.overview'), icon: LayoutDashboard },
     { id: 'dispatch', title: t('manager.layout.menu.dispatch'), icon: Radio },
     { id: 'rides', title: t('manager.layout.menu.rides'), icon: Route },
+    { id: 'customers', title: t('manager.layout.menu.customers'), icon: Contact },
     { id: 'drivers', title: t('manager.layout.menu.drivers'), icon: Users },
     { id: 'vehicles', title: t('manager.layout.menu.vehicles'), icon: Car },
     { id: 'assignments', title: t('manager.layout.menu.assignments'), icon: Link2 },

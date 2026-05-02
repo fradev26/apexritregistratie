@@ -6,6 +6,7 @@ import { DashboardHomeTab } from './tabs/DashboardHomeTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import { RidesTab } from '../tabs/RidesTab';
 import { DispatchTab } from '../dispatch/DispatchTab';
+import { CustomersTab } from '../customers/CustomersTab';
 import { VehiclesSection } from '../tabs/VehiclesSection';
 import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
@@ -80,6 +81,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       home: t('manager.layout.menu.overview'),
       dispatch: t('manager.layout.menu.dispatch'),
       rides: t('manager.layout.menu.rides'),
+      customers: t('manager.layout.menu.customers'),
       drivers: t('manager.layout.menu.drivers'),
       vehicles: t('manager.layout.menu.vehicles'),
       assignments: t('manager.layout.menu.assignments'),
@@ -97,6 +99,8 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
         return <DispatchTab companyId={companyId} />;
       case 'rides':
         return <RidesTab companyId={companyId} />;
+      case 'customers':
+        return <CustomersTab companyId={companyId} />;
       case 'drivers':
         return (
           <div className="space-y-6">
