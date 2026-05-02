@@ -80,6 +80,8 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   const { suggestions, loading: suggLoading, refetch: refetchSuggestions } = useDriverSuggestions(
     companyId,
   );
+  const { config: pricing } = useCompanyPricing(companyId);
+  const suggestedPrice = useMemo(() => calculateRidePrice(pricing, 0, 0), [pricing]);
 
   // Klant
   const [customerMode, setCustomerMode] = useState<CustomerMode>("existing");
