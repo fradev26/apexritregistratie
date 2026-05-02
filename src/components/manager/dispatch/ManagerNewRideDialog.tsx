@@ -429,6 +429,11 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
                 <div className="space-y-2">
                   <Label htmlFor="m-price">{t("manager.dispatch.priceUpfront")}</Label>
                   <Input id="m-price" type="number" inputMode="decimal" step="0.01" min="0" value={priceEur} onChange={(e) => setPriceEur(e.target.value)} placeholder="0.00" />
+                  {suggestedPrice > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("driver.newRide.suggestedFromTariffs", { amount: formatEuro(suggestedPrice) })}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="m-payment">{t("driver.completion.paymentMethod")}</Label>
