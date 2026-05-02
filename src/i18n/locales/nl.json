@@ -41,7 +41,10 @@
     "info": "Info",
     "showMore": "Meer tonen",
     "step": "Stap",
-    "of": "van"
+    "of": "van",
+    "all": "Alle",
+    "validationError": "Controleer de ingevulde gegevens",
+    "somethingWentWrong": "Er ging iets mis"
   },
   "freeTrial": {
     "badge": "7 dagen gratis uitproberen",
@@ -999,7 +1002,8 @@
         "assignments": "Toewijzingen",
         "api": "API Koppeling",
         "settings": "Instellingen",
-        "dispatch": "Dispatch"
+        "dispatch": "Dispatch",
+        "customers": "Klanten"
       },
       "skipToContent": "Ga naar hoofdinhoud",
       "fleet": "Vloot"
@@ -1604,6 +1608,55 @@
       "activatedDemo": "Abonnement geactiveerd (demo modus)",
       "checkoutOpened": "Stripe checkout geopend in een nieuw tabblad",
       "checkoutError": "Kon checkout niet starten. Probeer het opnieuw."
+    },
+    "customers": {
+      "title": "Klanten",
+      "subtitle": "Beheer uw klantenbestand, contracten en standaard adressen",
+      "newCustomer": "Nieuwe klant",
+      "newTitle": "Nieuwe klant aanmaken",
+      "editTitle": "Klant bewerken",
+      "searchPlaceholder": "Zoek op naam, telefoon, e-mail of contractnummer",
+      "showArchived": "Toon gearchiveerd",
+      "empty": "Geen klanten gevonden",
+      "created": "Klant aangemaakt",
+      "updated": "Klant bijgewerkt",
+      "archived": "Klant gearchiveerd",
+      "restored": "Klant hersteld",
+      "addressHint": "Standaard adressen worden vooraf ingevuld bij nieuwe ritten voor deze klant.",
+      "businessHint": "Selecteer 'Zakelijk' of 'Contract' als type om bedrijfsgegevens in te vullen.",
+      "stats": {
+        "total": "Totaal actief"
+      },
+      "tabs": {
+        "general": "Algemeen",
+        "addresses": "Adressen",
+        "business": "Zakelijk"
+      },
+      "types": {
+        "particulier": "Particulier",
+        "zakelijk": "Zakelijk",
+        "contract": "Contract"
+      },
+      "fields": {
+        "name": "Naam",
+        "type": "Type",
+        "phone": "Telefoon",
+        "email": "E-mail",
+        "notes": "Notities",
+        "contact": "Contact",
+        "addresses": "Adressen",
+        "contract": "Contract",
+        "defaultPickup": "Standaard ophaaladres",
+        "defaultDropoff": "Standaard bestemming",
+        "companyName": "Bedrijfsnaam",
+        "btw": "BTW-nummer",
+        "invoiceAddress": "Factuuradres",
+        "contractNumber": "Contractnummer",
+        "contractParty": "Contractant"
+      },
+      "placeholders": {
+        "address": "Straat, nummer, postcode, gemeente"
+      }
     },
     "dispatch": {
       "title": "Dispatch",

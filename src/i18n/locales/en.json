@@ -41,7 +41,10 @@
     "info": "Info",
     "showMore": "Show more",
     "step": "Step",
-    "of": "of"
+    "of": "of",
+    "all": "All",
+    "validationError": "Please check the entered data",
+    "somethingWentWrong": "Something went wrong"
   },
   "freeTrial": {
     "badge": "7-day free trial",
@@ -999,7 +1002,8 @@
         "assignments": "Assignments",
         "api": "API Connection",
         "settings": "Settings",
-        "dispatch": "Dispatch"
+        "dispatch": "Dispatch",
+        "customers": "Customers"
       },
       "skipToContent": "Skip to main content",
       "fleet": "Fleet"
@@ -1604,6 +1608,55 @@
       "activatedDemo": "Subscription activated (demo mode)",
       "checkoutOpened": "Stripe checkout opened in a new tab",
       "checkoutError": "Could not start checkout. Please try again."
+    },
+    "customers": {
+      "title": "Customers",
+      "subtitle": "Manage your customer base, contracts and default addresses",
+      "newCustomer": "New customer",
+      "newTitle": "Create customer",
+      "editTitle": "Edit customer",
+      "searchPlaceholder": "Search by name, phone, email or contract number",
+      "showArchived": "Show archived",
+      "empty": "No customers found",
+      "created": "Customer created",
+      "updated": "Customer updated",
+      "archived": "Customer archived",
+      "restored": "Customer restored",
+      "addressHint": "Default addresses will be pre-filled when creating new rides for this customer.",
+      "businessHint": "Select 'Business' or 'Contract' as type to fill in company details.",
+      "stats": {
+        "total": "Total active"
+      },
+      "tabs": {
+        "general": "General",
+        "addresses": "Addresses",
+        "business": "Business"
+      },
+      "types": {
+        "particulier": "Private",
+        "zakelijk": "Business",
+        "contract": "Contract"
+      },
+      "fields": {
+        "name": "Name",
+        "type": "Type",
+        "phone": "Phone",
+        "email": "Email",
+        "notes": "Notes",
+        "contact": "Contact",
+        "addresses": "Addresses",
+        "contract": "Contract",
+        "defaultPickup": "Default pickup address",
+        "defaultDropoff": "Default destination",
+        "companyName": "Company name",
+        "btw": "VAT number",
+        "invoiceAddress": "Invoice address",
+        "contractNumber": "Contract number",
+        "contractParty": "Contracting party"
+      },
+      "placeholders": {
+        "address": "Street, number, postcode, city"
+      }
     },
     "dispatch": {
       "title": "Dispatch",
