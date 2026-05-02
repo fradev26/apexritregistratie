@@ -918,7 +918,13 @@
       "dropoffPlaceholderShort": "Where to?",
       "locating": "Locating...",
       "geoNotSupported": "Location not supported on this device",
-      "geoFailed": "Could not determine location"
+      "geoFailed": "Could not determine location",
+      "minimal": "Minimal",
+      "date": "Date",
+      "time": "Time",
+      "passengers": "Passengers",
+      "notes": "Notes",
+      "notesPlaceholder": "E.g. flight number, extra info..."
     },
     "rideStatus": {
       "draft": "Draft",
