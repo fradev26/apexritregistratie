@@ -24,6 +24,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
+import { useCompanyPricing } from "@/hooks/useCompanyPricing";
+import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 
 export interface RideCompletionInput {
   priceEur: number;
@@ -38,6 +40,8 @@ interface Props {
   onClose: () => void;
   onConfirm: (data: RideCompletionInput) => Promise<boolean>;
   estimatedKm?: number;
+  companyId?: string;
+  startedAt?: string | null;
 }
 
 export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm }: Props) {
