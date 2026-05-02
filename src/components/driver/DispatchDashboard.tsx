@@ -14,6 +14,7 @@ import { NoVehicleScreen } from "@/components/driver/NoVehicleScreen";
 import { NoApiConnectionScreen } from "@/components/driver/NoApiConnectionScreen";
 import { RideCard } from "@/components/driver/RideCard";
 import { RideCompletionDialog } from "@/components/driver/RideCompletionDialog";
+import { NewRideDialog } from "@/components/driver/NewRideDialog";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
@@ -65,6 +66,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
 
   const [completingRide, setCompletingRide] = useState<DriverRide | null>(null);
   const [cancellingRide, setCancellingRide] = useState<DriverRide | null>(null);
+  const [newRideOpen, setNewRideOpen] = useState(false);
 
   // Get GPS position once on mount; refresh on online toggle
   useEffect(() => {
@@ -238,14 +240,21 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         )}
       </main>
 
-      {/* FAB Nieuwe rit (Fase 3b) */}
+      {/* FAB Nieuwe rit */}
       <button
-        onClick={() => toast.info(t("driver.newRideComingSoon"))}
+        onClick={() => setNewRideOpen(true)}
         className="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform pb-safe"
         aria-label={t("driver.newRide")}
       >
         <Plus className="h-6 w-6" aria-hidden />
       </button>
+
+      <NewRideDialog
+        open={newRideOpen}
+        onClose={() => setNewRideOpen(false)}
+        config={config}
+        onCreated={refetch}
+      />
 
       <footer className="p-4 pb-safe text-center space-y-1">
         <p className="text-sm font-medium text-foreground">
