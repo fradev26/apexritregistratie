@@ -179,18 +179,18 @@ const DriverContent = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <AdminPreviewBanner viewingAs="driver" />
-        <DriverDashboard config={driverConfig} onLogout={handleLogout} onRetry={fetchDriverConfig} />
+        <DispatchDashboard config={driverConfig} onLogout={handleLogout} onRetry={fetchDriverConfig} />
       </div>
     );
   }
 
-  return <DriverDashboard config={driverConfig} onLogout={handleLogout} onRetry={fetchDriverConfig} />;
+  return <DispatchDashboard config={driverConfig} onLogout={handleLogout} onRetry={fetchDriverConfig} />;
 };
 
 const DriverApp = () => {
   // In dev mode, skip auth entirely
   if (DEV_MODE) {
-    return <DriverDashboard config={MOCK_DRIVER_CONFIG} onLogout={() => console.log('Dev mode logout')} />;
+    return <DispatchDashboard config={MOCK_DRIVER_CONFIG} onLogout={() => console.log('Dev mode logout')} />;
   }
 
   return (
