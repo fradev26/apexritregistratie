@@ -146,10 +146,12 @@ export function CompaniesTab() {
             supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
             supabase.from('drivers').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
             supabase.from('rides').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
-            supabase.from('company_api_credentials').select('id, environment, test_phase_completed_at').eq('company_id', company.id).eq('is_active', true).eq('provider', 'chiron').maybeSingle(),
+            supabase.from('company_api_credentials').select('id, environment, test_phase_completed_at').eq('company_id', company.id).eq('is_active', true).eq('provider', 'chiron'),
           ]);
 
           const ridesCount = rides.count || 0;
+          const apiRows = (api.data || []) as Array<{ id: string; environment: string | null; test_phase_completed_at: string | null }>;
+          const apiRow = apiRows.find(r => r.environment === 'production') ?? apiRows[0] ?? null;
 
           return {
             id: company.id,
