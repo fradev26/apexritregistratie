@@ -74,9 +74,9 @@ export function CustomerFormDialog({ open, onOpenChange, customer, onSubmit }: P
       return;
     }
     // Normalize empty strings to null
-    const payload: CustomerInput = Object.fromEntries(
+    const payload = Object.fromEntries(
       Object.entries(parsed.data).map(([k, v]) => [k, v === "" ? null : v]),
-    ) as CustomerInput;
+    ) as unknown as CustomerInput;
 
     setSaving(true);
     const result = await onSubmit(payload);
