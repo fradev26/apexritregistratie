@@ -309,12 +309,17 @@ export function DriverDashboard({ config, onLogout, onRetry }: DriverDashboardPr
   const handleCancelTrip = async () => {
     if (!activeTrip) return;
 
-    // Update ride in database to 'geannuleerd' - no Chiron API call
+    // Atomic cancel: clear is_error, set end_time and status='geannuleerd'.
+    // Prevents corrupt combinations after a Chiron rejection.
     if (activeTrip.rideId) {
       try {
         const { error } = await supabase
           .from('rides')
-          .update({ chiron_status: 'geannuleerd' })
+          .update({
+            chiron_status: 'geannuleerd',
+            is_error: false,
+            end_time: new Date().toISOString(),
+          })
           .eq('id', activeTrip.rideId);
 
         if (error) {
