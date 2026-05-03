@@ -114,10 +114,10 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
     <>
       <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
         <SheetContent side="right" className="w-full sm:max-w-2xl p-0 flex flex-col">
-          <SheetHeader className="px-4 py-3 border-b space-y-2">
-            <div className="flex items-center justify-between">
+          <SheetHeader className="px-4 py-3 pr-14 border-b space-y-2">
+            <div className="flex items-center justify-between gap-2">
               <SheetTitle className="text-base">{t("driver.history.title")}</SheetTitle>
-              <Button size="sm" variant="ghost" onClick={refetch} aria-label={t("common.refresh")}>
+              <Button size="sm" variant="ghost" onClick={refetch} aria-label={t("common.refresh")} className="mr-2">
                 <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
