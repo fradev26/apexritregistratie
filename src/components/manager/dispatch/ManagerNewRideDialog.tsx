@@ -44,6 +44,8 @@ import { parsePriceInput } from "@/lib/priceInput";
 import { PriceInput } from "@/components/ui/price-input";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
+import type { Place } from "@/lib/mapsClient";
 import { toast } from "sonner";
 
 const newCustomerSchema = z.object({
@@ -93,9 +95,11 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   const [newEmail, setNewEmail] = useState("");
 
   // Rit
-  const [pickupAddress, setPickupAddress] = useState("");
-  const [dropoffAddress, setDropoffAddress] = useState("");
+  const [pickupPlace, setPickupPlace] = useState<Place | null>(null);
+  const [dropoffPlace, setDropoffPlace] = useState<Place | null>(null);
   const [pickupTime, setPickupTime] = useState("");
+  const pickupAddress = pickupPlace?.address ?? "";
+  const dropoffAddress = dropoffPlace?.address ?? "";
 
   // Toewijzing
   const [assignmentMode, setAssignmentMode] = useState<"driver" | "pool">("driver");
@@ -120,8 +124,8 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
       setNewName("");
       setNewPhone("");
       setNewEmail("");
-      setPickupAddress("");
-      setDropoffAddress("");
+      setPickupPlace(null);
+      setDropoffPlace(null);
       setPickupTime("");
       setAssignmentMode("driver");
       setSelectedDriverId(null);
@@ -164,12 +168,8 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   // Pre-fill from selected customer (overschrijft bij klantwissel)
   useEffect(() => {
     if (!selectedCustomer) return;
-    if (selectedCustomer.default_pickup_address) {
-      setPickupAddress(selectedCustomer.default_pickup_address);
-    }
-    if (selectedCustomer.default_dropoff_address) {
-      setDropoffAddress(selectedCustomer.default_dropoff_address);
-    }
+    // Adresvoorvulling vereist geldige coords; manager selecteert via autocomplete.
+
     if (selectedCustomer.contract_number) {
       setContractnummer(selectedCustomer.contract_number);
       // Open advanced section automatisch bij contract klant
@@ -363,11 +363,22 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
             <h3 className="text-sm font-semibold">{t("manager.dispatch.routeAndTime")}</h3>
             <div className="space-y-2">
               <Label htmlFor="m-pickup">{t("driver.newRide.pickupAddress")} *</Label>
-              <Input id="m-pickup" value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} maxLength={255} />
+              <AddressAutocomplete
+                id="m-pickup"
+                value={pickupPlace}
+                onChange={setPickupPlace}
+                placeholder={t("driver.newRide.pickupAddress")}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="m-dropoff">{t("driver.newRide.dropoffAddress")}</Label>
-              <Input id="m-dropoff" value={dropoffAddress} onChange={(e) => setDropoffAddress(e.target.value)} maxLength={255} />
+              <AddressAutocomplete
+                id="m-dropoff"
+                value={dropoffPlace}
+                onChange={setDropoffPlace}
+                placeholder={t("driver.newRide.dropoffAddress")}
+                showMyLocation={false}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="m-time">{t("driver.newRide.pickupTime")}</Label>
