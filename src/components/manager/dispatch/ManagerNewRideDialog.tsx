@@ -124,8 +124,8 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
       setNewName("");
       setNewPhone("");
       setNewEmail("");
-      setPickupAddress("");
-      setDropoffAddress("");
+      setPickupPlace(null);
+      setDropoffPlace(null);
       setPickupTime("");
       setAssignmentMode("driver");
       setSelectedDriverId(null);
