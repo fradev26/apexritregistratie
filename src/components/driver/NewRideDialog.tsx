@@ -209,7 +209,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         company_id: config.companyId,
         driver_id: config.driverId,
         vehicle_id: config.vehicleId || null,
-        customer_id: null,
+        customer_id: customer?.id ?? null,
         pickup_address: pickup.address,
         dropoff_address: dropoff.address,
         start_lat: pickup.lat,
