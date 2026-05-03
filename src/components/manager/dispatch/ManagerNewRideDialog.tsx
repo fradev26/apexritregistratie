@@ -231,11 +231,11 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
           phone: cust.data.phone || undefined,
           email: cust.data.email || undefined,
         });
-        if (!created) {
+        if (!created.data) {
           toast.error(t("manager.dispatch.customerCreateFailed"));
           return;
         }
-        customerId = created.id;
+        customerId = created.data.id;
       }
 
       const driverId = assignmentMode === "driver" ? selectedDriverId : null;

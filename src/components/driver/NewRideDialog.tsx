@@ -50,6 +50,8 @@ import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import { parsePriceInput } from "@/lib/priceInput";
 import { PriceInput } from "@/components/ui/price-input";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
+import { CustomerQuickPicker } from "@/components/driver/CustomerQuickPicker";
+import type { Customer } from "@/hooks/useCustomers";
 import { useRoute } from "@/hooks/useRoute";
 import type { Place } from "@/lib/mapsClient";
 import type { DriverConfig } from "@/types/driver";
@@ -99,6 +101,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const [notes, setNotes] = useState("");
   const [extendedOpen, setExtendedOpen] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [customer, setCustomer] = useState<Customer | null>(null);
   const lastAutoPrice = useRef<string>("");
 
   const { route, status: routeStatus } = useRoute(pickup, dropoff);
@@ -117,6 +120,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
       setExtendedOpen(true);
       setSubmitting(false);
       lastAutoPrice.current = "";
+      setCustomer(null);
     }
   }, [open]);
 
@@ -205,7 +209,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         company_id: config.companyId,
         driver_id: config.driverId,
         vehicle_id: config.vehicleId || null,
-        customer_id: null,
+        customer_id: customer?.id ?? null,
         pickup_address: pickup.address,
         dropoff_address: dropoff.address,
         start_lat: pickup.lat,
@@ -339,6 +343,14 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
               </p>
             )}
           </div>
+
+          {/* Customer (optional) — direct onder ritprijs */}
+          <CustomerQuickPicker
+            companyId={config.companyId}
+            value={customer}
+            onChange={setCustomer}
+            disabled={submitting}
+          />
 
           {/* Extended */}
           <Collapsible open={extendedOpen} onOpenChange={setExtendedOpen}>

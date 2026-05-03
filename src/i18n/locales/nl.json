@@ -956,7 +956,21 @@
       "noResults": "Geen resultaten",
       "priceAutoCalculated": "Automatisch berekend ({{amount}} €)",
       "priceManualOverride": "Handmatig aangepast",
-      "suggestedFromTariffs": "Voorstel op basis van tarieven: {{amount}} €"
+      "suggestedFromTariffs": "Voorstel op basis van tarieven: {{amount}} €",
+      "customerOptional": "Klant (optioneel)",
+      "customerSearch": "Bestaande klant",
+      "customerNew": "Nieuwe klant",
+      "customerSearchPlaceholder": "Zoek op naam, telefoon...",
+      "customerName": "Naam",
+      "customerPhone": "Telefoon",
+      "customerSave": "Opslaan",
+      "customerNameRequired": "Naam is verplicht",
+      "customerCreated": "Klant toegevoegd",
+      "customerCreateFailed": "Kon klant niet aanmaken",
+      "customerOfflineError": "Geen netwerk — klant kan niet worden opgeslagen",
+      "customerDuplicateFound": "Mogelijk bestaande klant gevonden",
+      "customerUseExisting": "Gebruik bestaande klant",
+      "customerRemove": "Klant verwijderen"
     },
     "rideStatus": {
       "draft": "Concept",
