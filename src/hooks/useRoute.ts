@@ -7,11 +7,15 @@
  * - Status lifecycle: idle → loading → ok | error
  */
 import { useEffect, useRef, useState } from "react";
-import { mapboxDirections, type Place, type RouteResult } from "@/lib/mapsClient";
+import { mapboxDirections, type MapsTransport, type Place, type RouteResult } from "@/lib/mapsClient";
 
 export type RouteStatus = "idle" | "loading" | "ok" | "error";
 
-export function useRoute(pickup: Place | null, dropoff: Place | null) {
+export function useRoute(
+  pickup: Place | null,
+  dropoff: Place | null,
+  transport?: MapsTransport,
+) {
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [status, setStatus] = useState<RouteStatus>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +37,7 @@ export function useRoute(pickup: Place | null, dropoff: Place | null) {
       setStatus("loading");
       setError(null);
       try {
-        const result = await mapboxDirections(pickup, dropoff, ctrl.signal);
+        const result = await mapboxDirections(pickup, dropoff, ctrl.signal, transport);
         if (ctrl.signal.aborted) return;
         setRoute(result);
         setStatus("ok");
