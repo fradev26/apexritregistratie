@@ -956,7 +956,21 @@
       "noResults": "Aucun résultat",
       "priceAutoCalculated": "Calculé automatiquement ({{amount}} €)",
       "priceManualOverride": "Modifié manuellement",
-      "suggestedFromTariffs": "Suggéré selon les tarifs : {{amount}} €"
+      "suggestedFromTariffs": "Suggéré selon les tarifs : {{amount}} €",
+      "customerOptional": "Client (facultatif)",
+      "customerSearch": "Client existant",
+      "customerNew": "Nouveau client",
+      "customerSearchPlaceholder": "Rechercher par nom, téléphone...",
+      "customerName": "Nom",
+      "customerPhone": "Téléphone",
+      "customerSave": "Enregistrer",
+      "customerNameRequired": "Le nom est requis",
+      "customerCreated": "Client ajouté",
+      "customerCreateFailed": "Impossible de créer le client",
+      "customerOfflineError": "Pas de réseau — le client ne peut pas être enregistré",
+      "customerDuplicateFound": "Client existant possible trouvé",
+      "customerUseExisting": "Utiliser le client existant",
+      "customerRemove": "Supprimer le client"
     },
     "rideStatus": {
       "draft": "Brouillon",
