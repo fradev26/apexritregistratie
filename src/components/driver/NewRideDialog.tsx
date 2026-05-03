@@ -50,6 +50,8 @@ import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import { parsePriceInput } from "@/lib/priceInput";
 import { PriceInput } from "@/components/ui/price-input";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
+import { CustomerQuickPicker } from "@/components/driver/CustomerQuickPicker";
+import type { Customer } from "@/hooks/useCustomers";
 import { useRoute } from "@/hooks/useRoute";
 import type { Place } from "@/lib/mapsClient";
 import type { DriverConfig } from "@/types/driver";
