@@ -114,14 +114,32 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
     <>
       <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
         <SheetContent side="right" className="w-full sm:max-w-2xl p-0 flex flex-col">
-          <SheetHeader className="px-4 py-3 border-b">
+          <SheetHeader className="px-4 py-3 border-b space-y-2">
             <div className="flex items-center justify-between">
               <SheetTitle className="text-base">{t("driver.history.title")}</SheetTitle>
               <Button size="sm" variant="ghost" onClick={refetch} aria-label={t("common.refresh")}>
                 <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
+            <div className="flex items-center gap-2">
+              <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
+                <SelectTrigger className="h-8 text-xs w-full sm:w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="today">{t("driver.history.periodToday")}</SelectItem>
+                  <SelectItem value="yesterday">{t("driver.history.periodYesterday")}</SelectItem>
+                  <SelectItem value="week">{t("driver.history.periodWeek")}</SelectItem>
+                  <SelectItem value="month">{t("driver.history.periodMonth")}</SelectItem>
+                  <SelectItem value="all">{t("driver.history.periodAll")}</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                {filteredRides.length} {t("driver.history.ridesCount")}
+              </span>
+            </div>
           </SheetHeader>
+
 
           <ScrollArea className="flex-1">
             <div className="p-3 space-y-2">
