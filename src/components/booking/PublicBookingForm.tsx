@@ -6,6 +6,7 @@
  * server-side de slug → company_id resolved.
  */
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Loader2, CheckCircle2, AlertCircle, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ function nowTime() {
 }
 
 export function PublicBookingForm({ slug, config, endpoint }: Props) {
+  const { t } = useTranslation();
   const [pickup, setPickup] = useState<Place | null>(null);
   const [dropoff, setDropoff] = useState<Place | null>(null);
   const [date, setDate] = useState(todayStr());
@@ -111,19 +113,14 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         const code = (json as { error?: string }).error ?? "unknown";
-        const map: Record<string, string> = {
-          rate_limited: "Te veel boekingen vanaf dit toestel. Probeer het later opnieuw.",
-          disabled: "Online boeken is momenteel uitgeschakeld.",
-          not_found: "Onbekend bedrijf.",
-          invalid_time: "Ongeldige datum/tijd.",
-          time_in_past: "Kies een tijdstip in de toekomst.",
-        };
-        setError(map[code] ?? "Boeking mislukt. Probeer het opnieuw.");
+        const known = ["rate_limited", "disabled", "not_found", "invalid_time", "time_in_past"];
+        const key = known.includes(code) ? `publicBooking.errors.${code}` : "publicBooking.errors.generic";
+        setError(t(key));
         return;
       }
       setSuccess({ ritnummer: (json as { ritnummer: string }).ritnummer });
     } catch {
-      setError("Netwerkfout. Probeer het opnieuw.");
+      setError(t("publicBooking.errors.network"));
     } finally {
       setSubmitting(false);
     }
@@ -133,9 +130,9 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
     return (
       <div className="rounded-lg border border-success/30 bg-success/5 p-6 text-center space-y-3">
         <CheckCircle2 className="h-10 w-10 text-success mx-auto" />
-        <h2 className="text-lg font-semibold">Boeking bevestigd</h2>
+        <h2 className="text-lg font-semibold">{t("publicBooking.success.title")}</h2>
         <p className="text-sm text-muted-foreground">
-          Je rit bij <strong>{config.company_name}</strong> is geregistreerd.
+          {t("publicBooking.success.message", { company: config.company_name })}
         </p>
         <p className="text-xs font-mono bg-muted/40 rounded px-2 py-1 inline-block">
           {success.ritnummer}
@@ -153,7 +150,7 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
               setEmail("");
             }}
           >
-            Nieuwe boeking
+            {t("publicBooking.success.newBooking")}
           </Button>
         </div>
       </div>
@@ -163,22 +160,22 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="pickup">Ophaaladres</Label>
+        <Label htmlFor="pickup">{t("publicBooking.form.pickup")}</Label>
         <AddressAutocomplete
           id="pickup"
           value={pickup}
           onChange={setPickup}
-          placeholder="Waar ophalen?"
+          placeholder={t("publicBooking.form.pickupPlaceholder")}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="dropoff">Bestemming</Label>
+        <Label htmlFor="dropoff">{t("publicBooking.form.dropoff")}</Label>
         <AddressAutocomplete
           id="dropoff"
           value={dropoff}
           onChange={setDropoff}
-          placeholder="Waar naartoe?"
+          placeholder={t("publicBooking.form.dropoffPlaceholder")}
           proximity={pickup ? [pickup.lng, pickup.lat] : undefined}
         />
       </div>
@@ -186,42 +183,42 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-2">
           <Label htmlFor="date" className="flex items-center gap-1.5">
-            <Calendar className="h-4 w-4" /> Datum
+            <Calendar className="h-4 w-4" /> {t("publicBooking.form.date")}
           </Label>
           <Input id="date" type="date" value={date} min={todayStr()} onChange={(e) => setDate(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="time">Tijd</Label>
+          <Label htmlFor="time">{t("publicBooking.form.time")}</Label>
           <Input id="time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
         </div>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="name">Naam (optioneel)</Label>
+          <Label htmlFor="name">{t("publicBooking.form.name")}</Label>
           <Input id="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="phone">Telefoon (optioneel)</Label>
+          <Label htmlFor="phone">{t("publicBooking.form.phone")}</Label>
           <Input id="phone" type="tel" maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email">E-mail (optioneel)</Label>
+        <Label htmlFor="email">{t("publicBooking.form.email")}</Label>
         <Input id="email" type="email" maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
 
       {price != null && (
         <div className="rounded-md bg-muted/40 px-3 py-2 text-sm flex items-center justify-between">
-          <span className="text-muted-foreground">Geschatte prijs</span>
+          <span className="text-muted-foreground">{t("publicBooking.form.estimatedPrice")}</span>
           <span className="font-semibold">€ {formatEuro(price)}</span>
         </div>
       )}
       {!pricingCfg && (
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">
           <AlertCircle className="h-3.5 w-3.5" />
-          Prijs wordt na bevestiging berekend door {config.company_name}.
+          {t("publicBooking.form.priceAfterConfirm", { company: config.company_name })}
         </p>
       )}
 
@@ -233,11 +230,11 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
       )}
 
       <Button type="submit" disabled={!canSubmit} className="w-full h-11">
-        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Boek nu"}
+        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : t("publicBooking.form.submit")}
       </Button>
 
       <p className="text-[10px] text-center text-muted-foreground">
-        Boeking via APEX Tracker · Geen account nodig
+        {t("publicBooking.form.footer")}
       </p>
     </form>
   );

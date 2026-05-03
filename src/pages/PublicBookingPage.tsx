@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { PublicBookingForm, type BookingConfig } from "@/components/booking/PublicBookingForm";
 
@@ -21,6 +22,7 @@ type LoadState =
   | { kind: "error"; message: string };
 
 export default function PublicBookingPage() {
+  const { t } = useTranslation();
   const { slug = "" } = useParams<{ slug: string }>();
   const [state, setState] = useState<LoadState>({ kind: "loading" });
 
@@ -51,13 +53,13 @@ export default function PublicBookingPage() {
           return;
         }
         if (!res.ok) {
-          setState({ kind: "error", message: "Kon boekingspagina niet laden." });
+          setState({ kind: "error", message: t("publicBooking.loadError") });
           return;
         }
         const config = (await res.json()) as BookingConfig;
         setState({ kind: "ok", config });
       } catch {
-        if (!cancelled) setState({ kind: "error", message: "Netwerkfout. Probeer het opnieuw." });
+        if (!cancelled) setState({ kind: "error", message: t("publicBooking.networkError") });
       }
     })();
     return () => {
@@ -85,18 +87,18 @@ export default function PublicBookingPage() {
 
         {state.kind === "not_found" && (
           <div className="rounded-lg border border-border p-6 text-center space-y-2">
-            <h1 className="text-lg font-semibold">Boekingspagina niet gevonden</h1>
+            <h1 className="text-lg font-semibold">{t("publicBooking.notFoundTitle")}</h1>
             <p className="text-sm text-muted-foreground">
-              Deze link is ongeldig of het bedrijf bestaat niet meer.
+              {t("publicBooking.notFoundDesc")}
             </p>
           </div>
         )}
 
         {state.kind === "disabled" && (
           <div className="rounded-lg border border-border p-6 text-center space-y-2">
-            <h1 className="text-lg font-semibold">Online boeken niet beschikbaar</h1>
+            <h1 className="text-lg font-semibold">{t("publicBooking.disabledTitle")}</h1>
             <p className="text-sm text-muted-foreground">
-              Dit bedrijf accepteert momenteel geen online boekingen.
+              {t("publicBooking.disabledDesc")}
             </p>
           </div>
         )}
@@ -118,7 +120,7 @@ export default function PublicBookingPage() {
                 />
               )}
               <h1 className="text-xl font-semibold">{state.config.company_name}</h1>
-              <p className="text-sm text-muted-foreground">Boek een rit</p>
+              <p className="text-sm text-muted-foreground">{t("publicBooking.title")}</p>
             </header>
             <PublicBookingForm slug={slug} config={state.config} endpoint={ENDPOINT} />
           </div>
