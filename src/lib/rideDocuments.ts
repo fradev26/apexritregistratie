@@ -131,6 +131,8 @@ export function generateVervoersbewijs(
     ['Kenteken:', ride.vehicle_nummerplaat],
     ['Ritnummer:', ride.ritnummer],
     ['Bestuurder:', ride.driver_name],
+    ['Afstand:', ride.afstand_km != null ? `${ride.afstand_km.toFixed(2)} km` : '-'],
+    ['Ritprijs:', ride.price_eur != null ? `€ ${ride.price_eur.toFixed(2).replace('.', ',')}` : '-'],
   ];
 
   if (ride.bestuurderspasnummer) {
