@@ -182,18 +182,6 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
           transport={transport}
         />
       </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="dropoff">{t("publicBooking.form.dropoff")}</Label>
-        <AddressAutocomplete
-          id="dropoff"
-          value={dropoff}
-          onChange={setDropoff}
-          placeholder={t("publicBooking.form.dropoffPlaceholder")}
-          proximity={pickup ? [pickup.lng, pickup.lat] : undefined}
-        />
-      </div>
 
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-2">
