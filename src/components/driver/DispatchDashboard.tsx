@@ -22,7 +22,7 @@ import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
 import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
 import type { DriverConfig } from "@/types/driver";
-import { LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
+import { FileText, LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
