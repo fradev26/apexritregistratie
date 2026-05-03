@@ -16,7 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { RefreshCw, FileText, ChevronRight } from "lucide-react";
+import { RefreshCw, FileText, ChevronRight, X } from "lucide-react";
+import { SheetClose } from "@/components/ui/sheet";
 import { useDriverRideHistory, type HistoryRide } from "@/hooks/useDriverRideHistory";
 import { InspectionDocument } from "@/components/driver/InspectionDocument";
 import type { DriverConfig } from "@/types/driver";
