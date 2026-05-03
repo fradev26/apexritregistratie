@@ -47,15 +47,15 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const bookingUrl = slug ? `${origin}/book/${slug}` : "";
   const embed = bookingUrl
-    ? `<iframe src="${bookingUrl}" width="100%" height="720" style="border:0;max-width:560px;" title="Boek een rit" loading="lazy"></iframe>`
+    ? `<iframe src="${bookingUrl}" width="100%" height="720" style="border:0;max-width:560px;" title="${t("managerBookingLink.iframeTitle")}" loading="lazy"></iframe>`
     : "";
 
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(`${label} gekopieerd`);
+      toast.success(t("managerBookingLink.copied", { label }));
     } catch {
-      toast.error("Kon niet kopiëren");
+      toast.error(t("managerBookingLink.copyError"));
     }
   };
 
@@ -70,10 +70,10 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
       .eq("id", companyId);
     setSaving(false);
     if (error) {
-      toast.error("Opslaan mislukt");
+      toast.error(t("managerBookingLink.saveError"));
       return;
     }
-    toast.success("Instellingen opgeslagen");
+    toast.success(t("managerBookingLink.saved"));
   };
 
   if (loading) {
@@ -88,27 +88,25 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
     <div className="space-y-6 max-w-3xl">
       <Card>
         <CardHeader>
-          <CardTitle>Online boekingen</CardTitle>
-          <CardDescription>
-            Geef klanten een vaste link en/of embed het boekingsformulier op je website.
-          </CardDescription>
+          <CardTitle>{t("managerBookingLink.cardTitle")}</CardTitle>
+          <CardDescription>{t("managerBookingLink.cardDesc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center justify-between rounded-md border border-border p-3">
             <div>
-              <p className="font-medium text-sm">Online boeken activeren</p>
+              <p className="font-medium text-sm">{t("managerBookingLink.enableTitle")}</p>
               <p className="text-xs text-muted-foreground">
-                Wanneer uitgeschakeld, ziet de bezoeker een nette foutpagina.
+                {t("managerBookingLink.enableDesc")}
               </p>
             </div>
             <Switch checked={enabled} onCheckedChange={setEnabled} />
           </div>
 
           <div className="space-y-2">
-            <Label>Publieke booking-link</Label>
+            <Label>{t("managerBookingLink.publicLink")}</Label>
             <div className="flex gap-2">
               <Input value={bookingUrl} readOnly className="font-mono text-xs" />
-              <Button type="button" variant="outline" size="icon" onClick={() => copy(bookingUrl, "Link")}>
+              <Button type="button" variant="outline" size="icon" onClick={() => copy(bookingUrl, t("managerBookingLink.linkLabel"))}>
                 <Copy className="h-4 w-4" />
               </Button>
               <Button
@@ -122,20 +120,20 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Slug: <code className="bg-muted px-1 rounded">{slug || "—"}</code>
+              {t("managerBookingLink.slugLabel")}: <code className="bg-muted px-1 rounded">{slug || "—"}</code>
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label>Embed-snippet</Label>
+            <Label>{t("managerBookingLink.embedSnippet")}</Label>
             <Textarea value={embed} readOnly rows={3} className="font-mono text-xs" />
-            <Button type="button" variant="outline" size="sm" onClick={() => copy(embed, "Snippet")}>
-              <Copy className="h-3.5 w-3.5 mr-1.5" /> Snippet kopiëren
+            <Button type="button" variant="outline" size="sm" onClick={() => copy(embed, t("managerBookingLink.snippetLabel"))}>
+              <Copy className="h-3.5 w-3.5 mr-1.5" /> {t("managerBookingLink.copySnippet")}
             </Button>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="brand">Accentkleur (optioneel)</Label>
+            <Label htmlFor="brand">{t("managerBookingLink.brandColor")}</Label>
             <Input
               id="brand"
               type="text"
@@ -151,7 +149,7 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
             <Button onClick={save} disabled={saving}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                 <>
-                  <CheckCircle2 className="h-4 w-4 mr-1.5" /> Opslaan
+                  <CheckCircle2 className="h-4 w-4 mr-1.5" /> {t("managerBookingLink.save")}
                 </>
               )}
             </Button>
@@ -162,13 +160,13 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
       {enabled && bookingUrl && (
         <Card>
           <CardHeader>
-            <CardTitle>Voorbeeld</CardTitle>
-            <CardDescription>Zo ziet je boekingsformulier eruit voor klanten.</CardDescription>
+            <CardTitle>{t("managerBookingLink.previewTitle")}</CardTitle>
+            <CardDescription>{t("managerBookingLink.previewDesc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <iframe
               src={bookingUrl}
-              title="Booking preview"
+              title={t("managerBookingLink.previewTitle")}
               className="w-full rounded-md border border-border"
               style={{ height: 720, maxWidth: 560 }}
             />
