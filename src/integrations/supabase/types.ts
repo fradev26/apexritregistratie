@@ -1493,6 +1493,45 @@ export type Database = {
         }
         Relationships: []
       }
+      tenant_branding: {
+        Row: {
+          color_preset: Database["public"]["Enums"]["branding_preset"]
+          company_id: string
+          custom_colors: Json | null
+          logo_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          color_preset?: Database["public"]["Enums"]["branding_preset"]
+          company_id: string
+          custom_colors?: Json | null
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          color_preset?: Database["public"]["Enums"]["branding_preset"]
+          company_id?: string
+          custom_colors?: Json | null
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_branding_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_branding_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       testimonials: {
         Row: {
           company_name: string
@@ -1897,6 +1936,7 @@ export type Database = {
       api_help_status: "pending" | "in_progress" | "completed" | "cancelled"
       api_provider: "chiron" | "uber" | "bolt" | "other"
       app_role: "platform_admin" | "company_manager" | "driver" | "sales"
+      branding_preset: "default" | "blue" | "mono" | "dark" | "custom"
       company_document_type: "exploitatievergunning"
       contact_method: "email" | "phone"
       customer_type: "particulier" | "zakelijk" | "contract"
@@ -2051,6 +2091,7 @@ export const Constants = {
       api_help_status: ["pending", "in_progress", "completed", "cancelled"],
       api_provider: ["chiron", "uber", "bolt", "other"],
       app_role: ["platform_admin", "company_manager", "driver", "sales"],
+      branding_preset: ["default", "blue", "mono", "dark", "custom"],
       company_document_type: ["exploitatievergunning"],
       contact_method: ["email", "phone"],
       customer_type: ["particulier", "zakelijk", "contract"],

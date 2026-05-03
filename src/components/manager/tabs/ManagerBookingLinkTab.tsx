@@ -1,12 +1,12 @@
 /**
- * ManagerBookingLinkTab — beheer publieke booking-link + iframe-snippet.
+ * ManagerBookingLinkTab — beheer publieke booking-link, snippet en huisstijl.
  *
- * Manager kan booking aan/uit zetten en de slug + embedcode kopiëren.
- * RLS: managers mogen hun eigen company-rij updaten (bestaande policy).
+ * Huisstijl wordt opgeslagen in `tenant_branding` (preset + logo).
+ * RLS: managers mogen hun eigen company-rij + tenant_branding-rij beheren.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, ExternalLink, Loader2, CheckCircle2 } from "lucide-react";
+import { Copy, ExternalLink, Loader2, CheckCircle2, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,36 +15,45 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { BrandingPresetPicker } from "@/components/manager/branding/BrandingPresetPicker";
+import { LogoUploader } from "@/components/manager/branding/LogoUploader";
+import { useTenantBranding } from "@/hooks/useTenantBranding";
+import type { BrandingPreset } from "@/lib/brandingPresets";
 
 interface Props {
   companyId: string;
 }
 
+const PUBLIC_BOOKING_BASE_URL = "https://apextracker.be";
+
 export function ManagerBookingLinkTab({ companyId }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingBranding, setSavingBranding] = useState(false);
   const [slug, setSlug] = useState("");
   const [enabled, setEnabled] = useState(false);
-  const [brandColor, setBrandColor] = useState("");
+  const [previewKey, setPreviewKey] = useState(0);
+
+  const { branding, save: saveBranding } = useTenantBranding(companyId);
+  const preset: BrandingPreset = branding?.color_preset ?? "default";
+  const logoUrl = branding?.logo_url ?? null;
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase
         .from("companies")
-        .select("booking_slug, booking_enabled, booking_brand_color")
+        .select("booking_slug, booking_enabled")
         .eq("id", companyId)
         .maybeSingle();
       if (data) {
         setSlug(data.booking_slug ?? "");
         setEnabled(!!data.booking_enabled);
-        setBrandColor(data.booking_brand_color ?? "");
       }
       setLoading(false);
     })();
   }, [companyId]);
 
-  const PUBLIC_BOOKING_BASE_URL = "https://apextracker.be";
   const bookingUrl = slug ? `${PUBLIC_BOOKING_BASE_URL}/book/${slug}` : "";
   const embed = bookingUrl
     ? `<iframe src="${bookingUrl}" width="100%" height="720" style="border:0;max-width:560px;" title="${t("managerBookingLink.iframeTitle")}" loading="lazy"></iframe>`
@@ -63,10 +72,7 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
     setSaving(true);
     const { error } = await supabase
       .from("companies")
-      .update({
-        booking_enabled: enabled,
-        booking_brand_color: brandColor.trim() || null,
-      })
+      .update({ booking_enabled: enabled })
       .eq("id", companyId);
     setSaving(false);
     if (error) {
@@ -74,6 +80,27 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
       return;
     }
     toast.success(t("managerBookingLink.saved"));
+    setPreviewKey((k) => k + 1);
+  };
+
+  const handlePresetChange = async (next: BrandingPreset) => {
+    setSavingBranding(true);
+    const { error } = await saveBranding({ color_preset: next });
+    setSavingBranding(false);
+    if (error) {
+      toast.error("Kon huisstijl niet opslaan");
+      return;
+    }
+    setPreviewKey((k) => k + 1);
+  };
+
+  const handleLogoChange = async (url: string | null) => {
+    const { error } = await saveBranding({ logo_url: url });
+    if (error) {
+      toast.error("Kon logo niet opslaan");
+      return;
+    }
+    setPreviewKey((k) => k + 1);
   };
 
   if (loading) {
@@ -132,19 +159,6 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
             </Button>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="brand">{t("managerBookingLink.brandColor")}</Label>
-            <Input
-              id="brand"
-              type="text"
-              placeholder="#1a73e8"
-              value={brandColor}
-              maxLength={20}
-              onChange={(e) => setBrandColor(e.target.value)}
-              className="max-w-xs"
-            />
-          </div>
-
           <div className="pt-2">
             <Button onClick={save} disabled={saving}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : (
@@ -157,6 +171,32 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Palette className="h-4 w-4" /> Huisstijl
+          </CardTitle>
+          <CardDescription>
+            Kies een kleurenthema en upload je logo. Wijzigingen verschijnen direct op de publieke booking-pagina.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="space-y-2">
+            <Label>Kleurenthema {savingBranding && <Loader2 className="inline h-3 w-3 animate-spin ml-1" />}</Label>
+            <BrandingPresetPicker value={preset} onChange={handlePresetChange} />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Logo</Label>
+            <LogoUploader
+              companyId={companyId}
+              logoUrl={logoUrl}
+              onChange={handleLogoChange}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
       {enabled && bookingUrl && (
         <Card>
           <CardHeader>
@@ -165,6 +205,7 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
           </CardHeader>
           <CardContent>
             <iframe
+              key={previewKey}
               src={bookingUrl}
               title={t("managerBookingLink.previewTitle")}
               className="w-full rounded-md border border-border"

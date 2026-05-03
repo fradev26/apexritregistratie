@@ -5,7 +5,7 @@
  * (geen auth, geen RLS-bypass). Submit gaat naar dezelfde edge function die
  * server-side de slug → company_id resolved.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, CheckCircle2, AlertCircle, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,8 +20,15 @@ export interface BookingConfig {
   company_id: string;
   company_name: string;
   enabled: boolean;
+  /** @deprecated gebruik branding.logo_url */
   brand_color?: string | null;
+  /** @deprecated gebruik branding.logo_url */
   logo_url?: string | null;
+  branding?: {
+    preset: string;
+    custom_colors: Record<string, string> | null;
+    logo_url: string | null;
+  } | null;
   pricing?: {
     start_fee_eur: number;
     price_per_km: number;
@@ -79,12 +86,7 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
   const canSubmit =
     !submitting && pickup && dropoff && routeStatus === "ok" && date && time && !success;
 
-  // Apply optional brand color via CSS var
-  useEffect(() => {
-    if (config.brand_color) {
-      document.documentElement.style.setProperty("--booking-brand", config.brand_color);
-    }
-  }, [config.brand_color]);
+  // Branding wordt scoped via PublicBookingPage gezet (geen globale style mutatie hier).
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
