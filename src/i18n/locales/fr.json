@@ -890,6 +890,23 @@
     "openRides": "Courses ouvertes",
     "noMyRides": "Aucune course active. Mettez-vous en ligne pour recevoir des courses.",
     "noPoolRides": "Aucune course disponible.",
+    "waybill": {
+      "title": "Lettre de voiture",
+      "openWaybill": "Ouvrir la lettre de voiture",
+      "noActiveRide": "Aucune course active à afficher.",
+      "tripInformation": "Informations de course",
+      "fare": "Prix",
+      "trip": "Course",
+      "tripNumber": "Course #",
+      "time": "Heure",
+      "passengerName": "Nom du passager",
+      "from": "De",
+      "to": "À",
+      "driver": "Chauffeur",
+      "name": "Nom",
+      "licensePlate": "Plaque #",
+      "passengerCapacity": "Nombre de passagers"
+    },
     "newRide": {
       "title": "Créer une nouvelle course",
       "description": "Choisissez un client et remplissez les adresses. Vous pourrez démarrer la course depuis votre liste.",
