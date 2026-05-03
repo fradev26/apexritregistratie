@@ -95,9 +95,11 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   const [newEmail, setNewEmail] = useState("");
 
   // Rit
-  const [pickupAddress, setPickupAddress] = useState("");
-  const [dropoffAddress, setDropoffAddress] = useState("");
+  const [pickupPlace, setPickupPlace] = useState<Place | null>(null);
+  const [dropoffPlace, setDropoffPlace] = useState<Place | null>(null);
   const [pickupTime, setPickupTime] = useState("");
+  const pickupAddress = pickupPlace?.address ?? "";
+  const dropoffAddress = dropoffPlace?.address ?? "";
 
   // Toewijzing
   const [assignmentMode, setAssignmentMode] = useState<"driver" | "pool">("driver");
