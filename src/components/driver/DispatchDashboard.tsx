@@ -15,7 +15,7 @@ import { NoApiConnectionScreen } from "@/components/driver/NoApiConnectionScreen
 import { RideCard } from "@/components/driver/RideCard";
 import { RideCompletionDialog } from "@/components/driver/RideCompletionDialog";
 import { NewRideDialog } from "@/components/driver/NewRideDialog";
-import { WaybillDialog } from "@/components/driver/WaybillDialog";
+import { RidesHistorySheet } from "@/components/driver/RidesHistorySheet";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
