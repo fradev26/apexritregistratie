@@ -147,12 +147,12 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
                 <div className="py-12 flex justify-center">
                   <LoadingSpinner size="md" />
                 </div>
-              ) : rides.length === 0 ? (
+              ) : filteredRides.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-12">
-                  {t("driver.history.empty")}
+                  {t("driver.history.emptyPeriod")}
                 </p>
               ) : (
-                rides.map((ride) => {
+                filteredRides.map((ride) => {
                   const s = syncStatus(ride);
                   const sent = lastSentAt(ride);
                   const ts = ride.pickup_time ?? ride.start_time ?? ride.created_at;
