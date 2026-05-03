@@ -5,7 +5,7 @@
  * (geen auth, geen RLS-bypass). Submit gaat naar dezelfde edge function die
  * server-side de slug → company_id resolved.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, CheckCircle2, AlertCircle, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
