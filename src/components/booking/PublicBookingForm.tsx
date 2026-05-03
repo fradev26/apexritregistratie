@@ -86,12 +86,7 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
   const canSubmit =
     !submitting && pickup && dropoff && routeStatus === "ok" && date && time && !success;
 
-  // Apply optional brand color via CSS var
-  useEffect(() => {
-    if (config.brand_color) {
-      document.documentElement.style.setProperty("--booking-brand", config.brand_color);
-    }
-  }, [config.brand_color]);
+  // Branding wordt scoped via PublicBookingPage gezet (geen globale style mutatie hier).
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
