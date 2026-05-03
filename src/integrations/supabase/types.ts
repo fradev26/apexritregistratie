@@ -1720,6 +1720,48 @@ export type Database = {
           },
         ]
       }
+      website_leads: {
+        Row: {
+          company_name: string
+          contact_name: string
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string | null
+          message: string | null
+          phone: string | null
+          status: string
+          tenant_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          company_name: string
+          contact_name: string
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash?: string | null
+          message?: string | null
+          phone?: string | null
+          status?: string
+          tenant_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          company_name?: string
+          contact_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string | null
+          message?: string | null
+          phone?: string | null
+          status?: string
+          tenant_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       companies_registration_confirmation: {

@@ -1,150 +1,91 @@
-## Scope
+## Doel
 
-Branding wordt toegepast op de **publieke booking pagina** (`/book/{slug}`) en de **iframe-embed** (zelfde pagina). De interne manager/driver/admin dashboards behouden de bestaande APEX-huisstijl (consistente product-UI). Het optionele logo wordt ook gebruikt op het vervoersbewijs (PDF).
+Voeg onder de embed-snippet in `ManagerBookingLinkTab` een commerciële lead-sectie toe waarmee bedrijven een website kunnen aanvragen. Lead wordt opgeslagen in een nieuwe `website_leads` tabel en er wordt een notificatiemail gestuurd naar het admin-adres.
 
-## 1. Datamodel
+## 1. Database
 
-Nieuwe dedicated tabel `public.tenant_branding` (1 record per company, PK = `company_id`):
+Nieuwe tabel `public.website_leads`:
 
-```
-company_id     uuid PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE
-color_preset   branding_preset NOT NULL DEFAULT 'default'
-custom_colors  jsonb NULL           -- alleen ingevuld als preset = 'custom'
-logo_url       text NULL
-updated_at     timestamptz NOT NULL DEFAULT now()
-```
+| kolom | type | nullable | default |
+|---|---|---|---|
+| id | uuid | nee | gen_random_uuid() |
+| company_name | text | nee | — |
+| contact_name | text | nee | — |
+| email | text | nee | — |
+| phone | text | ja | — |
+| message | text | ja | — |
+| tenant_id | uuid | ja | — (verwijst logisch naar `companies.id`) |
+| status | text | nee | `'new'` |
+| user_agent | text | ja | — |
+| ip_hash | text | ja | — |
+| created_at | timestamptz | nee | now() |
 
-- Enum `branding_preset`: `default` | `blue` | `mono` | `dark` | `custom`.
-- UNIQUE-garantie via PK ⇒ géén duplicates mogelijk.
-- Trigger `update_updated_at_column` op UPDATE.
-- Bestaande kolommen `companies.booking_brand_color` / `booking_logo_url` worden **gemigreerd** naar `tenant_branding` (eenmalige seed in dezelfde migratie) en kunnen later opgeruimd worden — voor nu blijven ze staan om backward compat te garanderen. RPC `get_public_booking_config` wordt aangepast om uitsluitend uit `tenant_branding` te lezen (met fallback).
+**RLS**:
+- INSERT: `anon` + `authenticated` mogen invoegen, maar alleen rijen met `status = 'new'` (geen status-spoofing). Voor anti-spam hergebruiken we `check_registration_rate_limit()` (max 10 inserts / 10 min globaal voor anon).
+- SELECT/UPDATE/DELETE: alleen `platform_admin`.
 
-### RLS
+Geen triggers nodig (geen state machine).
 
-- Manager/admin van eigen company: SELECT/INSERT/UPDATE/DELETE op eigen `tenant_branding` rij (`company_id = get_user_company_id(auth.uid())` of `has_role(..., 'platform_admin')`).
-- Public read gebeurt via SECURITY DEFINER RPC `get_public_booking_config` → géén directe public SELECT policy nodig.
+## 2. Edge function `submit-website-lead`
 
-### Storage
+`verify_jwt = false` (publiek bereikbaar; tenant_id wordt enkel meegegeven als de submit vanuit een ingelogde manager komt).
 
-- Nieuwe public bucket `tenant-branding` (public lees, RLS write).
-- Pad-conventie: `{company_id}/logo.{ext}`.
-- RLS: alleen managers van die company mogen INSERT/UPDATE/DELETE op eigen prefix; admins overal.
+Validatie met Zod:
+- `company_name`: 1–150 chars
+- `contact_name`: 1–120 chars
+- `email`: geldig e-mailadres, max 255
+- `phone`: optioneel, max 40
+- `message`: optioneel, max 1000
+- `website` (honeypot): moet leeg zijn, anders 200 OK zonder insert
 
-## 2. Color presets (centraal)
+Server-side anti-spam:
+- Honeypot veld
+- IP hash (sha256 van `x-forwarded-for` + dag) opgeslagen voor admin-inzicht
+- Rate limit via bestaande `check_registration_rate_limit()` policy
 
-Nieuw bestand `src/lib/brandingPresets.ts` exporteert:
+Na succesvolle insert: optioneel mail via bestaande `send-transactional-email` of `send-contact-email` naar `ADMIN_NOTIFICATION_EMAIL` (gebruik bestaande `RESEND_API_KEY` flow — nagaan welke functie reeds bestaat en hergebruiken).
 
-```ts
-export type BrandingPreset = 'default' | 'blue' | 'mono' | 'dark' | 'custom';
-export interface BrandingTokens {
-  primary: string;     // HSL triplet "H S% L%"
-  secondary: string;
-  accent: string;
-  background: string;
-  foreground: string;
-}
-export const BRANDING_PRESETS: Record<Exclude<BrandingPreset,'custom'>, BrandingTokens>;
-```
+Response: `{ ok: true }` of `{ error: string }` met passende status.
 
-Presets:
-- `default` (huidig groen)
-- `blue` (zakelijk blauw)
-- `mono` (zwart/wit, hoge contrast)
-- `dark` (donker thema)
+## 3. Frontend
 
-`custom_colors` JSON volgt exact dezelfde shape als `BrandingTokens`.
+Nieuw component `src/components/manager/WebsiteLeadCta.tsx`:
+- Card direct onder de embed-snippet card in `ManagerBookingLinkTab`, met visuele scheiding (border + Sparkles/Globe icon header).
+- Titel: "Geen website? Wij bouwen er één voor jouw taxibedrijf"
+- Subtekst: 2 zinnen over integratie met booking + snel online.
+- React Hook Form + Zod schema (zelfde regels als server).
+- Velden: Bedrijfsnaam*, Contactpersoon*, E-mail*, Telefoon, Opmerkingen, plus verborgen honeypot input (`name="website"`, `tabIndex={-1}`, `aria-hidden`, `autocomplete="off"`, off-screen).
+- Pre-fill bedrijfsnaam/email vanuit huidige `companies` rij (al in scope via `companyId`).
+- CTA-knop: "Website aanvragen", `disabled` tijdens submit, spinner bij loading → voorkomt dubbele submits.
+- Bij succes: success-state in de card ("Bedankt! We nemen snel contact met je op.") + sonner toast. Form wordt vervangen door bevestiging.
+- Bij fout: sonner `toast.error` met duidelijke melding + knop blijft beschikbaar voor retry.
 
-## 3. Manager UI
+Aanroep via `supabase.functions.invoke('submit-website-lead', { body })`.
 
-Uitbreiding van `ManagerBookingLinkTab.tsx` (sectie "Huisstijl" boven de bestaande slug/snippet sectie):
+`tenant_id` = `companyId` prop (manager-context, dus altijd aanwezig hier).
 
-1. **Preset selector** — 4 visuele kleurenkaarten (radio) met live swatch-preview.
-2. **Logo uploader** — `<input type=file accept="image/png,image/jpeg,image/svg+xml">`, max 2 MB, validatie type/grootte client-side, upload via Supabase Storage SDK naar bucket `tenant-branding`. Toon preview + verwijderknop.
-3. **Live preview** — bestaande iframe onderaan refresht na save (key prop) zodat de tenant direct ziet hoe het oogt.
-4. Save → upsert `tenant_branding` (één rij), toast feedback.
+## 4. Integratie in `ManagerBookingLinkTab.tsx`
 
-Geen "custom kleurpicker" UI in eerste release (preset = `custom` blijft bestaan in datamodel maar UI exposeert alleen presets, conform vraag #2).
+Render `<WebsiteLeadCta companyId={companyId} />` direct onder de bestaande embed-card (boven de Huisstijl-card), met `mt-6` spacing.
 
-## 4. Toepassing in publieke booking-UI
+## 5. i18n
 
-`PublicBookingPage.tsx`:
-- Vervang huidige `hexToHslTriplet(brand_color)` flow door:
-  - Lees `branding.preset` + `branding.custom_colors` + `logo_url` uit response.
-  - Resolve tokens: `presetTokens = preset === 'custom' ? custom_colors : BRANDING_PRESETS[preset]`.
-  - Zet als CSS-vars **scoped op de page-wrapper** (`<main style={cssVars}>`):
-    `--primary`, `--secondary`, `--accent`, `--background`, `--foreground`, `--ring`.
-- Logo: gebruik `branding.logo_url` met fallback op APEX standaardlogo (bestaande asset). `loading="lazy"` op `<img>`.
+Nieuwe keys onder `managerBookingLink.websiteLead.*` in `nl.json`, `en.json`, `fr.json` (titel, subtekst, labels, CTA, success, error).
 
-`PublicBookingForm.tsx`:
-- Verwijder de oude `document.documentElement.style.setProperty(...)` die globaal lekt — branding wordt enkel scoped op de page-wrapper toegepast (multi-tenant veiligheid).
+## 6. Edge cases
 
-`get_public_booking_config(_slug)` RPC return-shape uitbreiden:
-```json
-{
-  "company_id": "...",
-  "company_name": "...",
-  "enabled": true,
-  "branding": {
-    "preset": "blue",
-    "custom_colors": null,
-    "logo_url": "https://.../logo.png"
-  },
-  "pricing": { ... }
-}
-```
-Backward-compat: oude velden `brand_color` / `logo_url` blijven mee-gestuurd (mapped uit branding) tot de frontend volledig over is.
+- Dubbele submit: knop disabled + locale `submitting` flag.
+- Netwerkfout: `try/catch` rond invoke → toast.error met retry-mogelijkheid (form blijft ingevuld).
+- Spam: honeypot + globale rate limit policy.
+- Geen impact op bestaande booking-flow (puur additieve UI + nieuwe tabel/function).
 
-## 5. Vervoersbewijs (PDF)
+## Bestanden
 
-`src/lib/rideDocuments.ts` ontvangt optioneel `logoUrl` (string of base64). Wanneer aanwezig: `doc.addImage(...)` rechtsboven, anders huidige header. Manager-side: `RidesTab.tsx` haalt eenmalig `tenant_branding.logo_url` van eigen company en geeft door bij `downloadVervoersbewijs`.
+Nieuw:
+- migratie: `website_leads` tabel + RLS policies
+- `supabase/functions/submit-website-lead/index.ts`
+- `src/components/manager/WebsiteLeadCta.tsx`
 
-## 6. Caching & performance
-
-- React Query (of bestaande `useState/useEffect` patroon) cached `branding` config per slug 5 min in-memory.
-- Edge function `public-booking` GET is reeds publiek + snel; geen extra cache nodig (DB call is goedkoop). Optioneel: 60s edge-side memo zoals `public-maps-proxy` al doet.
-- Logo `<img loading="lazy">` + `decoding="async"`.
-
-## 7. Fallback gedrag
-
-| Situatie                          | Gedrag                                       |
-|-----------------------------------|----------------------------------------------|
-| Geen `tenant_branding` rij        | RPC retourneert `{ preset: 'default', logo_url: null }` |
-| `logo_url` 404 / load error       | `<img onError>` toont APEX fallback-logo     |
-| Upload faalt (size/type/network)  | Toast met i18n-key + form blijft bewerkbaar  |
-| Manager verwijdert logo           | Storage object delete + `logo_url = null` → fallback |
-| Custom colors leeg bij `custom`   | Server gebruikt `default` tokens             |
-
-## 8. Multi-tenant veiligheid
-
-- Branding wordt **uitsluitend** geserveerd via `get_public_booking_config(_slug)` (SECURITY DEFINER, één company per call).
-- CSS-vars worden **gescoped** op de booking-wrapper, nooit op `:root` → branding van tenant A kan tenant B's iframe niet beïnvloeden.
-- Storage paden zijn `{company_id}/...` met RLS-policy zodat managers nooit naar andermans pad kunnen schrijven.
-- RPC valideert dat `company_id` exact uit de slug-lookup komt (geen client-input).
-
-## 9. i18n
-
-Nieuwe keys onder `managerBookingLink.branding.*` in NL/EN/FR (preset-namen, upload-labels, errors).
-
-## 10. Bestanden (overzicht wijzigingen)
-
-**Nieuw**
-- Migratie: enum `branding_preset`, table `tenant_branding`, RLS, storage bucket + policies, seed uit `companies.booking_*`, gewijzigde RPC `get_public_booking_config`.
-- `src/lib/brandingPresets.ts`
-- `src/components/manager/branding/BrandingPresetPicker.tsx`
-- `src/components/manager/branding/LogoUploader.tsx`
-- `src/hooks/useTenantBranding.ts` (manager-side query/upsert)
-
-**Aangepast**
-- `src/components/manager/tabs/ManagerBookingLinkTab.tsx` (sectie Huisstijl)
-- `src/pages/PublicBookingPage.tsx` (scoped CSS-vars + logo fallback)
-- `src/components/booking/PublicBookingForm.tsx` (verwijder global style mutation)
-- `src/lib/rideDocuments.ts` (optioneel logo)
-- `src/components/manager/tabs/RidesTab.tsx` + `ApiTab.tsx` (logo doorgeven)
-- `supabase/functions/public-booking/index.ts` (nieuwe response shape)
-- `src/i18n/locales/{nl,en,fr}.json`
-
-## Beperkingen / niet in scope
-
-- Geen branding-toepassing op interne dashboards (manager/driver/admin) — die houden APEX-huisstijl (zoals jouw scope §1 expliciet).
-- Geen aparte custom-kleurenpicker in de UI; `custom` enum-waarde blijft beschikbaar voor toekomstige uitbreiding.
-- Geen typografie/font-customisatie in deze iteratie.
+Aangepast:
+- `src/components/manager/tabs/ManagerBookingLinkTab.tsx` (render CTA)
+- `src/i18n/locales/{nl,en,fr}.json` (vertaalsleutels)
