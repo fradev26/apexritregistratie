@@ -14,6 +14,44 @@ import { PublicBookingForm, type BookingConfig } from "@/components/booking/Publ
 const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
 const ENDPOINT = `https://${PROJECT_ID}.supabase.co/functions/v1/public-booking`;
 
+/**
+ * Converts an input color (hex #rrggbb / #rgb, or `H S% L%` triplet) to the
+ * HSL triplet string used by the design system tokens (e.g. "221 83% 53%").
+ * Returns null if the value cannot be parsed.
+ */
+function hexToHslTriplet(input: string): string | null {
+  const v = input.trim();
+  // Already an HSL triplet like "221 83% 53%"
+  if (/^\d{1,3}\s+\d{1,3}%\s+\d{1,3}%$/.test(v)) return v;
+  const hex = v.startsWith("#") ? v.slice(1) : v;
+  const full =
+    hex.length === 3
+      ? hex.split("").map((c) => c + c).join("")
+      : hex.length === 6
+        ? hex
+        : null;
+  if (!full || !/^[0-9a-fA-F]{6}$/.test(full)) return null;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+    }
+    h *= 60;
+  }
+  return `${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+}
+
 type LoadState =
   | { kind: "loading" }
   | { kind: "ok"; config: BookingConfig }
@@ -68,10 +106,18 @@ export default function PublicBookingPage() {
   }, [slug]);
 
   const brandColor = state.kind === "ok" ? state.config.brand_color : null;
-  const accentStyle = useMemo(
-    () => (brandColor ? ({ ["--booking-brand" as string]: brandColor } as React.CSSProperties) : undefined),
-    [brandColor],
-  );
+  const accentStyle = useMemo<React.CSSProperties | undefined>(() => {
+    if (!brandColor) return undefined;
+    const hsl = hexToHslTriplet(brandColor);
+    if (!hsl) return undefined;
+    // Override theme tokens within this scope so buttons/focus rings/links inherit the brand
+    return {
+      ["--booking-brand" as string]: brandColor,
+      ["--primary" as string]: hsl,
+      ["--ring" as string]: hsl,
+      ["--accent" as string]: hsl,
+    } as React.CSSProperties;
+  }, [brandColor]);
 
   return (
     <main
