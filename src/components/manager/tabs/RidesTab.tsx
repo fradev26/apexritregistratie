@@ -376,6 +376,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
       driver_name: ride.drivers?.name || '-',
       vehicle_nummerplaat: ride.vehicles?.nummerplaat || '-',
       bestuurderspasnummer: ride.drivers?.bestuurderspasnummer || undefined,
+      afstand_km: ride.afstand_km,
+      price_eur: ride.price_eur,
     });
     toast.success('Vervoersbewijs gedownload');
   }, [companyInfo]);
