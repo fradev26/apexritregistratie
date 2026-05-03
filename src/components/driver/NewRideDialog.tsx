@@ -120,6 +120,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
       setExtendedOpen(true);
       setSubmitting(false);
       lastAutoPrice.current = "";
+      setCustomer(null);
     }
   }, [open]);
 
