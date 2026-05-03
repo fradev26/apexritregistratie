@@ -81,6 +81,7 @@ export const SubdomainRouter = () => {
   if (appType === 'driver') {
     return (
       <Routes key="driver-routes">
+        <Route path="/book/:slug" element={<PublicBookingPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<DriverApp />} />
