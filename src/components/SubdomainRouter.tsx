@@ -50,6 +50,7 @@ import RitregistratieVerplichtArticle from '@/pages/blog/articles/Ritregistratie
 import ExploitatievergunningArticle from '@/pages/blog/articles/ExploitatievergunningArticle';
 import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
 import UnsubscribePage from '@/pages/UnsubscribePage';
+import PublicBookingPage from '@/pages/PublicBookingPage';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
