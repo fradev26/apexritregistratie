@@ -68,10 +68,18 @@ export default function PublicBookingPage() {
   }, [slug]);
 
   const brandColor = state.kind === "ok" ? state.config.brand_color : null;
-  const accentStyle = useMemo(
-    () => (brandColor ? ({ ["--booking-brand" as string]: brandColor } as React.CSSProperties) : undefined),
-    [brandColor],
-  );
+  const accentStyle = useMemo<React.CSSProperties | undefined>(() => {
+    if (!brandColor) return undefined;
+    const hsl = hexToHslTriplet(brandColor);
+    if (!hsl) return undefined;
+    // Override theme tokens within this scope so buttons/focus rings/links inherit the brand
+    return {
+      ["--booking-brand" as string]: brandColor,
+      ["--primary" as string]: hsl,
+      ["--ring" as string]: hsl,
+      ["--accent" as string]: hsl,
+    } as React.CSSProperties;
+  }, [brandColor]);
 
   return (
     <main
