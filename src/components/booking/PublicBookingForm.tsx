@@ -20,8 +20,15 @@ export interface BookingConfig {
   company_id: string;
   company_name: string;
   enabled: boolean;
+  /** @deprecated gebruik branding.logo_url */
   brand_color?: string | null;
+  /** @deprecated gebruik branding.logo_url */
   logo_url?: string | null;
+  branding?: {
+    preset: string;
+    custom_colors: Record<string, string> | null;
+    logo_url: string | null;
+  } | null;
   pricing?: {
     start_fee_eur: number;
     price_per_km: number;
