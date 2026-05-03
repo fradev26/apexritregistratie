@@ -1,119 +1,74 @@
-# Rittenoverzicht & inspectiedocument met exacte Chiron-payload
-
 ## Doel
-Chauffeur kan tijdens controle per rit aantonen wat geregistreerd is én wat exact naar Chiron werd verstuurd, op basis van immutable opgeslagen payloads.
+Header van `RidesHistorySheet` krijgt twee visueel identieke, perfect uitgelijnde icon-buttons (refresh + close), in de groene merkkleur (`text-primary`), zonder overlap en met 40×40px hitbox.
 
-## 1. Source of truth — `chiron_api_calls` (bestaande tabel)
+## Probleem
+- Het default `SheetContent` rendert een eigen `<SheetPrimitive.Close>` absoluut gepositioneerd (`right-4 top-4`) met een 16px witte X.
+- Onze eigen refresh-knop zit in de header → twee verschillende systemen, verschillende posities, kleuren en formaten → overlap risico, geen consistentie.
 
-De `chiron-proxy` edge function logt al elke verzending in `chiron_api_calls` (regel 310 van `supabase/functions/chiron-proxy/index.ts`):
+## Aanpak
 
-- `request_payload` (jsonb) — exact zoals naar Chiron gestuurd
-- `response_body`, `http_status`, `success`, `error_codes`
-- `direction` (`vertrek` / `aankomst`), `ritnummer`, `company_id`, `environment`, `created_at`
-
-Dit is dé bron voor het inspectiedocument. Geen herberekening, geen UI-afgeleide data.
-
-### Immutability (DB migratie)
-1. RLS heeft geen UPDATE-policy voor non-admins → al immutable voor managers/drivers.
-2. Toevoegen: BEFORE UPDATE/DELETE trigger op `chiron_api_calls` die exceptie gooit:
-   `RAISE EXCEPTION 'chiron_api_calls is append-only (audit log)'`
-   — geldt ook voor service role en platform_admin, behalve via expliciete bypass `SET LOCAL app.audit_bypass = 'on'` (alleen voor toekomstige onderhoudsmigraties).
-3. RLS-policy toevoegen voor drivers (SELECT):
-   ```sql
-   CREATE POLICY "Drivers view own company chiron api calls"
-   ON chiron_api_calls FOR SELECT TO authenticated
-   USING (company_id = get_driver_company_id(auth.uid()));
-   ```
-   Filtering op `ritnummer` van eigen ritten gebeurt client-side via join met `rides.driver_id`.
-
-## 2. Driver — Rittenoverzicht
-
-Nieuwe component `src/components/driver/RidesHistorySheet.tsx` (shadcn `Sheet` van rechts, mobile fullscreen).
-
-**Query** (`src/hooks/useDriverRideHistory.ts`):
-```ts
-supabase.from('rides')
-  .select('id, ritnummer, ride_status, pickup_address, dropoff_address,
-           pickup_time, start_time, end_time, afstand_km, price_eur,
-           is_error, chiron_status,
-           chiron_api_calls!inner(direction, success, http_status, created_at, error_codes)')
-  .eq('driver_id', driverId)
-  .in('ride_status', ['completed','cancelled','arrived','started','assigned'])
-  .order('created_at', { ascending: false })
-  .limit(100);
+### 1. Default close verbergen in deze Sheet
+In `src/components/driver/RidesHistorySheet.tsx` op `<SheetContent>` de class toevoegen:
 ```
-`chiron_api_calls` wordt gerelateerd via `(company_id, ritnummer)` — we voegen een **non-FK relationship** via expliciete join in de hook (twee queries: rides + bulk fetch van calls per ritnummer-set, samengevoegd in JS) zodat we geen FK toevoegen die migratie van bestaande data zou breken.
+[&>button.absolute]:hidden
+```
+Dit verbergt enkel de ingebouwde Radix close in deze instantie (sheet.tsx zelf blijft ongewijzigd → andere sheets niet beïnvloed).
 
-**Lijstweergave per rit** (nieuwste eerst):
-- Datum + tijd (`pickup_time` of `start_time`)
-- Pickup → dropoff
-- Afstand (km), duur (`end_time - start_time` in min, vooraf berekend en getoond — afgeleid van opgeslagen timestamps, niet live)
-- Prijs (`price_eur`)
-- Statusbadge:
-  - `Verzonden` (groen) — laatste call met `direction='aankomst'` heeft `success=true`
-  - `Vertrek OK, geen aankomst` (geel) — alleen vertrek-call succesvol
-  - `Niet verzonden` (rood) — `is_error=true` of geen geslaagde call
-  - `Offline (in queue)` — rit heeft geen `chiron_api_calls` rij maar status ≥ started en `navigator.onLine === false`
-- Timestamp van laatste verzending (`max(chiron_api_calls.created_at)`)
+### 2. Custom close-knop in header
+Beide knoppen in één `flex items-center gap-2` container, rechts uitgelijnd. De close gebruikt `SheetClose asChild` zodat Radix sluit-gedrag behouden blijft.
 
-## 3. Inspectiedocument (vrachtbrief)
+```tsx
+<div className="flex items-center gap-2">
+  <Button
+    size="icon"
+    variant="ghost"
+    onClick={refetch}
+    aria-label={t("common.refresh")}
+    className="h-10 w-10 text-primary hover:bg-primary/10"
+  >
+    <RefreshCw className="h-5 w-5" strokeWidth={2} />
+  </Button>
+  <SheetClose asChild>
+    <Button
+      size="icon"
+      variant="ghost"
+      aria-label={t("common.close")}
+      className="h-10 w-10 text-primary hover:bg-primary/10"
+    >
+      <X className="h-5 w-5" strokeWidth={2} />
+    </Button>
+  </SheetClose>
+</div>
+```
 
-Nieuwe component `src/components/driver/InspectionDocument.tsx` — vervangt rol van huidige `WaybillDialog` voor afgeronde ritten. Voor **actieve** rit blijft de bestaande `WaybillDialog` (live state) werken; voor **historische** ritten opent dit document.
+### 3. Header layout
+- `SheetHeader`: `px-4 py-3 border-b space-y-2` (padding 16px tot rand, padding-right normaal — geen `pr-14` meer nodig).
+- Top-rij: `flex items-center justify-between gap-2` met `SheetTitle` links en de twee-knoppen-container rechts.
 
-Open via:
-- Tap op rit in rittenoverzicht
-- Bestaande FAB-knop linksonder: opent eerst het overzicht; bij actieve rit direct het inspectiedocument van die rit (huidig gedrag behouden).
-
-**Inhoud (volledig op opgeslagen data):**
-1. **Header**: bedrijfsnaam, KBO, voertuig (`config.nummerplaat`), chauffeur (`config.chauffeurNaam`, `bestuurderspasnummer`), unieke rit-ID (`rides.id` + `ritnummer`).
-2. **Rit-info**: pickup/dropoff adres+tijd, afstand, prijs, betaalmethode, contractnummer/contractant.
-3. **Chiron verzendstatus**: per `direction` (`vertrek`, `aankomst`):
-   - Verzonden op (`created_at`)
-   - HTTP-status, success, environment
-   - Error codes (indien aanwezig) met Nederlandse uitleg via `chiron-error-codes`
-4. **Exacte payload** (1-op-1 uit `request_payload`):
-   - Leesbaar geformatteerd (label/value tabel) per veld van `ChironTaxiritRequest`
-   - Plus collapsible "Ruwe JSON" (`<pre>` met geformatteerde JSON) — bewijswaarde
-5. **Print-knop**: `window.print()` met `@media print` styling (full A4, geen FAB/nav).
-
-UX:
-- Mobile-first, fullscreen `Dialog` op kleine viewports
-- Sticky header met "Sluiten" + "Print"
-- Geen interactieve berekeningen; alle velden tonen `—` als null
-
-## 4. Edge cases
-
-| Geval | Gedrag |
+### 4. Meetbare specs
+| Item | Waarde |
 |---|---|
-| Geen Chiron-call | Sectie "Niet verzonden naar Chiron" + reden uit `rides.manager_note` / `is_error` |
-| Offline queue | Banner: "Wordt verzonden zodra online (in lokale queue: N items)" via bestaande `getPendingTrips()` |
-| Dubbele verzending | Idempotency cache in proxy logt enkel eerste succes; UI toont alle rijen chronologisch zodat dubbel zichtbaar is. Geen ontdubbeling in UI. |
-| Gedeeltelijke data | Lege velden tonen `—`; payload-sectie toont alleen aanwezige keys |
-| Rit zonder driver_id (pool) | Niet getoond in chauffeur-overzicht (filter `driver_id = self`) |
+| Icon-grootte | 20px (`h-5 w-5`) |
+| Stroke width | 2 (lucide default) |
+| Hitbox | 40×40px (`h-10 w-10`) |
+| Gap tussen knoppen | 8px (`gap-2`) |
+| Padding tot container-rand | 16px (`px-4`) |
+| Kleur (icon) | `text-primary` (groen merkkleur, dark-mode token) |
+| Hover | `hover:bg-primary/10` |
+| Active/focus | `focus-visible:ring-2 ring-ring` (Button default) |
 
-## 5. Multi-tenant isolatie
+### 5. Overlap-preventie
+- Default absolute Close is verwijderd → kan nooit overlappen.
+- Beide knoppen zitten in dezelfde flex-row → geen absolute positionering.
+- `gap-2` garandeert 8px tussenruimte ongeacht viewport.
+- Sheet `w-full sm:max-w-2xl` blijft → mobiel volledige breedte, geen wrap omdat title `truncate` kan krijgen indien nodig (toevoegen `truncate min-w-0`).
 
-- Rides: bestaande RLS (`driver_id` of `company_id`).
-- chiron_api_calls: nieuwe SELECT-policy strikt op `company_id = get_driver_company_id(auth.uid())`.
-- Geen client-side cross-company queries; alle filters server-side.
+### 6. i18n
+Hergebruik bestaande sleutels `common.refresh` en `common.close` (deze laatste verifiëren; indien afwezig toevoegen in `nl/en/fr.json`).
 
-## 6. Bestanden
+## Files
+- `src/components/driver/RidesHistorySheet.tsx` (header rewrite + class op SheetContent)
+- `src/i18n/locales/{nl,en,fr}.json` (alleen indien `common.close` ontbreekt)
 
-**Migratie**
-- `supabase/migrations/<ts>_chiron_audit_immutability.sql` — driver SELECT policy + immutability trigger.
-
-**Nieuw**
-- `src/hooks/useDriverRideHistory.ts`
-- `src/components/driver/RidesHistorySheet.tsx`
-- `src/components/driver/InspectionDocument.tsx`
-
-**Aangepast**
-- `src/components/driver/DispatchDashboard.tsx` — FAB linksonder opent nu `RidesHistorySheet`; binnen sheet → `InspectionDocument` voor geselecteerde rit. Actieve rit krijgt prominente "Toon vrachtbrief"-knop bovenaan de sheet.
-- `src/i18n/locales/{nl,en,fr}.json` — keys onder `driver.history.*` en `driver.inspection.*`.
-
-## 7. Audit-garanties (samenvatting)
-
-- **Waar**: `chiron_api_calls.request_payload` (jsonb).
-- **Immutable**: BEFORE UPDATE/DELETE trigger blokkeert wijziging; RLS verhindert non-admin mutaties.
-- **Overzicht**: query op `rides` (driver_id = self) + join `chiron_api_calls` op `(company_id, ritnummer)`.
-- **Inspectiedocument**: rendert exclusief uit `rides`-rij + `chiron_api_calls`-rijen. Géén live berekening, géén afleiding van payload-velden.
+## Niet aangepast
+- `src/components/ui/sheet.tsx` blijft ongemoeid → andere sheets in app behouden hun standaard close-gedrag.
