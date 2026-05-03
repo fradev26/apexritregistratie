@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { useRoute } from "@/hooks/useRoute";
 import { calculateRidePrice, formatEuro, type PricingConfig } from "@/lib/pricing";
-import type { Place } from "@/lib/mapsClient";
+import { createPublicMapsTransport, type Place } from "@/lib/mapsClient";
 
 export interface BookingConfig {
   company_id: string;
@@ -58,7 +58,8 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
   const [success, setSuccess] = useState<{ ritnummer: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { route, status: routeStatus } = useRoute(pickup, dropoff);
+  const transport = useMemo(() => createPublicMapsTransport(slug), [slug]);
+  const { route, status: routeStatus } = useRoute(pickup, dropoff, transport);
 
   const pricingCfg: PricingConfig | null = useMemo(() => {
     if (!config.pricing) return null;
@@ -166,6 +167,7 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
           value={pickup}
           onChange={setPickup}
           placeholder={t("publicBooking.form.pickupPlaceholder")}
+          transport={transport}
         />
       </div>
 
@@ -177,6 +179,7 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
           onChange={setDropoff}
           placeholder={t("publicBooking.form.dropoffPlaceholder")}
           proximity={pickup ? [pickup.lng, pickup.lat] : undefined}
+          transport={transport}
         />
       </div>
 

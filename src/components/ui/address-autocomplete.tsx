@@ -26,6 +26,7 @@ import {
   mapboxRetrieve,
   mapboxReverse,
   newSessionToken,
+  type MapsTransport,
   type Place,
   type Suggestion,
 } from "@/lib/mapsClient";
@@ -41,6 +42,7 @@ interface Props {
   className?: string;
   iconClassName?: string;
   showMyLocation?: boolean;
+  transport?: MapsTransport;
 }
 
 export function AddressAutocomplete({
@@ -52,6 +54,7 @@ export function AddressAutocomplete({
   className,
   iconClassName,
   showMyLocation = true,
+  transport,
 }: Props) {
   const { t } = useTranslation();
   const [text, setText] = useState<string>(value?.address ?? "");
@@ -90,6 +93,7 @@ export function AddressAutocomplete({
           sessionToken.current,
           proximity,
           ctrl.signal,
+          transport,
         );
         if (ctrl.signal.aborted) return;
         setSuggestions(suggestions);
@@ -111,7 +115,7 @@ export function AddressAutocomplete({
   const handleSelect = async (s: Suggestion) => {
     setOpen(false);
     try {
-      const place = await mapboxRetrieve(s.id, sessionToken.current);
+      const place = await mapboxRetrieve(s.id, sessionToken.current, transport);
       onChange(place);
       setText(place.address);
       // Nieuwe sessie voor volgende zoekactie (Mapbox best practice)
@@ -131,7 +135,7 @@ export function AddressAutocomplete({
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
-          const place = await mapboxReverse(pos.coords.longitude, pos.coords.latitude);
+          const place = await mapboxReverse(pos.coords.longitude, pos.coords.latitude, transport);
           onChange(place);
           setText(place.address);
         } catch (e) {
