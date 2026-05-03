@@ -961,12 +961,9 @@
       "customerSearch": "Bestaande klant",
       "customerNew": "Nieuwe klant",
       "customerSearchPlaceholder": "Zoek op naam, telefoon...",
-      "customerName": "Naam",
-      "customerPhone": "Telefoon",
       "customerSave": "Opslaan",
       "customerNameRequired": "Naam is verplicht",
       "customerCreated": "Klant toegevoegd",
-      "customerCreateFailed": "Kon klant niet aanmaken",
       "customerOfflineError": "Geen netwerk — klant kan niet worden opgeslagen",
       "customerDuplicateFound": "Mogelijk bestaande klant gevonden",
       "customerUseExisting": "Gebruik bestaande klant",
@@ -2501,5 +2498,64 @@
     "androidStep2": "Kies 'Toevoegen aan startscherm'",
     "androidInstall": "Installeer",
     "dismiss": "Begrepen"
+  },
+  "publicBooking": {
+    "title": "Boek een rit",
+    "notFoundTitle": "Boekingspagina niet gevonden",
+    "notFoundDesc": "Deze link is ongeldig of het bedrijf bestaat niet meer.",
+    "disabledTitle": "Online boeken niet beschikbaar",
+    "disabledDesc": "Dit bedrijf accepteert momenteel geen online boekingen.",
+    "loadError": "Kon boekingspagina niet laden.",
+    "networkError": "Netwerkfout. Probeer het opnieuw.",
+    "form": {
+      "pickup": "Ophaaladres",
+      "pickupPlaceholder": "Waar ophalen?",
+      "dropoff": "Bestemming",
+      "dropoffPlaceholder": "Waar naartoe?",
+      "date": "Datum",
+      "time": "Tijd",
+      "name": "Naam (optioneel)",
+      "phone": "Telefoon (optioneel)",
+      "email": "E-mail (optioneel)",
+      "estimatedPrice": "Geschatte prijs",
+      "priceAfterConfirm": "Prijs wordt na bevestiging berekend door {{company}}.",
+      "submit": "Boek nu",
+      "footer": "Boeking via APEX Tracker · Geen account nodig"
+    },
+    "success": {
+      "title": "Boeking bevestigd",
+      "message": "Je rit bij {{company}} is geregistreerd.",
+      "newBooking": "Nieuwe boeking"
+    },
+    "errors": {
+      "rate_limited": "Te veel boekingen vanaf dit toestel. Probeer het later opnieuw.",
+      "disabled": "Online boeken is momenteel uitgeschakeld.",
+      "not_found": "Onbekend bedrijf.",
+      "invalid_time": "Ongeldige datum/tijd.",
+      "time_in_past": "Kies een tijdstip in de toekomst.",
+      "generic": "Boeking mislukt. Probeer het opnieuw.",
+      "network": "Netwerkfout. Probeer het opnieuw."
+    }
+  },
+  "managerBookingLink": {
+    "cardTitle": "Online boekingen",
+    "cardDesc": "Geef klanten een vaste link en/of embed het boekingsformulier op je website.",
+    "enableTitle": "Online boeken activeren",
+    "enableDesc": "Wanneer uitgeschakeld, ziet de bezoeker een nette foutpagina.",
+    "publicLink": "Publieke booking-link",
+    "slugLabel": "Slug",
+    "embedSnippet": "Embed-snippet",
+    "copySnippet": "Snippet kopiëren",
+    "iframeTitle": "Boek een rit",
+    "brandColor": "Accentkleur (optioneel)",
+    "save": "Opslaan",
+    "saved": "Instellingen opgeslagen",
+    "saveError": "Opslaan mislukt",
+    "copied": "{{label}} gekopieerd",
+    "copyError": "Kon niet kopiëren",
+    "linkLabel": "Link",
+    "snippetLabel": "Snippet",
+    "previewTitle": "Voorbeeld",
+    "previewDesc": "Zo ziet je boekingsformulier eruit voor klanten."
   }
 }
