@@ -130,6 +130,8 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             <ApiTab companyId={companyId} showOnboardingCard={false} />
           </div>
         );
+      case 'booking':
+        return <ManagerBookingLinkTab companyId={companyId} />;
       case 'settings':
         return <SettingsTab companyId={companyId} onLogout={onLogout} />;
       default:
