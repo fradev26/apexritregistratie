@@ -44,8 +44,8 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
     })();
   }, [companyId]);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const bookingUrl = slug ? `${origin}/book/${slug}` : "";
+  const PUBLIC_BOOKING_BASE_URL = "https://apextracker.be";
+  const bookingUrl = slug ? `${PUBLIC_BOOKING_BASE_URL}/book/${slug}` : "";
   const embed = bookingUrl
     ? `<iframe src="${bookingUrl}" width="100%" height="720" style="border:0;max-width:560px;" title="${t("managerBookingLink.iframeTitle")}" loading="lazy"></iframe>`
     : "";
