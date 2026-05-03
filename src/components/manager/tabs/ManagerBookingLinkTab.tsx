@@ -172,6 +172,8 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
         </CardContent>
       </Card>
 
+      <WebsiteLeadCta companyId={companyId} />
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
