@@ -251,11 +251,11 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         <Plus className="h-6 w-6" aria-hidden />
       </button>
 
-      {/* FAB Vrachtbrief (linksonder) */}
+      {/* FAB Rittenoverzicht / vrachtbrief (linksonder) */}
       <button
-        onClick={() => setWaybillOpen(true)}
+        onClick={() => setHistoryOpen(true)}
         className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-6 z-30 w-14 h-14 rounded-full bg-secondary text-secondary-foreground border border-border shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-        aria-label={t("driver.waybill.openWaybill")}
+        aria-label={t("driver.history.title")}
       >
         <FileText className="h-6 w-6" aria-hidden />
       </button>
@@ -267,10 +267,9 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         onCreated={refetch}
       />
 
-      <WaybillDialog
-        open={waybillOpen}
-        onClose={() => setWaybillOpen(false)}
-        ride={waybillRide}
+      <RidesHistorySheet
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
         config={config}
       />
 
