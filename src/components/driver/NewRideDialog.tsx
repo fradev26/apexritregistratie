@@ -344,6 +344,14 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
             )}
           </div>
 
+          {/* Customer (optional) — direct onder ritprijs */}
+          <CustomerQuickPicker
+            companyId={config.companyId}
+            value={customer}
+            onChange={setCustomer}
+            disabled={submitting}
+          />
+
           {/* Extended */}
           <Collapsible open={extendedOpen} onOpenChange={setExtendedOpen}>
             <CollapsibleTrigger asChild>
