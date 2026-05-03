@@ -68,15 +68,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   const [completingRide, setCompletingRide] = useState<DriverRide | null>(null);
   const [cancellingRide, setCancellingRide] = useState<DriverRide | null>(null);
   const [newRideOpen, setNewRideOpen] = useState(false);
-  const [waybillOpen, setWaybillOpen] = useState(false);
-
-  // Actieve rit voor vrachtbrief: started > arrived > assigned > eerste
-  const waybillRide =
-    myRides.find((r) => r.ride_status === "started") ??
-    myRides.find((r) => r.ride_status === "arrived") ??
-    myRides.find((r) => r.ride_status === "assigned") ??
-    myRides[0] ??
-    null;
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   // Get GPS position once on mount; refresh on online toggle
   useEffect(() => {
