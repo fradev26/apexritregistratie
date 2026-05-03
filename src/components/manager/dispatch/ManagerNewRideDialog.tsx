@@ -363,11 +363,22 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
             <h3 className="text-sm font-semibold">{t("manager.dispatch.routeAndTime")}</h3>
             <div className="space-y-2">
               <Label htmlFor="m-pickup">{t("driver.newRide.pickupAddress")} *</Label>
-              <Input id="m-pickup" value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} maxLength={255} />
+              <AddressAutocomplete
+                id="m-pickup"
+                value={pickupPlace}
+                onChange={setPickupPlace}
+                placeholder={t("driver.newRide.pickupAddress")}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="m-dropoff">{t("driver.newRide.dropoffAddress")}</Label>
-              <Input id="m-dropoff" value={dropoffAddress} onChange={(e) => setDropoffAddress(e.target.value)} maxLength={255} />
+              <AddressAutocomplete
+                id="m-dropoff"
+                value={dropoffPlace}
+                onChange={setDropoffPlace}
+                placeholder={t("driver.newRide.dropoffAddress")}
+                showMyLocation={false}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="m-time">{t("driver.newRide.pickupTime")}</Label>
