@@ -37,6 +37,8 @@ interface Ride {
   vehicles: { nummerplaat: string } | null;
   manager_note: string | null;
   is_error: boolean;
+  afstand_km: number | null;
+  price_eur: number | null;
 }
 
 interface CompanyDocInfo {
