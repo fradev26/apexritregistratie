@@ -15,13 +15,14 @@ import { NoApiConnectionScreen } from "@/components/driver/NoApiConnectionScreen
 import { RideCard } from "@/components/driver/RideCard";
 import { RideCompletionDialog } from "@/components/driver/RideCompletionDialog";
 import { NewRideDialog } from "@/components/driver/NewRideDialog";
+import { WaybillDialog } from "@/components/driver/WaybillDialog";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
 import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
 import type { DriverConfig } from "@/types/driver";
-import { LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
+import { FileText, LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -67,6 +68,15 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   const [completingRide, setCompletingRide] = useState<DriverRide | null>(null);
   const [cancellingRide, setCancellingRide] = useState<DriverRide | null>(null);
   const [newRideOpen, setNewRideOpen] = useState(false);
+  const [waybillOpen, setWaybillOpen] = useState(false);
+
+  // Actieve rit voor vrachtbrief: started > arrived > assigned > eerste
+  const waybillRide =
+    myRides.find((r) => r.ride_status === "started") ??
+    myRides.find((r) => r.ride_status === "arrived") ??
+    myRides.find((r) => r.ride_status === "assigned") ??
+    myRides[0] ??
+    null;
 
   // Get GPS position once on mount; refresh on online toggle
   useEffect(() => {
@@ -249,11 +259,27 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         <Plus className="h-6 w-6" aria-hidden />
       </button>
 
+      {/* FAB Vrachtbrief (linksonder) */}
+      <button
+        onClick={() => setWaybillOpen(true)}
+        className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-6 z-30 w-14 h-14 rounded-full bg-secondary text-secondary-foreground border border-border shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+        aria-label={t("driver.waybill.openWaybill")}
+      >
+        <FileText className="h-6 w-6" aria-hidden />
+      </button>
+
       <NewRideDialog
         open={newRideOpen}
         onClose={() => setNewRideOpen(false)}
         config={config}
         onCreated={refetch}
+      />
+
+      <WaybillDialog
+        open={waybillOpen}
+        onClose={() => setWaybillOpen(false)}
+        ride={waybillRide}
+        config={config}
       />
 
       <footer className="p-4 pb-safe text-center space-y-1">

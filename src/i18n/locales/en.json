@@ -890,6 +890,23 @@
     "openRides": "Open rides",
     "noMyRides": "No active rides. Go online to receive rides.",
     "noPoolRides": "No open rides available.",
+    "waybill": {
+      "title": "Waybill",
+      "openWaybill": "Open waybill",
+      "noActiveRide": "No active ride to display.",
+      "tripInformation": "Trip Information",
+      "fare": "Fare",
+      "trip": "Trip",
+      "tripNumber": "Trip #",
+      "time": "Time",
+      "passengerName": "Passenger Name",
+      "from": "From",
+      "to": "To",
+      "driver": "Driver",
+      "name": "Name",
+      "licensePlate": "License Plate #",
+      "passengerCapacity": "Passenger Capacity"
+    },
     "newRide": {
       "title": "Create new ride",
       "description": "Pick a customer and fill in the addresses. You can start the ride afterwards from your ride list.",

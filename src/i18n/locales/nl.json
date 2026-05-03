@@ -890,6 +890,23 @@
     "openRides": "Open ritten",
     "noMyRides": "Geen actieve ritten. Ga online om beschikbaar te zijn voor ritten.",
     "noPoolRides": "Geen open ritten beschikbaar.",
+    "waybill": {
+      "title": "Vrachtbrief",
+      "openWaybill": "Open vrachtbrief",
+      "noActiveRide": "Geen actieve rit om te tonen.",
+      "tripInformation": "Ritinformatie",
+      "fare": "Prijs",
+      "trip": "Rit",
+      "tripNumber": "Rit #",
+      "time": "Tijdstip",
+      "passengerName": "Naam passagier",
+      "from": "Van",
+      "to": "Naar",
+      "driver": "Chauffeur",
+      "name": "Naam",
+      "licensePlate": "Nummerplaat #",
+      "passengerCapacity": "Aantal passagiers"
+    },
     "newRide": {
       "title": "Nieuwe rit aanmaken",
       "description": "Kies een klant en vul de adressen in. Je kan de rit hierna starten via je ritlijst.",
