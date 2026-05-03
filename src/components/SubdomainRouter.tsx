@@ -116,6 +116,7 @@ export const SubdomainRouter = () => {
 
   return (
     <Routes key="main-routes">
+      <Route path="/book/:slug" element={<PublicBookingPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/crm/login" element={<CrmLogin />} />
