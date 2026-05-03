@@ -101,6 +101,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const [notes, setNotes] = useState("");
   const [extendedOpen, setExtendedOpen] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [customer, setCustomer] = useState<Customer | null>(null);
   const lastAutoPrice = useRef<string>("");
 
   const { route, status: routeStatus } = useRoute(pickup, dropoff);
