@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -56,9 +56,6 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
   }, [companyId]);
 
   const bookingUrl = slug ? `${PUBLIC_BOOKING_BASE_URL}/book/${slug}` : "";
-  const embed = bookingUrl
-    ? `<iframe src="${bookingUrl}" width="100%" height="720" style="border:0;max-width:560px;" title="${t("managerBookingLink.iframeTitle")}" loading="lazy"></iframe>`
-    : "";
 
   const copy = async (text: string, label: string) => {
     try {
@@ -150,14 +147,6 @@ export function ManagerBookingLinkTab({ companyId }: Props) {
             <p className="text-xs text-muted-foreground">
               {t("managerBookingLink.slugLabel")}: <code className="bg-muted px-1 rounded">{slug || "—"}</code>
             </p>
-          </div>
-
-          <div className="space-y-2">
-            <Label>{t("managerBookingLink.embedSnippet")}</Label>
-            <Textarea value={embed} readOnly rows={3} className="font-mono text-xs" />
-            <Button type="button" variant="outline" size="sm" onClick={() => copy(embed, t("managerBookingLink.snippetLabel"))}>
-              <Copy className="h-3.5 w-3.5 mr-1.5" /> {t("managerBookingLink.copySnippet")}
-            </Button>
           </div>
 
           <div className="pt-2">
