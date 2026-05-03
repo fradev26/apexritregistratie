@@ -1,0 +1,129 @@
+/**
+ * PublicBookingPage — standalone publieke route /book/:slug.
+ *
+ * - Geen Auth/Session UI, geen login redirects.
+ * - Laadt tenant-config via public-booking edge function (GET).
+ * - Werkt embedded in iframe (geen X-Frame-Options gezet door edge fn).
+ */
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { PublicBookingForm, type BookingConfig } from "@/components/booking/PublicBookingForm";
+
+const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
+const ENDPOINT = `https://${PROJECT_ID}.supabase.co/functions/v1/public-booking`;
+
+type LoadState =
+  | { kind: "loading" }
+  | { kind: "ok"; config: BookingConfig }
+  | { kind: "not_found" }
+  | { kind: "disabled"; companyName?: string }
+  | { kind: "error"; message: string };
+
+export default function PublicBookingPage() {
+  const { slug = "" } = useParams<{ slug: string }>();
+  const [state, setState] = useState<LoadState>({ kind: "loading" });
+
+  useEffect(() => {
+    // Prevent indexing of embeddable booking pages
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex,nofollow";
+    document.head.appendChild(meta);
+    return () => {
+      document.head.removeChild(meta);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setState({ kind: "loading" });
+      try {
+        const res = await fetch(`${ENDPOINT}?slug=${encodeURIComponent(slug)}`);
+        if (cancelled) return;
+        if (res.status === 404) {
+          setState({ kind: "not_found" });
+          return;
+        }
+        if (res.status === 403) {
+          setState({ kind: "disabled" });
+          return;
+        }
+        if (!res.ok) {
+          setState({ kind: "error", message: "Kon boekingspagina niet laden." });
+          return;
+        }
+        const config = (await res.json()) as BookingConfig;
+        setState({ kind: "ok", config });
+      } catch {
+        if (!cancelled) setState({ kind: "error", message: "Netwerkfout. Probeer het opnieuw." });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  const brandColor = state.kind === "ok" ? state.config.brand_color : null;
+  const accentStyle = useMemo(
+    () => (brandColor ? ({ ["--booking-brand" as string]: brandColor } as React.CSSProperties) : undefined),
+    [brandColor],
+  );
+
+  return (
+    <main
+      className="min-h-screen w-full bg-background text-foreground flex items-start justify-center p-4 sm:p-8"
+      style={accentStyle}
+    >
+      <div className="w-full max-w-md">
+        {state.kind === "loading" && (
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+            <Loader2 className="h-6 w-6 animate-spin" />
+          </div>
+        )}
+
+        {state.kind === "not_found" && (
+          <div className="rounded-lg border border-border p-6 text-center space-y-2">
+            <h1 className="text-lg font-semibold">Boekingspagina niet gevonden</h1>
+            <p className="text-sm text-muted-foreground">
+              Deze link is ongeldig of het bedrijf bestaat niet meer.
+            </p>
+          </div>
+        )}
+
+        {state.kind === "disabled" && (
+          <div className="rounded-lg border border-border p-6 text-center space-y-2">
+            <h1 className="text-lg font-semibold">Online boeken niet beschikbaar</h1>
+            <p className="text-sm text-muted-foreground">
+              Dit bedrijf accepteert momenteel geen online boekingen.
+            </p>
+          </div>
+        )}
+
+        {state.kind === "error" && (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-6 text-center">
+            <p className="text-sm">{state.message}</p>
+          </div>
+        )}
+
+        {state.kind === "ok" && (
+          <div className="space-y-6">
+            <header className="text-center space-y-2">
+              {state.config.logo_url && (
+                <img
+                  src={state.config.logo_url}
+                  alt={state.config.company_name}
+                  className="mx-auto h-10 w-auto object-contain"
+                />
+              )}
+              <h1 className="text-xl font-semibold">{state.config.company_name}</h1>
+              <p className="text-sm text-muted-foreground">Boek een rit</p>
+            </header>
+            <PublicBookingForm slug={slug} config={state.config} endpoint={ENDPOINT} />
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
