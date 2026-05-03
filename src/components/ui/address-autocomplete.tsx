@@ -26,6 +26,7 @@ import {
   mapboxRetrieve,
   mapboxReverse,
   newSessionToken,
+  type MapsTransport,
   type Place,
   type Suggestion,
 } from "@/lib/mapsClient";
@@ -41,6 +42,7 @@ interface Props {
   className?: string;
   iconClassName?: string;
   showMyLocation?: boolean;
+  transport?: MapsTransport;
 }
 
 export function AddressAutocomplete({
