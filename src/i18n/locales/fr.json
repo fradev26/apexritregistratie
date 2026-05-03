@@ -995,7 +995,14 @@
       "statusSent": "Envoyé à Chiron",
       "statusDeparted": "Départ OK, pas d'arrivée",
       "statusFailed": "Non envoyé",
-      "statusNoAttempt": "Pas de transmission"
+      "statusNoAttempt": "Pas de transmission",
+      "emptyPeriod": "Aucune course pour cette période.",
+      "periodToday": "Aujourd'hui",
+      "periodYesterday": "Hier",
+      "periodWeek": "7 derniers jours",
+      "periodMonth": "30 derniers jours",
+      "periodAll": "Toutes les courses",
+      "ridesCount": "courses"
     },
     "inspection": {
       "title": "Lettre de voiture — inspection",

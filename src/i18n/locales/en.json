@@ -995,7 +995,14 @@
       "statusSent": "Sent to Chiron",
       "statusDeparted": "Departure OK, no arrival",
       "statusFailed": "Not sent",
-      "statusNoAttempt": "No transmission"
+      "statusNoAttempt": "No transmission",
+      "emptyPeriod": "No rides in this period.",
+      "periodToday": "Today",
+      "periodYesterday": "Yesterday",
+      "periodWeek": "Last 7 days",
+      "periodMonth": "Last 30 days",
+      "periodAll": "All rides",
+      "ridesCount": "rides"
     },
     "inspection": {
       "title": "Waybill — inspection",

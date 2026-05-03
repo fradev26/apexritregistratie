@@ -8,6 +8,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { RefreshCw, FileText, ChevronRight } from "lucide-react";
 import { useDriverRideHistory, type HistoryRide } from "@/hooks/useDriverRideHistory";
@@ -45,11 +52,41 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
     enabled: open,
   });
   const [selected, setSelected] = useState<HistoryRide | null>(null);
+  type Period = "today" | "yesterday" | "week" | "month" | "all";
+  const [period, setPeriod] = useState<Period>("today");
 
   const fmt = useMemo(
     () => new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" }),
     [i18n.language],
   );
+
+  const filteredRides = useMemo(() => {
+    if (period === "all") return rides;
+    const now = new Date();
+    const start = new Date(now);
+    const end = new Date(now);
+    if (period === "today") {
+      start.setHours(0, 0, 0, 0);
+      end.setHours(23, 59, 59, 999);
+    } else if (period === "yesterday") {
+      start.setDate(start.getDate() - 1);
+      start.setHours(0, 0, 0, 0);
+      end.setDate(end.getDate() - 1);
+      end.setHours(23, 59, 59, 999);
+    } else if (period === "week") {
+      start.setDate(start.getDate() - 7);
+      start.setHours(0, 0, 0, 0);
+    } else if (period === "month") {
+      start.setDate(start.getDate() - 30);
+      start.setHours(0, 0, 0, 0);
+    }
+    const startMs = start.getTime();
+    const endMs = end.getTime();
+    return rides.filter((r) => {
+      const ts = new Date(r.pickup_time ?? r.start_time ?? r.created_at).getTime();
+      return ts >= startMs && ts <= endMs;
+    });
+  }, [rides, period]);
 
   function statusBadge(s: Sync) {
     switch (s) {
@@ -77,14 +114,32 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
     <>
       <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
         <SheetContent side="right" className="w-full sm:max-w-2xl p-0 flex flex-col">
-          <SheetHeader className="px-4 py-3 border-b">
+          <SheetHeader className="px-4 py-3 border-b space-y-2">
             <div className="flex items-center justify-between">
               <SheetTitle className="text-base">{t("driver.history.title")}</SheetTitle>
               <Button size="sm" variant="ghost" onClick={refetch} aria-label={t("common.refresh")}>
                 <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
+            <div className="flex items-center gap-2">
+              <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
+                <SelectTrigger className="h-8 text-xs w-full sm:w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="today">{t("driver.history.periodToday")}</SelectItem>
+                  <SelectItem value="yesterday">{t("driver.history.periodYesterday")}</SelectItem>
+                  <SelectItem value="week">{t("driver.history.periodWeek")}</SelectItem>
+                  <SelectItem value="month">{t("driver.history.periodMonth")}</SelectItem>
+                  <SelectItem value="all">{t("driver.history.periodAll")}</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                {filteredRides.length} {t("driver.history.ridesCount")}
+              </span>
+            </div>
           </SheetHeader>
+
 
           <ScrollArea className="flex-1">
             <div className="p-3 space-y-2">
@@ -92,12 +147,12 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
                 <div className="py-12 flex justify-center">
                   <LoadingSpinner size="md" />
                 </div>
-              ) : rides.length === 0 ? (
+              ) : filteredRides.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-12">
-                  {t("driver.history.empty")}
+                  {t("driver.history.emptyPeriod")}
                 </p>
               ) : (
-                rides.map((ride) => {
+                filteredRides.map((ride) => {
                   const s = syncStatus(ride);
                   const sent = lastSentAt(ride);
                   const ts = ride.pickup_time ?? ride.start_time ?? ride.created_at;

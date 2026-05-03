@@ -995,7 +995,14 @@
       "statusSent": "Verzonden naar Chiron",
       "statusDeparted": "Vertrek OK, geen aankomst",
       "statusFailed": "Niet verzonden",
-      "statusNoAttempt": "Geen verzending"
+      "statusNoAttempt": "Geen verzending",
+      "emptyPeriod": "Geen ritten in deze periode.",
+      "periodToday": "Vandaag",
+      "periodYesterday": "Gisteren",
+      "periodWeek": "Laatste 7 dagen",
+      "periodMonth": "Laatste 30 dagen",
+      "periodAll": "Alle ritten",
+      "ridesCount": "ritten"
     },
     "inspection": {
       "title": "Vrachtbrief — inspectie",
