@@ -37,6 +37,8 @@ interface Ride {
   vehicles: { nummerplaat: string } | null;
   manager_note: string | null;
   is_error: boolean;
+  afstand_km: number | null;
+  price_eur: number | null;
 }
 
 interface CompanyDocInfo {
@@ -49,12 +51,12 @@ interface CompanyDocInfo {
 
 // Mock rides for dev mode
 const MOCK_RIDES: Ride[] = [
-  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, drivers: { name: 'Jan Janssen', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
-  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', start_lat: null, start_lng: null, end_lat: null, end_lng: null, drivers: { name: 'Piet Pieters', bestuurderspasnummer: 'BP-002' }, vehicles: { nummerplaat: '1-DEF-456' }, manager_note: 'Klant klaagde over omweg', is_error: true },
-  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, start_lat: null, start_lng: null, end_lat: null, end_lng: null, drivers: { name: 'Jan Janssen', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false },
+  { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, drivers: { name: 'Jan Janssen', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false, afstand_km: 12.4, price_eur: 18.50 },
+  { id: '2', ritnummer: 'RIT-002', chiron_status: 'aankomst', start_time: '2025-01-14T10:00:00Z', end_time: '2025-01-14T10:30:00Z', start_lat: null, start_lng: null, end_lat: null, end_lng: null, drivers: { name: 'Piet Pieters', bestuurderspasnummer: 'BP-002' }, vehicles: { nummerplaat: '1-DEF-456' }, manager_note: 'Klant klaagde over omweg', is_error: true, afstand_km: 5.8, price_eur: 9.90 },
+  { id: '3', ritnummer: 'RIT-003', chiron_status: 'vertrek', start_time: '2025-01-14T11:00:00Z', end_time: null, start_lat: null, start_lng: null, end_lat: null, end_lng: null, drivers: { name: 'Jan Janssen', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123' }, manager_note: null, is_error: false, afstand_km: null, price_eur: null },
 ];
 
-const RIDE_SELECT = `id, ritnummer, chiron_status, start_time, end_time, start_lat, start_lng, end_lat, end_lng, manager_note, is_error, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)`;
+const RIDE_SELECT = `id, ritnummer, chiron_status, start_time, end_time, start_lat, start_lng, end_lat, end_lng, manager_note, is_error, afstand_km, price_eur, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)`;
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -374,6 +376,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
       driver_name: ride.drivers?.name || '-',
       vehicle_nummerplaat: ride.vehicles?.nummerplaat || '-',
       bestuurderspasnummer: ride.drivers?.bestuurderspasnummer || undefined,
+      afstand_km: ride.afstand_km,
+      price_eur: ride.price_eur,
     });
     toast.success('Vervoersbewijs gedownload');
   }, [companyInfo]);

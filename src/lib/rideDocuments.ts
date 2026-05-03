@@ -23,6 +23,8 @@ interface RideForDocument {
   driver_name: string;
   vehicle_nummerplaat: string;
   bestuurderspasnummer?: string;
+  afstand_km?: number | null;
+  price_eur?: number | null;
 }
 
 const FONT_SIZE = {
@@ -129,6 +131,8 @@ export function generateVervoersbewijs(
     ['Kenteken:', ride.vehicle_nummerplaat],
     ['Ritnummer:', ride.ritnummer],
     ['Bestuurder:', ride.driver_name],
+    ['Afstand:', ride.afstand_km != null ? `${ride.afstand_km.toFixed(2)} km` : '-'],
+    ['Ritprijs:', ride.price_eur != null ? `€ ${ride.price_eur.toFixed(2).replace('.', ',')}` : '-'],
   ];
 
   if (ride.bestuurderspasnummer) {

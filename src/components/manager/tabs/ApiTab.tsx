@@ -540,6 +540,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                     driver_name: driverData?.name || 'Onbekend',
                     vehicle_nummerplaat: vehicleData?.nummerplaat || 'Onbekend',
                     bestuurderspasnummer: driverData?.bestuurderspasnummer || 'N/A',
+                    afstand_km: latestRide.afstand_km,
+                    price_eur: latestRide.price_eur,
                   });
                   toast.success('Vervoersbewijs gedownload');
                 }}
