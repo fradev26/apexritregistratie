@@ -1,74 +1,93 @@
-## Doel
-Header van `RidesHistorySheet` krijgt twee visueel identieke, perfect uitgelijnde icon-buttons (refresh + close), in de groene merkkleur (`text-primary`), zonder overlap en met 40×40px hitbox.
+# Online Boekingssysteem per Bedrijf
 
-## Probleem
-- Het default `SheetContent` rendert een eigen `<SheetPrimitive.Close>` absoluut gepositioneerd (`right-4 top-4`) met een 16px witte X.
-- Onze eigen refresh-knop zit in de header → twee verschillende systemen, verschillende posities, kleuren en formaten → overlap risico, geen consistentie.
+Elke tenant krijgt een vaste, publieke booking-URL en bijhorende iframe-snippet. Bezoekers kunnen zonder login een rit boeken; submit gaat via een security-definer edge function zodat geen enkele anon user direct in `rides` of `customers` kan schrijven.
 
-## Aanpak
+## Wat de gebruiker krijgt
 
-### 1. Default close verbergen in deze Sheet
-In `src/components/driver/RidesHistorySheet.tsx` op `<SheetContent>` de class toevoegen:
-```
-[&>button.absolute]:hidden
-```
-Dit verbergt enkel de ingebouwde Radix close in deze instantie (sheet.tsx zelf blijft ongewijzigd → andere sheets niet beïnvloed).
+- **Manager Dashboard → "Online boekingen" tab**: toont de unieke booking-link, een aan/uit-toggle, een copy-knop voor de iframe-snippet, en een live preview.
+- **Publieke pagina** `/{lang of root}/book/{slug}`: standalone, embeddable formulier met de huisstijl van APEX (of optioneel een bedrijfslogo) — pickup, dropoff, datum/tijd, optioneel naam+telefoon, automatische prijsberekening en een duidelijke succesmelding met ritnummer.
+- **Iframe-snippet** die op gelijk welke website plakt:
 
-### 2. Custom close-knop in header
-Beide knoppen in één `flex items-center gap-2` container, rechts uitgelijnd. De close gebruikt `SheetClose asChild` zodat Radix sluit-gedrag behouden blijft.
-
-```tsx
-<div className="flex items-center gap-2">
-  <Button
-    size="icon"
-    variant="ghost"
-    onClick={refetch}
-    aria-label={t("common.refresh")}
-    className="h-10 w-10 text-primary hover:bg-primary/10"
-  >
-    <RefreshCw className="h-5 w-5" strokeWidth={2} />
-  </Button>
-  <SheetClose asChild>
-    <Button
-      size="icon"
-      variant="ghost"
-      aria-label={t("common.close")}
-      className="h-10 w-10 text-primary hover:bg-primary/10"
-    >
-      <X className="h-5 w-5" strokeWidth={2} />
-    </Button>
-  </SheetClose>
-</div>
+```text
+<iframe
+  src="https://apextracker.be/book/{slug}"
+  width="100%"
+  height="720"
+  style="border:0;max-width:560px;"
+  title="Boek een taxi"
+  loading="lazy"
+></iframe>
 ```
 
-### 3. Header layout
-- `SheetHeader`: `px-4 py-3 border-b space-y-2` (padding 16px tot rand, padding-right normaal — geen `pr-14` meer nodig).
-- Top-rij: `flex items-center justify-between gap-2` met `SheetTitle` links en de twee-knoppen-container rechts.
+## Technisch ontwerp
 
-### 4. Meetbare specs
-| Item | Waarde |
+### 1. Database (migratie)
+
+Nieuwe kolommen op `companies`:
+- `booking_slug text unique` — URL-veilige slug, automatisch gegenereerd uit `name` (lowercase, koppeltekens, suffix bij collision).
+- `booking_enabled boolean default false` — manager moet expliciet activeren.
+- `booking_brand_color text` (optioneel, hex).
+- `booking_logo_url text` (optioneel).
+
+Nieuwe tabel `public_booking_submissions` (audit + throttling):
+- `id, company_id, ride_id (nullable), ip_hash text, user_agent text, created_at, status text`.
+- RLS: alleen platform_admin select; insert via service-role in edge function.
+
+Nieuwe RPC `get_public_booking_config(_slug text)` (SECURITY DEFINER, search_path=public): geeft enkel de velden terug die het publieke formulier nodig heeft (`company_id`, `name`, `booking_enabled`, brand color/logo, en de actieve `company_pricing_config` van die tenant). Geen credentials, geen contactgegevens.
+
+Geen nieuwe RLS-policies op `rides`/`customers` — public anon krijgt geen enkele directe write toegang. Alle inserts gaan via de edge function.
+
+### 2. Edge function `public-booking` (verify_jwt = false)
+
+Endpoints:
+- `GET ?slug=...` → roept de RPC aan en retourneert tenant-config of 404.
+- `POST` met body `{ slug, pickup, dropoff, datetime, customer? }` → valideert met Zod, resolved `company_id` server-side via slug, hasht IP voor throttling (max 5 submissions per IP per 10 min, max 30 per slug per uur), berekent prijs met `calculateRidePrice`, optioneel upsert klant (duplicate-detectie naam + laatste 6 telefoon-cijfers binnen die tenant), insert ride met `created_by_role='public_booking'`, ride_status `draft`, ritnummer via `generateRitnummer`, en logt in `public_booking_submissions`. Retourneert `{ ritnummer }`.
+- 503 / nette foutmelding wanneer `booking_enabled = false`, geen pricing config, of throttling raakt.
+
+Slug komt uitsluitend uit de body — nooit `company_id` accepteren van de client. Multi-tenant isolatie blijft gegarandeerd omdat de server zelf de `company_id` resolved en die hard koppelt aan elke insert.
+
+### 3. Routing
+
+Booking-route komt in `SubdomainRouter` te staan **in elk app-type** (`main`, `driver`, `manager`, `admin`) zodat de iframe op elk hostingpatroon werkt:
+
+```text
+<Route path="/book/:slug" element={<PublicBookingPage />} />
+```
+
+`PublicBookingPage` mount geen `AuthProvider`-afhankelijke logica, geen `SessionTimeoutProvider`-redirect (publieke route blijft open), en zet `<meta name="robots" content="noindex">` zodat embeds niet de SEO-strategie verstoren.
+
+### 4. Componenten
+
+- `src/pages/PublicBookingPage.tsx` — laadt config via edge function GET, toont skeleton/loader, of `BookingNotFound` bij 404, of `BookingDisabled` bij uitgeschakelde tenant.
+- `src/components/booking/PublicBookingForm.tsx` — herbruikt `AddressAutocomplete`, `PriceInput`, `useRoute`, `calculateRidePrice`. Compact, mobile-first, knop "Boek nu" met disabled-state tijdens submit, succesmelding met ritnummer + reset.
+- `src/components/manager/tabs/ManagerBookingLinkTab.tsx` — toont URL, kopieer-knop, iframe-snippet, enable-toggle, optioneel brand color en logo. Gebruikt bestaande RLS op `companies` (managers kunnen al hun eigen rij updaten).
+
+### 5. Security checklist
+
+- Slug onbekend → edge function antwoordt 404 met generische tekst (geen enumeration leak).
+- `booking_enabled = false` → 403 met duidelijke melding.
+- Throttling per IP-hash + per slug; spam logging in `public_booking_submissions`.
+- Server-side Zod-validatie op alle input (lengtes, e-mail/telefoon-format, datetime in toekomst, max 365 dagen).
+- Klant-duplicate check vóór insert om orphan records te beperken; bij ride-insert failure wordt klant niet aangemaakt (transactie via RPC binnen de edge function).
+- Geen sensitive velden ooit in de GET-response (geen API credentials, geen interne notities).
+- Embed: response stuurt `Content-Security-Policy: frame-ancestors *` (of bewust open) en `X-Frame-Options` wordt **niet** gezet, zodat iframe-embedding op elke host werkt.
+
+### 6. Edge cases
+
+| Scenario | Gedrag |
 |---|---|
-| Icon-grootte | 20px (`h-5 w-5`) |
-| Stroke width | 2 (lucide default) |
-| Hitbox | 40×40px (`h-10 w-10`) |
-| Gap tussen knoppen | 8px (`gap-2`) |
-| Padding tot container-rand | 16px (`px-4`) |
-| Kleur (icon) | `text-primary` (groen merkkleur, dark-mode token) |
-| Hover | `hover:bg-primary/10` |
-| Active/focus | `focus-visible:ring-2 ring-ring` (Button default) |
+| Ongeldige slug | `BookingNotFound` pagina, geen tenant-leak |
+| Booking disabled | `BookingDisabled` pagina met contactboodschap |
+| Geen pricing config | Form toont waarschuwing + laat manuele prijsinvoer toe; submission gemarkeerd `needs_review` |
+| Mapbox of edge function down | Inline error + retry-knop, geen silent fail |
+| Spam | Throttling response 429 met retry-after |
+| Crosstenant manipulatie via DevTools | Onmogelijk: alleen slug in body, server resolved company_id |
 
-### 5. Overlap-preventie
-- Default absolute Close is verwijderd → kan nooit overlappen.
-- Beide knoppen zitten in dezelfde flex-row → geen absolute positionering.
-- `gap-2` garandeert 8px tussenruimte ongeacht viewport.
-- Sheet `w-full sm:max-w-2xl` blijft → mobiel volledige breedte, geen wrap omdat title `truncate` kan krijgen indien nodig (toevoegen `truncate min-w-0`).
+### 7. Bestanden
 
-### 6. i18n
-Hergebruik bestaande sleutels `common.refresh` en `common.close` (deze laatste verifiëren; indien afwezig toevoegen in `nl/en/fr.json`).
+- Migratie: kolommen + tabel + RPC + index op `booking_slug`.
+- Edge function: `supabase/functions/public-booking/index.ts`.
+- Frontend: `PublicBookingPage`, `PublicBookingForm`, `ManagerBookingLinkTab`, route registratie in 4 plaatsen in `SubdomainRouter.tsx`, manager sidebar entry.
+- i18n: nieuwe `public.booking.*` namespace in nl/en/fr.
 
-## Files
-- `src/components/driver/RidesHistorySheet.tsx` (header rewrite + class op SheetContent)
-- `src/i18n/locales/{nl,en,fr}.json` (alleen indien `common.close` ontbreekt)
-
-## Niet aangepast
-- `src/components/ui/sheet.tsx` blijft ongemoeid → andere sheets in app behouden hun standaard close-gedrag.
+Wil je dat ik dit zo implementeer? Eventueel extra opties die ik kan meenemen: (a) verplicht e-mailbevestiging vóór ride aangemaakt wordt, (b) reCAPTCHA/Turnstile op het publieke formulier, (c) brand color/logo nu mee of pas in een vervolgstap.
