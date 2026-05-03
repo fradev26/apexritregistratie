@@ -409,6 +409,10 @@ export type Database = {
           billing_plan_name: string | null
           billing_price_per_unit: number | null
           billing_vehicle_count: number | null
+          booking_brand_color: string | null
+          booking_enabled: boolean
+          booking_logo_url: string | null
+          booking_slug: string | null
           btw_number: string | null
           contact_email: string
           contact_phone: string | null
@@ -443,6 +447,10 @@ export type Database = {
           billing_plan_name?: string | null
           billing_price_per_unit?: number | null
           billing_vehicle_count?: number | null
+          booking_brand_color?: string | null
+          booking_enabled?: boolean
+          booking_logo_url?: string | null
+          booking_slug?: string | null
           btw_number?: string | null
           contact_email: string
           contact_phone?: string | null
@@ -477,6 +485,10 @@ export type Database = {
           billing_plan_name?: string | null
           billing_price_per_unit?: number | null
           billing_vehicle_count?: number | null
+          booking_brand_color?: string | null
+          booking_enabled?: boolean
+          booking_logo_url?: string | null
+          booking_slug?: string | null
           btw_number?: string | null
           contact_email?: string
           contact_phone?: string | null
@@ -1214,6 +1226,39 @@ export type Database = {
         }
         Relationships: []
       }
+      public_booking_submissions: {
+        Row: {
+          company_id: string
+          created_at: string
+          error_code: string | null
+          id: string
+          ip_hash: string | null
+          ride_id: string | null
+          status: string
+          user_agent: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          error_code?: string | null
+          id?: string
+          ip_hash?: string | null
+          ride_id?: string | null
+          status?: string
+          user_agent?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          error_code?: string | null
+          id?: string
+          ip_hash?: string | null
+          ride_id?: string | null
+          status?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       rides: {
         Row: {
           afstand_km: number | null
@@ -1723,6 +1768,25 @@ export type Database = {
     Functions: {
       check_registration_rate_limit: { Args: never; Returns: boolean }
       cleanup_old_ride_data: { Args: never; Returns: number }
+      create_public_booking: {
+        Args: {
+          _customer_email: string
+          _customer_name: string
+          _customer_phone: string
+          _dropoff_address: string
+          _dropoff_lat: number
+          _dropoff_lng: number
+          _ip_hash: string
+          _pickup_address: string
+          _pickup_lat: number
+          _pickup_lng: number
+          _pickup_time: string
+          _price_eur: number
+          _slug: string
+          _user_agent: string
+        }
+        Returns: Json
+      }
       create_registration_company: {
         Args: {
           p_btw_number: string
@@ -1789,6 +1853,7 @@ export type Database = {
       }
       get_driver_company_id: { Args: { _user_id: string }; Returns: string }
       get_onboarding_status: { Args: { p_company_id: string }; Returns: Json }
+      get_public_booking_config: { Args: { _slug: string }; Returns: Json }
       get_rides_stats: { Args: { p_company_id: string }; Returns: Json }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
@@ -1811,6 +1876,10 @@ export type Database = {
         }
         Returns: number
       }
+      public_booking_recent_count: {
+        Args: { _ip_hash: string; _slug: string }
+        Returns: Json
+      }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -1821,6 +1890,7 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      slugify_company_name: { Args: { _name: string }; Returns: string }
     }
     Enums: {
       api_environment: "test" | "production"

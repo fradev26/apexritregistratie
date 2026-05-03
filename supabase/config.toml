@@ -1,6 +1,8 @@
 project_id = "sbehsnndszeamowstrya"
 
 [functions]
+  [functions.public-booking]
+    verify_jwt = false
   [functions.auth-email-hook]
     verify_jwt = false
   [functions.chiron-test-batch]

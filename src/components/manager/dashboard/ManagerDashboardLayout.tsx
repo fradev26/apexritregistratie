@@ -11,6 +11,7 @@ import { VehiclesSection } from '../tabs/VehiclesSection';
 import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
 import { ApiTab } from '../tabs/ApiTab';
+import { ManagerBookingLinkTab } from '../tabs/ManagerBookingLinkTab';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
@@ -129,6 +130,8 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             <ApiTab companyId={companyId} showOnboardingCard={false} />
           </div>
         );
+      case 'booking':
+        return <ManagerBookingLinkTab companyId={companyId} />;
       case 'settings':
         return <SettingsTab companyId={companyId} onLogout={onLogout} />;
       default:

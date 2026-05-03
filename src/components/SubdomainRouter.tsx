@@ -50,6 +50,7 @@ import RitregistratieVerplichtArticle from '@/pages/blog/articles/Ritregistratie
 import ExploitatievergunningArticle from '@/pages/blog/articles/ExploitatievergunningArticle';
 import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
 import UnsubscribePage from '@/pages/UnsubscribePage';
+import PublicBookingPage from '@/pages/PublicBookingPage';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
@@ -80,6 +81,7 @@ export const SubdomainRouter = () => {
   if (appType === 'driver') {
     return (
       <Routes key="driver-routes">
+        <Route path="/book/:slug" element={<PublicBookingPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<DriverApp />} />
@@ -91,6 +93,7 @@ export const SubdomainRouter = () => {
   if (appType === 'manager') {
     return (
       <Routes key="manager-routes">
+        <Route path="/book/:slug" element={<PublicBookingPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<ManagerDashboard />} />
@@ -102,6 +105,7 @@ export const SubdomainRouter = () => {
   if (appType === 'admin') {
     return (
       <Routes key="admin-routes">
+        <Route path="/book/:slug" element={<PublicBookingPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<AdminDashboard />} />
@@ -112,6 +116,7 @@ export const SubdomainRouter = () => {
 
   return (
     <Routes key="main-routes">
+      <Route path="/book/:slug" element={<PublicBookingPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/crm/login" element={<CrmLogin />} />
