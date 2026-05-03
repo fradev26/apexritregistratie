@@ -52,11 +52,41 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
     enabled: open,
   });
   const [selected, setSelected] = useState<HistoryRide | null>(null);
+  type Period = "today" | "yesterday" | "week" | "month" | "all";
+  const [period, setPeriod] = useState<Period>("today");
 
   const fmt = useMemo(
     () => new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" }),
     [i18n.language],
   );
+
+  const filteredRides = useMemo(() => {
+    if (period === "all") return rides;
+    const now = new Date();
+    const start = new Date(now);
+    const end = new Date(now);
+    if (period === "today") {
+      start.setHours(0, 0, 0, 0);
+      end.setHours(23, 59, 59, 999);
+    } else if (period === "yesterday") {
+      start.setDate(start.getDate() - 1);
+      start.setHours(0, 0, 0, 0);
+      end.setDate(end.getDate() - 1);
+      end.setHours(23, 59, 59, 999);
+    } else if (period === "week") {
+      start.setDate(start.getDate() - 7);
+      start.setHours(0, 0, 0, 0);
+    } else if (period === "month") {
+      start.setDate(start.getDate() - 30);
+      start.setHours(0, 0, 0, 0);
+    }
+    const startMs = start.getTime();
+    const endMs = end.getTime();
+    return rides.filter((r) => {
+      const ts = new Date(r.pickup_time ?? r.start_time ?? r.created_at).getTime();
+      return ts >= startMs && ts <= endMs;
+    });
+  }, [rides, period]);
 
   function statusBadge(s: Sync) {
     switch (s) {
