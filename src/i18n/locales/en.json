@@ -956,7 +956,21 @@
       "noResults": "No results",
       "priceAutoCalculated": "Auto-calculated ({{amount}} €)",
       "priceManualOverride": "Manually overridden",
-      "suggestedFromTariffs": "Suggested from tariffs: {{amount}} €"
+      "suggestedFromTariffs": "Suggested from tariffs: {{amount}} €",
+      "customerOptional": "Customer (optional)",
+      "customerSearch": "Existing customer",
+      "customerNew": "New customer",
+      "customerSearchPlaceholder": "Search by name, phone...",
+      "customerName": "Name",
+      "customerPhone": "Phone",
+      "customerSave": "Save",
+      "customerNameRequired": "Name is required",
+      "customerCreated": "Customer added",
+      "customerCreateFailed": "Could not create customer",
+      "customerOfflineError": "No network — customer cannot be saved",
+      "customerDuplicateFound": "Possible existing customer found",
+      "customerUseExisting": "Use existing customer",
+      "customerRemove": "Remove customer"
     },
     "rideStatus": {
       "draft": "Draft",
