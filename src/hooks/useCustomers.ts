@@ -64,8 +64,8 @@ export function useCustomers(companyId?: string) {
       phone?: string;
       email?: string;
       customer_type?: Customer["customer_type"];
-    }) => {
-      if (!companyId) return null;
+    }): Promise<{ data: Customer | null; error: Error | null }> => {
+      if (!companyId) return { data: null, error: new Error("no_company") };
       const { data, error } = await supabase
         .from("customers")
         .insert({
@@ -79,11 +79,31 @@ export function useCustomers(companyId?: string) {
           "id,name,phone,email,company_name,customer_type,default_pickup_address,default_dropoff_address,contract_number,contract_party",
         )
         .maybeSingle();
-      if (error || !data) return null;
+      if (error || !data) return { data: null, error: error ?? new Error("insert_failed") };
       setCustomers((prev) => [...prev, data as Customer].sort((a, b) => a.name.localeCompare(b.name)));
-      return data as Customer;
+      return { data: data as Customer, error: null };
     },
     [companyId],
+  );
+
+  /** Find potential duplicate by normalized name + last 6 digits of phone. */
+  const findDuplicate = useCallback(
+    (name: string, phone?: string): Customer | null => {
+      const n = name.trim().toLowerCase();
+      if (!n) return null;
+      const phoneDigits = (phone ?? "").replace(/\D/g, "");
+      const tail = phoneDigits.slice(-6);
+      return (
+        customers.find((c) => {
+          const sameName = c.name.trim().toLowerCase() === n;
+          if (!sameName) return false;
+          if (!tail) return true;
+          const cTail = (c.phone ?? "").replace(/\D/g, "").slice(-6);
+          return cTail === tail;
+        }) ?? null
+      );
+    },
+    [customers],
   );
 
   return { customers: filtered, allCustomers: customers, loading, search, setSearch, refetch, create };
