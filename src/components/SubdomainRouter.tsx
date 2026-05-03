@@ -105,6 +105,7 @@ export const SubdomainRouter = () => {
   if (appType === 'admin') {
     return (
       <Routes key="admin-routes">
+        <Route path="/book/:slug" element={<PublicBookingPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/" element={<AdminDashboard />} />
