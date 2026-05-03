@@ -114,13 +114,36 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
   return (
     <>
       <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-        <SheetContent side="right" className="w-full sm:max-w-2xl p-0 flex flex-col">
-          <SheetHeader className="px-4 py-3 pr-14 border-b space-y-2">
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl p-0 flex flex-col [&>button.absolute]:hidden"
+        >
+          <SheetHeader className="px-4 py-3 border-b space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <SheetTitle className="text-base">{t("driver.history.title")}</SheetTitle>
-              <Button size="sm" variant="ghost" onClick={refetch} aria-label={t("common.refresh")} className="mr-2">
-                <RefreshCw className="h-4 w-4" />
-              </Button>
+              <SheetTitle className="text-base truncate min-w-0">
+                {t("driver.history.title")}
+              </SheetTitle>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={refetch}
+                  aria-label={t("common.refresh")}
+                  className="h-10 w-10 text-primary hover:bg-primary/10 hover:text-primary"
+                >
+                  <RefreshCw className="h-5 w-5" strokeWidth={2} />
+                </Button>
+                <SheetClose asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t("common.close")}
+                    className="h-10 w-10 text-primary hover:bg-primary/10 hover:text-primary"
+                  >
+                    <X className="h-5 w-5" strokeWidth={2} />
+                  </Button>
+                </SheetClose>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
