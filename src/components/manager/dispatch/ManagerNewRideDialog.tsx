@@ -168,12 +168,8 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   // Pre-fill from selected customer (overschrijft bij klantwissel)
   useEffect(() => {
     if (!selectedCustomer) return;
-    if (selectedCustomer.default_pickup_address) {
-      setPickupAddress(selectedCustomer.default_pickup_address);
-    }
-    if (selectedCustomer.default_dropoff_address) {
-      setDropoffAddress(selectedCustomer.default_dropoff_address);
-    }
+    // Adresvoorvulling vereist geldige coords; manager selecteert via autocomplete.
+
     if (selectedCustomer.contract_number) {
       setContractnummer(selectedCustomer.contract_number);
       // Open advanced section automatisch bij contract klant
