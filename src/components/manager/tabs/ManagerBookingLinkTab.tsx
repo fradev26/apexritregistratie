@@ -19,6 +19,7 @@ import { BrandingPresetPicker } from "@/components/manager/branding/BrandingPres
 import { LogoUploader } from "@/components/manager/branding/LogoUploader";
 import { useTenantBranding } from "@/hooks/useTenantBranding";
 import type { BrandingPreset } from "@/lib/brandingPresets";
+import { WebsiteLeadCta } from "@/components/manager/WebsiteLeadCta";
 
 interface Props {
   companyId: string;
