@@ -106,5 +106,5 @@ export function useCustomers(companyId?: string) {
     [customers],
   );
 
-  return { customers: filtered, allCustomers: customers, loading, search, setSearch, refetch, create };
+  return { customers: filtered, allCustomers: customers, loading, search, setSearch, refetch, create, findDuplicate };
 }
