@@ -44,6 +44,8 @@ import { parsePriceInput } from "@/lib/priceInput";
 import { PriceInput } from "@/components/ui/price-input";
 import { generateRitnummer } from "@/lib/chironApi";
 import type { PaymentMethod } from "@/lib/rideStateMachine";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
+import type { Place } from "@/lib/mapsClient";
 import { toast } from "sonner";
 
 const newCustomerSchema = z.object({
