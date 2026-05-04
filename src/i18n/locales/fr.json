@@ -2518,6 +2518,8 @@
       "phone": "Téléphone (facultatif)",
       "email": "E-mail (facultatif)",
       "estimatedPrice": "Prix estimé",
+      "priceCalculating": "Calcul du prix…",
+      "priceUnavailable": "Prix indisponible — aucun itinéraire trouvé.",
       "priceAfterConfirm": "Le prix sera calculé après confirmation par {{company}}.",
       "submit": "Réserver",
       "footer": "Réservation via APEX Tracker · Aucun compte requis"

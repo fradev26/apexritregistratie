@@ -214,17 +214,51 @@ export function PublicBookingForm({ slug, config, endpoint }: Props) {
         <Input id="email" type="email" maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
 
-      {price != null && (
-        <div className="rounded-md bg-muted/40 px-3 py-2 text-sm flex items-center justify-between">
-          <span className="text-muted-foreground">{t("publicBooking.form.estimatedPrice")}</span>
-          <span className="font-semibold">€ {formatEuro(price)}</span>
+      {/* Route + prijs samenvatting — dezelfde calculateRidePrice formule
+          als de backend opslag (rides.price_eur) en de uiteindelijke
+          facturatie. Pricing config komt van de server via
+          get_public_booking_config. */}
+      {pickup && dropoff && (
+        <div
+          className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm space-y-1.5"
+          aria-live="polite"
+        >
+          {routeStatus === "loading" && (
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {t("publicBooking.form.priceCalculating")}
+              </span>
+              <span className="h-4 w-16 rounded bg-muted animate-pulse" aria-hidden />
+            </div>
+          )}
+          {routeStatus === "error" && (
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <AlertCircle className="h-3.5 w-3.5" />
+              {t("publicBooking.form.priceUnavailable")}
+            </div>
+          )}
+          {routeStatus === "ok" && route && (
+            <>
+              <div className="text-xs text-muted-foreground">
+                {route.distanceKm.toFixed(1)} km · {Math.round(route.durationMin)} min
+              </div>
+              {pricingCfg && price != null ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">
+                    {t("publicBooking.form.estimatedPrice")}
+                  </span>
+                  <span className="font-semibold text-base">€ {formatEuro(price)}</span>
+                </div>
+              ) : (
+                <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  {t("publicBooking.form.priceAfterConfirm", { company: config.company_name })}
+                </div>
+              )}
+            </>
+          )}
         </div>
-      )}
-      {!pricingCfg && (
-        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-          <AlertCircle className="h-3.5 w-3.5" />
-          {t("publicBooking.form.priceAfterConfirm", { company: config.company_name })}
-        </p>
       )}
 
       {error && (
