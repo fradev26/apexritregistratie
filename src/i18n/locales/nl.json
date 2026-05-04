@@ -1115,7 +1115,8 @@
         "api": "API Koppeling",
         "settings": "Instellingen",
         "dispatch": "Dispatch",
-        "customers": "Klanten"
+        "customers": "Klanten",
+        "pricing": "Tarieven"
       },
       "skipToContent": "Ga naar hoofdinhoud",
       "fleet": "Vloot"
