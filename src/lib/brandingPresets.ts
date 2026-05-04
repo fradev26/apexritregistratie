@@ -12,10 +12,44 @@ export interface BrandingTokens {
   secondary: string;
   secondaryForeground: string;
   accent: string;
+  accentForeground: string;
   background: string;
   foreground: string;
   ring: string;
+  popover: string;
+  popoverForeground: string;
+  card: string;
+  cardForeground: string;
+  muted: string;
+  mutedForeground: string;
+  border: string;
+  input: string;
 }
+
+// Sensible neutrals for light vs dark surfaces — used to fill in
+// popover/card/border/muted tokens per preset so the entire shadcn UI
+// (including Mapbox autocomplete dropdown) stays theme-aware.
+const LIGHT_NEUTRALS = {
+  popover: "0 0% 100%",
+  popoverForeground: "222 47% 11%",
+  card: "0 0% 100%",
+  cardForeground: "222 47% 11%",
+  muted: "210 20% 96%",
+  mutedForeground: "215 16% 40%",
+  border: "214 32% 88%",
+  input: "214 32% 88%",
+} as const;
+
+const DARK_NEUTRALS = {
+  popover: "222 47% 14%",
+  popoverForeground: "210 40% 98%",
+  card: "222 47% 14%",
+  cardForeground: "210 40% 98%",
+  muted: "217 33% 22%",
+  mutedForeground: "215 20% 72%",
+  border: "217 33% 24%",
+  input: "217 33% 24%",
+} as const;
 
 type PresetMap = Record<Exclude<BrandingPreset, "custom">, BrandingTokens>;
 
