@@ -180,11 +180,55 @@ export function SubscriptionTab({
   const yearlyTotalWithBTW = yearlyTotalWithDiscount * (1 + BTW_RATE);
   const yearlySavings = (yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE);
 
+  const proceedToCheckout = async () => {
+    if (!selectedPlan) return;
+    setIsProcessing(true);
+    try {
+      // Create checkout session FIRST — only mutate company on success
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { vehicleCount, companyId, billingCycle },
+      });
+
+      if (error) {
+        // Edge function may return a structured error code
+        const code = (error as { context?: { code?: string } })?.context?.code;
+        if (code === 'BILLING_DETAILS_REQUIRED' || /billing/i.test(error.message ?? '')) {
+          toast.error(t('manager.billingDetails.errorMissing', { defaultValue: 'Vul eerst de facturatiegegevens aan.' }));
+          setBillingDialogOpen(true);
+          return;
+        }
+        throw new Error(error.message);
+      }
+
+      if (!data?.url) {
+        throw new Error('No checkout URL received from server');
+      }
+
+      // Persist plan selection AFTER successful Stripe session creation (rollback on failure)
+      const { error: updateError } = await supabase.from('companies').update({
+        selected_plan_id: selectedPlan.id,
+        estimated_vehicles: vehicleCount,
+        plan_selected_at: new Date().toISOString(),
+      }).eq('id', companyId);
+      if (updateError) {
+        console.error('[CHECKOUT] Failed to persist plan selection (Stripe session created)', updateError);
+      }
+
+      window.open(data.url, '_blank');
+      toast.info(t('manager.subscription.checkoutOpened'));
+      startPolling();
+    } catch (err) {
+      console.error('[CHECKOUT] Error:', err);
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error(t('manager.subscription.checkoutError') + `: ${msg}`);
+    } finally {
+      setIsProcessing(false);
+      setPendingCheckout(false);
+    }
+  };
+
   const handleCheckout = async () => {
-    console.log('[CHECKOUT] handleCheckout called', { selectedPlan, vehicleCount, billingCycle, companyId });
-    
     if (!selectedPlan) {
-      console.error('[CHECKOUT] No selected plan, aborting');
       toast.error(t('manager.subscription.noPlanSelected', 'Selecteer eerst een plan'));
       return;
     }
@@ -196,56 +240,14 @@ export function SubscriptionTab({
       return;
     }
 
-    setIsProcessing(true);
-    
-    try {
-      console.log('[CHECKOUT] Saving plan selection to database...');
-      
-      // First save the plan selection
-      const { error: updateError } = await supabase.from('companies').update({
-        selected_plan_id: selectedPlan.id,
-        estimated_vehicles: vehicleCount,
-        plan_selected_at: new Date().toISOString()
-      }).eq('id', companyId);
-
-      if (updateError) {
-        console.error('[CHECKOUT] Failed to save plan selection:', updateError);
-        throw new Error(`Failed to save plan: ${updateError.message}`);
-      }
-      
-      console.log('[CHECKOUT] Plan saved, creating checkout session...');
-
-      // Then create checkout session
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        body: { vehicleCount, companyId, billingCycle },
-      });
-
-      console.log('[CHECKOUT] Edge function response:', { data, error });
-
-      if (error) {
-        console.error('[CHECKOUT] Edge function error:', error);
-        throw new Error(error.message);
-      }
-
-      if (data?.url) {
-        console.log('[CHECKOUT] Opening checkout URL:', data.url);
-        window.open(data.url, '_blank');
-        toast.info(t('manager.subscription.checkoutOpened'));
-        // Start polling for subscription status
-        startPolling();
-        // Note: Don't call onStepComplete here - wait for subscription to be confirmed
-        // The step will be marked complete when checkSubscription returns subscribed: true
-      } else {
-        console.error('[CHECKOUT] No URL in response:', data);
-        throw new Error('No checkout URL received from server');
-      }
-    } catch (error) {
-      console.error('[CHECKOUT] Error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      toast.error(t('manager.subscription.checkoutError') + `: ${errorMessage}`);
-    } finally {
-      setIsProcessing(false);
+    // Gate: billing details required before any Stripe action (incl. trial)
+    if (!billingDetails) {
+      setPendingCheckout(true);
+      setBillingDialogOpen(true);
+      return;
     }
+
+    await proceedToCheckout();
   };
 
   // When subscription status changes, refresh onboarding progress
