@@ -761,6 +761,22 @@ export function SubscriptionTab({
         </Card>
         )
       )}
+      {!isDevMode && companyId && (
+        <BillingDetailsDialog
+          open={billingDialogOpen}
+          onOpenChange={(open) => {
+            setBillingDialogOpen(open);
+            if (!open) setPendingCheckout(false);
+          }}
+          companyId={companyId}
+          fallback={companyFallback}
+          onSaved={async () => {
+            if (pendingCheckout) {
+              await proceedToCheckout();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
