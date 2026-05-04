@@ -12,6 +12,7 @@ import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
 import { ApiTab } from '../tabs/ApiTab';
 import { ManagerBookingLinkTab } from '../tabs/ManagerBookingLinkTab';
+import { PricingConfigCard } from './tabs/PricingConfigCard';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
@@ -87,6 +88,8 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       vehicles: t('manager.layout.menu.vehicles'),
       assignments: t('manager.layout.menu.assignments'),
       api: t('manager.layout.menu.api'),
+      booking: 'Online boekingen',
+      pricing: t('manager.layout.menu.pricing'),
       settings: t('manager.layout.menu.settings'),
     };
     return labels[view] || view;
@@ -132,6 +135,17 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
         );
       case 'booking':
         return <ManagerBookingLinkTab companyId={companyId} />;
+      case 'pricing':
+        return (
+          <div className="space-y-6 max-w-3xl">
+            <h2 className="text-2xl font-bold">{t('manager.layout.menu.pricing')}</h2>
+            {companyId && companyId !== 'DEV_MODE' ? (
+              <PricingConfigCard companyId={companyId} />
+            ) : (
+              <p className="text-muted-foreground">{t('manager.layout.demoCompany')}</p>
+            )}
+          </div>
+        );
       case 'settings':
         return <SettingsTab companyId={companyId} onLogout={onLogout} />;
       default:

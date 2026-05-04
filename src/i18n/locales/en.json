@@ -1115,7 +1115,8 @@
         "api": "API Connection",
         "settings": "Settings",
         "dispatch": "Dispatch",
-        "customers": "Customers"
+        "customers": "Customers",
+        "pricing": "Pricing"
       },
       "skipToContent": "Skip to main content",
       "fleet": "Fleet"
