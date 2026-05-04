@@ -1830,6 +1830,38 @@
         "status": "Status",
         "actions": "Actions"
       }
+    },
+    "billingDetails": {
+      "title": "Billing details",
+      "description": "Required for automated invoicing and Peppol e-invoicing.",
+      "requiredBanner": "Billing details are required for automated invoicing, even during your free trial.",
+      "companyName": "Company name",
+      "vatNumber": "VAT number",
+      "contactName": "Contact person",
+      "billingEmail": "Billing email",
+      "addressLine1": "Street and number",
+      "addressLine2": "Address line 2 (optional)",
+      "postalCode": "Postal code",
+      "city": "City",
+      "country": "Country",
+      "peppolId": "Peppol ID (optional)",
+      "peppolHelp": "e.g. 0208:KBO-number for Belgian e-invoicing.",
+      "submit": "Save and continue",
+      "saved": "Billing details saved",
+      "saveError": "Could not save billing details",
+      "errorMissing": "Please complete billing details before continuing.",
+      "errors": {
+        "company_name_required": "Company name is required",
+        "vat_invalid": "Invalid VAT format",
+        "vat_be_invalid": "Belgian VAT must start with BE0 or BE1 followed by 9 digits",
+        "address_required": "Address is required",
+        "postal_required": "Postal code is required",
+        "city_required": "City is required",
+        "country_required": "Country is required",
+        "email_invalid": "Invalid email address",
+        "contact_required": "Contact person is required",
+        "peppol_invalid": "Invalid Peppol ID format (e.g. 0208:0123456789)"
+      }
     }
   },
   "pagination": {
