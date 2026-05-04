@@ -595,6 +595,75 @@ export type Database = {
           },
         ]
       }
+      company_billing_details: {
+        Row: {
+          address_line1: string
+          address_line2: string | null
+          billing_email: string
+          city: string
+          company_id: string
+          company_name: string
+          contact_name: string
+          country: string
+          created_at: string
+          peppol_id: string | null
+          postal_code: string
+          stripe_customer_id: string | null
+          synced_to_stripe_at: string | null
+          updated_at: string
+          vat_number: string | null
+        }
+        Insert: {
+          address_line1: string
+          address_line2?: string | null
+          billing_email: string
+          city: string
+          company_id: string
+          company_name: string
+          contact_name: string
+          country?: string
+          created_at?: string
+          peppol_id?: string | null
+          postal_code: string
+          stripe_customer_id?: string | null
+          synced_to_stripe_at?: string | null
+          updated_at?: string
+          vat_number?: string | null
+        }
+        Update: {
+          address_line1?: string
+          address_line2?: string | null
+          billing_email?: string
+          city?: string
+          company_id?: string
+          company_name?: string
+          contact_name?: string
+          country?: string
+          created_at?: string
+          peppol_id?: string | null
+          postal_code?: string
+          stripe_customer_id?: string | null
+          synced_to_stripe_at?: string | null
+          updated_at?: string
+          vat_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_billing_details_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_billing_details_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_documents: {
         Row: {
           admin_feedback: string | null
