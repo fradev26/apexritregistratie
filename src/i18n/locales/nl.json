@@ -2518,6 +2518,8 @@
       "phone": "Telefoon (optioneel)",
       "email": "E-mail (optioneel)",
       "estimatedPrice": "Geschatte prijs",
+      "priceCalculating": "Prijs berekenen…",
+      "priceUnavailable": "Prijs niet beschikbaar — geen route gevonden.",
       "priceAfterConfirm": "Prijs wordt na bevestiging berekend door {{company}}.",
       "submit": "Boek nu",
       "footer": "Boeking via APEX Tracker · Geen account nodig"
