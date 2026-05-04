@@ -188,7 +188,7 @@ export function AddressAutocomplete({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="p-0 w-[--radix-popover-trigger-width]"
+          className="p-0 w-[--radix-popover-trigger-width] border-input bg-popover text-popover-foreground shadow-lg"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <Command shouldFilter={false}>
