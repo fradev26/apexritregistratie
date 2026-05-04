@@ -135,6 +135,17 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
         );
       case 'booking':
         return <ManagerBookingLinkTab companyId={companyId} />;
+      case 'pricing':
+        return (
+          <div className="space-y-6 max-w-3xl">
+            <h2 className="text-2xl font-bold">{t('manager.layout.menu.pricing')}</h2>
+            {companyId && companyId !== 'DEV_MODE' ? (
+              <PricingConfigCard companyId={companyId} />
+            ) : (
+              <p className="text-muted-foreground">{t('manager.layout.demoCompany')}</p>
+            )}
+          </div>
+        );
       case 'settings':
         return <SettingsTab companyId={companyId} onLogout={onLogout} />;
       default:
