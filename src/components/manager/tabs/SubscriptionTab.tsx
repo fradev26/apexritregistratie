@@ -78,6 +78,28 @@ export function SubscriptionTab({
   const [isLoadingPlans, setIsLoadingPlans] = useState(!isDevMode);
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+  const [billingDialogOpen, setBillingDialogOpen] = useState(false);
+  const [pendingCheckout, setPendingCheckout] = useState(false);
+  const { data: billingDetails, isLoading: isLoadingBilling } = useBillingDetails(isDevMode ? null : companyId);
+  const [companyFallback, setCompanyFallback] = useState<{ company_name?: string; vat_number?: string | null; billing_email?: string } | undefined>(undefined);
+
+  useEffect(() => {
+    if (isDevMode || !companyId) return;
+    void supabase
+      .from('companies')
+      .select('name, btw_number, contact_email')
+      .eq('id', companyId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          setCompanyFallback({
+            company_name: data.name ?? undefined,
+            vat_number: data.btw_number ?? undefined,
+            billing_email: data.contact_email ?? undefined,
+          });
+        }
+      });
+  }, [companyId, isDevMode]);
 
   const getDateLocale = () => {
     if (i18n.language === 'fr') return fr;
