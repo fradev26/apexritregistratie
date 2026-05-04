@@ -88,6 +88,8 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       vehicles: t('manager.layout.menu.vehicles'),
       assignments: t('manager.layout.menu.assignments'),
       api: t('manager.layout.menu.api'),
+      booking: 'Online boekingen',
+      pricing: t('manager.layout.menu.pricing'),
       settings: t('manager.layout.menu.settings'),
     };
     return labels[view] || view;
