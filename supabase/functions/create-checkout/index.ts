@@ -57,36 +57,87 @@ serve(async (req) => {
     const billedQuantity = Math.max(vehicleCount, tier.minVehicles);
     logStep("Selected tier", { tierName: tier.name, priceId, billingCycle, requestedQty: vehicleCount, billedQty: billedQuantity });
 
-    const normalizedEmail = user.email.toLowerCase();
+    const normalizedEmailAuth = user.email.toLowerCase();
 
-    const { data: companyData, error: companyError } = await supabaseAdmin
-      .from('companies')
-      .select('name, btw_number')
-      .eq('id', companyId)
-      .single();
+    // REQUIRE billing details before any Stripe call (incl. trial)
+    const { data: billing, error: billingErr } = await supabaseAdmin
+      .from('company_billing_details')
+      .select('*')
+      .eq('company_id', companyId)
+      .maybeSingle();
 
-    if (companyError) {
-      logStep("Warning: could not fetch company data", { error: companyError.message });
-    }
-    logStep("Company data fetched", { name: companyData?.name, hasBtw: !!companyData?.btw_number });
-
-    const rawBtw = companyData?.btw_number?.replace(/[\s.\-]/g, '').toUpperCase() ?? '';
-    const validBtw = /^BE[01]\d{9}$/.test(rawBtw) ? rawBtw : null;
-    if (companyData?.btw_number && !validBtw) {
-      logStep("Skipping invalid BTW format", { btw: companyData.btw_number });
+    if (billingErr) {
+      logStep("Billing fetch error", { error: billingErr.message });
     }
 
-    const customers = await stripe.customers.list({ email: normalizedEmail, limit: 1 });
-    let customerId: string;
+    const requiredFieldsOk = !!(
+      billing &&
+      billing.company_name &&
+      billing.address_line1 &&
+      billing.postal_code &&
+      billing.city &&
+      billing.country &&
+      billing.billing_email &&
+      billing.contact_name
+    );
 
-    if (customers.data.length > 0) {
-      customerId = customers.data[0].id;
-      logStep("Found existing customer", { customerId });
+    if (!requiredFieldsOk) {
+      logStep("Billing details missing or incomplete", { companyId });
+      return new Response(
+        JSON.stringify({ error: "BILLING_DETAILS_REQUIRED", code: "BILLING_DETAILS_REQUIRED" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
+      );
+    }
 
-      if (companyData?.name) {
-        await stripe.customers.update(customerId, { name: companyData.name });
-        logStep("Updated customer name");
+    const tier = getTierByVehicleCount(vehicleCount);
+    const isYearly = billingCycle === 'yearly';
+    const priceId = isYearly ? tier.stripeYearlyPriceId : tier.stripeMonthlyPriceId;
+    const billedQuantity = Math.max(vehicleCount, tier.minVehicles);
+    logStep("Selected tier", { tierName: tier.name, billingCycle });
+
+    const billingEmailNormalized = (billing.billing_email as string).toLowerCase();
+
+    const rawBtw = (billing.vat_number ?? '').replace(/[\s.\-]/g, '').toUpperCase();
+    const validBtw = /^[A-Z]{2}[A-Z0-9]{2,12}$/.test(rawBtw)
+      ? (rawBtw.startsWith('BE') ? (/^BE[01]\d{9}$/.test(rawBtw) ? rawBtw : null) : rawBtw)
+      : null;
+
+    const stripeAddress = {
+      line1: billing.address_line1 as string,
+      line2: (billing.address_line2 as string | null) || undefined,
+      postal_code: billing.postal_code as string,
+      city: billing.city as string,
+      country: (billing.country as string) || 'BE',
+    };
+
+    const customerMetadata: Record<string, string> = {
+      company_id: companyId,
+      tenant_id: companyId,
+      company_name: billing.company_name as string,
+      contact_name: billing.contact_name as string,
+      peppol_id: (billing.peppol_id as string | null) ?? '',
+    };
+
+    // Prefer existing stripe_customer_id, then auth email, then billing email
+    let customerId: string | null = (billing.stripe_customer_id as string | null) ?? null;
+
+    if (!customerId) {
+      const lookup = await stripe.customers.list({ email: billingEmailNormalized, limit: 1 });
+      if (lookup.data.length > 0) customerId = lookup.data[0].id;
+      else {
+        const lookup2 = await stripe.customers.list({ email: normalizedEmailAuth, limit: 1 });
+        if (lookup2.data.length > 0) customerId = lookup2.data[0].id;
       }
+    }
+
+    if (customerId) {
+      logStep("Updating existing customer");
+      await stripe.customers.update(customerId, {
+        email: billingEmailNormalized,
+        name: billing.company_name as string,
+        address: stripeAddress,
+        metadata: customerMetadata,
+      });
 
       if (validBtw) {
         try {
@@ -94,31 +145,39 @@ serve(async (req) => {
           const hasVat = taxIds.data.some((t: any) => t.value === validBtw);
           if (!hasVat) {
             await stripe.customers.createTaxId(customerId, { type: 'eu_vat', value: validBtw });
-            logStep("Added VAT tax ID to existing customer");
           }
         } catch (taxError: any) {
-          logStep("Warning: could not add tax ID", { error: taxError.message });
+          logStep("Warning: tax id update failed", { error: taxError.message });
         }
       }
     } else {
       const createParams: any = {
-        email: normalizedEmail,
-        name: companyData?.name || undefined,
-        metadata: { company_id: companyId },
+        email: billingEmailNormalized,
+        name: billing.company_name as string,
+        address: stripeAddress,
+        metadata: customerMetadata,
       };
-      if (validBtw) {
-        createParams.tax_id_data = [{ type: 'eu_vat', value: validBtw }];
-      }
+      if (validBtw) createParams.tax_id_data = [{ type: 'eu_vat', value: validBtw }];
       try {
         const newCustomer = await stripe.customers.create(createParams);
         customerId = newCustomer.id;
-        logStep("Created new customer", { customerId, hasBtw: !!validBtw });
       } catch (createErr: any) {
-        logStep("Customer create failed, retrying without tax ID", { error: createErr.message });
+        logStep("Customer create failed, retry without tax id", { error: createErr.message });
         delete createParams.tax_id_data;
         const newCustomer = await stripe.customers.create(createParams);
         customerId = newCustomer.id;
       }
+      logStep("Created new customer");
+    }
+
+    // Persist Stripe customer id back to billing record (best effort)
+    try {
+      await supabaseAdmin
+        .from('company_billing_details')
+        .update({ stripe_customer_id: customerId, synced_to_stripe_at: new Date().toISOString() })
+        .eq('company_id', companyId);
+    } catch (syncErr: any) {
+      logStep("Warning: could not persist stripe_customer_id", { error: syncErr.message });
     }
 
     const trialDays = 7;
@@ -145,6 +204,8 @@ serve(async (req) => {
           vehicle_count: vehicleCount.toString(),
           billed_quantity: billedQuantity.toString(),
           billing_cycle: billingCycle,
+          contact_name: billing.contact_name as string,
+          peppol_id: (billing.peppol_id as string | null) ?? '',
         },
       },
     };
@@ -154,7 +215,7 @@ serve(async (req) => {
     }
 
     const session = await stripe.checkout.sessions.create(sessionConfig);
-    logStep("Checkout session created", { sessionId: session.id, url: session.url, billingCycle });
+    logStep("Checkout session created", { sessionId: session.id });
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
