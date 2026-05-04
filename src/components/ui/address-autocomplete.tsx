@@ -199,7 +199,9 @@ export function AddressAutocomplete({
                 </div>
               )}
               {!loading && suggestions.length === 0 && (
-                <CommandEmpty>{t("driver.newRide.noResults")}</CommandEmpty>
+                <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">
+                  {t("driver.newRide.noResults")}
+                </CommandEmpty>
               )}
               <CommandGroup>
                 {suggestions.map((s) => (
