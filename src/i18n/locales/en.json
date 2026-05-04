@@ -2518,6 +2518,8 @@
       "phone": "Phone (optional)",
       "email": "Email (optional)",
       "estimatedPrice": "Estimated price",
+      "priceCalculating": "Calculating price…",
+      "priceUnavailable": "Price unavailable — no route found.",
       "priceAfterConfirm": "Price will be calculated after confirmation by {{company}}.",
       "submit": "Book now",
       "footer": "Booking via APEX Tracker · No account needed"
