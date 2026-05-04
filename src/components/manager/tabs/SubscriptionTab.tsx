@@ -14,6 +14,8 @@ import { nl, enGB, fr } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Check, Users } from 'lucide-react';
+import { BillingDetailsDialog } from '@/components/manager/billing/BillingDetailsDialog';
+import { useBillingDetails } from '@/hooks/useBillingDetails';
 
 interface OnboardingStep {
   id: number;
@@ -76,6 +78,28 @@ export function SubscriptionTab({
   const [isLoadingPlans, setIsLoadingPlans] = useState(!isDevMode);
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+  const [billingDialogOpen, setBillingDialogOpen] = useState(false);
+  const [pendingCheckout, setPendingCheckout] = useState(false);
+  const { data: billingDetails, isLoading: isLoadingBilling } = useBillingDetails(isDevMode ? null : companyId);
+  const [companyFallback, setCompanyFallback] = useState<{ company_name?: string; vat_number?: string | null; billing_email?: string } | undefined>(undefined);
+
+  useEffect(() => {
+    if (isDevMode || !companyId) return;
+    void supabase
+      .from('companies')
+      .select('name, btw_number, contact_email')
+      .eq('id', companyId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          setCompanyFallback({
+            company_name: data.name ?? undefined,
+            vat_number: data.btw_number ?? undefined,
+            billing_email: data.contact_email ?? undefined,
+          });
+        }
+      });
+  }, [companyId, isDevMode]);
 
   const getDateLocale = () => {
     if (i18n.language === 'fr') return fr;
@@ -156,11 +180,55 @@ export function SubscriptionTab({
   const yearlyTotalWithBTW = yearlyTotalWithDiscount * (1 + BTW_RATE);
   const yearlySavings = (yearlyTotal - yearlyTotalWithDiscount) * (1 + BTW_RATE);
 
+  const proceedToCheckout = async () => {
+    if (!selectedPlan) return;
+    setIsProcessing(true);
+    try {
+      // Create checkout session FIRST — only mutate company on success
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { vehicleCount, companyId, billingCycle },
+      });
+
+      if (error) {
+        // Edge function may return a structured error code
+        const code = (error as { context?: { code?: string } })?.context?.code;
+        if (code === 'BILLING_DETAILS_REQUIRED' || /billing/i.test(error.message ?? '')) {
+          toast.error(t('manager.billingDetails.errorMissing', { defaultValue: 'Vul eerst de facturatiegegevens aan.' }));
+          setBillingDialogOpen(true);
+          return;
+        }
+        throw new Error(error.message);
+      }
+
+      if (!data?.url) {
+        throw new Error('No checkout URL received from server');
+      }
+
+      // Persist plan selection AFTER successful Stripe session creation (rollback on failure)
+      const { error: updateError } = await supabase.from('companies').update({
+        selected_plan_id: selectedPlan.id,
+        estimated_vehicles: vehicleCount,
+        plan_selected_at: new Date().toISOString(),
+      }).eq('id', companyId);
+      if (updateError) {
+        console.error('[CHECKOUT] Failed to persist plan selection (Stripe session created)', updateError);
+      }
+
+      window.open(data.url, '_blank');
+      toast.info(t('manager.subscription.checkoutOpened'));
+      startPolling();
+    } catch (err) {
+      console.error('[CHECKOUT] Error:', err);
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error(t('manager.subscription.checkoutError') + `: ${msg}`);
+    } finally {
+      setIsProcessing(false);
+      setPendingCheckout(false);
+    }
+  };
+
   const handleCheckout = async () => {
-    console.log('[CHECKOUT] handleCheckout called', { selectedPlan, vehicleCount, billingCycle, companyId });
-    
     if (!selectedPlan) {
-      console.error('[CHECKOUT] No selected plan, aborting');
       toast.error(t('manager.subscription.noPlanSelected', 'Selecteer eerst een plan'));
       return;
     }
@@ -172,56 +240,14 @@ export function SubscriptionTab({
       return;
     }
 
-    setIsProcessing(true);
-    
-    try {
-      console.log('[CHECKOUT] Saving plan selection to database...');
-      
-      // First save the plan selection
-      const { error: updateError } = await supabase.from('companies').update({
-        selected_plan_id: selectedPlan.id,
-        estimated_vehicles: vehicleCount,
-        plan_selected_at: new Date().toISOString()
-      }).eq('id', companyId);
-
-      if (updateError) {
-        console.error('[CHECKOUT] Failed to save plan selection:', updateError);
-        throw new Error(`Failed to save plan: ${updateError.message}`);
-      }
-      
-      console.log('[CHECKOUT] Plan saved, creating checkout session...');
-
-      // Then create checkout session
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        body: { vehicleCount, companyId, billingCycle },
-      });
-
-      console.log('[CHECKOUT] Edge function response:', { data, error });
-
-      if (error) {
-        console.error('[CHECKOUT] Edge function error:', error);
-        throw new Error(error.message);
-      }
-
-      if (data?.url) {
-        console.log('[CHECKOUT] Opening checkout URL:', data.url);
-        window.open(data.url, '_blank');
-        toast.info(t('manager.subscription.checkoutOpened'));
-        // Start polling for subscription status
-        startPolling();
-        // Note: Don't call onStepComplete here - wait for subscription to be confirmed
-        // The step will be marked complete when checkSubscription returns subscribed: true
-      } else {
-        console.error('[CHECKOUT] No URL in response:', data);
-        throw new Error('No checkout URL received from server');
-      }
-    } catch (error) {
-      console.error('[CHECKOUT] Error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      toast.error(t('manager.subscription.checkoutError') + `: ${errorMessage}`);
-    } finally {
-      setIsProcessing(false);
+    // Gate: billing details required before any Stripe action (incl. trial)
+    if (!billingDetails) {
+      setPendingCheckout(true);
+      setBillingDialogOpen(true);
+      return;
     }
+
+    await proceedToCheckout();
   };
 
   // When subscription status changes, refresh onboarding progress
@@ -734,6 +760,22 @@ export function SubscriptionTab({
           </CardContent>
         </Card>
         )
+      )}
+      {!isDevMode && companyId && (
+        <BillingDetailsDialog
+          open={billingDialogOpen}
+          onOpenChange={(open) => {
+            setBillingDialogOpen(open);
+            if (!open) setPendingCheckout(false);
+          }}
+          companyId={companyId}
+          fallback={companyFallback}
+          onSaved={async () => {
+            if (pendingCheckout) {
+              await proceedToCheckout();
+            }
+          }}
+        />
       )}
     </div>
   );

@@ -1830,6 +1830,38 @@
         "status": "Status",
         "actions": "Acties"
       }
+    },
+    "billingDetails": {
+      "title": "Facturatiegegevens",
+      "description": "Vereist voor automatische facturatie en Peppol e-invoicing.",
+      "requiredBanner": "Facturatiegegevens zijn vereist voor automatische facturatie, ook tijdens uw gratis proefperiode.",
+      "companyName": "Bedrijfsnaam",
+      "vatNumber": "BTW-nummer",
+      "contactName": "Contactpersoon",
+      "billingEmail": "Facturatie e-mail",
+      "addressLine1": "Straat en nummer",
+      "addressLine2": "Adres regel 2 (optioneel)",
+      "postalCode": "Postcode",
+      "city": "Stad",
+      "country": "Land",
+      "peppolId": "Peppol ID (optioneel)",
+      "peppolHelp": "Bijv. 0208:KBO-nummer voor Belgische e-invoicing.",
+      "submit": "Opslaan en doorgaan",
+      "saved": "Facturatiegegevens opgeslagen",
+      "saveError": "Kon facturatiegegevens niet opslaan",
+      "errorMissing": "Vul eerst de facturatiegegevens aan om verder te gaan.",
+      "errors": {
+        "company_name_required": "Bedrijfsnaam is verplicht",
+        "vat_invalid": "Ongeldig BTW-formaat",
+        "vat_be_invalid": "Belgisch BTW-nummer moet beginnen met BE0 of BE1 gevolgd door 9 cijfers",
+        "address_required": "Adres is verplicht",
+        "postal_required": "Postcode is verplicht",
+        "city_required": "Stad is verplicht",
+        "country_required": "Land is verplicht",
+        "email_invalid": "Ongeldig e-mailadres",
+        "contact_required": "Contactpersoon is verplicht",
+        "peppol_invalid": "Ongeldig Peppol ID-formaat (bv. 0208:0123456789)"
+      }
     }
   },
   "pagination": {

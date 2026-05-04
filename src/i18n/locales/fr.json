@@ -1830,6 +1830,38 @@
         "status": "Statut",
         "actions": "Actions"
       }
+    },
+    "billingDetails": {
+      "title": "Coordonnées de facturation",
+      "description": "Requis pour la facturation automatique et l'e-invoicing Peppol.",
+      "requiredBanner": "Les coordonnées de facturation sont requises pour la facturation automatique, même pendant votre essai gratuit.",
+      "companyName": "Nom de l'entreprise",
+      "vatNumber": "Numéro de TVA",
+      "contactName": "Personne de contact",
+      "billingEmail": "E-mail de facturation",
+      "addressLine1": "Rue et numéro",
+      "addressLine2": "Adresse ligne 2 (optionnel)",
+      "postalCode": "Code postal",
+      "city": "Ville",
+      "country": "Pays",
+      "peppolId": "Identifiant Peppol (optionnel)",
+      "peppolHelp": "ex. 0208:numéro KBO pour la facturation électronique belge.",
+      "submit": "Enregistrer et continuer",
+      "saved": "Coordonnées de facturation enregistrées",
+      "saveError": "Impossible d'enregistrer les coordonnées",
+      "errorMissing": "Veuillez compléter les coordonnées de facturation pour continuer.",
+      "errors": {
+        "company_name_required": "Le nom de l'entreprise est requis",
+        "vat_invalid": "Format de TVA invalide",
+        "vat_be_invalid": "La TVA belge doit commencer par BE0 ou BE1 suivi de 9 chiffres",
+        "address_required": "L'adresse est requise",
+        "postal_required": "Le code postal est requis",
+        "city_required": "La ville est requise",
+        "country_required": "Le pays est requis",
+        "email_invalid": "Adresse e-mail invalide",
+        "contact_required": "Personne de contact requise",
+        "peppol_invalid": "Format d'identifiant Peppol invalide (ex. 0208:0123456789)"
+      }
     }
   },
   "pagination": {
