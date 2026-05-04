@@ -14,6 +14,8 @@ import { nl, enGB, fr } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Check, Users } from 'lucide-react';
+import { BillingDetailsDialog } from '@/components/manager/billing/BillingDetailsDialog';
+import { useBillingDetails } from '@/hooks/useBillingDetails';
 
 interface OnboardingStep {
   id: number;
