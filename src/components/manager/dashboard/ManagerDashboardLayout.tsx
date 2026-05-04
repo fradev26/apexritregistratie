@@ -12,6 +12,7 @@ import { PersonnelSection } from '../tabs/PersonnelSection';
 import { AssignmentsSection } from '../tabs/AssignmentsSection';
 import { ApiTab } from '../tabs/ApiTab';
 import { ManagerBookingLinkTab } from '../tabs/ManagerBookingLinkTab';
+import { PricingConfigCard } from './tabs/PricingConfigCard';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
