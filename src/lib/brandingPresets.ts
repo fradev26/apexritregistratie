@@ -60,9 +60,11 @@ export const BRANDING_PRESETS: PresetMap = {
     secondary: "142 30% 92%",
     secondaryForeground: "142 71% 20%",
     accent: "142 71% 45%",
+    accentForeground: "0 0% 100%",
     background: "0 0% 100%",
     foreground: "222 47% 11%",
     ring: "142 71% 35%",
+    ...LIGHT_NEUTRALS,
   },
   blue: {
     primary: "221 83% 53%",
@@ -70,9 +72,11 @@ export const BRANDING_PRESETS: PresetMap = {
     secondary: "221 30% 94%",
     secondaryForeground: "221 70% 20%",
     accent: "221 83% 60%",
+    accentForeground: "0 0% 100%",
     background: "0 0% 100%",
     foreground: "222 47% 11%",
     ring: "221 83% 53%",
+    ...LIGHT_NEUTRALS,
   },
   mono: {
     primary: "0 0% 9%",
@@ -80,9 +84,11 @@ export const BRANDING_PRESETS: PresetMap = {
     secondary: "0 0% 96%",
     secondaryForeground: "0 0% 9%",
     accent: "0 0% 20%",
+    accentForeground: "0 0% 100%",
     background: "0 0% 100%",
     foreground: "0 0% 9%",
     ring: "0 0% 9%",
+    ...LIGHT_NEUTRALS,
   },
   dark: {
     primary: "210 40% 98%",
@@ -90,9 +96,11 @@ export const BRANDING_PRESETS: PresetMap = {
     secondary: "217 33% 17%",
     secondaryForeground: "210 40% 98%",
     accent: "217 33% 25%",
+    accentForeground: "210 40% 98%",
     background: "222 47% 11%",
     foreground: "210 40% 98%",
     ring: "210 40% 80%",
+    ...DARK_NEUTRALS,
   },
 };
 
@@ -116,8 +124,20 @@ export function resolveBrandingTokens(
 }
 
 /**
+ * Detect if a tokens set represents a dark surface (background lightness < 50%).
+ */
+export function isDarkBranding(tokens: BrandingTokens): boolean {
+  const parts = tokens.background.trim().split(/\s+/);
+  const lStr = parts[2]?.replace("%", "") ?? "100";
+  const l = Number(lStr);
+  return Number.isFinite(l) && l < 50;
+}
+
+/**
  * Convert tokens to a React CSSProperties object that overrides the
- * design-system tokens within a scoped element.
+ * design-system tokens within a scoped element. Includes popover/card/muted/
+ * border tokens so the entire shadcn UI (incl. Mapbox autocomplete dropdown)
+ * is theme-aware and not affected by the host page's light/dark mode.
  */
 export function tokensToCssVars(tokens: BrandingTokens): React.CSSProperties {
   return {
@@ -126,8 +146,19 @@ export function tokensToCssVars(tokens: BrandingTokens): React.CSSProperties {
     ["--secondary" as string]: tokens.secondary,
     ["--secondary-foreground" as string]: tokens.secondaryForeground,
     ["--accent" as string]: tokens.accent,
+    ["--accent-foreground" as string]: tokens.accentForeground,
     ["--background" as string]: tokens.background,
     ["--foreground" as string]: tokens.foreground,
     ["--ring" as string]: tokens.ring,
+    ["--popover" as string]: tokens.popover,
+    ["--popover-foreground" as string]: tokens.popoverForeground,
+    ["--card" as string]: tokens.card,
+    ["--card-foreground" as string]: tokens.cardForeground,
+    ["--muted" as string]: tokens.muted,
+    ["--muted-foreground" as string]: tokens.mutedForeground,
+    ["--border" as string]: tokens.border,
+    ["--input" as string]: tokens.input,
+    colorScheme: isDarkBranding(tokens) ? "dark" : "light",
   } as React.CSSProperties;
 }
+
