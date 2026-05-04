@@ -1663,6 +1663,22 @@
       "expired": "Expired",
       "draft": "Draft"
     },
+    "ridePricing": {
+      "title": "Per-ride pricing",
+      "description": "Configure your own ride rates here. This formula is used for the price estimate on your public booking page, for rides created by drivers, and for final invoicing.",
+      "fallbackNotice": "No rates configured yet — temporary defaults of € 0.00 are being used.",
+      "startFee": "Start fee",
+      "perKm": "Price per kilometer",
+      "perMin": "Price per minute",
+      "minPrice": "Minimum price",
+      "previewLabel": "Sample ride (10 km · 15 min)",
+      "saved": "Pricing saved",
+      "validationError": "Please check the entered values",
+      "errRequired": "Required field",
+      "errNegative": "Cannot be negative",
+      "errTooLarge": "Value too large",
+      "errInvalid": "Invalid number (max. 2 decimals)"
+    },
     "pricing": {
       "title": "Choose your subscription",
       "description": "Select the number of vehicles for your fleet. Payment follows after adding your vehicles and drivers.",
