@@ -1663,6 +1663,22 @@
       "expired": "Verlopen",
       "draft": "Concept"
     },
+    "ridePricing": {
+      "title": "Tarieven per rit",
+      "description": "Stel hier uw eigen ritprijzen in. Deze formule wordt gebruikt voor de prijsindicatie op de publieke boekingspagina, voor ritten aangemaakt door chauffeurs en voor de uiteindelijke facturatie.",
+      "fallbackNotice": "Nog geen tarieven ingesteld — er worden tijdelijk standaardwaarden van € 0,00 gebruikt.",
+      "startFee": "Starttarief",
+      "perKm": "Prijs per kilometer",
+      "perMin": "Prijs per minuut",
+      "minPrice": "Minimumprijs",
+      "previewLabel": "Voorbeeldrit (10 km · 15 min)",
+      "saved": "Tarieven opgeslagen",
+      "validationError": "Controleer de ingevulde waarden",
+      "errRequired": "Verplicht veld",
+      "errNegative": "Mag niet negatief zijn",
+      "errTooLarge": "Waarde te groot",
+      "errInvalid": "Ongeldig getal (max. 2 decimalen)"
+    },
     "pricing": {
       "title": "Kies uw abonnement",
       "description": "Selecteer het aantal voertuigen voor uw vloot. Betaling volgt na het toevoegen van uw voertuigen en chauffeurs.",
