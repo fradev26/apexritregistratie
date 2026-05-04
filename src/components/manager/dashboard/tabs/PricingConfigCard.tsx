@@ -104,7 +104,7 @@ export function PricingConfigCard({ companyId }: Props) {
   const handleSave = async () => {
     setErrors(parsed.errs);
     if (!isValid) {
-      toast.error(t("manager.pricing.validationError"));
+      toast.error(t("manager.ridePricing.validationError"));
       return;
     }
     setSubmitting(true);
@@ -117,7 +117,7 @@ export function PricingConfigCard({ companyId }: Props) {
     });
     setSubmitting(false);
     if (res.ok) {
-      toast.success(t("manager.pricing.saved"));
+      toast.success(t("manager.ridePricing.saved"));
     } else {
       toast.error(res.error ?? t("common.somethingWentWrong"));
     }
@@ -127,14 +127,14 @@ export function PricingConfigCard({ companyId }: Props) {
     if (!code) return null;
     switch (code) {
       case "required":
-        return t("manager.pricing.errRequired");
+        return t("manager.ridePricing.errRequired");
       case "negative":
-        return t("manager.pricing.errNegative");
+        return t("manager.ridePricing.errNegative");
       case "too_large":
-        return t("manager.pricing.errTooLarge");
+        return t("manager.ridePricing.errTooLarge");
       case "invalid":
       default:
-        return t("manager.pricing.errInvalid");
+        return t("manager.ridePricing.errInvalid");
     }
   };
 
@@ -143,13 +143,13 @@ export function PricingConfigCard({ companyId }: Props) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Calculator className="h-5 w-5" />
-          {t("manager.pricing.title")}
+          {t("manager.ridePricing.title")}
         </CardTitle>
         <CardDescription>
-          {t("manager.pricing.description")}
+          {t("manager.ridePricing.description")}
           {isFallback && (
             <span className="block mt-1 text-warning">
-              {t("manager.pricing.fallbackNotice")}
+              {t("manager.ridePricing.fallbackNotice")}
             </span>
           )}
         </CardDescription>
@@ -158,7 +158,7 @@ export function PricingConfigCard({ companyId }: Props) {
         <div className="grid gap-4 sm:grid-cols-2">
           <PriceField
             id="start-fee"
-            label={t("manager.pricing.startFee")}
+            label={t("manager.ridePricing.startFee")}
             value={startFee}
             onChange={setStartFee}
             error={errorLabel(errors.startFeeEur ?? parsed.errs.startFeeEur)}
@@ -166,7 +166,7 @@ export function PricingConfigCard({ companyId }: Props) {
           />
           <PriceField
             id="per-km"
-            label={t("manager.pricing.perKm")}
+            label={t("manager.ridePricing.perKm")}
             value={perKm}
             onChange={setPerKm}
             error={errorLabel(errors.pricePerKm ?? parsed.errs.pricePerKm)}
@@ -174,7 +174,7 @@ export function PricingConfigCard({ companyId }: Props) {
           />
           <PriceField
             id="per-min"
-            label={t("manager.pricing.perMin")}
+            label={t("manager.ridePricing.perMin")}
             value={perMin}
             onChange={setPerMin}
             error={errorLabel(errors.pricePerMin ?? parsed.errs.pricePerMin)}
@@ -182,7 +182,7 @@ export function PricingConfigCard({ companyId }: Props) {
           />
           <PriceField
             id="min-price"
-            label={t("manager.pricing.minPrice")}
+            label={t("manager.ridePricing.minPrice")}
             value={minPrice}
             onChange={setMinPrice}
             error={errorLabel(errors.minPriceEur ?? parsed.errs.minPriceEur)}
@@ -192,7 +192,7 @@ export function PricingConfigCard({ companyId }: Props) {
 
         <div className="rounded-lg bg-muted/50 px-4 py-3 flex items-center justify-between">
           <span className="text-sm text-muted-foreground">
-            {t("manager.pricing.previewLabel")}
+            {t("manager.ridePricing.previewLabel")}
           </span>
           <span className="font-semibold text-lg">€ {formatEuro(previewPrice)}</span>
         </div>
