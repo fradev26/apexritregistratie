@@ -1,59 +1,61 @@
-# Plan: Realtime prijsindicatie op publieke boekingspagina
+# Plan: Dedicated "Pricing" tab in manager dashboard
 
 ## Status van bestaande logica
 
-De prijsformule is **al gedeeld** als single source of truth in `src/lib/pricing.ts` (`calculateRidePrice`). Deze wordt gebruikt door:
-- `PublicBookingForm` (publieke booking)
-- Driver Quick Book
-- Manager dispatch / completion modal
-- Server slaat `price_eur` op zoals door de client meegestuurd in `create_public_booking` RPC
+Veel is al **production-ready** aanwezig:
 
-De `PricingConfig` komt **van de server** via `get_public_booking_config(_slug)` → `company_pricing_config` (start_fee_eur, price_per_km, price_per_min, min_price_eur). De boekingspagina ontvangt deze in `config.pricing` en past `calculateRidePrice` toe op de Mapbox-route. Resultaat is daarmee identiek aan wat de manager als kostprijs ziet — geen aparte frontend-formule.
+- **Tabel `public.company_pricing_config`** bestaat met `company_id`, `start_fee_eur`, `price_per_km`, `price_per_min`, `min_price_eur`, `is_active`, timestamps + CHECK-constraints (0–9999) + RLS strikt tenant-scoped (managers/admins van eigen company; drivers read-only via `get_driver_company_id`).
+- **Hook `useCompanyPricing`** doet load + upsert (manueel update-of-insert), gebruikt `.maybeSingle()`, geeft `isFallback` wanneer geen config bestaat en logt 1× per tenant.
+- **Component `PricingConfigCard`** bevat al alle gevraagde features: 4 numerieke inputs, zod-validatie (≥0, ≤9999, max 2 decimalen, komma/punt), live preview "10 km / 15 min", expliciete Opslaan-knop, toast feedback, fallback-waarschuwing.
+- **Formule `calculateRidePrice`** in `src/lib/pricing.ts` is single source of truth en wordt al gebruikt door:
+  - publieke booking-pagina (estimate)
+  - driver Quick Book + completion modal
+  - manager dispatch / NewRideDialog
+  - DB-opslag (`rides.price_eur`) krijgt exact dezelfde waarde
+- **Multi-tenant isolatie**: RLS policies filteren op `company_id = get_user_company_id(auth.uid())`; geen cross-tenant lookup mogelijk. Hook geeft alleen `companyId` mee uit de auth-context.
 
-Het echte gat zit in de **UX van de prijssectie**: er is nu geen loading-state, geen route-info (km/min), geen duidelijke fallback bij route-fout, en de "geen pricing"-boodschap staat los onderaan i.p.v. binnen de prijscard.
+Wat **ontbreekt** is enkel een eigen sidebar-ingang: de `PricingConfigCard` is nu verstopt in de Settings-tab.
 
 ## Wijzigingen
 
-### 1. `src/components/booking/PublicBookingForm.tsx`
+### 1. Sidebar uitbreiden — `src/components/manager/dashboard/DashboardSidebar.tsx`
+- Voeg menu-item `{ id: 'pricing', title: t('manager.layout.menu.pricing'), icon: Calculator }` toe (Calculator van lucide-react), tussen `booking` en `settings`.
 
-Vervang het huidige prijsblok (lijn 217–228) door één gecombineerde "route + prijs" card met `aria-live="polite"`:
+### 2. Layout switch — `src/components/manager/dashboard/ManagerDashboardLayout.tsx`
+- Voeg case `pricing` toe in `renderContent()`:
+  ```tsx
+  case 'pricing':
+    return (
+      <div className="space-y-6 max-w-3xl">
+        <h2 className="text-2xl font-bold">{t('manager.layout.menu.pricing')}</h2>
+        <PricingConfigCard companyId={companyId} />
+      </div>
+    );
+  ```
+- Voeg `pricing` toe aan `getViewLabel`.
+- Importeer `PricingConfigCard` direct (verplaatst geen logica).
 
-- **Toon enkel als** `pickup && dropoff` zijn geselecteerd (beide gegeocodeerd).
-- **`routeStatus === "loading"`** → spinner + label `priceCalculating` + skeleton bar.
-- **`routeStatus === "error"`** → `AlertCircle` + label `priceUnavailable`.
-- **`routeStatus === "ok"`**:
-  - Toon afstand `route.distanceKm.toFixed(1)` km + duur `Math.round(route.durationMin)` min.
-  - Als `pricingCfg && price != null`: prominent geschatte prijs (gebruikt al `calculateRidePrice` → garandeert min-price logica en consistentie).
-  - Anders: fallback `priceAfterConfirm` (bedrijf heeft geen pricing config geconfigureerd).
+### 3. Settings-tab — `src/components/manager/dashboard/tabs/SettingsTab.tsx`
+- Verwijder de dubbele `<PricingConfigCard companyId={companyId} />` block (regels ~131–134) zodat er één canonieke ingang is. Import schoonmaken.
 
-De bestaande `useRoute` hook debouncet al 400 ms en cancelt via `AbortController` (mapsClient cachet routes), dus geen extra debouncing nodig.
+### 4. i18n — `src/i18n/locales/{nl,en,fr}.json`
+- Voeg `manager.layout.menu.pricing` toe: "Tarieven" / "Pricing" / "Tarifs".
 
-### 2. `src/i18n/locales/{nl,en,fr}.json`
+### 5. Geen DB-migratie nodig
+- Tabel + RLS + constraints staan correct.
+- Eén kleine sanity-check tijdens implementatie: bevestig of er een `UNIQUE`/partial-unique-index op `company_id WHERE is_active=true` bestaat. Zo niet: niet kritisch (de hook upsert via `rowId`-pad), maar we kunnen optioneel een migratie toevoegen voor extra defense-in-depth. Ik beslis dat tijdens implementatie op basis van `pg_indexes`.
 
-Voeg drie keys toe binnen `publicBooking.form`:
-- `priceCalculating` — "Prijs berekenen…" / "Calculating price…" / "Calcul du prix…"
-- `priceUnavailable` — "Prijs niet beschikbaar — geen route gevonden." / "Price unavailable — no route found." / "Prix indisponible — aucun itinéraire trouvé."
-- `estimatedPriceLabel` — bestaande `estimatedPrice` blijft als sectie-titel; we laten een korte versie als label binnen de regel. (Indien overbodig kan `estimatedPrice` hergebruikt worden — beslis tijdens implementatie.)
+## Output
 
-### 3. Geen backend / RPC wijzigingen nodig
-
-- `get_public_booking_config` levert pricing al.
-- `create_public_booking` accepteert `_price_eur` zoals client berekent — al consistent.
-- Géén nieuwe edge function. Geen nieuwe debounce-laag. Geen extra round-trip per toetsaanslag (route-call gebeurt enkel na geocodeerde adres-selectie, wat al impliceert dat de gebruiker een suggestie heeft gekozen).
-
-## Garanties / output
-
-- **Waar berekening gebeurt**: client past `calculateRidePrice` toe op afstand+duur uit Mapbox Directions; **formule en config komen 100 % van de server** (geen hardcoded tarieven, geen alternatieve formule). Het server-RPC `create_public_booking` slaat exact deze waarde op → identiek aan facturatie.
-- **Trigger**: `useRoute` (Mapbox Directions via `public-maps-proxy` edge function). Status `ok` → `useMemo` herberekent `price`.
-- **Sync route → price**: `useMemo([pricingCfg, route, routeStatus])` herrekent zodra route verandert.
-- **Consistentie**: één `calculateRidePrice` import; `Math.round(x*100)/100` voorkomt rounding-drift.
-- **Edge cases**:
-  - Geen route → `routeStatus === "error"` → "Prijs niet beschikbaar".
-  - 0 km / 0 min → `min_price_eur` wordt automatisch toegepast door `calculateRidePrice`.
-  - Geen pricing config → fallback-tekst binnen de card.
-  - Snelle wijzigingen → bestaande `AbortController` + 400 ms debounce in `useRoute`.
+- **Database**: bestaande `company_pricing_config` (RLS tenant-scoped, CHECK 0–9999, `is_active` flag).
+- **UI flow**: Sidebar → "Tarieven" → `PricingConfigCard` (formulier + preview + save).
+- **Koppeling met `calculateRidePrice`**: pricing wordt geladen via `useCompanyPricing(companyId)` op alle plekken (publieke booking, driver, manager). Backend slaat de berekende `price_eur` op zoals client meegeeft → identiek aan facturatie.
+- **Tenant isolatie**: RLS gebruikt `get_user_company_id(auth.uid())`; manager kan nooit pricing van ander bedrijf lezen of schrijven; driver kan alleen lezen (read-only) van eigen bedrijf voor estimate.
+- **Wijzigingen beïnvloeden bestaande ritten niet**: `rides.price_eur` is een gefreeze waarde per rit; nieuwe pricing geldt vanaf eerstvolgende boeking.
 
 ## Bestanden
 
-- `src/components/booking/PublicBookingForm.tsx` — prijssectie vervangen
-- `src/i18n/locales/nl.json`, `en.json`, `fr.json` — 2–3 nieuwe keys
+- `src/components/manager/dashboard/DashboardSidebar.tsx`
+- `src/components/manager/dashboard/ManagerDashboardLayout.tsx`
+- `src/components/manager/dashboard/tabs/SettingsTab.tsx` (cleanup)
+- `src/i18n/locales/nl.json`, `en.json`, `fr.json`

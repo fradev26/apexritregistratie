@@ -1,4 +1,4 @@
-import { LayoutDashboard, Route, Users, Car, Link2, Plug, Settings, LogOut, Radio, Contact, Globe } from 'lucide-react';
+import { LayoutDashboard, Route, Users, Car, Link2, Plug, Settings, LogOut, Radio, Contact, Globe, Calculator } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Sidebar,
