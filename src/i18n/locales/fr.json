@@ -1663,6 +1663,22 @@
       "expired": "Expiré",
       "draft": "Brouillon"
     },
+    "ridePricing": {
+      "title": "Tarifs par course",
+      "description": "Configurez ici vos propres tarifs. Cette formule est utilisée pour l'estimation de prix sur la page de réservation publique, pour les courses créées par les chauffeurs et pour la facturation finale.",
+      "fallbackNotice": "Aucun tarif configuré — des valeurs par défaut de € 0,00 sont utilisées temporairement.",
+      "startFee": "Prise en charge",
+      "perKm": "Prix par kilomètre",
+      "perMin": "Prix par minute",
+      "minPrice": "Prix minimum",
+      "previewLabel": "Course exemple (10 km · 15 min)",
+      "saved": "Tarifs enregistrés",
+      "validationError": "Veuillez vérifier les valeurs saisies",
+      "errRequired": "Champ requis",
+      "errNegative": "Ne peut pas être négatif",
+      "errTooLarge": "Valeur trop grande",
+      "errInvalid": "Nombre invalide (max. 2 décimales)"
+    },
     "pricing": {
       "title": "Choisissez votre abonnement",
       "description": "Sélectionnez le nombre de véhicules pour votre flotte. Le paiement suit après l'ajout de vos véhicules et chauffeurs.",
