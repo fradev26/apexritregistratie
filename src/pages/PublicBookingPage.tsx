@@ -91,6 +91,35 @@ export default function PublicBookingPage() {
     return tokensToCssVars(tokens);
   }, [branding]);
 
+  // Mirror branding tokens to <html> so portaled popovers (Mapbox autocomplete
+  // dropdown, dialogs) inherit the correct theme — they render outside the
+  // <main> wrapper. Also strips any host `dark` class so a tenant's light
+  // brand isn't darkened by the user's OS preference.
+  useEffect(() => {
+    if (!accentStyle) return;
+    const root = document.documentElement;
+    const prevDark = root.classList.contains("dark");
+    const prevValues: Record<string, string> = {};
+    const entries = Object.entries(accentStyle) as [string, string][];
+    for (const [k, v] of entries) {
+      if (k === "colorScheme") {
+        prevValues[k] = root.style.colorScheme;
+        root.style.colorScheme = String(v);
+      } else if (k.startsWith("--")) {
+        prevValues[k] = root.style.getPropertyValue(k);
+        root.style.setProperty(k, String(v));
+      }
+    }
+    root.classList.remove("dark");
+    return () => {
+      for (const [k, v] of Object.entries(prevValues)) {
+        if (k === "colorScheme") root.style.colorScheme = v;
+        else root.style.setProperty(k, v);
+      }
+      if (prevDark) root.classList.add("dark");
+    };
+  }, [accentStyle]);
+
   return (
     <main
       className="min-h-screen w-full bg-background text-foreground flex items-start justify-center p-4 sm:p-8"
