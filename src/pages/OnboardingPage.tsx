@@ -12,6 +12,9 @@ import WhatHappensWhenSection from "@/components/onboarding/WhatHappensWhenSecti
 import ResponsibilitySection from "@/components/onboarding/ResponsibilitySection";
 import ManagerWorkflowSection from "@/components/onboarding/ManagerWorkflowSection";
 import DriverAppSection from "@/components/onboarding/DriverAppSection";
+import DispatchSection from "@/components/onboarding/DispatchSection";
+import BillingPeppolSection from "@/components/onboarding/BillingPeppolSection";
+import AuditLogSection from "@/components/onboarding/AuditLogSection";
 import StepsSection from "@/components/onboarding/StepsSection";
 import TestimonialsSection from "@/components/onboarding/TestimonialsSection";
 import WhyApexSection from "@/components/onboarding/WhyApexSection";
@@ -71,8 +74,8 @@ const OnboardingPage = () => {
     <div ref={pageRef} className="min-h-screen bg-background">
       {/* SEO Meta Tags - Optimized for "chiron taxi software" */}
       <PageSEO
-        title="Chiron Taxi Software België | Automatische Ritregistratie - APEX Tracker"
-        description="Chiron taxi software voor Belgische taxibedrijven. Automatische ritregistratie, 100% compliant met Chiron wetgeving. 7 dagen gratis uitproberen. Voorkom boetes tot €10.000."
+        title="Chiron-ready taxiplatform met dispatch en Peppol-facturatie | APEX Tracker"
+        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. 7 dagen gratis."
         canonical="/"
         type="website"
       />
