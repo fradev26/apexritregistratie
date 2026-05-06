@@ -161,7 +161,16 @@ const OnboardingPage = () => {
         
         {/* 9. Technical Transparency - Chiron explainer */}
         <ChironExplainerSection />
-        
+
+        {/* 9b. Dispatch & operations */}
+        <DispatchSection />
+
+        {/* 9c. Billing & Peppol */}
+        <BillingPeppolSection />
+
+        {/* 9d. Audit log */}
+        <AuditLogSection />
+
         {/* 10. What happens when... scenarios */}
         <WhatHappensWhenSection />
         
