@@ -27,26 +27,35 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
           </div>
         </div>
 
-        {/* Main headline - SEO optimized for "Chiron taxi software" */}
+        {/* Main headline */}
         <div className="space-y-3 md:space-y-4">
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-            {t('hero.seoHeadline', 'Chiron Taxi Software')}{" "}
-            <span className="text-primary">{t('hero.seoHeadlineSub', 'voor Belgische Taxibedrijven')}</span>
+            {t('hero.seoHeadline')}{" "}
+            <span className="text-primary">{t('hero.seoHeadlineSub')}</span>
           </h1>
-          {/* SEO-optimized intro paragraph - informative first */}
           <p className="text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            {t('hero.seoSubtext', 'Chiron taxi software voor Belgische taxibedrijven. APEX Tracker automatiseert uw wettelijk verplichte Chiron-registratie volledig. Elke rit wordt real-time doorgestuurd naar het Vlaamse overheidsportaal. Geen handwerk, geen fouten, geen stress bij controles.')}
+            {t('hero.seoSubtext')}
           </p>
         </div>
 
+        {/* Benefit bullets */}
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3 max-w-2xl mx-auto text-left pt-2">
+          {(['chiron', 'peppol', 'offline', 'audit'] as const).map((key) => (
+            <li key={key} className="flex items-start gap-2 text-sm md:text-base text-muted-foreground">
+              <span className="text-primary mt-0.5">✓</span>
+              <span>{t(`hero.benefitBullets.${key}`)}</span>
+            </li>
+          ))}
+        </ul>
+
         {/* Primary CTA */}
         <div className="flex justify-center pt-2 md:pt-4">
-          <Button 
-            size="lg" 
+          <Button
+            size="lg"
             onClick={onScrollToForm}
             className="w-full sm:w-auto text-base md:text-lg px-6 md:px-8 py-5 md:py-6 gap-2"
           >
-            {t('hero.ctaPrimary', 'Maak uw registratie inspectie-proof')}
+            {t('hero.ctaPrimary')}
             <ArrowRight className="w-5 h-5" />
           </Button>
         </div>

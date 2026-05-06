@@ -168,16 +168,22 @@
     }
   },
   "hero": {
-    "tagline": "Automatic Chiron trip registration",
-    "targetAudience": "For business owners, planners and fleet managers",
-    "headline1": "Trip registration is mandatory.",
-    "headline2": "Inspection fines are avoidable.",
-    "seoHeadline": "Chiron Taxi Software",
-    "seoHeadlineSub": "for Belgian Taxi Companies",
-    "subtext": "APEX Tracker automates your legal Chiron registration. No manual work, no errors, no stress during inspections.",
-    "seoSubtext": "Chiron taxi software for Belgian taxi companies. APEX Tracker fully automates your legally required Chiron registration. Every trip is transmitted in real-time to the Flemish government portal. No manual work, no errors, no stress during inspections.",
-    "ctaPrimary": "Make your registration inspection-proof",
+    "tagline": "Chiron-ready taxi platform",
+    "targetAudience": "For business owners, dispatchers and fleet managers",
+    "headline1": "The complete Chiron platform",
+    "headline2": "for Belgian taxi companies",
+    "seoHeadline": "The complete Chiron platform",
+    "seoHeadlineSub": "for Belgian taxi companies",
+    "subtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, automatic Peppol invoicing and an offline driver app — all in one audit-proof system.",
+    "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing via Stripe and an offline driver app. One audit-proof system for Belgian taxi companies.",
+    "ctaPrimary": "Start your free trial",
     "ctaSecondary": "0468 35 06 40",
+    "benefitBullets": {
+      "chiron": "Every trip automatically to Chiron",
+      "peppol": "Peppol invoicing via Stripe",
+      "offline": "Works offline, syncs automatically",
+      "audit": "Audit log per trip — inspection-ready"
+    },
     "warning": {
       "prefix": "Warning:",
       "content": "Without correct registration: €250-€500 per trip, possible suspension of your license."
@@ -210,43 +216,43 @@
     "screenshotAlt": "APEX Tracker Manager Dashboard",
     "features": {
       "realtime": {
-        "title": "Real-time overview",
-        "description": "See all trips live, including status"
+        "title": "Real-time trip overview",
+        "description": "Live status, error detection and Chiron messages per trip"
       },
       "personnel": {
-        "title": "Personnel management",
-        "description": "Add drivers, assign vehicles"
+        "title": "Personnel & fleet management",
+        "description": "Manage drivers and assign vehicles"
       },
       "audit": {
-        "title": "Audit-ready export",
-        "description": "Download trip list for inspections"
+        "title": "Audit export",
+        "description": "PDF trip list ready for inspectors"
       },
       "alerts": {
-        "title": "Alerts & notifications",
-        "description": "Get notified about forgotten stops"
+        "title": "Dispatch & customer CRM",
+        "description": "Live trip management and customer database with billing"
       },
       "revenue": {
-        "title": "Revenue reporting",
-        "description": "Daily and weekly insights"
+        "title": "Branded customer booking",
+        "description": "Own booking page per company via /book/{slug}"
       },
       "documents": {
         "title": "Document management",
-        "description": "Automatic expiry notifications"
+        "description": "Expiry alerts for licenses and inspections"
       }
     }
   },
   "driverApp": {
     "badge": "Driver App",
-    "title": "Simple for your drivers",
-    "description": "The driver app is deliberately minimalist. Your drivers only need to tap. We do the rest.",
+    "title": "One app for your drivers. Everything automatic.",
+    "description": "The driver app combines an online toggle, personal trip list and the shared pool. One tap starts the trip — GPS, distance, time and Chiron messages are processed automatically.",
     "button": "View Driver App",
     "screenshotAlt": "APEX Tracker Driver App",
-    "reassurance": "Your drivers only need to tap. We do the rest.",
+    "reassurance": "One tap starts the trip. GPS, distance and Chiron messages run automatically.",
     "features": {
-      "oneButton": "Large START/STOP button",
-      "offline": "Works fully offline",
-      "gps": "Automatic GPS tracking",
-      "noTraining": "No training needed"
+      "oneButton": "Online toggle + trip list",
+      "offline": "Works offline, syncs automatically",
+      "gps": "Continuous GPS tracking",
+      "noTraining": "Inspection mode for officers"
     }
   },
   "caseStudy": {
@@ -274,19 +280,22 @@
       "support": "Support",
       "offline": "Offline mode",
       "driverApp": "Driver app",
-      "startPrice": "Starting price"
+      "startPrice": "Starting price",
+      "billing": "Belgian invoicing"
     },
     "comparison": {
       "perDriver": "Per driver",
       "perVehicle": "Per vehicle",
       "registrationOnly": "Registration only",
-      "fullDashboard": "Full management",
+      "fullDashboard": "Dispatch + CRM + compliance",
       "basicSupport": "Basic support",
       "belgianSupport": "Belgian support",
       "noOffline": "Not available",
       "fullOffline": "Full offline",
       "complex": "Complex",
-      "simple": "1 button interface"
+      "simple": "Online toggle + trip list",
+      "noBilling": "Not supported",
+      "peppolNative": "Peppol via Stripe (native)"
     },
     "note": "* Comparison with common alternatives in the Flemish market"
   },
@@ -416,23 +425,64 @@
     ]
   },
   "solution": {
-    "badge": "The solution",
-    "title": "APEX Tracker solves all of this",
-    "subtitle": "A platform that registers trips automatically, in real-time and error-free with Chiron. Without you or your drivers having to do anything.",
+    "badge": "The platform",
+    "title": "Compliance, dispatch and invoicing in one platform",
+    "subtitle": "APEX Tracker bundles everything a Belgian taxi company needs: real-time Chiron registration, live dispatch, Peppol invoicing and an offline driver app — with an audit log per trip.",
     "pillars": [
       {
-        "title": "Automatic trip registration",
-        "description": "Every trip is transmitted directly and in real-time to Chiron. No manual work, no errors."
+        "title": "Real-time Chiron registration",
+        "description": "Departure and arrival messages reach the Flemish portal within seconds, with automatic retry and idempotency."
       },
       {
-        "title": "Offline mode",
-        "description": "No internet connection? No problem. Trips are stored locally and automatically synchronized."
+        "title": "Live dispatch & customer CRM",
+        "description": "Assign trips, manage a customer database and see every trip live on the manager dashboard."
       },
       {
-        "title": "Central dashboard",
-        "description": "All vehicles, drivers and trips in one place. Complete overview, always and everywhere."
+        "title": "Peppol invoicing via Stripe",
+        "description": "Mandatory billing details (VAT + Peppol ID) at subscription, automatically synced with Stripe."
+      },
+      {
+        "title": "Offline-first driver app",
+        "description": "Trips start and stop even without a network. GPS, time and Chiron messages sync as soon as you are back online."
+      },
+      {
+        "title": "Audit-ready logging",
+        "description": "Every API call to Chiron is immutably logged. Show inspectors exactly what was sent, when and how."
       }
     ]
+  },
+  "dispatch": {
+    "badge": "Dispatch & operations",
+    "title": "Full overview. Full control.",
+    "subtitle": "Hybrid dispatch table with live panel, smart driver suggestions and a customer database with billing integration.",
+    "features": {
+      "liveStatus": "Live status per driver (online / offline / on trip)",
+      "smartSuggest": "Smart-suggest: automatically link the nearest driver",
+      "crm": "Customer CRM with contract, invoice and archive management",
+      "createRide": "Manager creates trips, drivers self-book via FAB quick-book"
+    },
+    "cta": "View dispatch dashboard"
+  },
+  "billingPeppol": {
+    "badge": "Belgian invoicing",
+    "title": "Ready for Peppol. Ready for your accountant.",
+    "subtitle": "When choosing a subscription (also during the free trial) we collect all billing details as a mandatory step. Stripe handles invoices, VAT validation and automatic billing.",
+    "features": {
+      "mandatory": "Mandatory billing details before checkout",
+      "vat": "VAT validation per country (BE / NL / FR / LU…)",
+      "peppolId": "Peppol ID (0208:<KBO>) sent automatically",
+      "stripeInvoices": "Invoices via Stripe — compliant with e-invoicing 2026"
+    }
+  },
+  "auditLog": {
+    "badge": "Audit-ready",
+    "title": "Every trip. Every message. Immutably logged.",
+    "subtitle": "For every Chiron call (departure and arrival) we keep the exact payload, response, timestamp and error code. During an inspection you show exactly what was actually sent.",
+    "events": {
+      "departure": "Departure sent",
+      "arrival": "Arrival sent",
+      "export": "Audit export available"
+    }
   },
   "benefits": {
     "title": "Why taxi companies choose APEX Tracker",
@@ -1943,15 +1993,19 @@
   },
   "trustBadges": {
     "belgian": "Belgian company",
-    "belgianDesc": "Established and registered in Belgium",
+    "belgianDesc": "Frades BV, Ghent — established and registered in Belgium",
     "gdpr": "GDPR Compliant",
     "gdprDesc": "Full compliance with European privacy legislation",
     "encryption": "AES-256 Encryption",
     "encryptionDesc": "Bank-grade encryption for all your data",
     "uptime": "99.5% Uptime SLA",
-    "uptimeDesc": "Guaranteed availability with service credit for underperformance",
-    "chiron": "Chiron API",
-    "chironDesc": "Certified integration with the Flemish Chiron API"
+    "uptimeDesc": "Guaranteed availability with service credit",
+    "chiron": "Chiron real-time",
+    "chironDesc": "Certified integration with the Flemish Chiron API",
+    "peppol": "Peppol-ready",
+    "peppolDesc": "Compliant with Belgian e-invoicing 2026 via Stripe",
+    "audit": "Audit log",
+    "auditDesc": "Immutable logging of every Chiron call"
   },
   "socialProof": {
     "liveStats": {

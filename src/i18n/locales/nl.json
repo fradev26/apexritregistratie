@@ -168,16 +168,22 @@
     }
   },
   "hero": {
-    "tagline": "Automatische Chiron ritregistratie",
-    "targetAudience": "Voor zaakvoerders, planners en fleet managers",
-    "headline1": "Ritregistratie is verplicht.",
-    "headline2": "Inspectie-boetes zijn vermijdbaar.",
-    "seoHeadline": "Chiron Taxi Software",
-    "seoHeadlineSub": "voor Belgische Taxibedrijven",
-    "subtext": "APEX Tracker automatiseert uw wettelijke Chiron-registratie. Geen handwerk, geen fouten, geen stress bij controles.",
-    "seoSubtext": "Chiron taxi software voor Belgische taxibedrijven. APEX Tracker automatiseert uw wettelijk verplichte Chiron-registratie volledig. Elke rit wordt real-time doorgestuurd naar het Vlaamse overheidsportaal. Geen handwerk, geen fouten, geen stress bij controles.",
-    "ctaPrimary": "Maak uw registratie inspectie-proof",
+    "tagline": "Chiron-ready taxiplatform",
+    "targetAudience": "Voor zaakvoerders, dispatchers en fleet managers",
+    "headline1": "Het complete Chiron-platform",
+    "headline2": "voor Belgische taxibedrijven",
+    "seoHeadline": "Het complete Chiron-platform",
+    "seoHeadlineSub": "voor Belgische taxibedrijven",
+    "subtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, automatische Peppol-facturatie en een offline chauffeur-app — alles in één audit-proof systeem.",
+    "seoSubtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, Peppol-conforme facturatie via Stripe en een offline chauffeur-app. Eén audit-proof systeem voor Belgische taxibedrijven.",
+    "ctaPrimary": "Start uw gratis proefperiode",
     "ctaSecondary": "0468 35 06 40",
+    "benefitBullets": {
+      "chiron": "Elke rit automatisch naar Chiron",
+      "peppol": "Peppol-facturatie via Stripe",
+      "offline": "Werkt offline, synct automatisch",
+      "audit": "Audit log per rit — inspectie-klaar"
+    },
     "warning": {
       "prefix": "Let op:",
       "content": "Zonder correcte registratie: €250-€500 per rit, mogelijke schorsing van uw vergunning."
@@ -210,43 +216,43 @@
     "screenshotAlt": "APEX Tracker Manager Dashboard",
     "features": {
       "realtime": {
-        "title": "Real-time overzicht",
-        "description": "Zie alle ritten live, inclusief status"
+        "title": "Real-time rittenoverzicht",
+        "description": "Live status, foutdetectie en Chiron-meldingen per rit"
       },
       "personnel": {
-        "title": "Personeelsbeheer",
-        "description": "Voeg chauffeurs toe, wijs voertuigen toe"
+        "title": "Personeels- en vlootbeheer",
+        "description": "Beheer chauffeurs en wijs voertuigen toe"
       },
       "audit": {
-        "title": "Audit-ready export",
-        "description": "Download rittenlijst voor inspecties"
+        "title": "Audit-export",
+        "description": "PDF-rittenlijst klaar voor controleurs"
       },
       "alerts": {
-        "title": "Alerts & notificaties",
-        "description": "Krijg melding bij vergeten stops"
+        "title": "Dispatch & klanten-CRM",
+        "description": "Live ritbeheer en klantenbestand met facturatie"
       },
       "revenue": {
-        "title": "Omzetrapportage",
-        "description": "Dagelijkse en wekelijkse inzichten"
+        "title": "Branded klantenboeking",
+        "description": "Eigen boekingspagina per bedrijf via /book/{slug}"
       },
       "documents": {
         "title": "Documentbeheer",
-        "description": "Verloopmeldingen automatisch"
+        "description": "Verloopmeldingen voor vergunningen en keuringen"
       }
     }
   },
   "driverApp": {
     "badge": "Chauffeur App",
-    "title": "Simpel voor uw chauffeurs",
-    "description": "De chauffeur app is bewust minimalistisch. Uw chauffeurs hoeven alleen te tikken. Wij doen de rest.",
+    "title": "Eén app voor uw chauffeurs. Alles automatisch.",
+    "description": "De driver-app combineert online-toggle, persoonlijke ritlijst en de gemeenschappelijke pool. Eén tap start de rit — GPS, afstand, tijd en Chiron-meldingen worden automatisch verwerkt.",
     "button": "Bekijk Driver App",
     "screenshotAlt": "APEX Tracker Driver App",
-    "reassurance": "Uw chauffeurs hoeven alleen te tikken. Wij doen de rest.",
+    "reassurance": "Eén tap start de rit. GPS, afstand en Chiron-meldingen lopen automatisch.",
     "features": {
-      "oneButton": "Grote START/STOP knop",
-      "offline": "Werkt volledig offline",
-      "gps": "Automatische GPS tracking",
-      "noTraining": "Geen training nodig"
+      "oneButton": "Online-toggle + ritlijst",
+      "offline": "Werkt offline, synct automatisch",
+      "gps": "Continue GPS-tracking",
+      "noTraining": "Inspectie-modus voor controleurs"
     }
   },
   "caseStudy": {
@@ -274,19 +280,22 @@
       "support": "Support",
       "offline": "Offline modus",
       "driverApp": "Chauffeur app",
-      "startPrice": "Startprijs"
+      "startPrice": "Startprijs",
+      "billing": "Belgische facturatie"
     },
     "comparison": {
       "perDriver": "Per chauffeur",
       "perVehicle": "Per voertuig",
       "registrationOnly": "Alleen registratie",
-      "fullDashboard": "Volledig beheer",
+      "fullDashboard": "Dispatch + CRM + compliance",
       "basicSupport": "Basis support",
       "belgianSupport": "Belgische support",
       "noOffline": "Niet beschikbaar",
       "fullOffline": "Volledige offline",
       "complex": "Complex",
-      "simple": "1 knop interface"
+      "simple": "Online-toggle + ritlijst",
+      "noBilling": "Niet ondersteund",
+      "peppolNative": "Peppol via Stripe (native)"
     },
     "note": "* Vergelijking met gangbare alternatieven in de Vlaamse markt"
   },
@@ -416,23 +425,64 @@
     ]
   },
   "solution": {
-    "badge": "De oplossing",
-    "title": "APEX Tracker lost dit allemaal op",
-    "subtitle": "Een platform dat ritten automatisch, real-time en foutloos registreert bij Chiron. Zonder dat u of uw chauffeurs er iets voor hoeven te doen.",
+    "badge": "Het platform",
+    "title": "Compliance, dispatch en facturatie in één platform",
+    "subtitle": "APEX Tracker bundelt alles wat een Belgisch taxibedrijf nodig heeft: real-time Chiron-registratie, live dispatch, Peppol-facturatie en een offline chauffeur-app — met audit log per rit.",
     "pillars": [
       {
-        "title": "Automatische ritregistratie",
-        "description": "Elke rit wordt direct en real-time doorgestuurd naar Chiron. Geen handwerk, geen fouten."
+        "title": "Real-time Chiron-registratie",
+        "description": "Vertrek- en aankomstmeldingen binnen seconden bij het Vlaamse portaal, met automatische retry en idempotency."
       },
       {
-        "title": "Offline-modus",
-        "description": "Geen internetverbinding? Geen probleem. Ritten worden lokaal opgeslagen en automatisch gesynchroniseerd."
+        "title": "Live dispatch & klantenbeheer",
+        "description": "Wijs ritten toe, beheer een klantenbestand en zie elke rit live op het manager-dashboard."
       },
       {
-        "title": "Centraal dashboard",
-        "description": "Alle voertuigen, chauffeurs en ritten op één plek. Volledig overzicht, altijd en overal."
+        "title": "Peppol-facturatie via Stripe",
+        "description": "Verplichte facturatiegegevens (BTW + Peppol-ID) bij abonnement, automatisch gesynchroniseerd met Stripe."
+      },
+      {
+        "title": "Offline-first chauffeur-app",
+        "description": "Ritten starten en stoppen ook zonder netwerk. GPS, tijd en Chiron-meldingen syncen zodra online."
+      },
+      {
+        "title": "Audit-ready logging",
+        "description": "Elke API-call naar Chiron wordt onveranderlijk gelogd. Toon controleurs exact wat, wanneer, hoe is verstuurd."
       }
     ]
+  },
+  "dispatch": {
+    "badge": "Dispatch & operations",
+    "title": "Volledig overzicht. Volledige controle.",
+    "subtitle": "Hybride dispatch-tabel met live panel, slimme chauffeur-suggesties en een klantenbestand met facturatie-koppeling.",
+    "features": {
+      "liveStatus": "Live status per chauffeur (online / offline / op rit)",
+      "smartSuggest": "Smart-suggest: koppel automatisch de dichtstbijzijnde chauffeur",
+      "crm": "Klanten-CRM met contract-, factuur- en archiefbeheer",
+      "createRide": "Manager creëert ritten, drivers boeken via FAB quick-book"
+    },
+    "cta": "Bekijk dispatch dashboard"
+  },
+  "billingPeppol": {
+    "badge": "Belgische facturatie",
+    "title": "Klaar voor Peppol. Klaar voor uw boekhouder.",
+    "subtitle": "Bij het kiezen van een abonnement (ook tijdens de gratis proefperiode) verzamelen we verplicht alle facturatiegegevens. Stripe handelt facturen, BTW-validatie en automatische incasso af.",
+    "features": {
+      "mandatory": "Verplichte facturatiegegevens vóór checkout",
+      "vat": "BTW-validatie per land (BE / NL / FR / LU…)",
+      "peppolId": "Peppol-ID (0208:<KBO>) automatisch meegestuurd",
+      "stripeInvoices": "Facturen via Stripe — conform e-invoicing 2026"
+    }
+  },
+  "auditLog": {
+    "badge": "Audit-ready",
+    "title": "Elke rit. Elke melding. Onveranderlijk gelogd.",
+    "subtitle": "Voor elke Chiron-call (vertrek én aankomst) bewaren we de exacte payload, response, timestamp en foutcode. Bij een controle laat u zien wat er werkelijk verstuurd is.",
+    "events": {
+      "departure": "Vertrek verstuurd",
+      "arrival": "Aankomst verstuurd",
+      "export": "Audit-export beschikbaar"
+    }
   },
   "benefits": {
     "title": "Waarom taxibedrijven kiezen voor APEX Tracker",
@@ -1943,15 +1993,19 @@
   },
   "trustBadges": {
     "belgian": "Belgisch bedrijf",
-    "belgianDesc": "Gevestigd en geregistreerd in België",
+    "belgianDesc": "Frades BV, Gent — gevestigd en geregistreerd in België",
     "gdpr": "GDPR Compliant",
     "gdprDesc": "Volledige naleving van de Europese privacywetgeving",
     "encryption": "AES-256 Encryptie",
     "encryptionDesc": "Bankwaardige encryptie voor al uw gegevens",
     "uptime": "99,5% Uptime SLA",
-    "uptimeDesc": "Gegarandeerde beschikbaarheid met servicekrediet bij onderprestatie",
-    "chiron": "Chiron API",
-    "chironDesc": "Gecertificeerde integratie met de Vlaamse Chiron API"
+    "uptimeDesc": "Gegarandeerde beschikbaarheid met servicekrediet",
+    "chiron": "Chiron real-time",
+    "chironDesc": "Gecertificeerde integratie met de Vlaamse Chiron API",
+    "peppol": "Peppol-ready",
+    "peppolDesc": "Conform Belgische e-invoicing 2026 via Stripe",
+    "audit": "Audit log",
+    "auditDesc": "Onveranderlijke logging van elke Chiron-call"
   },
   "socialProof": {
     "liveStats": {

@@ -9,21 +9,21 @@ const DriverAppSection = () => {
   const { t } = useTranslation();
 
   const features = [
-    { 
-      icon: Play, 
-      text: t('driverApp.features.oneButton', 'Grote START/STOP knop')
+    {
+      icon: Play,
+      text: t('driverApp.features.oneButton')
     },
-    { 
-      icon: Wifi, 
-      text: t('driverApp.features.offline', 'Werkt volledig offline')
+    {
+      icon: Wifi,
+      text: t('driverApp.features.offline')
     },
-    { 
-      icon: MapPin, 
-      text: t('driverApp.features.gps', 'Automatische GPS tracking')
+    {
+      icon: MapPin,
+      text: t('driverApp.features.gps')
     },
-    { 
-      icon: CheckCircle, 
-      text: t('driverApp.features.noTraining', 'Geen training nodig')
+    {
+      icon: CheckCircle,
+      text: t('driverApp.features.noTraining')
     },
   ];
 

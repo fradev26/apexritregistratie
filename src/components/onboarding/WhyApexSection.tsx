@@ -6,40 +6,40 @@ const WhyApexSection = () => {
   const { t } = useTranslation();
 
   const comparisonItems = [
-    { 
-      feature: t('whyApex.features.pricing', 'Prijsmodel'),
-      others: t('whyApex.comparison.perDriver', 'Per chauffeur'),
-      apex: t('whyApex.comparison.perVehicle', 'Per voertuig'),
+    {
+      feature: t('whyApex.features.pricing'),
+      others: t('whyApex.comparison.perDriver'),
+      apex: t('whyApex.comparison.perVehicle'),
       apexBetter: true
     },
-    { 
-      feature: t('whyApex.features.dashboard', 'Dashboard'),
-      others: t('whyApex.comparison.registrationOnly', 'Alleen registratie'),
-      apex: t('whyApex.comparison.fullDashboard', 'Volledig beheer'),
+    {
+      feature: t('whyApex.features.dashboard'),
+      others: t('whyApex.comparison.registrationOnly'),
+      apex: t('whyApex.comparison.fullDashboard'),
       apexBetter: true
     },
-    { 
-      feature: t('whyApex.features.support', 'Support'),
-      others: t('whyApex.comparison.basicSupport', 'Basis support'),
-      apex: t('whyApex.comparison.belgianSupport', 'Belgische support'),
+    {
+      feature: t('whyApex.features.billing'),
+      others: t('whyApex.comparison.noBilling'),
+      apex: t('whyApex.comparison.peppolNative'),
       apexBetter: true
     },
-    { 
-      feature: t('whyApex.features.offline', 'Offline modus'),
-      others: t('whyApex.comparison.noOffline', 'Niet beschikbaar'),
-      apex: t('whyApex.comparison.fullOffline', 'Volledige offline'),
+    {
+      feature: t('whyApex.features.support'),
+      others: t('whyApex.comparison.basicSupport'),
+      apex: t('whyApex.comparison.belgianSupport'),
       apexBetter: true
     },
-    { 
-      feature: t('whyApex.features.driverApp', 'Chauffeur app'),
-      others: t('whyApex.comparison.complex', 'Complex'),
-      apex: t('whyApex.comparison.simple', '1 knop interface'),
+    {
+      feature: t('whyApex.features.offline'),
+      others: t('whyApex.comparison.noOffline'),
+      apex: t('whyApex.comparison.fullOffline'),
       apexBetter: true
     },
-    { 
-      feature: t('whyApex.features.startPrice', 'Startprijs'),
-      others: "€40+/chauffeur",
-      apex: "€39,95/voertuig",
+    {
+      feature: t('whyApex.features.driverApp'),
+      others: t('whyApex.comparison.complex'),
+      apex: t('whyApex.comparison.simple'),
       apexBetter: true
     },
   ];

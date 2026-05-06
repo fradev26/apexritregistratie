@@ -1,15 +1,15 @@
-import { CheckCircle2, Radio, WifiOff, LayoutDashboard } from "lucide-react";
+import { CheckCircle2, Radio, Headphones, Receipt, WifiOff, FileCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-const pillarIcons = [Radio, WifiOff, LayoutDashboard];
+const pillarIcons = [Radio, Headphones, Receipt, WifiOff, FileCheck];
 
 const SolutionSection = () => {
   const { t } = useTranslation();
 
   const pillarsData = t('solution.pillars', { returnObjects: true }) as Array<{ title: string; description: string }>;
-  
+
   const pillars = pillarsData.map((pillar, index) => ({
-    icon: pillarIcons[index],
+    icon: pillarIcons[index] ?? CheckCircle2,
     title: pillar.title,
     description: pillar.description
   }));
@@ -17,7 +17,6 @@ const SolutionSection = () => {
   return (
     <section className="px-6 py-24">
       <div className="max-w-6xl mx-auto">
-        {/* Section header */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
             <CheckCircle2 className="w-4 h-4 text-primary" />
@@ -31,10 +30,9 @@ const SolutionSection = () => {
           </p>
         </div>
 
-        {/* Three pillars */}
-        <div className="grid md:grid-cols-3 gap-8 mt-16">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-16">
           {pillars.map((pillar, index) => (
-            <div 
+            <div
               key={index}
               className="relative p-8 bg-card rounded-2xl border border-border/50 hover:border-primary/30 transition-colors"
             >
