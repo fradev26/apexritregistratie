@@ -451,7 +451,39 @@
       }
     ]
   },
-  "benefits": {
+  "dispatch": {
+    "badge": "Dispatch & operations",
+    "title": "Volledig overzicht. Volledige controle.",
+    "subtitle": "Hybride dispatch-tabel met live panel, slimme chauffeur-suggesties en een klantenbestand met facturatie-koppeling.",
+    "features": {
+      "liveStatus": "Live status per chauffeur (online / offline / op rit)",
+      "smartSuggest": "Smart-suggest: koppel automatisch de dichtstbijzijnde chauffeur",
+      "crm": "Klanten-CRM met contract-, factuur- en archiefbeheer",
+      "createRide": "Manager creëert ritten, drivers boeken via FAB quick-book"
+    },
+    "cta": "Bekijk dispatch dashboard"
+  },
+  "billingPeppol": {
+    "badge": "Belgische facturatie",
+    "title": "Klaar voor Peppol. Klaar voor uw boekhouder.",
+    "subtitle": "Bij het kiezen van een abonnement (ook tijdens de gratis proefperiode) verzamelen we verplicht alle facturatiegegevens. Stripe handelt facturen, BTW-validatie en automatische incasso af.",
+    "features": {
+      "mandatory": "Verplichte facturatiegegevens vóór checkout",
+      "vat": "BTW-validatie per land (BE / NL / FR / LU…)",
+      "peppolId": "Peppol-ID (0208:<KBO>) automatisch meegestuurd",
+      "stripeInvoices": "Facturen via Stripe — conform e-invoicing 2026"
+    }
+  },
+  "auditLog": {
+    "badge": "Audit-ready",
+    "title": "Elke rit. Elke melding. Onveranderlijk gelogd.",
+    "subtitle": "Voor elke Chiron-call (vertrek én aankomst) bewaren we de exacte payload, response, timestamp en foutcode. Bij een controle laat u zien wat er werkelijk verstuurd is.",
+    "events": {
+      "departure": "Vertrek verstuurd",
+      "arrival": "Aankomst verstuurd",
+      "export": "Audit-export beschikbaar"
+    }
+  },
     "title": "Waarom taxibedrijven kiezen voor APEX Tracker",
     "subtitle": "Alles wat u nodig heeft voor foutloze ritregistratie",
     "items": [
