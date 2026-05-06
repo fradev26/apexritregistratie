@@ -1993,15 +1993,19 @@
   },
   "trustBadges": {
     "belgian": "Entreprise belge",
-    "belgianDesc": "Établie et enregistrée en Belgique",
+    "belgianDesc": "Frades BV, Gand — établie et enregistrée en Belgique",
     "gdpr": "Conforme RGPD",
     "gdprDesc": "Conformité totale avec la législation européenne sur la vie privée",
     "encryption": "Chiffrement AES-256",
     "encryptionDesc": "Chiffrement de niveau bancaire pour toutes vos données",
     "uptime": "SLA 99,5% Disponibilité",
-    "uptimeDesc": "Disponibilité garantie avec crédit de service en cas de sous-performance",
-    "chiron": "API Chiron",
-    "chironDesc": "Intégration certifiée avec l'API Chiron flamande"
+    "uptimeDesc": "Disponibilité garantie avec crédit de service",
+    "chiron": "Chiron temps réel",
+    "chironDesc": "Intégration certifiée avec l'API Chiron flamande",
+    "peppol": "Prêt pour Peppol",
+    "peppolDesc": "Conforme à l'e-invoicing belge 2026 via Stripe",
+    "audit": "Journal d'audit",
+    "auditDesc": "Journalisation immuable de chaque appel Chiron"
   },
   "socialProof": {
     "liveStats": {

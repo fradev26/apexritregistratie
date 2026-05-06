@@ -1993,15 +1993,19 @@
   },
   "trustBadges": {
     "belgian": "Belgian company",
-    "belgianDesc": "Established and registered in Belgium",
+    "belgianDesc": "Frades BV, Ghent — established and registered in Belgium",
     "gdpr": "GDPR Compliant",
     "gdprDesc": "Full compliance with European privacy legislation",
     "encryption": "AES-256 Encryption",
     "encryptionDesc": "Bank-grade encryption for all your data",
     "uptime": "99.5% Uptime SLA",
-    "uptimeDesc": "Guaranteed availability with service credit for underperformance",
-    "chiron": "Chiron API",
-    "chironDesc": "Certified integration with the Flemish Chiron API"
+    "uptimeDesc": "Guaranteed availability with service credit",
+    "chiron": "Chiron real-time",
+    "chironDesc": "Certified integration with the Flemish Chiron API",
+    "peppol": "Peppol-ready",
+    "peppolDesc": "Compliant with Belgian e-invoicing 2026 via Stripe",
+    "audit": "Audit log",
+    "auditDesc": "Immutable logging of every Chiron call"
   },
   "socialProof": {
     "liveStats": {
