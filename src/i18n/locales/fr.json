@@ -168,16 +168,22 @@
     }
   },
   "hero": {
-    "tagline": "Enregistrement automatique des trajets Chiron",
-    "targetAudience": "Pour les gérants, planificateurs et gestionnaires de flotte",
-    "headline1": "L'enregistrement des trajets est obligatoire.",
-    "headline2": "Les amendes d'inspection sont évitables.",
-    "seoHeadline": "Logiciel Taxi Chiron",
-    "seoHeadlineSub": "pour les Entreprises de Taxi Belges",
-    "subtext": "APEX Tracker automatise votre enregistrement Chiron légal. Pas de travail manuel, pas d'erreurs, pas de stress lors des contrôles.",
-    "seoSubtext": "Logiciel taxi Chiron pour les entreprises de taxi belges. APEX Tracker automatise entièrement votre enregistrement Chiron obligatoire. Chaque trajet est transmis en temps réel au portail gouvernemental flamand. Pas de travail manuel, pas d'erreurs, pas de stress lors des contrôles.",
-    "ctaPrimary": "Rendez votre enregistrement à l'épreuve des contrôles",
+    "tagline": "Plateforme taxi compatible Chiron",
+    "targetAudience": "Pour les gérants, dispatchers et gestionnaires de flotte",
+    "headline1": "La plateforme Chiron complète",
+    "headline2": "pour les entreprises de taxi belges",
+    "seoHeadline": "La plateforme Chiron complète",
+    "seoHeadlineSub": "pour les entreprises de taxi belges",
+    "subtext": "Enregistrement des trajets en temps réel vers le portail Chiron flamand, dispatching pour votre flotte, facturation Peppol automatique et application chauffeur hors ligne — le tout dans un seul système prêt pour l'audit.",
+    "seoSubtext": "Enregistrement Chiron temps réel, dispatching, facturation Peppol via Stripe et application chauffeur hors ligne. Un seul système prêt pour l'audit pour les entreprises de taxi belges.",
+    "ctaPrimary": "Commencez votre essai gratuit",
     "ctaSecondary": "0468 35 06 40",
+    "benefitBullets": {
+      "chiron": "Chaque trajet envoyé automatiquement à Chiron",
+      "peppol": "Facturation Peppol via Stripe",
+      "offline": "Fonctionne hors ligne, synchronisation automatique",
+      "audit": "Journal d'audit par trajet — prêt pour le contrôle"
+    },
     "warning": {
       "prefix": "Attention :",
       "content": "Sans enregistrement correct : 250€-500€ par trajet, suspension possible de votre licence."
@@ -210,43 +216,43 @@
     "screenshotAlt": "Tableau de bord APEX Tracker Manager",
     "features": {
       "realtime": {
-        "title": "Aperçu en temps réel",
-        "description": "Voyez tous les trajets en direct, statut inclus"
+        "title": "Aperçu des trajets en temps réel",
+        "description": "Statut en direct, détection d'erreurs et messages Chiron par trajet"
       },
       "personnel": {
-        "title": "Gestion du personnel",
-        "description": "Ajoutez des chauffeurs, affectez des véhicules"
+        "title": "Gestion du personnel et de la flotte",
+        "description": "Gérez les chauffeurs et affectez les véhicules"
       },
       "audit": {
-        "title": "Export prêt pour l'audit",
-        "description": "Téléchargez la liste des trajets pour les contrôles"
+        "title": "Export d'audit",
+        "description": "Liste de trajets PDF prête pour les contrôleurs"
       },
       "alerts": {
-        "title": "Alertes & notifications",
-        "description": "Soyez averti des arrêts oubliés"
+        "title": "Dispatch & CRM clients",
+        "description": "Gestion des trajets en direct et fichier client avec facturation"
       },
       "revenue": {
-        "title": "Rapports de revenus",
-        "description": "Insights quotidiens et hebdomadaires"
+        "title": "Réservation client personnalisée",
+        "description": "Page de réservation propre par entreprise via /book/{slug}"
       },
       "documents": {
         "title": "Gestion des documents",
-        "description": "Notifications d'expiration automatiques"
+        "description": "Alertes d'expiration des licences et contrôles techniques"
       }
     }
   },
   "driverApp": {
     "badge": "Application Chauffeur",
-    "title": "Simple pour vos chauffeurs",
-    "description": "L'application chauffeur est délibérément minimaliste. Vos chauffeurs n'ont qu'à appuyer. Nous faisons le reste.",
+    "title": "Une app pour vos chauffeurs. Tout est automatique.",
+    "description": "L'application chauffeur combine un interrupteur en ligne, une liste de trajets personnels et le pool partagé. Un tap démarre le trajet — GPS, distance, temps et messages Chiron sont traités automatiquement.",
     "button": "Voir l'Application Chauffeur",
     "screenshotAlt": "Application APEX Tracker Chauffeur",
-    "reassurance": "Vos chauffeurs n'ont qu'à appuyer. Nous faisons le reste.",
+    "reassurance": "Un tap démarre le trajet. GPS, distance et messages Chiron sont automatiques.",
     "features": {
-      "oneButton": "Grand bouton START/STOP",
-      "offline": "Fonctionne hors ligne",
-      "gps": "Suivi GPS automatique",
-      "noTraining": "Aucune formation nécessaire"
+      "oneButton": "Interrupteur en ligne + liste de trajets",
+      "offline": "Fonctionne hors ligne, synchronisation auto",
+      "gps": "Suivi GPS continu",
+      "noTraining": "Mode inspection pour les contrôleurs"
     }
   },
   "caseStudy": {
@@ -274,19 +280,22 @@
       "support": "Support",
       "offline": "Mode hors ligne",
       "driverApp": "App chauffeur",
-      "startPrice": "Prix de départ"
+      "startPrice": "Prix de départ",
+      "billing": "Facturation belge"
     },
     "comparison": {
       "perDriver": "Par chauffeur",
       "perVehicle": "Par véhicule",
       "registrationOnly": "Enregistrement seul",
-      "fullDashboard": "Gestion complète",
+      "fullDashboard": "Dispatch + CRM + conformité",
       "basicSupport": "Support basique",
       "belgianSupport": "Support belge",
       "noOffline": "Non disponible",
       "fullOffline": "Hors ligne complet",
       "complex": "Complexe",
-      "simple": "Interface 1 bouton"
+      "simple": "Interrupteur en ligne + liste",
+      "noBilling": "Non supporté",
+      "peppolNative": "Peppol via Stripe (natif)"
     },
     "note": "* Comparaison avec les alternatives courantes sur le marché flamand"
   },
@@ -416,23 +425,64 @@
     ]
   },
   "solution": {
-    "badge": "La solution",
-    "title": "APEX Tracker résout tout cela",
-    "subtitle": "Une plateforme qui enregistre les trajets automatiquement, en temps réel et sans erreur auprès de Chiron. Sans que vous ou vos chauffeurs n'ayez rien à faire.",
+    "badge": "La plateforme",
+    "title": "Conformité, dispatch et facturation dans une seule plateforme",
+    "subtitle": "APEX Tracker rassemble tout ce dont une entreprise de taxi belge a besoin : enregistrement Chiron en temps réel, dispatching en direct, facturation Peppol et application chauffeur hors ligne — avec un journal d'audit par trajet.",
     "pillars": [
       {
-        "title": "Enregistrement automatique des trajets",
-        "description": "Chaque trajet est transmis directement et en temps réel à Chiron. Pas de travail manuel, pas d'erreurs."
+        "title": "Enregistrement Chiron en temps réel",
+        "description": "Les messages de départ et d'arrivée atteignent le portail flamand en quelques secondes, avec retry automatique et idempotence."
       },
       {
-        "title": "Mode hors ligne",
-        "description": "Pas de connexion Internet ? Pas de problème. Les trajets sont stockés localement et synchronisés automatiquement."
+        "title": "Dispatch & CRM clients en direct",
+        "description": "Affectez les trajets, gérez un fichier client et voyez chaque trajet en direct sur le tableau de bord manager."
       },
       {
-        "title": "Tableau de bord central",
-        "description": "Tous les véhicules, chauffeurs et trajets en un seul endroit. Vue complète, toujours et partout."
+        "title": "Facturation Peppol via Stripe",
+        "description": "Données de facturation obligatoires (TVA + ID Peppol) à la souscription, automatiquement synchronisées avec Stripe."
+      },
+      {
+        "title": "App chauffeur hors ligne d'abord",
+        "description": "Les trajets démarrent et s'arrêtent même sans réseau. GPS, temps et messages Chiron se synchronisent dès que vous êtes en ligne."
+      },
+      {
+        "title": "Journalisation prête pour l'audit",
+        "description": "Chaque appel API à Chiron est journalisé de manière immuable. Montrez aux inspecteurs exactement ce qui a été envoyé, quand et comment."
       }
     ]
+  },
+  "dispatch": {
+    "badge": "Dispatch & opérations",
+    "title": "Aperçu complet. Contrôle complet.",
+    "subtitle": "Tableau de dispatch hybride avec panneau en direct, suggestions intelligentes de chauffeur et fichier client avec lien de facturation.",
+    "features": {
+      "liveStatus": "Statut en direct par chauffeur (en ligne / hors ligne / en trajet)",
+      "smartSuggest": "Smart-suggest : assignez automatiquement le chauffeur le plus proche",
+      "crm": "CRM clients avec gestion contrat, factures et archivage",
+      "createRide": "Le manager crée des trajets, les chauffeurs réservent via FAB quick-book"
+    },
+    "cta": "Voir le dashboard de dispatch"
+  },
+  "billingPeppol": {
+    "badge": "Facturation belge",
+    "title": "Prêt pour Peppol. Prêt pour votre comptable.",
+    "subtitle": "Lors du choix d'un abonnement (y compris pendant l'essai gratuit), nous collectons obligatoirement toutes les données de facturation. Stripe gère factures, validation TVA et prélèvement automatique.",
+    "features": {
+      "mandatory": "Données de facturation obligatoires avant le paiement",
+      "vat": "Validation TVA par pays (BE / NL / FR / LU…)",
+      "peppolId": "ID Peppol (0208:<KBO>) envoyé automatiquement",
+      "stripeInvoices": "Factures via Stripe — conformes à l'e-invoicing 2026"
+    }
+  },
+  "auditLog": {
+    "badge": "Prêt pour l'audit",
+    "title": "Chaque trajet. Chaque message. Journalisé de manière immuable.",
+    "subtitle": "Pour chaque appel Chiron (départ et arrivée), nous conservons le payload exact, la réponse, l'horodatage et le code d'erreur. Lors d'un contrôle, vous montrez exactement ce qui a été envoyé.",
+    "events": {
+      "departure": "Départ envoyé",
+      "arrival": "Arrivée envoyée",
+      "export": "Export d'audit disponible"
+    }
   },
   "benefits": {
     "title": "Pourquoi les entreprises de taxi choisissent APEX Tracker",
