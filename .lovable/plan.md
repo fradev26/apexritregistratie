@@ -1,155 +1,204 @@
-## Doel
+# Homepage Content & Copywriting Plan — APEX Tracker
 
-Maak facturatiegegevens verplicht **vóór** elke Stripe checkout/subscription start (ook bij trial), sla ze op per tenant, en synchroniseer ze naar Stripe Customer (incl. `address`, `tax_id`, `metadata`) zodat automatische facturatie + Peppol-ready data correct werken.
+## 1. Analyse huidige homepage
 
-## Huidige situatie
+De huidige `/` (`OnboardingPage.tsx`) is sterk Chiron-registratie gericht maar mist of misrepresenteert recente productupdates:
 
-- `SubscriptionTab.tsx` roept direct `create-checkout` aan zodra een plan + voertuigen gekozen zijn.
-- `companies` tabel heeft enkel `name`, `kbo_number`, `btw_number`, `contact_email`, `contact_phone`. Géén adres-, contact-naam- of Peppol-velden.
-- `create-checkout` edge function maakt/update een Stripe Customer met enkel `email`, `name`, en (als geldig) `tax_id_data`. Geen adres, geen contact name, geen Peppol metadata.
-- Geen aparte `billing_details` opslag → bron van waarheid versplinterd.
+| Sectie | Probleem |
+|---|---|
+| `HeroSection` | Headline "Chiron Taxi Software" focust enkel op registratie. Geen vermelding van dispatch, billing, Peppol, offline-first. |
+| `SolutionSection` | 3 pillars (Realtime / Offline / Dashboard) — verouderd. Dispatch + Klantenbeheer + Billing ontbreken. |
+| `ManagerWorkflowSection` | Bevat "Omzetrapportage" — strijdt met memory `minimalist-compliance-focus` (geen revenue tracking in UI). Mist Dispatch, Klanten CRM, Billing/Peppol, Branding. |
+| `DriverAppSection` | Spreekt over "Grote START/STOP knop" — verouderd. Huidige driver app is dispatch-UI met online toggle, ride pool, FAB quick-book, automatische GPS-distance. |
+| `ChironExplainerSection` | Klopt grotendeels, maar mist idempotency, audit log (`chiron_api_calls`), state machine. |
+| `WhyApexSection` | Vergelijkt op pricing/dashboard/offline. Mist Belgische billing/Peppol/Stripe als USP. |
+| `PricingSection` | Recent gefixt (per voertuig). OK, maar billing-flow uitleg ontbreekt. |
+| Trust messaging | Geen vermelding van Peppol e-facturatie, audit-ready logging, of state-machine betrouwbaarheid. |
 
-## Architectuur
+## 2. Nieuwe positionering
+
+**One-liner:**
+> APEX Tracker — het Chiron-ready taxicompliance & dispatch platform voor Belgische taxibedrijven.
+
+**Drie pijlers van de positionering:**
+1. **Compliance-core** — Chiron real-time, audit log, foutdetectie, Peppol e-facturatie.
+2. **Dispatch & operations** — live ritbeheer, klanten-CRM, vlootbeheer.
+3. **Offline-first chauffeur app** — werkt zonder netwerk, sync zodra online.
+
+## 3. Hero sectie (nieuw, boven de vouw)
+
+**Badge:** `Chiron-ready · Peppol-compatible · Belgisch`
+
+**Headline (NL):**
+> Het complete Chiron-platform voor Belgische taxibedrijven
+
+**Subheadline (NL):**
+> Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, automatische Peppol-facturatie en een offline chauffeur-app — alles in één audit-proof systeem.
+
+**Primary CTA:** `Start uw gratis proefperiode` (scroll naar formulier)
+**Secondary CTA:** `Bekijk hoe het werkt` (scroll naar Chiron explainer)
+
+**Benefit-bullets onder CTA (4×, met icon):**
+- ✓ Elke rit automatisch naar Chiron — geen handwerk
+- ✓ Peppol-conforme facturatie via Stripe
+- ✓ Werkt offline, synct automatisch
+- ✓ Audit log per rit — inspectie-klaar
+
+## 4. Nieuwe / aangepaste feature-secties
+
+Volgorde op `/`:
 
 ```text
-[Plan kiezen]
-      |
-      v
-[Billing Details Modal] --(zod validatie + BTW format check)--> required
-      |
-      v  upsert public.company_billing_details
-[Edge: create-checkout]
-      |--> validate billing_details bestaat & compleet (anders 400)
-      |--> stripe.customers.create/update met name, email, address, tax_id, metadata
-      |--> stripe.checkout.sessions.create (trial 7d)
-      v
-[Stripe Checkout] --webhook--> stripe-webhook bevestigt subscription
+Hero → TargetAudience → Problem → Solution (HERSCHREVEN, 5 pijlers)
+  → ChironAutomation (NIEUW – vervangt deel van ChironExplainer)
+  → DispatchSection (NIEUW)
+  → DriverAppSection (HERSCHREVEN)
+  → BillingPeppolSection (NIEUW)
+  → AuditLoggingSection (NIEUW – kleine band)
+  → ManagerWorkflow (HERSCHREVEN, Omzet vervangen)
+  → WhatHappensWhen → Responsibility → Steps
+  → Testimonials → WhyApex (UPDATED) → Pricing → FAQ → Form
 ```
 
-## 1. Database (migratie)
+### 4.1 Solution (5 pillars i.p.v. 3)
 
-Nieuwe tabel `public.company_billing_details` (1-op-1 met `companies`):
-
-| kolom | type | notes |
+| # | Title | Description |
 |---|---|---|
-| `company_id` | uuid PK, FK companies ON DELETE CASCADE | |
-| `company_name` | text NOT NULL | |
-| `vat_number` | text NULL | gevalideerd format |
-| `address_line1` | text NOT NULL | |
-| `address_line2` | text NULL | |
-| `postal_code` | text NOT NULL | |
-| `city` | text NOT NULL | |
-| `country` | text NOT NULL (ISO-2, default 'BE') | |
-| `billing_email` | text NOT NULL | |
-| `contact_name` | text NOT NULL | |
-| `peppol_id` | text NULL | optioneel (vb. `0208:<KBO>`) |
-| `stripe_customer_id` | text NULL | bron-koppeling |
-| `synced_to_stripe_at` | timestamptz NULL | |
-| `created_at` / `updated_at` | timestamptz | trigger `update_updated_at_column` |
+| 1 | Real-time Chiron-registratie | Vertrek- en aankomstmeldingen worden binnen seconden naar het Vlaamse portaal verstuurd, met automatische retry en idempotency. |
+| 2 | Live dispatch & klantenbeheer | Wijs ritten toe aan chauffeurs, beheer een klantenbestand en zie elke rit live op het dashboard. |
+| 3 | Peppol-facturatie via Stripe | Volledige facturatiegegevens (BTW, Peppol-ID) worden bij abonnement verzameld en automatisch gesynct met Stripe. |
+| 4 | Offline-first chauffeur app | Ritten starten en stoppen ook zonder netwerk. Zodra online, syncen GPS, tijdstempels en Chiron-meldingen automatisch. |
+| 5 | Audit-ready logging | Elke API-call naar Chiron wordt onveranderlijk gelogd. U toont controleurs exact wat er, wanneer, hoe verstuurd is. |
 
-**RLS**:
-- SELECT/INSERT/UPDATE: `get_user_company_id(auth.uid()) = company_id` OR `has_role(auth.uid(),'platform_admin')`.
-- Geen DELETE policy (cascade via companies).
+### 4.2 Dispatch sectie (NIEUW)
 
-Geen CHECK met `now()`; gewone NOT NULLs volstaan. Trigger voor `updated_at`.
+**Badge:** `Dispatch & operations`
+**Title:** Volledig overzicht. Volledige controle.
+**Body:** Hybride dispatch-tabel met live panel, slimme chauffeur-suggesties, klantenbestand met facturatie-koppeling, en archiveren van inactieve klanten.
+**Bullets:**
+- Live status per chauffeur (online/offline/op rit)
+- Smart-suggest: koppel automatisch de dichtstbijzijnde chauffeur
+- Klanten-CRM met contract-, factuur- en archiefbeheer
+- Manager kan ritten aanmaken, drivers kunnen via FAB quick-book
+**CTA:** `Bekijk dispatch dashboard` → `/manager`
 
-## 2. Validatie (frontend + backend)
+### 4.3 Driver App sectie (HERSCHREVEN)
 
-Zod-schema in `src/lib/billingDetails.ts` (gedeeld als type, gespiegeld in edge function):
+**Title:** Eén app voor uw chauffeurs. Alles automatisch.
+**Description:** De driver-app combineert online-toggle, persoonlijke ritlijst en de gemeenschappelijke pool. Eén tap start de rit, GPS volgt continu, distance en tijd worden automatisch berekend voor de afsluiting.
+**Bullets:**
+- Online-toggle voor beschikbaarheid
+- Mijn ritten + open pool van toegewezen ritten
+- Continue GPS-tracking, automatische afstandsberekening
+- Werkt offline — meldingen syncen automatisch
+- Inspectie-modus: toont volledige rithistorie + waybill voor controleurs
 
-- `company_name`: trim, 1–200 chars
-- `vat_number`: optioneel; indien aanwezig: regex per land (BE: `^BE0\d{9}$|^BE1\d{9}$`), default permissive `^[A-Z]{2}[A-Z0-9]{2,12}$`
-- `billing_email`: email
-- `contact_name`: 1–120 chars
-- `address_line1`, `postal_code`, `city`: non-empty
-- `country`: ISO-2, in EU-lijst (zacht), default 'BE'
-- `peppol_id`: optioneel, regex `^\d{4}:[A-Za-z0-9]+$`
+### 4.4 Billing & Peppol sectie (NIEUW)
 
-Backend (`create-checkout`) valideert exact hetzelfde schema en weigert (400) als data ontbreekt of ongeldig is. Geen subscription mag starten zonder geldige record.
+**Badge:** `Belgische facturatie`
+**Title:** Klaar voor Peppol. Klaar voor uw boekhouder.
+**Body:** Bij het kiezen van een abonnement (ook tijdens de gratis proefperiode) verzamelen we verplicht alle facturatiegegevens, inclusief BTW-nummer en Peppol-identifier. Stripe handelt facturen, BTW-validatie en automatische incasso af.
+**Bullets:**
+- Verplichte facturatiegegevens vóór checkout
+- BTW-validatie per land (BE/NL/FR/LU…)
+- Peppol-ID (`0208:<KBO>`) automatisch meegestuurd
+- Facturen via Stripe, conform Belgische e-invoicing 2026
 
-## 3. UI flow (`SubscriptionTab.tsx`)
+### 4.5 Audit-logging band (NIEUW, smal)
 
-Vervang directe `handleCheckout` met:
+**Title:** Elke rit. Elke melding. Onveranderlijk gelogd.
+**Body:** Voor elke Chiron-call (vertrek én aankomst) bewaren we de exacte payload, response, timestamp en foutcode in `chiron_api_calls`. Bij een controle laat u zien wat er werkelijk verstuurd is — geen "het systeem zegt".
+**Visual:** mini timeline met 3 events (Vertrek → Aankomst → Audit-export).
 
-1. Plan + voertuigen + cycle gekozen → klik "Start abonnement" / "Start gratis trial".
-2. `BillingDetailsDialog` opent altijd, met:
-   - Banner: *"Facturatiegegevens zijn vereist voor automatische facturatie, ook tijdens uw gratis proefperiode."*
-   - Prefill via `select * from company_billing_details where company_id=...` (of fallback uit `companies` voor `company_name`, `vat_number`, `billing_email = contact_email`).
-   - Compact 2-kolom formulier (Bedrijf | Adres | Contact | Peppol-collapsible).
-3. Submit → upsert `company_billing_details` → vervolgens `supabase.functions.invoke('create-checkout', ...)`.
-4. Bij Stripe-fout: rollback in edge function door géén `selected_plan_id` te muteren tot na succesvolle session-creatie (verplaats de `companies` update naar ná `stripe.checkout.sessions.create`). Frontend rollt UI-state terug.
+### 4.6 ManagerWorkflow herschreven
 
-Nieuw component: `src/components/manager/billing/BillingDetailsDialog.tsx` (shadcn Dialog + react-hook-form + zod).
+Vervang 6 features (Omzetrapportage weg, geen distance):
 
-## 4. Edge function `create-checkout` aanpassingen
+1. Real-time rittenoverzicht (live status, foutdetectie)
+2. Dispatch & klanten-CRM
+3. Personeels- en vlootbeheer
+4. Audit-export (PDF rittenlijst)
+5. Verlooptracking documenten (vergunningen, keuringen)
+6. Branded boeken via tenant-branding (`/book/{slug}`)
 
-- Lees `company_billing_details` via service role; als ontbreekt → return 400 `BILLING_DETAILS_REQUIRED`.
-- Valideer met zod (mirror van frontend).
-- Stripe customer create/update payload:
-  ```ts
-  {
-    email: billing.billing_email.toLowerCase(),
-    name: billing.company_name,
-    address: {
-      line1: billing.address_line1,
-      line2: billing.address_line2 ?? undefined,
-      postal_code: billing.postal_code,
-      city: billing.city,
-      country: billing.country,
-    },
-    metadata: {
-      company_id, tenant_id: company_id,
-      company_name: billing.company_name,
-      peppol_id: billing.peppol_id ?? '',
-      contact_name: billing.contact_name,
-    },
-  }
-  ```
-- Tax ID: alleen toevoegen als `vat_number` regex-OK; bij bestaande customer eerst `listTaxIds` → diff.
-- Subscription metadata: voeg `contact_name`, `peppol_id` toe.
-- Na succesvolle `checkout.sessions.create`: persist `stripe_customer_id` + `synced_to_stripe_at` in `company_billing_details`.
+## 5. Trust & compliance messaging
 
-## 5. Single source of truth & sync
+Vervang generieke trust-bar items met:
+- 🇧🇪 Belgisch — Frades BV, Gent
+- 🛡️ Chiron real-time — < 5 sec
+- 📑 Audit log — onveranderlijk
+- 🧾 Peppol-ready — 2026 compliant
+- 🔒 GDPR — encryptie at rest & in transit
+- ⚡ Offline-first — sync automatisch
 
-- `company_billing_details` is canoniek lokaal; Stripe Customer is de canoniek externe representatie.
-- Iedere mutatie van billing details (UI of edge) → herhaalt Stripe customer update binnen dezelfde edge call (nieuwe edge fn `sync-billing-to-stripe` voor edits buiten checkout flow).
-- `customer-portal` blijft beschikbaar voor klanten die zelf Stripe-side wijzigen; via webhook `customer.updated` (later iteratie) kan terug-sync gebeuren — buiten scope van deze plan, maar tabel ondersteunt het.
+## 6. Tone of voice
 
-## 6. Edge cases
+- Helder, professioneel, feitelijk. Geen "revolutionair", geen "AI-powered", geen emoji-overload.
+- Verifieerbare claims: getallen, conformiteit, processen.
+- Schrijf alsof de lezer een zaakvoerder is die boetes wil vermijden, niet een marketeer.
 
-- **Bestaande klant zonder billing data**: `SubscriptionTab` toont blocker-card "Vul facturatiegegevens aan" voor elke subscription-actie (checkout, plan change, customer-portal trigger).
-- **Legacy trial zonder data**: hook in `useSubscription` zet flag `requires_billing_completion = true` als `isTrialing && !billing_details_exists`. Banner top of dashboard met CTA.
-- **Stripe call faalt**: edge function returnt 5xx, frontend toont fout, geen DB-mutatie van `selected_plan_id`/`stripe_subscription_id`.
+## 7. Conversie-optimalisatie (CTA-structuur)
 
-## 7. Security & GDPR
+| Positie | CTA | Doel |
+|---|---|---|
+| Hero | "Start uw gratis proefperiode" | Primair |
+| Na Solution | "Bekijk hoe Chiron werkt" | Educatie |
+| Na Dispatch | "Bekijk manager dashboard" | Demo |
+| Na Pricing | "Start nu" + "Vraag demo aan" | Twee paden |
+| Footer-form | "Maak uw account aan" | Conversie |
 
-- RLS strikt per tenant.
-- Geen `console.log` van `vat_number`, `address`, `billing_email` in productie (volgt project policy: enkel errors, geen PII).
-- Edge function logt enkel `company_id` + non-PII step labels.
+## 8. Doelgroep-specifieke voordelen
 
-## 8. i18n
+| Voor… | Belangrijkste belofte |
+|---|---|
+| Zaakvoerder / administratie | Audit-proof Chiron + Peppol-facturatie zonder boekhoudchaos |
+| Dispatcher | Live overzicht, smart-suggest, klanten-CRM |
+| Chauffeur | Eén-tap rit, werkt offline, geen training |
 
-Nieuwe keys in `nl/en/fr.json` onder `manager.billingDetails.*`:
-- `title`, `requiredBanner`, veldlabels, validatie-errors, `peppolHelp`, `submit`, `saving`, `errorMissing`.
+## 9. Concrete before/after rewrites (NL)
 
-## 9. Bestanden
+| Locatie | OUD | NIEUW |
+|---|---|---|
+| `hero.seoHeadline` | "Chiron Taxi Software" | "Het complete Chiron-platform" |
+| `hero.seoHeadlineSub` | "voor Belgische Taxibedrijven" | "voor Belgische taxibedrijven" |
+| `hero.seoSubtext` | "...automatiseert uw wettelijk verplichte Chiron-registratie volledig..." | "Real-time ritregistratie naar Chiron, live dispatch, Peppol-facturatie en een offline chauffeur-app — alles in één audit-proof systeem." |
+| `hero.ctaPrimary` | "Maak uw registratie inspectie-proof" | "Start uw gratis proefperiode" |
+| `solution.title` | "Eén platform. Alles geregeld." | "Compliance, dispatch en facturatie in één platform" |
+| `solution.pillars[0]` (Realtime) | "Realtime registratie" | "Real-time Chiron — vertrek/aankomst binnen seconden bij de overheid" |
+| `solution.pillars[1]` (Offline) | "Offline first" | "Offline-first chauffeur-app — synct automatisch zodra online" |
+| `solution.pillars[2]` (Dashboard) | "Volledig dashboard" | "Audit log per rit — toon controleurs exact wat er verstuurd is" |
+| (toevoegen) | — | "Live dispatch & klanten-CRM" |
+| (toevoegen) | — | "Peppol-facturatie via Stripe" |
+| `driverApp.features.oneButton` | "Grote START/STOP knop" | "Online-toggle + ritlijst" |
+| `driverApp.description` | "...alleen te tikken..." | "Eén tap start de rit. GPS, afstand en Chiron-meldingen worden automatisch verwerkt." |
+| `managerWorkflow.features.revenue` | "Omzetrapportage" | (verwijderen — vervangen door "Branded klantenboeking") |
+| `whyApex.features.startPrice` row | (idem) | toevoegen rij: "Belgische facturatie / Peppol" — anderen "Niet ondersteund" / APEX "Native" |
 
-**Nieuw**
-- migratie: tabel `company_billing_details` + RLS + trigger
-- `src/lib/billingDetails.ts` (zod schema + types)
-- `src/components/manager/billing/BillingDetailsDialog.tsx`
-- `src/hooks/useBillingDetails.ts` (load/upsert)
-- `supabase/functions/sync-billing-to-stripe/index.ts` (edits buiten checkout)
+EN/FR equivalenten worden in dezelfde structuur toegevoegd.
 
-**Aangepast**
-- `supabase/functions/create-checkout/index.ts` — billing fetch + validate + uitgebreide Stripe customer payload + DB-update verplaatsen na success
-- `src/components/manager/tabs/SubscriptionTab.tsx` — dialog-trigger vóór checkout, blocker-state als billing ontbreekt
-- `src/hooks/useSubscription.ts` — expose `requiresBillingCompletion` afgeleid van check
-- `supabase/functions/check-subscription/index.ts` — return `requires_billing_completion` flag
-- i18n bestanden (nl/en/fr)
+## 10. Technische impact
 
-## Out of scope (volgende iteratie)
+Bestanden die aangepast worden:
 
-- Webhook `customer.updated` terug-sync naar DB.
-- Echte Peppol-verzending (enkel data verzamelen nu, klaar voor latere e-invoicing integratie).
-- VIES live BTW-validatie (nu enkel format).
+- `src/components/onboarding/HeroSection.tsx` — headline/sub/CTA + bullets onder CTA
+- `src/components/onboarding/SolutionSection.tsx` — 5 pillars i.p.v. 3 (icon-array uitbreiden: Radio, Wifi, FileCheck, Receipt, LayoutDashboard)
+- `src/components/onboarding/DriverAppSection.tsx` — features array + description
+- `src/components/onboarding/ManagerWorkflowSection.tsx` — feature-array (revenue → branded boeken; documents → verloopmeldingen)
+- `src/components/onboarding/WhyApexSection.tsx` — extra rij Peppol/billing
+- `src/components/onboarding/TrustBadgesBar.tsx` — Peppol-badge toevoegen
+- **NIEUW** `src/components/onboarding/DispatchSection.tsx`
+- **NIEUW** `src/components/onboarding/BillingPeppolSection.tsx`
+- **NIEUW** `src/components/onboarding/AuditLogSection.tsx`
+- `src/pages/OnboardingPage.tsx` — drie nieuwe secties invoegen op aangegeven posities + SEO meta-description bijwerken (Chiron + dispatch + Peppol)
+- `src/i18n/locales/{nl,en,fr}.json` — nieuwe namespaces `dispatch`, `billingPeppol`, `auditLog`; bestaande `hero`, `solution`, `driverApp`, `managerWorkflow`, `whyApex`, `trustBadges` updaten in alle 3 talen
+- SEO: `PageSEO` title/description aanpassen naar "Chiron-ready taxiplatform met dispatch en Peppol-facturatie"
+- Memory: na implementatie nieuwe memory `mem://style/homepage-positioning` opslaan
+
+Geen DB-, edge-function- of routingwijzigingen.
+
+## 11. Niet doen
+
+- Geen claims over omzet/distance op homepage (memory: minimalist-focus).
+- Geen "AI-powered" of generieke buzz.
+- Geen Peppol-claim verzwakken — moet expliciet "verplicht bij abonnement" blijven.
+- Bestaande pricing-tabel ongemoeid (recent gefixt).
