@@ -77,6 +77,8 @@ serve(async (req) => {
       event_id: event.id,
       type: event.type,
       livemode: (event as Stripe.Event).livemode ?? null,
+      event_created_at: event.created ? new Date(event.created * 1000).toISOString() : null,
+      signature_verified: true,
       payload: event as unknown as Record<string, unknown>,
       status: 'received',
       customer_id: customerId,
