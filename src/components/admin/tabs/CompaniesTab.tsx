@@ -219,7 +219,7 @@ export function CompaniesTab() {
       });
 
   const totalMrr = companies
-    .filter(c => c.status === 'active' && c.billing_mrr !== null)
+    .filter(c => c.status === 'active' && c.stripe_subscription_id && c.billing_mrr !== null)
     .reduce((sum, c) => sum + (c.billing_mrr ?? 0), 0);
 
   // Stats
