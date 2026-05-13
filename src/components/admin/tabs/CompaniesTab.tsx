@@ -95,6 +95,7 @@ interface Company {
   billing_cycle: string | null;
   billing_price_per_unit: number | null;
   billing_activated_at: string | null;
+  stripe_subscription_id: string | null;
 }
 
 const fmtEur = (v: number) =>
