@@ -3,6 +3,7 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { PRODUCT_TO_TIER } from "../_shared/pricing.ts";
+import { resolveCompanyForEvent, applySubscriptionToCompany, computeBilling } from "../_shared/stripe-sync.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -22,818 +23,479 @@ serve(async (req) => {
     { auth: { persistSession: false } }
   );
 
+  // 1) Signature verification
+  const signature = req.headers.get("stripe-signature");
+  if (!signature) {
+    logStep("ERROR: No signature header");
+    return new Response("No signature", { status: 400 });
+  }
+
+  const body = await req.text();
+  const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+  if (!webhookSecret) {
+    logStep("ERROR: Webhook secret not configured");
+    return new Response("Webhook secret not configured", { status: 500 });
+  }
+
+  let event: Stripe.Event;
   try {
-    const signature = req.headers.get("stripe-signature");
-    if (!signature) {
-      logStep("ERROR: No signature header");
-      return new Response("No signature", { status: 400 });
-    }
+    event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    logStep("ERROR: Signature verification failed", { error: message });
+    return new Response(`Webhook signature verification failed: ${message}`, { status: 400 });
+  }
 
-    const body = await req.text();
-    const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
-    
-    if (!webhookSecret) {
-      logStep("ERROR: Webhook secret not configured");
-      return new Response("Webhook secret not configured", { status: 500 });
-    }
+  logStep("Event received", { type: event.type, id: event.id });
 
-    let event: Stripe.Event;
-    try {
-      event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Unknown error";
-      logStep("ERROR: Signature verification failed", { error: message });
-      return new Response(`Webhook signature verification failed: ${message}`, { status: 400 });
-    }
+  // 2) Idempotency: insert event row, skip if already processed
+  const customerId = extractCustomerId(event);
+  const subscriptionId = extractSubscriptionId(event);
 
-    logStep("Event received", { type: event.type, id: event.id });
+  const { data: existing } = await supabaseAdmin
+    .from('stripe_webhook_events')
+    .select('event_id, status, processed_at')
+    .eq('event_id', event.id)
+    .maybeSingle();
+
+  if (existing?.processed_at) {
+    logStep("Duplicate event skipped", { eventId: event.id, status: existing.status });
+    return ok({ received: true, duplicate: true });
+  }
+
+  if (!existing) {
+    const { error: insErr } = await supabaseAdmin.from('stripe_webhook_events').insert({
+      event_id: event.id,
+      type: event.type,
+      livemode: (event as Stripe.Event).livemode ?? null,
+      payload: event as unknown as Record<string, unknown>,
+      status: 'received',
+      customer_id: customerId,
+      subscription_id: subscriptionId,
+    });
+    if (insErr) {
+      logStep("WARN: Could not insert webhook audit row", { error: insErr.message });
+      // continue processing — audit is best-effort
+    }
+  }
+
+  try {
+    let resolvedCompanyId: string | null = null;
+    let outcomeStatus: 'processed' | 'error' | 'skipped' = 'processed';
+    let outcomeError: string | null = null;
 
     switch (event.type) {
-      case "customer.subscription.created": {
-        const subscription = event.data.object as Stripe.Subscription;
-        await handleSubscriptionChange(supabaseAdmin, stripe, subscription, true);
+      case "checkout.session.completed": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        resolvedCompanyId = await handleCheckoutCompleted(supabaseAdmin, stripe, session);
         break;
       }
-      
+
+      case "customer.subscription.created":
       case "customer.subscription.updated": {
         const subscription = event.data.object as Stripe.Subscription;
-        await handleSubscriptionChange(supabaseAdmin, stripe, subscription, false);
+        const isNew = event.type === "customer.subscription.created";
+        const result = await handleSubscriptionChange(supabaseAdmin, stripe, subscription, isNew);
+        resolvedCompanyId = result.companyId;
+        if (!result.companyId) {
+          outcomeStatus = 'error';
+          outcomeError = `Company not resolved (source=${result.source})`;
+        }
         break;
       }
 
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
-        await handleSubscriptionDeleted(supabaseAdmin, stripe, subscription);
+        const result = await handleSubscriptionChange(supabaseAdmin, stripe, subscription, false);
+        resolvedCompanyId = result.companyId;
+        if (result.companyId) {
+          // also send goodbye email
+          await sendCancellationEmail(supabaseAdmin, result.companyId).catch((e) =>
+            logStep("ERROR: cancellation email failed", { error: String(e) })
+          );
+        } else {
+          outcomeStatus = 'error';
+          outcomeError = `Company not resolved (source=${result.source})`;
+        }
         break;
       }
 
+      case "invoice.paid":
       case "invoice.payment_succeeded": {
         const invoice = event.data.object as Stripe.Invoice;
-        if (invoice.subscription) {
-          logStep("Payment succeeded for subscription", { 
-            subscriptionId: invoice.subscription,
-            amount: invoice.amount_paid 
-          });
-        }
+        resolvedCompanyId = await handleInvoicePaid(supabaseAdmin, stripe, invoice);
         break;
       }
 
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice;
-        if (invoice.subscription) {
-          await handlePaymentFailed(supabaseAdmin, stripe, invoice);
-        }
+        resolvedCompanyId = await handleInvoicePaymentFailed(supabaseAdmin, stripe, invoice);
         break;
       }
 
       case "invoice.upcoming": {
         const invoice = event.data.object as Stripe.Invoice;
-        await handleUpcomingInvoice(supabaseAdmin, stripe, invoice);
+        resolvedCompanyId = await handleUpcomingInvoice(supabaseAdmin, stripe, invoice);
         break;
       }
 
       default:
         logStep("Unhandled event type", { type: event.type });
+        outcomeStatus = 'skipped';
     }
 
-    return new Response(JSON.stringify({ received: true }), {
-      headers: { "Content-Type": "application/json" },
-      status: 200,
-    });
+    await supabaseAdmin
+      .from('stripe_webhook_events')
+      .update({
+        processed_at: new Date().toISOString(),
+        status: outcomeStatus,
+        company_id: resolvedCompanyId,
+        error: outcomeError,
+      })
+      .eq('event_id', event.id);
 
+    return ok({ received: true });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    logStep("ERROR: Unhandled exception", { message });
-    return new Response(JSON.stringify({ error: message }), {
-      headers: { "Content-Type": "application/json" },
-      status: 500,
-    });
+    logStep("ERROR: Unhandled exception", { eventId: event.id, message });
+    await supabaseAdmin
+      .from('stripe_webhook_events')
+      .update({ status: 'error', error: message, processed_at: new Date().toISOString() })
+      .eq('event_id', event.id);
+    // Always return 200 — Stripe should not retry; we have it logged.
+    return ok({ received: true, error: message });
   }
 });
+
+function ok(body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    headers: { "Content-Type": "application/json" },
+    status: 200,
+  });
+}
+
+function extractCustomerId(event: Stripe.Event): string | null {
+  const obj = event.data.object as Record<string, unknown>;
+  const cust = obj?.customer;
+  if (typeof cust === 'string') return cust;
+  if (cust && typeof cust === 'object' && 'id' in cust) return (cust as { id: string }).id;
+  return null;
+}
+
+function extractSubscriptionId(event: Stripe.Event): string | null {
+  const obj = event.data.object as Record<string, unknown>;
+  if (event.type.startsWith('customer.subscription')) return (obj?.id as string) ?? null;
+  const sub = obj?.subscription;
+  if (typeof sub === 'string') return sub;
+  if (sub && typeof sub === 'object' && 'id' in sub) return (sub as { id: string }).id;
+  return null;
+}
+
+async function handleCheckoutCompleted(
+  supabase: SupabaseClient,
+  stripe: Stripe,
+  session: Stripe.Checkout.Session
+): Promise<string | null> {
+  logStep("checkout.session.completed", { sessionId: session.id });
+  const companyIdMeta = session.metadata?.company_id ?? null;
+  const customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id ?? null;
+
+  const resolved = await resolveCompanyForEvent(supabase, stripe, {
+    metadataCompanyId: companyIdMeta,
+    customerId,
+  });
+
+  if (!resolved.companyId) {
+    logStep("checkout.session.completed: company not resolved", { customerId, companyIdMeta });
+    return null;
+  }
+
+  // Persist customer id for future events
+  if (customerId) {
+    await supabase
+      .from('companies')
+      .update({ stripe_customer_id: customerId, updated_at: new Date().toISOString() })
+      .eq('id', resolved.companyId);
+    await supabase
+      .from('company_billing_details')
+      .update({ stripe_customer_id: customerId, synced_to_stripe_at: new Date().toISOString() })
+      .eq('company_id', resolved.companyId);
+  }
+
+  // Eagerly apply subscription if available
+  const subId = typeof session.subscription === 'string'
+    ? session.subscription
+    : session.subscription?.id;
+  if (subId) {
+    try {
+      const sub = await stripe.subscriptions.retrieve(subId);
+      const result = await applySubscriptionToCompany(supabase, resolved.companyId, sub);
+      if (result.wasFirstActivation) {
+        await sendActivationEmails(supabase, resolved.companyId, sub).catch((e) =>
+          logStep("ERROR: activation emails failed", { error: String(e) })
+        );
+      }
+    } catch (e) {
+      logStep("checkout.session.completed: subscription apply failed", { error: String(e) });
+    }
+  }
+
+  return resolved.companyId;
+}
 
 async function handleSubscriptionChange(
   supabase: SupabaseClient,
   stripe: Stripe,
   subscription: Stripe.Subscription,
-  isNewSubscription: boolean
-) {
-  logStep("Processing subscription change", { 
+  _isNew: boolean
+): Promise<{ companyId: string | null; source: string }> {
+  logStep("Processing subscription change", {
     subscriptionId: subscription.id,
     status: subscription.status,
-    isNew: isNewSubscription
   });
 
-  // Get customer email
-  const customer = await stripe.customers.retrieve(subscription.customer as string);
-  if (customer.deleted) {
-    logStep("Customer was deleted");
-    return;
-  }
+  const customerId = typeof subscription.customer === 'string'
+    ? subscription.customer
+    : subscription.customer.id;
+  const metadataCompanyId = subscription.metadata?.company_id ?? null;
 
-  const email = customer.email;
-  if (!email) {
-    logStep("No email found for customer");
-    return;
-  }
-
-  // Find company by manager email
-  const { data: company, error: companyError } = await supabase
-    .from("companies")
-    .select("id, name, contact_email, kbo_number")
-    .eq("contact_email", email)
-    .single();
-
-  if (companyError || !company) {
-    logStep("Company not found for email", { email, error: companyError?.message });
-    return;
-  }
-
-  // Get subscription details
-  const item = subscription.items.data[0];
-  const productId = item?.price?.product as string;
-  const tierName = PRODUCT_TO_TIER[productId] || "Unknown";
-  const vehicleCount = item?.quantity || 1;
-  const priceAmount = item?.price?.unit_amount || 0;
-  const interval = item?.price?.recurring?.interval || "month";
-  const billingCycle: "monthly" | "yearly" = interval === "year" ? "yearly" : "monthly";
-
-  // Price per unit per MONTH (yearly stored as annual amount → divide by 12)
-  const pricePerUnitMonthly = billingCycle === "yearly"
-    ? (priceAmount / 12) / 100
-    : priceAmount / 100;
-  const mrr = Math.round(pricePerUnitMonthly * vehicleCount * 100) / 100;
-  const arr = Math.round(mrr * 12 * 100) / 100;
-  const monthlyTotal = mrr; // backwards-compat for welcome email
-
-  // Find or get pricing plan
-  const { data: pricingPlan } = await supabase
-    .from("pricing_plans")
-    .select("id")
-    .eq("name", tierName)
-    .single();
-
-  // Update company with subscription info
-  const updateData: Record<string, unknown> = {
-    updated_at: new Date().toISOString(),
-  };
-
-  if (subscription.status === "active" || subscription.status === "trialing") {
-    updateData.status = "active";
-    if (pricingPlan) {
-      updateData.selected_plan_id = pricingPlan.id;
-    }
-    updateData.estimated_vehicles = vehicleCount;
-    updateData.billing_plan_name = tierName;
-    updateData.billing_vehicle_count = vehicleCount;
-    updateData.billing_price_per_unit = pricePerUnitMonthly;
-    updateData.billing_mrr = mrr;
-    updateData.billing_cycle = billingCycle;
-    updateData.billing_activated_at = new Date().toISOString();
-    updateData.stripe_subscription_id = subscription.id;
-  } else if (subscription.status === "past_due") {
-    updateData.status = "suspended";
-  }
-
-  const { error: updateError } = await supabase
-    .from("companies")
-    .update(updateData)
-    .eq("id", company.id as string);
-
-  if (updateError) {
-    logStep("ERROR: Failed to update company", { error: updateError.message });
-    return;
-  }
-
-  logStep("Company updated successfully", { 
-    companyId: company.id,
-    companyName: company.name,
-    tier: tierName,
-    vehicles: vehicleCount,
-    status: subscription.status
+  const resolved = await resolveCompanyForEvent(supabase, stripe, {
+    metadataCompanyId,
+    customerId,
   });
 
-  // Send welcome email for new active subscriptions
-  if (isNewSubscription && (subscription.status === "active" || subscription.status === "trialing")) {
-    try {
-      const startDate = new Date().toLocaleDateString('nl-BE', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-
-      const monthlyFormatted = new Intl.NumberFormat('nl-BE', {
-        style: 'currency',
-        currency: 'EUR'
-      }).format(monthlyTotal);
-
-      await resend.emails.send({
-        from: "APEX Tracker <noreply@apextracker.be>",
-        to: [company.contact_email],
-        subject: `🎉 Welkom bij APEX Tracker - Uw ${tierName} abonnement is actief!`,
-        html: `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          </head>
-          <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f5;">
-            <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-              <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                <div style="text-align: center; margin-bottom: 30px;">
-                  <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
-                </div>
-                
-                <div style="background-color: #dcfce7; border-left: 4px solid #16a34a; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
-                  <h2 style="color: #166534; margin: 0 0 10px 0; font-size: 20px;">🎉 Abonnement Geactiveerd!</h2>
-                  <p style="color: #15803d; margin: 0; font-size: 14px;">
-                    Uw ${tierName} abonnement is succesvol geactiveerd.
-                  </p>
-                </div>
-                
-                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                  Beste beheerder van <strong>${company.name}</strong>,
-                </p>
-                
-                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                  Bedankt voor uw vertrouwen in APEX Tracker! Uw abonnement is nu actief en u kunt direct aan de slag met het registreren van ritten.
-                </p>
-                
-                <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
-                  <h3 style="color: #18181b; margin: 0 0 15px 0; font-size: 16px;">📋 Uw Abonnement Details</h3>
-                  <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                      <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Plan</td>
-                      <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${tierName}</td>
-                    </tr>
-                    <tr>
-                      <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Aantal voertuigen</td>
-                      <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${vehicleCount}</td>
-                    </tr>
-                    <tr>
-                      <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Maandelijks bedrag</td>
-                      <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${monthlyFormatted} excl. BTW</td>
-                    </tr>
-                    <tr>
-                      <td style="color: #71717a; padding: 8px 0;">Startdatum</td>
-                      <td style="color: #18181b; padding: 8px 0; text-align: right; font-weight: 600;">${startDate}</td>
-                    </tr>
-                  </table>
-                </div>
-                
-                <div style="background-color: #eff6ff; border-radius: 8px; padding: 20px; margin: 25px 0;">
-                  <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 16px;">🚀 Volgende Stappen</h3>
-                  <ol style="color: #3f3f46; margin: 0; padding-left: 20px; line-height: 1.8;">
-                    <li>Voeg uw voertuigen toe in het dashboard</li>
-                    <li>Registreer uw chauffeurs</li>
-                    <li>Configureer uw API-koppeling (optioneel)</li>
-                    <li>Start met het registreren van ritten!</li>
-                  </ol>
-                </div>
-                
-                <div style="text-align: center; margin: 30px 0;">
-                  <a href="https://apextracker.be/manager" 
-                     style="display: inline-block; background-color: #16a34a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                    Naar Uw Dashboard →
-                  </a>
-                </div>
-                
-                <p style="color: #71717a; line-height: 1.6; font-size: 14px;">
-                  Heeft u vragen of hulp nodig bij het instellen? Ons team staat klaar om u te helpen.
-                </p>
-                
-                <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
-                  <p style="color: #71717a; font-size: 14px; margin: 0;">
-                    Met vriendelijke groet,<br>
-                    <strong>Het APEX Tracker Team</strong>
-                  </p>
-                </div>
-              </div>
-              
-              <div style="text-align: center; margin-top: 20px;">
-                <p style="color: #a1a1aa; font-size: 12px;">
-                  © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
-                </p>
-              </div>
-            </div>
-          </body>
-          </html>
-        `,
-      });
-
-      logStep("Subscription activation email sent", { email: company.contact_email, tier: tierName });
-    } catch (emailError: unknown) {
-      const message = emailError instanceof Error ? emailError.message : "Unknown error";
-      logStep("ERROR: Failed to send subscription activation email", { error: message });
-    }
-
-    // === Admin notification email (taxi@frades.be) ===
-    try {
-      const activatedAt = new Date().toLocaleString('nl-BE', {
-        timeZone: 'Europe/Brussels',
-        dateStyle: 'full',
-        timeStyle: 'short',
-      });
-      const fmtEur = (v: number) => new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(v);
-      const adminEmail = "taxi@frades.be";
-      const cycleLabel = billingCycle === 'yearly' ? '/jaar' : '/maand';
-
-      const adminHtml = `
-        <!DOCTYPE html>
-        <html><body style="font-family: 'Segoe UI', Tahoma, sans-serif; background:#f4f4f5; margin:0; padding:24px;">
-          <div style="max-width:600px; margin:0 auto; background:white; border-radius:12px; padding:32px; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
-            <h1 style="color:#16a34a; margin:0 0 8px 0; font-size:22px;">💰 Nieuwe Subscription</h1>
-            <p style="color:#71717a; margin:0 0 24px 0; font-size:14px;">${activatedAt}</p>
-
-            <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:16px; border-radius:8px; margin-bottom:20px;">
-              <p style="margin:0; font-size:14px; color:#166534;">MRR (maandelijkse waarde)</p>
-              <p style="margin:4px 0 0 0; font-size:32px; font-weight:700; color:#15803d;">${fmtEur(mrr)}</p>
-              <p style="margin:4px 0 0 0; font-size:13px; color:#15803d;">ARR: ${fmtEur(arr)} · ${billingCycle === 'yearly' ? 'Jaarlijkse facturatie' : 'Maandelijkse facturatie'}</p>
-            </div>
-
-            <table style="width:100%; border-collapse:collapse; font-size:14px;">
-              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Bedrijf</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-weight:600;">${company.name}</td></tr>
-              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Bedrijf ID</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-family:monospace; font-size:12px;">${company.id}</td></tr>
-              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">KBO</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-family:monospace;">${company.kbo_number || '-'}</td></tr>
-              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Contact email</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7;">${company.contact_email}</td></tr>
-              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Pakket</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-weight:600;">${tierName} <span style="color:#71717a; font-weight:400;">${cycleLabel}</span></td></tr>
-              <tr><td style="color:#71717a; padding:8px 0; border-bottom:1px solid #e4e4e7;">Voertuigen</td><td style="text-align:right; padding:8px 0; border-bottom:1px solid #e4e4e7; font-weight:600;">${vehicleCount}</td></tr>
-              <tr><td style="color:#71717a; padding:8px 0;">Prijs / voertuig</td><td style="text-align:right; padding:8px 0; font-weight:600;">${fmtEur(pricePerUnitMonthly)}/m</td></tr>
-            </table>
-
-            <div style="margin-top:24px; text-align:center;">
-              <a href="https://apextracker.be/admin" style="display:inline-block; background:#18181b; color:white; padding:12px 24px; text-decoration:none; border-radius:8px; font-weight:600;">Bekijk in admin dashboard →</a>
-            </div>
-          </div>
-        </body></html>
-      `;
-
-      await resend.emails.send({
-        from: "APEX Tracker <noreply@apextracker.be>",
-        to: [adminEmail],
-        subject: `Nieuwe subscription — ${company.name} — ${tierName}`,
-        html: adminHtml,
-      });
-
-      // Log for audit
-      await supabase.from('email_send_log').insert({
-        template_name: 'admin_subscription_created',
-        recipient_email: adminEmail,
-        status: 'sent',
-        metadata: {
-          company_id: company.id,
-          company_name: company.name,
-          tier: tierName,
-          mrr,
-          arr,
-          billing_cycle: billingCycle,
-          vehicle_count: vehicleCount,
-        },
-      });
-
-      logStep("Admin subscription notification sent", { adminEmail, mrr, tier: tierName });
-    } catch (adminEmailError: unknown) {
-      const message = adminEmailError instanceof Error ? adminEmailError.message : "Unknown error";
-      logStep("ERROR: Failed to send admin notification", { error: message });
-      try {
-        await supabase.from('email_send_log').insert({
-          template_name: 'admin_subscription_created',
-          recipient_email: 'taxi@frades.be',
-          status: 'failed',
-          error_message: message,
-          metadata: { company_id: company.id, mrr },
-        });
-      } catch { /* swallow */ }
-    }
+  if (!resolved.companyId) {
+    logStep("Subscription change: company not resolved", { customerId, metadataCompanyId, source: resolved.source });
+    return { companyId: null, source: resolved.source };
   }
+
+  const result = await applySubscriptionToCompany(supabase, resolved.companyId, subscription);
+  if (!result.ok) {
+    logStep("ERROR: applySubscriptionToCompany failed", { error: result.error });
+    return { companyId: resolved.companyId, source: resolved.source };
+  }
+
+  logStep("Company subscription synced", {
+    companyId: resolved.companyId,
+    source: resolved.source,
+    status: subscription.status,
+    firstActivation: result.wasFirstActivation,
+  });
+
+  if (result.wasFirstActivation) {
+    await sendActivationEmails(supabase, resolved.companyId, subscription).catch((e) =>
+      logStep("ERROR: activation emails failed", { error: String(e) })
+    );
+  }
+
+  return { companyId: resolved.companyId, source: resolved.source };
 }
 
-async function handleSubscriptionDeleted(
-  supabase: SupabaseClient,
-  stripe: Stripe,
-  subscription: Stripe.Subscription
-) {
-  logStep("Processing subscription deletion", { subscriptionId: subscription.id });
-
-  const customer = await stripe.customers.retrieve(subscription.customer as string);
-  if (customer.deleted) return;
-
-  const email = customer.email;
-  if (!email) return;
-
-  const { data: company, error: companyError } = await supabase
-    .from("companies")
-    .select("id, name, contact_email")
-    .eq("contact_email", email)
-    .single();
-
-  if (companyError || !company) {
-    logStep("Company not found for deletion", { email });
-    return;
-  }
-
-  const { error: updateError } = await supabase
-    .from("companies")
-    .update({
-      status: "suspended",
-      selected_plan_id: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", company.id as string);
-
-  if (updateError) {
-    logStep("ERROR: Failed to suspend company", { error: updateError.message });
-    return;
-  }
-
-  logStep("Company suspended after subscription deletion", { 
-    companyId: company.id,
-    companyName: company.name 
-  });
-
-  // Send subscription cancelled notification email
-  try {
-    const cancelledDate = new Date().toLocaleDateString('nl-BE', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-
-    await resend.emails.send({
-      from: "APEX Tracker <noreply@apextracker.be>",
-      to: [company.contact_email],
-      subject: `Bevestiging: Uw APEX Tracker abonnement is beëindigd`,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        </head>
-        <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f5;">
-          <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-            <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-              <div style="text-align: center; margin-bottom: 30px;">
-                <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
-              </div>
-              
-              <div style="background-color: #fef9c3; border-left: 4px solid #ca8a04; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
-                <h2 style="color: #854d0e; margin: 0 0 10px 0; font-size: 20px;">Abonnement Beëindigd</h2>
-                <p style="color: #713f12; margin: 0; font-size: 14px;">
-                  Uw APEX Tracker abonnement is per ${cancelledDate} beëindigd.
-                </p>
-              </div>
-              
-              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                Beste beheerder van <strong>${company.name}</strong>,
-              </p>
-              
-              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                We bevestigen hierbij dat uw APEX Tracker abonnement is beëindigd. Uw account is nu gedeactiveerd en u heeft geen toegang meer tot de ritregistratie functies.
-              </p>
-              
-              <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
-                <h3 style="color: #18181b; margin: 0 0 15px 0; font-size: 16px;">Wat betekent dit?</h3>
-                <ul style="color: #3f3f46; margin: 0; padding-left: 20px; line-height: 1.8;">
-                  <li>Uw chauffeurs kunnen geen nieuwe ritten meer registreren</li>
-                  <li>Bestaande ritgegevens blijven 30 dagen bewaard</li>
-                  <li>U kunt op elk moment een nieuw abonnement afsluiten</li>
-                </ul>
-              </div>
-              
-              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                Wilt u toch doorgaan met APEX Tracker? U kunt eenvoudig opnieuw een abonnement afsluiten via uw dashboard.
-              </p>
-              
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="https://apextracker.be/manager" 
-                   style="display: inline-block; background-color: #18181b; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                  Opnieuw Abonneren →
-                </a>
-              </div>
-              
-              <p style="color: #71717a; line-height: 1.6; font-size: 14px;">
-                Heeft u feedback over waarom u heeft opgezegd? We horen het graag zodat we onze service kunnen verbeteren.
-              </p>
-              
-              <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
-                <p style="color: #71717a; font-size: 14px; margin: 0;">
-                  Met vriendelijke groet,<br>
-                  <strong>Het APEX Tracker Team</strong>
-                </p>
-              </div>
-            </div>
-            
-            <div style="text-align: center; margin-top: 20px;">
-              <p style="color: #a1a1aa; font-size: 12px;">
-                © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
-              </p>
-            </div>
-          </div>
-        </body>
-        </html>
-      `,
-    });
-
-    logStep("Subscription cancelled notification email sent", { email: company.contact_email });
-  } catch (emailError: unknown) {
-    const message = emailError instanceof Error ? emailError.message : "Unknown error";
-    logStep("ERROR: Failed to send subscription cancelled email", { error: message });
-  }
-}
-
-async function handlePaymentFailed(
+async function handleInvoicePaid(
   supabase: SupabaseClient,
   stripe: Stripe,
   invoice: Stripe.Invoice
-) {
-  logStep("Processing payment failure", { invoiceId: invoice.id });
-
-  const customer = await stripe.customers.retrieve(invoice.customer as string);
-  if (customer.deleted) return;
-
-  const email = customer.email;
-  if (!email) return;
-
-  const { data: company } = await supabase
-    .from("companies")
-    .select("id, name, contact_email")
-    .eq("contact_email", email)
-    .single();
-
-  if (company) {
-    logStep("Payment failed for company", { 
-      companyId: company.id,
-      companyName: company.name,
-      amount: invoice.amount_due 
-    });
-
-    // Send payment failed notification email
+): Promise<string | null> {
+  const customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id ?? null;
+  const resolved = await resolveCompanyForEvent(supabase, stripe, { customerId, metadataCompanyId: null });
+  if (!resolved.companyId) {
+    logStep("invoice.paid: company not resolved", { customerId });
+    return null;
+  }
+  // Confirm active + refresh current_period_end via subscription
+  const subId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id;
+  if (subId) {
     try {
-      const amountFormatted = new Intl.NumberFormat('nl-BE', {
-        style: 'currency',
-        currency: invoice.currency?.toUpperCase() || 'EUR'
-      }).format((invoice.amount_due || 0) / 100);
-
-      const nextAttemptDate = invoice.next_payment_attempt 
-        ? new Date(invoice.next_payment_attempt * 1000).toLocaleDateString('nl-BE', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-          })
-        : null;
-
-      await resend.emails.send({
-        from: "APEX Tracker <noreply@apextracker.be>",
-        to: [company.contact_email],
-        subject: `⚠️ Betalingsprobleem - Actie vereist voor ${company.name}`,
-        html: `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          </head>
-          <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f5;">
-            <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-              <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                <div style="text-align: center; margin-bottom: 30px;">
-                  <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
-                </div>
-                
-                <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
-                  <h2 style="color: #dc2626; margin: 0 0 10px 0; font-size: 20px;">⚠️ Betalingsprobleem</h2>
-                  <p style="color: #7f1d1d; margin: 0; font-size: 14px;">
-                    We konden uw laatste betaling niet verwerken.
-                  </p>
-                </div>
-                
-                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                  Beste beheerder van <strong>${company.name}</strong>,
-                </p>
-                
-                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                  We hebben geprobeerd uw abonnement te verlengen, maar de betaling van <strong>${amountFormatted}</strong> is mislukt. 
-                  Om ervoor te zorgen dat uw diensten ononderbroken blijven werken, vragen we u om uw betalingsgegevens bij te werken.
-                </p>
-                
-                <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
-                  <h3 style="color: #18181b; margin: 0 0 15px 0; font-size: 16px;">Wat kunt u doen?</h3>
-                  <ol style="color: #3f3f46; margin: 0; padding-left: 20px; line-height: 1.8;">
-                    <li>Log in op uw APEX Tracker dashboard</li>
-                    <li>Ga naar "Abonnement" in het menu</li>
-                    <li>Klik op "Abonnement Beheren" om uw betalingsgegevens bij te werken</li>
-                  </ol>
-                </div>
-
-                ${nextAttemptDate ? `
-                <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                  <strong>Volgende poging:</strong> We zullen op <strong>${nextAttemptDate}</strong> opnieuw proberen het bedrag te incasseren.
-                </p>
-                ` : ''}
-                
-                <div style="text-align: center; margin: 30px 0;">
-                  <a href="https://apextracker.be/manager" 
-                     style="display: inline-block; background-color: #18181b; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                    Naar Dashboard →
-                  </a>
-                </div>
-                
-                <p style="color: #71717a; line-height: 1.6; font-size: 14px;">
-                  Als u vragen heeft of hulp nodig heeft, neem dan gerust contact met ons op.
-                </p>
-                
-                <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
-                  <p style="color: #71717a; font-size: 14px; margin: 0;">
-                    Met vriendelijke groet,<br>
-                    <strong>Het APEX Tracker Team</strong>
-                  </p>
-                </div>
-              </div>
-              
-              <div style="text-align: center; margin-top: 20px;">
-                <p style="color: #a1a1aa; font-size: 12px;">
-                  © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
-                </p>
-              </div>
-            </div>
-          </body>
-          </html>
-        `,
-      });
-
-      logStep("Payment failed notification email sent", { email: company.contact_email });
-    } catch (emailError: unknown) {
-      const message = emailError instanceof Error ? emailError.message : "Unknown error";
-      logStep("ERROR: Failed to send payment failed email", { error: message });
+      const sub = await stripe.subscriptions.retrieve(subId);
+      await applySubscriptionToCompany(supabase, resolved.companyId, sub);
+    } catch (e) {
+      logStep("invoice.paid: subscription retrieve failed", { error: String(e) });
     }
   }
+  logStep("invoice.paid processed", { companyId: resolved.companyId, amount: invoice.amount_paid });
+  return resolved.companyId;
+}
+
+async function handleInvoicePaymentFailed(
+  supabase: SupabaseClient,
+  stripe: Stripe,
+  invoice: Stripe.Invoice
+): Promise<string | null> {
+  const customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id ?? null;
+  const resolved = await resolveCompanyForEvent(supabase, stripe, { customerId, metadataCompanyId: null });
+  if (!resolved.companyId) {
+    logStep("invoice.payment_failed: company not resolved", { customerId });
+    return null;
+  }
+  // Set subscription_status to past_due, status to suspended (do not clear billing yet).
+  await supabase
+    .from('companies')
+    .update({
+      subscription_status: 'past_due',
+      status: 'suspended',
+      last_stripe_sync_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', resolved.companyId);
+
+  await sendPaymentFailedEmail(supabase, resolved.companyId, invoice).catch((e) =>
+    logStep("ERROR: payment failed email", { error: String(e) })
+  );
+  return resolved.companyId;
 }
 
 async function handleUpcomingInvoice(
   supabase: SupabaseClient,
   stripe: Stripe,
   invoice: Stripe.Invoice
+): Promise<string | null> {
+  const customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id ?? null;
+  const resolved = await resolveCompanyForEvent(supabase, stripe, { customerId, metadataCompanyId: null });
+  if (!resolved.companyId) return null;
+
+  // Send reminder email (best effort; idempotency handled at webhook level)
+  await sendUpcomingInvoiceEmail(supabase, resolved.companyId, invoice, stripe).catch((e) =>
+    logStep("ERROR: upcoming invoice email", { error: String(e) })
+  );
+  return resolved.companyId;
+}
+
+// =====================================================
+// EMAIL HELPERS (kept compact; same templates as before)
+// =====================================================
+
+async function getCompanyForEmail(supabase: SupabaseClient, companyId: string) {
+  const { data } = await supabase
+    .from('companies')
+    .select('id, name, contact_email, kbo_number')
+    .eq('id', companyId)
+    .maybeSingle();
+  return data;
+}
+
+async function sendActivationEmails(
+  supabase: SupabaseClient,
+  companyId: string,
+  subscription: Stripe.Subscription
 ) {
-  logStep("Processing upcoming invoice reminder", { invoiceId: invoice.id });
+  const company = await getCompanyForEmail(supabase, companyId);
+  if (!company?.contact_email) return;
 
-  const customerId = invoice.customer as string;
-  if (!customerId) return;
+  const billing = computeBilling(subscription);
+  const tierName = billing.productId ? (PRODUCT_TO_TIER[billing.productId] ?? 'Unknown') : 'Unknown';
+  const cycleLabel = billing.billingCycle === 'yearly' ? '/jaar' : '/maand';
+  const fmtEur = (v: number) => new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(v);
+  const startDate = new Date().toLocaleDateString('nl-BE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-  const customer = await stripe.customers.retrieve(customerId);
-  if (customer.deleted) return;
-
-  const email = customer.email;
-  if (!email) return;
-
-  const { data: company } = await supabase
-    .from("companies")
-    .select("id, name, contact_email")
-    .eq("contact_email", email)
-    .single();
-
-  if (!company) {
-    logStep("Company not found for upcoming invoice", { email });
-    return;
-  }
-
-  // Get invoice details
-  const amountFormatted = new Intl.NumberFormat('nl-BE', {
-    style: 'currency',
-    currency: invoice.currency?.toUpperCase() || 'EUR'
-  }).format((invoice.amount_due || 0) / 100);
-
-  // Calculate due date (Stripe sends this ~3 days before)
-  const dueDate = invoice.due_date 
-    ? new Date(invoice.due_date * 1000)
-    : invoice.period_end 
-      ? new Date(invoice.period_end * 1000)
-      : new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
-
-  const dueDateFormatted = dueDate.toLocaleDateString('nl-BE', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-
-  // Get subscription details for the email
-  let tierName = "APEX Tracker";
-  let vehicleCount = 1;
-  
-  if (invoice.subscription) {
-    try {
-      const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
-      const productId = subscription.items.data[0]?.price?.product as string;
-      tierName = PRODUCT_TO_TIER[productId] || "APEX Tracker";
-      vehicleCount = subscription.items.data[0]?.quantity || 1;
-    } catch {
-      logStep("Could not retrieve subscription details");
-    }
-  }
-
+  // Welcome email to manager
   try {
     await resend.emails.send({
       from: "APEX Tracker <noreply@apextracker.be>",
-      to: [company.contact_email],
-      subject: `📅 Herinnering: Uw APEX Tracker factuur van ${amountFormatted} nadert`,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        </head>
-        <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f5;">
-          <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-            <div style="background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-              <div style="text-align: center; margin-bottom: 30px;">
-                <h1 style="color: #18181b; margin: 0; font-size: 28px;">🚗 APEX Tracker</h1>
-              </div>
-              
-              <div style="background-color: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
-                <h2 style="color: #1e40af; margin: 0 0 10px 0; font-size: 20px;">📅 Factuur Herinnering</h2>
-                <p style="color: #1e3a8a; margin: 0; font-size: 14px;">
-                  Uw volgende factuur wordt binnenkort afgeschreven.
-                </p>
-              </div>
-              
-              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                Beste beheerder van <strong>${company.name}</strong>,
-              </p>
-              
-              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                Dit is een vriendelijke herinnering dat uw volgende APEX Tracker factuur binnenkort wordt afgeschreven. 
-                Zorg ervoor dat uw betalingsgegevens up-to-date zijn om onderbrekingen te voorkomen.
-              </p>
-              
-              <div style="background-color: #f4f4f5; border-radius: 8px; padding: 20px; margin: 25px 0;">
-                <h3 style="color: #18181b; margin: 0 0 15px 0; font-size: 16px;">📋 Factuur Details</h3>
-                <table style="width: 100%; border-collapse: collapse;">
-                  <tr>
-                    <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Abonnement</td>
-                    <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${tierName}</td>
-                  </tr>
-                  <tr>
-                    <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Aantal voertuigen</td>
-                    <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${vehicleCount}</td>
-                  </tr>
-                  <tr>
-                    <td style="color: #71717a; padding: 8px 0; border-bottom: 1px solid #e4e4e7;">Bedrag</td>
-                    <td style="color: #18181b; padding: 8px 0; border-bottom: 1px solid #e4e4e7; text-align: right; font-weight: 600;">${amountFormatted}</td>
-                  </tr>
-                  <tr>
-                    <td style="color: #71717a; padding: 8px 0;">Afschrijfdatum</td>
-                    <td style="color: #18181b; padding: 8px 0; text-align: right; font-weight: 600;">${dueDateFormatted}</td>
-                  </tr>
-                </table>
-              </div>
-              
-              <p style="color: #3f3f46; line-height: 1.6; font-size: 16px;">
-                Wilt u uw betalingsgegevens bijwerken of uw abonnement beheren? Dat kan eenvoudig via uw dashboard.
-              </p>
-              
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="https://apextracker.be/manager" 
-                   style="display: inline-block; background-color: #3b82f6; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                  Abonnement Beheren →
-                </a>
-              </div>
-              
-              <p style="color: #71717a; line-height: 1.6; font-size: 14px;">
-                U ontvangt deze herinnering omdat u een actief APEX Tracker abonnement heeft. 
-                Als u vragen heeft, neem dan gerust contact met ons op.
-              </p>
-              
-              <div style="border-top: 1px solid #e4e4e7; margin-top: 30px; padding-top: 20px;">
-                <p style="color: #71717a; font-size: 14px; margin: 0;">
-                  Met vriendelijke groet,<br>
-                  <strong>Het APEX Tracker Team</strong>
-                </p>
-              </div>
-            </div>
-            
-            <div style="text-align: center; margin-top: 20px;">
-              <p style="color: #a1a1aa; font-size: 12px;">
-                © ${new Date().getFullYear()} APEX Tracker. Alle rechten voorbehouden.
-              </p>
-            </div>
-          </div>
-        </body>
-        </html>
-      `,
+      to: [company.contact_email as string],
+      subject: `🎉 Welkom bij APEX Tracker - Uw ${tierName} abonnement is actief!`,
+      html: `<!DOCTYPE html><html><body style="font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f4f5;margin:0;padding:24px;">
+        <div style="max-width:600px;margin:0 auto;background:white;border-radius:12px;padding:32px;">
+          <h1 style="color:#16a34a;margin:0 0 16px 0;">🎉 Abonnement actief</h1>
+          <p>Beste beheerder van <strong>${company.name}</strong>,</p>
+          <p>Uw <strong>${tierName}</strong> abonnement is succesvol geactiveerd op ${startDate}.</p>
+          <table style="width:100%;border-collapse:collapse;margin:16px 0;">
+            <tr><td style="padding:8px 0;color:#71717a;">Voertuigen</td><td style="text-align:right;font-weight:600;">${billing.vehicleCount}</td></tr>
+            <tr><td style="padding:8px 0;color:#71717a;">Maandelijks bedrag</td><td style="text-align:right;font-weight:600;">${fmtEur(billing.mrr)} excl. BTW</td></tr>
+          </table>
+          <p style="text-align:center;margin:24px 0;"><a href="https://apextracker.be/manager" style="background:#16a34a;color:white;padding:12px 24px;text-decoration:none;border-radius:8px;">Naar dashboard →</a></p>
+        </div></body></html>`,
     });
-
-    logStep("Upcoming invoice reminder email sent", { 
-      email: company.contact_email, 
-      amount: amountFormatted,
-      dueDate: dueDateFormatted 
-    });
-  } catch (emailError: unknown) {
-    const message = emailError instanceof Error ? emailError.message : "Unknown error";
-    logStep("ERROR: Failed to send upcoming invoice email", { error: message });
+    logStep("Activation email sent", { companyId });
+  } catch (e) {
+    logStep("ERROR: activation email", { error: String(e) });
   }
+
+  // Admin notification
+  try {
+    await resend.emails.send({
+      from: "APEX Tracker <noreply@apextracker.be>",
+      to: ["taxi@frades.be"],
+      subject: `Nieuwe subscription — ${company.name} — ${tierName}`,
+      html: `<!DOCTYPE html><html><body style="font-family:sans-serif;background:#f4f4f5;padding:24px;">
+        <div style="max-width:600px;margin:0 auto;background:white;padding:24px;border-radius:12px;">
+          <h1 style="color:#16a34a;">💰 Nieuwe Subscription</h1>
+          <p>MRR: <strong>${fmtEur(billing.mrr)}</strong> (ARR: ${fmtEur(billing.arr)})</p>
+          <p>${company.name} · ${tierName}${cycleLabel} · ${billing.vehicleCount} voertuigen</p>
+          <p>KBO: ${company.kbo_number || '-'} · ${company.contact_email}</p>
+        </div></body></html>`,
+    });
+    await supabase.from('email_send_log').insert({
+      template_name: 'admin_subscription_created',
+      recipient_email: 'taxi@frades.be',
+      status: 'sent',
+      metadata: { company_id: companyId, mrr: billing.mrr, arr: billing.arr, tier: tierName },
+    });
+  } catch (e) {
+    logStep("ERROR: admin notification", { error: String(e) });
+  }
+}
+
+async function sendCancellationEmail(supabase: SupabaseClient, companyId: string) {
+  const company = await getCompanyForEmail(supabase, companyId);
+  if (!company?.contact_email) return;
+  const cancelledDate = new Date().toLocaleDateString('nl-BE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  await resend.emails.send({
+    from: "APEX Tracker <noreply@apextracker.be>",
+    to: [company.contact_email as string],
+    subject: `Bevestiging: Uw APEX Tracker abonnement is beëindigd`,
+    html: `<!DOCTYPE html><html><body style="font-family:'Segoe UI',sans-serif;background:#f4f4f5;padding:24px;">
+      <div style="max-width:600px;margin:0 auto;background:white;border-radius:12px;padding:32px;">
+        <h1>Abonnement Beëindigd</h1>
+        <p>Beste beheerder van <strong>${company.name}</strong>,</p>
+        <p>Uw abonnement is beëindigd per ${cancelledDate}. U kunt op elk moment een nieuw abonnement starten via uw dashboard.</p>
+        <p style="text-align:center;margin:24px 0;"><a href="https://apextracker.be/manager" style="background:#18181b;color:white;padding:12px 24px;text-decoration:none;border-radius:8px;">Opnieuw abonneren →</a></p>
+      </div></body></html>`,
+  });
+}
+
+async function sendPaymentFailedEmail(supabase: SupabaseClient, companyId: string, invoice: Stripe.Invoice) {
+  const company = await getCompanyForEmail(supabase, companyId);
+  if (!company?.contact_email) return;
+  const amount = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: invoice.currency?.toUpperCase() || 'EUR' })
+    .format((invoice.amount_due || 0) / 100);
+  await resend.emails.send({
+    from: "APEX Tracker <noreply@apextracker.be>",
+    to: [company.contact_email as string],
+    subject: `⚠️ Betalingsprobleem - ${company.name}`,
+    html: `<!DOCTYPE html><html><body style="font-family:sans-serif;background:#f4f4f5;padding:24px;">
+      <div style="max-width:600px;margin:0 auto;background:white;border-radius:12px;padding:32px;">
+        <h1 style="color:#dc2626;">⚠️ Betalingsprobleem</h1>
+        <p>Beste beheerder van <strong>${company.name}</strong>,</p>
+        <p>De betaling van <strong>${amount}</strong> is mislukt. Werk uw betalingsgegevens bij via "Abonnement Beheren" in uw dashboard.</p>
+        <p style="text-align:center;margin:24px 0;"><a href="https://apextracker.be/manager?tab=subscription" style="background:#18181b;color:white;padding:12px 24px;text-decoration:none;border-radius:8px;">Naar dashboard →</a></p>
+      </div></body></html>`,
+  });
+}
+
+async function sendUpcomingInvoiceEmail(
+  supabase: SupabaseClient,
+  companyId: string,
+  invoice: Stripe.Invoice,
+  _stripe: Stripe
+) {
+  const company = await getCompanyForEmail(supabase, companyId);
+  if (!company?.contact_email) return;
+  const amount = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: invoice.currency?.toUpperCase() || 'EUR' })
+    .format((invoice.amount_due || 0) / 100);
+  const dueDate = invoice.due_date
+    ? new Date(invoice.due_date * 1000)
+    : invoice.period_end
+      ? new Date(invoice.period_end * 1000)
+      : new Date(Date.now() + 3 * 24 * 3600 * 1000);
+  await resend.emails.send({
+    from: "APEX Tracker <noreply@apextracker.be>",
+    to: [company.contact_email as string],
+    subject: `📅 Herinnering: factuur van ${amount} nadert`,
+    html: `<!DOCTYPE html><html><body style="font-family:sans-serif;background:#f4f4f5;padding:24px;">
+      <div style="max-width:600px;margin:0 auto;background:white;border-radius:12px;padding:32px;">
+        <h1>Factuur Herinnering</h1>
+        <p>Beste beheerder van <strong>${company.name}</strong>,</p>
+        <p>Uw volgende factuur van <strong>${amount}</strong> wordt afgeschreven op ${dueDate.toLocaleDateString('nl-BE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.</p>
+      </div></body></html>`,
+  });
 }
