@@ -93,57 +93,128 @@ serve(async (req) => {
   let checked = 0;
   let updated = 0;
   const errors: Array<{ company_id: string; error: string }> = [];
+  const orphans: Array<{ subscription_id: string; customer_id: string }> = [];
 
-  for (const c of companies ?? []) {
-    checked++;
-    try {
-      let customerId = c.stripe_customer_id as string | null;
-
-      // Email fallback to find a customer if missing
-      if (!customerId && c.contact_email) {
-        const list = await stripe.customers.list({ email: c.contact_email, limit: 1 });
-        if (list.data.length > 0) {
-          customerId = list.data[0].id;
-          await supabase.from("companies").update({ stripe_customer_id: customerId }).eq("id", c.id);
+  // ===== FULL MODE: walk all Stripe subscriptions and reconcile =====
+  if (mode === "full") {
+    let starting_after: string | undefined = undefined;
+    const seenCustomers = new Set<string>();
+    while (true) {
+      const page = await stripe.subscriptions.list({
+        status: "all",
+        limit: 100,
+        starting_after,
+      });
+      for (const sub of page.data) {
+        checked++;
+        const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        seenCustomers.add(customerId);
+        const metadataCompanyId = sub.metadata?.company_id ?? null;
+        const resolved = await resolveCompanyForEvent(supabase, stripe, {
+          metadataCompanyId,
+          customerId,
+        });
+        if (!resolved.companyId) {
+          orphans.push({ subscription_id: sub.id, customer_id: customerId });
+          continue;
         }
-      }
-
-      if (!customerId) continue;
-
-      // Most recent subscription (any status)
-      const subs = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 1 });
-      if (subs.data.length === 0) {
-        // No subscription on Stripe → if local thinks it has one, clear billing
-        if (c.stripe_subscription_id) {
-          await supabase.from("companies").update({
-            status: "suspended",
-            subscription_status: "canceled",
-            stripe_subscription_id: null,
-            cancel_at_period_end: false,
-            current_period_end: null,
-            billing_plan_name: null,
-            billing_vehicle_count: null,
-            billing_price_per_unit: null,
-            billing_mrr: null,
-            billing_cycle: null,
-            last_stripe_sync_at: new Date().toISOString(),
-          }).eq("id", c.id);
+        const result = await applySubscriptionToCompany(supabase, resolved.companyId, sub);
+        if (!result.ok) {
+          errors.push({ company_id: resolved.companyId, error: result.error ?? "unknown" });
+        } else {
           updated++;
         }
-        continue;
       }
+      if (!page.has_more) break;
+      starting_after = page.data[page.data.length - 1]?.id;
+      if (!starting_after) break;
+    }
 
-      const sub = subs.data[0];
-      const result = await applySubscriptionToCompany(supabase, c.id as string, sub);
-      if (!result.ok) {
-        errors.push({ company_id: c.id as string, error: result.error ?? "unknown" });
-      } else {
-        updated++;
+    // Mark companies WITHOUT a Stripe sub: write empty snapshot so drift RPC can act
+    const { data: allCompanies } = await supabase
+      .from("companies")
+      .select("id, stripe_customer_id");
+    for (const c of allCompanies ?? []) {
+      const cid = c.stripe_customer_id as string | null;
+      if (cid && !seenCustomers.has(cid)) {
+        await supabase.from("company_stripe_snapshot").upsert({
+          company_id: c.id,
+          last_seen_subscription_id: null,
+          last_seen_status: null,
+          last_seen_customer_id: cid,
+          snapshot_at: new Date().toISOString(),
+          sync_ok: true,
+        }, { onConflict: "company_id" });
       }
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      log("company error", { id: c.id, msg });
-      errors.push({ company_id: c.id as string, error: msg });
+    }
+  } else {
+    // ===== PER-COMPANY MODE (existing behaviour) =====
+    let query = supabase
+      .from("companies")
+      .select("id, name, contact_email, stripe_customer_id, stripe_subscription_id, subscription_status");
+    if (onlyCompanyId) query = query.eq("id", onlyCompanyId);
+
+    const { data: companies, error } = await query;
+    if (error) {
+      log("query error", error.message);
+      return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    for (const c of companies ?? []) {
+      checked++;
+      try {
+        let customerId = c.stripe_customer_id as string | null;
+        if (!customerId && c.contact_email) {
+          const list = await stripe.customers.list({ email: c.contact_email, limit: 1 });
+          if (list.data.length > 0) {
+            customerId = list.data[0].id;
+            await supabase.from("companies").update({ stripe_customer_id: customerId }).eq("id", c.id);
+          }
+        }
+        if (!customerId) continue;
+
+        const subs = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 1 });
+        if (subs.data.length === 0) {
+          if (c.stripe_subscription_id) {
+            await supabase.from("companies").update({
+              status: "suspended",
+              subscription_status: "canceled",
+              stripe_subscription_id: null,
+              cancel_at_period_end: false,
+              current_period_end: null,
+              billing_plan_name: null,
+              billing_vehicle_count: null,
+              billing_price_per_unit: null,
+              billing_mrr: null,
+              billing_cycle: null,
+              last_stripe_sync_at: new Date().toISOString(),
+            }).eq("id", c.id);
+            updated++;
+          }
+          // snapshot: empty but verified
+          await supabase.from("company_stripe_snapshot").upsert({
+            company_id: c.id,
+            last_seen_subscription_id: null,
+            last_seen_status: null,
+            last_seen_customer_id: customerId,
+            snapshot_at: new Date().toISOString(),
+            sync_ok: true,
+          }, { onConflict: "company_id" });
+          continue;
+        }
+
+        const sub = subs.data[0];
+        const result = await applySubscriptionToCompany(supabase, c.id as string, sub);
+        if (!result.ok) {
+          errors.push({ company_id: c.id as string, error: result.error ?? "unknown" });
+        } else {
+          updated++;
+        }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        log("company error", { id: c.id, msg });
+        errors.push({ company_id: c.id as string, error: msg });
+      }
     }
   }
 
