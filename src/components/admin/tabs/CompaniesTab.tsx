@@ -69,6 +69,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
+import { computeTotalMrr, formatCompanyMrr } from '@/lib/mrr';
 import { toast } from 'sonner';
 
 interface Company {
