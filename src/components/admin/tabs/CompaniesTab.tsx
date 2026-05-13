@@ -219,9 +219,7 @@ export function CompaniesTab() {
         return mrrSortDir === 'desc' ? bv - av : av - bv;
       });
 
-  const totalMrr = companies
-    .filter(c => c.status === 'active' && c.stripe_subscription_id && c.billing_mrr !== null)
-    .reduce((sum, c) => sum + (c.billing_mrr ?? 0), 0);
+  const totalMrr = computeTotalMrr(companies);
 
   // Stats
   const newCount = companies.filter(c => new Date(c.created_at) >= thirtyDaysAgo && (!c.admin_verification_status || c.admin_verification_status === 'pending')).length;
