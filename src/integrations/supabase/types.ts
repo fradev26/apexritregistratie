@@ -414,15 +414,18 @@ export type Database = {
           booking_logo_url: string | null
           booking_slug: string | null
           btw_number: string | null
+          cancel_at_period_end: boolean
           contact_email: string
           contact_phone: string | null
           created_at: string
+          current_period_end: string | null
           drivers_setup_complete: boolean | null
           estimated_vehicles: number | null
           exploitatievergunning_nummer: string | null
           id: string
           is_internal: boolean | null
           kbo_number: string
+          last_stripe_sync_at: string | null
           name: string
           onboarding_completed_at: string | null
           onboarding_reminder_sent_at: string | null
@@ -432,7 +435,9 @@ export type Database = {
           reminder_stage: number
           selected_plan_id: string | null
           status: Database["public"]["Enums"]["entity_status"]
+          stripe_customer_id: string | null
           stripe_subscription_id: string | null
+          subscription_status: string | null
           tour_dismissed: boolean | null
           updated_at: string
           vehicles_setup_complete: boolean | null
@@ -452,15 +457,18 @@ export type Database = {
           booking_logo_url?: string | null
           booking_slug?: string | null
           btw_number?: string | null
+          cancel_at_period_end?: boolean
           contact_email: string
           contact_phone?: string | null
           created_at?: string
+          current_period_end?: string | null
           drivers_setup_complete?: boolean | null
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null
           id?: string
           is_internal?: boolean | null
           kbo_number: string
+          last_stripe_sync_at?: string | null
           name: string
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
@@ -470,7 +478,9 @@ export type Database = {
           reminder_stage?: number
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
+          stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          subscription_status?: string | null
           tour_dismissed?: boolean | null
           updated_at?: string
           vehicles_setup_complete?: boolean | null
@@ -490,15 +500,18 @@ export type Database = {
           booking_logo_url?: string | null
           booking_slug?: string | null
           btw_number?: string | null
+          cancel_at_period_end?: boolean
           contact_email?: string
           contact_phone?: string | null
           created_at?: string
+          current_period_end?: string | null
           drivers_setup_complete?: boolean | null
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null
           id?: string
           is_internal?: boolean | null
           kbo_number?: string
+          last_stripe_sync_at?: string | null
           name?: string
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
@@ -508,7 +521,9 @@ export type Database = {
           reminder_stage?: number
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
+          stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          subscription_status?: string | null
           tour_dismissed?: boolean | null
           updated_at?: string
           vehicles_setup_complete?: boolean | null
@@ -1535,6 +1550,78 @@ export type Database = {
           updated_at?: string | null
           updated_by?: string | null
           value?: Json
+        }
+        Relationships: []
+      }
+      stripe_sync_runs: {
+        Row: {
+          companies_checked: number
+          companies_updated: number
+          errors: Json
+          finished_at: string | null
+          id: string
+          started_at: string
+          triggered_by: string
+        }
+        Insert: {
+          companies_checked?: number
+          companies_updated?: number
+          errors?: Json
+          finished_at?: string | null
+          id?: string
+          started_at?: string
+          triggered_by?: string
+        }
+        Update: {
+          companies_checked?: number
+          companies_updated?: number
+          errors?: Json
+          finished_at?: string | null
+          id?: string
+          started_at?: string
+          triggered_by?: string
+        }
+        Relationships: []
+      }
+      stripe_webhook_events: {
+        Row: {
+          company_id: string | null
+          customer_id: string | null
+          error: string | null
+          event_id: string
+          livemode: boolean | null
+          payload: Json
+          processed_at: string | null
+          received_at: string
+          status: string
+          subscription_id: string | null
+          type: string
+        }
+        Insert: {
+          company_id?: string | null
+          customer_id?: string | null
+          error?: string | null
+          event_id: string
+          livemode?: boolean | null
+          payload: Json
+          processed_at?: string | null
+          received_at?: string
+          status?: string
+          subscription_id?: string | null
+          type: string
+        }
+        Update: {
+          company_id?: string | null
+          customer_id?: string | null
+          error?: string | null
+          event_id?: string
+          livemode?: boolean | null
+          payload?: Json
+          processed_at?: string | null
+          received_at?: string
+          status?: string
+          subscription_id?: string | null
+          type?: string
         }
         Relationships: []
       }
