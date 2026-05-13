@@ -43,10 +43,12 @@ serve(async (req) => {
   const token = auth.replace("Bearer ", "").trim();
   let triggeredBy: "cron" | "admin" = "cron";
   let onlyCompanyId: string | null = null;
+  let mode: "per-company" | "full" = "per-company";
 
   try {
     const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
     onlyCompanyId = body?.company_id ?? null;
+    if (body?.mode === "full") mode = "full";
   } catch {
     // ignore
   }
