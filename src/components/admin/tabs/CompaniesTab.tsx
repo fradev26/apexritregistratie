@@ -587,6 +587,14 @@ export function CompaniesTab() {
                             <span className="text-[10px] text-muted-foreground mt-0.5">
                               {company.billing_cycle === 'yearly' ? '/jaar' : '/maand'}
                             </span>
+                            {company.subscription_status && company.subscription_status !== 'active' && company.subscription_status !== 'trialing' && (
+                              <Badge variant="outline" className="mt-1 w-fit text-[10px] text-red-600 border-red-500/30 bg-red-500/5">
+                                {company.subscription_status}
+                              </Badge>
+                            )}
+                            {company.cancel_at_period_end && (
+                              <span className="text-[10px] text-yellow-600 mt-0.5">opzeg gepland</span>
+                            )}
                           </div>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -598,6 +606,10 @@ export function CompaniesTab() {
                       <TableCell className="text-right font-semibold">
                         {company.stripe_subscription_id && company.billing_mrr !== null ? (
                           <span className="text-foreground">{fmtEur(company.billing_mrr)}<span className="text-xs text-muted-foreground font-normal">/m</span></span>
+                        ) : company.status === 'active' && !company.stripe_subscription_id ? (
+                          <span className="inline-flex items-center gap-1 text-red-600 text-xs" title="Status actief maar geen Stripe-abonnement gekoppeld">
+                            <AlertTriangle className="h-3 w-3" /> drift
+                          </span>
                         ) : (
                           <span className="text-muted-foreground font-normal">—</span>
                         )}
