@@ -63,6 +63,8 @@ project_id = "sbehsnndszeamowstrya"
     verify_jwt = false
   [functions.stripe-webhook]
     verify_jwt = false
+  [functions.stripe-sync-subscriptions]
+    verify_jwt = false
   [functions.update-driver-password]
     verify_jwt = false
   [functions.verify-pricing-sync]
