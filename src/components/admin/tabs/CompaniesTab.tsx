@@ -178,6 +178,7 @@ export function CompaniesTab() {
             billing_cycle: company.billing_cycle ?? null,
             billing_price_per_unit: company.billing_price_per_unit !== null && company.billing_price_per_unit !== undefined ? Number(company.billing_price_per_unit) : null,
             billing_activated_at: company.billing_activated_at ?? null,
+            stripe_subscription_id: company.stripe_subscription_id ?? null,
           };
         })
       );
