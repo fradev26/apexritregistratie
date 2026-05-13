@@ -741,7 +741,7 @@ export function CompaniesTab() {
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">MRR</p>
-                      <p className="font-bold text-primary text-lg">{selectedCompany.billing_mrr !== null ? `${fmtEur2(selectedCompany.billing_mrr)}/m` : '—'}</p>
+                      <p className="font-bold text-primary text-lg">{selectedCompany.stripe_subscription_id && selectedCompany.billing_mrr !== null ? `${fmtEur2(selectedCompany.billing_mrr)}/m` : '—'}</p>
                     </div>
                   </div>
                 ) : (
