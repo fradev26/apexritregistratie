@@ -589,7 +589,7 @@ export function CompaniesTab() {
                         {company.billing_vehicle_count ?? <span className="text-muted-foreground">—</span>}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
-                        {company.billing_mrr !== null ? (
+                        {company.stripe_subscription_id && company.billing_mrr !== null ? (
                           <span className="text-foreground">{fmtEur(company.billing_mrr)}<span className="text-xs text-muted-foreground font-normal">/m</span></span>
                         ) : (
                           <span className="text-muted-foreground font-normal">—</span>
