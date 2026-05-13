@@ -97,6 +97,10 @@ interface Company {
   billing_price_per_unit: number | null;
   billing_activated_at: string | null;
   stripe_subscription_id: string | null;
+  subscription_status: string | null;
+  cancel_at_period_end: boolean | null;
+  current_period_end: string | null;
+  last_stripe_sync_at: string | null;
 }
 
 const fmtEur = (v: number) =>
@@ -180,6 +184,10 @@ export function CompaniesTab() {
             billing_price_per_unit: company.billing_price_per_unit !== null && company.billing_price_per_unit !== undefined ? Number(company.billing_price_per_unit) : null,
             billing_activated_at: company.billing_activated_at ?? null,
             stripe_subscription_id: company.stripe_subscription_id ?? null,
+            subscription_status: company.subscription_status ?? null,
+            cancel_at_period_end: company.cancel_at_period_end ?? null,
+            current_period_end: company.current_period_end ?? null,
+            last_stripe_sync_at: company.last_stripe_sync_at ?? null,
           };
         })
       );
