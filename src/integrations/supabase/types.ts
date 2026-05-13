@@ -814,6 +814,33 @@ export type Database = {
         }
         Relationships: []
       }
+      company_stripe_snapshot: {
+        Row: {
+          company_id: string
+          last_seen_customer_id: string | null
+          last_seen_status: string | null
+          last_seen_subscription_id: string | null
+          snapshot_at: string
+          sync_ok: boolean
+        }
+        Insert: {
+          company_id: string
+          last_seen_customer_id?: string | null
+          last_seen_status?: string | null
+          last_seen_subscription_id?: string | null
+          snapshot_at?: string
+          sync_ok?: boolean
+        }
+        Update: {
+          company_id?: string
+          last_seen_customer_id?: string | null
+          last_seen_status?: string | null
+          last_seen_subscription_id?: string | null
+          snapshot_at?: string
+          sync_ok?: boolean
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           btw_number: string | null
@@ -1586,39 +1613,54 @@ export type Database = {
       stripe_webhook_events: {
         Row: {
           company_id: string | null
+          company_id_resolved: string | null
           customer_id: string | null
+          db_update_ok: boolean | null
           error: string | null
+          error_stack: string | null
+          event_created_at: string | null
           event_id: string
           livemode: boolean | null
           payload: Json
           processed_at: string | null
           received_at: string
+          signature_verified: boolean | null
           status: string
           subscription_id: string | null
           type: string
         }
         Insert: {
           company_id?: string | null
+          company_id_resolved?: string | null
           customer_id?: string | null
+          db_update_ok?: boolean | null
           error?: string | null
+          error_stack?: string | null
+          event_created_at?: string | null
           event_id: string
           livemode?: boolean | null
           payload: Json
           processed_at?: string | null
           received_at?: string
+          signature_verified?: boolean | null
           status?: string
           subscription_id?: string | null
           type: string
         }
         Update: {
           company_id?: string | null
+          company_id_resolved?: string | null
           customer_id?: string | null
+          db_update_ok?: boolean | null
           error?: string | null
+          error_stack?: string | null
+          event_created_at?: string | null
           event_id?: string
           livemode?: boolean | null
           payload?: Json
           processed_at?: string | null
           received_at?: string
+          signature_verified?: boolean | null
           status?: string
           subscription_id?: string | null
           type?: string
@@ -2003,6 +2045,10 @@ export type Database = {
       }
     }
     Functions: {
+      apply_stripe_subscription: {
+        Args: { _company_id: string; _patch: Json }
+        Returns: undefined
+      }
       check_registration_rate_limit: { Args: never; Returns: boolean }
       cleanup_old_ride_data: { Args: never; Returns: number }
       create_public_booking: {
@@ -2092,6 +2138,22 @@ export type Database = {
       get_onboarding_status: { Args: { p_company_id: string }; Returns: Json }
       get_public_booking_config: { Args: { _slug: string }; Returns: Json }
       get_rides_stats: { Args: { p_company_id: string }; Returns: Json }
+      get_stripe_drift: {
+        Args: never
+        Returns: {
+          billing_mrr: number
+          company_id: string
+          company_name: string
+          last_seen_status: string
+          last_stripe_sync_at: string
+          reason: string
+          snapshot_at: string
+          status: string
+          stripe_customer_id: string
+          stripe_subscription_id: string
+          subscription_status: string
+        }[]
+      }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {

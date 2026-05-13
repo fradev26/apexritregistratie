@@ -260,5 +260,15 @@ export async function applySubscriptionToCompany(
   const { error } = await supabase.from('companies').update(patch).eq('id', companyId);
   if (error) return { ok: false, wasFirstActivation, patch, error: error.message };
 
+  // Write snapshot so drift detection knows Stripe was just verified
+  await supabase.from('company_stripe_snapshot').upsert({
+    company_id: companyId,
+    last_seen_subscription_id: isTerminalStatus(status) ? null : subscription.id,
+    last_seen_status: status,
+    last_seen_customer_id: customerId ?? null,
+    snapshot_at: now,
+    sync_ok: true,
+  }, { onConflict: 'company_id' });
+
   return { ok: true, wasFirstActivation, patch };
 }

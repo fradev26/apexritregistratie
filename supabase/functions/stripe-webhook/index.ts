@@ -43,6 +43,15 @@ serve(async (req) => {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
     logStep("ERROR: Signature verification failed", { error: message });
+    // Still log the failed-signature attempt for diagnostics
+    await supabaseAdmin.from('stripe_webhook_events').insert({
+      event_id: `sigfail_${crypto.randomUUID()}`,
+      type: 'signature.failed',
+      status: 'error',
+      signature_verified: false,
+      error: message,
+      received_at: new Date().toISOString(),
+    }).catch(() => {});
     return new Response(`Webhook signature verification failed: ${message}`, { status: 400 });
   }
 
@@ -68,6 +77,8 @@ serve(async (req) => {
       event_id: event.id,
       type: event.type,
       livemode: (event as Stripe.Event).livemode ?? null,
+      event_created_at: event.created ? new Date(event.created * 1000).toISOString() : null,
+      signature_verified: true,
       payload: event as unknown as Record<string, unknown>,
       status: 'received',
       customer_id: customerId,
@@ -150,6 +161,8 @@ serve(async (req) => {
         processed_at: new Date().toISOString(),
         status: outcomeStatus,
         company_id: resolvedCompanyId,
+        company_id_resolved: resolvedCompanyId,
+        db_update_ok: outcomeStatus === 'processed',
         error: outcomeError,
       })
       .eq('event_id', event.id);
@@ -157,10 +170,17 @@ serve(async (req) => {
     return ok({ received: true });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
+    const stack = error instanceof Error ? (error.stack ?? null) : null;
     logStep("ERROR: Unhandled exception", { eventId: event.id, message });
     await supabaseAdmin
       .from('stripe_webhook_events')
-      .update({ status: 'error', error: message, processed_at: new Date().toISOString() })
+      .update({
+        status: 'error',
+        error: message,
+        error_stack: stack,
+        db_update_ok: false,
+        processed_at: new Date().toISOString(),
+      })
       .eq('event_id', event.id);
     // Always return 200 — Stripe should not retry; we have it logged.
     return ok({ received: true, error: message });
