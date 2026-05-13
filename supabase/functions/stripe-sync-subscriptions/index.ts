@@ -223,12 +223,12 @@ serve(async (req) => {
       finished_at: new Date().toISOString(),
       companies_checked: checked,
       companies_updated: updated,
-      errors: errors as unknown as object,
+      errors: { errors, orphans, mode } as unknown as object,
     }).eq("id", runId);
   }
 
-  log("done", { checked, updated, errors: errors.length, triggeredBy });
-  return new Response(JSON.stringify({ ok: true, checked, updated, errors }), {
+  log("done", { mode, checked, updated, errors: errors.length, orphans: orphans.length, triggeredBy });
+  return new Response(JSON.stringify({ ok: true, mode, checked, updated, errors, orphans }), {
     status: 200,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
