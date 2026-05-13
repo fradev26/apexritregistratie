@@ -43,6 +43,15 @@ serve(async (req) => {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
     logStep("ERROR: Signature verification failed", { error: message });
+    // Still log the failed-signature attempt for diagnostics
+    await supabaseAdmin.from('stripe_webhook_events').insert({
+      event_id: `sigfail_${crypto.randomUUID()}`,
+      type: 'signature.failed',
+      status: 'error',
+      signature_verified: false,
+      error: message,
+      received_at: new Date().toISOString(),
+    }).catch(() => {});
     return new Response(`Webhook signature verification failed: ${message}`, { status: 400 });
   }
 
