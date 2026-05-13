@@ -95,6 +95,7 @@ interface Company {
   billing_cycle: string | null;
   billing_price_per_unit: number | null;
   billing_activated_at: string | null;
+  stripe_subscription_id: string | null;
 }
 
 const fmtEur = (v: number) =>
@@ -177,6 +178,7 @@ export function CompaniesTab() {
             billing_cycle: company.billing_cycle ?? null,
             billing_price_per_unit: company.billing_price_per_unit !== null && company.billing_price_per_unit !== undefined ? Number(company.billing_price_per_unit) : null,
             billing_activated_at: company.billing_activated_at ?? null,
+            stripe_subscription_id: company.stripe_subscription_id ?? null,
           };
         })
       );
@@ -217,7 +219,7 @@ export function CompaniesTab() {
       });
 
   const totalMrr = companies
-    .filter(c => c.status === 'active' && c.billing_mrr !== null)
+    .filter(c => c.status === 'active' && c.stripe_subscription_id && c.billing_mrr !== null)
     .reduce((sum, c) => sum + (c.billing_mrr ?? 0), 0);
 
   // Stats
@@ -587,7 +589,7 @@ export function CompaniesTab() {
                         {company.billing_vehicle_count ?? <span className="text-muted-foreground">—</span>}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
-                        {company.billing_mrr !== null ? (
+                        {company.stripe_subscription_id && company.billing_mrr !== null ? (
                           <span className="text-foreground">{fmtEur(company.billing_mrr)}<span className="text-xs text-muted-foreground font-normal">/m</span></span>
                         ) : (
                           <span className="text-muted-foreground font-normal">—</span>
@@ -739,7 +741,7 @@ export function CompaniesTab() {
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">MRR</p>
-                      <p className="font-bold text-primary text-lg">{selectedCompany.billing_mrr !== null ? `${fmtEur2(selectedCompany.billing_mrr)}/m` : '—'}</p>
+                      <p className="font-bold text-primary text-lg">{selectedCompany.stripe_subscription_id && selectedCompany.billing_mrr !== null ? `${fmtEur2(selectedCompany.billing_mrr)}/m` : '—'}</p>
                     </div>
                   </div>
                 ) : (
