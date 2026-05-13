@@ -161,6 +161,8 @@ serve(async (req) => {
         processed_at: new Date().toISOString(),
         status: outcomeStatus,
         company_id: resolvedCompanyId,
+        company_id_resolved: resolvedCompanyId,
+        db_update_ok: outcomeStatus === 'processed',
         error: outcomeError,
       })
       .eq('event_id', event.id);
@@ -168,10 +170,17 @@ serve(async (req) => {
     return ok({ received: true });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
+    const stack = error instanceof Error ? (error.stack ?? null) : null;
     logStep("ERROR: Unhandled exception", { eventId: event.id, message });
     await supabaseAdmin
       .from('stripe_webhook_events')
-      .update({ status: 'error', error: message, processed_at: new Date().toISOString() })
+      .update({
+        status: 'error',
+        error: message,
+        error_stack: stack,
+        db_update_ok: false,
+        processed_at: new Date().toISOString(),
+      })
       .eq('event_id', event.id);
     // Always return 200 — Stripe should not retry; we have it logged.
     return ok({ received: true, error: message });
