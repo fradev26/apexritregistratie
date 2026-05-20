@@ -88,6 +88,7 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   );
   const { config: pricing } = useCompanyPricing(companyId);
   const suggestedPrice = useMemo(() => calculateRidePrice(pricing, 0, 0), [pricing]);
+  const { canStartRides, loading: gateLoading } = useCanStartRides(companyId);
 
   // Klant
   const [customerMode, setCustomerMode] = useState<CustomerMode>("existing");
