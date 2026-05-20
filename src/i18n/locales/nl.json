@@ -1,5 +1,13 @@
 {
   "common": {
+    "save": "Opslaan",
+    "missingExploitatie": {
+      "title": "Exploitatievergunningsnummer ontbreekt",
+      "description": "Voeg eerst je exploitatievergunningsnummer toe om ritten te kunnen uitvoeren.",
+      "driverDescription": "Je manager moet eerst het exploitatievergunningsnummer invullen voordat je ritten kunt starten.",
+      "cta": "Voeg vergunningsnummer toe",
+      "badge": "Account niet volledig geverifieerd"
+    },
     "price": {
       "invalidFormat": "Ongeldig prijsformaat. Gebruik bv. 12,50 of 12.50",
       "negative": "Prijs mag niet negatief zijn",
