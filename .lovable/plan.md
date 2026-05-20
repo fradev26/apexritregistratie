@@ -1,74 +1,46 @@
 ## Doel
-Gebruikers kunnen in één poging een geldig wachtwoord aanmaken. Geen verborgen regels, geen generieke fouten, 100% match tussen frontend en backend.
+Contact us pagina (`src/pages/ContactPage.tsx`) volledig consistent maken met de rest van de site, en het telefoonnummer volledig verwijderen.
 
-## Huidige regels (worden NIET gewijzigd)
-- Min. 8 tekens
-- 1 hoofdletter
-- 1 kleine letter
-- 1 cijfer
-- Supabase Leaked Password Protection (HIBP) actief — gelekte wachtwoorden worden geweigerd
+## Bron van waarheid
+Elders op de site (CompanyInfoSection, i18n `companyInfo.*`, brand memory):
+- **Email:** `info@apextracker.be`
+- **Bedrijf/adres:** Frades BV — Gent, België
+- Telefoon: blijft enkel bestaan in driver/support flows (WhatsApp, blog CTA, CompanyInfoSection) — buiten scope.
 
-Géén speciaal teken vereist (bevestigd).
+ContactPage gebruikt nu afwijkend `taxi@frades.be` + telefoonnummer `0468 35 06 40` → fout.
 
-## Probleemanalyse
-1. `ManagerLoginScreen` registratieformulier toont **geen** checklist — gebruiker raadt de regels.
-2. `PasswordRequirements` component bestaat al, maar wordt enkel gebruikt op `ResetPasswordPage`.
-3. HIBP-rejection geeft een generieke "Invalid password" terug — voelt als verborgen regel.
-4. Submit-knop is altijd actief; fout verschijnt pas ná klik.
-5. Geen aria-live → niet duidelijk voor screenreaders / mobile.
+## Wijzigingen in `src/pages/ContactPage.tsx`
 
-## Wijzigingen
+1. **Telefoon volledig verwijderen**
+   - Verwijder de hele "Phone" `<Card>` (regels ~162–174) inclusief icon, label en uren-tekst.
+   - Verwijder `telephone="+32 468 35 06 40"` uit `<ContactPageSchema>` props (en de prop uit het component als die nergens anders gebruikt wordt — anders gewoon weglaten bij de call).
+   - Verwijder de "muted info box" onderaan de linkerkolom die `t('contact.info.phone')` als label hergebruikt voor responstijd (regels ~184–188). Responstijd verhuist naar de e-mailkaart als kleine subregel, of wordt vervangen door een neutrale tekst zonder telefoonverwijzing.
 
-### 1. Centrale validator (`src/lib/passwordValidation.ts`, nieuw)
-- Exporteert `PASSWORD_RULES` array (key + test-functie) — single source of truth.
-- `validatePassword(pwd)` → `{ valid: boolean, failedKey: string | null }`.
-- `isPasswordValid(pwd)` → boolean.
-- `mapAuthErrorToKey(error)` → vertaalt Supabase auth errors naar i18n-keys: `weak_password`, `pwned` (HIBP), `same_password`, `generic`.
+2. **Email consistent maken**
+   - Vervang `taxi@frades.be` door `info@apextracker.be` in:
+     - `<ContactPageSchema email=...>`
+     - de email-kaart body.
+   - Maak het e-mailadres klikbaar (`<a href="mailto:info@apextracker.be">`).
 
-### 2. `PasswordRequirements` component refactor
-- Importeert regels uit centrale validator (geen duplicatie).
-- Voegt `aria-live="polite"` toe op de checklist.
-- HIBP-regel zichtbaar maken als **info-item** (niet als checkbox die je kunt afvinken), met tekst: "Mag niet voorkomen in bekende datalekken (gecontroleerd bij submit)".
-- Mobile: groter tap-/leesgebied (text-sm i.p.v. text-xs, betere spacing).
+3. **Adres consistent maken**
+   - Email-kaart, address-kaart en `<ContactPageSchema address=...>` afstemmen op `Frades BV, Gent, België` (gebruik bestaande i18n key `companyInfo.address` voor weergave; schema-velden hardcoded houden conform schema.org).
+   - Verwijder het straat-/postcode-detail dat niet elders bestaat (`streetAddress: "België"`, `postalCode: "9000"`) — vervang `streetAddress` door leeg of laat schema beperkter zijn (`addressLocality: "Gent"`, `addressCountry: "BE"`).
 
-### 3. `ManagerLoginScreen` — registratieformulier
-- `<PasswordRequirements password={regData.password} />` onder password-input.
-- Submit-knop `disabled` zolang `isPasswordValid(regData.password) === false` of voorwaarden niet voldaan — knop blijft zichtbaar maar uitgegrijsd (guiding, not blocking).
-- Tooltip/helper-text op de disabled knop: "Vul een geldig wachtwoord in".
-- Vervang `setRegError(t('auth.resetPasswordPage.validation.minLength'))` door specifieke key via `validatePassword(...).failedKey`.
+4. **Layout / lege ruimte voorkomen**
+   - Linker kolom heeft nu 3 cards + info box. Na verwijdering: 1 e-mailkaart + 1 adreskaart.
+   - Voeg een derde kaart "Reactietijd" toe (Clock-icoon) met tekst uit `contact.responseTime` zodat de kolom gevuld blijft naast het rechter formulier (`lg:col-span-2`).
+   - Verwijder de losse muted info box.
 
-### 4. `ResetPasswordPage`
-- Vervang lokale `validatePassword` door centrale variant.
-- Submit-knop disabled bij invalid password of mismatch.
-- Catch HIBP-error van `supabase.auth.updateUser` via `mapAuthErrorToKey` → toon `auth.resetPasswordPage.validation.pwned`.
-
-### 5. i18n (nl/en/fr)
-Nieuwe keys onder `auth.resetPasswordPage.validation`:
-- `pwned` — "Dit wachtwoord komt voor in bekende datalekken. Kies een ander."
-- `weakPassword` — "Wachtwoord voldoet niet aan de eisen."
-- `genericAuthError` — fallback.
-
-Bestaande `minLength` / `uppercase` / `lowercase` / `digit` keys blijven.
-
-### 6. Edge functions — alignment check
-Geen wijzigingen nodig; regels matchen al:
-- `create-manager-user`: regex `^.{8,}$` met Aa/0-9 ✓
-- `create-driver-user`: zod `.min(8)` + zelfde regex ✓
-- `update-driver-password`: zelfde foutboodschap
-
-Wel: edge-function foutmeldingen mappen naar dezelfde i18n-keys client-side via `mapAuthErrorToKey`.
-
-### 7. Tests
-- `src/lib/__tests__/passwordValidation.test.ts`: dekt alle 4 regels + `mapAuthErrorToKey` cases (pwned, same_password, generic).
-
-## Out of scope
-- Speciaal-teken vereiste (bewust afgewezen).
-- HIBP uitschakelen.
-- Wachtwoord-generator changes (al 14 chars random — voldoet ruim).
+5. **Copy correctheid**
+   - Controleer `contact.subtitle` / "We're happy to help"-achtige strings: behouden indien neutraal; geen verwijzing naar telefonische support.
+   - i18n: `contact.info.phone`, `contact.info.hours` worden niet meer gebruikt op deze pagina — laten staan in locales (worden mogelijk elders gebruikt) of verwijderen indien ongebruikt. Check met `rg` en verwijder enkel als nergens anders gerefereerd.
 
 ## Acceptatie
-- Alle 3 schermen (Manager register, Reset password, eventuele toekomstige) tonen identieke live checklist.
-- Submit-knop is disabled tot wachtwoord geldig is.
-- HIBP-rejection toont expliciete melding, niet "Invalid password".
-- Paste werkt (input `onChange` triggert validator zoals normaal).
-- Werkt op mobile viewport (765px en kleiner).
+- Geen telefoonnummer/`tel:` link/uren-tekst op `/contact`.
+- E-mail = `info@apextracker.be`, adres = Gent, België — identiek aan CompanyInfoSection.
+- Linker info-kolom vult de hoogte van het formulier zonder zichtbare gaten.
+- Schema.org `ContactPage` bevat geen `telephone` veld meer.
+- NL/EN/FR labels op de pagina blijven correct.
+
+## Uit scope
+- Telefoonnummer elders (CompanyInfoSection, WhatsApp button, blog CTA, driver screens) blijft ongewijzigd — dit is een ondersteuningskanaal, niet de publieke contactpagina.
