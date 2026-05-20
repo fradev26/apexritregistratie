@@ -295,6 +295,15 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto space-y-5 -mx-6 px-6">
+          {!gateLoading && !canStartRides && (
+            <MissingExploitatieBanner
+              variant="manager"
+              onAction={() => {
+                onClose();
+                window.location.assign("/manager?tab=company");
+              }}
+            />
+          )}
           {/* Klant */}
           <section>
             <h3 className="text-sm font-semibold mb-2">{t("manager.dispatch.customer")}</h3>
