@@ -156,6 +156,42 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         </CardContent>
       </Card>
 
+      {/* Exploitatievergunning */}
+      <Card className={!canStartRides ? 'border-destructive/50' : ''}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            {t('manager.company.exploitatieNumber')}
+            {!canStartRides && (
+              <Badge variant="destructive" className="ml-2">
+                {t('common.missingExploitatie.badge')}
+              </Badge>
+            )}
+          </CardTitle>
+          <CardDescription>
+            {canStartRides
+              ? t('manager.company.exploitatieHelp')
+              : t('common.missingExploitatie.description')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Label htmlFor="ev-number">{t('manager.company.exploitatieNumber')}</Label>
+          <div className="flex gap-2">
+            <Input
+              id="ev-number"
+              value={evInput}
+              onChange={(e) => setEvInput(e.target.value)}
+              placeholder={t('manager.company.exploitatiePlaceholder')}
+            />
+            <Button onClick={handleSaveEv} disabled={savingEv || !evInput.trim()}>
+              <Save className="h-4 w-4 mr-1" />
+              {t('common.save')}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+
       {/* Subscription */}
       <Card>
         <CardHeader>
