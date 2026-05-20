@@ -211,7 +211,7 @@ export default function ResetPasswordPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full" disabled={isLoading || !isPasswordValid(password) || password !== confirmPassword}>
               {isLoading ? t('auth.resetPasswordPage.saving') : t('auth.resetPasswordPage.savePassword')}
             </Button>
           </form>
