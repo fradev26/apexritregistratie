@@ -267,6 +267,9 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto space-y-5 -mx-6 px-6">
+          {!gateLoading && !canStartRides && (
+            <MissingExploitatieBanner variant="driver" />
+          )}
           {/* Pickup */}
           <div className="space-y-2">
             <Label htmlFor="pickup">{t("driver.newRide.pickupAddress")}</Label>
