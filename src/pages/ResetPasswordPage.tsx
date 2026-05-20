@@ -10,6 +10,7 @@ import { Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
+import { validatePassword, mapAuthErrorToKey, isPasswordValid } from '@/lib/passwordValidation';
 import apexLogo from '@/assets/apex-logo.png';
 
 export default function ResetPasswordPage() {
