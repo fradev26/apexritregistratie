@@ -2113,19 +2113,34 @@ export type Database = {
         Args: { _company_id: string; _reason?: string }
         Returns: Json
       }
-      admin_grant_manual_subscription: {
-        Args: {
-          _company_id: string
-          _ends_at: string
-          _plan_id: string
-          _reason: string
-          _replace_existing?: boolean
-          _starts_at: string
-          _user_id: string
-          _vehicle_count: number
-        }
-        Returns: Json
-      }
+      admin_grant_manual_subscription:
+        | {
+            Args: {
+              _company_id: string
+              _ends_at: string
+              _plan_id: string
+              _reason: string
+              _replace_existing?: boolean
+              _starts_at: string
+              _user_id: string
+              _vehicle_count: number
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _admin_id?: string
+              _company_id: string
+              _ends_at: string
+              _plan_id: string
+              _reason: string
+              _replace_existing?: boolean
+              _starts_at: string
+              _user_id: string
+              _vehicle_count: number
+            }
+            Returns: Json
+          }
       admin_search_managers: {
         Args: { _query: string }
         Returns: {

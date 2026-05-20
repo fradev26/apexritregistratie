@@ -118,6 +118,7 @@ serve(async (req) => {
       _ends_at: subscription.endsAt ?? null,
       _reason: subscription.reason ?? null,
       _replace_existing: replaceExisting,
+      _admin_id: userData.user.id,
     });
 
     if (grantErr) {
