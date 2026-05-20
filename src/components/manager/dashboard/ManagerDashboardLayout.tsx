@@ -39,6 +39,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
   const [hasChironTest, setHasChironTest] = useState(true);
   const [hasChironProduction, setHasChironProduction] = useState(true);
   const hasShownApiToast = useState(false);
+  const { canStartRides, loading: gateLoading, refetch: refetchGate } = useCanStartRides(companyId);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
