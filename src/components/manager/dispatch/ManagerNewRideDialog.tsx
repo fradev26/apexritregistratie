@@ -186,14 +186,21 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
 
   const canSubmit = useMemo(() => {
     if (submitting) return false;
+    if (!canStartRides) return false;
     if (!pickupAddress.trim()) return false;
     if (customerMode === "existing" && !selectedCustomerId) return false;
     if (customerMode === "new" && !newName.trim()) return false;
     if (assignmentMode === "driver" && !selectedDriverId) return false;
     return true;
-  }, [submitting, pickupAddress, customerMode, selectedCustomerId, newName, assignmentMode, selectedDriverId]);
+  }, [submitting, canStartRides, pickupAddress, customerMode, selectedCustomerId, newName, assignmentMode, selectedDriverId]);
 
   const handleSubmit = async () => {
+    if (!canStartRides) {
+      toast.error(t("common.missingExploitatie.title"), {
+        description: t("common.missingExploitatie.description"),
+      });
+      return;
+    }
     let priceNum: number | null = null;
     if (priceEur.trim()) {
       const parsedPrice = parsePriceInput(priceEur);
