@@ -101,12 +101,14 @@ export function ManagerLoginScreen() {
 
       if (error) {
         console.error('Registration error:', error);
-        setRegError(error.message || t('auth.errorOccurred'));
+        const key = mapAuthErrorToKey(error);
+        setRegError(t(`auth.resetPasswordPage.validation.${key}`));
         return;
       }
 
       if (data?.error) {
-        setRegError(data.error);
+        const key = mapAuthErrorToKey(data.error);
+        setRegError(key === 'genericAuthError' ? data.error : t(`auth.resetPasswordPage.validation.${key}`));
         return;
       }
 
@@ -366,7 +368,11 @@ export function ManagerLoginScreen() {
                   </div>
                 )}
 
-                <Button type="submit" className="w-full" disabled={isRegistering}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isRegistering || !isPasswordValid(regData.password) || !termsAccepted}
+                >
                   {isRegistering ? t('common.saving') : t('auth.manager.registerButton')}
                 </Button>
 
