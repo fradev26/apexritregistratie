@@ -47,6 +47,8 @@ import type { PaymentMethod } from "@/lib/rideStateMachine";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import type { Place } from "@/lib/mapsClient";
 import { toast } from "sonner";
+import { useCanStartRides } from "@/hooks/useCanStartRides";
+import { MissingExploitatieBanner } from "@/components/shared/MissingExploitatieBanner";
 
 const newCustomerSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -86,6 +88,7 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
   );
   const { config: pricing } = useCompanyPricing(companyId);
   const suggestedPrice = useMemo(() => calculateRidePrice(pricing, 0, 0), [pricing]);
+  const { canStartRides, loading: gateLoading } = useCanStartRides(companyId);
 
   // Klant
   const [customerMode, setCustomerMode] = useState<CustomerMode>("existing");
@@ -183,14 +186,21 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
 
   const canSubmit = useMemo(() => {
     if (submitting) return false;
+    if (!canStartRides) return false;
     if (!pickupAddress.trim()) return false;
     if (customerMode === "existing" && !selectedCustomerId) return false;
     if (customerMode === "new" && !newName.trim()) return false;
     if (assignmentMode === "driver" && !selectedDriverId) return false;
     return true;
-  }, [submitting, pickupAddress, customerMode, selectedCustomerId, newName, assignmentMode, selectedDriverId]);
+  }, [submitting, canStartRides, pickupAddress, customerMode, selectedCustomerId, newName, assignmentMode, selectedDriverId]);
 
   const handleSubmit = async () => {
+    if (!canStartRides) {
+      toast.error(t("common.missingExploitatie.title"), {
+        description: t("common.missingExploitatie.description"),
+      });
+      return;
+    }
     let priceNum: number | null = null;
     if (priceEur.trim()) {
       const parsedPrice = parsePriceInput(priceEur);
@@ -285,6 +295,15 @@ export function ManagerNewRideDialog({ open, onClose, companyId, onCreated }: Pr
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto space-y-5 -mx-6 px-6">
+          {!gateLoading && !canStartRides && (
+            <MissingExploitatieBanner
+              variant="manager"
+              onAction={() => {
+                onClose();
+                window.location.assign("/manager?tab=company");
+              }}
+            />
+          )}
           {/* Klant */}
           <section>
             <h3 className="text-sm font-semibold mb-2">{t("manager.dispatch.customer")}</h3>

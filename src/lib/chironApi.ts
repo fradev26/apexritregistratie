@@ -24,6 +24,9 @@ function buildErrorMessage(payload: ChironErrorPayload): string {
   if (payload.code === 'NO_API_CONNECTION') {
     return payload.message || 'API-koppeling niet ingesteld. Vraag uw manager om de configuratie.';
   }
+  if (payload.code === 'MISSING_EXPLOITATIE') {
+    return payload.message || 'Exploitatievergunningsnummer ontbreekt. Vraag uw manager om dit toe te voegen voordat u ritten kunt starten.';
+  }
   if (payload.code === 'DEPARTURE_DATA_MISSING') {
     return payload.message || 'Vertrekgegevens van deze rit konden niet worden opgehaald.';
   }

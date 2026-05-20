@@ -14,9 +14,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Building2, CreditCard, LogOut, ExternalLink, AlertTriangle, Infinity as InfinityIcon, Clock } from 'lucide-react';
+import { Building2, CreditCard, LogOut, ExternalLink, AlertTriangle, Infinity as InfinityIcon, Clock, FileText, Save } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -32,13 +35,17 @@ interface CompanyData {
   btw_number: string | null;
   contact_email: string;
   contact_phone: string | null;
+  exploitatievergunning_nummer: string | null;
 }
 
 export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const { t, i18n } = useTranslation();
   const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading, isInternal, isTrialing, trialEnd, subscriptionStatus } = useSubscription(companyId);
+  const { canStartRides, refetch: refetchGate } = useCanStartRides(companyId);
   const [companyData, setCompanyData] = useState<CompanyData | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [evInput, setEvInput] = useState('');
+  const [savingEv, setSavingEv] = useState(false);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
@@ -49,13 +56,35 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const fetchCompanyData = async () => {
     const { data } = await supabase
       .from('companies')
-      .select('name, kbo_number, btw_number, contact_email, contact_phone')
+      .select('name, kbo_number, btw_number, contact_email, contact_phone, exploitatievergunning_nummer')
       .eq('id', companyId)
-      .single();
+      .maybeSingle();
 
     if (data) {
       setCompanyData(data);
+      setEvInput(data.exploitatievergunning_nummer ?? '');
     }
+  };
+
+  const handleSaveEv = async () => {
+    const value = evInput.trim();
+    if (!value) {
+      toast.error(t('common.missingExploitatie.title'));
+      return;
+    }
+    setSavingEv(true);
+    const { error } = await supabase
+      .from('companies')
+      .update({ exploitatievergunning_nummer: value })
+      .eq('id', companyId);
+    setSavingEv(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(t('manager.company.saved'));
+    setCompanyData((prev) => (prev ? { ...prev, exploitatievergunning_nummer: value } : prev));
+    refetchGate();
   };
 
   const handleCancelSubscription = async () => {
@@ -126,6 +155,42 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
           )}
         </CardContent>
       </Card>
+
+      {/* Exploitatievergunning */}
+      <Card className={!canStartRides ? 'border-destructive/50' : ''}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            {t('manager.company.exploitatieNumber')}
+            {!canStartRides && (
+              <Badge variant="destructive" className="ml-2">
+                {t('common.missingExploitatie.badge')}
+              </Badge>
+            )}
+          </CardTitle>
+          <CardDescription>
+            {canStartRides
+              ? t('manager.company.exploitatieHelp')
+              : t('common.missingExploitatie.description')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Label htmlFor="ev-number">{t('manager.company.exploitatieNumber')}</Label>
+          <div className="flex gap-2">
+            <Input
+              id="ev-number"
+              value={evInput}
+              onChange={(e) => setEvInput(e.target.value)}
+              placeholder={t('manager.company.exploitatiePlaceholder')}
+            />
+            <Button onClick={handleSaveEv} disabled={savingEv || !evInput.trim()}>
+              <Save className="h-4 w-4 mr-1" />
+              {t('common.save')}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
 
       {/* Subscription */}
       <Card>

@@ -119,11 +119,11 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
     return <div className="text-center py-8 text-destructive">{t('manager.company.notFound')}</div>;
   }
 
-  // Checklist for onboarding card
+  // Checklist for onboarding card — EV vergunningsnr is optioneel tijdens onboarding
   const hasName = !!company.name;
   const hasKbo = !!company.kbo_number;
   const hasExploitatievergunning = !!company.exploitatievergunning_nummer;
-  const isStepComplete = hasName && hasKbo && hasExploitatievergunning;
+  const isStepComplete = hasName && hasKbo;
 
   return (
     <div className="space-y-6">
@@ -137,7 +137,6 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           checklist={[
             { label: t('manager.company.checklistName'), isComplete: hasName },
             { label: t('manager.company.checklistKbo'), isComplete: hasKbo },
-            { label: t('manager.company.checklistExploitatie'), isComplete: hasExploitatievergunning },
           ]}
           isComplete={isStepComplete}
           onNextStep={onNextStep}
@@ -177,13 +176,16 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="exploitatievergunning">{t('manager.company.exploitatieNumber')} *</Label>
+              <Label htmlFor="exploitatievergunning">{t('manager.company.exploitatieNumber')}</Label>
               <Input
                 id="exploitatievergunning"
                 value={company.exploitatievergunning_nummer || ''}
                 onChange={(e) => setCompany({ ...company, exploitatievergunning_nummer: e.target.value })}
                 placeholder={t('manager.company.exploitatiePlaceholder')}
               />
+              <p className="text-xs text-muted-foreground">
+                {t('manager.company.exploitatieHelp')}
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="btw">{t('manager.company.vatNumber')}</Label>

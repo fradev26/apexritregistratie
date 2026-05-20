@@ -27,6 +27,8 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Button } from "@/components/ui/button";
+import { MissingExploitatieBanner } from "@/components/shared/MissingExploitatieBanner";
+import { useCanStartRides } from "@/hooks/useCanStartRides";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -58,6 +60,8 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
     driverId: config.driverId,
     companyId: config.companyId,
   });
+  const { canStartRides, loading: gateLoading } = useCanStartRides(config.companyId);
+
 
   const actions = useRideActions({
     config,
@@ -107,9 +111,13 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <OfflineIndicator />
-      <div className="px-4 pt-2">
+      <div className="px-4 pt-2 space-y-2">
         <InstallAppBanner />
+        {!gateLoading && !canStartRides && (
+          <MissingExploitatieBanner variant="driver" />
+        )}
       </div>
+
 
       <header className="flex items-center justify-end gap-3 p-4 pt-safe" role="banner">
         <LanguageSwitcher />

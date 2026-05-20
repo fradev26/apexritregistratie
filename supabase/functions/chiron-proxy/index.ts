@@ -142,10 +142,27 @@ serve(async (req) => {
     if (input.companyId) {
       const { data: company } = await supabase
         .from('companies')
-        .select('name')
+        .select('name, exploitatievergunning_nummer')
         .eq('id', input.companyId)
         .maybeSingle();
       if (company?.name) companyName = company.name;
+
+      // Gate: block ride START (vertrek) when exploitatievergunning is missing.
+      // Allow aankomst so in-flight rides can always be closed.
+      if (input.status === 'vertrek') {
+        const ev = company?.exploitatievergunning_nummer;
+        if (!ev || String(ev).trim() === '') {
+          return new Response(
+            JSON.stringify({
+              error: 'Exploitatievergunningsnummer ontbreekt',
+              code: 'MISSING_EXPLOITATIE',
+              message:
+                'Voeg eerst je exploitatievergunningsnummer toe in Bedrijf-instellingen om ritten te kunnen uitvoeren.',
+            }),
+            { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
+      }
 
       credentials = await getCompanyCredentials(supabase, input.companyId, encryptionKey);
       if (credentials) cacheKey = input.companyId;

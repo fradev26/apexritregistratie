@@ -1,5 +1,13 @@
 {
   "common": {
+    "save": "Enregistrer",
+    "missingExploitatie": {
+      "title": "Numéro de licence d'exploitation manquant",
+      "description": "Ajoutez d'abord votre numéro de licence d'exploitation pour pouvoir effectuer des courses.",
+      "driverDescription": "Votre gestionnaire doit ajouter le numéro de licence d'exploitation avant que vous puissiez démarrer des courses.",
+      "cta": "Ajouter le numéro de licence",
+      "badge": "Compte non entièrement vérifié"
+    },
     "price": {
       "invalidFormat": "Format de prix invalide. Utilisez par ex. 12,50 ou 12.50",
       "negative": "Le prix ne peut pas être négatif",
@@ -1654,6 +1662,7 @@
       "kboNumber": "Numéro KBO",
       "exploitatieNumber": "Numéro de licence d'exploitation",
       "exploitatiePlaceholder": "EV-2024-001234",
+      "exploitatieHelp": "Optionnel pendant l'onboarding — requis avant votre première course.",
       "vatNumber": "Numéro de TVA",
       "contactEmail": "Email de contact",
       "contactPhone": "Numéro de téléphone",

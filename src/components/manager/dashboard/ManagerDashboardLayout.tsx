@@ -22,6 +22,8 @@ import { Button } from '@/components/ui/button';
 import { Crown, AlertTriangle, Settings } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useCanStartRides } from '@/hooks/useCanStartRides';
+import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatieBanner';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
@@ -37,6 +39,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
   const [hasChironTest, setHasChironTest] = useState(true);
   const [hasChironProduction, setHasChironProduction] = useState(true);
   const hasShownApiToast = useState(false);
+  const { canStartRides, loading: gateLoading, refetch: refetchGate } = useCanStartRides(companyId);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
@@ -218,6 +221,19 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
                   </Button>
                 </AlertDescription>
               </Alert>
+            </div>
+          )}
+
+          {/* Missing exploitatievergunning banner */}
+          {!gateLoading && !canStartRides && (
+            <div className="px-6 pt-4">
+              <MissingExploitatieBanner
+                variant="manager"
+                onAction={() => {
+                  setActiveView('settings');
+                  setTimeout(refetchGate, 500);
+                }}
+              />
             </div>
           )}
 

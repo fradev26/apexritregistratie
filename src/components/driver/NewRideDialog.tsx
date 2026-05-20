@@ -57,6 +57,8 @@ import type { Place } from "@/lib/mapsClient";
 import type { DriverConfig } from "@/types/driver";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useCanStartRides } from "@/hooks/useCanStartRides";
+import { MissingExploitatieBanner } from "@/components/shared/MissingExploitatieBanner";
 
 const schema = z.object({
   date: z.string().optional(),
@@ -90,6 +92,7 @@ function nowTimeString() {
 export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const { t } = useTranslation();
   const { config: pricing } = useCompanyPricing(config.companyId);
+  const { canStartRides, loading: gateLoading } = useCanStartRides(config.companyId);
 
   const [pickup, setPickup] = useState<Place | null>(null);
   const [dropoff, setDropoff] = useState<Place | null>(null);
@@ -151,12 +154,19 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
 
   const canSubmit = useMemo(() => {
     if (submitting) return false;
+    if (!canStartRides) return false;
     if (!pickup || !dropoff) return false;
     if (routeStatus !== "ok") return false;
     return true;
-  }, [submitting, pickup, dropoff, routeStatus]);
+  }, [submitting, canStartRides, pickup, dropoff, routeStatus]);
 
   const handleSubmit = async () => {
+    if (!canStartRides) {
+      toast.error(t("common.missingExploitatie.title"), {
+        description: t("common.missingExploitatie.driverDescription"),
+      });
+      return;
+    }
     if (!pickup || !dropoff) {
       toast.error(t("driver.newRide.routeRequired"));
       return;
@@ -257,6 +267,9 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto space-y-5 -mx-6 px-6">
+          {!gateLoading && !canStartRides && (
+            <MissingExploitatieBanner variant="driver" />
+          )}
           {/* Pickup */}
           <div className="space-y-2">
             <Label htmlFor="pickup">{t("driver.newRide.pickupAddress")}</Label>

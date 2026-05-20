@@ -1,5 +1,13 @@
 {
   "common": {
+    "save": "Save",
+    "missingExploitatie": {
+      "title": "Operating license number missing",
+      "description": "Add your operating license number first to be able to dispatch rides.",
+      "driverDescription": "Your manager must add the operating license number before you can start rides.",
+      "cta": "Add license number",
+      "badge": "Account not fully verified"
+    },
     "price": {
       "invalidFormat": "Invalid price format. Use e.g. 12.50 or 12,50",
       "negative": "Price cannot be negative",
@@ -1654,6 +1662,7 @@
       "kboNumber": "KBO Number",
       "exploitatieNumber": "Operating License Number",
       "exploitatiePlaceholder": "EV-2024-001234",
+      "exploitatieHelp": "Optional during onboarding — required before your first ride.",
       "vatNumber": "VAT Number",
       "contactEmail": "Contact Email",
       "contactPhone": "Phone Number",
