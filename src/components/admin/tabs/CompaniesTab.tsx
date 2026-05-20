@@ -23,9 +23,11 @@ import {
   ArrowUpDown,
   ArrowDown,
   ArrowUp,
-  Euro
+  Euro,
+  Plus
 } from 'lucide-react';
 import { ChironTestPhaseSection } from './ChironTestPhaseSection';
+import { GrantSubscriptionDialog } from '../dialogs/GrantSubscriptionDialog';
 import { AdminCompanyOnboardingView } from '../AdminCompanyOnboardingView';
 import { ApiHelpRequestsSection } from './ApiHelpRequestsSection';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -133,6 +135,8 @@ export function CompaniesTab() {
   const [showSecondConfirm, setShowSecondConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [mrrSortDir, setMrrSortDir] = useState<'none' | 'desc' | 'asc'>('none');
+  const [grantDialogOpen, setGrantDialogOpen] = useState(false);
+  const [grantPresetCompanyId, setGrantPresetCompanyId] = useState<string | undefined>(undefined);
 
   const queryClient = useQueryClient();
 
@@ -410,6 +414,9 @@ export function CompaniesTab() {
           <p className="text-muted-foreground">Beheer alle geregistreerde bedrijven en verificatie</p>
         </div>
         <div className="flex items-center gap-2">
+          <Button onClick={() => { setGrantPresetCompanyId(undefined); setGrantDialogOpen(true); }}>
+            <Plus className="h-4 w-4 mr-1" /> Abonnement toekennen
+          </Button>
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
