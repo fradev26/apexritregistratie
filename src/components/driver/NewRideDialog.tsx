@@ -154,12 +154,19 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
 
   const canSubmit = useMemo(() => {
     if (submitting) return false;
+    if (!canStartRides) return false;
     if (!pickup || !dropoff) return false;
     if (routeStatus !== "ok") return false;
     return true;
-  }, [submitting, pickup, dropoff, routeStatus]);
+  }, [submitting, canStartRides, pickup, dropoff, routeStatus]);
 
   const handleSubmit = async () => {
+    if (!canStartRides) {
+      toast.error(t("common.missingExploitatie.title"), {
+        description: t("common.missingExploitatie.driverDescription"),
+      });
+      return;
+    }
     if (!pickup || !dropoff) {
       toast.error(t("driver.newRide.routeRequired"));
       return;
