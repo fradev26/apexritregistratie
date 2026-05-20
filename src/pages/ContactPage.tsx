@@ -109,15 +109,15 @@ const ContactPage = () => {
       />
       <ContactPageSchema
         url="https://apextracker.be/contact"
-        telephone="+32 468 35 06 40"
-        email="taxi@frades.be"
+        email="info@apextracker.be"
         address={{
-          streetAddress: "België",
+          streetAddress: "",
           addressLocality: "Gent",
-          postalCode: "9000",
+          postalCode: "",
           addressCountry: "BE",
         }}
       />
+
       {/* Header */}
       <header className="border-b border-border/50 px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
