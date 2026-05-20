@@ -966,6 +966,12 @@ export function CompaniesTab() {
           onClose={() => setShowOnboardingView(false)}
         />
       )}
+
+      <GrantSubscriptionDialog
+        open={grantDialogOpen}
+        onOpenChange={setGrantDialogOpen}
+        presetCompanyId={grantPresetCompanyId}
+      />
     </div>
   );
 }
