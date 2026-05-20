@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Lock, Mail, AlertCircle, ArrowLeft, Building2, User, Phone, Shield } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
+import { validatePassword, isPasswordValid, mapAuthErrorToKey } from '@/lib/passwordValidation';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import apexLogo from '@/assets/apex-logo.png';
@@ -62,13 +63,6 @@ export function ManagerLoginScreen() {
     }
   };
 
-  const validatePassword = (pwd: string): boolean => {
-    return pwd.length >= 8 && 
-           /[A-Z]/.test(pwd) && 
-           /[a-z]/.test(pwd) && 
-           /[0-9]/.test(pwd);
-  };
-
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setRegError('');
@@ -79,8 +73,9 @@ export function ManagerLoginScreen() {
       return;
     }
 
-    if (!validatePassword(regData.password)) {
-      setRegError(t('auth.resetPasswordPage.validation.minLength'));
+    const { valid, failedKey } = validatePassword(regData.password);
+    if (!valid && failedKey) {
+      setRegError(t(`auth.resetPasswordPage.validation.${failedKey}`));
       return;
     }
 
@@ -106,12 +101,14 @@ export function ManagerLoginScreen() {
 
       if (error) {
         console.error('Registration error:', error);
-        setRegError(error.message || t('auth.errorOccurred'));
+        const key = mapAuthErrorToKey(error);
+        setRegError(t(`auth.resetPasswordPage.validation.${key}`));
         return;
       }
 
       if (data?.error) {
-        setRegError(data.error);
+        const key = mapAuthErrorToKey(data.error);
+        setRegError(key === 'genericAuthError' ? data.error : t(`auth.resetPasswordPage.validation.${key}`));
         return;
       }
 
@@ -371,7 +368,11 @@ export function ManagerLoginScreen() {
                   </div>
                 )}
 
-                <Button type="submit" className="w-full" disabled={isRegistering}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isRegistering || !isPasswordValid(regData.password) || !termsAccepted}
+                >
                   {isRegistering ? t('common.saving') : t('auth.manager.registerButton')}
                 </Button>
 

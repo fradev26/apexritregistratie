@@ -155,7 +155,10 @@
         "lowercase": "Password must contain at least one lowercase letter",
         "digit": "Password must contain at least one digit",
         "mismatch": "Passwords do not match",
-        "samePassword": "Your new password must be different from your current password"
+        "samePassword": "Your new password must be different from your current password",
+        "pwned": "This password was found in known data breaches. Please choose a different one.",
+        "weakPassword": "Password does not meet the requirements below.",
+        "genericAuthError": "Could not save password. Please try again."
       },
       "requirements": {
         "minLength": "At least 8 characters",

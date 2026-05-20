@@ -155,7 +155,10 @@
         "lowercase": "Wachtwoord moet minimaal één kleine letter bevatten",
         "digit": "Wachtwoord moet minimaal één cijfer bevatten",
         "mismatch": "Wachtwoorden komen niet overeen",
-        "samePassword": "Uw nieuwe wachtwoord moet verschillen van uw huidige wachtwoord"
+        "samePassword": "Uw nieuwe wachtwoord moet verschillen van uw huidige wachtwoord",
+        "pwned": "Dit wachtwoord komt voor in bekende datalekken. Kies een ander wachtwoord.",
+        "weakPassword": "Wachtwoord voldoet niet aan de vereisten hieronder.",
+        "genericAuthError": "Wachtwoord kon niet worden opgeslagen. Probeer opnieuw."
       },
       "requirements": {
         "minLength": "Minimaal 8 tekens",
