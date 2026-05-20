@@ -92,6 +92,7 @@ function nowTimeString() {
 export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
   const { t } = useTranslation();
   const { config: pricing } = useCompanyPricing(config.companyId);
+  const { canStartRides, loading: gateLoading } = useCanStartRides(config.companyId);
 
   const [pickup, setPickup] = useState<Place | null>(null);
   const [dropoff, setDropoff] = useState<Place | null>(null);
