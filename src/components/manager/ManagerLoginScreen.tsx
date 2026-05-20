@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Lock, Mail, AlertCircle, ArrowLeft, Building2, User, Phone, Shield } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
+import { validatePassword, isPasswordValid, mapAuthErrorToKey } from '@/lib/passwordValidation';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import apexLogo from '@/assets/apex-logo.png';
@@ -62,13 +63,6 @@ export function ManagerLoginScreen() {
     }
   };
 
-  const validatePassword = (pwd: string): boolean => {
-    return pwd.length >= 8 && 
-           /[A-Z]/.test(pwd) && 
-           /[a-z]/.test(pwd) && 
-           /[0-9]/.test(pwd);
-  };
-
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setRegError('');
@@ -79,8 +73,9 @@ export function ManagerLoginScreen() {
       return;
     }
 
-    if (!validatePassword(regData.password)) {
-      setRegError(t('auth.resetPasswordPage.validation.minLength'));
+    const { valid, failedKey } = validatePassword(regData.password);
+    if (!valid && failedKey) {
+      setRegError(t(`auth.resetPasswordPage.validation.${failedKey}`));
       return;
     }
 
