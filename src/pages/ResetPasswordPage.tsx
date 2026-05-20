@@ -54,30 +54,14 @@ export default function ResetPasswordPage() {
     checkSession();
   }, []);
 
-  const validatePassword = (pwd: string): string | null => {
-    if (pwd.length < 8) {
-      return t('auth.resetPasswordPage.validation.minLength');
-    }
-    if (!/[A-Z]/.test(pwd)) {
-      return t('auth.resetPasswordPage.validation.uppercase');
-    }
-    if (!/[a-z]/.test(pwd)) {
-      return t('auth.resetPasswordPage.validation.lowercase');
-    }
-    if (!/[0-9]/.test(pwd)) {
-      return t('auth.resetPasswordPage.validation.digit');
-    }
-    return null;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     // Validate password
-    const passwordError = validatePassword(password);
-    if (passwordError) {
-      setError(passwordError);
+    const { valid, failedKey } = validatePassword(password);
+    if (!valid && failedKey) {
+      setError(t(`auth.resetPasswordPage.validation.${failedKey}`));
       return;
     }
 
@@ -94,13 +78,8 @@ export default function ResetPasswordPage() {
 
       if (updateError) {
         console.error('Password update error:', updateError);
-        // Handle specific error codes from Supabase
-        if (updateError.message?.includes('same password') || 
-            updateError.message?.includes('different from the old')) {
-          setError(t('auth.resetPasswordPage.validation.samePassword'));
-        } else {
-          setError(t('auth.resetPasswordPage.error'));
-        }
+        const key = mapAuthErrorToKey(updateError);
+        setError(t(`auth.resetPasswordPage.validation.${key}`));
       } else {
         // Password updated successfully - redirect to manager dashboard
         // User stays logged in with their existing session
