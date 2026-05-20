@@ -125,8 +125,9 @@ export function useOnboardingProgress(
 
       setTourDismissed(status.tour_dismissed);
 
-      // Step 1: Company - name, KBO, and exploitatievergunning nummer filled
-      const step1Complete = status.has_name && status.has_kbo && status.has_exploitatie;
+      // Step 1: Company - name + KBO. Exploitatievergunning is informatief
+      // (verplicht pas vóór de eerste rit, niet tijdens onboarding).
+      const step1Complete = status.has_name && status.has_kbo;
 
       // Step 2: Subscription - active/trialing OR internal
       const hasActiveSubscription = subscriptionData?.subscribed === true || subscriptionData?.is_trialing === true;
