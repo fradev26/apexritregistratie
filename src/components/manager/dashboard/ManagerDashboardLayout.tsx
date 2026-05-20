@@ -224,6 +224,19 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             </div>
           )}
 
+          {/* Missing exploitatievergunning banner */}
+          {!gateLoading && !canStartRides && (
+            <div className="px-6 pt-4">
+              <MissingExploitatieBanner
+                variant="manager"
+                onAction={() => {
+                  setActiveView('settings');
+                  setTimeout(refetchGate, 500);
+                }}
+              />
+            </div>
+          )}
+
           {/* Main Content */}
           <main id="dashboard-main" className="flex-1 p-6" role="main" aria-label={t('manager.layout.contentArea', { view: getViewLabel(activeView) })}>
             {renderContent()}
