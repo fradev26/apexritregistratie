@@ -47,6 +47,8 @@ import type { PaymentMethod } from "@/lib/rideStateMachine";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import type { Place } from "@/lib/mapsClient";
 import { toast } from "sonner";
+import { useCanStartRides } from "@/hooks/useCanStartRides";
+import { MissingExploitatieBanner } from "@/components/shared/MissingExploitatieBanner";
 
 const newCustomerSchema = z.object({
   name: z.string().trim().min(1).max(100),
