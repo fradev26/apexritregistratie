@@ -426,6 +426,13 @@ export type Database = {
           is_internal: boolean | null
           kbo_number: string
           last_stripe_sync_at: string | null
+          manual_ends_at: string | null
+          manual_granted_by: string | null
+          manual_plan_id: string | null
+          manual_reason: string | null
+          manual_starts_at: string | null
+          manual_status: string | null
+          manual_vehicle_count: number | null
           name: string
           onboarding_completed_at: string | null
           onboarding_reminder_sent_at: string | null
@@ -437,6 +444,7 @@ export type Database = {
           status: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
+          subscription_source: string
           subscription_status: string | null
           tour_dismissed: boolean | null
           updated_at: string
@@ -469,6 +477,13 @@ export type Database = {
           is_internal?: boolean | null
           kbo_number: string
           last_stripe_sync_at?: string | null
+          manual_ends_at?: string | null
+          manual_granted_by?: string | null
+          manual_plan_id?: string | null
+          manual_reason?: string | null
+          manual_starts_at?: string | null
+          manual_status?: string | null
+          manual_vehicle_count?: number | null
           name: string
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
@@ -480,6 +495,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          subscription_source?: string
           subscription_status?: string | null
           tour_dismissed?: boolean | null
           updated_at?: string
@@ -512,6 +528,13 @@ export type Database = {
           is_internal?: boolean | null
           kbo_number?: string
           last_stripe_sync_at?: string | null
+          manual_ends_at?: string | null
+          manual_granted_by?: string | null
+          manual_plan_id?: string | null
+          manual_reason?: string | null
+          manual_starts_at?: string | null
+          manual_status?: string | null
+          manual_vehicle_count?: number | null
           name?: string
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
@@ -523,12 +546,20 @@ export type Database = {
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          subscription_source?: string
           subscription_status?: string | null
           tour_dismissed?: boolean | null
           updated_at?: string
           vehicles_setup_complete?: boolean | null
         }
         Relationships: [
+          {
+            foreignKeyName: "companies_manual_plan_id_fkey"
+            columns: ["manual_plan_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_plans"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "companies_selected_plan_id_fkey"
             columns: ["selected_plan_id"]
@@ -1231,6 +1262,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      manual_subscription_audit: {
+        Row: {
+          action: string
+          admin_id: string
+          after: Json | null
+          before: Json | null
+          company_id: string
+          created_at: string
+          id: string
+          reason: string | null
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          after?: Json | null
+          before?: Json | null
+          company_id: string
+          created_at?: string
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          after?: Json | null
+          before?: Json | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          reason?: string | null
+        }
+        Relationships: []
       }
       pipeline_leads: {
         Row: {
@@ -2045,6 +2109,34 @@ export type Database = {
       }
     }
     Functions: {
+      admin_cancel_manual_subscription: {
+        Args: { _company_id: string; _reason?: string }
+        Returns: Json
+      }
+      admin_grant_manual_subscription: {
+        Args: {
+          _company_id: string
+          _ends_at: string
+          _plan_id: string
+          _reason: string
+          _replace_existing?: boolean
+          _starts_at: string
+          _user_id: string
+          _vehicle_count: number
+        }
+        Returns: Json
+      }
+      admin_search_managers: {
+        Args: { _query: string }
+        Returns: {
+          company_id: string
+          company_name: string
+          display_name: string
+          email: string
+          email_confirmed: boolean
+          user_id: string
+        }[]
+      }
       apply_stripe_subscription: {
         Args: { _company_id: string; _patch: Json }
         Returns: undefined
@@ -2088,6 +2180,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      expire_manual_subscriptions: { Args: never; Returns: number }
       get_admin_api_overview: {
         Args: never
         Returns: {
@@ -2135,6 +2228,10 @@ export type Database = {
         }[]
       }
       get_driver_company_id: { Args: { _user_id: string }; Returns: string }
+      get_effective_subscription: {
+        Args: { p_company_id: string }
+        Returns: Json
+      }
       get_onboarding_status: { Args: { p_company_id: string }; Returns: Json }
       get_public_booking_config: { Args: { _slug: string }; Returns: Json }
       get_rides_stats: { Args: { p_company_id: string }; Returns: Json }
