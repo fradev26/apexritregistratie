@@ -156,20 +156,12 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">{t('contact.info.email')}</h3>
-                    <p className="text-sm text-muted-foreground">taxi@frades.be</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="p-6 flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-1">{t('contact.info.phone')}</h3>
-                    <p className="text-sm text-muted-foreground">0468 35 06 40</p>
-                    <p className="text-xs text-muted-foreground mt-1">{t('contact.info.hours')}</p>
+                    <a
+                      href="mailto:info@apextracker.be"
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      info@apextracker.be
+                    </a>
                   </div>
                 </CardContent>
               </Card>
@@ -182,17 +174,27 @@ const ContactPage = () => {
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">{t('contact.info.address')}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {t('contact.info.location')}
+                      {t('companyInfo.name')}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {t('companyInfo.address')}
                     </p>
                   </div>
                 </CardContent>
               </Card>
 
-              <div className="p-4 bg-muted/30 rounded-lg">
-                <p className="text-sm text-muted-foreground">
-                  <strong className="text-foreground">{t('contact.info.phone')}:</strong> {t('contact.responseTime')}
-                </p>
-              </div>
+              <Card>
+                <CardContent className="p-6 flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Clock className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-1">{t('contact.info.responseTitle', 'Reactietijd')}</h3>
+                    <p className="text-sm text-muted-foreground">{t('contact.responseTime')}</p>
+                  </div>
+                </CardContent>
+              </Card>
+
             </div>
 
             {/* Contact Form */}
