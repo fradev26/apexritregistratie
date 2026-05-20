@@ -57,6 +57,8 @@ import type { Place } from "@/lib/mapsClient";
 import type { DriverConfig } from "@/types/driver";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useCanStartRides } from "@/hooks/useCanStartRides";
+import { MissingExploitatieBanner } from "@/components/shared/MissingExploitatieBanner";
 
 const schema = z.object({
   date: z.string().optional(),
