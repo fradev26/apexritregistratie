@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { TestRideProgress } from './TestRideProgress';
 import { TestDataPreview } from './TestDataPreview';
 import { ProductionCredentialsForm } from './ProductionCredentialsForm';
-import { PermitSubmissionGate } from './PermitSubmissionGate';
+
 import { useChironTestPhase } from '@/hooks/useChironTestPhase';
 
 import { Loader2, Play, CheckCircle2, RotateCcw, AlertCircle, Rocket, ChevronDown, ChevronUp, FlaskConical } from 'lucide-react';
@@ -38,8 +38,6 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
   const [showManualControls, setShowManualControls] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
-  const [permitSubmittedAt, setPermitSubmittedAt] = useState<string | null>(null);
-  const [loadingPermit, setLoadingPermit] = useState(true);
 
 
   // Get locale for date formatting
@@ -69,24 +67,8 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     checkDemoMode();
   }, [companyId, credentialsVersion]);
 
-  // Load permit submission status
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoadingPermit(true);
-      const { data } = await supabase
-        .from('companies')
-        .select('permit_documents_submitted_at')
-        .eq('id', companyId)
-        .maybeSingle();
-      if (cancelled) return;
-      setPermitSubmittedAt((data as any)?.permit_documents_submitted_at ?? null);
-      setLoadingPermit(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [companyId, progress.completedAt, progress.successfulMessages]);
+
+
 
 
   const handleSendVertrek = async () => {
@@ -119,7 +101,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
   ).length;
   const canSendMoreVertrek = completeRides < 10 && !pendingRitnummer && !nextRideNeedingAankomst;
 
-  if (isLoading || loadingPermit) {
+  if (isLoading) {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
@@ -129,16 +111,8 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     );
   }
 
-  // Test phase completed - permit gating before production credentials
+  // Test phase completed
   if (progress.completedAt) {
-    if (!permitSubmittedAt) {
-      return (
-        <PermitSubmissionGate
-          companyId={companyId}
-          onSubmitted={() => setPermitSubmittedAt(new Date().toISOString())}
-        />
-      );
-    }
     return (
       <ProductionCredentialsForm
         companyId={companyId}
@@ -147,7 +121,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     );
   }
 
-  // Ready for production - permit gating before production credentials form
+  // Ready for production
   if (progress.successfulMessages >= 20) {
     return (
       <div className="space-y-4">
@@ -193,20 +167,14 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
           </CardContent>
         </Card>
 
-        {!permitSubmittedAt ? (
-          <PermitSubmissionGate
-            companyId={companyId}
-            onSubmitted={() => setPermitSubmittedAt(new Date().toISOString())}
-          />
-        ) : (
-          <ProductionCredentialsForm
-            companyId={companyId}
-            onProductionActivated={handleActivateProduction}
-          />
-        )}
+        <ProductionCredentialsForm
+          companyId={companyId}
+          onProductionActivated={handleActivateProduction}
+        />
       </div>
     );
   }
+
 
 
   // Active test phase
