@@ -40,7 +40,14 @@ export function useSubscription(companyId?: string) {
     subscriptionStatus: null,
     isInternal: false,
     isAdmin: false,
+    source: 'none',
+    endsAt: null,
+    cancelAtPeriodEnd: false,
+    grantedBy: null,
+    reason: null,
+    conflict: false,
   });
+
   
   const pollingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pollingEndTimeRef = useRef<number | null>(null);
