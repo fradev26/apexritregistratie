@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket, Gift, Clock } from 'lucide-react';
+import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket, Gift, Clock, ShieldCheck, AlertTriangle, Mail } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
