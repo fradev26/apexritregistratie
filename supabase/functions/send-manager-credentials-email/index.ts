@@ -13,6 +13,7 @@ interface ManagerCredentialsEmailRequest {
   contactName: string;
   companyName: string;
   resetLink?: string; // Direct password reset link from Supabase Admin API
+  checkoutUrl?: string; // Optional Stripe checkout URL (admin-driven onboarding)
 }
 
 serve(async (req: Request): Promise<Response> => {
@@ -21,7 +22,7 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, contactName, companyName, resetLink }: ManagerCredentialsEmailRequest = await req.json();
+    const { email, contactName, companyName, resetLink, checkoutUrl }: ManagerCredentialsEmailRequest = await req.json();
 
     if (!email || !contactName || !companyName) {
       return new Response(
@@ -99,6 +100,22 @@ serve(async (req: Request): Promise<Response> => {
                   E-mailadres: ${email}
                 </p>
               </div>
+
+              ${checkoutUrl ? `
+              <!-- Stripe Checkout CTA -->
+              <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; border-radius: 4px; margin-bottom: 20px;">
+                <p style="color: #92400e; font-size: 14px; margin: 0 0 12px 0; line-height: 1.5;">
+                  <strong>Activeer uw abonnement:</strong><br>
+                  Om uw account te activeren, rond uw abonnement af via Stripe (7 dagen gratis proefperiode).
+                </p>
+                <div style="text-align: center;">
+                  <a href="${checkoutUrl}" style="display: inline-block; background-color: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">
+                    Abonnement activeren
+                  </a>
+                </div>
+              </div>
+              ` : ''}
+              
               
               <!-- Next Steps -->
               <h3 style="color: #18181b; font-size: 18px; margin-bottom: 15px;">Volgende stappen:</h3>
