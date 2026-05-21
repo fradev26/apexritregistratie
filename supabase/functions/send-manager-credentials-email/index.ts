@@ -13,6 +13,7 @@ interface ManagerCredentialsEmailRequest {
   contactName: string;
   companyName: string;
   resetLink?: string; // Direct password reset link from Supabase Admin API
+  checkoutUrl?: string; // Optional Stripe checkout URL (admin-driven onboarding)
 }
 
 serve(async (req: Request): Promise<Response> => {
