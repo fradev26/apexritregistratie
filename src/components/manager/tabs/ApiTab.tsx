@@ -7,7 +7,18 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet, LifeBuoy, Clock, X } from 'lucide-react';
+import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet, LifeBuoy, Clock, X, RotateCcw } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
 import { ApiWizardStepper, WizardStep } from './api/ApiWizardStepper';
@@ -291,6 +302,39 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     onStepComplete?.();
   };
 
+  const [isResettingPhase, setIsResettingPhase] = useState(false);
+  const handleResetTestPhase = async () => {
+    if (isDevMode) {
+      toast.success('Testfase gereset (dev mode)');
+      return;
+    }
+    setIsResettingPhase(true);
+    try {
+      const { error: deleteError } = await supabase
+        .from('chiron_test_rides')
+        .delete()
+        .eq('company_id', companyId);
+      if (deleteError) throw deleteError;
+
+      const { error: updateError } = await supabase
+        .from('company_api_credentials')
+        .update({ test_phase_completed_at: null, environment: 'test' })
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron');
+      if (updateError) throw updateError;
+
+      toast.success(t('manager.testPhase.reset') + ' ✓');
+      await fetchCredentials();
+      setCredentialsVersion(v => v + 1);
+      setActiveStep('testing');
+    } catch (err) {
+      console.error('Reset test phase error:', err);
+      toast.error('Kon testfase niet resetten');
+    } finally {
+      setIsResettingPhase(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="text-center py-8">{t('common.loading')}</div>;
   }
@@ -340,6 +384,43 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           />
         </CardContent>
       </Card>
+
+      {/* Always-visible test phase status + reset (also for admin preview) */}
+      {isTestPhaseComplete && (
+        <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+          <CardContent className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-medium">{t('manager.testPhase.step2Completed')}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('manager.testPhase.allMessagesSuccess')}
+                </p>
+              </div>
+            </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 shrink-0" disabled={isResettingPhase}>
+                  {isResettingPhase ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+                  {t('manager.testPhase.resetTestPhase', { defaultValue: t('manager.testPhase.reset') })}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t('manager.testPhase.resetTitle')}</AlertDialogTitle>
+                  <AlertDialogDescription>{t('manager.testPhase.resetDescription')}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleResetTestPhase}>{t('manager.testPhase.reset')}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </CardContent>
+        </Card>
+      )}
+
+
 
       {/* Step 1: Credentials Input */}
       {displayedStep === 'credentials' && (
