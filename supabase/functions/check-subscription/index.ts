@@ -116,6 +116,12 @@ serve(async (req) => {
           });
         }
 
+        // Resolver-first: manual / internal grants short-circuit Stripe lookup
+        const effective = await resolveEffective(supabaseClient, overrideCompanyId);
+        if (effective && (effective.source === 'manual' || effective.source === 'internal')) {
+          return jsonResponse(effectiveToResponse(effective, false), 200, corsHeaders);
+        }
+
         const { data: managerRole } = await supabaseClient
           .from('user_roles')
           .select('user_id')
@@ -132,8 +138,9 @@ serve(async (req) => {
         const lookupEmail = managerAuthEmail || company.contact_email;
         logStep("Admin override - using email for Stripe lookup", { lookupEmail });
 
-        return await checkSubscriptionForEmail(lookupEmail, !!company.is_internal, false, stripeKey, corsHeaders);
+        return await checkSubscriptionForEmail(lookupEmail, !!company.is_internal, false, stripeKey, corsHeaders, effective);
       }
+
     }
 
     // Normal flow: lookup ALL roles via user_roles table (user can have multiple)
