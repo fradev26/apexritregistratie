@@ -385,6 +385,43 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         </CardContent>
       </Card>
 
+      {/* Always-visible test phase status + reset (also for admin preview) */}
+      {isTestPhaseComplete && (
+        <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+          <CardContent className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-medium">{t('manager.testPhase.step2Completed')}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('manager.testPhase.allMessagesSuccess')}
+                </p>
+              </div>
+            </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 shrink-0" disabled={isResettingPhase}>
+                  {isResettingPhase ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+                  {t('manager.testPhase.resetTestPhase', { defaultValue: t('manager.testPhase.reset') })}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t('manager.testPhase.resetTitle')}</AlertDialogTitle>
+                  <AlertDialogDescription>{t('manager.testPhase.resetDescription')}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleResetTestPhase}>{t('manager.testPhase.reset')}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </CardContent>
+        </Card>
+      )}
+
+
+
       {/* Step 1: Credentials Input */}
       {displayedStep === 'credentials' && (
         <Card>
