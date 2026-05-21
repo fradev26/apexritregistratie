@@ -22,7 +22,7 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, contactName, companyName, resetLink }: ManagerCredentialsEmailRequest = await req.json();
+    const { email, contactName, companyName, resetLink, checkoutUrl }: ManagerCredentialsEmailRequest = await req.json();
 
     if (!email || !contactName || !companyName) {
       return new Response(
