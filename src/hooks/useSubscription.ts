@@ -91,21 +91,28 @@ export function useSubscription(companyId?: string) {
         return;
       }
 
-      const newState = {
+      const newState: SubscriptionState = {
         isLoading: false,
         subscribed: data.subscribed || false,
         isTrialing: data.is_trialing || false,
         trialEnd: data.trial_end || null,
         tierName: data.tier_name || null,
         vehicleCount: data.vehicle_count || null,
-        subscriptionEnd: data.subscription_end || null,
+        subscriptionEnd: data.subscription_end || data.ends_at || null,
         subscriptionId: data.subscription_id || null,
-        subscriptionStatus: data.subscription_status || null,
+        subscriptionStatus: data.subscription_status || data.status || null,
         isInternal: data.is_internal || false,
         isAdmin: data.is_admin || false,
+        source: (data.source as SubscriptionState['source']) || 'none',
+        endsAt: data.ends_at || data.subscription_end || null,
+        cancelAtPeriodEnd: !!data.cancel_at_period_end,
+        grantedBy: data.granted_by || null,
+        reason: data.reason || null,
+        conflict: !!data.conflict,
       };
 
       setState(newState);
+
       
       // If subscribed, stop polling
       if (newState.subscribed || newState.isInternal) {
