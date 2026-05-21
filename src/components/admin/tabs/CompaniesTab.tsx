@@ -416,8 +416,11 @@ export function CompaniesTab() {
           <p className="text-muted-foreground">Beheer alle geregistreerde bedrijven en verificatie</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={() => { setGrantPresetCompanyId(undefined); setGrantDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-1" /> Abonnement toekennen
+          <Button variant="default" onClick={() => setFullOnboardingOpen(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Klant volledig onboarden
+          </Button>
+          <Button variant="outline" onClick={() => { setGrantPresetCompanyId(undefined); setGrantDialogOpen(true); }}>
+            <Plus className="h-4 w-4 mr-1" /> Snel abonnement toekennen
           </Button>
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
