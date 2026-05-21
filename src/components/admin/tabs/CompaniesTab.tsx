@@ -977,6 +977,11 @@ export function CompaniesTab() {
         onOpenChange={setGrantDialogOpen}
         presetCompanyId={grantPresetCompanyId}
       />
+
+      <AdminFullOnboardingDialog
+        open={fullOnboardingOpen}
+        onOpenChange={setFullOnboardingOpen}
+      />
     </div>
   );
 }
