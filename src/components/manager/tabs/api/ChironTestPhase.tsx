@@ -69,6 +69,26 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     checkDemoMode();
   }, [companyId, credentialsVersion]);
 
+  // Load permit submission status
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoadingPermit(true);
+      const { data } = await supabase
+        .from('companies')
+        .select('permit_documents_submitted_at')
+        .eq('id', companyId)
+        .maybeSingle();
+      if (cancelled) return;
+      setPermitSubmittedAt((data as any)?.permit_documents_submitted_at ?? null);
+      setLoadingPermit(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId, progress.completedAt, progress.successfulMessages]);
+
+
   const handleSendVertrek = async () => {
     const result = await sendTestRide('vertrek');
     if (result.success && result.ritnummer) {
