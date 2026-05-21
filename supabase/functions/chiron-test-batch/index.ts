@@ -170,9 +170,18 @@ serve(async (req) => {
       try {
         accessToken = await getChironAccessToken(credentials, `batch-${companyId}`);
       } catch (e) {
+        const msg = e instanceof Error ? e.message : 'unknown';
+        // Return 200 with success=false so the client toast shows the real
+        // Chiron error message instead of a generic "non-2xx status code".
         return new Response(
-          JSON.stringify({ success: false, error: `OAuth mislukt: ${e instanceof Error ? e.message : 'unknown'}` }),
-          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          JSON.stringify({
+            success: false,
+            totalRides: 10,
+            successfulRides: 0,
+            failedRides: 10,
+            error: `Chiron weigert de TEST-credentials: ${msg}. Controleer Client ID en Client Secret in Stap 1.`,
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
     }
