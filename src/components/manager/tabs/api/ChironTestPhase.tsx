@@ -38,8 +38,6 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
   const [pendingRitnummer, setPendingRitnummer] = useState<string | null>(null);
   const [showManualControls, setShowManualControls] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
-  const [permitSubmittedAt, setPermitSubmittedAt] = useState<string | null>(null);
-  const [loadingPermit, setLoadingPermit] = useState(true);
 
 
   // Get locale for date formatting
