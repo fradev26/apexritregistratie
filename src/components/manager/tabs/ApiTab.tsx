@@ -512,8 +512,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         )
       ) : null}
 
-      {/* Document Downloads - visible when API is configured */}
-      {isCredentialsSaved && companyInfo && (
+      {/* Document Downloads - only available after Chiron test phase is completed */}
+      {isCredentialsSaved && companyInfo && chironCredential?.test_phase_completed_at && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -522,10 +522,11 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             </CardTitle>
             <CardDescription>
               {latestRide
-                ? 'Download documenten op basis van uw echte ritgegevens. Deze documenten worden automatisch gegenereerd met de meest recente data.'
-                : 'Er zijn nog geen voltooide ritten gevonden. De documenten worden gegenereerd met uw bedrijfsgegevens zodra er ritten beschikbaar zijn.'}
+                ? 'Download de documenten op basis van uw voltooide testritten. Dien deze in bij MOW Vlaanderen voor uw Chiron-vergunning.'
+                : 'Er zijn nog geen testritten gevonden. Voltooi eerst de testfase om de documenten te genereren.'}
             </CardDescription>
           </CardHeader>
+
           <CardContent>
             <div className="grid gap-3 sm:grid-cols-2">
               <Button
