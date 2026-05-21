@@ -127,11 +127,17 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     }
   }, [credentials]);
 
-  // Fetch real ride data for document generation
+  // Fetch test ride data for permit-application document generation.
+  // The Vervoersbewijs + Rittenstaat must be generated from the 10 completed Chiron test rides.
   useEffect(() => {
-    const hasCredentials = !!credentials.find(c => c.provider === 'chiron')?.is_active;
-    if (isDevMode || !hasCredentials) return;
-    
+    const chironCred = credentials.find(c => c.provider === 'chiron');
+    const testPhaseDone = !!chironCred?.test_phase_completed_at;
+    if (isDevMode || !testPhaseDone) {
+      setLatestRide(null);
+      setRecentRides([]);
+      return;
+    }
+
     const fetchRideData = async () => {
       const { data: rides } = await supabase
         .from('rides')
@@ -139,7 +145,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         .eq('company_id', companyId)
         .eq('chiron_status', 'aankomst')
         .or('is_error.eq.false,is_error.is.null')
-        .not('ritnummer', 'like', 'TEST-%')
+        .like('ritnummer', 'TEST-%')
         .order('end_time', { ascending: false })
         .limit(10);
 
@@ -150,6 +156,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     };
     fetchRideData();
   }, [companyId, isDevMode, credentials]);
+
 
   const fetchCredentials = async () => {
     const { data, error } = await supabase
