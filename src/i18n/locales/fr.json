@@ -1565,7 +1565,7 @@
       "reset": "Réinitialiser",
       "resetTestPhase": "Réinitialiser la phase de test",
       "resetTitle": "Réinitialiser la Phase de Test ?",
-      "resetDescription": "Ceci supprimera tous les trajets de test et vous devrez recommencer. Êtes-vous sûr ?",
+      "resetDescription": "Ceci supprimera tous les trajets de test et vous devrez recommencer. Les trajets de test déjà générés pour votre demande d'autorisation restent disponibles. Êtes-vous sûr ?",
       "demoMode": "Mode Démo",
       "demoModeDescription": "Mode démo actif - les réponses sont simulées sans véritables appels API Chiron.",
       "description": "Envoyez 20 messages de test (10 trajets avec départ + arrivée) vers l'environnement de TEST Chiron avant de pouvoir activer la production.",

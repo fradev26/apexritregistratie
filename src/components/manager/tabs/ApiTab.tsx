@@ -128,31 +128,62 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   }, [credentials]);
 
   // Fetch test ride data for permit-application document generation.
-  // The Vervoersbewijs + Rittenstaat must be generated from the 10 completed Chiron test rides.
+  // Source is the immutable `chiron_test_ride_archive` snapshot so the
+  // documents stay generatable even after a future test-phase reset.
   useEffect(() => {
-    const chironCred = credentials.find(c => c.provider === 'chiron');
-    const testPhaseDone = !!chironCred?.test_phase_completed_at;
-    if (isDevMode || !testPhaseDone) {
+    if (isDevMode) {
       setLatestRide(null);
       setRecentRides([]);
       return;
     }
 
     const fetchRideData = async () => {
-      const { data: rides } = await supabase
-        .from('rides')
-        .select('*, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)')
+      const { data: archive } = await supabase
+        .from('chiron_test_ride_archive')
+        .select('*')
         .eq('company_id', companyId)
-        .eq('chiron_status', 'aankomst')
-        .or('is_error.eq.false,is_error.is.null')
-        .like('ritnummer', 'TEST-%')
-        .order('end_time', { ascending: false })
-        .limit(10);
+        .order('vertrek_sent_at', { ascending: true });
 
-      if (rides && rides.length > 0) {
-        setLatestRide(rides[0]);
-        setRecentRides(rides);
+      if (!archive || archive.length === 0) {
+        setLatestRide(null);
+        setRecentRides([]);
+        return;
       }
+
+      // Look up driver name once (testfase uses a single active driver)
+      const { data: driver } = await supabase
+        .from('drivers')
+        .select('name, bestuurderspasnummer')
+        .eq('company_id', companyId)
+        .eq('status', 'active')
+        .not('bestuurderspasnummer', 'is', null)
+        .limit(1)
+        .maybeSingle();
+
+      const mapped = archive.map((row: any) => {
+        const vp = row.vertrek_payload?.rit ?? {};
+        const ap = row.aankomst_payload?.rit ?? {};
+        const plaat = vp?.voertuig?.nummerplaat ?? ap?.voertuig?.nummerplaat ?? '';
+        const pas = vp?.uitvoerder?.bestuurderspasnummer ?? ap?.uitvoerder?.bestuurderspasnummer ?? '';
+        const startLat = parseFloat(vp?.vertrekpunt?.breedtegraad ?? '') || null;
+        const startLng = parseFloat(vp?.vertrekpunt?.lengtegraad ?? '') || null;
+        const endLat = parseFloat(ap?.aankomstpunt?.breedtegraad ?? '') || null;
+        const endLng = parseFloat(ap?.aankomstpunt?.lengtegraad ?? '') || null;
+        return {
+          ritnummer: row.ritnummer,
+          start_time: row.vertrek_sent_at,
+          end_time: row.aankomst_sent_at,
+          start_lat: startLat,
+          start_lng: startLng,
+          end_lat: endLat,
+          end_lng: endLng,
+          drivers: { name: driver?.name ?? pas, bestuurderspasnummer: pas },
+          vehicles: { nummerplaat: plaat },
+        };
+      });
+
+      setLatestRide(mapped[mapped.length - 1]);
+      setRecentRides(mapped);
     };
     fetchRideData();
   }, [companyId, isDevMode, credentials]);
@@ -492,7 +523,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       ) : null}
 
       {/* Document Downloads - only available after Chiron test phase is completed */}
-      {isCredentialsSaved && companyInfo && chironCredential?.test_phase_completed_at && (
+      {isCredentialsSaved && companyInfo && recentRides.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

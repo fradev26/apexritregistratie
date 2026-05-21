@@ -1565,7 +1565,7 @@
       "reset": "Reset",
       "resetTestPhase": "Reset testfase",
       "resetTitle": "Testfase Resetten?",
-      "resetDescription": "Dit verwijdert alle testritten en u moet opnieuw beginnen. Weet u dit zeker?",
+      "resetDescription": "Dit verwijdert alle testritten en u moet opnieuw beginnen. De reeds gegenereerde testritten voor uw vergunningsaanvraag blijven bewaard. Weet u dit zeker?",
       "demoMode": "Demo Mode",
       "demoModeDescription": "Demo mode actief - responses worden gesimuleerd zonder echte Chiron API calls.",
       "description": "Verstuur 20 testberichten (10 ritten met vertrek + aankomst) naar de Chiron TEST omgeving voordat u productie kunt activeren.",

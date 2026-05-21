@@ -182,6 +182,14 @@ serve(async (req) => {
 
     const results: RideResult[] = [];
     let successfulRides = 0;
+    const archiveRows: Array<{
+      company_id: string;
+      ritnummer: string;
+      vertrek_payload: unknown;
+      aankomst_payload: unknown;
+      vertrek_sent_at: string;
+      aankomst_sent_at: string;
+    }> = [];
 
     for (let i = 1; i <= 10; i++) {
       const ritnummer = generateRitnummer(companyId, i);
@@ -241,9 +249,10 @@ serve(async (req) => {
       }
 
       // ---- AANKOMST ----
+      let aankomstPayload: any = null;
       if (result.vertrekSuccess) {
         await new Promise((r) => setTimeout(r, 300));
-        const aankomstPayload = buildAankomstPayload({
+        aankomstPayload = buildAankomstPayload({
           ritnummer,
           kboNummer,
           bedrijfsnaam: company.name || 'Test Taxibedrijf',
@@ -285,9 +294,33 @@ serve(async (req) => {
         }
       }
 
-      if (result.vertrekSuccess && result.aankomstSuccess) successfulRides++;
+      if (result.vertrekSuccess && result.aankomstSuccess) {
+        successfulRides++;
+        archiveRows.push({
+          company_id: companyId,
+          ritnummer,
+          vertrek_payload: vertrekPayload,
+          aankomst_payload: aankomstPayload,
+          vertrek_sent_at: startTime.toISOString(),
+          aankomst_sent_at: endTime.toISOString(),
+        });
+      }
       results.push(result);
       if (i < 10) await new Promise((r) => setTimeout(r, 200));
+    }
+
+    // Archive successful test ride snapshot so permit documents remain
+    // generatable even after a future test-phase reset.
+    if (successfulRides >= 10 && archiveRows.length > 0) {
+      try {
+        await supabase
+          .from('chiron_test_ride_archive')
+          .delete()
+          .eq('company_id', companyId);
+        await supabase.from('chiron_test_ride_archive').insert(archiveRows);
+      } catch (e) {
+        console.error('[chiron-test-batch] archive insert failed:', e);
+      }
     }
 
     return new Response(
