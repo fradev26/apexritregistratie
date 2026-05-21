@@ -302,6 +302,39 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     onStepComplete?.();
   };
 
+  const [isResettingPhase, setIsResettingPhase] = useState(false);
+  const handleResetTestPhase = async () => {
+    if (isDevMode) {
+      toast.success('Testfase gereset (dev mode)');
+      return;
+    }
+    setIsResettingPhase(true);
+    try {
+      const { error: deleteError } = await supabase
+        .from('chiron_test_rides')
+        .delete()
+        .eq('company_id', companyId);
+      if (deleteError) throw deleteError;
+
+      const { error: updateError } = await supabase
+        .from('company_api_credentials')
+        .update({ test_phase_completed_at: null, environment: 'test' })
+        .eq('company_id', companyId)
+        .eq('provider', 'chiron');
+      if (updateError) throw updateError;
+
+      toast.success(t('manager.testPhase.reset') + ' ✓');
+      await fetchCredentials();
+      setCredentialsVersion(v => v + 1);
+      setActiveStep('testing');
+    } catch (err) {
+      console.error('Reset test phase error:', err);
+      toast.error('Kon testfase niet resetten');
+    } finally {
+      setIsResettingPhase(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="text-center py-8">{t('common.loading')}</div>;
   }
