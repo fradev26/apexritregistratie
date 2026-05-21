@@ -101,7 +101,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
   ).length;
   const canSendMoreVertrek = completeRides < 10 && !pendingRitnummer && !nextRideNeedingAankomst;
 
-  if (isLoading || loadingPermit) {
+  if (isLoading) {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
@@ -111,16 +111,8 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     );
   }
 
-  // Test phase completed - permit gating before production credentials
+  // Test phase completed
   if (progress.completedAt) {
-    if (!permitSubmittedAt) {
-      return (
-        <PermitSubmissionGate
-          companyId={companyId}
-          onSubmitted={() => setPermitSubmittedAt(new Date().toISOString())}
-        />
-      );
-    }
     return (
       <ProductionCredentialsForm
         companyId={companyId}
@@ -129,7 +121,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     );
   }
 
-  // Ready for production - permit gating before production credentials form
+  // Ready for production
   if (progress.successfulMessages >= 20) {
     return (
       <div className="space-y-4">
@@ -175,20 +167,14 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
           </CardContent>
         </Card>
 
-        {!permitSubmittedAt ? (
-          <PermitSubmissionGate
-            companyId={companyId}
-            onSubmitted={() => setPermitSubmittedAt(new Date().toISOString())}
-          />
-        ) : (
-          <ProductionCredentialsForm
-            companyId={companyId}
-            onProductionActivated={handleActivateProduction}
-          />
-        )}
+        <ProductionCredentialsForm
+          companyId={companyId}
+          onProductionActivated={handleActivateProduction}
+        />
       </div>
     );
   }
+
 
 
   // Active test phase
