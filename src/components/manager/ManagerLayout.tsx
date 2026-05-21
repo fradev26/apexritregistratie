@@ -191,14 +191,12 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   }, [isComplete, hasShownCompletionModal, tourDismissed]);
 
   const fetchPlanStatus = async () => {
-    const { data } = await supabase
-      .from('companies')
-      .select('selected_plan_id, is_internal')
-      .eq('id', companyId)
-      .maybeSingle();
+    // Single source of truth: covers stripe, manual (admin-granted) and internal
+    const { data } = await supabase.rpc('get_effective_subscription', {
+      p_company_id: companyId,
+    });
 
-    // Internal accounts have unlimited access without needing a plan
-    setHasSelectedPlan(!!data?.selected_plan_id || !!data?.is_internal);
+    setHasSelectedPlan(!!(data as any)?.subscribed);
     setIsLoadingPlan(false);
   };
 
