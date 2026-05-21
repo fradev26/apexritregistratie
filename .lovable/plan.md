@@ -1,110 +1,96 @@
-## Probleem
+# Admin Full Onboarding Wizard
 
-`check-subscription` kijkt alleen naar Stripe + `is_internal`. Een door admin handmatig toegekend abonnement (`subscription_source = 'manual'` met `manual_*` velden op `companies`) wordt nergens gelezen → onboarding toont "Geen actief abonnement" of een misleidende state. Daarnaast houdt `useSubscription` geen rekening met bron, einddatum of expiratie van manual subs.
+Doel: admins kunnen een klant volledig onboarden in één wizard, end-to-end, atomisch, zonder bestaande Stripe/manual/onboarding flows te dupliceren.
 
-## Aanpak: één bron van waarheid
+## Aanpak in het kort
 
-### 1. DB resolver `get_effective_subscription(p_company_id)` (SECURITY DEFINER)
+Uitbreiden van de bestaande `GrantSubscriptionDialog` tot een nieuwe **`AdminFullOnboardingDialog`** (4 stappen) bovenop de bestaande edge function `admin-grant-subscription` (uitgebreid, niet vervangen). Alle subscription-logica blijft in `admin_grant_manual_subscription` RPC + `get_effective_subscription` resolver. Stripe-onboarding gebeurt via een gegenereerde checkout-link die naar de klant gemaild wordt — admin "kiest" Stripe maar de betaling blijft bij de klant (verplicht, kan niet anders).
 
-Returnt JSON:
-```json
-{
-  "subscribed": bool,
-  "source": "stripe" | "manual" | "internal" | "none",
-  "status": "active" | "trialing" | "expired" | "pending" | "canceled" | null,
-  "tier_name": string | null,
-  "vehicle_count": int | null,
-  "ends_at": timestamptz | null,
-  "cancel_at_period_end": bool,
-  "granted_by": uuid | null,
-  "reason": string | null
-}
+## Wizard stappen (UI)
+
+```text
+[1 User & Company] → [2 Bedrijfsgegevens] → [3 Abonnement] → [4 Review & Submit]
 ```
 
-Logica:
-- `is_internal = true` → `internal / active / unlimited`.
-- `subscription_source = 'manual'`:
-  - `manual_ends_at IS NULL OR manual_ends_at > now()` én `manual_status = 'active'` → `manual / active` met `ends_at`.
-  - `manual_ends_at <= now()` → `manual / expired` (subscribed=false).
-  - Anders → status overgenomen van `manual_status`.
-- `subscription_source = 'stripe'` → val terug op kolommen `subscription_status`, `current_period_end`, `cancel_at_period_end`, `billing_*` (al gevuld door bestaande Stripe sync). Geen Stripe call vanuit DB.
-- Anders → `none`.
+**Stap 1 — User & Company**
+- User: bestaand zoeken (huidige `admin-search-managers`) OF nieuw (email/naam/phone)
+- Company: bestaand selecteren OF nieuw aanmaken (alleen naam + KBO hier, rest in stap 2)
+- Live email-check via bestaande `admin-check-email`
+- Bij bestaande user zonder actieve account → tonen "Setup email wordt opnieuw verstuurd"
 
-### 2. Edge function `check-subscription` uitbreiden
+**Stap 2 — Bedrijfsgegevens**
+- Velden identiek aan manager onboarding `CompanyTab`:
+  - naam, KBO, BTW, contact_email, contact_phone
+  - exploitatievergunning_nummer (optioneel — banner blijft tonen tot ingevuld via bestaande `MissingExploitatieBanner` / `useCanStartRides`)
+  - billing details (adres/postcode/stad) → opgeslagen in `company_billing_details`
+- Bij bestaande company: velden voor-ingevuld + bewerkbaar
+- Validatie identiek aan onboarding (zelfde zod schema's hergebruiken uit `CompanyTab` — schema's extraheren naar `src/lib/onboardingValidators.ts` voor hergebruik)
 
-Vóór de Stripe lookup eerst `get_effective_subscription` aanroepen voor de resolved company.
-- Als `source = 'manual'` of `'internal'` → direct respons teruggeven met velden `subscribed`, `source`, `status`, `tier_name`, `vehicle_count`, `subscription_end` (= `ends_at`), `cancel_at_period_end`, `granted_by`, `reason`.
-- Als `source = 'stripe'` of `'none'` → bestaande Stripe pad uitvoeren, maar response uitbreiden met `source: 'stripe'` (of `'none'`) zodat de frontend altijd weet welke bron actief is.
-- Extra defensie: als zowel manual actief is én Stripe een actieve sub heeft → manual wint, maar zet `conflict: true` zodat UI een waarschuwing kan tonen.
+**Stap 3 — Abonnement (verplicht)**
+- Radio: **Manual** (default) of **Stripe checkout sturen**
+- Beide tonen: plan + voertuig aantal + cyclus
+- Manual: extra velden starts_at/ends_at/reason/replace
+- Stripe: enkel plan+voertuigen+cyclus → wizard genereert checkout URL en stuurt deze in de welkomstmail
+- Resolver `get_effective_subscription` wordt gebruikt om conflicten te detecteren (toon waarschuwing als al actief)
 
-### 3. Frontend hook `useSubscription`
+**Stap 4 — Review & Submit**
+- Volledige samenvatting (user, company, billing, subscription)
+- Per-sectie "Bewerken" knop → terug naar betreffende stap
+- Submit knop → één call naar uitgebreide edge function
+- Loading state per substap (user → company → billing → subscription → email)
+- Bij failure: rollback summary + retry mogelijkheid
 
-Velden uitbreiden:
-- `source: 'stripe' | 'manual' | 'internal' | 'none'`
-- `status: string | null`
-- `endsAt: string | null` (vervangt/aanvult `subscriptionEnd`)
-- `cancelAtPeriodEnd: boolean`
-- `conflict: boolean`
+## Backend wijzigingen
 
-Stale state vermijden:
-- Bij mount én bij `window focus` altijd `check-subscription` herhalen (al gedeeltelijk gedaan).
-- Na terugkeer van Stripe checkout (`startPolling`) ongewijzigd.
+### Edge function: `admin-full-onboarding` (nieuw, naast bestaande)
 
-### 4. `useOnboardingProgress` aanpassen
+Wrapper die de bestaande building blocks atomisch sequenced uitvoert. Niet de bestaande `admin-grant-subscription` slopen — die blijft voor "snel grant".
 
-`step2Complete = subscriptionData?.subscribed === true` (dekt nu ook manual+internal). Drop de aparte `is_internal` check (zit in resolver). `expired` manual → `subscribed=false` → stap valt automatisch terug naar incompleet.
+Stappen (in transactie waar mogelijk, anders compensating actions):
+1. Resolve/create auth user (zelfde logica als nu)
+2. Resolve/create company + update bedrijfsgegevens (naam/KBO/BTW/EV/contact)
+3. Upsert `company_billing_details`
+4. Subscription:
+   - **manual** → `admin_grant_manual_subscription` RPC (bestaand)
+   - **stripe** → `stripe.checkout.sessions.create` (subscription mode, customer_email, success/cancel URL, metadata.company_id) → URL teruggeven
+5. Markeer `onboarding_completed_at = now()` indien stap 1-3 + manual-sub geslaagd
+6. Verstuur welkomstmail via bestaande `send-manager-credentials-email` (uitbreiden met optionele `checkoutUrl` voor Stripe-pad)
+7. Audit log entry in `admin_activity_log` met action `full_onboarding_completed`
 
-### 5. SubscriptionTab UI
+**Atomiciteit**: indien stap N faalt, rollback van eerder gecreëerde resources die deze run heeft aangemaakt (track `created_user_id`, `created_company_id`). Bestaande resources worden nooit verwijderd. Subscription failure → company + user blijven bestaan maar `onboarding_completed_at` blijft NULL en error wordt teruggegeven met "retry" optie.
 
-Nieuwe presentatielogica op basis van `source` + `status`:
+### Geen DB migratie nodig
+Alle benodigde kolommen bestaan al (`exploitatievergunning_nummer`, `company_billing_details`, `manual_*`, `onboarding_completed_at`).
 
-| Source   | Status    | Render                                                                 |
-|----------|-----------|------------------------------------------------------------------------|
-| internal | active    | Bestaande "Internal Account" card                                      |
-| manual   | active    | Nieuwe **ManualSubscriptionCard**: badge "Admin toegekend abonnement", plan, voertuigen, einddatum (indien aanwezig), reden (optioneel). Geen "Manage subscription" knop. CTA: "Contacteer admin". |
-| manual   | expired   | Banner "Uw handmatige abonnement is verlopen op {datum}" + CTA "Contacteer admin" of "Start abonnement". `subscribed=false` → stap incompleet, plan selector zichtbaar. |
-| stripe   | trialing  | Bestaande trial card + badge "Stripe abonnement"                       |
-| stripe   | active    | Bestaande active card + badge "Stripe abonnement" + indien `cancel_at_period_end` waarschuwing met einddatum |
-| none     | -         | Bestaande plan selector + duidelijke "Geen actief abonnement" header   |
+## Frontend wijzigingen
 
-Iedere card krijgt een **bron-badge** (`Stripe abonnement` / `Admin toegekend abonnement` / `Internaal account`) en een **status-badge** (`Actief`, `Proefperiode`, `Verlopen`, `Geannuleerd na periode`).
+- **Nieuw**: `src/components/admin/dialogs/AdminFullOnboardingDialog.tsx` (wizard met 4 stappen, hergebruikt user/company search + plan picker uit `GrantSubscriptionDialog`)
+- **Nieuw**: `src/lib/onboardingValidators.ts` — extract zod schemas uit `CompanyTab` voor herbruikbare validatie
+- **Edit**: `src/components/admin/tabs/CompaniesTab.tsx` — nieuwe knop "Klant volledig onboarden" naast bestaande "Grant subscription"
+- **Edit**: `src/i18n/locales/{nl,en,fr}.json` — wizard labels onder `admin.fullOnboarding.*`
+- **Behoud**: `GrantSubscriptionDialog` als snelle shortcut
 
-Conflict-edge case: als `conflict=true` → toon `Alert` boven de cards: "Er is zowel een handmatig als een Stripe abonnement actief. Manual heeft voorrang. Contacteer support."
+## Edge cases (afgedekt)
 
-### 6. Blokkeren dubbel abonnement
-
-In `create-checkout` edge function: vóór sessie aanmaken `get_effective_subscription` checken. Als `source = 'manual'` en `status = 'active'` → 409 met code `MANUAL_SUBSCRIPTION_ACTIVE`. `SubscriptionTab` toont die error als toast + inline warning.
-
-### 7. i18n
-
-Nieuwe keys in NL/EN/FR onder `manager.subscription.*`:
-- `sourceStripe`, `sourceManual`, `sourceInternal`
-- `statusActive`, `statusTrialing`, `statusExpired`, `statusCanceledAtPeriodEnd`, `statusPending`
-- `manualGrantedTitle`, `manualGrantedDescription`, `manualEndsAt`, `manualExpiredTitle`, `manualExpiredDescription`
-- `noActiveSubscription`, `contactAdmin`, `conflictWarning`
-- `cancelAtPeriodEndWarning` (met datum-interpolatie)
-
-## Bestanden
-
-**Nieuw**
-- `supabase/migrations/<ts>_get_effective_subscription.sql` — RPC functie
-
-**Aangepast**
-- `supabase/functions/check-subscription/index.ts` — resolver-first, source toevoegen
-- `supabase/functions/create-checkout/index.ts` — blok dubbel manual abonnement
-- `src/hooks/useSubscription.ts` — extra velden
-- `src/hooks/useOnboardingProgress.ts` — vereenvoudig step2 check
-- `src/components/manager/tabs/SubscriptionTab.tsx` — nieuwe presentatie + Manual/Expired/Conflict cards + source/status badges
-- `src/i18n/locales/{nl,en,fr}.json` — keys
-
-## Out of scope
-- Realtime push (Supabase Realtime) op `companies` voor live updates — focus en cancel-handler dekt 95%.
-- Migratie van bestaande Stripe-velden naar resolver (blijft Stripe-API sync via `stripe-webhook`/`check-subscription`).
-- Email-notificatie bij verlopen manual subscription.
+| Case | Gedrag |
+|---|---|
+| Bestaande user + bestaande company | Hergebruik, geen create, alleen update velden |
+| User bestaat maar email_confirmed=false | Banner + automatische resend via `admin-resend-setup-email` |
+| Subscription faalt | User+company blijven; `onboarding_completed_at=null`; foutmelding + retry-knop in wizard |
+| Email faalt | Onboarding markeert succes; aparte "Resend welcome email" knop in result-scherm |
+| Stripe sub al actief, admin kiest manual | Resolver detecteert conflict → toont waarschuwing in stap 3, blokkeert submit tenzij `replace_existing` |
+| EV nummer leeg | Toegestaan; bestaande `useCanStartRides` blokkeert rit-start later |
 
 ## Acceptatie
-- Manual abonnement toegekend door admin → onboarding stap "Abonnement" wordt direct groen met badge "Admin toegekend abonnement" + einddatum.
-- Manual `ends_at` overschreden → stap valt terug naar incompleet met "Verlopen" state.
-- Stripe checkout terwijl manual actief → 409 toast + geen dubbele sessie.
-- `cancel_at_period_end` Stripe sub → "Loopt af op {datum}"-badge zichtbaar.
-- Onboarding leest altijd vers van backend (focus + mount) — geen stale state.
+
+- Admin doorloopt 4 stappen en submit → user kan inloggen, company actief, subscription resolved via `get_effective_subscription`
+- Geen wijziging in normale manager onboarding flow
+- Stripe en manual subscriptions blijven werken via bestaande paden
+- Atomische rollback bij subscription failure (geen weeskinderen)
+- Identieke validatie als manager onboarding (gedeeld zod-schema)
+
+## Out of scope
+
+- Bulk onboarding (meerdere klanten tegelijk)
+- Document upload (rijbewijs/voertuigpapieren) — blijft klantverantwoordelijkheid
+- Driver/vehicle setup — admin onboardt enkel tot stap 2 van klant-onboarding; klant vult fleet zelf in
