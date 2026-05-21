@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket, Gift, Clock } from 'lucide-react';
+import { CreditCard, CheckCircle2, Settings, Loader2, Calendar, Car, Crown, Rocket, Gift, Clock, ShieldCheck, AlertTriangle, Mail } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
@@ -118,8 +120,14 @@ export function SubscriptionTab({
     openCustomerPortal,
     checkSubscription,
     startPolling,
-    isInternal
+    isInternal,
+    source,
+    endsAt,
+    cancelAtPeriodEnd,
+    reason: manualReason,
+    conflict,
   } = useSubscription(companyId);
+
 
   // Calculate trial days remaining
   const trialDaysRemaining = trialEnd 
@@ -192,6 +200,10 @@ export function SubscriptionTab({
       if (error) {
         // Edge function may return a structured error code
         const code = (error as { context?: { code?: string } })?.context?.code;
+        if (code === 'MANUAL_SUBSCRIPTION_ACTIVE') {
+          toast.error(t('manager.subscription.manualBlocksCheckout', { defaultValue: 'Een handmatig toegekend abonnement is reeds actief. Contacteer support.' }));
+          return;
+        }
         if (code === 'BILLING_DETAILS_REQUIRED' || /billing/i.test(error.message ?? '')) {
           toast.error(t('manager.billingDetails.errorMissing', { defaultValue: 'Vul eerst de facturatiegegevens aan.' }));
           setBillingDialogOpen(true);
@@ -199,6 +211,7 @@ export function SubscriptionTab({
         }
         throw new Error(error.message);
       }
+
 
       if (!data?.url) {
         throw new Error('No checkout URL received from server');
@@ -299,6 +312,31 @@ export function SubscriptionTab({
         <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
       </div>
 
+      {/* Conflict warning: manual + Stripe both active */}
+      {conflict && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>{t('manager.subscription.conflictTitle', 'Dubbel abonnement gedetecteerd')}</AlertTitle>
+          <AlertDescription>
+            {t('manager.subscription.conflictWarning', 'Er is zowel een handmatig toegekend als een Stripe abonnement actief. Het handmatige abonnement heeft voorrang. Contacteer support om dit op te lossen.')}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Expired manual subscription warning */}
+      {!subscribed && source === 'manual' && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>{t('manager.subscription.manualExpiredTitle', 'Handmatig abonnement verlopen')}</AlertTitle>
+          <AlertDescription>
+            {endsAt
+              ? t('manager.subscription.manualExpiredOn', { defaultValue: 'Uw handmatig toegekend abonnement is verlopen op {{date}}. Kies een nieuw abonnement of contacteer een admin.', date: format(new Date(endsAt), 'd MMMM yyyy', { locale: getDateLocale() }) })
+              : t('manager.subscription.manualExpiredDescription', 'Uw handmatig toegekend abonnement is verlopen. Kies een nieuw abonnement of contacteer een admin.')}
+          </AlertDescription>
+        </Alert>
+      )}
+
+
       {/* Internal Account */}
       {isInternal ? (
         <>
@@ -384,8 +422,70 @@ export function SubscriptionTab({
           })()}
         </>
       ) : subscribed ? (
-        /* Active Subscription - Check if trialing */
-        isTrialing ? (
+        source === 'manual' ? (
+          /* Manual admin-granted subscription */
+          <Card className="border-blue-500/30 bg-blue-500/5">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 flex-wrap">
+                <ShieldCheck className="h-5 w-5 text-blue-500" />
+                {t('manager.subscription.manualGrantedTitle', 'Admin toegekend abonnement')}
+                {tierName && <Badge className="ml-2 bg-blue-500 text-white">{tierName}</Badge>}
+                <Badge variant="outline" className="border-blue-500/30 text-blue-700">
+                  {t('manager.subscription.sourceManual', 'Door admin toegekend')}
+                </Badge>
+              </CardTitle>
+              <CardDescription>
+                {t('manager.subscription.manualGrantedDescription', 'Een platform admin heeft dit abonnement handmatig geactiveerd voor uw bedrijf.')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Car className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.vehicles')}</p>
+                    <p className="font-semibold">{subVehicleCount ?? '-'}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <CreditCard className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.plan')}</p>
+                    <p className="font-semibold">{tierName ?? '-'}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Calendar className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t('manager.subscription.manualEndsAt', 'Geldig tot')}</p>
+                    <p className="font-semibold">
+                      {endsAt
+                        ? format(new Date(endsAt), 'd MMMM yyyy', { locale: getDateLocale() })
+                        : t('manager.subscription.indefinite', 'Onbepaald')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {manualReason && (
+                <div className="text-sm text-muted-foreground bg-muted/40 rounded p-3">
+                  <strong>{t('manager.subscription.reason', 'Reden')}:</strong> {manualReason}
+                </div>
+              )}
+              <div className="flex gap-3 pt-2">
+                <Button variant="outline" asChild>
+                  <a href="mailto:support@apextracker.be">
+                    <Mail className="h-4 w-4 mr-2" />
+                    {t('manager.subscription.contactAdmin', 'Contacteer admin')}
+                  </a>
+                </Button>
+                <Button variant="ghost" onClick={checkSubscription}>
+                  {t('manager.subscription.refreshStatus')}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : isTrialing ? (
+
           /* Trial Period Active */
           <Card className="border-amber-500/30 bg-amber-500/5">
             <CardHeader>
