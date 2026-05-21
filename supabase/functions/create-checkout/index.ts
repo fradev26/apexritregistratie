@@ -46,6 +46,26 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id, email: user.email });
 
+    // Block double-booking when an admin-granted manual subscription is already active
+    try {
+      const { data: effective } = await supabaseAdmin.rpc('get_effective_subscription', { p_company_id: companyId });
+      if (effective && (effective as { source?: string; status?: string }).source === 'manual'
+          && (effective as { status?: string }).status === 'active') {
+        logStep("Manual subscription active - blocking checkout", { companyId });
+        return new Response(
+          JSON.stringify({
+            error: "MANUAL_SUBSCRIPTION_ACTIVE",
+            code: "MANUAL_SUBSCRIPTION_ACTIVE",
+            message: "An admin-granted subscription is already active for this company.",
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 },
+        );
+      }
+    } catch (e) {
+      logStep("get_effective_subscription failed (continuing)", { error: String(e) });
+    }
+
+
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY is not set");
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
