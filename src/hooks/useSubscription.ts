@@ -13,7 +13,14 @@ interface SubscriptionState {
   subscriptionStatus: string | null;
   isInternal: boolean;
   isAdmin: boolean;
+  source: 'stripe' | 'manual' | 'internal' | 'none';
+  endsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  grantedBy: string | null;
+  reason: string | null;
+  conflict: boolean;
 }
+
 
 // Polling interval when waiting for subscription confirmation (5 seconds)
 const POLLING_INTERVAL = 5000;
