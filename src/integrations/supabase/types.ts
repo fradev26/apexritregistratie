@@ -290,6 +290,39 @@ export type Database = {
         }
         Relationships: []
       }
+      chiron_test_ride_archive: {
+        Row: {
+          aankomst_payload: Json | null
+          aankomst_sent_at: string | null
+          archived_at: string
+          company_id: string
+          id: string
+          ritnummer: string
+          vertrek_payload: Json | null
+          vertrek_sent_at: string | null
+        }
+        Insert: {
+          aankomst_payload?: Json | null
+          aankomst_sent_at?: string | null
+          archived_at?: string
+          company_id: string
+          id?: string
+          ritnummer: string
+          vertrek_payload?: Json | null
+          vertrek_sent_at?: string | null
+        }
+        Update: {
+          aankomst_payload?: Json | null
+          aankomst_sent_at?: string | null
+          archived_at?: string
+          company_id?: string
+          id?: string
+          ritnummer?: string
+          vertrek_payload?: Json | null
+          vertrek_sent_at?: string | null
+        }
+        Relationships: []
+      }
       chiron_test_rides: {
         Row: {
           chiron_response: Json | null
