@@ -1565,7 +1565,7 @@
       "reset": "Reset",
       "resetTestPhase": "Reset test phase",
       "resetTitle": "Reset Test Phase?",
-      "resetDescription": "This will delete all test rides and you will have to start over. Are you sure?",
+      "resetDescription": "This will delete all test rides and you will have to start over. Previously generated test rides for your permit application remain available. Are you sure?",
       "demoMode": "Demo Mode",
       "demoModeDescription": "Demo mode active - responses are simulated without real Chiron API calls.",
       "description": "Send 20 test messages (10 rides with departure + arrival) to the Chiron TEST environment before you can activate production.",
