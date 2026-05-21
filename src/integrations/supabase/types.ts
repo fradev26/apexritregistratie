@@ -437,6 +437,7 @@ export type Database = {
           onboarding_completed_at: string | null
           onboarding_reminder_sent_at: string | null
           onboarding_step: number | null
+          permit_documents_submitted_at: string | null
           plan_selected_at: string | null
           reminder_last_sent_at: string | null
           reminder_stage: number
@@ -488,6 +489,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
+          permit_documents_submitted_at?: string | null
           plan_selected_at?: string | null
           reminder_last_sent_at?: string | null
           reminder_stage?: number
@@ -539,6 +541,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
+          permit_documents_submitted_at?: string | null
           plan_selected_at?: string | null
           reminder_last_sent_at?: string | null
           reminder_stage?: number
