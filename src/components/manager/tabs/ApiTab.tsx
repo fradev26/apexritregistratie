@@ -523,7 +523,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       ) : null}
 
       {/* Document Downloads - only available after Chiron test phase is completed */}
-      {isCredentialsSaved && companyInfo && chironCredential?.test_phase_completed_at && (
+      {isCredentialsSaved && companyInfo && recentRides.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
