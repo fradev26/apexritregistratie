@@ -182,6 +182,14 @@ serve(async (req) => {
 
     const results: RideResult[] = [];
     let successfulRides = 0;
+    const archiveRows: Array<{
+      company_id: string;
+      ritnummer: string;
+      vertrek_payload: unknown;
+      aankomst_payload: unknown;
+      vertrek_sent_at: string;
+      aankomst_sent_at: string;
+    }> = [];
 
     for (let i = 1; i <= 10; i++) {
       const ritnummer = generateRitnummer(companyId, i);
