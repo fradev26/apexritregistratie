@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { ChironTestPhaseSection } from './ChironTestPhaseSection';
 import { GrantSubscriptionDialog } from '../dialogs/GrantSubscriptionDialog';
+import { AdminFullOnboardingDialog } from '../dialogs/AdminFullOnboardingDialog';
 import { AdminCompanyOnboardingView } from '../AdminCompanyOnboardingView';
 import { ApiHelpRequestsSection } from './ApiHelpRequestsSection';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
