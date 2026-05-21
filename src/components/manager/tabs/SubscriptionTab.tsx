@@ -200,6 +200,10 @@ export function SubscriptionTab({
       if (error) {
         // Edge function may return a structured error code
         const code = (error as { context?: { code?: string } })?.context?.code;
+        if (code === 'MANUAL_SUBSCRIPTION_ACTIVE') {
+          toast.error(t('manager.subscription.manualBlocksCheckout', { defaultValue: 'Een handmatig toegekend abonnement is reeds actief. Contacteer support.' }));
+          return;
+        }
         if (code === 'BILLING_DETAILS_REQUIRED' || /billing/i.test(error.message ?? '')) {
           toast.error(t('manager.billingDetails.errorMissing', { defaultValue: 'Vul eerst de facturatiegegevens aan.' }));
           setBillingDialogOpen(true);
@@ -207,6 +211,7 @@ export function SubscriptionTab({
         }
         throw new Error(error.message);
       }
+
 
       if (!data?.url) {
         throw new Error('No checkout URL received from server');
