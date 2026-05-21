@@ -120,8 +120,14 @@ export function SubscriptionTab({
     openCustomerPortal,
     checkSubscription,
     startPolling,
-    isInternal
+    isInternal,
+    source,
+    endsAt,
+    cancelAtPeriodEnd,
+    reason: manualReason,
+    conflict,
   } = useSubscription(companyId);
+
 
   // Calculate trial days remaining
   const trialDaysRemaining = trialEnd 
