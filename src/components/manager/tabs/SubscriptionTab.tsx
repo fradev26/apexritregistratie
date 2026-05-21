@@ -312,6 +312,31 @@ export function SubscriptionTab({
         <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
       </div>
 
+      {/* Conflict warning: manual + Stripe both active */}
+      {conflict && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>{t('manager.subscription.conflictTitle', 'Dubbel abonnement gedetecteerd')}</AlertTitle>
+          <AlertDescription>
+            {t('manager.subscription.conflictWarning', 'Er is zowel een handmatig toegekend als een Stripe abonnement actief. Het handmatige abonnement heeft voorrang. Contacteer support om dit op te lossen.')}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Expired manual subscription warning */}
+      {!subscribed && source === 'manual' && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>{t('manager.subscription.manualExpiredTitle', 'Handmatig abonnement verlopen')}</AlertTitle>
+          <AlertDescription>
+            {endsAt
+              ? t('manager.subscription.manualExpiredOn', { defaultValue: 'Uw handmatig toegekend abonnement is verlopen op {{date}}. Kies een nieuw abonnement of contacteer een admin.', date: format(new Date(endsAt), 'd MMMM yyyy', { locale: getDateLocale() }) })
+              : t('manager.subscription.manualExpiredDescription', 'Uw handmatig toegekend abonnement is verlopen. Kies een nieuw abonnement of contacteer een admin.')}
+          </AlertDescription>
+        </Alert>
+      )}
+
+
       {/* Internal Account */}
       {isInternal ? (
         <>
