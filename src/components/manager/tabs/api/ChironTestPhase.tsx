@@ -119,7 +119,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
   ).length;
   const canSendMoreVertrek = completeRides < 10 && !pendingRitnummer && !nextRideNeedingAankomst;
 
-  if (isLoading) {
+  if (isLoading || loadingPermit) {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
@@ -129,8 +129,16 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     );
   }
 
-  // Test phase completed - show production credentials
+  // Test phase completed - permit gating before production credentials
   if (progress.completedAt) {
+    if (!permitSubmittedAt) {
+      return (
+        <PermitSubmissionGate
+          companyId={companyId}
+          onSubmitted={() => setPermitSubmittedAt(new Date().toISOString())}
+        />
+      );
+    }
     return (
       <ProductionCredentialsForm
         companyId={companyId}
@@ -139,7 +147,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     );
   }
 
-  // Ready for production - show production credentials form
+  // Ready for production - permit gating before production credentials form
   if (progress.successfulMessages >= 20) {
     return (
       <div className="space-y-4">
@@ -185,14 +193,21 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
           </CardContent>
         </Card>
 
-        {/* Production Credentials Form */}
-        <ProductionCredentialsForm
-          companyId={companyId}
-          onProductionActivated={handleActivateProduction}
-        />
+        {!permitSubmittedAt ? (
+          <PermitSubmissionGate
+            companyId={companyId}
+            onSubmitted={() => setPermitSubmittedAt(new Date().toISOString())}
+          />
+        ) : (
+          <ProductionCredentialsForm
+            companyId={companyId}
+            onProductionActivated={handleActivateProduction}
+          />
+        )}
       </div>
     );
   }
+
 
   // Active test phase
   return (
