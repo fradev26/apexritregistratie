@@ -137,6 +137,7 @@ export function CompaniesTab() {
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [mrrSortDir, setMrrSortDir] = useState<'none' | 'desc' | 'asc'>('none');
   const [grantDialogOpen, setGrantDialogOpen] = useState(false);
+  const [fullOnboardingOpen, setFullOnboardingOpen] = useState(false);
   const [grantPresetCompanyId, setGrantPresetCompanyId] = useState<string | undefined>(undefined);
 
   const queryClient = useQueryClient();
