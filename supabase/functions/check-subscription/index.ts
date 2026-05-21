@@ -168,50 +168,36 @@ serve(async (req) => {
     // Platform admin
     if (userRole?.role === 'platform_admin') {
       logStep("Platform admin detected", { email: userEmail });
-      return new Response(JSON.stringify({
+      return jsonResponse({
         subscribed: true,
+        source: 'internal',
+        status: 'active',
         tier_name: "Admin",
         vehicle_count: null,
         subscription_end: null,
+        ends_at: null,
+        cancel_at_period_end: false,
         subscription_id: null,
         product_id: null,
         is_internal: false,
-        is_admin: true
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
-      });
+        is_admin: true,
+        conflict: false,
+      }, 200, corsHeaders);
     }
 
-    // Company manager - lookup company by ID
+    // Company manager - resolver first, then fall back to Stripe lookup
     if (userRole?.role === 'company_manager' && userRole.company_id) {
-      const { data: company } = await supabaseClient
-        .from('companies')
-        .select('is_internal')
-        .eq('id', userRole.company_id)
-        .single();
-
-      if (company?.is_internal) {
-        logStep("Internal company detected via user_roles", { email: userEmail, companyId: userRole.company_id });
-        return new Response(JSON.stringify({
-          subscribed: true,
-          tier_name: "Internal",
-          vehicle_count: 999,
-          subscription_end: null,
-          subscription_id: null,
-          product_id: null,
-          is_internal: true,
-          is_admin: false
-        }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 200,
-        });
+      const effective = await resolveEffective(supabaseClient, userRole.company_id);
+      if (effective && (effective.source === 'manual' || effective.source === 'internal')) {
+        logStep("Effective subscription resolved (non-stripe)", { source: effective.source, status: effective.status });
+        return jsonResponse(effectiveToResponse(effective, false), 200, corsHeaders);
       }
 
       // Use auth email for Stripe lookup (matches create-checkout flow)
       logStep("Company manager - checking Stripe", { email: userEmail, companyId: userRole.company_id });
-      return await checkSubscriptionForEmail(userEmail, false, false, stripeKey, corsHeaders);
+      return await checkSubscriptionForEmail(userEmail, false, false, stripeKey, corsHeaders, effective);
     }
+
 
     // Driver or other role - no subscription needed
     logStep("No subscription role found", { role: userRole?.role });
