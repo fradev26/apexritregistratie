@@ -249,9 +249,10 @@ serve(async (req) => {
       }
 
       // ---- AANKOMST ----
+      let aankomstPayload: unknown = null;
       if (result.vertrekSuccess) {
         await new Promise((r) => setTimeout(r, 300));
-        const aankomstPayload = buildAankomstPayload({
+        aankomstPayload = buildAankomstPayload({
           ritnummer,
           kboNummer,
           bedrijfsnaam: company.name || 'Test Taxibedrijf',
