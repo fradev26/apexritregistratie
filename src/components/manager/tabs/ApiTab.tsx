@@ -127,11 +127,17 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     }
   }, [credentials]);
 
-  // Fetch real ride data for document generation
+  // Fetch test ride data for permit-application document generation.
+  // The Vervoersbewijs + Rittenstaat must be generated from the 10 completed Chiron test rides.
   useEffect(() => {
-    const hasCredentials = !!credentials.find(c => c.provider === 'chiron')?.is_active;
-    if (isDevMode || !hasCredentials) return;
-    
+    const chironCred = credentials.find(c => c.provider === 'chiron');
+    const testPhaseDone = !!chironCred?.test_phase_completed_at;
+    if (isDevMode || !testPhaseDone) {
+      setLatestRide(null);
+      setRecentRides([]);
+      return;
+    }
+
     const fetchRideData = async () => {
       const { data: rides } = await supabase
         .from('rides')
@@ -139,7 +145,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         .eq('company_id', companyId)
         .eq('chiron_status', 'aankomst')
         .or('is_error.eq.false,is_error.is.null')
-        .not('ritnummer', 'like', 'TEST-%')
+        .like('ritnummer', 'TEST-%')
         .order('end_time', { ascending: false })
         .limit(10);
 
@@ -150,6 +156,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     };
     fetchRideData();
   }, [companyId, isDevMode, credentials]);
+
 
   const fetchCredentials = async () => {
     const { data, error } = await supabase
@@ -200,31 +207,10 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       setCredentialsVersion(v => v + 1);
       setActiveStep('testing');
 
-      // Generate sample rides if none exist yet
-      try {
-        const { data: sampleResult } = await supabase.functions.invoke('generate-sample-rides', {
-          body: { companyId },
-        });
-        if (sampleResult?.generated > 0) {
-          toast.success(`${sampleResult.generated} voorbeeldritten gegenereerd voor uw documenten`);
-          // Refresh ride data for document downloads
-          const { data: rides } = await supabase
-            .from('rides')
-            .select('*, drivers(name, bestuurderspasnummer), vehicles(nummerplaat)')
-            .eq('company_id', companyId)
-            .eq('chiron_status', 'aankomst')
-            .or('is_error.eq.false,is_error.is.null')
-            .not('ritnummer', 'like', 'TEST-%')
-            .order('end_time', { ascending: false })
-            .limit(10);
-          if (rides && rides.length > 0) {
-            setLatestRide(rides[0]);
-            setRecentRides(rides);
-          }
-        }
-      } catch (sampleErr) {
-        console.error('Sample rides generation:', sampleErr);
-      }
+      // Note: documents for the permit application are generated from the
+      // Chiron test rides (10 completed test rides during the test phase).
+      // No need to generate sample rides here.
+
     } catch (error) {
       console.error('Save error:', error);
       toast.error(t('manager.api.errors.saveCredentials'));
@@ -505,8 +491,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         )
       ) : null}
 
-      {/* Document Downloads - visible when API is configured */}
-      {isCredentialsSaved && companyInfo && (
+      {/* Document Downloads - only available after Chiron test phase is completed */}
+      {isCredentialsSaved && companyInfo && chironCredential?.test_phase_completed_at && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -515,10 +501,11 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             </CardTitle>
             <CardDescription>
               {latestRide
-                ? 'Download documenten op basis van uw echte ritgegevens. Deze documenten worden automatisch gegenereerd met de meest recente data.'
-                : 'Er zijn nog geen voltooide ritten gevonden. De documenten worden gegenereerd met uw bedrijfsgegevens zodra er ritten beschikbaar zijn.'}
+                ? 'Download de documenten op basis van uw voltooide testritten. Dien deze in bij MOW Vlaanderen voor uw Chiron-vergunning.'
+                : 'Er zijn nog geen testritten gevonden. Voltooi eerst de testfase om de documenten te genereren.'}
             </CardDescription>
           </CardHeader>
+
           <CardContent>
             <div className="grid gap-3 sm:grid-cols-2">
               <Button
