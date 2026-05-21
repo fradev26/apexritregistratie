@@ -249,7 +249,7 @@ serve(async (req) => {
       }
 
       // ---- AANKOMST ----
-      let aankomstPayload: unknown = null;
+      let aankomstPayload: any = null;
       if (result.vertrekSuccess) {
         await new Promise((r) => setTimeout(r, 300));
         aankomstPayload = buildAankomstPayload({
