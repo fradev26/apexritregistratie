@@ -7,7 +7,18 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet, LifeBuoy, Clock, X } from 'lucide-react';
+import { Plug, Eye, EyeOff, CheckCircle2, XCircle, Loader2, ExternalLink, FileText, FileSpreadsheet, LifeBuoy, Clock, X, RotateCcw } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
 import { ApiWizardStepper, WizardStep } from './api/ApiWizardStepper';
