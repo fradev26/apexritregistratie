@@ -548,16 +548,16 @@ export function CompaniesTab() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          <div className="w-full">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Bedrijf</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Verificatie</TableHead>
-                  <TableHead>Pakket</TableHead>
-                  <TableHead className="text-center">Voertuigen</TableHead>
-                  <TableHead className="text-right">
+                  <TableHead className="w-[180px]">Bedrijf</TableHead>
+                  <TableHead className="w-[80px]">Status</TableHead>
+                  <TableHead className="w-[130px]">Verificatie</TableHead>
+                  <TableHead className="w-[110px]">Pakket</TableHead>
+                  <TableHead className="text-center w-[60px] hidden lg:table-cell">V</TableHead>
+                  <TableHead className="text-right w-[90px]">
                     <button
                       type="button"
                       onClick={() => setMrrSortDir(d => d === 'desc' ? 'asc' : d === 'asc' ? 'none' : 'desc')}
@@ -568,11 +568,11 @@ export function CompaniesTab() {
                       {mrrSortDir === 'desc' ? <ArrowDown className="h-3 w-3" /> : mrrSortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowUpDown className="h-3 w-3 opacity-50" />}
                     </button>
                   </TableHead>
-                  <TableHead>Onboarding</TableHead>
-                  <TableHead>API</TableHead>
-                  <TableHead className="text-center">V / C / R</TableHead>
-                  <TableHead>Geregistreerd</TableHead>
-                  <TableHead className="text-right">Acties</TableHead>
+                  <TableHead className="w-[100px] hidden md:table-cell">Onboarding</TableHead>
+                  <TableHead className="w-[80px]">API</TableHead>
+                  <TableHead className="text-center w-[100px] hidden xl:table-cell">V / C / R</TableHead>
+                  <TableHead className="w-[100px] hidden lg:table-cell">Geregistreerd</TableHead>
+                  <TableHead className="text-right w-[80px]">Acties</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
