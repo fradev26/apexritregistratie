@@ -38,6 +38,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [vehicleCount, setVehicleCount] = useState(1);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [isProcessing, setIsProcessing] = useState(false);
