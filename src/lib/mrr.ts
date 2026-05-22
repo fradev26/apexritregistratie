@@ -1,5 +1,7 @@
 /**
- * MRR helpers — manual billing: MRR is recognized when company is active and billing_mrr is set.
+ * MRR helpers — manual billing.
+ * billing_mrr is computed from the active subscription join (subscriptions × pricing_plans).
+ * A non-null billing_mrr means there is an active subscription contributing to MRR.
  */
 
 export interface MrrCompany {
@@ -8,7 +10,7 @@ export interface MrrCompany {
 }
 
 export const hasActiveSubscription = (c: MrrCompany): boolean =>
-  c.status === 'active' && c.billing_mrr !== null;
+  c.billing_mrr !== null;
 
 export const computeTotalMrr = (companies: MrrCompany[]): number =>
   companies
