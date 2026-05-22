@@ -36,6 +36,13 @@ export function useSubscriptionStats() {
 
   const fetchStats = useCallback(async () => {
     try {
+      // Skip if not authenticated (avoids 500s after logout / on public pages)
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setState({ isLoading: false, error: null, stats: null });
+        return;
+      }
+
       setState(prev => ({ ...prev, isLoading: true, error: null }));
 
       const { data, error } = await supabase.functions.invoke('get-subscription-stats');
