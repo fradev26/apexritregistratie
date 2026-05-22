@@ -109,9 +109,6 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
 
   const errLabel = (key?: string) => key ? t(`manager.billingDetails.errors.${key}`, { defaultValue: key }) : '';
 
-  const effectiveVat = (watch('vat_number') || '').trim() || (company?.btw_number ?? '');
-  const showPeppol = !!effectiveVat;
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -247,15 +244,13 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
                   </select>
                 </div>
 
-                {showPeppol && (
-                  <div>
-                    <Label htmlFor="peppol_id">
-                      {t('manager.billingDetails.peppolId', { defaultValue: 'Peppol ID (optioneel)' })}
-                    </Label>
-                    <Input id="peppol_id" placeholder="0208:0123456789" {...register('peppol_id')} />
-                    {errors.peppol_id && <p className="text-xs text-destructive mt-1">{errLabel(errors.peppol_id.message)}</p>}
-                  </div>
-                )}
+                <div>
+                  <Label htmlFor="peppol_id">
+                    {t('manager.billingDetails.peppolId', { defaultValue: 'Peppol ID (optioneel)' })}
+                  </Label>
+                  <Input id="peppol_id" placeholder="0208:0123456789" {...register('peppol_id')} />
+                  {errors.peppol_id && <p className="text-xs text-destructive mt-1">{errLabel(errors.peppol_id.message)}</p>}
+                </div>
               </div>
             </div>
 
