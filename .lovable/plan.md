@@ -1,33 +1,102 @@
 ## Doel
 
-Verwijder de "Hoeveel voertuigen heeft u?"-slider uit de onboarding/abonnement-flow. Klanten kiezen direct een pakket door op een kaart te klikken.
+Eén bron van waarheid voor bedrijfs- en contactgegevens. Gebruiker vult dezelfde data nooit twee keer in: account-registratie levert direct alle facturatievelden behalve het facturatieadres.
 
-## Probleem met simpel verwijderen
+## Huidige duplicatie (bevestigd in codebase)
 
-De slider bepaalde nu zowel het **geselecteerde plan** als de **vehicle_count** (gebruikt voor de prijsberekening en doorgestuurd naar `activate_manual_subscription`). Zonder count weten we niet wat we moeten factureren voor Team (2–5), Professional (6–10) en Enterprise (11+).
+| Veld | Account (`companies`) | Billing (`company_billing_details`) |
+|---|---|---|
+| Bedrijfsnaam | `name` | `company_name` |
+| BTW-nummer | `btw_number` | `vat_number` |
+| Email | `contact_email` | `billing_email` |
+| Contactpersoon | (alleen in `auth.users.raw_user_meta_data.full_name` + `company_registrations`) | `contact_name` |
+| Adres / postcode / stad / Peppol | — | uniek voor billing |
 
-## Voorgestelde aanpak
+De `BillingDetailsDialog` vraagt al die kolommen opnieuw, los van de account-data. De RPC `activate_manual_subscription` leest `company_billing_details` en valt om als die ontbreekt → tweede invoermoment is verplicht.
 
-### 1. `src/components/manager/tabs/SubscriptionTab.tsx`
-- Verwijder het hele Slider-blok (regels ~340–358) en de `Slider`-import.
-- Maak de plan-kaarten klikbaar (`onClick` → `setSelectedPlanId(plan.id)`); verwijder de afgeleide `getSelectedPlan()` via vehicleCount en gebruik state.
-- Default `vehicleCount = selectedPlan.min_vehicles` zodra een plan gekozen wordt.
-- Onder de geselecteerde kaart (of in het totaal-blok) toon een compacte **number stepper** "Aantal voertuigen", begrensd door `min_vehicles`/`max_vehicles` van het gekozen plan:
-  - Starter (1–1): input verborgen / disabled op 1.
-  - Team (2–5), Professional (6–10): stepper binnen bereik.
-  - Enterprise (11+): stepper met min 11, geen max.
-- Hover/focus states op kaarten (cursor-pointer, ring bij selected, geen `opacity-60` meer op niet-geselecteerde – of houden voor visuele hint).
-- Totaalberekening en `activate_manual_subscription`-call blijven ongewijzigd, gebruiken nieuwe state.
+## Aanpak — geen nieuwe `billing_profiles` tabel, refactor de bestaande
 
-### 2. `src/components/manager/PricingPlanSelector.tsx`
-Zelfde behandeling (dit is de losse onboarding-variant). Slider eruit, kaarten klikbaar, stepper voor count binnen tier-bereik.
+We hergebruiken `company_billing_details` als pure **extensie** (adres + Peppol + optionele overrides). De redundante velden worden afgeleid uit `companies`. Eén schermwijziging en één RPC-aanpassing.
 
-### 3. i18n
-Sleutel `manager.pricing.howManyVehicles` blijft bruikbaar als label boven de stepper. Geen nieuwe vertalingen nodig tenzij we de stepper anders willen labelen (bv. "Exact aantal voertuigen").
+### 1. DB-migratie
 
-### 4. Niet aanraken
-- DB-schema, RPC `activate_manual_subscription`, MRR-berekening — die werken al op `vehicle_count`.
-- Admin Companies-tab.
+- `companies` krijgt één nieuw veld: `contact_name text`. Populated bij registratie (uit `create-manager-user` edge function) en backfilled vanuit `company_registrations.contact_name`.
+- `company_billing_details` blijft bestaan maar verliest verplichte status op de overlappende velden. Schema-aanpassing:
+  - `company_name`, `vat_number`, `billing_email`, `contact_name` → `nullable` (overrides only).
+  - Behoud `address_line1`, `address_line2`, `postal_code`, `city`, `country`, `peppol_id` als de unieke billing-data.
+- View `v_company_billing` (security_invoker) die companies + billing_details samenvoegt met `COALESCE` zodat overrides werken:
+  ```sql
+  COALESCE(b.company_name, c.name)        AS company_name
+  COALESCE(b.vat_number,   c.btw_number)  AS vat_number
+  COALESCE(b.billing_email,c.contact_email) AS billing_email
+  COALESCE(b.contact_name, c.contact_name) AS contact_name
+  ```
+- `activate_manual_subscription` RPC leest uit deze view i.p.v. direct uit `company_billing_details`. Het bestaat-check verandert in "address_line1 / city / postal_code aanwezig".
 
-## Open vraag (optioneel)
-Voor **Starter** kunnen we het count-veld helemaal verbergen (altijd 1). Voor **Enterprise** is een vrije input nodig. Akkoord met deze gedraging, of wil je ook bij Team/Professional alleen het minimum gebruiken zonder stepper?
+### 2. Edge function `create-manager-user`
+
+- Zet `contact_name` op de `companies` row bij creatie (naast `company_registrations`).
+
+### 3. Backfill (eenmalig)
+
+- `UPDATE companies SET contact_name = cr.contact_name FROM company_registrations cr WHERE companies.kbo_number = cr.kbo_number AND companies.contact_name IS NULL`.
+- Override-detectie: voor bestaande `company_billing_details` rows: zet `company_name=NULL` als gelijk aan `companies.name`, idem voor `vat_number`, `billing_email`, `contact_name`. Zo behouden we alleen echte overrides.
+
+### 4. Frontend — `BillingDetailsDialog`
+
+Nieuwe layout (één scherm, geen wizard):
+
+```
+Banner: "We gebruiken uw accountgegevens — vul alleen het facturatieadres aan."
+
+[Read-only blok, lichte achtergrond]
+  Bedrijf       Acme BV
+  BTW           BE0123456789
+  Contactpersoon Jan Janssen
+  E-mail        jan@acme.be
+  → kleine link "Andere facturatiegegevens gebruiken" (toggle)
+
+[Adresvelden — altijd zichtbaar, verplicht]
+  Straat en nummer *
+  Adres regel 2
+  Postcode *   Stad *
+  Land *       Peppol ID (alleen tonen als BTW-nummer aanwezig)
+
+[Footer] Annuleren | Opslaan en doorgaan
+```
+
+Toggle "Andere facturatiegegevens" ontvouwt 4 optionele inputs (company_name, vat_number, billing_email, contact_name) die als override worden gesubmit. Default = leeg → companies wint.
+
+- `billingDetailsSchema` (`src/lib/billingDetails.ts`) wordt opgesplitst: alle "identity" velden worden `.optional()`, address-velden blijven verplicht. Server-side guard via RPC behoudt veiligheid.
+- `useBillingDetails` queryt de nieuwe view voor het displayobject maar blijft `upsert`-en op `company_billing_details`.
+
+### 5. SubscriptionTab
+
+- `billingDetails` check vervangt door view-check: "address aanwezig?" — niet langer "hele rij aanwezig".
+- Geen verdere wijzigingen aan plan-selectie of activate-flow.
+
+### 6. Admin overview — optioneel, apart traject
+
+Het tweede deel van het verzoek (`/admin/overview` aggregatie endpoint, SQL view) is een aparte performance-refactor en raakt de duplicatie-fix niet. Voorstel: **scope dit niet in deze plan-batch**. Na de UX-fix kunnen we in een vervolg een `get_admin_overview` RPC bouwen die companies+subscriptions+invoices+mrr in één call levert.
+
+## Edge cases die we expliciet afhandelen
+
+- **Bedrijfsnaam wijzigen** in `CompanyTab`: triggert automatisch nieuwe view-output, geen sync nodig (view = live join).
+- **Override blijft staan**: als override-veld actief is en gebruiker wijzigt later companies.name, blijft override — wat de gewenste semantiek is ("ik wil afwijken").
+- **Niet-BTW-bedrijven**: Peppol-veld verborgen wanneer `companies.btw_number IS NULL` én geen override.
+- **Bestaande accounts zonder contact_name op companies**: backfill via SQL; fallback in view naar `(SELECT raw_user_meta_data->>'full_name' FROM auth.users …)` is niet nodig omdat `company_registrations` dezelfde data bevat.
+
+## Volgorde van uitvoering
+
+1. Migratie: nieuwe kolom, view, RPC update, backfill — alles in één migration file.
+2. Update `create-manager-user` edge function.
+3. Refactor `useBillingDetails` (lees uit view).
+4. Refactor `billingDetailsSchema` (optionele identity-velden).
+5. Herschrijf `BillingDetailsDialog` (read-only blok + adres + override toggle).
+6. Verifieer `SubscriptionTab` flow met bestaande + nieuwe accounts.
+
+## Resultaat
+
+- Onboarding: 1 keer naam/email/contact invullen, 1 keer adres invullen. Klaar.
+- DB: `companies` = identiteit, `company_billing_details` = adres + overrides. Geen duplicatie meer.
+- RPC's en facturen blijven werken via de view.
