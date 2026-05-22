@@ -1,12 +1,12 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { PRODUCT_TO_TIER } from "../_shared/pricing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const YEARLY_DISCOUNT = 0.10;
 
 const logStep = (step: string, details?: Record<string, unknown>) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -19,11 +19,6 @@ serve(async (req) => {
   }
 
   try {
-    logStep("Function started");
-
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY is not set");
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !supabaseServiceKey) throw new Error("Supabase env not set");
@@ -45,100 +40,70 @@ serve(async (req) => {
       .select('role')
       .eq('user_id', user.id)
       .eq('role', 'platform_admin')
-      .single();
+      .maybeSingle();
 
     if (!roleData) throw new Error("Access denied: Platform admin required");
-    logStep("Admin access verified");
 
-    const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-
-    const subscriptions = await stripe.subscriptions.list({
-      status: "active",
-      limit: 100,
-      expand: ['data.items.data.price'],
-    });
-    logStep("Fetched active subscriptions", { count: subscriptions.data.length });
+    // Active subscriptions from the manual billing system
+    const { data: subs, error: subsError } = await supabaseClient
+      .from('subscriptions')
+      .select('company_id, vehicle_count, billing_cycle, pricing_plans:plan_id(name, price_per_vehicle), companies:company_id(is_internal)');
+    if (subsError) throw subsError;
 
     let mrr = 0;
     let totalVehicles = 0;
+    let activeSubscriptions = 0;
     const tierBreakdown: Record<string, { count: number; vehicles: number; revenue: number }> = {};
 
-    for (const sub of subscriptions.data) {
-      for (const item of sub.items.data) {
-        const price = item.price;
-        const quantity = item.quantity || 1;
-        const productId = typeof price.product === 'string' ? price.product : price.product.id;
-        const tierName = PRODUCT_TO_TIER[productId] || 'Unknown';
-
-        // Calculate monthly amount from actual Stripe price + interval
-        let monthlyAmount = 0;
-        if (price.recurring) {
-          const unitAmount = price.unit_amount || 0;
-          if (price.recurring.interval === 'month') {
-            monthlyAmount = unitAmount * quantity;
-          } else if (price.recurring.interval === 'year') {
-            monthlyAmount = (unitAmount * quantity) / 12;
-          } else if (price.recurring.interval === 'week') {
-            monthlyAmount = unitAmount * quantity * 4.33;
-          } else if (price.recurring.interval === 'day') {
-            monthlyAmount = unitAmount * quantity * 30;
-          }
-        }
-
-        mrr += monthlyAmount;
-        totalVehicles += quantity;
-
-        if (!tierBreakdown[tierName]) {
-          tierBreakdown[tierName] = { count: 0, vehicles: 0, revenue: 0 };
-        }
-        tierBreakdown[tierName].count += 1;
-        tierBreakdown[tierName].vehicles += quantity;
-        tierBreakdown[tierName].revenue += monthlyAmount;
-      }
+    for (const s of (subs ?? []) as Array<{
+      company_id: string;
+      vehicle_count: number;
+      billing_cycle: string;
+      pricing_plans: { name: string | null; price_per_vehicle: number | string } | null;
+      companies: { is_internal: boolean | null } | null;
+    }>) {
+      if (s.companies?.is_internal) continue;
+      const price = Number(s.pricing_plans?.price_per_vehicle ?? 0);
+      const base = price * s.vehicle_count;
+      const monthly = s.billing_cycle === 'yearly' ? base * (1 - YEARLY_DISCOUNT) : base;
+      mrr += monthly;
+      totalVehicles += s.vehicle_count;
+      activeSubscriptions += 1;
+      const tierName = s.pricing_plans?.name ?? 'Onbekend';
+      if (!tierBreakdown[tierName]) tierBreakdown[tierName] = { count: 0, vehicles: 0, revenue: 0 };
+      tierBreakdown[tierName].count += 1;
+      tierBreakdown[tierName].vehicles += s.vehicle_count;
+      tierBreakdown[tierName].revenue += monthly;
     }
 
-    const activeSubscriptions = subscriptions.data.length;
-    const avgRevenuePerSubscription = activeSubscriptions > 0 ? mrr / activeSubscriptions : 0;
-    const avgRevenuePerVehicle = totalVehicles > 0 ? mrr / totalVehicles : 0;
-
-    const mrrEuros = mrr / 100;
-    const avgPerSubEuros = avgRevenuePerSubscription / 100;
-    const avgPerVehicleEuros = avgRevenuePerVehicle / 100;
-
-    const tierBreakdownEuros = Object.fromEntries(
-      Object.entries(tierBreakdown).map(([tier, data]) => [
-        tier,
-        { ...data, revenue: data.revenue / 100 },
-      ])
-    );
-
-    logStep("Calculated MRR", { mrr: mrrEuros, activeSubscriptions, totalVehicles });
+    const avgPerSub = activeSubscriptions > 0 ? mrr / activeSubscriptions : 0;
+    const avgPerVehicle = totalVehicles > 0 ? mrr / totalVehicles : 0;
 
     // Estimated MRR from companies with selected plan but no active subscription
-    const { data: estimatedData } = await supabaseClient
+    const { data: pending } = await supabaseClient
       .from('companies')
-      .select(`
-        estimated_vehicles,
-        selected_plan_id,
-        is_internal,
-        pricing_plans!companies_selected_plan_id_fkey ( price_per_vehicle )
-      `)
+      .select('id, estimated_vehicles, is_internal, pricing_plans:selected_plan_id(price_per_vehicle)')
       .not('selected_plan_id', 'is', null)
       .is('onboarding_completed_at', null);
 
+    const activeCompanyIds = new Set((subs ?? []).map((s) => s.company_id));
     let estimatedMrr = 0;
     let pendingCompanies = 0;
     let pendingVehicles = 0;
 
-    if (estimatedData) {
-      for (const company of estimatedData) {
-        if ((company as any).is_internal) continue;
-        const vehicles = company.estimated_vehicles || 0;
-        const pricePerVehicle = (company.pricing_plans as any)?.price_per_vehicle || 0;
-        estimatedMrr += vehicles * pricePerVehicle;
-        pendingVehicles += vehicles;
-        pendingCompanies++;
-      }
+    for (const c of (pending ?? []) as Array<{
+      id: string;
+      estimated_vehicles: number | null;
+      is_internal: boolean | null;
+      pricing_plans: { price_per_vehicle: number | string } | null;
+    }>) {
+      if (c.is_internal) continue;
+      if (activeCompanyIds.has(c.id)) continue;
+      const vehicles = c.estimated_vehicles ?? 0;
+      const price = Number(c.pricing_plans?.price_per_vehicle ?? 0);
+      estimatedMrr += vehicles * price;
+      pendingVehicles += vehicles;
+      pendingCompanies += 1;
     }
 
     const { count: internalCompaniesCount } = await supabaseClient
@@ -147,19 +112,21 @@ serve(async (req) => {
       .eq('is_internal', true);
 
     const response = {
-      mrr: mrrEuros,
+      mrr,
       active_subscriptions: activeSubscriptions,
       total_vehicles: totalVehicles,
-      avg_per_subscription: avgPerSubEuros,
-      avg_per_vehicle: avgPerVehicleEuros,
-      tier_breakdown: tierBreakdownEuros,
+      avg_per_subscription: avgPerSub,
+      avg_per_vehicle: avgPerVehicle,
+      tier_breakdown: tierBreakdown,
       estimated_mrr: estimatedMrr,
       pending_companies: pendingCompanies,
       pending_vehicles: pendingVehicles,
-      total_mrr: mrrEuros + estimatedMrr,
+      total_mrr: mrr + estimatedMrr,
       total_potential_vehicles: totalVehicles + pendingVehicles,
       internal_companies: internalCompaniesCount || 0,
     };
+
+    logStep("Computed", { mrr, activeSubscriptions, totalVehicles, estimatedMrr });
 
     return new Response(JSON.stringify(response), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
