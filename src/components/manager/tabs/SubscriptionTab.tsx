@@ -112,11 +112,7 @@ export function SubscriptionTab({
   }, [isDevMode]);
 
   const getSelectedPlan = (): PricingPlan | undefined =>
-    plans.find((p) =>
-      p.max_vehicles === null
-        ? vehicleCount >= p.min_vehicles
-        : vehicleCount >= p.min_vehicles && vehicleCount <= p.max_vehicles,
-    );
+    plans.find((p) => p.id === selectedPlanId);
 
   const selectedPlan = getSelectedPlan();
   const monthlyTotal = (selectedPlan?.price_per_vehicle ?? TIER_LIST[0].monthly) * vehicleCount;
