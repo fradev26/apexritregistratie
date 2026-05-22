@@ -714,14 +714,11 @@ export function CompaniesTab() {
                           <Button
                             size="sm"
                             variant="outline"
-                            title="Notities"
-                            onClick={() => {
-                              setNotesCompanyId(company.id);
-                              setNotes(company.admin_notes || '');
-                              setShowNotesDialog(true);
-                            }}
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            title="Verwijderen"
+                            onClick={() => handleDeleteClick(company)}
                           >
-                            <StickyNote className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                           <Button
                             size="sm"
