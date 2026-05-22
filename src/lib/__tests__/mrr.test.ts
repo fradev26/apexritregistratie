@@ -16,11 +16,8 @@ const make = (overrides: Partial<MrrCompany> = {}): MrrCompany => ({
 
 describe('mrr helpers (manual billing)', () => {
   describe('hasActiveSubscription', () => {
-    it('is true when active + billing_mrr set', () => {
+    it('is true when billing_mrr is set', () => {
       expect(hasActiveSubscription(make())).toBe(true);
-    });
-    it('is false when status is not active', () => {
-      expect(hasActiveSubscription(make({ status: 'suspended' }))).toBe(false);
     });
     it('is false when billing_mrr is null', () => {
       expect(hasActiveSubscription(make({ billing_mrr: null }))).toBe(false);
@@ -28,11 +25,10 @@ describe('mrr helpers (manual billing)', () => {
   });
 
   describe('computeTotalMrr', () => {
-    it('sums all active companies with billing_mrr', () => {
+    it('sums all companies with billing_mrr', () => {
       const companies: MrrCompany[] = [
         make({ billing_mrr: 70 }),
         make({ billing_mrr: 500 }),
-        make({ billing_mrr: 999, status: 'suspended' }),
         make({ billing_mrr: null }),
       ];
       expect(computeTotalMrr(companies)).toBe(570);
@@ -41,6 +37,7 @@ describe('mrr helpers (manual billing)', () => {
       expect(computeTotalMrr([])).toBe(0);
     });
   });
+
 
   describe('formatCompanyMrr', () => {
     it('formats when billing_mrr set', () => {
