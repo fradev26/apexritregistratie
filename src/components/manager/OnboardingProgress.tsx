@@ -84,8 +84,8 @@ export function OnboardingProgress({
                 isActive ? "text-primary font-medium" : "text-muted-foreground"
               )}>
                 {t(step.title)}
-                {isOptional && <span className="block text-[10px] opacity-70">({t('manager.onboardingProgress.optional')})</span>}
               </span>
+
             </button>
           );
         })}
