@@ -32,8 +32,7 @@ export function useBillingDetails(companyId?: string | null): UseBillingDetailsR
       return;
     }
     setIsLoading(true);
-    const { data: row, error: err } = await supabase
-      // @ts-expect-error - v_company_billing is a view, not in generated types yet
+    const { data: row, error: err } = await (supabase as any)
       .from('v_company_billing')
       .select('*')
       .eq('company_id', companyId)
