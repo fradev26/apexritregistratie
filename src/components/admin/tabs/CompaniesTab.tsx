@@ -720,15 +720,6 @@ export function CompaniesTab() {
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                            title="Verwijderen"
-                            onClick={() => handleDeleteClick(company)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>
