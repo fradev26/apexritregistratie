@@ -450,7 +450,7 @@
       },
       {
         "title": "Peppol invoicing via Stripe",
-        "description": "Mandatory billing details (VAT + Peppol ID) at subscription, automatically synced with Stripe."
+        "description": "Billing details (VAT number required) at subscription, automatically synced with Stripe."
       },
       {
         "title": "Offline-first driver app",

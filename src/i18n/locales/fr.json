@@ -450,7 +450,7 @@
       },
       {
         "title": "Facturation Peppol via Stripe",
-        "description": "Données de facturation obligatoires (TVA + ID Peppol) à la souscription, automatiquement synchronisées avec Stripe."
+        "description": "Données de facturation (numéro de TVA requis) à la souscription, automatiquement synchronisées avec Stripe."
       },
       {
         "title": "App chauffeur hors ligne d'abord",

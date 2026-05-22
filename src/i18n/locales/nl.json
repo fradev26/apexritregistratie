@@ -450,7 +450,7 @@
       },
       {
         "title": "Peppol-facturatie via Stripe",
-        "description": "Verplichte facturatiegegevens (BTW + Peppol-ID) bij abonnement, automatisch gesynchroniseerd met Stripe."
+        "description": "Facturatiegegevens (BTW-nummer vereist) bij abonnement, automatisch gesynchroniseerd met Stripe."
       },
       {
         "title": "Offline-first chauffeur-app",
