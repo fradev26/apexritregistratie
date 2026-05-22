@@ -246,6 +246,13 @@ export type Database = {
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "chat_messages_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
         ]
       }
       chiron_api_calls: {
@@ -375,6 +382,13 @@ export type Database = {
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "chiron_test_rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
         ]
       }
       client_error_logs: {
@@ -449,6 +463,7 @@ export type Database = {
           btw_number: string | null
           cancel_at_period_end: boolean
           contact_email: string
+          contact_name: string | null
           contact_phone: string | null
           created_at: string
           current_period_end: string | null
@@ -501,6 +516,7 @@ export type Database = {
           btw_number?: string | null
           cancel_at_period_end?: boolean
           contact_email: string
+          contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
           current_period_end?: string | null
@@ -553,6 +569,7 @@ export type Database = {
           btw_number?: string | null
           cancel_at_period_end?: boolean
           contact_email?: string
+          contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
           current_period_end?: string | null
@@ -675,17 +692,24 @@ export type Database = {
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "company_api_credentials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
         ]
       }
       company_billing_details: {
         Row: {
           address_line1: string
           address_line2: string | null
-          billing_email: string
+          billing_email: string | null
           city: string
           company_id: string
-          company_name: string
-          contact_name: string
+          company_name: string | null
+          contact_name: string | null
           country: string
           created_at: string
           peppol_id: string | null
@@ -698,11 +722,11 @@ export type Database = {
         Insert: {
           address_line1: string
           address_line2?: string | null
-          billing_email: string
+          billing_email?: string | null
           city: string
           company_id: string
-          company_name: string
-          contact_name: string
+          company_name?: string | null
+          contact_name?: string | null
           country?: string
           created_at?: string
           peppol_id?: string | null
@@ -715,11 +739,11 @@ export type Database = {
         Update: {
           address_line1?: string
           address_line2?: string | null
-          billing_email?: string
+          billing_email?: string | null
           city?: string
           company_id?: string
-          company_name?: string
-          contact_name?: string
+          company_name?: string | null
+          contact_name?: string | null
           country?: string
           created_at?: string
           peppol_id?: string | null
@@ -743,6 +767,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_billing_details_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
           },
         ]
       }
@@ -800,6 +831,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
           },
         ]
       }
@@ -1078,6 +1116,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drivers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
           },
         ]
       }
@@ -1380,6 +1425,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
           },
           {
             foreignKeyName: "manual_invoices_subscription_id_fkey"
@@ -1701,6 +1753,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+          {
             foreignKeyName: "rides_customer_id_fkey"
             columns: ["customer_id"]
             isOneToOne: false
@@ -1920,6 +1979,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "subscriptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+          {
             foreignKeyName: "subscriptions_plan_id_fkey"
             columns: ["plan_id"]
             isOneToOne: false
@@ -1988,6 +2054,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_branding_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
           },
         ]
       }
@@ -2078,6 +2151,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_roles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
           },
         ]
       }
@@ -2176,6 +2256,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
           },
         ]
       }
@@ -2302,7 +2389,39 @@ export type Database = {
             referencedRelation: "companies_registration_confirmation"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "company_api_credentials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
         ]
+      }
+      v_company_billing: {
+        Row: {
+          address_line1: string | null
+          address_line2: string | null
+          billing_email: string | null
+          city: string | null
+          company_id: string | null
+          company_name: string | null
+          contact_name: string | null
+          country: string | null
+          created_at: string | null
+          has_address: boolean | null
+          has_company_override: boolean | null
+          has_contact_override: boolean | null
+          has_email_override: boolean | null
+          has_vat_override: boolean | null
+          peppol_id: string | null
+          postal_code: string | null
+          stripe_customer_id: string | null
+          synced_to_stripe_at: string | null
+          updated_at: string | null
+          vat_number: string | null
+        }
+        Relationships: []
       }
     }
     Functions: {
