@@ -64,14 +64,8 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
     setIsLoading(false);
   };
 
-  const getSelectedPlan = (): PricingPlan | undefined => {
-    return plans.find(plan => {
-      if (plan.max_vehicles === null) {
-        return vehicleCount >= plan.min_vehicles;
-      }
-      return vehicleCount >= plan.min_vehicles && vehicleCount <= plan.max_vehicles;
-    });
-  };
+  const getSelectedPlan = (): PricingPlan | undefined =>
+    plans.find((p) => p.id === selectedPlanId);
 
   const selectedPlan = getSelectedPlan();
   const monthlyTotal = selectedPlan ? vehicleCount * selectedPlan.price_per_vehicle : 0;
