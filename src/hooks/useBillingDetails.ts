@@ -7,7 +7,17 @@ interface UseBillingDetailsResult {
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
+  /**
+   * Upsert overrides + address. Identity fields (company_name, vat_number,
+   * billing_email, contact_name) are only persisted as overrides when they
+   * differ from the companies row — otherwise stored as NULL so the merged
+   * view falls back to the company source of truth.
+   */
   upsert: (input: BillingDetails) => Promise<{ ok: boolean; error?: string }>;
+}
+
+function normalize(v?: string | null) {
+  return (v ?? '').trim().toLowerCase();
 }
 
 export function useBillingDetails(companyId?: string | null): UseBillingDetailsResult {
@@ -22,8 +32,8 @@ export function useBillingDetails(companyId?: string | null): UseBillingDetailsR
       return;
     }
     setIsLoading(true);
-    const { data: row, error: err } = await supabase
-      .from('company_billing_details')
+    const { data: row, error: err } = await (supabase as any)
+      .from('v_company_billing')
       .select('*')
       .eq('company_id', companyId)
       .maybeSingle();
@@ -44,17 +54,34 @@ export function useBillingDetails(companyId?: string | null): UseBillingDetailsR
   const upsert = useCallback(
     async (input: BillingDetails) => {
       if (!companyId) return { ok: false, error: 'no_company' };
+
+      // Load companies row to compare overrides
+      const { data: company } = await supabase
+        .from('companies')
+        .select('name, btw_number, contact_email, contact_name')
+        .eq('id', companyId)
+        .maybeSingle();
+
+      const overrideOrNull = (override: string | undefined, source: string | null | undefined) => {
+        const o = (override ?? '').trim();
+        if (!o) return null;
+        if (normalize(o) === normalize(source)) return null;
+        return o;
+      };
+
+      const cleanedVat = (input.vat_number ?? '').replace(/[\s.\-]/g, '').toUpperCase();
+
       const payload = {
         company_id: companyId,
-        company_name: input.company_name,
-        vat_number: input.vat_number || null,
+        company_name: overrideOrNull(input.company_name, company?.name),
+        vat_number: overrideOrNull(cleanedVat, company?.btw_number),
+        billing_email: overrideOrNull(input.billing_email, company?.contact_email),
+        contact_name: overrideOrNull(input.contact_name, company?.contact_name),
         address_line1: input.address_line1,
         address_line2: input.address_line2 || null,
         postal_code: input.postal_code,
         city: input.city,
         country: input.country || 'BE',
-        billing_email: input.billing_email,
-        contact_name: input.contact_name,
         peppol_id: input.peppol_id || null,
       };
       const { error: err } = await supabase

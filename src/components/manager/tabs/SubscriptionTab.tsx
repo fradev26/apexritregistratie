@@ -141,8 +141,8 @@ export function SubscriptionTab({
       return;
     }
 
-    if (!billingDetails) {
-      toast.info(t('manager.billingDetails.fillFirst', 'Vul eerst de facturatiegegevens aan'));
+    if (!billingDetails?.has_address) {
+      toast.info(t('manager.billingDetails.fillFirst', 'Vul eerst het facturatieadres aan'));
       setBillingDialogOpen(true);
       return;
     }
