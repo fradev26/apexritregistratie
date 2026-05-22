@@ -1,56 +1,33 @@
 ## Doel
-MRR-kolom in `CompaniesTab` toont nu nog de oude `billing_mrr` van Stripe-tijdperk, gegate op `stripe_subscription_id`. Vervangen door dynamische waarde uit de nieuwe `subscriptions` tabel.
 
-## Bron van waarheid
-- Tabel `subscriptions` (status = `active`, uniek per company)
-- Join met `pricing_plans.price_per_vehicle`
-- Berekening:
-  - `monthly`: `price_per_vehicle * vehicle_count`
-  - `yearly`: `price_per_vehicle * vehicle_count * (1 - 0.10)` (10% korting, conform `YEARLY_DISCOUNT` in `src/config/pricing.ts`)
-- Internal companies (`is_internal = true`): MRR = `null` (toont "—" / "intern")
-- Geen actief abonnement: MRR = `0` met label "Geen abonnement"
+Verwijder de "Hoeveel voertuigen heeft u?"-slider uit de onboarding/abonnement-flow. Klanten kiezen direct een pakket door op een kaart te klikken.
 
-## Implementatie
+## Probleem met simpel verwijderen
 
-### 1. Data fetch in `CompaniesTab.tsx`
-Eén extra query naast de companies-loop (performant, één call):
-```ts
-supabase
-  .from('subscriptions')
-  .select('company_id, vehicle_count, billing_cycle, pricing_plans:plan_id(price_per_vehicle)')
-  .eq('status', 'active');
-```
-Resultaat indexeren per `company_id`. Per company:
-```ts
-const sub = subsByCompany[company.id];
-const mrr = sub
-  ? sub.billing_cycle === 'yearly'
-    ? sub.vehicle_count * sub.pricing_plans.price_per_vehicle * 0.9
-    : sub.vehicle_count * sub.pricing_plans.price_per_vehicle
-  : null;
-```
-Veld `billing_mrr` op de row vervangen door deze berekende waarde. `billing_cycle` en `billing_vehicle_count` ook uit subscription halen (fallback op companies-velden voor backward compat).
+De slider bepaalde nu zowel het **geselecteerde plan** als de **vehicle_count** (gebruikt voor de prijsberekening en doorgestuurd naar `activate_manual_subscription`). Zonder count weten we niet wat we moeten factureren voor Team (2–5), Professional (6–10) en Enterprise (11+).
 
-### 2. UI aanpassingen
-- Regel 619: gate niet meer op `stripe_subscription_id`. Toon:
-  - `fmtEur(billing_mrr)/m` als actief abonnement
-  - `Geen abonnement` (muted) als `billing_mrr === null` en niet internal
-  - `Intern` (badge) als internal
-- Detail-sheet (regel 775): zelfde logica.
-- Sortering blijft werken (nulls onderaan).
-- `computeTotalMrr` blijft compatibel — sommeert niet-null waarden.
+## Voorgestelde aanpak
 
-### 3. `src/lib/mrr.ts`
-Comment + `hasActiveSubscription` aanpassen: actief = `billing_mrr !== null` (status-check eruit, want we vullen `billing_mrr` enkel als er een active sub is). 
+### 1. `src/components/manager/tabs/SubscriptionTab.tsx`
+- Verwijder het hele Slider-blok (regels ~340–358) en de `Slider`-import.
+- Maak de plan-kaarten klikbaar (`onClick` → `setSelectedPlanId(plan.id)`); verwijder de afgeleide `getSelectedPlan()` via vehicleCount en gebruik state.
+- Default `vehicleCount = selectedPlan.min_vehicles` zodra een plan gekozen wordt.
+- Onder de geselecteerde kaart (of in het totaal-blok) toon een compacte **number stepper** "Aantal voertuigen", begrensd door `min_vehicles`/`max_vehicles` van het gekozen plan:
+  - Starter (1–1): input verborgen / disabled op 1.
+  - Team (2–5), Professional (6–10): stepper binnen bereik.
+  - Enterprise (11+): stepper met min 11, geen max.
+- Hover/focus states op kaarten (cursor-pointer, ring bij selected, geen `opacity-60` meer op niet-geselecteerde – of houden voor visuele hint).
+- Totaalberekening en `activate_manual_subscription`-call blijven ongewijzigd, gebruiken nieuwe state.
 
-### 4. Geen DB-migratie nodig
-Pure read-side join. Geen schemawijziging.
+### 2. `src/components/manager/PricingPlanSelector.tsx`
+Zelfde behandeling (dit is de losse onboarding-variant). Slider eruit, kaarten klikbaar, stepper voor count binnen tier-bereik.
 
-## Edge cases
-- Subscription bestaat maar `pricing_plans` join faalt → behandeld als `null`
-- Internal bedrijf met sub → toon "Intern", excludeer uit totaal MRR
-- Meerdere actieve subs per company onmogelijk dankzij `uniq_active_subscription_per_company` index
+### 3. i18n
+Sleutel `manager.pricing.howManyVehicles` blijft bruikbaar als label boven de stepper. Geen nieuwe vertalingen nodig tenzij we de stepper anders willen labelen (bv. "Exact aantal voertuigen").
 
-## Bestanden
-- `src/components/admin/tabs/CompaniesTab.tsx` (fetch + render)
-- `src/lib/mrr.ts` (kleine helper-tweak)
+### 4. Niet aanraken
+- DB-schema, RPC `activate_manual_subscription`, MRR-berekening — die werken al op `vehicle_count`.
+- Admin Companies-tab.
+
+## Open vraag (optioneel)
+Voor **Starter** kunnen we het count-veld helemaal verbergen (altijd 1). Voor **Enterprise** is een vrije input nodig. Akkoord met deze gedraging, of wil je ook bij Team/Professional alleen het minimum gebruiken zonder stepper?

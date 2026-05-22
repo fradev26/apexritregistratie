@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
+import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -38,6 +38,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [vehicleCount, setVehicleCount] = useState(1);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -63,14 +64,8 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
     setIsLoading(false);
   };
 
-  const getSelectedPlan = (): PricingPlan | undefined => {
-    return plans.find(plan => {
-      if (plan.max_vehicles === null) {
-        return vehicleCount >= plan.min_vehicles;
-      }
-      return vehicleCount >= plan.min_vehicles && vehicleCount <= plan.max_vehicles;
-    });
-  };
+  const getSelectedPlan = (): PricingPlan | undefined =>
+    plans.find((p) => p.id === selectedPlanId);
 
   const selectedPlan = getSelectedPlan();
   const monthlyTotal = selectedPlan ? vehicleCount * selectedPlan.price_per_vehicle : 0;
@@ -132,35 +127,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Vehicle Slider */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium flex items-center gap-2">
-              <Car className="h-4 w-4" />
-              {t('manager.pricing.howManyVehicles')}
-            </label>
-            <span className="text-2xl font-bold text-primary">
-              {t('manager.pricing.vehicleCount', { count: vehicleCount })}
-            </span>
-          </div>
-          <Slider
-            value={[vehicleCount]}
-            onValueChange={(value) => setVehicleCount(value[0])}
-            min={1}
-            max={100}
-            step={1}
-            className="py-4"
-          />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>1</span>
-            <span>25</span>
-            <span>50</span>
-            <span>75</span>
-            <span>100</span>
-          </div>
-        </div>
-
-        {/* Pricing Tiers */}
+        {/* Pricing Tiers (clickable) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {plans.map((plan) => {
             const isSelected = selectedPlan?.id === plan.id;
@@ -171,13 +138,18 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
               : t('manager.pricing.vehiclesPlus', { min: plan.min_vehicles });
 
             return (
-              <div
+              <button
+                type="button"
                 key={plan.id}
+                onClick={() => {
+                  setSelectedPlanId(plan.id);
+                  setVehicleCount(plan.min_vehicles);
+                }}
                 className={cn(
-                  "relative rounded-lg border-2 p-4 transition-all",
+                  "relative rounded-lg border-2 p-4 transition-all text-left cursor-pointer hover:border-primary/60",
                   isSelected
                     ? "border-primary bg-primary/10 shadow-lg"
-                    : "border-border bg-card opacity-60"
+                    : "border-border bg-card opacity-70 hover:opacity-100"
                 )}
               >
                 {isSelected && (
@@ -192,10 +164,38 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
                   €{plan.price_per_vehicle.toFixed(2)}
                   <span className="text-xs font-normal text-muted-foreground">/{t('manager.pricing.perVehicle')}</span>
                 </p>
-              </div>
+              </button>
             );
           })}
         </div>
+
+        {selectedPlan &&
+          (selectedPlan.max_vehicles === null ||
+            selectedPlan.max_vehicles > selectedPlan.min_vehicles) && (
+            <div className="flex items-center justify-between gap-4 p-4 rounded-lg border bg-card">
+              <label htmlFor="pps-vehicle-count" className="text-sm font-medium flex items-center gap-2">
+                <Car className="h-4 w-4" />
+                {t('manager.pricing.howManyVehicles')}
+              </label>
+              <Input
+                id="pps-vehicle-count"
+                type="number"
+                min={selectedPlan.min_vehicles}
+                max={selectedPlan.max_vehicles ?? undefined}
+                value={vehicleCount}
+                onChange={(e) => {
+                  const v = parseInt(e.target.value, 10);
+                  if (isNaN(v)) return;
+                  const clamped = Math.max(
+                    selectedPlan.min_vehicles,
+                    selectedPlan.max_vehicles ? Math.min(v, selectedPlan.max_vehicles) : v,
+                  );
+                  setVehicleCount(clamped);
+                }}
+                className="w-24 text-right text-lg font-bold"
+              />
+            </div>
+          )}
 
         {/* Cost Calculation */}
         {selectedPlan && (

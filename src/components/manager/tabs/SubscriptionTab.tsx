@@ -15,7 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
+import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -79,6 +79,7 @@ export function SubscriptionTab({
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [vehicleCount, setVehicleCount] = useState(1);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [isLoadingPlans, setIsLoadingPlans] = useState(!isDevMode);
@@ -111,11 +112,7 @@ export function SubscriptionTab({
   }, [isDevMode]);
 
   const getSelectedPlan = (): PricingPlan | undefined =>
-    plans.find((p) =>
-      p.max_vehicles === null
-        ? vehicleCount >= p.min_vehicles
-        : vehicleCount >= p.min_vehicles && vehicleCount <= p.max_vehicles,
-    );
+    plans.find((p) => p.id === selectedPlanId);
 
   const selectedPlan = getSelectedPlan();
   const monthlyTotal = (selectedPlan?.price_per_vehicle ?? TIER_LIST[0].monthly) * vehicleCount;
@@ -337,26 +334,6 @@ export function SubscriptionTab({
               </span>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium flex items-center gap-2">
-                  <Car className="h-4 w-4" />
-                  {t('manager.pricing.howManyVehicles')}
-                </label>
-                <span className="text-2xl font-bold text-primary">
-                  {t('manager.pricing.vehicleCount', { count: vehicleCount })}
-                </span>
-              </div>
-              <Slider
-                value={[vehicleCount]}
-                onValueChange={(v) => setVehicleCount(v[0])}
-                min={1}
-                max={100}
-                step={1}
-                className="py-4"
-              />
-            </div>
-
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {plans.map((plan) => {
                 const isSelected = selectedPlan?.id === plan.id;
@@ -370,13 +347,18 @@ export function SubscriptionTab({
                   : t('manager.pricing.vehiclesPlus', { min: plan.min_vehicles });
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={plan.id}
+                    onClick={() => {
+                      setSelectedPlanId(plan.id);
+                      setVehicleCount(plan.min_vehicles);
+                    }}
                     className={cn(
-                      'relative rounded-lg border-2 p-4 transition-all',
+                      'relative rounded-lg border-2 p-4 transition-all text-left cursor-pointer hover:border-primary/60',
                       isSelected
                         ? 'border-primary bg-primary/10 shadow-lg'
-                        : 'border-border bg-card opacity-60',
+                        : 'border-border bg-card opacity-70 hover:opacity-100',
                     )}
                   >
                     {isSelected && (
@@ -393,10 +375,40 @@ export function SubscriptionTab({
                         /{t('manager.pricing.perVehicle')}
                       </span>
                     </p>
-                  </div>
+                  </button>
                 );
               })}
             </div>
+
+            {selectedPlan &&
+              (selectedPlan.max_vehicles === null ||
+                selectedPlan.max_vehicles > selectedPlan.min_vehicles) && (
+                <div className="flex items-center justify-between gap-4 p-4 rounded-lg border bg-card">
+                  <label htmlFor="vehicle-count" className="text-sm font-medium flex items-center gap-2">
+                    <Car className="h-4 w-4" />
+                    {t('manager.pricing.howManyVehicles')}
+                  </label>
+                  <Input
+                    id="vehicle-count"
+                    type="number"
+                    min={selectedPlan.min_vehicles}
+                    max={selectedPlan.max_vehicles ?? undefined}
+                    value={vehicleCount}
+                    onChange={(e) => {
+                      const v = parseInt(e.target.value, 10);
+                      if (isNaN(v)) return;
+                      const clamped = Math.max(
+                        selectedPlan.min_vehicles,
+                        selectedPlan.max_vehicles
+                          ? Math.min(v, selectedPlan.max_vehicles)
+                          : v,
+                      );
+                      setVehicleCount(clamped);
+                    }}
+                    className="w-24 text-right text-lg font-bold"
+                  />
+                </div>
+              )}
 
             {selectedPlan && (
               <div className="rounded-lg p-4 bg-muted/50 space-y-2">
