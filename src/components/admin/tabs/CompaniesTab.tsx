@@ -652,7 +652,7 @@ export function CompaniesTab() {
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell className="text-center hidden lg:table-cell">
                         {company.billing_vehicle_count ?? <span className="text-muted-foreground">—</span>}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
@@ -661,11 +661,11 @@ export function CompaniesTab() {
                         ) : company.has_active_subscription && company.billing_mrr !== null ? (
                           <span className="text-foreground">{fmtEur(company.billing_mrr)}<span className="text-xs text-muted-foreground font-normal">/m</span></span>
                         ) : (
-                          <span className="text-xs text-muted-foreground font-normal">Geen abonnement</span>
+                          <span className="text-xs text-muted-foreground font-normal">—</span>
                         )}
 
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden md:table-cell">
                         <div className="w-24">
                           <Progress value={getOnboardingProgress(company)} className="h-2" />
                           <p className="text-xs text-muted-foreground mt-1">
@@ -688,14 +688,14 @@ export function CompaniesTab() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell className="text-center hidden xl:table-cell">
                         <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                           <span className="flex items-center gap-0.5"><Car className="h-3 w-3" />{company.vehicles_count}</span>
                           <span className="flex items-center gap-0.5"><Users className="h-3 w-3" />{company.drivers_count}</span>
                           <span className="flex items-center gap-0.5"><Route className="h-3 w-3" />{company.rides_count}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="text-sm text-muted-foreground hidden lg:table-cell">
                         {format(new Date(company.created_at), 'dd MMM yyyy', { locale: nl })}
                       </TableCell>
                       <TableCell className="text-right">
