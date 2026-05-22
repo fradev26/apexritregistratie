@@ -114,14 +114,12 @@ serve(async (req: Request): Promise<Response> => {
       companyId = newCompanyId;
       console.log("✅ Company created with ID:", companyId);
 
-      // If exploitatieNummer was provided, update the company
+      // Persist contact_name on companies (single source of truth) + optional exploitatie nummer
+      const companyPatch: Record<string, unknown> = { contact_name: contactName };
       if (data.exploitatieNummer) {
-        console.log("📝 Saving exploitatievergunning nummer...");
-        await supabaseAdmin
-          .from("companies")
-          .update({ exploitatievergunning_nummer: data.exploitatieNummer })
-          .eq("id", companyId);
+        companyPatch.exploitatievergunning_nummer = data.exploitatieNummer;
       }
+      await supabaseAdmin.from("companies").update(companyPatch).eq("id", companyId);
 
       // Also insert registration record for tracking
       console.log("📝 Inserting registration record...");
