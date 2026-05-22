@@ -450,7 +450,7 @@
       },
       {
         "title": "Peppol invoicing via Stripe",
-        "description": "Mandatory billing details (VAT + Peppol ID) at subscription, automatically synced with Stripe."
+        "description": "Billing details (VAT number required) at subscription, automatically synced with Stripe."
       },
       {
         "title": "Offline-first driver app",
@@ -477,9 +477,9 @@
   "billingPeppol": {
     "badge": "Belgian invoicing",
     "title": "Ready for Peppol. Ready for your accountant.",
-    "subtitle": "When choosing a subscription (also during the free trial) we collect all billing details as a mandatory step. Stripe handles invoices, VAT validation and automatic billing.",
+    "subtitle": "When choosing a subscription (also during the free trial) we collect your billing details. Stripe handles invoices, VAT validation and automatic billing.",
     "features": {
-      "mandatory": "Mandatory billing details before checkout",
+      "mandatory": "Billing details before checkout",
       "vat": "VAT validation per country (BE / NL / FR / LU…)",
       "peppolId": "Peppol ID (0208:<KBO>) sent automatically",
       "stripeInvoices": "Invoices via Stripe — compliant with e-invoicing 2026"
@@ -1895,7 +1895,7 @@
     },
     "billingDetails": {
       "title": "Billing details",
-      "description": "Required for automated invoicing and Peppol e-invoicing.",
+      "description": "Required for automated invoicing via Stripe.",
       "requiredBanner": "Billing details are required for automated invoicing, even during your free trial.",
       "companyName": "Company name",
       "vatNumber": "VAT number",

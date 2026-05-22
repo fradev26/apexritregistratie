@@ -450,7 +450,7 @@
       },
       {
         "title": "Facturation Peppol via Stripe",
-        "description": "Données de facturation obligatoires (TVA + ID Peppol) à la souscription, automatiquement synchronisées avec Stripe."
+        "description": "Données de facturation (numéro de TVA requis) à la souscription, automatiquement synchronisées avec Stripe."
       },
       {
         "title": "App chauffeur hors ligne d'abord",
@@ -477,9 +477,9 @@
   "billingPeppol": {
     "badge": "Facturation belge",
     "title": "Prêt pour Peppol. Prêt pour votre comptable.",
-    "subtitle": "Lors du choix d'un abonnement (y compris pendant l'essai gratuit), nous collectons obligatoirement toutes les données de facturation. Stripe gère factures, validation TVA et prélèvement automatique.",
+    "subtitle": "Lors du choix d'un abonnement (y compris pendant l'essai gratuit), nous collectons vos données de facturation. Stripe gère factures, validation TVA et prélèvement automatique.",
     "features": {
-      "mandatory": "Données de facturation obligatoires avant le paiement",
+      "mandatory": "Données de facturation avant le paiement",
       "vat": "Validation TVA par pays (BE / NL / FR / LU…)",
       "peppolId": "ID Peppol (0208:<KBO>) envoyé automatiquement",
       "stripeInvoices": "Factures via Stripe — conformes à l'e-invoicing 2026"
@@ -1895,7 +1895,7 @@
     },
     "billingDetails": {
       "title": "Coordonnées de facturation",
-      "description": "Requis pour la facturation automatique et l'e-invoicing Peppol.",
+      "description": "Requis pour la facturation automatique via Stripe.",
       "requiredBanner": "Les coordonnées de facturation sont requises pour la facturation automatique, même pendant votre essai gratuit.",
       "companyName": "Nom de l'entreprise",
       "vatNumber": "Numéro de TVA",
