@@ -380,35 +380,6 @@ export function SubscriptionTab({
               })}
             </div>
 
-            {selectedPlan &&
-              (selectedPlan.max_vehicles === null ||
-                selectedPlan.max_vehicles > selectedPlan.min_vehicles) && (
-                <div className="flex items-center justify-between gap-4 p-4 rounded-lg border bg-card">
-                  <label htmlFor="vehicle-count" className="text-sm font-medium flex items-center gap-2">
-                    <Car className="h-4 w-4" />
-                    {t('manager.pricing.howManyVehicles')}
-                  </label>
-                  <Input
-                    id="vehicle-count"
-                    type="number"
-                    min={selectedPlan.min_vehicles}
-                    max={selectedPlan.max_vehicles ?? undefined}
-                    value={vehicleCount}
-                    onChange={(e) => {
-                      const v = parseInt(e.target.value, 10);
-                      if (isNaN(v)) return;
-                      const clamped = Math.max(
-                        selectedPlan.min_vehicles,
-                        selectedPlan.max_vehicles
-                          ? Math.min(v, selectedPlan.max_vehicles)
-                          : v,
-                      );
-                      setVehicleCount(clamped);
-                    }}
-                    className="w-24 text-right text-lg font-bold"
-                  />
-                </div>
-              )}
 
             {selectedPlan && (
               <div className="rounded-lg p-4 bg-muted/50 space-y-2">
