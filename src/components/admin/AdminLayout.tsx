@@ -1,20 +1,20 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { 
-  LayoutDashboard, 
-  Building2, 
-  ShieldCheck, 
+import {
+  LayoutDashboard,
+  Building2,
+  ShieldCheck,
   HelpCircle,
-  CreditCard,
-  LogOut
+  FileText,
+  LogOut,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
 import { CompaniesTab } from './tabs/CompaniesTab';
 import { MonitoringTab } from './tabs/MonitoringTab';
 import { AdminHelpTab } from './tabs/AdminHelpTab';
-import { StripeHealthTab } from './tabs/StripeHealthTab';
+import { InvoicesTab } from './tabs/InvoicesTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
@@ -26,7 +26,6 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="border-b border-border bg-card sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -36,7 +35,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
               <p className="text-xs text-muted-foreground">Platform Beheer</p>
             </div>
           </div>
-          
+
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={onLogout}>
@@ -47,7 +46,6 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
@@ -63,9 +61,9 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Monitoring</span>
             </TabsTrigger>
-            <TabsTrigger value="stripe" className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4" />
-              <span className="hidden sm:inline">Stripe</span>
+            <TabsTrigger value="invoices" className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              <span className="hidden sm:inline">Facturen</span>
             </TabsTrigger>
             <TabsTrigger value="help" className="flex items-center gap-2">
               <HelpCircle className="h-4 w-4" />
@@ -85,8 +83,8 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <MonitoringTab />
           </TabsContent>
 
-          <TabsContent value="stripe">
-            <StripeHealthTab />
+          <TabsContent value="invoices">
+            <InvoicesTab />
           </TabsContent>
 
           <TabsContent value="help">
