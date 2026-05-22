@@ -108,14 +108,18 @@ export function useOnboardingProgress(
     }
 
     try {
-      // Single RPC call replaces 5 parallel queries + 1 edge function
-      const [rpcResult, subscriptionResult] = await Promise.all([
+      // Single RPC call + DB read for active subscription (manual billing — no Stripe)
+      const [rpcResult, subResult] = await Promise.all([
         supabase.rpc('get_onboarding_status', { p_company_id: companyId }),
-        supabase.functions.invoke('check-subscription'),
+        supabase
+          .from('subscriptions')
+          .select('id')
+          .eq('company_id', companyId)
+          .eq('status', 'active')
+          .maybeSingle(),
       ]);
 
       const status = rpcResult.data as unknown as OnboardingStatusResult | null;
-      const subscriptionData = subscriptionResult.data;
 
       if (!status) {
         console.error('Error fetching onboarding status:', rpcResult.error);
@@ -125,13 +129,13 @@ export function useOnboardingProgress(
 
       setTourDismissed(status.tour_dismissed);
 
-      // Step 1: Company - name + KBO. Exploitatievergunning is informatief
-      // (verplicht pas vóór de eerste rit, niet tijdens onboarding).
+      // Step 1: Company - name + KBO. Exploitatievergunning is informatief.
       const step1Complete = status.has_name && status.has_kbo;
 
-      // Step 2: Subscription - active/trialing OR internal
-      const hasActiveSubscription = subscriptionData?.subscribed === true || subscriptionData?.is_trialing === true;
+      // Step 2: Subscription - actieve subscriptions-rij OR internal
+      const hasActiveSubscription = !!subResult.data;
       const step2Complete = hasActiveSubscription || status.is_internal;
+
 
       // Step 3: Fleet - at least 1 vehicle AND 1 driver with login
       const step3Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
