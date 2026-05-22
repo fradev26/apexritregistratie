@@ -152,6 +152,37 @@ export function CompaniesTab() {
 
       if (companiesError) throw companiesError;
 
+      // Fetch all active subscriptions in one go (source of truth for MRR)
+      const { data: subsData } = await supabase
+        .from('subscriptions')
+        .select('company_id, vehicle_count, billing_cycle, plan_id, pricing_plans:plan_id(name, price_per_vehicle)')
+        .eq('status', 'active');
+
+      const subsByCompany = new Map<string, {
+        vehicle_count: number;
+        billing_cycle: string;
+        plan_name: string | null;
+        price_per_vehicle: number;
+        mrr: number;
+      }>();
+      for (const s of (subsData ?? []) as Array<{
+        company_id: string;
+        vehicle_count: number;
+        billing_cycle: string;
+        pricing_plans: { name: string | null; price_per_vehicle: number | string } | null;
+      }>) {
+        const price = Number(s.pricing_plans?.price_per_vehicle ?? 0);
+        const base = price * s.vehicle_count;
+        const mrr = s.billing_cycle === 'yearly' ? base * 0.9 : base;
+        subsByCompany.set(s.company_id, {
+          vehicle_count: s.vehicle_count,
+          billing_cycle: s.billing_cycle,
+          plan_name: s.pricing_plans?.name ?? null,
+          price_per_vehicle: price,
+          mrr,
+        });
+      }
+
       const companiesWithCounts = await Promise.all(
         (companiesData || []).map(async (company) => {
           const [vehicles, drivers, rides, api] = await Promise.all([
@@ -164,6 +195,9 @@ export function CompaniesTab() {
           const ridesCount = rides.count || 0;
           const apiRows = (api.data || []) as Array<{ id: string; environment: string | null; test_phase_completed_at: string | null }>;
           const apiRow = apiRows.find(r => r.environment === 'production') ?? apiRows[0] ?? null;
+
+          const sub = subsByCompany.get(company.id);
+          const hasActiveSub = !!sub;
 
           return {
             id: company.id,
@@ -179,15 +213,17 @@ export function CompaniesTab() {
             created_at: company.created_at,
             admin_verification_status: company.admin_verification_status,
             admin_notes: company.admin_notes,
+            is_internal: company.is_internal ?? false,
             vehicles_count: vehicles.count || 0,
             drivers_count: drivers.count || 0,
             rides_count: ridesCount,
             api_status: computeApiStatus(apiRow, ridesCount),
-            billing_plan_name: company.billing_plan_name ?? null,
-            billing_vehicle_count: company.billing_vehicle_count ?? null,
-            billing_mrr: company.billing_mrr !== null && company.billing_mrr !== undefined ? Number(company.billing_mrr) : null,
-            billing_cycle: company.billing_cycle ?? null,
-            billing_price_per_unit: company.billing_price_per_unit !== null && company.billing_price_per_unit !== undefined ? Number(company.billing_price_per_unit) : null,
+            has_active_subscription: hasActiveSub,
+            billing_plan_name: sub?.plan_name ?? company.billing_plan_name ?? null,
+            billing_vehicle_count: sub?.vehicle_count ?? company.billing_vehicle_count ?? null,
+            billing_mrr: hasActiveSub ? sub!.mrr : null,
+            billing_cycle: sub?.billing_cycle ?? company.billing_cycle ?? null,
+            billing_price_per_unit: sub?.price_per_vehicle ?? (company.billing_price_per_unit !== null && company.billing_price_per_unit !== undefined ? Number(company.billing_price_per_unit) : null),
             billing_activated_at: company.billing_activated_at ?? null,
             stripe_subscription_id: company.stripe_subscription_id ?? null,
             subscription_status: company.subscription_status ?? null,
@@ -201,6 +237,7 @@ export function CompaniesTab() {
       return companiesWithCounts;
     },
   });
+
 
   // Filters
   const thirtyDaysAgo = subDays(new Date(), 30);
