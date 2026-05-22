@@ -477,9 +477,9 @@
   "billingPeppol": {
     "badge": "Belgische facturatie",
     "title": "Klaar voor Peppol. Klaar voor uw boekhouder.",
-    "subtitle": "Bij het kiezen van een abonnement (ook tijdens de gratis proefperiode) verzamelen we verplicht alle facturatiegegevens. Stripe handelt facturen, BTW-validatie en automatische incasso af.",
+    "subtitle": "Bij het kiezen van een abonnement (ook tijdens de gratis proefperiode) verzamelen we uw facturatiegegevens. Stripe handelt facturen, BTW-validatie en automatische incasso af.",
     "features": {
-      "mandatory": "Verplichte facturatiegegevens vóór checkout",
+      "mandatory": "Facturatiegegevens vóór checkout",
       "vat": "BTW-validatie per land (BE / NL / FR / LU…)",
       "peppolId": "Peppol-ID (0208:<KBO>) automatisch meegestuurd",
       "stripeInvoices": "Facturen via Stripe — conform e-invoicing 2026"
@@ -1895,7 +1895,7 @@
     },
     "billingDetails": {
       "title": "Facturatiegegevens",
-      "description": "Vereist voor automatische facturatie en Peppol e-invoicing.",
+      "description": "Vereist voor automatische facturatie via Stripe.",
       "requiredBanner": "Facturatiegegevens zijn vereist voor automatische facturatie, ook tijdens uw gratis proefperiode.",
       "companyName": "Bedrijfsnaam",
       "vatNumber": "BTW-nummer",
