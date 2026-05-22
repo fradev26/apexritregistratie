@@ -93,9 +93,12 @@ interface Company {
   drivers_count: number;
   rides_count: number;
   api_status: 'full' | 'partial' | 'none';
+  is_internal: boolean;
+  has_active_subscription: boolean;
   billing_plan_name: string | null;
   billing_vehicle_count: number | null;
   billing_mrr: number | null;
+
   billing_cycle: string | null;
   billing_price_per_unit: number | null;
   billing_activated_at: string | null;
