@@ -1299,6 +1299,97 @@ export type Database = {
           },
         ]
       }
+      manual_invoices: {
+        Row: {
+          admin_note: string | null
+          amount_excl_vat: number
+          amount_incl_vat: number
+          billing_cycle: string
+          billing_snapshot: Json
+          cancelled_at: string | null
+          company_id: string
+          created_at: string
+          id: string
+          invoice_number: string | null
+          paid_at: string | null
+          period_end: string
+          period_start: string
+          plan_name: string
+          sent_at: string | null
+          status: Database["public"]["Enums"]["invoice_status"]
+          subscription_id: string | null
+          updated_at: string
+          vat_rate: number
+          vehicle_count: number
+        }
+        Insert: {
+          admin_note?: string | null
+          amount_excl_vat: number
+          amount_incl_vat: number
+          billing_cycle: string
+          billing_snapshot: Json
+          cancelled_at?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          invoice_number?: string | null
+          paid_at?: string | null
+          period_end: string
+          period_start: string
+          plan_name: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          subscription_id?: string | null
+          updated_at?: string
+          vat_rate?: number
+          vehicle_count: number
+        }
+        Update: {
+          admin_note?: string | null
+          amount_excl_vat?: number
+          amount_incl_vat?: number
+          billing_cycle?: string
+          billing_snapshot?: Json
+          cancelled_at?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          invoice_number?: string | null
+          paid_at?: string | null
+          period_end?: string
+          period_start?: string
+          plan_name?: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          subscription_id?: string | null
+          updated_at?: string
+          vat_rate?: number
+          vehicle_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_invoices_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       manual_subscription_audit: {
         Row: {
           action: string
@@ -1767,6 +1858,76 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          billing_cycle: string
+          cancelled_at: string | null
+          cancelled_reason: string | null
+          company_id: string
+          created_at: string
+          id: string
+          plan_id: string
+          started_at: string
+          status: string
+          terms_accepted_at: string
+          terms_version: string | null
+          updated_at: string
+          vehicle_count: number
+        }
+        Insert: {
+          billing_cycle: string
+          cancelled_at?: string | null
+          cancelled_reason?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          plan_id: string
+          started_at?: string
+          status?: string
+          terms_accepted_at?: string
+          terms_version?: string | null
+          updated_at?: string
+          vehicle_count?: number
+        }
+        Update: {
+          billing_cycle?: string
+          cancelled_at?: string | null
+          cancelled_reason?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          plan_id?: string
+          started_at?: string
+          status?: string
+          terms_accepted_at?: string
+          terms_version?: string | null
+          updated_at?: string
+          vehicle_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -2145,6 +2306,16 @@ export type Database = {
       }
     }
     Functions: {
+      activate_manual_subscription: {
+        Args: {
+          _billing_cycle: string
+          _company_id: string
+          _plan_id: string
+          _terms_version?: string
+          _vehicle_count: number
+        }
+        Returns: Json
+      }
       admin_cancel_manual_subscription: {
         Args: { _company_id: string; _reason?: string }
         Returns: Json
@@ -2187,6 +2358,14 @@ export type Database = {
           email_confirmed: boolean
           user_id: string
         }[]
+      }
+      admin_update_invoice_status: {
+        Args: {
+          _invoice_id: string
+          _note?: string
+          _status: Database["public"]["Enums"]["invoice_status"]
+        }
+        Returns: Json
       }
       apply_stripe_subscription: {
         Args: { _company_id: string; _patch: Json }
@@ -2232,6 +2411,7 @@ export type Database = {
         Returns: number
       }
       expire_manual_subscriptions: { Args: never; Returns: number }
+      generate_invoice_number: { Args: never; Returns: string }
       get_admin_api_overview: {
         Args: never
         Returns: {
@@ -2356,6 +2536,7 @@ export type Database = {
         | "suspended"
         | "expired"
         | "rejected"
+      invoice_status: "to_send" | "sent" | "paid" | "cancelled"
       payment_method: "cash" | "card" | "contract" | "app"
       ride_status:
         | "draft"
@@ -2512,6 +2693,7 @@ export const Constants = {
         "expired",
         "rejected",
       ],
+      invoice_status: ["to_send", "sent", "paid", "cancelled"],
       payment_method: ["cash", "card", "contract", "app"],
       ride_status: [
         "draft",
