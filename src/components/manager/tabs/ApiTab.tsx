@@ -603,8 +603,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         )
       ) : null}
 
-      {/* Document Downloads - only available after Chiron test phase is completed */}
-      {isCredentialsSaved && companyInfo && recentRides.length > 0 && (
+      {/* Document Downloads - visible zodra credentials opgeslagen zijn; knoppen worden actief na geslaagde testbatch */}
+      {isCredentialsSaved && companyInfo && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -612,9 +612,9 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
               Documenten voor vergunningsaanvraag
             </CardTitle>
             <CardDescription>
-              {latestRide
+              {recentRides.length > 0
                 ? 'Download de documenten op basis van uw voltooide testritten. Dien deze in bij MOW Vlaanderen voor uw Chiron-vergunning.'
-                : 'Er zijn nog geen testritten gevonden. Voltooi eerst de testfase om de documenten te genereren.'}
+                : 'Voltooi eerst de testfase (10 geslaagde ritten) — daarna kunt u hier het Vervoersbewijs en de Rittenstaat downloaden om uw vergunningsaanvraag bij MOW Vlaanderen in te dienen.'}
             </CardDescription>
           </CardHeader>
 
