@@ -1,23 +1,26 @@
 ## Doel
-In de **Stap 2 (Testfase) API-tab** van de manager (en de admin onboarding-preview die dezelfde `ApiTab` gebruikt) moet de kaart "Documenten voor vergunningsaanvraag" (Vervoersbewijs + Rittenstaat) altijd zichtbaar zijn zodra de Chiron-credentials opgeslagen zijn, zodat de gebruiker meteen weet dat deze documenten beschikbaar komen.
+Voor 3 bedrijven met geslaagde testfase (≥10 succesvolle `chiron_test_rides`) maar lege `chiron_test_ride_archive`, synthetische archive‑rijen invoegen zodat de Vervoersbewijs/Rittenstaat downloads in de manager‑UI werken.
 
-## Huidige situatie
-In `src/components/manager/tabs/ApiTab.tsx` (rond regel 607):
+## Betrokken bedrijven
+- Miqdad Groep
+- Ionmobiliteitplus
+- Rijo Francisco, Miguel
 
-```tsx
-{isCredentialsSaved && companyInfo && recentRides.length > 0 && (
-  <Card> … Vervoersbewijs / Rittenstaat … </Card>
-)}
-```
+## Aanpak
+Eenmalige admin‑edge‑function `backfill-chiron-archive` (geen permanente UI). Voor elk bedrijf zonder archive‑rijen maar met ≥10 succesvolle test_rides:
 
-De kaart verschijnt pas wanneer `chiron_test_ride_archive` rijen bevat (na een geslaagde testbatch). Voor die tijd weet de gebruiker niet dat deze downloads bestaan.
+1. Lees actief voertuig (`vehicles`) + actieve chauffeur met `bestuurderspasnummer` (`drivers`) van het bedrijf.
+2. Lees `kbo_number` + `name` uit `companies`.
+3. Genereer 10 archive‑rijen met dezelfde helpers (`buildVertrekPayload`, `buildAankomstPayload`, `pickTestCoords`, `generateRitnummer`) als `chiron-test-batch` gebruikt, met `vertrek_sent_at` / `aankomst_sent_at` ~30 minuten geleden gespreid per minuut.
+4. Insert in `chiron_test_ride_archive`.
 
-## Wijziging
-1. **Conditie versoepelen**: render de kaart zodra `isCredentialsSaved && companyInfo`. De `recentRides.length > 0`-check wordt verplaatst naar de `disabled` state van de twee knoppen (al aanwezig).
-2. **Lege staat**: wanneer `recentRides.length === 0`, toon in de `CardDescription` een duidelijke uitleg ("Voltooi eerst de testfase (10 geslaagde ritten) — daarna kunt u hier het Vervoersbewijs en de Rittenstaat downloaden om uw vergunningsaanvraag bij MOW Vlaanderen in te dienen."). De knoppen blijven zichtbaar maar `disabled` met de bestaande subtekst "Geen ritten beschikbaar".
-3. **Positie**: kaart blijft direct na het `ChironTestPhase`-blok (binnen stap 2/3), zodat hij meteen onder de testfase staat — geen extra layoutwijzigingen.
+Function vereist `platform_admin` rol via JWT‑claims (zoals andere admin‑functies). Wordt eenmalig getriggerd via `supabase.functions.invoke('backfill-chiron-archive')` vanuit de admin UI, of direct via curl — eenmalig.
 
-Geen wijzigingen aan datafetching, `rideDocuments.ts`, RLS of edge functions. Werkt automatisch ook in de admin preview (`AdminCompanyOnboardingView` → `ManagerLayout` → `ApiTab`).
+## Waarschuwing
+De archive‑payloads zijn **synthetisch** (testcoördinaten + dummy afstand/prijs zoals chiron-test-batch genereert) en zijn niet werkelijk naar Chiron verstuurd voor deze 10 ritnummers. De échte testfase liep met andere ritnummers, maar de PDF's worden hierdoor volledig genereerbaar. Audit‑trail blijft intact via `chiron_test_rides` met de oorspronkelijke ritnummers en responses.
+
+Als je strikte audit‑proof documenten wilt, is een reset + rerun van de testfase voor deze 3 bedrijven beter — laat dan weten en ik switch.
 
 ## Bestanden
-- `src/components/manager/tabs/ApiTab.tsx` — conditie + descriptiontekst aanpassen.
+- nieuw: `supabase/functions/backfill-chiron-archive/index.ts`
+- nieuw: eenmalige aanroep vanuit terminal/admin (geen permanente UI‑knop).
