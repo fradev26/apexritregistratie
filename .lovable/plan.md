@@ -1,26 +1,29 @@
-## Doel
-Voor 3 bedrijven met geslaagde testfase (≥10 succesvolle `chiron_test_rides`) maar lege `chiron_test_ride_archive`, synthetische archive‑rijen invoegen zodat de Vervoersbewijs/Rittenstaat downloads in de manager‑UI werken.
+## Probleem
 
-## Betrokken bedrijven
-- Miqdad Groep
-- Ionmobiliteitplus
-- Rijo Francisco, Miguel
+DMI Trans (en elk bedrijf met actieve productie-koppeling) krijgt onterecht de rode banner *"Uw API-koppeling is nog niet volledig ingesteld. Test-credentials ontbreken."*
 
-## Aanpak
-Eenmalige admin‑edge‑function `backfill-chiron-archive` (geen permanente UI). Voor elk bedrijf zonder archive‑rijen maar met ≥10 succesvolle test_rides:
+**Oorzaak:** de RPC `get_onboarding_status` zet `has_chiron_test=true` alleen als er nog een rij `is_active=true` met `environment='test'` bestaat. Bij het opslaan van productie-credentials deactiveert de edge function `encrypt-credentials` echter alle bestaande actieve Chiron-rijen, waardoor de test-rij op `is_active=false` belandt. Een geslaagde testfase wordt zo niet meer herkend.
 
-1. Lees actief voertuig (`vehicles`) + actieve chauffeur met `bestuurderspasnummer` (`drivers`) van het bedrijf.
-2. Lees `kbo_number` + `name` uit `companies`.
-3. Genereer 10 archive‑rijen met dezelfde helpers (`buildVertrekPayload`, `buildAankomstPayload`, `pickTestCoords`, `generateRitnummer`) als `chiron-test-batch` gebruikt, met `vertrek_sent_at` / `aankomst_sent_at` ~30 minuten geleden gespreid per minuut.
-4. Insert in `chiron_test_ride_archive`.
+## Oplossing
 
-Function vereist `platform_admin` rol via JWT‑claims (zoals andere admin‑functies). Wordt eenmalig getriggerd via `supabase.functions.invoke('backfill-chiron-archive')` vanuit de admin UI, of direct via curl — eenmalig.
+Eén DB-migratie: pas `public.get_onboarding_status` aan zodat een actieve productie-credential óók telt als bewijs dat de testfase voltooid is.
 
-## Waarschuwing
-De archive‑payloads zijn **synthetisch** (testcoördinaten + dummy afstand/prijs zoals chiron-test-batch genereert) en zijn niet werkelijk naar Chiron verstuurd voor deze 10 ritnummers. De échte testfase liep met andere ritnummers, maar de PDF's worden hierdoor volledig genereerbaar. Audit‑trail blijft intact via `chiron_test_rides` met de oorspronkelijke ritnummers en responses.
+```sql
+SELECT EXISTS(
+  SELECT 1 FROM company_api_credentials
+  WHERE company_id = p_company_id
+    AND provider = 'chiron'
+    AND is_active = true
+    AND environment IN ('test','production')
+) INTO v_has_chiron_test;
+```
 
-Als je strikte audit‑proof documenten wilt, is een reset + rerun van de testfase voor deze 3 bedrijven beter — laat dan weten en ik switch.
+De rest van de functie blijft ongewijzigd. `has_chiron_production` blijft strict op `environment='production'`.
 
-## Bestanden
-- nieuw: `supabase/functions/backfill-chiron-archive/index.ts`
-- nieuw: eenmalige aanroep vanuit terminal/admin (geen permanente UI‑knop).
+## Effect
+
+- Bedrijven in productie (zoals DMI Trans): banner verdwijnt.
+- Bedrijven nog in testfase: ongewijzigd.
+- Bedrijven zonder credentials: banner blijft terecht zichtbaar.
+
+Geen frontend- of edge-function wijzigingen nodig.
