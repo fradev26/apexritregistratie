@@ -11,8 +11,12 @@ export interface TemplateEntry {
 
 import { template as onboardingReminder } from './onboarding-reminder.tsx'
 import { template as apiSetupHelp } from './api-setup-help.tsx'
+import { template as billingTrialEnded } from './billing-trial-ended.tsx'
+import { template as billingInvoiceReminder } from './billing-invoice-reminder.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'onboarding-reminder': onboardingReminder,
   'api-setup-help': apiSetupHelp,
+  'billing-trial-ended': billingTrialEnded,
+  'billing-invoice-reminder': billingInvoiceReminder,
 }
