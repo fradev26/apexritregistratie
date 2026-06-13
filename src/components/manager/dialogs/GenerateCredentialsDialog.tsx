@@ -89,7 +89,9 @@ export function GenerateCredentialsDialog({
         
         if (errorCode === 'email_linked') {
           toast.error(t('manager.credentials.emailLinkedToOther', { details: data.details }));
-        } else if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' || 
+        } else if (errorCode === 'cross_company_conflict') {
+          toast.error(data.details || t('manager.credentials.createError'));
+        } else if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' ||
             errorMessage?.includes('already been registered')) {
           toast.error(t('manager.credentials.emailAlreadyExists'));
         } else if (errorCode === 'pwned' || errorMessage === 'password_compromised') {
@@ -103,9 +105,14 @@ export function GenerateCredentialsDialog({
         }
         return;
       }
-      
+
       // Handle linked existing user case
-      if (data?.linked) {
+      if (data?.addedRoleToManager) {
+        toast.success(
+          'Chauffeur-rol toegevoegd aan bestaand manageraccount. Het bestaande wachtwoord blijft geldig — gebruik dat om in te loggen.',
+          { duration: 8000 }
+        );
+      } else if (data?.linked) {
         toast.success(t('manager.credentials.linkedExisting'));
       } else {
         toast.success(t('manager.credentials.created'));
