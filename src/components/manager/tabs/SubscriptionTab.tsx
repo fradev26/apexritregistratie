@@ -278,7 +278,7 @@ export function SubscriptionTab({
             <CardDescription>{t('manager.subscription.internalDescription')}</CardDescription>
           </CardHeader>
         </Card>
-      ) : subscribed ? (
+      ) : subscribed && !isEditingPlan ? (
         <Card className="border-green-500/30 bg-green-500/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -325,8 +325,36 @@ export function SubscriptionTab({
                 </div>
               </div>
             </div>
+            {!isAdminPreview && (
+              <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    setIsEditingPlan(true);
+                    setSelectedPlanId(null);
+                    setTermsAccepted(false);
+                    if (subCycle === 'monthly' || subCycle === 'yearly') {
+                      setBillingCycle(subCycle);
+                    }
+                  }}
+                >
+                  <Pencil className="h-4 w-4 mr-2" />
+                  {t('manager.subscription.changePlan', 'Plan wijzigen')}
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1 text-destructive hover:text-destructive"
+                  onClick={() => setCancelDialogOpen(true)}
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  {t('manager.subscription.cancelSubscription', 'Abonnement annuleren')}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
+
       ) : isAdminPreview ? (
         <Card className="border-muted">
           <CardHeader>
