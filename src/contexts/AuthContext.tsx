@@ -1,26 +1,37 @@
-import { createContext, useContext, ReactNode, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, ReactNode, useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
 import { setErrorLoggerUserContext } from '@/lib/errorLogger';
 
 export type AppRole = 'platform_admin' | 'company_manager' | 'driver';
 
+interface RoleEntry {
+  role: AppRole;
+  companyId: string | null;
+  driverId: string | null;
+}
+
 interface AuthState {
   user: User | null;
   session: Session | null;
-  role: AppRole | null;
-  companyId: string | null;
-  driverId: string | null;
+  roles: RoleEntry[];
   isLoading: boolean;
 }
 
-interface AuthInfo {
+interface AuthContextValue {
+  user: User | null;
+  session: Session | null;
+  isLoading: boolean;
+  /** All roles the user holds. */
+  roles: RoleEntry[];
+  /** The currently-active role, derived from URL prefix (/manager, /driver, /admin) or fallback. */
   role: AppRole | null;
+  /** companyId tied to the active role. */
   companyId: string | null;
+  /** driverId tied to the active role (only set when active role is driver). */
   driverId: string | null;
-}
-
-interface AuthContextValue extends AuthState {
+  /** True if user holds more than one role — used to render RoleSwitcher / role chooser. */
+  hasMultipleRoles: boolean;
   signIn: (email: string, password: string) => Promise<{ data: any; error: any }>;
   signUp: (email: string, password: string) => Promise<{ data: any; error: any }>;
   signOut: () => Promise<{ error: any }>;
@@ -28,35 +39,31 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Module-level cache (shared across provider instances)
+// Module-level cache
 interface CacheEntry {
   userId: string;
-  info: AuthInfo;
+  roles: RoleEntry[];
   timestamp: number;
   version: number;
 }
 
 let authInfoCache: CacheEntry | null = null;
-let currentFetchPromise: Promise<AuthInfo> | null = null;
+let currentFetchPromise: Promise<RoleEntry[]> | null = null;
 let cacheVersion = 0;
-const CACHE_TTL = 60000; // 1 minute cache
+const CACHE_TTL = 60000;
 
-// Clear stale cache on page load to prevent role mismatch issues
 authInfoCache = null;
 
-// Export function to clear auth cache - used by AccessDenied retry button and for manual invalidation
 export function clearAuthCache() {
   authInfoCache = null;
   currentFetchPromise = null;
   cacheVersion++;
 }
 
-// Export function to invalidate cache without clearing (forces refetch on next access)
 export function invalidateAuthCache() {
   cacheVersion++;
 }
 
-// Export function to check if cache is valid
 export function isAuthCacheValid(): boolean {
   if (!authInfoCache) return false;
   const isExpired = Date.now() - authInfoCache.timestamp >= CACHE_TTL;
@@ -64,62 +71,111 @@ export function isAuthCacheValid(): boolean {
   return !isExpired && !isOutdated;
 }
 
+const ROLE_PRIORITY: AppRole[] = ['platform_admin', 'company_manager', 'driver'];
+
+function deriveActiveRole(roles: RoleEntry[], pathname: string): RoleEntry | null {
+  if (roles.length === 0) return null;
+  if (roles.length === 1) return roles[0];
+
+  // 1) URL-prefix wins
+  if (pathname.startsWith('/admin')) {
+    const m = roles.find(r => r.role === 'platform_admin');
+    if (m) return m;
+  }
+  if (pathname.startsWith('/manager')) {
+    const m = roles.find(r => r.role === 'company_manager');
+    if (m) return m;
+  }
+  if (pathname.startsWith('/driver')) {
+    const m = roles.find(r => r.role === 'driver');
+    if (m) return m;
+  }
+
+  // 2) localStorage last-used
+  try {
+    const last = localStorage.getItem('apex.activeRole') as AppRole | null;
+    if (last) {
+      const m = roles.find(r => r.role === last);
+      if (m) return m;
+    }
+  } catch { /* ignore */ }
+
+  // 3) priority fallback
+  for (const p of ROLE_PRIORITY) {
+    const m = roles.find(r => r.role === p);
+    if (m) return m;
+  }
+  return roles[0];
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
     session: null,
-    role: null,
-    companyId: null,
-    driverId: null,
+    roles: [],
     isLoading: true,
   });
 
-  const fetchAuthInfo = async (user: User): Promise<AuthInfo> => {
-    // Check cache first - now with version checking
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  // Track pathname changes (works with react-router pushState/replaceState)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const update = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', update);
+    // Patch pushState/replaceState to emit a custom event
+    const origPush = window.history.pushState;
+    const origReplace = window.history.replaceState;
+    window.history.pushState = function (...args) {
+      origPush.apply(this, args as any);
+      update();
+    };
+    window.history.replaceState = function (...args) {
+      origReplace.apply(this, args as any);
+      update();
+    };
+    return () => {
+      window.removeEventListener('popstate', update);
+      window.history.pushState = origPush;
+      window.history.replaceState = origReplace;
+    };
+  }, []);
+
+  const fetchAuthInfo = async (user: User): Promise<RoleEntry[]> => {
     if (
       authInfoCache &&
       authInfoCache.userId === user.id &&
       authInfoCache.version === cacheVersion &&
       Date.now() - authInfoCache.timestamp < CACHE_TTL
     ) {
-      return authInfoCache.info;
+      return authInfoCache.roles;
     }
+    if (currentFetchPromise) return currentFetchPromise;
 
-    // If already fetching, wait for that result
-    if (currentFetchPromise) {
-      return currentFetchPromise;
-    }
-
-    // Start new fetch
-    const fetchPromise = (async (): Promise<AuthInfo> => {
+    const fetchPromise = (async (): Promise<RoleEntry[]> => {
       try {
-        const { data: authInfo, error } = await supabase.rpc('get_current_user_auth_info');
-
+        const { data, error } = await supabase.rpc('get_current_user_auth_info');
         if (error) {
           console.error('[AuthContext] Error fetching auth info:', error);
-          return { role: null, companyId: null, driverId: null };
+          return [];
         }
+        const roles: RoleEntry[] = (data ?? []).map((row: any) => ({
+          role: row.user_role as AppRole,
+          companyId: row.user_company_id ?? null,
+          driverId: row.user_driver_id ?? null,
+        })).filter((r: RoleEntry) => !!r.role);
 
-        const firstResult = authInfo?.[0];
-
-        const info: AuthInfo = {
-          role: (firstResult?.user_role as AppRole) || null,
-          companyId: firstResult?.user_company_id || null,
-          driverId: firstResult?.user_driver_id || null,
-        };
-
-        // Cache the result with current version
-        authInfoCache = { userId: user.id, info, timestamp: Date.now(), version: cacheVersion };
-
-        return info;
+        authInfoCache = { userId: user.id, roles, timestamp: Date.now(), version: cacheVersion };
+        return roles;
       } catch (err) {
-        console.error('[AuthContext] Unexpected error in fetchAuthInfo:', err);
-        return { role: null, companyId: null, driverId: null };
+        console.error('[AuthContext] Unexpected error:', err);
+        return [];
       } finally {
         currentFetchPromise = null;
       }
     })();
-
     currentFetchPromise = fetchPromise;
     return fetchPromise;
   };
@@ -128,112 +184,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
     let initialSessionHandled = false;
 
-    const updateAuthState = async (session: Session | null, _source: string) => {
+    const updateAuthState = async (session: Session | null) => {
       if (!isMounted) return;
-
       if (session?.user) {
-        const authInfo = await fetchAuthInfo(session.user);
+        const roles = await fetchAuthInfo(session.user);
         if (isMounted) {
-          setAuthState({
-            user: session.user,
-            session,
-            role: authInfo.role,
-            companyId: authInfo.companyId,
-            driverId: authInfo.driverId,
-            isLoading: false,
-          });
-          // Update error logger context
-          setErrorLoggerUserContext(session.user.id, authInfo.companyId || undefined, authInfo.role || undefined);
+          setAuthState({ user: session.user, session, roles, isLoading: false });
+          const active = deriveActiveRole(roles, window.location.pathname);
+          setErrorLoggerUserContext(session.user.id, active?.companyId || undefined, active?.role || undefined);
         }
       } else {
         if (isMounted) {
           authInfoCache = null;
-          setAuthState({
-            user: null,
-            session: null,
-            role: null,
-            companyId: null,
-            driverId: null,
-            isLoading: false,
-          });
+          setAuthState({ user: null, session: null, roles: [], isLoading: false });
           setErrorLoggerUserContext(undefined, undefined, undefined);
         }
       }
     };
 
-    // Set up auth state listener FIRST - this is the primary source of truth
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      // Skip TOKEN_REFRESHED as it doesn't change auth info
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'TOKEN_REFRESHED') return;
 
-      // For SIGNED_OUT, clear cache and state immediately (synchronous)
       if (event === 'SIGNED_OUT') {
         authInfoCache = null;
-        if (isMounted) {
-          setAuthState({
-            user: null,
-            session: null,
-            role: null,
-            companyId: null,
-            driverId: null,
-            isLoading: false,
-          });
-        }
+        if (isMounted) setAuthState({ user: null, session: null, roles: [], isLoading: false });
         return;
       }
 
-      // Handle INITIAL_SESSION flag
-      if (event === 'INITIAL_SESSION') {
-        initialSessionHandled = true;
-      }
+      if (event === 'INITIAL_SESSION') initialSessionHandled = true;
 
-      // Synchronous state update for user/session
       if (session?.user && isMounted) {
-        setAuthState(prev => ({
-          ...prev,
-          user: session.user,
-          session: session,
-        }));
-
-        // Defer Supabase RPC call with setTimeout(0) to prevent deadlock
+        setAuthState(prev => ({ ...prev, user: session.user, session }));
         setTimeout(() => {
-          if (isMounted) {
-            fetchAuthInfo(session.user).then(authInfo => {
-              if (isMounted) {
-                setAuthState({
-                  user: session.user,
-                  session: session,
-                  role: authInfo.role,
-                  companyId: authInfo.companyId,
-                  driverId: authInfo.driverId,
-                  isLoading: false,
-                });
-              }
-            });
-          }
+          if (!isMounted) return;
+          fetchAuthInfo(session.user).then(roles => {
+            if (!isMounted) return;
+            setAuthState({ user: session.user, session, roles, isLoading: false });
+          });
         }, 0);
       } else if (!session && isMounted) {
         authInfoCache = null;
-        setAuthState({
-          user: null,
-          session: null,
-          role: null,
-          companyId: null,
-          driverId: null,
-          isLoading: false,
-        });
+        setAuthState({ user: null, session: null, roles: [], isLoading: false });
       }
     });
 
-    // Fallback: If INITIAL_SESSION doesn't fire within 3 seconds, use getSession
     const fallbackTimeout = setTimeout(async () => {
       if (!initialSessionHandled && isMounted) {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!initialSessionHandled && isMounted) {
-          await updateAuthState(session, 'getSession:fallback');
-        }
+        if (!initialSessionHandled && isMounted) await updateAuthState(session);
       }
     }, 3000);
 
@@ -244,29 +242,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const active = useMemo(
+    () => deriveActiveRole(authState.roles, pathname),
+    [authState.roles, pathname]
+  );
+
+  // Persist last-used role
+  useEffect(() => {
+    if (active?.role) {
+      try { localStorage.setItem('apex.activeRole', active.role); } catch { /* ignore */ }
+    }
+  }, [active?.role]);
+
   const signIn = useCallback(async (email: string, password: string) => {
     authInfoCache = null;
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    return { data, error };
+    return await supabase.auth.signInWithPassword({ email, password });
   }, []);
 
   const signUp = useCallback(async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
+    return await supabase.auth.signUp({
+      email, password,
       options: { emailRedirectTo: window.location.origin },
     });
-    return { data, error };
   }, []);
 
   const signOut = useCallback(async () => {
     authInfoCache = null;
-    const { error } = await supabase.auth.signOut();
-    return { error };
+    return await supabase.auth.signOut();
   }, []);
 
   const value: AuthContextValue = {
-    ...authState,
+    user: authState.user,
+    session: authState.session,
+    isLoading: authState.isLoading,
+    roles: authState.roles,
+    role: active?.role ?? null,
+    companyId: active?.companyId ?? null,
+    driverId: active?.driverId ?? null,
+    hasMultipleRoles: authState.roles.length > 1,
     signIn,
     signUp,
     signOut,
@@ -276,11 +289,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuthContext() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuthContext must be used within an AuthProvider');
-  }
-  return context;
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuthContext must be used within an AuthProvider');
+  return ctx;
 }
 
 export type { AuthContextValue };
