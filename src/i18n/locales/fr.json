@@ -15,7 +15,6 @@
       "required": "Veuillez saisir un prix"
     },
     "loading": "Chargement...",
-    "save": "Enregistrer",
     "saving": "Enregistrement...",
     "cancel": "Annuler",
     "delete": "Supprimer",
@@ -1798,7 +1797,14 @@
       "securePayment": "7 jours gratuits, puis facturation automatique via Stripe. Vous pouvez annuler à tout moment.",
       "activatedDemo": "Abonnement activé (mode démo)",
       "checkoutOpened": "Paiement Stripe ouvert dans un nouvel onglet",
-      "checkoutError": "Impossible de démarrer le paiement. Veuillez réessayer."
+      "checkoutError": "Impossible de démarrer le paiement. Veuillez réessayer.",
+      "changePlan": "Changer de formule",
+      "cancelSubscription": "Annuler l'abonnement",
+      "cancelConfirmTitle": "Annuler l'abonnement ?",
+      "cancelConfirmBody": "Votre abonnement sera annulé immédiatement. Vous pouvez choisir une nouvelle formule à tout moment. Les factures déjà émises restent dues.",
+      "confirmCancel": "Oui, annuler",
+      "cancelledSuccess": "Votre abonnement a été annulé.",
+      "cancelledDemo": "Abonnement annulé (démo)"
     },
     "customers": {
       "title": "Clients",
