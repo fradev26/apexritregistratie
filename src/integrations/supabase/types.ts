@@ -1360,6 +1360,7 @@ export type Database = {
           period_end: string
           period_start: string
           plan_name: string
+          reminder_sent_at: string | null
           sent_at: string | null
           status: Database["public"]["Enums"]["invoice_status"]
           subscription_id: string | null
@@ -1382,6 +1383,7 @@ export type Database = {
           period_end: string
           period_start: string
           plan_name: string
+          reminder_sent_at?: string | null
           sent_at?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subscription_id?: string | null
@@ -1404,6 +1406,7 @@ export type Database = {
           period_end?: string
           period_start?: string
           plan_name?: string
+          reminder_sent_at?: string | null
           sent_at?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subscription_id?: string | null
@@ -1930,6 +1933,7 @@ export type Database = {
           status: string
           terms_accepted_at: string
           terms_version: string | null
+          trial_notification_sent_at: string | null
           updated_at: string
           vehicle_count: number
         }
@@ -1945,6 +1949,7 @@ export type Database = {
           status?: string
           terms_accepted_at?: string
           terms_version?: string | null
+          trial_notification_sent_at?: string | null
           updated_at?: string
           vehicle_count?: number
         }
@@ -1960,6 +1965,7 @@ export type Database = {
           status?: string
           terms_accepted_at?: string
           terms_version?: string | null
+          trial_notification_sent_at?: string | null
           updated_at?: string
           vehicle_count?: number
         }
