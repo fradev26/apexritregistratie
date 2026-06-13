@@ -370,9 +370,20 @@ export function SubscriptionTab({
       ) : (
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Rocket className="h-5 w-5 text-primary" />
-              <CardTitle>{t('manager.subscription.chooseSubscription')}</CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Rocket className="h-5 w-5 text-primary" />
+                <CardTitle>
+                  {isEditingPlan
+                    ? t('manager.subscription.changePlan', 'Plan wijzigen')
+                    : t('manager.subscription.chooseSubscription')}
+                </CardTitle>
+              </div>
+              {isEditingPlan && (
+                <Button variant="ghost" size="sm" onClick={() => setIsEditingPlan(false)}>
+                  {t('common.cancel', 'Annuleren')}
+                </Button>
+              )}
             </div>
             <CardDescription>
               {t(
