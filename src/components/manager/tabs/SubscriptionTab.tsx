@@ -527,6 +527,42 @@ export function SubscriptionTab({
           setBillingDialogOpen(false);
         }}
       />
+
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t('manager.subscription.cancelConfirmTitle', 'Abonnement annuleren?')}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(
+                'manager.subscription.cancelConfirmBody',
+                'Uw abonnement wordt onmiddellijk geannuleerd. U kunt op elk moment een nieuw plan kiezen. Reeds verstuurde facturen blijven verschuldigd.',
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCancelling}>
+              {t('common.cancel', 'Annuleren')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void handleCancelSubscription();
+              }}
+              disabled={isCancelling}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isCancelling ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                t('manager.subscription.confirmCancel', 'Ja, annuleren')
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
+
   );
 }
