@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   try {
     const { data: subs, error } = await supabase
       .from('subscriptions')
-      .select('id, company_id, vehicle_count, billing_cycle, started_at, plan_id, pricing_plans(name), companies!inner(id, company_name, kbo_number, is_internal)')
+      .select('id, company_id, vehicle_count, billing_cycle, started_at, plan_id, pricing_plans(name), companies!inner(id, name, kbo_number, is_internal)')
       .is('trial_notification_sent_at', null)
       .eq('status', 'active')
       .lte('started_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
           recipientEmail: RECIPIENT,
           idempotencyKey: `trial-ended-${sub.id}`,
           templateData: {
-            companyName: company.company_name,
+            companyName: company.name,
             kbo: company.kbo_number,
             planName,
             vehicleCount: sub.vehicle_count,
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
   try {
     const { data: invoices, error } = await supabase
       .from('manual_invoices')
-      .select('id, company_id, invoice_number, plan_name, vehicle_count, period_start, period_end, created_at, status, companies!inner(company_name, kbo_number, is_internal)')
+      .select('id, company_id, invoice_number, plan_name, vehicle_count, period_start, period_end, created_at, status, companies!inner(name, kbo_number, is_internal)')
       .eq('billing_cycle', 'monthly')
       .in('status', ['to_send', 'sent'])
       .is('reminder_sent_at', null)
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
           recipientEmail: RECIPIENT,
           idempotencyKey: `invoice-reminder-${inv.id}`,
           templateData: {
-            companyName: company.company_name,
+            companyName: company.name,
             kbo: company.kbo_number,
             invoiceNumber: inv.invoice_number,
             planName: inv.plan_name,
