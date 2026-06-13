@@ -21,7 +21,7 @@ export function ProtectedRoute({ children, requiredRoles, loginComponent }: Prot
       invalidateAuthCache();
     }
   }, [location.pathname]);
-  const { user, role, isLoading, signOut } = useAuthContext();
+  const { user, role, roles, isLoading, signOut } = useAuthContext();
 
   // Show loading state
   if (isLoading) {
@@ -37,8 +37,13 @@ export function ProtectedRoute({ children, requiredRoles, loginComponent }: Prot
     return <>{loginComponent}</>;
   }
 
-  // Platform admins have super-access to all routes
-  const hasAccess = role === 'platform_admin' || (role && requiredRoles.includes(role));
+  // Platform admins have super-access to all routes.
+  // Otherwise, any of the user's roles satisfies the route requirement.
+  const userRoles = roles.map(r => r.role);
+  const hasAccess =
+    userRoles.includes('platform_admin') ||
+    requiredRoles.some(req => userRoles.includes(req)) ||
+    (role && requiredRoles.includes(role));
 
   // Wrong role - show access denied
   if (!hasAccess) {
