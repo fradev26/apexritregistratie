@@ -9,6 +9,8 @@ import {
   Rocket,
   FileText,
   Check,
+  Pencil,
+  XCircle,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -17,6 +19,16 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
@@ -86,6 +98,9 @@ export function SubscriptionTab({
   const [isProcessing, setIsProcessing] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [billingDialogOpen, setBillingDialogOpen] = useState(false);
+  const [isEditingPlan, setIsEditingPlan] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const { data: billingDetails } = useBillingDetails(isDevMode ? null : companyId);
 
   const {
@@ -173,9 +188,39 @@ export function SubscriptionTab({
         'Abonnement actief — de factuur wordt manueel verstuurd door ons team.',
       ),
     );
+    setIsEditingPlan(false);
+    setSelectedPlanId(null);
+    setTermsAccepted(false);
     void checkSubscription();
     onPlanSelected();
     onStepComplete?.();
+  };
+
+  const handleCancelSubscription = async () => {
+    if (isDevMode) {
+      toast.success(t('manager.subscription.cancelledDemo', 'Abonnement geannuleerd (demo)'));
+      setCancelDialogOpen(false);
+      return;
+    }
+    setIsCancelling(true);
+    const { error } = await supabase.rpc('cancel_my_subscription', {
+      _company_id: companyId,
+      _reason: 'user_self_cancel',
+    });
+    setIsCancelling(false);
+    setCancelDialogOpen(false);
+    if (error) {
+      console.error('[CANCEL] error', error);
+      toast.error(error.message);
+      return;
+    }
+    toast.success(
+      t('manager.subscription.cancelledSuccess', 'Uw abonnement is geannuleerd.'),
+    );
+    setIsEditingPlan(false);
+    setSelectedPlanId(null);
+    setTermsAccepted(false);
+    void checkSubscription();
   };
 
   if (isCheckingSubscription || isLoadingPlans) {
@@ -233,7 +278,7 @@ export function SubscriptionTab({
             <CardDescription>{t('manager.subscription.internalDescription')}</CardDescription>
           </CardHeader>
         </Card>
-      ) : subscribed ? (
+      ) : subscribed && !isEditingPlan ? (
         <Card className="border-green-500/30 bg-green-500/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -280,8 +325,36 @@ export function SubscriptionTab({
                 </div>
               </div>
             </div>
+            {!isAdminPreview && (
+              <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    setIsEditingPlan(true);
+                    setSelectedPlanId(null);
+                    setTermsAccepted(false);
+                    if (subCycle === 'monthly' || subCycle === 'yearly') {
+                      setBillingCycle(subCycle);
+                    }
+                  }}
+                >
+                  <Pencil className="h-4 w-4 mr-2" />
+                  {t('manager.subscription.changePlan', 'Plan wijzigen')}
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1 text-destructive hover:text-destructive"
+                  onClick={() => setCancelDialogOpen(true)}
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  {t('manager.subscription.cancelSubscription', 'Abonnement annuleren')}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
+
       ) : isAdminPreview ? (
         <Card className="border-muted">
           <CardHeader>
@@ -297,9 +370,20 @@ export function SubscriptionTab({
       ) : (
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Rocket className="h-5 w-5 text-primary" />
-              <CardTitle>{t('manager.subscription.chooseSubscription')}</CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Rocket className="h-5 w-5 text-primary" />
+                <CardTitle>
+                  {isEditingPlan
+                    ? t('manager.subscription.changePlan', 'Plan wijzigen')
+                    : t('manager.subscription.chooseSubscription')}
+                </CardTitle>
+              </div>
+              {isEditingPlan && (
+                <Button variant="ghost" size="sm" onClick={() => setIsEditingPlan(false)}>
+                  {t('common.cancel', 'Annuleren')}
+                </Button>
+              )}
             </div>
             <CardDescription>
               {t(
@@ -443,6 +527,42 @@ export function SubscriptionTab({
           setBillingDialogOpen(false);
         }}
       />
+
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t('manager.subscription.cancelConfirmTitle', 'Abonnement annuleren?')}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(
+                'manager.subscription.cancelConfirmBody',
+                'Uw abonnement wordt onmiddellijk geannuleerd. U kunt op elk moment een nieuw plan kiezen. Reeds verstuurde facturen blijven verschuldigd.',
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCancelling}>
+              {t('common.cancel', 'Annuleren')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void handleCancelSubscription();
+              }}
+              disabled={isCancelling}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isCancelling ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                t('manager.subscription.confirmCancel', 'Ja, annuleren')
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
+
   );
 }

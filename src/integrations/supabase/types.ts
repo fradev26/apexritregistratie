@@ -2496,6 +2496,10 @@ export type Database = {
         Args: { _company_id: string; _patch: Json }
         Returns: undefined
       }
+      cancel_my_subscription: {
+        Args: { _company_id: string; _reason?: string }
+        Returns: Json
+      }
       check_registration_rate_limit: { Args: never; Returns: boolean }
       cleanup_old_ride_data: { Args: never; Returns: number }
       create_public_booking: {

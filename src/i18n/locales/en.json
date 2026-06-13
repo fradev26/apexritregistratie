@@ -15,7 +15,6 @@
       "required": "Please enter a price"
     },
     "loading": "Loading...",
-    "save": "Save",
     "saving": "Saving...",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -1798,7 +1797,14 @@
       "securePayment": "7 days free, then automatic billing via Stripe. You can cancel at any time.",
       "activatedDemo": "Subscription activated (demo mode)",
       "checkoutOpened": "Stripe checkout opened in a new tab",
-      "checkoutError": "Could not start checkout. Please try again."
+      "checkoutError": "Could not start checkout. Please try again.",
+      "changePlan": "Change plan",
+      "cancelSubscription": "Cancel subscription",
+      "cancelConfirmTitle": "Cancel subscription?",
+      "cancelConfirmBody": "Your subscription will be cancelled immediately. You can choose a new plan at any time. Invoices already issued remain due.",
+      "confirmCancel": "Yes, cancel",
+      "cancelledSuccess": "Your subscription has been cancelled.",
+      "cancelledDemo": "Subscription cancelled (demo)"
     },
     "customers": {
       "title": "Customers",
