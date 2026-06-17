@@ -80,10 +80,13 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
       {showPayment && (
         <Alert variant="destructive" className="border-destructive/60">
           <CreditCard className="h-4 w-4" />
-          <AlertTitle>
+          <AlertTitle className="flex items-center gap-1.5">
             {paymentStatus === 'failed'
               ? t('manager.healthBanners.paymentFailedTitle', 'Betaling mislukt')
               : t('manager.healthBanners.paymentPastDueTitle', 'Factuur niet betaald')}
+            <HelpHint topic="lifecycle.health.payment" title="Wat moet ik doen?" learnMoreHref="/contact">
+              Open je factuur in instellingen, controleer de betaalmethode of voer de overschrijving uit. Bij blijvende problemen contacteer support — je toegang wordt pas opgeschort na meerdere herinneringen.
+            </HelpHint>
           </AlertTitle>
           <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>
