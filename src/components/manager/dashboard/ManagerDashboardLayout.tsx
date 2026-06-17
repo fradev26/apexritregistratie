@@ -294,7 +294,15 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           <ActivationSuccessModal
             companyId={companyId}
             onGoToRides={() => setActiveView('dispatch')}
-            onGoToInvoices={() => setActiveView('settings')}
+            onGoToInvoices={() => {
+              // Sprint 4 (D4) — deep-link: open Settings + signaleer dat de meest
+              // recente factuur direct opengeklapt moet worden in de invoice-dialog.
+              setActiveView('settings');
+              const next = new URLSearchParams(searchParams);
+              next.set('tab', 'settings');
+              next.set('invoice', 'latest');
+              setSearchParams(next, { replace: true });
+            }}
           />
         )}
       </div>
