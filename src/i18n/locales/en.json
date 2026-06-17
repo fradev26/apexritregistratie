@@ -186,7 +186,7 @@
     "seoHeadlineSub": "for Belgian taxi companies",
     "subtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, automatic Peppol invoicing and an offline driver app — all in one audit-proof system.",
     "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing via Stripe and an offline driver app. One audit-proof system for Belgian taxi companies.",
-    "ctaPrimary": "Start your free trial",
+    "ctaPrimary": "Start free — pay once you go live",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Every trip automatically to Chiron",
@@ -321,7 +321,7 @@
   },
   "footer": {
     "ctaTitle": "Ready to become compliant?",
-    "registerNow": "Start your trial",
+    "registerNow": "Start free registration",
     "contactUs": "Contact us",
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
@@ -476,7 +476,7 @@
   "billingPeppol": {
     "badge": "Belgian invoicing",
     "title": "Ready for Peppol. Ready for your accountant.",
-    "subtitle": "When choosing a subscription (also during the free trial) we collect your billing details. Stripe handles invoices, VAT validation and automatic billing.",
+    "subtitle": "When choosing a subscription (free until your Chiron connection goes live) we collect your billing details. We generate compliant invoices with VAT validation and Peppol ID — ready for your accountant.",
     "features": {
       "mandatory": "Billing details before checkout",
       "vat": "VAT validation per country (BE / NL / FR / LU…)",
@@ -803,7 +803,7 @@
     },
     "cta": {
       "title": "Ready to get started?",
-      "description": "Register today and get access to both applications. Free trial period available.",
+      "description": "Register today and get access to both applications. Free until you go live — no credit card required.",
       "button": "Start Now Free"
     },
     "phonePlaceholder": {
@@ -1902,7 +1902,7 @@
     "billingDetails": {
       "title": "Billing details",
       "description": "Required for automated invoicing via Stripe.",
-      "requiredBanner": "Billing details are required for automated invoicing, even during your free trial.",
+      "requiredBanner": "Billing details are required so we can automatically generate your first invoice when your Chiron connection goes live.",
       "companyName": "Company name",
       "vatNumber": "VAT number",
       "contactName": "Contact person",
@@ -2215,7 +2215,7 @@
       "learnMore": "Learn About Legislation",
       "contact": "Contact Us",
       "title": "Ready to get started?",
-      "subtitle": "In less than 5 minutes your company will be connected to Chiron. Includes 7 days free trial.",
+      "subtitle": "In less than 5 minutes your company will be connected to Chiron. Free until your connection goes live — no credit card required.",
       "trial": "Free until you go live • No credit card required"
     },
     "problem": {
