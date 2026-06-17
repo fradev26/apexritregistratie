@@ -1928,7 +1928,9 @@ export type Database = {
           company_id: string
           created_at: string
           id: string
+          paused_at: string | null
           plan_id: string
+          resumed_at: string | null
           started_at: string
           status: string
           terms_accepted_at: string
@@ -1944,7 +1946,9 @@ export type Database = {
           company_id: string
           created_at?: string
           id?: string
+          paused_at?: string | null
           plan_id: string
+          resumed_at?: string | null
           started_at?: string
           status?: string
           terms_accepted_at?: string
@@ -1960,7 +1964,9 @@ export type Database = {
           company_id?: string
           created_at?: string
           id?: string
+          paused_at?: string | null
           plan_id?: string
+          resumed_at?: string | null
           started_at?: string
           status?: string
           terms_accepted_at?: string
@@ -2445,6 +2451,10 @@ export type Database = {
         Args: { _company_id: string; _reason?: string }
         Returns: Json
       }
+      admin_cancel_subscription: {
+        Args: { _company_id: string; _reason?: string }
+        Returns: Json
+      }
       admin_grant_manual_subscription:
         | {
             Args: {
@@ -2473,6 +2483,14 @@ export type Database = {
             }
             Returns: Json
           }
+      admin_pause_subscription: {
+        Args: { _company_id: string; _reason?: string }
+        Returns: Json
+      }
+      admin_resume_subscription: {
+        Args: { _company_id: string }
+        Returns: Json
+      }
       admin_search_managers: {
         Args: { _query: string }
         Returns: {

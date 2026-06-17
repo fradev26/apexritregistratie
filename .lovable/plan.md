@@ -1,30 +1,47 @@
-# Plan- wijzigen & annuleren tijdens onboarding
+# Admin: pauzeren & stopzetten van abonnementen
 
-## Probleem
-Zodra een klant in stap 2 van de onboarding zijn abonnement activeert, toont `SubscriptionTab` enkel een read-only kaart ("Abonnement actief"). Er is geen UI om het plan te wijzigen of te annuleren — enkel de admin RPC `admin_cancel_manual_subscription` bestaat. De backend RPC `activate_manual_subscription` ondersteunt al plan-wissels (cancelt bestaande sub en maakt nieuwe), dus enkel UI + een self-service cancel-RPC ontbreken.
+## Doel
+Platform admin moet vanuit het admin-dashboard (Bedrijven-tab → bedrijfsdetail) een actief abonnement kunnen **pauzeren**, **hervatten** of **stopzetten**, met audit-trail. Vandaag bestaat enkel `admin_grant_manual_subscription` (toekennen) en `cancel_my_subscription` (self-service). Er is geen admin-side cancel of pauze.
 
-## Wat ik bouw
+## Semantiek
+- **Stopzetten (cancel)**: definitief einde — `subscriptions.status = 'cancelled'`, `companies.subscription_source = 'none'`, `manual_status = 'cancelled'`, `plan_selected_at = NULL`. Toegang verdwijnt. Geen factuur-herinneringen.
+- **Pauzeren**: tijdelijk opschorten — `subscriptions.status = 'paused'`, `paused_at` gezet, `manual_status = 'paused'`. App behandelt bedrijf alsof er **geen actief abonnement** is (zelfde gedrag als cancel) tot admin hervat. Maandelijkse factuur-herinneringen worden niet verstuurd (cron filtert op `status = 'active'`).
+- **Hervatten**: zet `status` terug op `'active'`, wist `paused_at`, herstelt `manual_status = 'active'` en `subscription_source = 'manual'`.
 
-### 1. Backend — nieuwe RPC `cancel_my_subscription`
-- Security-definer functie die de actieve subscription van het opgegeven bedrijf op `status = 'cancelled'` zet en `cancelled_at` / `cancelled_reason = 'user_self_cancel'` invult.
-- Authorisatiecheck: caller moet manager-rol hebben op dat `company_id` (zelfde check als `activate_manual_subscription`).
-- Schrijft een rij in `manual_subscription_audit` met `action = 'cancel'`.
-- Stuurt `companies.subscription_source` terug naar `'none'` en `plan_selected_at = NULL` zodat de onboarding-progress stap 2 terug "incomplete" wordt — dan toont het scherm opnieuw de plan-selector.
+## Backend
 
-### 2. Frontend — `SubscriptionTab.tsx`
-Twee nieuwe knoppen onderaan de "Abonnement actief"-kaart (verborgen voor interne accounts):
+### Migratie
+- Voeg kolommen `paused_at timestamptz NULL` en `resumed_at timestamptz NULL` toe aan `public.subscriptions` (status blijft text — `'paused'` is gewoon een nieuwe waarde).
+- Nieuwe RPC's (`SECURITY DEFINER`, alleen `platform_admin`):
+  - `admin_cancel_subscription(_company_id uuid, _reason text)` — spiegelt `cancel_my_subscription` maar zonder manager-check; audit-actie `'admin_cancel'`.
+  - `admin_pause_subscription(_company_id uuid, _reason text)` — zet sub naar `paused`, vult `paused_at`, zet `companies.manual_status = 'paused'` en `subscription_source = 'none'` (zodat `get_effective_subscription` `subscribed=false` teruggeeft). Audit `'admin_pause'`.
+  - `admin_resume_subscription(_company_id uuid)` — herstelt naar `active`, zet `subscription_source = 'manual'`, `manual_status = 'active'`, vult `resumed_at`. Audit `'admin_resume'`. Faalt als er geen pauze-rij bestaat.
+- `GRANT EXECUTE ... TO authenticated` voor alle drie (interne `has_role`-check beschermt).
 
-- **"Plan wijzigen"** — zet een lokale `isEditingPlan` state op `true` en rendert dezelfde plan-selector + activatie-flow die nu enkel bij nieuwe klanten zichtbaar is. Bij bevestigen wordt de bestaande `activate_manual_subscription` RPC opnieuw aangeroepen; die handelt de vervanging af. Daarna `checkSubscription()` + toast en terug naar de actief-weergave.
-- **"Abonnement annuleren"** — opent een `AlertDialog` bevestiging. Op bevestiging roept `cancel_my_subscription` aan, toast, `checkSubscription()`, en `onPlanReset?.()` zodat onboarding-progress vernieuwt. UI valt terug naar de plan-keuze.
+### Geen wijziging nodig aan
+- `get_effective_subscription` — leest reeds enkel `subscription_source = 'manual'` met `manual_status = 'active'`, dus pauze/cancel = automatisch "niet geabonneerd".
+- `billing-notifications-cron` — filtert al op `status = 'active'`.
+- Stripe-flow blijft buiten scope (deze functies werken enkel op manueel abonnement; cancel-RPC weigert indien `stripe_subscription_id` met actieve Stripe-status).
 
-Beide knoppen krijgen passende vertalingen (`nl.json`, `en.json`, `fr.json`) onder `manager.subscription.changePlan`, `manager.subscription.cancelSubscription`, `manager.subscription.cancelConfirmTitle`, `manager.subscription.cancelConfirmBody`.
+## Frontend
 
-### 3. Geen scope-creep
-- Geen wijziging aan facturatie, e-mails of admin-flow.
-- Geen prijsberekening of pro-rata logica (manuele facturatie blijft zoals besproken in eerdere memory).
-- Cron `billing-notifications-cron` blijft ongewijzigd — hij filtert al op `status = 'active'`, dus gecancelde subs triggeren geen reminders.
+### `src/components/admin/tabs/CompaniesTab.tsx` — Abonnement-blok in detail-drawer
+Onder het bestaande "Abonnement"-grid (regel 780-808), drie nieuwe knoppen + bevestigingsdialogen, enkel zichtbaar voor admins en wanneer `subscription_source IN ('manual')`:
+
+- **"Pauzeren"** (variant outline) — toont als `manual_status = 'active'`. Opent AlertDialog met optionele reden-textarea, roept `admin_pause_subscription` aan, refetch.
+- **"Hervatten"** (variant default) — toont als `manual_status = 'paused'`. Bevestigingsdialog → `admin_resume_subscription` → refetch.
+- **"Stopzetten"** (variant destructive) — toont als `manual_status IN ('active','paused')`. AlertDialog met verplichte reden, roept `admin_cancel_subscription` aan, refetch.
+
+Status-badge in het bestaande grid uitbreiden zodat `paused` zichtbaar is ("⏸ Gepauzeerd").
+
+### Geen nieuwe vertalingen nodig
+Admin-UI is NL-only (bestaande conventie in `CompaniesTab.tsx`).
 
 ## Bestanden
-- **Migratie (nieuw):** `cancel_my_subscription` RPC + GRANT execute aan `authenticated`.
-- **Edit:** `src/components/manager/tabs/SubscriptionTab.tsx` — `isEditingPlan` state, twee actieknoppen, bevestigingsdialog, hergebruik van bestaande activatie-handler.
-- **Edit:** `src/i18n/locales/{nl,en,fr}.json` — nieuwe sleutels.
+- **Migratie (nieuw):** kolommen `paused_at` / `resumed_at` + 3 nieuwe RPC's + GRANTs.
+- **Edit:** `src/components/admin/tabs/CompaniesTab.tsx` — knoppen, dialogen, RPC-calls, status-weergave.
+
+## Buiten scope
+- Geen wijzigingen aan manager self-service (`SubscriptionTab.tsx` blijft zoals goedgekeurd in vorige plan).
+- Geen pro-rata facturatie of e-mailnotificatie bij pauze/cancel — kan in latere iteratie.
+- Geen Stripe-cancel via dit pad (admin moet dat in Stripe doen; UI toont waarschuwing als bedrijf actieve Stripe-sub heeft).
