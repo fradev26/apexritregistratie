@@ -277,6 +277,83 @@ export function SubscriptionTab({
             <CardDescription>{t('manager.subscription.internalDescription')}</CardDescription>
           </CardHeader>
         </Card>
+      ) : isPaused && !isEditingPlan ? (
+        <Card className="border-orange-500/30 bg-orange-500/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <PauseCircle className="h-5 w-5 text-orange-500" />
+              {t('manager.subscription.pausedTitle', 'Abonnement gepauzeerd')}
+              <Badge className="ml-2 bg-orange-500 text-white">
+                {t('manager.subscription.pausedBadge', 'Pauze')}
+              </Badge>
+            </CardTitle>
+            <CardDescription>
+              {t(
+                'manager.subscription.pausedDescription',
+                'Je facturatie staat tijdelijk stil en chauffeurs kunnen geen nieuwe ritten registreren. Je gegevens en instellingen blijven volledig bewaard.',
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {lifecycle.currentPeriodEnd && (
+              <div className="p-3 rounded-lg bg-muted/50 text-sm">
+                <span className="text-muted-foreground">
+                  {t('manager.subscription.pausedUntil', 'Automatisch hervat op')}{' '}
+                </span>
+                <span className="font-semibold">{fmtDate(lifecycle.currentPeriodEnd)}</span>
+              </div>
+            )}
+            {!isAdminPreview && (
+              <Button className="w-full" onClick={handleResume} disabled={resuming}>
+                {resuming ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Play className="h-4 w-4 mr-2" />
+                )}
+                {t('manager.subscription.resumeNow', 'Hervat abonnement nu')}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      ) : isCancelled && !isEditingPlan ? (
+        <Card className="border-destructive/30 bg-destructive/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <XCircle className="h-5 w-5 text-destructive" />
+              {t('manager.subscription.cancelledTitle', 'Abonnement opgezegd')}
+            </CardTitle>
+            <CardDescription>
+              {t(
+                'manager.subscription.cancelledDescription',
+                'Je behoudt toegang tot het einde van de lopende facturatieperiode. Daarna stopt de ritregistratie en bewaren we je gegevens 12 maanden voor compliance-doeleinden.',
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {lifecycle.currentPeriodEnd && (
+              <div className="p-3 rounded-lg bg-muted/50 text-sm">
+                <span className="text-muted-foreground">
+                  {t('manager.subscription.accessUntil', 'Toegang tot')}{' '}
+                </span>
+                <span className="font-semibold">{fmtDate(lifecycle.currentPeriodEnd)}</span>
+              </div>
+            )}
+            {!isAdminPreview && (
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setIsEditingPlan(true);
+                  setSelectedPlanId(null);
+                  setTermsAccepted(false);
+                }}
+              >
+                <Rocket className="h-4 w-4 mr-2" />
+                {t('manager.subscription.reactivate', 'Opnieuw activeren')}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
       ) : subscribed && !isEditingPlan ? (
         <Card className="border-green-500/30 bg-green-500/5">
           <CardHeader>
