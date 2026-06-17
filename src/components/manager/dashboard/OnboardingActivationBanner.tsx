@@ -2,6 +2,7 @@ import { Sparkles, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
+import { HelpHint } from '@/components/help/HelpHint';
 
 interface Props {
   companyId?: string | null;
