@@ -334,12 +334,16 @@ export function SubscriptionTab({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {lifecycle.currentPeriodEnd && (
+            {lifecycle.currentPeriodEnd ? (
               <div className="p-3 rounded-lg bg-muted/50 text-sm">
                 <span className="text-muted-foreground">
                   {t('manager.subscription.accessUntil', 'Toegang tot')}{' '}
                 </span>
                 <span className="font-semibold">{fmtDate(lifecycle.currentPeriodEnd)}</span>
+              </div>
+            ) : (
+              <div className="p-3 rounded-lg bg-muted/50 text-sm text-muted-foreground">
+                {t('manager.subscription.accessUnknown', 'De exacte einddatum van je toegang is niet bekend. Ons team neemt contact op om alles correct af te ronden.')}
               </div>
             )}
             {!isAdminPreview && (
