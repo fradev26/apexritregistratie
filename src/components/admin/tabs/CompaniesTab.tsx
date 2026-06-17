@@ -692,9 +692,9 @@ export function CompaniesTab() {
                             <span className="text-[10px] text-muted-foreground mt-0.5">
                               {company.billing_cycle === 'yearly' ? '/jaar' : '/maand'}
                             </span>
-                            {company.subscription_status && company.subscription_status !== 'active' && (
-                              <Badge variant="outline" className="mt-1 w-fit text-[10px] text-red-600 border-red-500/30 bg-red-500/5">
-                                {company.subscription_status}
+                            {company.lifecycle_state && company.lifecycle_state !== 'active_paid_subscription' && (
+                              <Badge variant="outline" className="mt-1 w-fit text-[10px] text-amber-700 border-amber-500/30 bg-amber-500/5">
+                                {company.lifecycle_state.replace(/_/g, ' ')}
                               </Badge>
                             )}
                             {company.cancel_at_period_end && (
