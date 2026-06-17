@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CheckCircle2, Sparkles, Rocket, PauseCircle, XCircle } from 'lucide-react';
 import { useLifecycleState, type UserFacingState } from '@/hooks/useLifecycleState';
 
@@ -43,23 +44,70 @@ const CONFIG: Record<
   },
 };
 
+function fmtDate(iso: string | null): string | null {
+  if (!iso) return null;
+  try {
+    return new Date(iso).toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  } catch {
+    return null;
+  }
+}
+
+function fmtEuro(n: number | null): string | null {
+  if (n == null) return null;
+  return new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(n);
+}
+
 /**
  * Sprint 3.6 fase 3 (D2) — altijd-zichtbare statusbadge in de header.
- * Lost het audit-principe op: "A user should never need to guess their subscription state."
+ * Sprint 4 — uitgebreid met tooltip die de volgende factuur + bedrag toont
+ * zodat een gebruiker nooit hoeft te raden wat zijn abonnement doet.
  */
 export function LifecycleStatusBadge({ companyId }: Props) {
   const { t } = useTranslation();
-  const { userFacingState, isLoading } = useLifecycleState(companyId);
+  const snap = useLifecycleState(companyId);
 
-  if (isLoading) return null;
+  if (snap.isLoading) return null;
 
-  const cfg = CONFIG[userFacingState];
+  const cfg = CONFIG[snap.userFacingState];
   const Icon = cfg.icon;
 
+  // Tooltip body
+  const lines: string[] = [];
+  if (snap.userFacingState === 'active') {
+    const nextDate = fmtDate(snap.currentPeriodEnd);
+    const mrr = fmtEuro(snap.billingMrr);
+    const incl = snap.billingMrr != null ? fmtEuro(Number((snap.billingMrr * 1.21).toFixed(2))) : null;
+    if (snap.billingPlanName) {
+      lines.push(`${snap.billingPlanName}${snap.billingVehicleCount ? ` · ${snap.billingVehicleCount} voertuigen` : ''}`);
+    }
+    if (mrr) lines.push(`${mrr}/maand excl. BTW${incl ? ` (${incl} incl.)` : ''}`);
+    if (nextDate) lines.push(`Volgende factuur: ${nextDate}`);
+  } else if (snap.userFacingState === 'paused' || snap.userFacingState === 'cancelled') {
+    const until = fmtDate(snap.currentPeriodEnd);
+    lines.push(snap.userFacingState === 'paused' ? 'Facturatie gepauzeerd.' : 'Abonnement opgezegd.');
+    if (until) lines.push(`Toegang tot: ${until}`);
+  } else if (snap.userFacingState === 'ready_to_activate') {
+    lines.push('Testfase geslaagd. Sla productie-credentials op om je abonnement te starten.');
+  } else {
+    lines.push('Gratis tijdens setup — je betaalt pas zodra je Chiron-koppeling live is.');
+  }
+
   return (
-    <Badge variant="outline" className={`gap-1 ${cfg.className}`}>
-      <Icon className="h-3 w-3" />
-      <span className="text-xs font-medium">{t(cfg.labelKey, cfg.fallback)}</span>
-    </Badge>
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Badge variant="outline" className={`gap-1 cursor-help ${cfg.className}`}>
+            <Icon className="h-3 w-3" />
+            <span className="text-xs font-medium">{t(cfg.labelKey, cfg.fallback)}</span>
+          </Badge>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="max-w-xs text-xs leading-relaxed">
+          {lines.map((line, i) => (
+            <div key={i}>{line}</div>
+          ))}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }

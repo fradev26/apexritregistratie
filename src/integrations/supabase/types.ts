@@ -540,6 +540,8 @@ export type Database = {
           id: string
           is_internal: boolean | null
           kbo_number: string
+          last_api_alert_level: number
+          last_api_alert_sent_at: string | null
           last_stripe_sync_at: string | null
           lifecycle_state: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at: string | null
@@ -598,6 +600,8 @@ export type Database = {
           id?: string
           is_internal?: boolean | null
           kbo_number: string
+          last_api_alert_level?: number
+          last_api_alert_sent_at?: string | null
           last_stripe_sync_at?: string | null
           lifecycle_state?: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at?: string | null
@@ -656,6 +660,8 @@ export type Database = {
           id?: string
           is_internal?: boolean | null
           kbo_number?: string
+          last_api_alert_level?: number
+          last_api_alert_sent_at?: string | null
           last_stripe_sync_at?: string | null
           lifecycle_state?: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at?: string | null
@@ -2935,6 +2941,20 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      detect_broken_api_companies: {
+        Args: never
+        Returns: {
+          company_id: string
+          company_name: string
+          contact_email: string
+          current_alert_level: number
+          hours_since_first_alert: number
+          last_error_at: string
+          last_error_code: string
+          last_success_at: string
+          next_alert_level: number
+        }[]
+      }
       detect_stuck_users: {
         Args: never
         Returns: {
@@ -3031,6 +3051,10 @@ export type Database = {
       is_sales_with_access: {
         Args: { _assigned_to: string; _status: string; _user_id: string }
         Returns: boolean
+      }
+      mark_api_alert_sent: {
+        Args: { p_company_id: string; p_level: number }
+        Returns: undefined
       }
       move_to_dlq: {
         Args: {

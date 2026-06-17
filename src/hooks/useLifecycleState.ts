@@ -31,6 +31,14 @@ export interface LifecycleSnapshot {
   isOnboarding: boolean;
   isActive: boolean;
   isLoading: boolean;
+  /** Sprint 4 — bron van laatste activatie ('api_completion' | 'admin_grant' | ...) */
+  activationSource: string | null;
+  /** Sprint 4 — einde huidige facturatieperiode (= datum volgende factuur). */
+  currentPeriodEnd: string | null;
+  billingCycle: 'monthly' | 'yearly' | null;
+  billingPlanName: string | null;
+  billingVehicleCount: number | null;
+  billingMrr: number | null;
 }
 
 function deriveUserFacingState(
@@ -55,6 +63,12 @@ const INITIAL: LifecycleSnapshot = {
   isOnboarding: false,
   isActive: false,
   isLoading: true,
+  activationSource: null,
+  currentPeriodEnd: null,
+  billingCycle: null,
+  billingPlanName: null,
+  billingVehicleCount: null,
+  billingMrr: null,
 };
 
 /**
@@ -89,6 +103,12 @@ export function useLifecycleState(companyId?: string | null): LifecycleSnapshot 
       isOnboarding: Boolean(d.is_onboarding),
       isActive: Boolean(d.is_active),
       isLoading: false,
+      activationSource: (d.activation_source as string | null) ?? null,
+      currentPeriodEnd: (d.current_period_end as string | null) ?? null,
+      billingCycle: (d.billing_cycle as 'monthly' | 'yearly' | null) ?? null,
+      billingPlanName: (d.billing_plan_name as string | null) ?? null,
+      billingVehicleCount: (d.billing_vehicle_count as number | null) ?? null,
+      billingMrr: typeof d.billing_mrr === 'number' ? d.billing_mrr : d.billing_mrr ? Number(d.billing_mrr) : null,
     });
   }, [companyId]);
 

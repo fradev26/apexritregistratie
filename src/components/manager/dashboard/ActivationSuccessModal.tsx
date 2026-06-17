@@ -21,13 +21,16 @@ const STORAGE_PREFIX = 'apex:activation_seen:';
  */
 export function ActivationSuccessModal({ companyId, onGoToInvoices, onGoToRides }: ActivationSuccessModalProps) {
   const { t } = useTranslation();
-  const { lifecycleState, billingActivatedAt, isLoading } = useLifecycleState(companyId);
+  const { lifecycleState, billingActivatedAt, activationSource, isLoading } = useLifecycleState(companyId);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (isLoading) return;
     if (lifecycleState !== 'active_paid_subscription') return;
     if (!billingActivatedAt) return;
+    // Sprint 4 (C4) — modal alléén tonen na een echte API-completion activatie.
+    // Admin-grants of internal-flips mogen géén "Je bent live!" pop-up triggeren.
+    if (activationSource && activationSource !== 'api_completion') return;
 
     const key = `${STORAGE_PREFIX}${companyId}`;
     const seenAt = localStorage.getItem(key);

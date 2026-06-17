@@ -104,6 +104,8 @@ interface Company {
   billing_activated_at: string | null;
   stripe_subscription_id: string | null;
   subscription_status: string | null;
+  /** Sprint 4 — canonieke billing-state (single source of truth). */
+  lifecycle_state: string | null;
   cancel_at_period_end: boolean | null;
   current_period_end: string | null;
   last_stripe_sync_at: string | null;
@@ -232,6 +234,7 @@ export function CompaniesTab() {
             billing_activated_at: company.billing_activated_at ?? null,
             stripe_subscription_id: company.stripe_subscription_id ?? null,
             subscription_status: company.subscription_status ?? null,
+            lifecycle_state: (company as { lifecycle_state?: string | null }).lifecycle_state ?? null,
             cancel_at_period_end: company.cancel_at_period_end ?? null,
             current_period_end: company.current_period_end ?? null,
             last_stripe_sync_at: company.last_stripe_sync_at ?? null,
@@ -689,9 +692,9 @@ export function CompaniesTab() {
                             <span className="text-[10px] text-muted-foreground mt-0.5">
                               {company.billing_cycle === 'yearly' ? '/jaar' : '/maand'}
                             </span>
-                            {company.subscription_status && company.subscription_status !== 'active' && (
-                              <Badge variant="outline" className="mt-1 w-fit text-[10px] text-red-600 border-red-500/30 bg-red-500/5">
-                                {company.subscription_status}
+                            {company.lifecycle_state && company.lifecycle_state !== 'active_paid_subscription' && (
+                              <Badge variant="outline" className="mt-1 w-fit text-[10px] text-amber-700 border-amber-500/30 bg-amber-500/5">
+                                {company.lifecycle_state.replace(/_/g, ' ')}
                               </Badge>
                             )}
                             {company.cancel_at_period_end && (

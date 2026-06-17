@@ -1,0 +1,128 @@
+// Sprint 4 — Server-side API health monitor.
+// Draait via pg_cron (elke 15 min) en stuurt api-broken-alert (level 1) of
+// api-broken-escalation (level 2) zonder dat de manager hoeft in te loggen.
+
+import { createClient } from 'npm:@supabase/supabase-js@2.57.2'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+const SUPPORT_EMAIL = 'support@frades.be'
+
+interface BrokenRow {
+  company_id: string
+  company_name: string | null
+  contact_email: string | null
+  last_success_at: string | null
+  last_error_at: string | null
+  last_error_code: string | null
+  current_alert_level: number
+  next_alert_level: number
+  hours_since_first_alert: number
+}
+
+function fmtDateTime(iso: string | null): string | undefined {
+  if (!iso) return undefined
+  try {
+    return new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' })
+  } catch {
+    return iso
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
+
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    { auth: { persistSession: false } },
+  )
+
+  try {
+    const { data, error } = await supabase.rpc('detect_broken_api_companies')
+    if (error) throw error
+
+    const rows = (data ?? []) as BrokenRow[]
+    const results: Array<{ company_id: string; level: number; sent: boolean; error?: string }> = []
+
+    for (const row of rows) {
+      // Skip when nothing changes (next == current and we already alerted recently)
+      if (row.next_alert_level === row.current_alert_level && row.current_alert_level > 0) {
+        continue
+      }
+      if (!row.contact_email) {
+        results.push({ company_id: row.company_id, level: row.next_alert_level, sent: false, error: 'no_contact_email' })
+        continue
+      }
+
+      const isEscalation = row.next_alert_level === 2
+      const templateName = isEscalation ? 'api-broken-escalation' : 'api-broken-alert'
+      const idempotencyKey = `api-broken-${row.company_id}-L${row.next_alert_level}-${new Date().toISOString().slice(0, 10)}`
+
+      const templateData: Record<string, unknown> = {
+        companyName: row.company_name ?? 'Uw bedrijf',
+        lastErrorAt: fmtDateTime(row.last_error_at),
+        lastErrorCode: row.last_error_code ?? undefined,
+      }
+      if (isEscalation) {
+        templateData.hoursBroken = row.hours_since_first_alert
+      }
+
+      try {
+        // Primary alert to the company contact
+        const { error: emailErr } = await supabase.functions.invoke('send-transactional-email', {
+          body: {
+            templateName,
+            recipientEmail: row.contact_email,
+            idempotencyKey,
+            templateData,
+          },
+        })
+        if (emailErr) throw emailErr
+
+        // Escalation: BCC support as well
+        if (isEscalation) {
+          await supabase.functions.invoke('send-transactional-email', {
+            body: {
+              templateName,
+              recipientEmail: SUPPORT_EMAIL,
+              idempotencyKey: `${idempotencyKey}-support`,
+              templateData: { ...templateData, companyName: `[ESCALATIE] ${templateData.companyName}` },
+            },
+          })
+        }
+
+        const { error: markErr } = await supabase.rpc('mark_api_alert_sent', {
+          p_company_id: row.company_id,
+          p_level: row.next_alert_level,
+        })
+        if (markErr) throw markErr
+
+        results.push({ company_id: row.company_id, level: row.next_alert_level, sent: true })
+      } catch (e) {
+        results.push({
+          company_id: row.company_id,
+          level: row.next_alert_level,
+          sent: false,
+          error: e instanceof Error ? e.message : String(e),
+        })
+      }
+    }
+
+    return new Response(
+      JSON.stringify({ ok: true, scanned: rows.length, processed: results.length, results }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 },
+    )
+  } catch (e) {
+    console.error('[monitor-api-health] error', e)
+    return new Response(
+      JSON.stringify({ ok: false, error: e instanceof Error ? e.message : String(e) }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 },
+    )
+  }
+})

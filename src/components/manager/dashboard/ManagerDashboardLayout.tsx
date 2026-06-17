@@ -294,7 +294,9 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           <ActivationSuccessModal
             companyId={companyId}
             onGoToRides={() => setActiveView('dispatch')}
-            onGoToInvoices={() => setActiveView('settings')}
+            // Sprint 4 (D4) — geen aparte invoice-viewer aanwezig; Subscription-
+            // tab toont de actuele facturatiestatus + uitleg over manuele facturen.
+            onGoToInvoices={() => setActiveView('subscription')}
           />
         )}
       </div>
