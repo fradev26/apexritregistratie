@@ -335,6 +335,52 @@ export function CompaniesTab() {
     },
   });
 
+  // Subscription admin actions
+  const [subActionDialog, setSubActionDialog] = useState<null | { type: 'pause' | 'cancel' | 'resume'; companyId: string }>(null);
+  const [subActionReason, setSubActionReason] = useState('');
+
+  const subscriptionAction = useMutation({
+    mutationFn: async ({ type, companyId, reason }: { type: 'pause' | 'cancel' | 'resume'; companyId: string; reason?: string }) => {
+      if (type === 'pause') {
+        const { data, error } = await supabase.rpc('admin_pause_subscription', { _company_id: companyId, _reason: reason || null });
+        if (error) throw error;
+        if (!(data as any)?.ok) throw new Error((data as any)?.reason || 'pause_failed');
+      } else if (type === 'resume') {
+        const { data, error } = await supabase.rpc('admin_resume_subscription', { _company_id: companyId });
+        if (error) throw error;
+        if (!(data as any)?.ok) throw new Error((data as any)?.reason || 'resume_failed');
+      } else {
+        const { data, error } = await supabase.rpc('admin_cancel_subscription', { _company_id: companyId, _reason: reason || null });
+        if (error) throw error;
+        if (!(data as any)?.ok) throw new Error((data as any)?.reason || 'cancel_failed');
+      }
+    },
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-companies'] });
+      const msg = vars.type === 'pause' ? 'Abonnement gepauzeerd' : vars.type === 'resume' ? 'Abonnement hervat' : 'Abonnement stopgezet';
+      toast.success(msg);
+      setSubActionDialog(null);
+      setSubActionReason('');
+      // Also close drawer's stale company snapshot by clearing selection if needed
+      if (selectedCompany && vars.companyId === selectedCompany.id) {
+        setSelectedCompany({
+          ...selectedCompany,
+          manual_status: vars.type === 'cancel' ? 'cancelled' : vars.type === 'pause' ? 'paused' : 'active',
+          subscription_source: vars.type === 'resume' ? 'manual' : vars.type === 'cancel' ? 'none' : 'none',
+          has_active_subscription: vars.type === 'resume',
+        });
+      }
+    },
+    onError: (err: Error) => {
+      const map: Record<string, string> = {
+        no_active_subscription: 'Geen actief abonnement gevonden',
+        no_paused_subscription: 'Geen gepauzeerd abonnement gevonden',
+        forbidden: 'Geen toegang',
+      };
+      toast.error(map[err.message] || `Fout: ${err.message}`);
+    },
+  });
+
   // Delete mutation
   const deleteCompanyMutation = useMutation({
     mutationFn: async (companyId: string) => {
