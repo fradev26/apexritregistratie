@@ -40,7 +40,13 @@ vi.mock('sonner', () => ({
 
 // --- Helpers -------------------------------------------------------------
 
-const baseProps = {
+const baseProps: {
+  open: boolean;
+  onOpenChange: ReturnType<typeof vi.fn>;
+  companyId: string;
+  onCancelled: ReturnType<typeof vi.fn>;
+  isDevMode?: boolean;
+} = {
   open: true,
   onOpenChange: vi.fn(),
   companyId: 'company-1',
