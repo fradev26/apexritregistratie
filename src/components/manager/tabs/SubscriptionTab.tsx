@@ -19,16 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+// AlertDialog imports removed — replaced by CancelSubscriptionWizard
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { BillingDetailsDialog } from '@/components/manager/billing/BillingDetailsDialog';
 import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { TIER_LIST, YEARLY_DISCOUNT as CONFIG_YEARLY_DISCOUNT } from '@/config/pricing';
+import { CancelSubscriptionWizard } from '@/components/manager/subscription/CancelSubscriptionWizard';
 
 interface OnboardingStep {
   id: number;
@@ -100,7 +92,7 @@ export function SubscriptionTab({
   const [billingDialogOpen, setBillingDialogOpen] = useState(false);
   const [isEditingPlan, setIsEditingPlan] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
+  
   const { data: billingDetails } = useBillingDetails(isDevMode ? null : companyId);
 
   const {
@@ -196,32 +188,7 @@ export function SubscriptionTab({
     onStepComplete?.();
   };
 
-  const handleCancelSubscription = async () => {
-    if (isDevMode) {
-      toast.success(t('manager.subscription.cancelledDemo', 'Abonnement geannuleerd (demo)'));
-      setCancelDialogOpen(false);
-      return;
-    }
-    setIsCancelling(true);
-    const { error } = await supabase.rpc('cancel_my_subscription', {
-      _company_id: companyId,
-      _reason: 'user_self_cancel',
-    });
-    setIsCancelling(false);
-    setCancelDialogOpen(false);
-    if (error) {
-      console.error('[CANCEL] error', error);
-      toast.error(error.message);
-      return;
-    }
-    toast.success(
-      t('manager.subscription.cancelledSuccess', 'Uw abonnement is geannuleerd.'),
-    );
-    setIsEditingPlan(false);
-    setSelectedPlanId(null);
-    setTermsAccepted(false);
-    void checkSubscription();
-  };
+  // Cancellation is now handled by CancelSubscriptionWizard (Sprint 1 retention flow).
 
   if (isCheckingSubscription || isLoadingPlans) {
     return (
@@ -528,40 +495,18 @@ export function SubscriptionTab({
         }}
       />
 
-      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('manager.subscription.cancelConfirmTitle', 'Abonnement annuleren?')}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t(
-                'manager.subscription.cancelConfirmBody',
-                'Uw abonnement wordt onmiddellijk geannuleerd. U kunt op elk moment een nieuw plan kiezen. Reeds verstuurde facturen blijven verschuldigd.',
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isCancelling}>
-              {t('common.cancel', 'Annuleren')}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                void handleCancelSubscription();
-              }}
-              disabled={isCancelling}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isCancelling ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                t('manager.subscription.confirmCancel', 'Ja, annuleren')
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <CancelSubscriptionWizard
+        open={cancelDialogOpen}
+        onOpenChange={setCancelDialogOpen}
+        companyId={companyId}
+        isDevMode={isDevMode}
+        onCancelled={() => {
+          setIsEditingPlan(false);
+          setSelectedPlanId(null);
+          setTermsAccepted(false);
+          void checkSubscription();
+        }}
+      />
     </div>
 
   );
