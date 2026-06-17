@@ -511,10 +511,13 @@ export type Database = {
       }
       companies: {
         Row: {
+          activation_attempted_at: string | null
           admin_notes: string | null
           admin_verification_status: string | null
+          api_health: string
           assignments_setup_complete: boolean | null
           billing_activated_at: string | null
+          billing_blocker_reason: string | null
           billing_cycle: string | null
           billing_mrr: number | null
           billing_plan_name: string | null
@@ -538,6 +541,7 @@ export type Database = {
           is_internal: boolean | null
           kbo_number: string
           last_stripe_sync_at: string | null
+          lifecycle_state: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at: string | null
           manual_granted_by: string | null
           manual_plan_id: string | null
@@ -549,6 +553,7 @@ export type Database = {
           onboarding_completed_at: string | null
           onboarding_reminder_sent_at: string | null
           onboarding_step: number | null
+          payment_status: string | null
           permit_documents_submitted_at: string | null
           plan_selected_at: string | null
           reminder_last_sent_at: string | null
@@ -564,10 +569,13 @@ export type Database = {
           vehicles_setup_complete: boolean | null
         }
         Insert: {
+          activation_attempted_at?: string | null
           admin_notes?: string | null
           admin_verification_status?: string | null
+          api_health?: string
           assignments_setup_complete?: boolean | null
           billing_activated_at?: string | null
+          billing_blocker_reason?: string | null
           billing_cycle?: string | null
           billing_mrr?: number | null
           billing_plan_name?: string | null
@@ -591,6 +599,7 @@ export type Database = {
           is_internal?: boolean | null
           kbo_number: string
           last_stripe_sync_at?: string | null
+          lifecycle_state?: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at?: string | null
           manual_granted_by?: string | null
           manual_plan_id?: string | null
@@ -602,6 +611,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
+          payment_status?: string | null
           permit_documents_submitted_at?: string | null
           plan_selected_at?: string | null
           reminder_last_sent_at?: string | null
@@ -617,10 +627,13 @@ export type Database = {
           vehicles_setup_complete?: boolean | null
         }
         Update: {
+          activation_attempted_at?: string | null
           admin_notes?: string | null
           admin_verification_status?: string | null
+          api_health?: string
           assignments_setup_complete?: boolean | null
           billing_activated_at?: string | null
+          billing_blocker_reason?: string | null
           billing_cycle?: string | null
           billing_mrr?: number | null
           billing_plan_name?: string | null
@@ -644,6 +657,7 @@ export type Database = {
           is_internal?: boolean | null
           kbo_number?: string
           last_stripe_sync_at?: string | null
+          lifecycle_state?: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at?: string | null
           manual_granted_by?: string | null
           manual_plan_id?: string | null
@@ -655,6 +669,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
+          payment_status?: string | null
           permit_documents_submitted_at?: string | null
           plan_selected_at?: string | null
           reminder_last_sent_at?: string | null
@@ -2078,6 +2093,87 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_activations: {
+        Row: {
+          activated_at: string
+          amount_excl_vat: number | null
+          billing_cycle: string | null
+          company_id: string
+          id: string
+          invoice_id: string | null
+          metadata: Json | null
+          plan_id: string | null
+          plan_name: string | null
+          source: string
+          triggered_by: string | null
+          vehicle_count: number | null
+        }
+        Insert: {
+          activated_at?: string
+          amount_excl_vat?: number | null
+          billing_cycle?: string | null
+          company_id: string
+          id?: string
+          invoice_id?: string | null
+          metadata?: Json | null
+          plan_id?: string | null
+          plan_name?: string | null
+          source: string
+          triggered_by?: string | null
+          vehicle_count?: number | null
+        }
+        Update: {
+          activated_at?: string
+          amount_excl_vat?: number | null
+          billing_cycle?: string | null
+          company_id?: string
+          id?: string
+          invoice_id?: string | null
+          metadata?: Json | null
+          plan_id?: string | null
+          plan_name?: string | null
+          source?: string
+          triggered_by?: string | null
+          vehicle_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_activations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_activations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_activations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "subscription_activations_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "manual_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_activations_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           billing_cycle: string
@@ -2724,6 +2820,10 @@ export type Database = {
         }
         Returns: Json
       }
+      activate_paid_subscription: {
+        Args: { _company_id: string; _source?: string; _triggered_by?: string }
+        Returns: Json
+      }
       admin_cancel_manual_subscription: {
         Args: { _company_id: string; _reason?: string }
         Returns: Json
@@ -2899,6 +2999,7 @@ export type Database = {
         Args: { p_company_id: string }
         Returns: Json
       }
+      get_lifecycle_state: { Args: { p_company_id: string }; Returns: Json }
       get_onboarding_status: { Args: { p_company_id: string }; Returns: Json }
       get_public_booking_config: { Args: { _slug: string }; Returns: Json }
       get_rides_stats: { Args: { p_company_id: string }; Returns: Json }
@@ -2972,6 +3073,15 @@ export type Database = {
       app_role: "platform_admin" | "company_manager" | "driver" | "sales"
       branding_preset: "default" | "blue" | "mono" | "dark" | "custom"
       company_document_type: "exploitatievergunning"
+      company_lifecycle_state:
+        | "onboarding_free"
+        | "onboarding_in_progress"
+        | "api_not_configured"
+        | "api_validating"
+        | "api_configured"
+        | "active_paid_subscription"
+        | "paused"
+        | "cancelled"
       contact_method: "email" | "phone"
       customer_type: "particulier" | "zakelijk" | "contract"
       driver_document_type: "passport_id" | "rijbewijs" | "bestuurderspas"
@@ -3128,6 +3238,16 @@ export const Constants = {
       app_role: ["platform_admin", "company_manager", "driver", "sales"],
       branding_preset: ["default", "blue", "mono", "dark", "custom"],
       company_document_type: ["exploitatievergunning"],
+      company_lifecycle_state: [
+        "onboarding_free",
+        "onboarding_in_progress",
+        "api_not_configured",
+        "api_validating",
+        "api_configured",
+        "active_paid_subscription",
+        "paused",
+        "cancelled",
+      ],
       contact_method: ["email", "phone"],
       customer_type: ["particulier", "zakelijk", "contract"],
       driver_document_type: ["passport_id", "rijbewijs", "bestuurderspas"],
