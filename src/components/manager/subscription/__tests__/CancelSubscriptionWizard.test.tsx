@@ -279,6 +279,151 @@ describe('CancelSubscriptionWizard', () => {
     });
   });
 
+  describe('RPC failure handling', () => {
+    it('shows the returned reason and keeps the dialog open when pause RPC returns ok:false', async () => {
+      rpcMock.mockResolvedValueOnce({
+        data: { ok: false, reason: 'unpaid_invoice' },
+        error: null,
+      });
+
+      const onCancelled = vi.fn();
+      const onOpenChange = vi.fn();
+      renderWizard({ onCancelled, onOpenChange });
+
+      goToStep(3, 'Te weinig ritten');
+      await act(async () => {
+        click(btn(/Ja, pauzeer mijn abonnement/));
+      });
+
+      expect(toastError).toHaveBeenCalledWith(
+        expect.stringContaining('unpaid_invoice'),
+      );
+      expect(onCancelled).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      // Dialog still in DOM, offer still visible → user can retry
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(btn(/Ja, pauzeer mijn abonnement/)).toBeEnabled();
+      // apply_retention_offer must NOT be logged on failure
+      expect(rpcMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('toasts the thrown error when pause RPC throws and lets the user retry', async () => {
+      rpcMock.mockRejectedValueOnce(new Error('network down'));
+
+      renderWizard();
+      goToStep(3, 'Bedrijf gestopt');
+      await act(async () => {
+        click(btn(/Ja, pauzeer mijn abonnement/));
+      });
+
+      expect(toastError).toHaveBeenCalledWith('network down');
+      // Button is re-enabled (submitting cleared in finally)
+      expect(btn(/Ja, pauzeer mijn abonnement/)).toBeEnabled();
+    });
+
+    it('shows an error and keeps the dialog open when final cancel RPC errors', async () => {
+      vi.useFakeTimers();
+      try {
+        rpcMock.mockResolvedValueOnce({
+          data: null,
+          error: { message: 'cancel_blocked_unpaid_invoice' },
+        });
+
+        const onCancelled = vi.fn();
+        const onOpenChange = vi.fn();
+        renderWizard({ onCancelled, onOpenChange });
+
+        goToStep(4, 'Andere reden');
+        act(() => {
+          vi.advanceTimersByTime(3000);
+        });
+
+        await act(async () => {
+          click(btn(/^Ja, definitief annuleren$/));
+        });
+
+        expect(toastError).toHaveBeenCalledWith('cancel_blocked_unpaid_invoice');
+        expect(onCancelled).not.toHaveBeenCalled();
+        expect(onOpenChange).not.toHaveBeenCalled();
+        // Confirm button must be re-enabled so the user can retry
+        expect(btn(/^Ja, definitief annuleren$/)).toBeEnabled();
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('disables the confirm button while the cancel RPC is in-flight (loader visible)', async () => {
+      vi.useFakeTimers();
+      try {
+        let resolveRpc: (v: { data: null; error: null }) => void = () => {};
+        const pending = new Promise<{ data: null; error: null }>((resolve) => {
+          resolveRpc = resolve;
+        });
+        rpcMock.mockReturnValueOnce(pending);
+
+        renderWizard();
+        goToStep(4, 'Andere reden');
+        act(() => {
+          vi.advanceTimersByTime(3000);
+        });
+
+        const confirm = btn(/^Ja, definitief annuleren$/);
+        expect(confirm).toBeEnabled();
+
+        // Fire click, but DON'T await — RPC is still pending
+        fireEvent.click(confirm);
+
+        const inFlight = btn(/^Ja, definitief annuleren$/);
+        expect(inFlight).toBeDisabled();
+        // Loader spinner should be rendered next to label
+        expect(inFlight.querySelector('svg.animate-spin')).not.toBeNull();
+
+        // Resolve the RPC and let promises settle
+        await act(async () => {
+          resolveRpc({ data: null, error: null });
+          await Promise.resolve();
+        });
+
+        expect(toastSuccess).toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('retries successfully after a first failing pause attempt', async () => {
+      rpcMock
+        .mockResolvedValueOnce({ data: { ok: false, reason: 'temporary_error' }, error: null })
+        .mockResolvedValueOnce({
+          data: { ok: true, resume_at: '2026-09-17T00:00:00Z' },
+          error: null,
+        })
+        .mockResolvedValueOnce({ data: null, error: null }); // apply_retention_offer
+
+      const onCancelled = vi.fn();
+      const onOpenChange = vi.fn();
+      renderWizard({ onCancelled, onOpenChange });
+
+      goToStep(3, 'Te weinig ritten');
+
+      await act(async () => {
+        click(btn(/Ja, pauzeer mijn abonnement/));
+      });
+      expect(toastError).toHaveBeenCalledTimes(1);
+      expect(onCancelled).not.toHaveBeenCalled();
+
+      // Retry
+      await act(async () => {
+        click(btn(/Ja, pauzeer mijn abonnement/));
+      });
+
+      expect(toastSuccess).toHaveBeenCalled();
+      expect(onCancelled).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(rpcMock).toHaveBeenCalledTimes(3);
+    });
+  });
+
   it('renders inside an accessible dialog', () => {
     renderWizard();
     const dialog = screen.getByRole('dialog');
