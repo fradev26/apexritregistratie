@@ -1099,6 +1099,54 @@ export function CompaniesTab() {
         open={fullOnboardingOpen}
         onOpenChange={setFullOnboardingOpen}
       />
+
+      <AlertDialog open={!!subActionDialog} onOpenChange={(o) => { if (!o) { setSubActionDialog(null); setSubActionReason(''); } }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {subActionDialog?.type === 'pause' && 'Abonnement pauzeren'}
+              {subActionDialog?.type === 'resume' && 'Abonnement hervatten'}
+              {subActionDialog?.type === 'cancel' && 'Abonnement stopzetten'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {subActionDialog?.type === 'pause' && 'Tijdens de pauze heeft het bedrijf geen actief abonnement en worden er geen factuur-herinneringen verstuurd. Je kan later opnieuw hervatten.'}
+              {subActionDialog?.type === 'resume' && 'Het abonnement wordt opnieuw actief gezet. Factuur-herinneringen worden hervat.'}
+              {subActionDialog?.type === 'cancel' && 'Dit zet het abonnement definitief stop. Het bedrijf moet een nieuw abonnement activeren om opnieuw toegang te krijgen.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {subActionDialog?.type !== 'resume' && (
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Reden {subActionDialog?.type === 'cancel' ? '(verplicht)' : '(optioneel)'}</label>
+              <Textarea
+                value={subActionReason}
+                onChange={(e) => setSubActionReason(e.target.value)}
+                placeholder="Korte audit-notitie..."
+                rows={3}
+              />
+            </div>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={subscriptionAction.isPending || (subActionDialog?.type === 'cancel' && !subActionReason.trim())}
+              onClick={(e) => {
+                e.preventDefault();
+                if (!subActionDialog) return;
+                subscriptionAction.mutate({
+                  type: subActionDialog.type,
+                  companyId: subActionDialog.companyId,
+                  reason: subActionReason.trim() || undefined,
+                });
+              }}
+              className={subActionDialog?.type === 'cancel' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : ''}
+            >
+              {subscriptionAction.isPending ? 'Bezig...' :
+                subActionDialog?.type === 'pause' ? 'Pauzeren' :
+                subActionDialog?.type === 'resume' ? 'Hervatten' : 'Stopzetten'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
