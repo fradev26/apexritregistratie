@@ -9,6 +9,7 @@ import {
   FileText,
   LogOut,
   Heart,
+  Sparkles,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
@@ -17,6 +18,7 @@ import { MonitoringTab } from './tabs/MonitoringTab';
 import { AdminHelpTab } from './tabs/AdminHelpTab';
 import { InvoicesTab } from './tabs/InvoicesTab';
 import { VoiceOfCustomerTab } from './tabs/VoiceOfCustomerTab';
+import { ProactiveHelpTab } from './tabs/ProactiveHelpTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
@@ -50,7 +52,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-7 lg:w-auto lg:inline-grid">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -62,6 +64,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <TabsTrigger value="monitoring" className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Monitoring</span>
+            </TabsTrigger>
+            <TabsTrigger value="proactive" className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4" />
+              <span className="hidden sm:inline">Proactief</span>
             </TabsTrigger>
             <TabsTrigger value="voc" className="flex items-center gap-2">
               <Heart className="h-4 w-4" />
@@ -87,6 +93,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
           <TabsContent value="monitoring">
             <MonitoringTab />
+          </TabsContent>
+
+          <TabsContent value="proactive">
+            <ProactiveHelpTab />
           </TabsContent>
 
           <TabsContent value="voc">
