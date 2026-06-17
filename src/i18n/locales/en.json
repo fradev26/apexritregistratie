@@ -59,10 +59,10 @@
     "validationError": "Please check the entered data",
     "somethingWentWrong": "Something went wrong"
   },
-  "freeTrial": {
-    "badge": "7-day free trial",
-    "title": "Start your free trial",
-    "subtitle": "No payment details required. Full access for 7 days."
+  "freeFree": {
+    "badge": "Free until you go live",
+    "title": "Start free with APEX Tracker",
+    "subtitle": "No payment details required. You only pay once your Chiron integration is live."
   },
   "nav": {
     "home": "Home",
@@ -646,7 +646,7 @@
       },
       {
         "question": "Can I try APEX Tracker for free?",
-        "answer": "Yes! You get 7 days of full access to APEX Tracker for free. No payment details required to start. During the trial period, you can try all features: automatic Chiron registration, the manager dashboard, the driver app and our personal support."
+        "answer": "Yes! You use APEX Tracker completely free during onboarding — no time limit. No payment details required to start. Your subscription is only activated and billed once your Chiron API integration works. You only pay for real value: a working connection."
       },
       {
         "question": "Does APEX Tracker work offline?",
@@ -744,7 +744,7 @@
       "general": "General question",
       "pricing": "Pricing information",
       "technical": "Technical support",
-      "demo": "Start trial",
+      "demo": "Get started",
       "billing": "Billing",
       "other": "Other"
     },
@@ -837,7 +837,7 @@
       "title": "Transparent pricing",
       "subtitle": "No hidden fees, pay per vehicle",
       "perVehicle": "per vehicle/month",
-      "startTrial": "Start free trial",
+      "startFree": "Get started free",
       "mostPopular": "Most popular"
     },
     "faq": {
@@ -1710,10 +1710,10 @@
       "internalAccount": "Internal account",
       "internalBadge": "Unlimited",
       "internalAccountDesc": "Unlimited access — no subscription required.",
-      "trialActive": "Trial active",
-      "trialBadge": "Trial",
-      "trialEnds": "Trial ends",
-      "trialEndsOn": "Your trial ends on {{date}}. Add a payment method to continue.",
+      "trialActive": "Onboarding active",
+      "trialBadge": "Free",
+      "trialEnds": "Free ends",
+      "trialEndsOn": "Complete your Chiron API setup to automatically activate your subscription.",
       "addPaymentMethod": "Add payment method",
       "pastDueWarning": "Your last payment failed. Update your payment method to avoid interruption."
     },
@@ -1772,17 +1772,17 @@
       "refreshStatus": "Refresh status",
       "subscriptionActive": "Subscription Active",
       "activeDescription": "Your subscription is active and will be automatically billed via Stripe.",
-      "trialActive": "Free Trial Active",
-      "trialInfo": "You are currently enjoying your free trial period. After it ends, your subscription will be automatically activated.",
-      "trialEnds": "Trial ends on",
-      "trialDaysRemaining": "{{days}} days remaining in your trial",
-      "trialAutoConvert": "After the trial, your first invoice will be sent automatically.",
+      "trialActive": "Free Free Active",
+      "trialInfo": "You are using APEX Tracker for free. As soon as your Chiron API setup works, your subscription is automatically activated and the first invoice is generated.",
+      "trialEnds": "Free ends on",
+      "trialDaysRemaining": "No time limit — activate when you are ready",
+      "trialAutoConvert": "On successful API connection, your first invoice is generated automatically.",
       "vehicles": "Vehicles",
       "plan": "Plan",
       "nextBilling": "Next billing",
       "manageSubscription": "Manage Subscription",
       "chooseSubscription": "Choose your subscription",
-      "selectDescription": "Select the number of vehicles and choose your billing cycle. Includes 7 days free trial!",
+      "selectDescription": "Select the number of vehicles and choose your billing cycle. Activation and first invoice happen automatically once your Chiron integration works.",
       "monthly": "Monthly",
       "yearly": "Yearly",
       "yourCosts": "Your costs:",
@@ -1793,8 +1793,8 @@
       "yearlyDiscountSaving": "10% annual discount saving",
       "totalPerYear": "Total per year (incl. VAT)",
       "preparingCheckout": "Preparing checkout...",
-      "activateSubscription": "Start 7 days free",
-      "securePayment": "7 days free, then automatic billing via Stripe. You can cancel at any time.",
+      "activateSubscription": "Choose plan",
+      "securePayment": "No upfront payment. Billing only starts once your Chiron API integration is live. Cancel anytime.",
       "activatedDemo": "Subscription activated (demo mode)",
       "checkoutOpened": "Stripe checkout opened in a new tab",
       "checkoutError": "Could not start checkout. Please try again.",
@@ -2211,7 +2211,7 @@
     },
     "cta": {
       "register": "Start Registration",
-      "startNow": "Start Free Trial",
+      "startNow": "Start Free Free",
       "learnMore": "Learn About Legislation",
       "contact": "Contact Us",
       "title": "Ready to get started?",
@@ -2423,7 +2423,7 @@
     "cta": {
       "title": "Ready to Switch to Digital?",
       "subtitle": "Start today with APEX Tracker and experience the difference. 7 days free trial.",
-      "startFree": "Start free trial",
+      "startFree": "Get started free",
       "contactUs": "Contact us"
     },
     "faqSection": {
@@ -2496,7 +2496,7 @@
       "subtitle": "Try APEX Tracker free for 7 days. No payment details required.",
       "sectionTitle": "Ready to get started?",
       "sectionSubtitle": "Discover how APEX Tracker automates your trip registration and makes you compliance-free.",
-      "startFree": "Start free trial",
+      "startFree": "Get started free",
       "callUs": "Call us",
       "learnMore": "Learn more",
       "miniText": "Want to learn more about automatic Chiron registration?",

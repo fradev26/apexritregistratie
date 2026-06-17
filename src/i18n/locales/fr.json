@@ -60,9 +60,9 @@
     "somethingWentWrong": "Une erreur est survenue"
   },
   "freeTrial": {
-    "badge": "7 jours d'essai gratuit",
-    "title": "Démarrez votre essai gratuit",
-    "subtitle": "Aucune information de paiement requise. Accès complet pendant 7 jours."
+    "badge": "Gratuit jusqu’au lancement",
+    "title": "Démarrez gratuitement avec APEX Tracker",
+    "subtitle": "Aucune information de paiement requise. Vous payez uniquement lorsque votre connexion Chiron est active."
   },
   "nav": {
     "home": "Accueil",
@@ -646,7 +646,7 @@
       },
       {
         "question": "Puis-je essayer APEX Tracker gratuitement ?",
-        "answer": "Oui ! Vous bénéficiez de 7 jours d'accès complet gratuit à APEX Tracker. Aucune information de paiement requise pour commencer. Pendant la période d'essai, vous pouvez tester toutes les fonctionnalités : enregistrement Chiron automatique, tableau de bord manager, application chauffeur et notre support personnel."
+        "answer": "Oui ! Vous utilisez APEX Tracker entièrement gratuitement pendant l'onboarding — sans limite de temps. Aucune information de paiement requise. Votre abonnement n'est activé et facturé qu'une fois votre connexion API Chiron opérationnelle. Vous ne payez que pour une vraie valeur : une connexion qui fonctionne."
       },
       {
         "question": "APEX Tracker fonctionne-t-il hors ligne ?",
@@ -837,7 +837,7 @@
       "title": "Prix transparents",
       "subtitle": "Pas de frais cachés, payez par véhicule",
       "perVehicle": "par véhicule/mois",
-      "startTrial": "Démarrer l'essai gratuit",
+      "startTrial": "Commencer gratuitement",
       "mostPopular": "Le plus populaire"
     },
     "faq": {
@@ -1710,10 +1710,10 @@
       "internalAccount": "Compte interne",
       "internalBadge": "Illimité",
       "internalAccountDesc": "Accès illimité — aucun abonnement requis.",
-      "trialActive": "Période d'essai active",
-      "trialBadge": "Essai",
-      "trialEnds": "Fin de l'essai",
-      "trialEndsOn": "Votre essai se termine le {{date}}. Ajoutez un moyen de paiement pour continuer.",
+      "trialActive": "Onboarding actif",
+      "trialBadge": "Gratuit",
+      "trialEnds": "Activation après la configuration API",
+      "trialEndsOn": "Terminez la configuration de votre API Chiron pour activer automatiquement votre abonnement.",
       "addPaymentMethod": "Ajouter un moyen de paiement",
       "pastDueWarning": "Votre dernier paiement a échoué. Mettez à jour votre moyen de paiement pour éviter une interruption."
     },
@@ -1772,17 +1772,17 @@
       "refreshStatus": "Actualiser le statut",
       "subscriptionActive": "Abonnement Actif",
       "activeDescription": "Votre abonnement est actif et sera automatiquement facturé via Stripe.",
-      "trialActive": "Période d'essai Active",
-      "trialInfo": "Vous profitez actuellement de votre période d'essai gratuite. Après son expiration, votre abonnement sera automatiquement activé.",
-      "trialEnds": "L'essai se termine le",
-      "trialDaysRemaining": "{{days}} jours restants dans votre essai",
-      "trialAutoConvert": "Après la période d'essai, votre première facture sera envoyée automatiquement.",
+      "trialActive": "Onboarding gratuit actif",
+      "trialInfo": "Vous utilisez APEX Tracker gratuitement. Dès que votre API Chiron fonctionne, votre abonnement est automatiquement activé et la première facture est générée.",
+      "trialEnds": "Activation dès que l'API fonctionne",
+      "trialDaysRemaining": "Aucune limite de temps — activez quand vous êtes prêt",
+      "trialAutoConvert": "Lors d'une connexion API réussie, votre première facture est générée automatiquement.",
       "vehicles": "Véhicules",
       "plan": "Plan",
       "nextBilling": "Prochaine facturation",
       "manageSubscription": "Gérer l'Abonnement",
       "chooseSubscription": "Choisissez votre abonnement",
-      "selectDescription": "Sélectionnez le nombre de véhicules et choisissez votre cycle de facturation. Inclut 7 jours d'essai gratuit !",
+      "selectDescription": "Sélectionnez le nombre de véhicules et choisissez votre cycle de facturation. L'activation et la première facture sont automatiques dès que votre connexion Chiron fonctionne.",
       "monthly": "Mensuel",
       "yearly": "Annuel",
       "yourCosts": "Vos coûts :",
@@ -1793,8 +1793,8 @@
       "yearlyDiscountSaving": "Économie de 10% annuelle",
       "totalPerYear": "Total par an (TVA incluse)",
       "preparingCheckout": "Préparation du paiement...",
-      "activateSubscription": "Commencer 7 jours gratuits",
-      "securePayment": "7 jours gratuits, puis facturation automatique via Stripe. Vous pouvez annuler à tout moment.",
+      "activateSubscription": "Choisir un plan",
+      "securePayment": "Aucun paiement à l'avance. La facturation démarre uniquement lorsque votre API Chiron est active. Annulable à tout moment.",
       "activatedDemo": "Abonnement activé (mode démo)",
       "checkoutOpened": "Paiement Stripe ouvert dans un nouvel onglet",
       "checkoutError": "Impossible de démarrer le paiement. Veuillez réessayer.",
@@ -2211,12 +2211,12 @@
     },
     "cta": {
       "register": "Commencer l'Inscription",
-      "startNow": "Commencer l'Essai Gratuit",
+      "startNow": "Commencer l'Gratuit Gratuit",
       "learnMore": "En savoir plus sur la législation",
       "contact": "Contactez-Nous",
       "title": "Prêt à commencer ?",
-      "subtitle": "En moins de 5 minutes, votre entreprise sera connectée à Chiron. Comprend 7 jours d'essai gratuit.",
-      "trial": "7 jours gratuits • Aucune carte de crédit requise"
+      "subtitle": "En moins de 5 minutes, votre entreprise est connectée à Chiron. Gratuit jusqu'à votre mise en production — aucune carte requise.",
+      "trial": "Gratuit pendant l'onboarding • Aucune carte requise"
     },
     "problem": {
       "title": "Pourquoi la connexion manuelle est problématique",
@@ -2423,7 +2423,7 @@
     "cta": {
       "title": "Prêt à Passer au Numérique ?",
       "subtitle": "Commencez aujourd'hui avec APEX Tracker et découvrez la différence. 7 jours d'essai gratuit.",
-      "startFree": "Démarrer l'essai gratuit",
+      "startFree": "Commencer gratuitement",
       "contactUs": "Nous contacter"
     },
     "faqSection": {
@@ -2496,7 +2496,7 @@
       "subtitle": "Essayez APEX Tracker gratuitement pendant 7 jours. Sans informations de paiement.",
       "sectionTitle": "Prêt à commencer ?",
       "sectionSubtitle": "Découvrez comment APEX Tracker automatise votre enregistrement et vous rend conforme.",
-      "startFree": "Démarrer l'essai gratuit",
+      "startFree": "Commencer gratuitement",
       "callUs": "Appelez-nous",
       "learnMore": "En savoir plus",
       "miniText": "Vous voulez en savoir plus sur l'enregistrement Chiron automatique ?",
