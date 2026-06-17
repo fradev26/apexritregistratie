@@ -149,11 +149,31 @@ const TermsPage = () => {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-xl font-semibold text-foreground mb-4">9. Beëindiging</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-4">9. Pauzeren, Opzegging en Terugbetalingen</h2>
+            <p className="mb-3">
+              <strong>Pauzeren:</strong> de Klant kan zijn abonnement op elk moment zelf pauzeren voor 1, 2 of 3 maanden vanuit het dashboard. 
+              Tijdens een pauze worden geen kosten aangerekend en kunnen er geen nieuwe ritten geregistreerd worden. 
+              Bestaande gegevens en instellingen blijven volledig bewaard. Het abonnement hervat automatisch op de gekozen einddatum, 
+              tenzij de Klant het vroeger handmatig hervat.
+            </p>
+            <p className="mb-3">
+              <strong>Opzegging:</strong> de Klant kan zijn abonnement op elk moment opzeggen vanuit het dashboard. 
+              De opzegging gaat in op het einde van de lopende facturatieperiode (maand of jaar) — er is geen bijkomende opzegtermijn. 
+              De Klant behoudt volledige toegang tot het einde van die periode en de ritgegevens blijven 12 maanden bewaard voor compliance-doeleinden.
+            </p>
+            <p className="mb-3">
+              <strong>Openstaande facturen:</strong> opzegging is niet mogelijk zolang er een openstaande of mislukte factuur is. 
+              De Klant moet eerst de openstaande factuur betalen voor hij kan opzeggen of pauzeren.
+            </p>
+            <p className="mb-3">
+              <strong>Terugbetalingen:</strong> reeds gefactureerde periodes worden niet terugbetaald, ook niet bij vroegtijdige opzegging. 
+              Bij een jaarabonnement vindt geen pro rata terugbetaling plaats van het resterende deel. 
+              Uitzonderingen zijn mogelijk in geval van een aantoonbaar technisch onvermogen langs onze kant om de dienst te leveren — 
+              in dat geval wordt het ongebruikte deel pro rata terugbetaald binnen 14 werkdagen.
+            </p>
             <p>
-              Het abonnement kan door beide partijen worden opgezegd met inachtneming van een opzegtermijn van 
-              één maand. Bij ernstige schending van deze voorwaarden kan APEX Tracker de overeenkomst met 
-              onmiddellijke ingang beëindigen.
+              <strong>Beëindiging door APEX Tracker:</strong> bij ernstige schending van deze voorwaarden, herhaalde betalingsachterstand 
+              of misbruik van de Chiron-integratie kan APEX Tracker de overeenkomst met onmiddellijke ingang beëindigen zonder recht op terugbetaling.
             </p>
           </section>
 
