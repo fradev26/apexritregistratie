@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CheckCircle2, Sparkles, Rocket, PauseCircle, XCircle } from 'lucide-react';
 import { useLifecycleState, type UserFacingState } from '@/hooks/useLifecycleState';
+import { HelpHint } from '@/components/help/HelpHint';
 
 interface Props {
   companyId: string;
