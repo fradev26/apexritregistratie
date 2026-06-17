@@ -74,7 +74,7 @@ describe('CancelSubscriptionWizard', () => {
     });
 
     it('renders 4 progress dots and only the first is active', () => {
-      const { container } = renderWizard();
+      renderWizard();
       const dots = document.body.querySelectorAll('span.h-1\\.5.w-6');
       expect(dots).toHaveLength(4);
       expect(dots[0].className).toContain('bg-primary');
@@ -85,7 +85,7 @@ describe('CancelSubscriptionWizard', () => {
 
     it('advances dots when navigating forward', async () => {
       const user = setupUser();
-      const { container } = renderWizard();
+      renderWizard();
 
       // Step 1: must pick a reason before "Verder" is enabled
       await user.click(screen.getByLabelText('Te duur'));
