@@ -421,11 +421,40 @@ export function SubscriptionTab({
                 <Button
                   variant="outline"
                   className="flex-1 text-destructive hover:text-destructive"
-                  onClick={() => setCancelDialogOpen(true)}
+                  onClick={() => {
+                    if (hasUnpaidInvoice) {
+                      toast.error(
+                        t(
+                          'manager.subscription.cancelBlockedUnpaid',
+                          'Je kan niet opzeggen zolang er een openstaande factuur is. Voer eerst de betaling uit.',
+                        ),
+                      );
+                      return;
+                    }
+                    setCancelDialogOpen(true);
+                  }}
+                  disabled={hasUnpaidInvoice}
+                  title={hasUnpaidInvoice ? t('manager.subscription.cancelBlockedUnpaidTooltip', 'Eerst openstaande factuur betalen') : undefined}
                 >
                   <XCircle className="h-4 w-4 mr-2" />
                   {t('manager.subscription.cancelSubscription', 'Abonnement annuleren')}
                 </Button>
+              </div>
+            )}
+            {hasUnpaidInvoice && (
+              <Alert variant="destructive" className="mt-3">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>
+                  {t('manager.subscription.unpaidInvoiceTitle', 'Openstaande factuur')}
+                </AlertTitle>
+                <AlertDescription>
+                  {t(
+                    'manager.subscription.unpaidInvoiceDescription',
+                    'Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.',
+                  )}
+                </AlertDescription>
+              </Alert>
+            )}
               </div>
             )}
           </CardContent>
