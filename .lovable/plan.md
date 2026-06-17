@@ -1,227 +1,150 @@
-# Sprint 3.5 — "Pay-on-API-completion" billing model
 
-Doel: de 7-dagen trial vervalt. Klanten zitten zo lang ze willen gratis in `onboarding_free`. Zodra de Chiron-credentials zijn gevalideerd (volledige testbatch geslaagd) wordt de status automatisch `active_paid_subscription`, wordt het abonnement geactiveerd in Stripe en wordt de eerste factuur gegenereerd.
+# Audit: Onboarding, activatie & subscription lifecycle
 
----
+Onderzochte bestanden: `useLifecycleState`, `useSubscription`, `OnboardingActivationBanner`, `ActivationSuccessModal`, `ManagerDashboardLayout`, `SettingsTab`, `SubscriptionTab`, `CancelSubscriptionWizard`, `GrantSubscriptionDialog`, `CompaniesTab`, alle `nl/en/fr.json` locales, marketing-pages, email-templates en Sprint 3.5-migratie.
 
-## 1. Lifecycle state machine
-
-Nieuwe `enum company_lifecycle_state` op `companies.lifecycle_state` (vervangt informele afleidingen uit `subscription_status` + `manual_status` + `onboarding_step`):
-
-```text
-        ┌─────────────────────────┐
-        │   onboarding_free       │ ← initial na registratie (geen einddatum)
-        └───────────┬─────────────┘
-                    │  manager start eerste step
-                    ▼
-        ┌─────────────────────────┐
-        │ onboarding_in_progress  │ ← bedrijf+vloot+plan ingevuld
-        └───────────┬─────────────┘
-                    │ navigeert naar API-step
-                    ▼
-        ┌─────────────────────────┐
-        │  api_not_configured     │ ← credentials nog niet ingevoerd
-        └───────────┬─────────────┘
-                    │ credentials ingevoerd + chiron-test-batch start
-                    ▼
-        ┌─────────────────────────┐
-        │  api_validating         │ ← testbatch loopt
-        └───────────┬─────────────┘
-        ┌───────────┴──────────────┐
-        ▼ (alle 10 OK)             ▼ (fout)
-┌──────────────────┐      ┌──────────────────┐
-│ api_configured   │──┐   │ api_not_configured│ (terug)
-└──────────────────┘  │   └──────────────────┘
-                      │ atomisch in zelfde transactie
-                      ▼
-        ┌─────────────────────────┐
-        │ active_paid_subscription│ ← trigger: invoice + Stripe sub
-        └───┬────────────┬────────┘
-            │            │
-            ▼            ▼
-       ┌──────┐     ┌──────────┐
-       │paused│     │cancelled │
-       └──────┘     └──────────┘
-```
-
-Terminale states: `cancelled` (def. dood), `paused` (auto-resume). Vanuit `active_paid_subscription` kan API tijdelijk stuk gaan — dat heeft géén invloed op de lifecycle (status blijft `active_paid_subscription`, maar `api_health = 'broken'` als aparte indicator zodat we geen revenue stoppen door een tijdelijke MOW-storing).
-
-## 2. Activation trigger ("revenue moment")
-
-Eén enkele server-side bron van waarheid: RPC `activate_paid_subscription(company_id)`. Hij wordt **enkel** aangeroepen door de bestaande `chiron-test-batch` edge function nadat de batch met succes is voltooid (alle 10 testritten http 200 + geen `error_codes`).
-
-Volgorde binnen `activate_paid_subscription` (idempotent, één SQL-transactie):
-
-1. Guard: huidige `lifecycle_state` ∈ {`api_configured`, `api_not_configured`, `api_validating`, `onboarding_in_progress`, `onboarding_free`}. Anders → no-op.
-2. Guard: `companies.billing_plan_name`, `billing_vehicle_count`, `billing_cycle` en `company_billing_details` (BTW, adres, contact) zijn ingevuld. Anders → blokkeer en zet `billing_blocker_reason`.
-3. Guard: `exploitatievergunning_nummer` aanwezig (al verplicht voor Chiron START).
-4. Zet `lifecycle_state = 'active_paid_subscription'`, `billing_activated_at = now()`, `current_period_end = now() + interval (cycle)`.
-5. Insert in `subscription_activations` (audit, één rij per activatie).
-6. Schedule `pg_notify('billing.activate', company_id)` → edge function `billing-activate` pickt op, maakt Stripe customer/subscription + eerste invoice (zie §3).
-7. Schrijf welkom-event in `ux_events` en queue `subscription_activated` email.
-
-"API-setup voltooid" = **testbatch_status = 'completed' AND failures = 0 AND environment = 'production'**. Test-omgeving telt nooit als activatie.
-
-Foutpaden:
-- Batch faalt (≥1 error) → `lifecycle_state = 'api_not_configured'`, `billing_activated_at` blijft null, geen factuur.
-- Partial failure tijdens batch → afgevangen door bestaande `chiron-test-batch` retry; pas RPC bij volledige success.
-- Manager wijzigt credentials nadien → `lifecycle_state` blijft `active_paid_subscription`, maar als nieuwe testbatch faalt → `api_health = 'broken'` + proactive intervention (Sprint 3 mechanisme), géén automatische downgrade.
-
-## 3. Billing & invoicing
-
-Nieuwe edge function `billing-activate` (`verify_jwt = false`, triggered via DB webhook/notify):
-
-1. Lees company + billing details + selected plan (uit `pricing_plans` op basis van `manual_vehicle_count` / `billing_vehicle_count`).
-2. `stripe.customers.search({email})` → reuse of create. Adres + BTW vanuit `company_billing_details`.
-3. `stripe.subscriptions.create({ customer, items:[{price: plan.stripe_price_id}], collection_method:'charge_automatically' OF 'send_invoice' afhankelijk van of er PaymentMethod is, billing_cycle_anchor=now, proration_behavior='none', metadata:{company_id, activation_source:'api_completion'} })`.
-4. Sla `stripe_customer_id`, `stripe_subscription_id`, `current_period_end` op in `companies`.
-5. Eerste factuur: Stripe genereert die automatisch bij subscription create. We trekken hem op via webhook `invoice.created` en mirroren in `manual_invoices` (bestaande tabel) voor de UI.
-
-Factuurinhoud (verplichte velden, al beschikbaar in `company_billing_details`): bedrijfsnaam, BTW-nr, KBO, adres, contact, planregel ("APEX Tracker — X voertuigen, maandelijks/jaarlijks"), bedrag excl. + BTW + totaal, factuurdatum = `billing_activated_at`, vervaldatum +14 dagen, betalingslink.
-
-Retries / failed payments:
-- Stripe Smart Retries actief (3 pogingen over 21 dagen) — al default.
-- Bij `invoice.payment_failed` webhook: zet `payment_status='past_due'` (aparte kolom, NIET `lifecycle_state`), banner in dashboard "Betaling mislukt — werk je betaalmethode bij".
-- Na finale failure (`subscription.deleted` of `unpaid` na 21 dagen): `lifecycle_state = 'paused'` (read-only modus, ritten zichtbaar maar START geblokkeerd in `chiron-proxy` zoals exploitatievergunning-gate). Reactivate via portal / nieuwe PM.
-
-## 4. UX flow
-
-Onboarding wizard wordt herontworpen rond één duidelijk doel: **"Connecteer met Chiron om te starten"**. Geen tijdsdruk meer, wel waarde-druk.
-
-Schermen / states:
-- **Dashboard banner** (top, dismissible per sessie maar persistent in DB):
-  - `onboarding_free` / `onboarding_in_progress`: gele banner "Je gebruikt APEX Tracker gratis. Voltooi de API-koppeling om ritten naar Chiron te sturen en je abonnement te activeren." + CTA "API koppelen".
-  - `api_not_configured` (op API-step zelf): blauwe progress card met 4-checks (KBO ✓, Credentials ☐, Testbatch ☐, Activatie ☐).
-  - `api_validating`: spinner card "Testbatch loopt… (X/10 ritten)" — live updates via realtime op `chiron_test_rides`.
-  - `active_paid_subscription` (eerste 24u na transitie): groene success-modal one-shot "🎉 Je bent live! Eerste factuur (€XX) is verstuurd naar billing@…" + "Bekijk factuur" knop. Daarna verdwijnt het.
-- **Onboarding progress indicator** (sidebar): 5 stappen Bedrijf → Vloot → Plan → Billing-gegevens → **API-koppeling (= activatie)**. Stap 5 is duidelijk gemarkeerd als "Activatie".
-- **Subscription tab**:
-  - In `onboarding_*` states: "Geen actief abonnement. Activeer door API te koppelen." + plan-preview (wat je gaat betalen). Géén "Trial eindigt over X dagen" meer.
-  - In `active_paid_subscription`: normale weergave + facturen.
-- **Driver app**: in onboarding-states wordt START-knop al geblokkeerd door bestaande exploitatie-gate; we voegen een tweede gate toe: `lifecycle_state` moet `active_paid_subscription` zijn (of testbatch loopt). Boodschap: "Bedrijf moet eerst Chiron-koppeling activeren."
-
-Verwijderen: alle `trial*` i18n-strings, "7 dagen gratis" badges op landing/onboarding/CTA's, `trialEnd`/`isTrialing` velden in `useSubscription` (vervangen door `lifecycleState`).
-
-## 5. Edge cases
-
-| Case | Behandeling |
-|---|---|
-| User verlaat tijdens onboarding | Status blijft `onboarding_in_progress`. Reminder-mails dag 3 / 7 / 14 / 30 (uitbreiding `send-onboarding-reminders`). Geen verlies. |
-| API gedeeltelijk werkt (8/10 OK) | `api_not_configured`, foutlijst getoond per ritnummer, "Probeer opnieuw" knop herstart batch. |
-| API later stuk (na activatie) | `api_health='broken'`, proactive intervention high severity, géén billing-impact. |
-| User probeert "downgraden" voor activatie | Niet mogelijk: subscription-acties zijn enkel zichtbaar in `active_paid_subscription`. Wel "Plan wijzigen" beschikbaar in onboarding (past `billing_vehicle_count` aan). |
-| Dubbele testbatch / dubbele activatie call | `activate_paid_subscription` is idempotent: guard #1 weigert als al `active_paid_subscription`. Bovendien unique constraint op `subscription_activations(company_id) WHERE lifecycle_state='active_paid_subscription'`. |
-| Manager wijzigt KBO/credentials na activatie | Nieuwe testbatch verplicht; succes = `api_health='ok'`, geen 2e factuur. |
-| Stripe customer bestaat al (vorige poging) | Reuse via email-lookup; metadata.company_id check voorkomt mismatch. |
-| Geen `company_billing_details` ingevuld | Activatie geblokkeerd, banner "Vul billing-gegevens in om te activeren" → forceert step 4 vóór step 5. |
-| Internal company (`is_internal=true`) | `activate_paid_subscription` skipt Stripe-call, zet enkel state. Geen factuur. |
-| Admin-grant subscription | Bypass: admin RPC zet rechtstreeks `lifecycle_state='active_paid_subscription'` + `subscription_source='manual'`. |
-
-## 6. Retentie & funnel-analytics
-
-Nudges (bouwen op Sprint 3 infrastructuur):
-- Dag 1 na registratie: in-app tooltip "Volgende stap: API-credentials" als `lifecycle_state='onboarding_in_progress'` ≥ 24u.
-- Dag 3 / 7 / 14: email reminder met directe deep-link naar API-step. Inhoud verschilt per stap (Bedrijf nog niet ingevuld → ander script dan API ontbreekt).
-- Proactive intervention (Sprint 3): `onboarding_idle` trigger drempel verlaagd naar 24u (was 48u).
-- In-app contextual help (`HelpHint`) op elk credential-veld: waar vind ik client_id, hoe vraag ik MOW productie aan, etc.
-- "Hulp nodig?" CTA op API-step → boekt 15-min support-call (CalCom embed of `support_ticket` insert).
-
-Funnel events in `ux_events`:
-```
-registration_completed
-onboarding_step_completed { step: 1|2|3|4 }
-billing_details_completed
-api_credentials_submitted { environment }
-api_testbatch_started
-api_testbatch_succeeded
-api_testbatch_failed { error_codes }
-subscription_activated { plan, vehicles, cycle }
-first_invoice_paid
-```
-Admin "Activation Funnel" view: counts + dropoff per stap, gemiddelde tijd registratie → activatie.
-
-## 7. Technische implementatie
-
-### 7.1 Database
-```sql
-CREATE TYPE public.company_lifecycle_state AS ENUM (
-  'onboarding_free','onboarding_in_progress','api_not_configured',
-  'api_validating','api_configured','active_paid_subscription',
-  'paused','cancelled'
-);
-ALTER TABLE public.companies
-  ADD COLUMN lifecycle_state public.company_lifecycle_state NOT NULL DEFAULT 'onboarding_free',
-  ADD COLUMN api_health text NOT NULL DEFAULT 'unknown' CHECK (api_health IN ('unknown','ok','broken')),
-  ADD COLUMN payment_status text,                 -- ok | past_due | failed
-  ADD COLUMN billing_blocker_reason text,
-  ADD COLUMN activation_attempted_at timestamptz;
-
-CREATE TABLE public.subscription_activations (
-  id uuid PK,
-  company_id uuid REFERENCES companies NOT NULL,
-  activated_at timestamptz DEFAULT now(),
-  plan_name text, vehicle_count int, cycle text, amount_eur numeric,
-  stripe_subscription_id text, stripe_invoice_id text,
-  source text CHECK (source IN ('api_completion','admin_grant','manual'))
-);
--- + GRANT + RLS (admins read, service_role all)
-CREATE UNIQUE INDEX one_active_activation
-  ON subscription_activations(company_id)
-  WHERE source='api_completion';
-```
-
-Backfill: `lifecycle_state` afleiden uit huidige (`onboarding_completed_at`, `subscription_status`, `manual_status`) — eenmalig in dezelfde migratie.
-
-### 7.2 RPC's
-- `activate_paid_subscription(company_id)` SECURITY DEFINER — single source of truth.
-- `transition_lifecycle(company_id, new_state, reason)` — interne helper met guard-tabel.
-
-### 7.3 Edge functions (nieuw / aangepast)
-- `chiron-test-batch` (bestaand): bij volledig succes en `environment='production'` → call `activate_paid_subscription`.
-- `billing-activate` (nieuw): luistert op Postgres NOTIFY of via `pg_net` direct in RPC; doet Stripe-werk.
-- `stripe-webhook` (nieuw, indien nog niet bestaand): handelt `invoice.payment_succeeded`, `invoice.payment_failed`, `customer.subscription.deleted`. Verify_jwt = false, signature check verplicht.
-
-### 7.4 Frontend
-- `useSubscription`: vervang `isTrialing/trialEnd` door `lifecycleState` en `apiHealth`. Backward-compat layer (1 sprint): `isTrialing = lifecycleState.startsWith('onboarding')` zodat oude consumers niet breken; daarna verwijderen.
-- Nieuw `useLifecycleState(companyId)` met realtime channel zodat de transitie naar `active_paid_subscription` instant in alle tabs zichtbaar is.
-- Verwijder/vervang i18n keys: `trial*` → `onboarding*` / `activation*` in nl/en/fr.
-- Nieuwe component `<ActivationSuccessModal />` (one-shot, gemarkeerd via `ux_events`).
-- Verwijder "7 dagen" + "trial" copy uit landing, pricing-sectie, hero-CTA's.
-
-### 7.5 State-machine guard (server-side)
-Validatie van toegestane transities in één tabel (`lifecycle_transitions(from, to, allowed bool)`) zodat client nooit een ongeldig state-pad kan triggeren — alle writes lopen via `transition_lifecycle`.
-
-### 7.6 Migratiestrategie (rollout)
-1. Migratie + backfill (nieuw kolom, alle bestaande klanten krijgen `active_paid_subscription` of `onboarding_*` afhankelijk van historiek).
-2. Edge functions deployen, webhook URL in Stripe configureren.
-3. UI uitrollen (banners + verwijderen trial-copy).
-4. Feature-flag `ACTIVATION_VIA_API=true` zodat nieuwe registraties direct het nieuwe pad volgen; bestaande betalende klanten ongemoeid.
-5. Na 14 dagen: trial-i18n-keys en `isTrialing` veld definitief verwijderen.
+Principe waaraan alles getoetst is: **"A user should never need to guess their subscription state."**
 
 ---
 
-## Niet in scope (later)
-- Prepaid credits / pay-as-you-go.
-- Multi-currency.
-- Marketplace tax compliance (Stripe Tax) — toevoegen wanneer EU buiten BE.
-- A/B test "activate na 1 ride" vs "activate na testbatch".
+## A. Critical Confusion Issues (P0)
 
-## Deliverables overzicht
-- 1 migratie (enum, kolommen, tabel, RPC's, backfill, RLS, GRANTs).
-- 2 edge functions (`billing-activate`, `stripe-webhook`).
-- 1 update aan `chiron-test-batch` (hook naar activate RPC).
-- ~10 frontend files (banners, hook refactor, modal, i18n purge, sidebar progress).
-- Update aan `send-onboarding-reminders` schedule (dag 3/7/14/30 in plaats van dag 5 fixed).
+### A1. Twee gescheiden "source of truth" voor billing-status
+`useSubscription` leest `companies.status` + `subscriptions`-tabel. `useLifecycleState` leest `companies.lifecycle_state` via RPC. Ze kunnen tegelijk:
+- lifecycle = `api_configured` (= nog niet betalend) **én** `subscriptions.status='active'` (oud rij blijven hangen)
+- lifecycle = `active_paid_subscription` **én** `useSubscription.subscribed = false` (subscriptions-rij niet sync)
 
-## Volgorde van implementatie (Sprint 3.5 ≈ 1 build-cyclus)
-1. DB-migratie + backfill + RPC's.
-2. `chiron-test-batch` hook + `billing-activate` edge function + Stripe webhook.
-3. `useSubscription` refactor + realtime + nieuwe banners.
-4. i18n purge + landing/onboarding copy.
-5. Reminders + funnel events + admin Activation Funnel widget.
+Gevolg: SettingsTab kan "Onboarding actief / Gratis"-blok tonen terwijl de banner zegt "Je bent live!". 
+**Fix:** `useSubscription` herschrijven als afgeleide van `useLifecycleState` (single source of truth). `subscribed = lifecycleState === 'active_paid_subscription' || isInternal`. Verwijder `companies.status`/`subscription_status` als billing-bron — alleen Admin-grant gebruikt het.
 
-Goedkeuring nodig op:
-- (a) Activatie pas bij **productie-testbatch** (niet test-env). ✓ aannemen tenzij anders.
-- (b) Paused = read-only voor betalend-stuk, ritten blijven zichtbaar.
-- (c) Geen creditcard vereist bij registratie (cf. huidig).
-- (d) `billing_cycle` keuze + billing-details verplicht vóór activatie kan slagen (forceert step 4).
+### A2. Marketing- en blog-pages beloven nog "7 dagen gratis"
+Locale-keys nog actief:
+- `nl.json` regel 2219 `"trial": "7 dagen gratis • Geen creditcard nodig"`
+- regel 2425 `"7 dagen gratis uitproberen"`, 2496 `"Probeer APEX Tracker 7 dagen gratis"`
+- regel 189 `"Start uw gratis proefperiode"`, 324, 479, 806, 1905, 2313
+- meerdere `ChironKoppelingPage`, `TaxibedrijvenPage`, `ApiIntegratiePage`, `BlogIndex`, `ComplianceVlaanderenArticle`, `ArticleCTA` linken naar deze keys.
+
+Een prospect klikt "Probeer gratis 7 dagen", registreert, en ziet vervolgens overal "Geen tijdslimiet — activeer wanneer je klaar bent". Direct vertrouwensverlies.
+**Fix:** alle "7 dagen / proefperiode / trial / gratis uitproberen" copy vervangen door één consistent verhaal: *"Gratis tot je live gaat — je betaalt pas wanneer je Chiron-koppeling werkt."* Audit van EN + FR identiek uitvoeren.
+
+### A3. SettingsTab toont nog `isTrialing`-blok dat semantisch onmogelijk is
+`SettingsTab.tsx` regels 43, 222–264: rendert volledig `manager.settings.trialActive / trialBadge / trialEnds / trialEndsOn / addPaymentMethod`-tak, maar `useSubscription.isTrialing` is sinds Sprint 3.5 hard `false`. Tegelijk staan de NL-strings (regel 1713–1779) nog met inhoud "Onboarding actief / Gratis / Activatie volgt na API-koppeling" alsof het wél getoond wordt. Dode code + misleidende key-naamgeving die later weer per ongeluk wordt ingeschakeld.
+**Fix:** dode `isTrialing`-tak weg, `manager.settings.trial*` keys hernoemen naar `manager.settings.onboarding*`, blok aansturen op `useLifecycleState.lifecycleState !== 'active_paid_subscription'`.
+
+### A4. Activatie-moment is impliciet — geen "you will be charged now"-bevestiging
+Trigger `trg_auto_activate_on_production` activeert het abonnement zodra de productie-credentials worden opgeslagen én de testfase oké is. De gebruiker drukt "Opslaan" en wordt zonder verdere klik betalende klant. `ActivationSuccessModal` verschijnt *achteraf*. Dat is een hard juridisch + UX-probleem.
+**Fix:** een verplichte `ActivationConfirmDialog` voor het opslaan van productie-credentials:
+- toont gekozen plan + cycle + bedrag excl/incl BTW
+- toont eerste-facturatiedatum (= vandaag)
+- expliciete knop *"Activeer abonnement en start facturatie"*
+- annuleren = creds worden niet opgeslagen.
+Pas na confirm gaat het naar de trigger. SuccessModal blijft daarna staan als bevestiging.
+
+### A5. Banner-CTA navigeert naar URL die ManagerDashboardLayout niet leest
+`OnboardingActivationBanner` doet `navigate('/manager?tab=api')` (en `?tab=settings`), maar `ManagerDashboardLayout` beheert `activeView` puur in local state — query param wordt nergens uitgelezen. Klik op "API koppelen" / "Hervatten" / "Gegevens invullen" / "Activeren" doet visueel niets als je al op `/manager` zit. Killer want dit zijn precies de CTA's die conversie naar betalend moeten drijven.
+**Fix:** ofwel banner via render-prop `onNavigate(view)` (zoals ActivationSuccessModal al doet via `setActiveView`), ofwel `ManagerDashboardLayout` een `useSearchParams`-sync toevoegen die `activeView` initialiseert en bijwerkt.
+
+### A6. `paused` en `cancelled` zijn niet zichtbaar in `useSubscription`
+Een gepauzeerd of opgezegd account toont in SettingsTab nog altijd `subscribed=true` met "Abonnement actief"-badge (omdat `subscriptions.status='active'` blijft). Banner zegt tegelijk "Abonnement gepauzeerd". Directe tegenstrijdigheid.
+**Fix:** zie A1 — afleiden uit `lifecycle_state`; voor `paused`/`cancelled` aparte badge ("Gepauzeerd tot dd/mm" / "Opgezegd — toegang tot dd/mm").
+
+### A7. `billing-trial-ended` email-template nog in registry
+`supabase/functions/_shared/transactional-email-templates/billing-trial-ended.tsx` bestaat en is geregistreerd. Als billing-cron deze ooit nog triggert, krijgt een klant "Je proefperiode is afgelopen" terwijl er geen proefperiode meer is.
+**Fix:** template + registry-entry + cron-call verwijderen of vervangen door `activation-success` / `activation-blocked` templates.
+
+---
+
+## B. Copywriting fixes
+
+| Locatie | Huidige tekst | Probleem | Voorgestelde tekst |
+|---|---|---|---|
+| Banner — onboarding_free / in_progress / api_not_configured | "Je gebruikt APEX Tracker gratis" + "Je abonnement wordt pas geactiveerd én gefactureerd wanneer de koppeling werkt — geen tijdslimiet, geen verrassingen." | Goed verhaal maar "gratis" zonder context kan suggereren freemium-forever. | "**Gratis tot je live gaat** — APEX Tracker is volledig gratis tijdens setup. Zodra je Chiron-koppeling werkt, start je abonnement en wordt je eerste factuur aangemaakt. Annuleer kosteloos vóór activatie." |
+| Banner — api_configured | "Bijna klaar — activeer productie" + knop "Activeren" | "Activeren" suggereert UI-actie, maar opslaan van prod-creds = facturatie-start. Geen prijsindicatie. | Titel: "Klaar om live te gaan?" Body: "Je testfase is geslaagd. Bij het opslaan van je productie-credentials wordt je abonnement automatisch geactiveerd en wordt €X,XX/maand gefactureerd vanaf vandaag." Knop: "Naar productie-koppeling" |
+| Banner — api_validating | "We sturen 10 testritten naar Chiron. Zodra alle 10 slagen wordt je abonnement automatisch geactiveerd." | "Automatisch geactiveerd" lijkt te suggereren: testfase = facturatie. Niet waar (testfase ≠ activatie; pas prod-creds). | "We sturen 10 testritten naar Chiron. Zodra alle 10 slagen kun je je productie-credentials opslaan — pas dan start je abonnement." |
+| ActivationSuccessModal | "Je bent live! 🚀 … je abonnement loopt vanaf nu" | OK, maar mist concrete betaalinfo. | Voeg toe: "Eerste factuur: €X,XX excl. BTW — verstuurd naar billing@…" en "Volgende factuur: dd/mm/jjjj". |
+| SettingsTab badge | `trialActive` / `trialBadge: "Gratis"` | Key heet "trial" terwijl er geen trial meer is. | Hernoem keys; label: "Gratis onboarding — nog niet gefactureerd". |
+| Landing/marketing | "7 dagen gratis", "Geen creditcard nodig", "Gratis proefperiode" (15+ plekken) | Contradicts model + creditcard nooit gevraagd. | "Gratis tijdens setup — je betaalt pas zodra je Chiron-koppeling live is." (één key, hergebruikt). |
+| Onboarding-FAQ NL regel 649 | "Je gebruikt APEX Tracker volledig gratis tijdens de onboarding — zonder tijdslimiet…" | Inhoud klopt, maar woord "onboarding" ≠ wat gebruiker leest in dashboard ("setup"). | Terminologie hard fixeren op één woord: **setup** (mens-leesbaar) of **onboarding** — kies één, gebruik overal. Voorkeur: "setup" in copy, "onboarding" als interne state. |
+| Cancellation wizard (pause copy) | "Pauzeren 1/2/3 maanden" | Onduidelijk of facturatie pauzeert of toegang. | "Pauzeer facturatie + toegang: je betaalt 0 tijdens de pauze, je data blijft bewaard, je kan op elk moment hervatten." |
+| AdminFullOnboardingDialog | (vermoedelijk nog "Trial 7 dagen") | Admins maken handmatig accounts; copy moet matchen. | "Account aangemaakt in `onboarding_free`. Activatie gebeurt zodra de klant productie-API-credentials opslaat." |
+
+Audit-actie: dezelfde mapping toepassen op `en.json` en `fr.json` met identieke termen (`free during setup` / `gratuit pendant la configuration`).
+
+---
+
+## C. State logic issues
+
+### C1. Te veel "pre-paid" states met onduidelijk onderscheid
+`onboarding_free`, `onboarding_in_progress`, `api_not_configured` representeren alle drie "klant is nog gratis". Banner toont voor alle drie dezelfde copy → de drie states voegen niets toe voor gebruiker, en risico op DB-discrepanties (welke wordt wanneer gezet?).
+**Fix:** consolideer naar 2 pre-paid states:
+- `onboarding` (alles vóór succesvolle testfase)
+- `ready_to_activate` (testfase OK, productie-creds nog niet opgeslagen)
+
+### C2. `api_health = 'broken'` overlapt met lifecycle
+Een `active_paid_subscription` met `api_health='broken'` is mogelijk maar wordt niet als aparte UX-status getoond. Gebruiker denkt "alles loopt" terwijl ritten falen.
+**Fix:** als `isActive && apiHealth='broken'` → dedicated rode banner *"Je abonnement is actief, maar je Chiron-koppeling werkt niet meer. Ritten worden NIET geregistreerd bij MOW."* + knop "Herstel koppeling". Apart van OnboardingActivationBanner.
+
+### C3. `payment_status` ('past_due'/'failed') wordt nergens in UI getoond
+Veld bestaat in `companies` en in `useLifecycleState`-snapshot, maar geen enkele banner of badge gebruikt het. Klant met mislukte SEPA krijgt geen signaal.
+**Fix:** wanneer `paymentStatus !== 'ok'`: rode banner met factuur-link + retry-CTA, en blokkeer cancel-flow tot bijbetaald.
+
+### C4. SuccessModal triggert ook na admin-grant
+`ActivationSuccessModal` luistert op `billingActivatedAt` veranderingen via realtime. Als een admin via `GrantSubscriptionDialog` een internal account upgrade, kan de modal bij die manager onverwacht poppen.
+**Fix:** modal alleen tonen als `activation_source === 'api_completion'` (toevoegen aan `subscription_activations`-rij + RPC-output).
+
+### C5. Geen idempotency-guard zichtbaar voor dubbele activaties
+RPC `activate_paid_subscription` is volgens commentaar idempotent, maar geen unique-index op `subscription_activations(company_id) WHERE active`. Trigger kan bij snel achter elkaar opslaan van creds twee rijen + twee facturen genereren.
+**Fix:** verifieer + voeg `UNIQUE (company_id) WHERE status='active'` toe (partial unique). Log + reject duplicates.
+
+### C6. Admin-screens gebruiken nog `subscription_status='trialing'`
+`GrantSubscriptionDialog` regel 168 en `CompaniesTab` regel 692 filteren/tonen status `trialing` — die waarde wordt sinds Sprint 3.5 nooit meer gezet, dus admins zien NULL of "active" zonder context van lifecycle.
+**Fix:** in admin-tabellen kolom *"Lifecycle"* tonen met enum-badge i.p.v. `subscription_status`, en filter op `lifecycle_state`.
+
+---
+
+## D. UX improvements
+
+### D1. "Activation Progress Bar" altijd zichtbaar tijdens onboarding
+Vervang/aanvul banner met een vaste 4-stappen progress in dashboard-header zolang `!isActive`:
+```
+Bedrijf ✓ → Vloot ✓ → Facturatie ◯ → API & Activatie ◯
+```
+Klikbaar, voltooide stappen groen, huidige stap met "Volgende stap"-CTA. Geeft op elk scherm context.
+
+### D2. Persistente status-badge in header
+Naast `Demo Account`-badge altijd een lifecycle-badge tonen:
+- `Gratis – setup` (grijs)
+- `Klaar voor activatie` (geel)
+- `Actief – betalend` (groen)
+- `Gepauzeerd` (oranje) / `Opgezegd` (rood)
+Met tooltip: "Volgende factuur dd/mm/jjjj, €X,XX excl. BTW".
+
+### D3. Pre-activation confirm dialog (zie A4)
+Verplichte modal vóór save van productie-creds met expliciete prijs + datum + checkbox "Ik begrijp dat mijn abonnement nu start en gefactureerd wordt".
+
+### D4. Invoice-CTA in SuccessModal moet daadwerkelijk de factuur openen
+Modal heeft knop "Bekijk factuur" → gaat naar `settings`-view. Beter: deep-link naar nieuw `?tab=settings&invoice=:id` met factuur direct open in dialog.
+
+### D5. Onboarding-Help in tooltip op elke status
+`HelpHint` (Sprint 3) toepassen op alle status-badges en banners zodat "?" → kort uitleg + link naar docs.
+
+### D6. Email-flow herzien
+Vervang `billing-trial-ended` door:
+- `setup-stuck-7d` (zachte nudge, géén deadline)
+- `activation-success` (factuur in bijlage)
+- `activation-blocked` (testfase faalt 3× → support contact)
+
+### D7. URL-state voor manager dashboard
+`activeView` syncen met `?tab=` query param (zie A5). Maakt deep-links uit emails/admin-support mogelijk en lost de stille CTA-bug op.
+
+---
+
+## Implementatie-volgorde (voorgesteld)
+
+1. **P0-blok (1 sprint)**: A1, A3, A5, A7 + C6 + B-copywriting purge (NL/EN/FR) — terminologie en source-of-truth gelijktrekken.
+2. **A4 + D3** (pre-activation confirm) — kritisch voor billing-vertrouwen.
+3. **C1, C2, C3** — state-model schoonmaken en `api_health`/`payment_status` zichtbaar maken.
+4. **D1, D2** — progress bar + permanente badge.
+5. **D6** — email-templates aligneren.
+
+Geen code-wijzigingen gemaakt. Wacht op goedkeuring vóór implementatie. Wil je dat ik dit als **Sprint 3.6 (Lifecycle clarity)** in één blok uitvoer, of liever opgesplitst (eerst alleen P0)?
