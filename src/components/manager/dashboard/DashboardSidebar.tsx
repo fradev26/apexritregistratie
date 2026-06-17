@@ -81,10 +81,11 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border p-4">
-        <Button 
-          variant="ghost" 
-          onClick={onLogout} 
+      <SidebarFooter className="border-t border-border p-4 space-y-1">
+        <FeedbackButton variant="sidebar" />
+        <Button
+          variant="ghost"
+          onClick={onLogout}
           className="w-full justify-start gap-2"
         >
           <LogOut className="h-4 w-4" />
