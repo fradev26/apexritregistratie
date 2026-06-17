@@ -36,8 +36,13 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
+const toastSuccess = vi.fn();
+const toastError = vi.fn();
 vi.mock('sonner', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: {
+    success: (...args: unknown[]) => toastSuccess(...args),
+    error: (...args: unknown[]) => toastError(...args),
+  },
 }));
 
 // --- Helpers -------------------------------------------------------------
