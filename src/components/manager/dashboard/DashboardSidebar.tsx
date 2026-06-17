@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import apexLogo from '@/assets/apex-logo.png';
+import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 
 interface DashboardSidebarProps {
   activeView: string;
