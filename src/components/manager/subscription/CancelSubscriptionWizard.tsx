@@ -293,8 +293,19 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
               ? t('manager.cancelWizard.step4Title', 'Definitief annuleren?')
               : t('manager.cancelWizard.title', 'Abonnement annuleren')}
           </DialogTitle>
-          <DialogDescription>
-            {t('manager.cancelWizard.stepLabel', 'Stap {{current}} van 4', { current: step })}
+          <DialogDescription className="flex items-center gap-2">
+            <span>{t('manager.cancelWizard.stepLabel', 'Stap {{current}} van 4', { current: step })}</span>
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {[1, 2, 3, 4].map((n) => (
+                <span
+                  key={n}
+                  className={cn(
+                    'h-1.5 w-6 rounded-full transition-colors',
+                    n <= step ? 'bg-primary' : 'bg-muted',
+                  )}
+                />
+              ))}
+            </span>
           </DialogDescription>
         </DialogHeader>
 
