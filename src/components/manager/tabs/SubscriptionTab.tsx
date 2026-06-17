@@ -11,6 +11,9 @@ import {
   Check,
   Pencil,
   XCircle,
+  PauseCircle,
+  Play,
+  AlertTriangle,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -29,6 +32,7 @@ import { BillingDetailsDialog } from '@/components/manager/billing/BillingDetail
 import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { TIER_LIST, YEARLY_DISCOUNT as CONFIG_YEARLY_DISCOUNT } from '@/config/pricing';
 import { CancelSubscriptionWizard } from '@/components/manager/subscription/CancelSubscriptionWizard';
+import { useLifecycleState } from '@/hooks/useLifecycleState';
 
 interface OnboardingStep {
   id: number;
@@ -104,6 +108,34 @@ export function SubscriptionTab({
     isInternal,
     checkSubscription,
   } = useSubscription(companyId);
+
+  const lifecycle = useLifecycleState(isDevMode ? null : companyId);
+  const isPaused = lifecycle.userFacingState === 'paused';
+  const isCancelled = lifecycle.userFacingState === 'cancelled';
+  const hasUnpaidInvoice =
+    lifecycle.paymentStatus === 'past_due' || lifecycle.paymentStatus === 'failed';
+
+  const [resuming, setResuming] = useState(false);
+  const handleResume = async () => {
+    setResuming(true);
+    const { data, error } = await supabase.rpc('resume_my_subscription', { _company_id: companyId });
+    setResuming(false);
+    const result = data as { ok: boolean; reason?: string } | null;
+    if (error || !result?.ok) {
+      toast.error(
+        t('manager.subscription.resumeFailed', 'Hervatten mislukt: {{reason}}', {
+          reason: result?.reason ?? error?.message ?? '',
+        }),
+      );
+      return;
+    }
+    toast.success(t('manager.subscription.resumeSuccess', 'Abonnement hervat.'));
+    void lifecycle.refetch();
+    void checkSubscription();
+  };
+
+  const fmtDate = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
 
   useEffect(() => {
     if (isDevMode) return;
@@ -245,6 +277,83 @@ export function SubscriptionTab({
             <CardDescription>{t('manager.subscription.internalDescription')}</CardDescription>
           </CardHeader>
         </Card>
+      ) : isPaused && !isEditingPlan ? (
+        <Card className="border-orange-500/30 bg-orange-500/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <PauseCircle className="h-5 w-5 text-orange-500" />
+              {t('manager.subscription.pausedTitle', 'Abonnement gepauzeerd')}
+              <Badge className="ml-2 bg-orange-500 text-white">
+                {t('manager.subscription.pausedBadge', 'Pauze')}
+              </Badge>
+            </CardTitle>
+            <CardDescription>
+              {t(
+                'manager.subscription.pausedDescription',
+                'Je facturatie staat tijdelijk stil en chauffeurs kunnen geen nieuwe ritten registreren. Je gegevens en instellingen blijven volledig bewaard.',
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {lifecycle.currentPeriodEnd && (
+              <div className="p-3 rounded-lg bg-muted/50 text-sm">
+                <span className="text-muted-foreground">
+                  {t('manager.subscription.pausedUntil', 'Automatisch hervat op')}{' '}
+                </span>
+                <span className="font-semibold">{fmtDate(lifecycle.currentPeriodEnd)}</span>
+              </div>
+            )}
+            {!isAdminPreview && (
+              <Button className="w-full" onClick={handleResume} disabled={resuming}>
+                {resuming ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Play className="h-4 w-4 mr-2" />
+                )}
+                {t('manager.subscription.resumeNow', 'Hervat abonnement nu')}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      ) : isCancelled && !isEditingPlan ? (
+        <Card className="border-destructive/30 bg-destructive/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <XCircle className="h-5 w-5 text-destructive" />
+              {t('manager.subscription.cancelledTitle', 'Abonnement opgezegd')}
+            </CardTitle>
+            <CardDescription>
+              {t(
+                'manager.subscription.cancelledDescription',
+                'Je behoudt toegang tot het einde van de lopende facturatieperiode. Daarna stopt de ritregistratie en bewaren we je gegevens 12 maanden voor compliance-doeleinden.',
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {lifecycle.currentPeriodEnd && (
+              <div className="p-3 rounded-lg bg-muted/50 text-sm">
+                <span className="text-muted-foreground">
+                  {t('manager.subscription.accessUntil', 'Toegang tot')}{' '}
+                </span>
+                <span className="font-semibold">{fmtDate(lifecycle.currentPeriodEnd)}</span>
+              </div>
+            )}
+            {!isAdminPreview && (
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setIsEditingPlan(true);
+                  setSelectedPlanId(null);
+                  setTermsAccepted(false);
+                }}
+              >
+                <Rocket className="h-4 w-4 mr-2" />
+                {t('manager.subscription.reactivate', 'Opnieuw activeren')}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
       ) : subscribed && !isEditingPlan ? (
         <Card className="border-green-500/30 bg-green-500/5">
           <CardHeader>
@@ -312,12 +421,39 @@ export function SubscriptionTab({
                 <Button
                   variant="outline"
                   className="flex-1 text-destructive hover:text-destructive"
-                  onClick={() => setCancelDialogOpen(true)}
+                  onClick={() => {
+                    if (hasUnpaidInvoice) {
+                      toast.error(
+                        t(
+                          'manager.subscription.cancelBlockedUnpaid',
+                          'Je kan niet opzeggen zolang er een openstaande factuur is. Voer eerst de betaling uit.',
+                        ),
+                      );
+                      return;
+                    }
+                    setCancelDialogOpen(true);
+                  }}
+                  disabled={hasUnpaidInvoice}
+                  title={hasUnpaidInvoice ? t('manager.subscription.cancelBlockedUnpaidTooltip', 'Eerst openstaande factuur betalen') : undefined}
                 >
                   <XCircle className="h-4 w-4 mr-2" />
                   {t('manager.subscription.cancelSubscription', 'Abonnement annuleren')}
                 </Button>
               </div>
+            )}
+            {hasUnpaidInvoice && (
+              <Alert variant="destructive" className="mt-3">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>
+                  {t('manager.subscription.unpaidInvoiceTitle', 'Openstaande factuur')}
+                </AlertTitle>
+                <AlertDescription>
+                  {t(
+                    'manager.subscription.unpaidInvoiceDescription',
+                    'Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.',
+                  )}
+                </AlertDescription>
+              </Alert>
             )}
           </CardContent>
         </Card>
