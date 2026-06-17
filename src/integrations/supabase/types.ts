@@ -176,6 +176,70 @@ export type Database = {
         }
         Relationships: []
       }
+      cancellation_reasons: {
+        Row: {
+          accepted_offer_type: string | null
+          cancelled_at: string | null
+          comment: string | null
+          company_id: string
+          contact_consent: boolean
+          created_at: string
+          id: string
+          offer_accepted: boolean
+          offer_shown: string | null
+          reason_code: string
+          user_id: string | null
+        }
+        Insert: {
+          accepted_offer_type?: string | null
+          cancelled_at?: string | null
+          comment?: string | null
+          company_id: string
+          contact_consent?: boolean
+          created_at?: string
+          id?: string
+          offer_accepted?: boolean
+          offer_shown?: string | null
+          reason_code: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_offer_type?: string | null
+          cancelled_at?: string | null
+          comment?: string | null
+          company_id?: string
+          contact_consent?: boolean
+          created_at?: string
+          id?: string
+          offer_accepted?: boolean
+          offer_shown?: string | null
+          reason_code?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cancellation_reasons_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cancellation_reasons_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cancellation_reasons_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
       chat_leads: {
         Row: {
           conversation_summary: string | null
@@ -2510,10 +2574,15 @@ export type Database = {
         }
         Returns: Json
       }
+      apply_retention_offer: {
+        Args: { _company_id: string; _offer_type: string; _payload?: Json }
+        Returns: Json
+      }
       apply_stripe_subscription: {
         Args: { _company_id: string; _patch: Json }
         Returns: undefined
       }
+      auto_resume_expired_pauses: { Args: never; Returns: Json }
       cancel_my_subscription: {
         Args: { _company_id: string; _reason?: string }
         Returns: Json
@@ -2649,6 +2718,10 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      pause_my_subscription: {
+        Args: { _company_id: string; _months: number; _reason?: string }
+        Returns: Json
       }
       public_booking_recent_count: {
         Args: { _ip_hash: string; _slug: string }
