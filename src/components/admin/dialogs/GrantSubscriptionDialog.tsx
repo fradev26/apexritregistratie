@@ -165,7 +165,7 @@ export function GrantSubscriptionDialog({ open, onOpenChange, presetCompanyId }:
   );
 
   const stripeActiveWarning = targetCompany?.stripe_subscription_id &&
-    ["active", "trialing", "past_due"].includes(targetCompany.subscription_status || "");
+    ["active", "past_due"].includes(targetCompany.subscription_status || "");
   const manualActiveWarning = targetCompany?.subscription_source === "manual" && targetCompany?.manual_status === "active";
 
   async function submit() {

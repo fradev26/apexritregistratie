@@ -689,7 +689,7 @@ export function CompaniesTab() {
                             <span className="text-[10px] text-muted-foreground mt-0.5">
                               {company.billing_cycle === 'yearly' ? '/jaar' : '/maand'}
                             </span>
-                            {company.subscription_status && company.subscription_status !== 'active' && company.subscription_status !== 'trialing' && (
+                            {company.subscription_status && company.subscription_status !== 'active' && (
                               <Badge variant="outline" className="mt-1 w-fit text-[10px] text-red-600 border-red-500/30 bg-red-500/5">
                                 {company.subscription_status}
                               </Badge>

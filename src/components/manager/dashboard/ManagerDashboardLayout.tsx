@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
 import { DashboardSidebar } from './DashboardSidebar';
@@ -36,7 +37,30 @@ interface ManagerDashboardLayoutProps {
 
 export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = false }: ManagerDashboardLayoutProps) {
   const { t } = useTranslation();
-  const [activeView, setActiveView] = useState('home');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const VALID_VIEWS = ['home', 'dispatch', 'rides', 'customers', 'drivers', 'vehicles', 'assignments', 'api', 'booking', 'pricing', 'settings'] as const;
+  const initialTab = searchParams.get('tab');
+  const [activeView, setActiveViewState] = useState<string>(
+    initialTab && (VALID_VIEWS as readonly string[]).includes(initialTab) ? initialTab : 'home'
+  );
+
+  // Sync state ↔ URL so deep-links (?tab=api) en banner-CTA's werken vanaf elke route.
+  const setActiveView = (view: string) => {
+    setActiveViewState(view);
+    const next = new URLSearchParams(searchParams);
+    if (view === 'home') next.delete('tab');
+    else next.set('tab', view);
+    setSearchParams(next, { replace: true });
+  };
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab && (VALID_VIEWS as readonly string[]).includes(tab) && tab !== activeView) {
+      setActiveViewState(tab);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   const [companyName, setCompanyName] = useState<string | undefined>();
   const [isInternal, setIsInternal] = useState(false);
   const [hasChironTest, setHasChironTest] = useState(true);
@@ -227,10 +251,13 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             </div>
           )}
 
-          {/* Onboarding → activation banner (Sprint 3.5: replaces 7-day trial messaging) */}
+          {/* Onboarding → activation banner (Sprint 3.5/3.6: vervangt 7-dagen trial messaging) */}
           {companyId && companyId !== 'DEV_MODE' && (
             <div className="px-6 pt-4">
-              <OnboardingActivationBanner companyId={companyId} />
+              <OnboardingActivationBanner
+                companyId={companyId}
+                onNavigate={(view) => setActiveView(view)}
+              />
             </div>
           )}
 

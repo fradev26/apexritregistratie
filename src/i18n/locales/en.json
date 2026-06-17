@@ -186,7 +186,7 @@
     "seoHeadlineSub": "for Belgian taxi companies",
     "subtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, automatic Peppol invoicing and an offline driver app — all in one audit-proof system.",
     "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing via Stripe and an offline driver app. One audit-proof system for Belgian taxi companies.",
-    "ctaPrimary": "Start your free trial",
+    "ctaPrimary": "Start free — pay once you go live",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Every trip automatically to Chiron",
@@ -321,7 +321,7 @@
   },
   "footer": {
     "ctaTitle": "Ready to become compliant?",
-    "registerNow": "Start your trial",
+    "registerNow": "Start free registration",
     "contactUs": "Contact us",
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
@@ -476,7 +476,7 @@
   "billingPeppol": {
     "badge": "Belgian invoicing",
     "title": "Ready for Peppol. Ready for your accountant.",
-    "subtitle": "When choosing a subscription (also during the free trial) we collect your billing details. Stripe handles invoices, VAT validation and automatic billing.",
+    "subtitle": "When choosing a subscription (free until your Chiron connection goes live) we collect your billing details. We generate compliant invoices with VAT validation and Peppol ID — ready for your accountant.",
     "features": {
       "mandatory": "Billing details before checkout",
       "vat": "VAT validation per country (BE / NL / FR / LU…)",
@@ -803,7 +803,7 @@
     },
     "cta": {
       "title": "Ready to get started?",
-      "description": "Register today and get access to both applications. Free trial period available.",
+      "description": "Register today and get access to both applications. Free until you go live — no credit card required.",
       "button": "Start Now Free"
     },
     "phonePlaceholder": {
@@ -1710,10 +1710,10 @@
       "internalAccount": "Internal account",
       "internalBadge": "Unlimited",
       "internalAccountDesc": "Unlimited access — no subscription required.",
-      "trialActive": "Onboarding active",
-      "trialBadge": "Free",
-      "trialEnds": "Free ends",
-      "trialEndsOn": "Complete your Chiron API setup to automatically activate your subscription.",
+      "trialActive": "Free until you go live",
+      "trialBadge": "Onboarding",
+      "trialEnds": "Activation follows API setup",
+      "trialEndsOn": "Complete your Chiron API setup — only then your subscription starts and the first invoice is generated.",
       "addPaymentMethod": "Add payment method",
       "pastDueWarning": "Your last payment failed. Update your payment method to avoid interruption."
     },
@@ -1772,11 +1772,11 @@
       "refreshStatus": "Refresh status",
       "subscriptionActive": "Subscription Active",
       "activeDescription": "Your subscription is active and will be automatically billed via Stripe.",
-      "trialActive": "Free Free Active",
-      "trialInfo": "You are using APEX Tracker for free. As soon as your Chiron API setup works, your subscription is automatically activated and the first invoice is generated.",
-      "trialEnds": "Free ends on",
-      "trialDaysRemaining": "No time limit — activate when you are ready",
-      "trialAutoConvert": "On successful API connection, your first invoice is generated automatically.",
+      "trialActive": "Free until you go live",
+      "trialInfo": "You're using APEX Tracker for free during setup. As soon as your Chiron connection works, your subscription starts automatically and the first invoice is generated.",
+      "trialEnds": "Activation & first invoice once you go live",
+      "trialDaysRemaining": "No time limit — no credit card required",
+      "trialAutoConvert": "When your production connection succeeds, your first invoice is generated automatically.",
       "vehicles": "Vehicles",
       "plan": "Plan",
       "nextBilling": "Next billing",
@@ -1902,7 +1902,7 @@
     "billingDetails": {
       "title": "Billing details",
       "description": "Required for automated invoicing via Stripe.",
-      "requiredBanner": "Billing details are required for automated invoicing, even during your free trial.",
+      "requiredBanner": "Billing details are required so we can automatically generate your first invoice when your Chiron connection goes live.",
       "companyName": "Company name",
       "vatNumber": "VAT number",
       "contactName": "Contact person",
@@ -2215,8 +2215,8 @@
       "learnMore": "Learn About Legislation",
       "contact": "Contact Us",
       "title": "Ready to get started?",
-      "subtitle": "In less than 5 minutes your company will be connected to Chiron. Includes 7 days free trial.",
-      "trial": "7 days free • No credit card required"
+      "subtitle": "In less than 5 minutes your company will be connected to Chiron. Free until your connection goes live — no credit card required.",
+      "trial": "Free until you go live • No credit card required"
     },
     "problem": {
       "title": "Why manual connection is problematic",
@@ -2422,7 +2422,7 @@
     },
     "cta": {
       "title": "Ready to Switch to Digital?",
-      "subtitle": "Start today with APEX Tracker and experience the difference. 7 days free trial.",
+      "subtitle": "Start today with APEX Tracker and experience the difference. Free until your Chiron connection goes live.",
       "startFree": "Get started free",
       "contactUs": "Contact us"
     },
@@ -2493,7 +2493,7 @@
     },
     "cta": {
       "title": "Ready to start with automatic Chiron registration?",
-      "subtitle": "Try APEX Tracker free for 7 days. No payment details required.",
+      "subtitle": "Try APEX Tracker for free. You only pay once your Chiron connection goes live. No payment details required.",
       "sectionTitle": "Ready to get started?",
       "sectionSubtitle": "Discover how APEX Tracker automates your trip registration and makes you compliance-free.",
       "startFree": "Get started free",
