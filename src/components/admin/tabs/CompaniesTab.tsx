@@ -104,6 +104,8 @@ interface Company {
   billing_activated_at: string | null;
   stripe_subscription_id: string | null;
   subscription_status: string | null;
+  /** Sprint 4 — canonieke billing-state (single source of truth). */
+  lifecycle_state: string | null;
   cancel_at_period_end: boolean | null;
   current_period_end: string | null;
   last_stripe_sync_at: string | null;
