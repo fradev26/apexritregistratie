@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatieBanner';
 import { NpsPromptBanner } from '@/components/feedback/NpsPromptBanner';
+import { OnboardingActivationBanner } from './OnboardingActivationBanner';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
@@ -222,6 +223,13 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
                   </Button>
                 </AlertDescription>
               </Alert>
+            </div>
+          )}
+
+          {/* Onboarding → activation banner (Sprint 3.5: replaces 7-day trial messaging) */}
+          {companyId && companyId !== 'DEV_MODE' && (
+            <div className="px-6 pt-4">
+              <OnboardingActivationBanner companyId={companyId} />
             </div>
           )}
 
