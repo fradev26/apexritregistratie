@@ -50,7 +50,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -62,6 +62,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <TabsTrigger value="monitoring" className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Monitoring</span>
+            </TabsTrigger>
+            <TabsTrigger value="voc" className="flex items-center gap-2">
+              <Heart className="h-4 w-4" />
+              <span className="hidden sm:inline">Voice of Customer</span>
             </TabsTrigger>
             <TabsTrigger value="invoices" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
@@ -83,6 +87,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
           <TabsContent value="monitoring">
             <MonitoringTab />
+          </TabsContent>
+
+          <TabsContent value="voc">
+            <VoiceOfCustomerTab />
           </TabsContent>
 
           <TabsContent value="invoices">
