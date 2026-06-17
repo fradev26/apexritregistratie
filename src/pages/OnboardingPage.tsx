@@ -75,7 +75,7 @@ const OnboardingPage = () => {
       {/* SEO Meta Tags - Optimized for "chiron taxi software" */}
       <PageSEO
         title="Chiron-ready taxiplatform met dispatch en Peppol-facturatie | APEX Tracker"
-        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. 7 dagen gratis."
+        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. Gratis onboarding, u betaalt pas zodra uw Chiron-koppeling live gaat."
         canonical="/"
         type="website"
       />
@@ -194,20 +194,19 @@ const OnboardingPage = () => {
           <FAQSection />
         </section>
         
-        {/* 18. Registration Form with Free Trial Badge */}
+        {/* 18. Registration Form — Free onboarding (no time limit, pay-on-activation) */}
         <section ref={formRef} className="px-4 sm:px-6 py-16 md:py-24">
           <div className="max-w-xl mx-auto">
-            {/* Free Trial Banner */}
             <div className="text-center mb-8">
               <Badge variant="outline" className="gap-2 px-4 py-2 text-base border-primary/30 bg-primary/5">
                 <Gift className="w-4 h-4 text-primary" />
-                {t('freeTrial.badge', '7 dagen gratis uitproberen')}
+                {t('freeTrial.badge', 'Gratis onboarding — zonder tijdslimiet')}
               </Badge>
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mt-4 mb-2">
-                {t('freeTrial.title', 'Start uw gratis proefperiode')}
+                {t('freeTrial.title', 'Start gratis met APEX Tracker')}
               </h2>
               <p className="text-muted-foreground">
-                {t('freeTrial.subtitle', 'Geen betaalgegevens nodig. Volledige toegang gedurende 7 dagen.')}
+                {t('freeTrial.subtitle', 'Geen betaalgegevens nodig. U gebruikt APEX Tracker gratis tijdens de volledige onboarding. Pas zodra uw Chiron-koppeling live gaat, start uw abonnement automatisch.')}
               </p>
             </div>
             

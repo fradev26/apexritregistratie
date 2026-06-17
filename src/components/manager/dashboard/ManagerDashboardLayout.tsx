@@ -28,6 +28,8 @@ import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatie
 import { NpsPromptBanner } from '@/components/feedback/NpsPromptBanner';
 import { OnboardingActivationBanner } from './OnboardingActivationBanner';
 import { ActivationSuccessModal } from './ActivationSuccessModal';
+import { LifecycleHealthBanners } from './LifecycleHealthBanners';
+import { LifecycleStatusBadge } from './LifecycleStatusBadge';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
@@ -217,10 +219,18 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
                 Demo Account
               </Badge>
             )}
+            {companyId && companyId !== 'DEV_MODE' && (
+              <LifecycleStatusBadge companyId={companyId} />
+            )}
             <div className="flex-1" />
             <LanguageSwitcher />
             <ThemeToggle />
           </header>
+
+          {/* Critical health banners (api_health=broken, payment_status=failed/past_due) */}
+          {companyId && companyId !== 'DEV_MODE' && (
+            <LifecycleHealthBanners companyId={companyId} onNavigate={setActiveView} />
+          )}
 
           {/* API Warning Banner */}
           {(!hasChironTest || !hasChironProduction) && (

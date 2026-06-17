@@ -60,9 +60,9 @@
     "somethingWentWrong": "Une erreur est survenue"
   },
   "freeTrial": {
-    "badge": "Gratuit jusqu’au lancement",
+    "badge": "Onboarding gratuit — sans limite de temps",
     "title": "Démarrez gratuitement avec APEX Tracker",
-    "subtitle": "Aucune information de paiement requise. Vous payez uniquement lorsque votre connexion Chiron est active."
+    "subtitle": "Aucune information de paiement requise. Vous utilisez APEX Tracker gratuitement pendant toute l'onboarding. Votre abonnement ne démarre qu'à la mise en service de votre connexion Chiron."
   },
   "nav": {
     "home": "Accueil",
@@ -1110,6 +1110,23 @@
     }
   },
   "manager": {
+    "statusBadge": {
+      "onboarding": "Onboarding gratuit",
+      "readyToActivate": "Prêt à passer en production",
+      "active": "Abonnement actif",
+      "paused": "En pause",
+      "cancelled": "Résilié"
+    },
+    "healthBanners": {
+      "apiBrokenTitle": "Connexion Chiron interrompue",
+      "apiBrokenDescription": "Les appels récents vers Chiron échouent. L'enregistrement des courses peut être bloqué. Vérifiez vos identifiants de production.",
+      "apiCta": "Ouvrir les paramètres API",
+      "paymentFailedTitle": "Paiement échoué",
+      "paymentFailedDescription": "Votre dernière facture n'a pas pu être prélevée. Mettez à jour votre moyen de paiement pour éviter une suspension.",
+      "paymentPastDueTitle": "Facture en retard",
+      "paymentPastDueDescription": "Une facture ouverte est en retard. Payez-la pour conserver votre abonnement actif.",
+      "paymentCta": "Voir la facture"
+    },
     "onboardingReminder": {
       "title": "Onboarding incomplète",
       "description": "Les étapes suivantes ne sont pas encore terminées : {{steps}}"

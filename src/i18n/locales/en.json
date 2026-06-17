@@ -59,10 +59,10 @@
     "validationError": "Please check the entered data",
     "somethingWentWrong": "Something went wrong"
   },
-  "freeFree": {
-    "badge": "Free until you go live",
+  "freeTrial": {
+    "badge": "Free onboarding — no time limit",
     "title": "Start free with APEX Tracker",
-    "subtitle": "No payment details required. You only pay once your Chiron integration is live."
+    "subtitle": "No payment details required. You use APEX Tracker free throughout onboarding. Your subscription only starts once your Chiron integration goes live."
   },
   "nav": {
     "home": "Home",
@@ -1110,6 +1110,23 @@
     }
   },
   "manager": {
+    "statusBadge": {
+      "onboarding": "Free onboarding",
+      "readyToActivate": "Ready to go live",
+      "active": "Subscription active",
+      "paused": "Paused",
+      "cancelled": "Cancelled"
+    },
+    "healthBanners": {
+      "apiBrokenTitle": "Chiron integration is down",
+      "apiBrokenDescription": "Recent Chiron API calls are failing. Government ride registration may be blocked. Please check your production credentials.",
+      "apiCta": "Open API settings",
+      "paymentFailedTitle": "Payment failed",
+      "paymentFailedDescription": "Your last invoice could not be charged. Update your payment method to avoid suspension.",
+      "paymentPastDueTitle": "Invoice overdue",
+      "paymentPastDueDescription": "An open invoice is overdue. Please pay it to keep your subscription active.",
+      "paymentCta": "View invoice"
+    },
     "onboardingReminder": {
       "title": "Onboarding incomplete",
       "description": "The following steps are not yet completed: {{steps}}"
