@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { AlertOctagon, CreditCard, Settings } from 'lucide-react';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
 import { supabase } from '@/integrations/supabase/client';
+import { HelpHint } from '@/components/help/HelpHint';
 
 interface Props {
   companyId: string;
