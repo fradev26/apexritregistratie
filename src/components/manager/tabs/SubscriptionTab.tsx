@@ -92,7 +92,7 @@ export function SubscriptionTab({
   const [billingDialogOpen, setBillingDialogOpen] = useState(false);
   const [isEditingPlan, setIsEditingPlan] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
+  
   const { data: billingDetails } = useBillingDetails(isDevMode ? null : companyId);
 
   const {
