@@ -188,32 +188,7 @@ export function SubscriptionTab({
     onStepComplete?.();
   };
 
-  const handleCancelSubscription = async () => {
-    if (isDevMode) {
-      toast.success(t('manager.subscription.cancelledDemo', 'Abonnement geannuleerd (demo)'));
-      setCancelDialogOpen(false);
-      return;
-    }
-    setIsCancelling(true);
-    const { error } = await supabase.rpc('cancel_my_subscription', {
-      _company_id: companyId,
-      _reason: 'user_self_cancel',
-    });
-    setIsCancelling(false);
-    setCancelDialogOpen(false);
-    if (error) {
-      console.error('[CANCEL] error', error);
-      toast.error(error.message);
-      return;
-    }
-    toast.success(
-      t('manager.subscription.cancelledSuccess', 'Uw abonnement is geannuleerd.'),
-    );
-    setIsEditingPlan(false);
-    setSelectedPlanId(null);
-    setTermsAccepted(false);
-    void checkSubscription();
-  };
+  // Cancellation is now handled by CancelSubscriptionWizard (Sprint 1 retention flow).
 
   if (isCheckingSubscription || isLoadingPlans) {
     return (
