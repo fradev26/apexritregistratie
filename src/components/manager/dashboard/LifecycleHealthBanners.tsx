@@ -45,9 +45,9 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
 
       const { data: lastError } = await supabase
         .from('chiron_api_calls')
-        .select('created_at, error_code, error_message')
+        .select('created_at, error_codes, http_status')
         .eq('company_id', companyId)
-        .eq('is_error', true)
+        .eq('success', false)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -62,8 +62,10 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
             lastErrorAt: lastError?.created_at
               ? new Date(lastError.created_at).toLocaleString('nl-BE')
               : undefined,
-            lastErrorCode: lastError?.error_code ?? undefined,
-            lastErrorMessage: lastError?.error_message ?? undefined,
+            lastErrorCode: lastError?.error_codes?.[0] ?? undefined,
+            lastErrorMessage: lastError?.http_status
+              ? `HTTP ${lastError.http_status}`
+              : undefined,
           },
         },
       });

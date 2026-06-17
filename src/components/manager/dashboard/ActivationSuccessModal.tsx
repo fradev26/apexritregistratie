@@ -46,7 +46,7 @@ export function ActivationSuccessModal({ companyId, onGoToInvoices, onGoToRides 
     void (async () => {
       const { data: company } = await supabase
         .from('companies')
-        .select('name, contact_email, billing_cycle, plan_id')
+        .select('name, contact_email, billing_cycle, selected_plan_id')
         .eq('id', companyId)
         .maybeSingle();
       if (!company?.contact_email) return;
@@ -63,7 +63,7 @@ export function ActivationSuccessModal({ companyId, onGoToInvoices, onGoToRides 
           idempotencyKey: `activation-${companyId}-${billingActivatedAt}`,
           templateData: {
             companyName: company.name ?? 'Uw bedrijf',
-            planName: company.plan_id ?? 'Plan',
+            planName: company.selected_plan_id ?? 'Plan',
             vehicleCount: vehicleCount ?? 0,
             billingCycle: company.billing_cycle ?? 'monthly',
             activatedAt: new Date(billingActivatedAt).toLocaleDateString('nl-BE'),
