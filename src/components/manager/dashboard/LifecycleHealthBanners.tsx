@@ -111,7 +111,12 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
       {showApiBroken && (
         <Alert variant="destructive" className="border-destructive/60">
           <AlertOctagon className="h-4 w-4" />
-          <AlertTitle>{t('manager.healthBanners.apiBrokenTitle', 'Chiron-koppeling werkt niet meer')}</AlertTitle>
+          <AlertTitle className="flex items-center gap-1.5">
+            {t('manager.healthBanners.apiBrokenTitle', 'Chiron-koppeling werkt niet meer')}
+            <HelpHint topic="lifecycle.health.api_broken" title="Wat betekent dit?" learnMoreHref="/blog/chiron-wetgeving">
+              De laatste Chiron-aanroepen falen. Dat betekent dat ritten niet meer naar de overheid worden doorgestuurd — een wettelijke verplichting. Controleer je productie-credentials of contacteer support voor diagnose.
+            </HelpHint>
+          </AlertTitle>
           <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>
               {t(
