@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { AlertOctagon, CreditCard, Settings } from 'lucide-react';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Props {
   companyId: string;
@@ -22,10 +24,51 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
   const { t } = useTranslation();
   const { apiHealth, paymentStatus, userFacingState, isLoading } = useLifecycleState(companyId);
 
-  if (isLoading) return null;
+  const showApiBroken = !isLoading && apiHealth === 'broken' && userFacingState === 'active';
+  const showPayment = !isLoading && (paymentStatus === 'past_due' || paymentStatus === 'failed');
 
-  const showApiBroken = apiHealth === 'broken' && userFacingState === 'active';
-  const showPayment = paymentStatus === 'past_due' || paymentStatus === 'failed';
+  // Sprint 3.6 fase 4 (D6) — verstuur api-broken-alert max één keer per dag per bedrijf.
+  useEffect(() => {
+    if (!showApiBroken) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const storageKey = `apex:api_broken_alert_sent:${companyId}:${today}`;
+    if (localStorage.getItem(storageKey)) return;
+    localStorage.setItem(storageKey, '1');
+
+    void (async () => {
+      const { data: company } = await supabase
+        .from('companies')
+        .select('name, contact_email')
+        .eq('id', companyId)
+        .maybeSingle();
+      if (!company?.contact_email) return;
+
+      const { data: lastError } = await supabase
+        .from('chiron_api_calls')
+        .select('created_at, error_code, error_message')
+        .eq('company_id', companyId)
+        .eq('is_error', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      await supabase.functions.invoke('send-transactional-email', {
+        body: {
+          templateName: 'api-broken-alert',
+          recipientEmail: company.contact_email,
+          idempotencyKey: `api-broken-${companyId}-${today}`,
+          templateData: {
+            companyName: company.name ?? 'Uw bedrijf',
+            lastErrorAt: lastError?.created_at
+              ? new Date(lastError.created_at).toLocaleString('nl-BE')
+              : undefined,
+            lastErrorCode: lastError?.error_code ?? undefined,
+            lastErrorMessage: lastError?.error_message ?? undefined,
+          },
+        },
+      });
+    })();
+  }, [showApiBroken, companyId]);
 
   if (!showApiBroken && !showPayment) return null;
 

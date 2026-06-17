@@ -40,6 +40,37 @@ export function ActivationSuccessModal({ companyId, onGoToInvoices, onGoToRides 
       event_name: 'activation_success_modal_shown',
       payload: { billing_activated_at: billingActivatedAt },
     });
+
+    // Sprint 3.6 fase 4 (D6) — verstuur activation-receipt e-mail. Idempotent
+    // op (company_id, billing_activated_at) zodat retries/refresh geen dupes triggeren.
+    void (async () => {
+      const { data: company } = await supabase
+        .from('companies')
+        .select('name, contact_email, billing_cycle, plan_id')
+        .eq('id', companyId)
+        .maybeSingle();
+      if (!company?.contact_email) return;
+
+      const { count: vehicleCount } = await supabase
+        .from('vehicles')
+        .select('id', { count: 'exact', head: true })
+        .eq('company_id', companyId);
+
+      await supabase.functions.invoke('send-transactional-email', {
+        body: {
+          templateName: 'activation-receipt',
+          recipientEmail: company.contact_email,
+          idempotencyKey: `activation-${companyId}-${billingActivatedAt}`,
+          templateData: {
+            companyName: company.name ?? 'Uw bedrijf',
+            planName: company.plan_id ?? 'Plan',
+            vehicleCount: vehicleCount ?? 0,
+            billingCycle: company.billing_cycle ?? 'monthly',
+            activatedAt: new Date(billingActivatedAt).toLocaleDateString('nl-BE'),
+          },
+        },
+      });
+    })();
   }, [lifecycleState, billingActivatedAt, isLoading, companyId]);
 
   const handleClose = () => {
