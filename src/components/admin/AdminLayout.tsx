@@ -8,6 +8,7 @@ import {
   HelpCircle,
   FileText,
   LogOut,
+  Heart,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
@@ -15,6 +16,7 @@ import { CompaniesTab } from './tabs/CompaniesTab';
 import { MonitoringTab } from './tabs/MonitoringTab';
 import { AdminHelpTab } from './tabs/AdminHelpTab';
 import { InvoicesTab } from './tabs/InvoicesTab';
+import { VoiceOfCustomerTab } from './tabs/VoiceOfCustomerTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
