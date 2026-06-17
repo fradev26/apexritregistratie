@@ -59,10 +59,10 @@
     "validationError": "Controleer de ingevulde gegevens",
     "somethingWentWrong": "Er ging iets mis"
   },
-  "freeTrial": {
-    "badge": "7 dagen gratis uitproberen",
-    "title": "Start uw gratis proefperiode",
-    "subtitle": "Geen betaalgegevens nodig. Volledige toegang gedurende 7 dagen."
+  "freeGratis": {
+    "badge": "Gratis tot je live gaat",
+    "title": "Start gratis met APEX Tracker",
+    "subtitle": "Geen betaalgegevens nodig. Je betaalt pas wanneer je Chiron-koppeling actief is."
   },
   "nav": {
     "home": "Home",
@@ -646,7 +646,7 @@
       },
       {
         "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Ja! U krijgt 7 dagen gratis volledige toegang tot APEX Tracker. Geen betaalgegevens nodig om te starten. Tijdens de proefperiode kunt u alle functies uitproberen: automatische Chiron-registratie, het manager dashboard, de chauffeur app en onze persoonlijke ondersteuning."
+        "answer": "Ja! Je gebruikt APEX Tracker volledig gratis tijdens de onboarding — zonder tijdslimiet. Geen betaalgegevens nodig om te starten. Je abonnement wordt pas geactiveerd en gefactureerd zodra je Chiron-API-koppeling werkt. Zo betaal je enkel voor échte waarde: een werkende koppeling."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
@@ -837,7 +837,7 @@
       "title": "Transparante prijzen",
       "subtitle": "Geen verborgen kosten, betaal per voertuig",
       "perVehicle": "per voertuig/maand",
-      "startTrial": "Start gratis proefperiode",
+      "startGratis": "Gratis starten",
       "mostPopular": "Meest populair"
     },
     "faq": {
@@ -1710,10 +1710,10 @@
       "internalAccount": "Intern account",
       "internalBadge": "Onbeperkt",
       "internalAccountDesc": "Onbeperkte toegang zonder abonnement vereist.",
-      "trialActive": "Proefperiode actief",
-      "trialBadge": "Trial",
-      "trialEnds": "Proefperiode eindigt",
-      "trialEndsOn": "Je proefperiode eindigt op {{date}}. Voeg een betaalmethode toe om door te gaan.",
+      "trialActive": "Onboarding actief",
+      "trialBadge": "Gratis",
+      "trialEnds": "Activatie volgt na API-koppeling",
+      "trialEndsOn": "Voltooi je Chiron-API-koppeling om je abonnement automatisch te activeren.",
       "addPaymentMethod": "Betaalmethode toevoegen",
       "pastDueWarning": "Je laatste betaling is mislukt. Werk je betaalmethode bij om onderbreking te vermijden."
     },
@@ -1772,17 +1772,17 @@
       "refreshStatus": "Status vernieuwen",
       "subscriptionActive": "Abonnement Actief",
       "activeDescription": "Uw abonnement is actief en wordt automatisch gefactureerd via Stripe.",
-      "trialActive": "Proefperiode Actief",
-      "trialInfo": "U geniet momenteel van uw gratis proefperiode. Na afloop wordt uw abonnement automatisch geactiveerd.",
-      "trialEnds": "Proefperiode eindigt op",
-      "trialDaysRemaining": "Nog {{days}} dagen over in uw proefperiode",
-      "trialAutoConvert": "Na de proefperiode wordt uw eerste factuur automatisch verstuurd.",
+      "trialActive": "Gratis onboarding actief",
+      "trialInfo": "Je gebruikt APEX Tracker gratis. Zodra je Chiron-API-koppeling werkt, wordt je abonnement automatisch geactiveerd en wordt de eerste factuur verstuurd.",
+      "trialEnds": "Activatie volgt na API-koppeling op",
+      "trialDaysRemaining": "Geen tijdslimiet — activeer wanneer je klaar bent",
+      "trialAutoConvert": "Bij geslaagde API-koppeling wordt je eerste factuur automatisch aangemaakt.",
       "vehicles": "Voertuigen",
       "plan": "Plan",
       "nextBilling": "Volgende facturatie",
       "manageSubscription": "Beheer Abonnement",
       "chooseSubscription": "Kies uw abonnement",
-      "selectDescription": "Selecteer het aantal voertuigen en kies uw facturatie cyclus. Inclusief 7 dagen gratis proefperiode!",
+      "selectDescription": "Selecteer het aantal voertuigen en kies je facturatiecyclus. Activatie en eerste factuur volgen automatisch zodra je Chiron-koppeling werkt.",
       "monthly": "Maandelijks",
       "yearly": "Jaarlijks",
       "yourCosts": "Uw kosten:",
@@ -1793,8 +1793,8 @@
       "yearlyDiscountSaving": "10% jaarkorting besparing",
       "totalPerYear": "Totaal per jaar (incl. BTW)",
       "preparingCheckout": "Checkout voorbereiden...",
-      "activateSubscription": "Start 7 dagen gratis",
-      "securePayment": "7 dagen gratis, daarna automatische facturatie via Stripe. U kunt op elk moment opzeggen.",
+      "activateSubscription": "Plan kiezen",
+      "securePayment": "Geen voorafbetaling. Je wordt pas gefactureerd wanneer je Chiron-API-koppeling actief is. Je kan op elk moment opzeggen.",
       "activatedDemo": "Abonnement geactiveerd (demo modus)",
       "checkoutOpened": "Stripe checkout geopend in een nieuw tabblad",
       "checkoutError": "Kon checkout niet starten. Probeer het opnieuw.",
@@ -2215,7 +2215,7 @@
       "learnMore": "Meer over Wetgeving",
       "contact": "Neem Contact Op",
       "title": "Klaar om te starten?",
-      "subtitle": "In minder dan 5 minuten is uw bedrijf gekoppeld aan Chiron. Inclusief 7 dagen gratis proefperiode.",
+      "subtitle": "In minder dan 5 minuten is je bedrijf gekoppeld aan Chiron. Gratis tot je live gaat — geen creditcard nodig.",
       "trial": "7 dagen gratis • Geen creditcard nodig"
     },
     "problem": {
@@ -2423,7 +2423,7 @@
     "cta": {
       "title": "Klaar om Over te Stappen naar Digitaal?",
       "subtitle": "Start vandaag nog met APEX Tracker en ervaar het verschil. 7 dagen gratis uitproberen.",
-      "startFree": "Start gratis proefperiode",
+      "startFree": "Gratis starten",
       "contactUs": "Contact opnemen"
     },
     "faqSection": {
@@ -2496,7 +2496,7 @@
       "subtitle": "Probeer APEX Tracker 7 dagen gratis. Geen betaalgegevens nodig.",
       "sectionTitle": "Klaar om te starten?",
       "sectionSubtitle": "Ontdek hoe APEX Tracker uw ritregistratie automatiseert en u compliance-vrij maakt.",
-      "startFree": "Start gratis proefperiode",
+      "startFree": "Gratis starten",
       "callUs": "Bel ons",
       "learnMore": "Meer informatie",
       "miniText": "Wilt u meer weten over automatische Chiron-registratie?",
