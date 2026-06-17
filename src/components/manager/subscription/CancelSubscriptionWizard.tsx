@@ -403,7 +403,7 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-              {t('manager.cancelWizard.keepSubscription', 'Behoud abonnement')}
+              {t('manager.cancelWizard.keepSubscription', 'Behoud mijn abonnement')}
             </Button>
             {step < 4 && (
               <Button
