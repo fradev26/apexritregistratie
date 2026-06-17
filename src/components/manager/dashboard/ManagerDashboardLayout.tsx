@@ -242,6 +242,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             {renderContent()}
           </main>
         </SidebarInset>
+        {!isAdminPreview && <NpsPromptBanner companyId={companyId} />}
       </div>
     </SidebarProvider>
   );
