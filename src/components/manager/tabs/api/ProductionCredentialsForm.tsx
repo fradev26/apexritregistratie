@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { ActivationConfirmDialog } from './ActivationConfirmDialog';
 import {
   Loader2,
   Eye,
@@ -48,6 +49,7 @@ export function ProductionCredentialsForm({
   const [isLoadingExisting, setIsLoadingExisting] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [authMethod, setAuthMethod] = useState<AuthMethod>('client_credentials');
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [form, setForm] = useState({
     client_id: '',
@@ -113,13 +115,23 @@ export function ProductionCredentialsForm({
     return null;
   };
 
-  const testAndSaveConnection = async () => {
+  /** Sprint 3.6 — eerste activatie vereist expliciete bevestiging (billing-moment). */
+  const handleSubmit = () => {
     const validationError = validateForm();
     if (validationError) {
       toast.error(validationError);
       return;
     }
+    // Bestaande prod-creds wijzigen = geen nieuwe activatie → sla bevestiging over.
+    if (savedCredentials) {
+      void testAndSaveConnection();
+      return;
+    }
+    setConfirmOpen(true);
+  };
 
+  const testAndSaveConnection = async () => {
+    setConfirmOpen(false);
     setTestingConnection(true);
     setConnectionStatus(null);
     setErrorMessage(null);
@@ -402,7 +414,7 @@ export function ProductionCredentialsForm({
             </Button>
           )}
           <Button
-            onClick={testAndSaveConnection}
+            onClick={handleSubmit}
             disabled={testingConnection}
             className="gap-2"
           >
@@ -414,11 +426,20 @@ export function ProductionCredentialsForm({
             ) : (
               <>
                 <Rocket className="h-4 w-4" />
-                {t('manager.production.validateAndActivate', 'Valideer & Activeer')}
+                {savedCredentials
+                  ? t('manager.production.validateAndSave', 'Valideer & opslaan')
+                  : t('manager.production.reviewAndActivate', 'Bekijk activatie & start abonnement')}
               </>
             )}
           </Button>
         </div>
+
+        <ActivationConfirmDialog
+          open={confirmOpen}
+          companyId={companyId}
+          onConfirm={() => void testAndSaveConnection()}
+          onCancel={() => setConfirmOpen(false)}
+        />
       </CardContent>
     </Card>
   );
