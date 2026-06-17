@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { AlertOctagon, CreditCard, Settings } from 'lucide-react';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
 import { supabase } from '@/integrations/supabase/client';
+import { HelpHint } from '@/components/help/HelpHint';
 
 interface Props {
   companyId: string;
@@ -79,10 +80,13 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
       {showPayment && (
         <Alert variant="destructive" className="border-destructive/60">
           <CreditCard className="h-4 w-4" />
-          <AlertTitle>
+          <AlertTitle className="flex items-center gap-1.5">
             {paymentStatus === 'failed'
               ? t('manager.healthBanners.paymentFailedTitle', 'Betaling mislukt')
               : t('manager.healthBanners.paymentPastDueTitle', 'Factuur niet betaald')}
+            <HelpHint topic="lifecycle.health.payment" title="Wat moet ik doen?" learnMoreHref="/contact">
+              Open je factuur in instellingen, controleer de betaalmethode of voer de overschrijving uit. Bij blijvende problemen contacteer support — je toegang wordt pas opgeschort na meerdere herinneringen.
+            </HelpHint>
           </AlertTitle>
           <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>
@@ -107,7 +111,12 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
       {showApiBroken && (
         <Alert variant="destructive" className="border-destructive/60">
           <AlertOctagon className="h-4 w-4" />
-          <AlertTitle>{t('manager.healthBanners.apiBrokenTitle', 'Chiron-koppeling werkt niet meer')}</AlertTitle>
+          <AlertTitle className="flex items-center gap-1.5">
+            {t('manager.healthBanners.apiBrokenTitle', 'Chiron-koppeling werkt niet meer')}
+            <HelpHint topic="lifecycle.health.api_broken" title="Wat betekent dit?" learnMoreHref="/blog/chiron-wetgeving">
+              De laatste Chiron-aanroepen falen. Dat betekent dat ritten niet meer naar de overheid worden doorgestuurd — een wettelijke verplichting. Controleer je productie-credentials of contacteer support voor diagnose.
+            </HelpHint>
+          </AlertTitle>
           <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>
               {t(

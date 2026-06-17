@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CheckCircle2, Sparkles, Rocket, PauseCircle, XCircle } from 'lucide-react';
 import { useLifecycleState, type UserFacingState } from '@/hooks/useLifecycleState';
+import { HelpHint } from '@/components/help/HelpHint';
 
 interface Props {
   companyId: string;
@@ -93,21 +94,59 @@ export function LifecycleStatusBadge({ companyId }: Props) {
     lines.push('Gratis tijdens setup — je betaalt pas zodra je Chiron-koppeling live is.');
   }
 
+  const helpContent: Record<UserFacingState, { title: string; body: string; href: string }> = {
+    onboarding: {
+      title: 'Gratis onboarding',
+      body: 'Je betaalt pas zodra je Chiron-koppeling live is. Geen tijdslimiet tijdens de setup.',
+      href: '/blog/api-integratie',
+    },
+    ready_to_activate: {
+      title: 'Klaar om live te gaan',
+      body: 'Je testfase is geslaagd. Sla productie-credentials op om je abonnement te starten.',
+      href: '/blog/api-integratie',
+    },
+    active: {
+      title: 'Abonnement actief',
+      body: 'Je Chiron-koppeling is live en je facturatie loopt. Bekijk je volgende factuur in je instellingen.',
+      href: '/blog/chiron-wetgeving',
+    },
+    paused: {
+      title: 'Abonnement gepauzeerd',
+      body: 'Je facturatie staat tijdelijk stil. Hervat in je instellingen om opnieuw ritten te registreren.',
+      href: '/blog/api-integratie',
+    },
+    cancelled: {
+      title: 'Abonnement opgezegd',
+      body: 'Je behoudt toegang tot het einde van de lopende periode. Daarna stopt de ritregistratie.',
+      href: '/blog/api-integratie',
+    },
+  };
+  const help = helpContent[snap.userFacingState];
+
   return (
     <TooltipProvider delayDuration={150}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Badge variant="outline" className={`gap-1 cursor-help ${cfg.className}`}>
-            <Icon className="h-3 w-3" />
-            <span className="text-xs font-medium">{t(cfg.labelKey, cfg.fallback)}</span>
-          </Badge>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" className="max-w-xs text-xs leading-relaxed">
-          {lines.map((line, i) => (
-            <div key={i}>{line}</div>
-          ))}
-        </TooltipContent>
-      </Tooltip>
+      <div className="inline-flex items-center gap-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Badge variant="outline" className={`gap-1 cursor-help ${cfg.className}`}>
+              <Icon className="h-3 w-3" />
+              <span className="text-xs font-medium">{t(cfg.labelKey, cfg.fallback)}</span>
+            </Badge>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="max-w-xs text-xs leading-relaxed">
+            {lines.map((line, i) => (
+              <div key={i}>{line}</div>
+            ))}
+          </TooltipContent>
+        </Tooltip>
+        <HelpHint
+          topic={`lifecycle.badge.${snap.userFacingState}`}
+          title={help.title}
+          learnMoreHref={help.href}
+        >
+          {help.body}
+        </HelpHint>
+      </div>
     </TooltipProvider>
   );
 }

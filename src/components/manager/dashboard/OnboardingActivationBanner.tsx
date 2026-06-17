@@ -2,6 +2,7 @@ import { Sparkles, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
+import { HelpHint } from '@/components/help/HelpHint';
 
 interface Props {
   companyId?: string | null;
@@ -28,7 +29,12 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
     return (
       <Alert className="border-orange-500/50 bg-orange-500/5">
         <AlertCircle className="h-4 w-4 text-orange-500" />
-        <AlertTitle>Abonnement gepauzeerd</AlertTitle>
+        <AlertTitle className="flex items-center gap-1.5">
+          Abonnement gepauzeerd
+          <HelpHint topic="lifecycle.banner.paused" title="Wat betekent gepauzeerd?" learnMoreHref="/blog/api-integratie">
+            Een pauze stopt tijdelijk je facturatie en blokkeert nieuwe ritregistraties. Je behoudt toegang tot je dashboard en historiek.
+          </HelpHint>
+        </AlertTitle>
         <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
           <span>Je abonnement is tijdelijk gepauzeerd. Hervat om opnieuw te kunnen registreren.</span>
           <Button size="sm" variant="outline" onClick={goToBilling}>
@@ -43,7 +49,12 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
     return (
       <Alert className="border-yellow-500/50 bg-yellow-500/5">
         <AlertCircle className="h-4 w-4 text-yellow-600" />
-        <AlertTitle>Facturatiegegevens ontbreken</AlertTitle>
+        <AlertTitle className="flex items-center gap-1.5">
+          Facturatiegegevens ontbreken
+          <HelpHint topic="lifecycle.banner.missing_billing" title="Waarom zijn deze gegevens nodig?" learnMoreHref="/blog/api-integratie">
+            We hebben je BTW/KBO-nummer en facturatieadres nodig om automatisch een conforme factuur te maken zodra je live gaat.
+          </HelpHint>
+        </AlertTitle>
         <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
           <span>Vul je facturatiegegevens in zodat je abonnement automatisch geactiveerd wordt zodra je Chiron-koppeling live gaat.</span>
           <Button size="sm" onClick={goToBilling}>
@@ -58,7 +69,12 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
     return (
       <Alert className="border-blue-500/50 bg-blue-500/5">
         <Sparkles className="h-4 w-4 text-blue-500 animate-pulse" />
-        <AlertTitle>API-koppeling wordt getest…</AlertTitle>
+        <AlertTitle className="flex items-center gap-1.5">
+          API-koppeling wordt getest…
+          <HelpHint topic="lifecycle.banner.validating" title="Wat doet de testfase?" learnMoreHref="/blog/api-integratie">
+            We sturen 10 voorgedefinieerde testritten naar Chiron in de sandbox-omgeving. Alleen wanneer alle 10 slagen ben je gegarandeerd dat je live-koppeling werkt — en pas dan start je facturatie.
+          </HelpHint>
+        </AlertTitle>
         <AlertDescription>
           We sturen 10 testritten naar Chiron. Zodra alle 10 slagen kun je je productie-credentials opslaan — pas dán start je abonnement en facturatie.
         </AlertDescription>
@@ -70,7 +86,12 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
     return (
       <Alert className="border-emerald-500/50 bg-emerald-500/5">
         <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-        <AlertTitle>Klaar om live te gaan?</AlertTitle>
+        <AlertTitle className="flex items-center gap-1.5">
+          Klaar om live te gaan?
+          <HelpHint topic="lifecycle.banner.ready" title="Wat gebeurt er bij activatie?" learnMoreHref="/blog/api-integratie">
+            Bij het opslaan van productie-credentials sturen we onmiddellijk je eerste echte rit naar Chiron en maken we automatisch je eerste factuur. Vanaf dat moment loopt je abonnement.
+          </HelpHint>
+        </AlertTitle>
         <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
           <span>
             Je testfase is geslaagd. Bij het opslaan van je productie-credentials wordt je abonnement automatisch geactiveerd en wordt de eerste factuur aangemaakt.
@@ -87,7 +108,12 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
   return (
     <Alert className="border-primary/40 bg-primary/5">
       <Sparkles className="h-4 w-4 text-primary" />
-      <AlertTitle>Gratis tot je live gaat</AlertTitle>
+      <AlertTitle className="flex items-center gap-1.5">
+        Gratis tot je live gaat
+        <HelpHint topic="lifecycle.banner.onboarding" title="Hoe werkt de gratis onboarding?" learnMoreHref="/blog/api-integratie">
+          Tijdens de setup is APEX Tracker volledig gratis — geen tijdslimiet, geen creditcard. Je betaalt enkel zodra je Chiron-koppeling effectief live staat.
+        </HelpHint>
+      </AlertTitle>
       <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
         <span>
           APEX Tracker is volledig gratis tijdens de setup. Zodra je Chiron-koppeling werkt start je abonnement en wordt je eerste factuur aangemaakt. Geen tijdslimiet, geen creditcard, geen verrassingen.

@@ -390,6 +390,16 @@ export function GrantSubscriptionDialog({ open, onOpenChange, presetCompanyId }:
               <div><strong>Periode:</strong> {startsAt || "Nu"} → {endsAt || "Onbeperkt"}</div>
               {reason && <div><strong>Reden:</strong> {reason}</div>}
             </div>
+            <Alert>
+              <CheckCircle2 className="h-4 w-4" />
+              <AlertTitle>Wat gebeurt er bij toekennen?</AlertTitle>
+              <AlertDescription className="text-xs space-y-1">
+                <div>• Lifecycle wordt geforceerd naar <code>active_paid_subscription</code>.</div>
+                <div>• <code>activation_source = 'admin_grant'</code> — de "Je bent live!" pop-up wordt overgeslagen.</div>
+                <div>• Geen Stripe-factuur; manueel beheer via deze tool.</div>
+                <div>• Logged in <code>subscription_activations</code> + audit trail.</div>
+              </AlertDescription>
+            </Alert>
             {errorCode && (
               <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
