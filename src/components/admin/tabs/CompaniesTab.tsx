@@ -235,6 +235,8 @@ export function CompaniesTab() {
             cancel_at_period_end: company.cancel_at_period_end ?? null,
             current_period_end: company.current_period_end ?? null,
             last_stripe_sync_at: company.last_stripe_sync_at ?? null,
+            subscription_source: company.subscription_source ?? null,
+            manual_status: company.manual_status ?? null,
           };
         })
       );
