@@ -1110,6 +1110,23 @@
     }
   },
   "manager": {
+    "statusBadge": {
+      "onboarding": "Gratis onboarding",
+      "readyToActivate": "Klaar om live te gaan",
+      "active": "Abonnement actief",
+      "paused": "Gepauzeerd",
+      "cancelled": "Opgezegd"
+    },
+    "healthBanners": {
+      "apiBrokenTitle": "Chiron-koppeling werkt niet meer",
+      "apiBrokenDescription": "Recente Chiron-aanroepen falen. Ritregistratie naar de overheid is mogelijk geblokkeerd. Controleer uw productie-credentials.",
+      "apiCta": "API-instellingen openen",
+      "paymentFailedTitle": "Betaling mislukt",
+      "paymentFailedDescription": "Uw laatste factuur kon niet geïnd worden. Werk uw betaalmethode bij om opschorting te vermijden.",
+      "paymentPastDueTitle": "Factuur niet betaald",
+      "paymentPastDueDescription": "Een openstaande factuur is vervallen. Voer de betaling uit om uw abonnement actief te houden.",
+      "paymentCta": "Factuur bekijken"
+    },
     "onboardingReminder": {
       "title": "Onboarding niet voltooid",
       "description": "De volgende stappen zijn nog niet afgerond: {{steps}}"
