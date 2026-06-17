@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';
 import { CancelSubscriptionWizard } from '../CancelSubscriptionWizard';
+
+const setupUser = () =>
+  userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
 
 // --- Mocks ---------------------------------------------------------------
 
