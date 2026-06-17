@@ -1710,10 +1710,10 @@
       "internalAccount": "Internal account",
       "internalBadge": "Unlimited",
       "internalAccountDesc": "Unlimited access — no subscription required.",
-      "trialActive": "Onboarding active",
-      "trialBadge": "Free",
-      "trialEnds": "Free ends",
-      "trialEndsOn": "Complete your Chiron API setup to automatically activate your subscription.",
+      "trialActive": "Free until you go live",
+      "trialBadge": "Onboarding",
+      "trialEnds": "Activation follows API setup",
+      "trialEndsOn": "Complete your Chiron API setup — only then your subscription starts and the first invoice is generated.",
       "addPaymentMethod": "Add payment method",
       "pastDueWarning": "Your last payment failed. Update your payment method to avoid interruption."
     },
@@ -1772,11 +1772,11 @@
       "refreshStatus": "Refresh status",
       "subscriptionActive": "Subscription Active",
       "activeDescription": "Your subscription is active and will be automatically billed via Stripe.",
-      "trialActive": "Free Free Active",
-      "trialInfo": "You are using APEX Tracker for free. As soon as your Chiron API setup works, your subscription is automatically activated and the first invoice is generated.",
-      "trialEnds": "Free ends on",
-      "trialDaysRemaining": "No time limit — activate when you are ready",
-      "trialAutoConvert": "On successful API connection, your first invoice is generated automatically.",
+      "trialActive": "Free until you go live",
+      "trialInfo": "You're using APEX Tracker for free during setup. As soon as your Chiron connection works, your subscription starts automatically and the first invoice is generated.",
+      "trialEnds": "Activation & first invoice once you go live",
+      "trialDaysRemaining": "No time limit — no credit card required",
+      "trialAutoConvert": "When your production connection succeeds, your first invoice is generated automatically.",
       "vehicles": "Vehicles",
       "plan": "Plan",
       "nextBilling": "Next billing",
@@ -2216,7 +2216,7 @@
       "contact": "Contact Us",
       "title": "Ready to get started?",
       "subtitle": "In less than 5 minutes your company will be connected to Chiron. Includes 7 days free trial.",
-      "trial": "7 days free • No credit card required"
+      "trial": "Free until you go live • No credit card required"
     },
     "problem": {
       "title": "Why manual connection is problematic",
@@ -2422,7 +2422,7 @@
     },
     "cta": {
       "title": "Ready to Switch to Digital?",
-      "subtitle": "Start today with APEX Tracker and experience the difference. 7 days free trial.",
+      "subtitle": "Start today with APEX Tracker and experience the difference. Free until your Chiron connection goes live.",
       "startFree": "Get started free",
       "contactUs": "Contact us"
     },
@@ -2493,7 +2493,7 @@
     },
     "cta": {
       "title": "Ready to start with automatic Chiron registration?",
-      "subtitle": "Try APEX Tracker free for 7 days. No payment details required.",
+      "subtitle": "Try APEX Tracker for free. You only pay once your Chiron connection goes live. No payment details required.",
       "sectionTitle": "Ready to get started?",
       "sectionSubtitle": "Discover how APEX Tracker automates your trip registration and makes you compliance-free.",
       "startFree": "Get started free",
