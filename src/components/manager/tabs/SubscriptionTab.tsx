@@ -32,6 +32,7 @@ import { BillingDetailsDialog } from '@/components/manager/billing/BillingDetail
 import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { TIER_LIST, YEARLY_DISCOUNT as CONFIG_YEARLY_DISCOUNT } from '@/config/pricing';
 import { CancelSubscriptionWizard } from '@/components/manager/subscription/CancelSubscriptionWizard';
+import { useLifecycleState } from '@/hooks/useLifecycleState';
 
 interface OnboardingStep {
   id: number;
