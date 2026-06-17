@@ -11,8 +11,18 @@ export type LifecycleState =
   | 'paused'
   | 'cancelled';
 
+/**
+ * User-facing simplification of the 8-state enum.
+ * - 'onboarding': setup nog niet klaar → gratis, geen facturatie
+ * - 'ready_to_activate': test-batch + credentials klaar maar nog niet geactiveerd
+ * - 'active': betalend abonnement
+ * - 'paused' / 'cancelled': zelfverklarend
+ */
+export type UserFacingState = 'onboarding' | 'ready_to_activate' | 'active' | 'paused' | 'cancelled';
+
 export interface LifecycleSnapshot {
   lifecycleState: LifecycleState | null;
+  userFacingState: UserFacingState;
   apiHealth: 'unknown' | 'ok' | 'broken';
   paymentStatus: 'ok' | 'past_due' | 'failed' | null;
   billingBlockerReason: string | null;
@@ -23,8 +33,20 @@ export interface LifecycleSnapshot {
   isLoading: boolean;
 }
 
+function deriveUserFacingState(
+  lc: LifecycleState | null,
+  apiHealth: LifecycleSnapshot['apiHealth'],
+): UserFacingState {
+  if (lc === 'active_paid_subscription') return 'active';
+  if (lc === 'paused') return 'paused';
+  if (lc === 'cancelled') return 'cancelled';
+  if (lc === 'api_configured' && apiHealth === 'ok') return 'ready_to_activate';
+  return 'onboarding';
+}
+
 const INITIAL: LifecycleSnapshot = {
   lifecycleState: null,
+  userFacingState: 'onboarding',
   apiHealth: 'unknown',
   paymentStatus: null,
   billingBlockerReason: null,
@@ -54,9 +76,12 @@ export function useLifecycleState(companyId?: string | null): LifecycleSnapshot 
       return;
     }
     const d = data as Record<string, unknown>;
+    const lifecycleState = (d.lifecycle_state as LifecycleState) ?? null;
+    const apiHealth = ((d.api_health as LifecycleSnapshot['apiHealth']) ?? 'unknown');
     setState({
-      lifecycleState: (d.lifecycle_state as LifecycleState) ?? null,
-      apiHealth: (d.api_health as LifecycleSnapshot['apiHealth']) ?? 'unknown',
+      lifecycleState,
+      userFacingState: deriveUserFacingState(lifecycleState, apiHealth),
+      apiHealth,
       paymentStatus: (d.payment_status as LifecycleSnapshot['paymentStatus']) ?? null,
       billingBlockerReason: (d.billing_blocker_reason as string | null) ?? null,
       billingActivatedAt: (d.billing_activated_at as string | null) ?? null,
