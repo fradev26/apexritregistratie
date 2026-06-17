@@ -452,7 +452,7 @@ export function AdminFullOnboardingDialog({ open, onOpenChange }: Props) {
                 <RadioGroupItem value="stripe" id="sub-stripe" className="mt-1" />
                 <div>
                   <Label htmlFor="sub-stripe" className="font-medium">Stripe checkout link sturen</Label>
-                  <p className="text-xs text-muted-foreground">Genereert een checkout sessie (7 dagen trial) en stuurt link via welkomstmail.</p>
+                  <p className="text-xs text-muted-foreground">Genereert een checkout sessie (eerste factuur na API-activatie) en stuurt link via welkomstmail.</p>
                 </div>
               </div>
             </RadioGroup>
@@ -511,7 +511,7 @@ export function AdminFullOnboardingDialog({ open, onOpenChange }: Props) {
                       <SelectItem value="yearly">Jaarlijks (-10%)</SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground mt-2">Stripe bepaalt automatisch de juiste tier op basis van het aantal voertuigen. 7 dagen trial.</p>
+                  <p className="text-xs text-muted-foreground mt-2">Stripe bepaalt automatisch de juiste tier op basis van het aantal voertuigen. eerste factuur na API-activatie.</p>
                 </div>
               )}
             </div>
