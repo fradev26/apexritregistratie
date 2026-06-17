@@ -295,12 +295,16 @@ export function SubscriptionTab({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {lifecycle.currentPeriodEnd && (
+            {lifecycle.currentPeriodEnd ? (
               <div className="p-3 rounded-lg bg-muted/50 text-sm">
                 <span className="text-muted-foreground">
                   {t('manager.subscription.pausedUntil', 'Automatisch hervat op')}{' '}
                 </span>
                 <span className="font-semibold">{fmtDate(lifecycle.currentPeriodEnd)}</span>
+              </div>
+            ) : (
+              <div className="p-3 rounded-lg bg-muted/50 text-sm text-muted-foreground">
+                {t('manager.subscription.pausedNoDate', 'Er staat geen automatische hervatdatum gepland. Hervat handmatig via onderstaande knop wanneer je weer wil starten.')}
               </div>
             )}
             {!isAdminPreview && (
