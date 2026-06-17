@@ -24,6 +24,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatieBanner';
+import { NpsPromptBanner } from '@/components/feedback/NpsPromptBanner';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
@@ -242,6 +243,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             {renderContent()}
           </main>
         </SidebarInset>
+        {!isAdminPreview && <NpsPromptBanner companyId={companyId} />}
       </div>
     </SidebarProvider>
   );
