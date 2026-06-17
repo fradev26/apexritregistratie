@@ -109,6 +109,34 @@ export function SubscriptionTab({
     checkSubscription,
   } = useSubscription(companyId);
 
+  const lifecycle = useLifecycleState(isDevMode ? null : companyId);
+  const isPaused = lifecycle.userFacingState === 'paused';
+  const isCancelled = lifecycle.userFacingState === 'cancelled';
+  const hasUnpaidInvoice =
+    lifecycle.paymentStatus === 'past_due' || lifecycle.paymentStatus === 'failed';
+
+  const [resuming, setResuming] = useState(false);
+  const handleResume = async () => {
+    setResuming(true);
+    const { data, error } = await supabase.rpc('resume_my_subscription', { _company_id: companyId });
+    setResuming(false);
+    const result = data as { ok: boolean; reason?: string } | null;
+    if (error || !result?.ok) {
+      toast.error(
+        t('manager.subscription.resumeFailed', 'Hervatten mislukt: {{reason}}', {
+          reason: result?.reason ?? error?.message ?? '',
+        }),
+      );
+      return;
+    }
+    toast.success(t('manager.subscription.resumeSuccess', 'Abonnement hervat.'));
+    void lifecycle.refetch();
+    void checkSubscription();
+  };
+
+  const fmtDate = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
+
   useEffect(() => {
     if (isDevMode) return;
     void supabase
