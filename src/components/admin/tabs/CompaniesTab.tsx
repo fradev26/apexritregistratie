@@ -234,6 +234,7 @@ export function CompaniesTab() {
             billing_activated_at: company.billing_activated_at ?? null,
             stripe_subscription_id: company.stripe_subscription_id ?? null,
             subscription_status: company.subscription_status ?? null,
+            lifecycle_state: (company as { lifecycle_state?: string | null }).lifecycle_state ?? null,
             cancel_at_period_end: company.cancel_at_period_end ?? null,
             current_period_end: company.current_period_end ?? null,
             last_stripe_sync_at: company.last_stripe_sync_at ?? null,
