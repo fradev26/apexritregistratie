@@ -75,7 +75,7 @@ describe('CancelSubscriptionWizard', () => {
 
     it('renders 4 progress dots and only the first is active', () => {
       const { container } = renderWizard();
-      const dots = container.querySelectorAll('span.h-1\\.5.w-6');
+      const dots = document.body.querySelectorAll('span.h-1\\.5.w-6');
       expect(dots).toHaveLength(4);
       expect(dots[0].className).toContain('bg-primary');
       expect(dots[1].className).toContain('bg-muted');
@@ -84,7 +84,7 @@ describe('CancelSubscriptionWizard', () => {
     });
 
     it('advances dots when navigating forward', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       const { container } = renderWizard();
 
       // Step 1: must pick a reason before "Verder" is enabled
@@ -92,7 +92,7 @@ describe('CancelSubscriptionWizard', () => {
       await user.click(screen.getByRole('button', { name: /Verder/ }));
 
       expect(screen.getByText('Stap 2 van 4')).toBeInTheDocument();
-      const dots = container.querySelectorAll('span.h-1\\.5.w-6');
+      const dots = document.body.querySelectorAll('span.h-1\\.5.w-6');
       expect(dots[0].className).toContain('bg-primary');
       expect(dots[1].className).toContain('bg-primary');
       expect(dots[2].className).toContain('bg-muted');
@@ -101,7 +101,7 @@ describe('CancelSubscriptionWizard', () => {
 
   describe('disabled buttons', () => {
     it('disables "Verder" on step 1 until a reason is selected', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard();
       const next = screen.getByRole('button', { name: /Verder/ });
       expect(next).toBeDisabled();
@@ -113,7 +113,7 @@ describe('CancelSubscriptionWizard', () => {
     it('disables the final destructive confirm during the 3-second countdown', async () => {
       vi.useFakeTimers();
       try {
-        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, pointerEventsCheck: PointerEventsCheckLevel.Never });
         renderWizard();
 
         await user.click(screen.getByLabelText('Andere reden'));
@@ -144,7 +144,7 @@ describe('CancelSubscriptionWizard', () => {
     };
 
     it('renders all five warning bullets with the correct (non-contradictory) copy', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard();
       await goToStep4(user);
 
@@ -169,7 +169,7 @@ describe('CancelSubscriptionWizard', () => {
     });
 
     it('shows the recorded reason summary', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard();
       await goToStep4(user);
 
@@ -178,7 +178,7 @@ describe('CancelSubscriptionWizard', () => {
     });
 
     it('shows "Stap 4 van 4" and the destructive title', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard();
       await goToStep4(user);
 
@@ -189,7 +189,7 @@ describe('CancelSubscriptionWizard', () => {
 
   describe('retention offers (step 3)', () => {
     it('shows the pause offer for "Te weinig ritten"', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard();
 
       await user.click(screen.getByLabelText('Te weinig ritten'));
@@ -201,7 +201,7 @@ describe('CancelSubscriptionWizard', () => {
     });
 
     it('shows the 50% annual offer + downgrade for "Te duur"', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard();
 
       await user.click(screen.getByLabelText('Te duur'));
@@ -221,7 +221,7 @@ describe('CancelSubscriptionWizard', () => {
 
       const onCancelled = vi.fn();
       const onOpenChange = vi.fn();
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard({ onCancelled, onOpenChange });
 
       await user.click(screen.getByLabelText('Te weinig ritten'));
@@ -243,7 +243,7 @@ describe('CancelSubscriptionWizard', () => {
     it('does not call any supabase RPC when cancelling in dev mode', async () => {
       vi.useFakeTimers();
       try {
-        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, pointerEventsCheck: PointerEventsCheckLevel.Never });
         const onCancelled = vi.fn();
         renderWizard({ isDevMode: true, onCancelled });
 
@@ -267,7 +267,7 @@ describe('CancelSubscriptionWizard', () => {
 
   describe('back navigation', () => {
     it('shows a Terug button from step 2 onwards', async () => {
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard();
 
       expect(screen.queryByRole('button', { name: /Terug/ })).not.toBeInTheDocument();
@@ -286,7 +286,7 @@ describe('CancelSubscriptionWizard', () => {
   describe('keep subscription escape hatch', () => {
     it('closes the dialog without any RPC call', async () => {
       const onOpenChange = vi.fn();
-      const user = userEvent.setup();
+      const user = setupUser();
       renderWizard({ onOpenChange });
 
       await user.click(screen.getByRole('button', { name: 'Behoud mijn abonnement' }));
