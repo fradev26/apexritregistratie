@@ -26,6 +26,7 @@ import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatieBanner';
 import { NpsPromptBanner } from '@/components/feedback/NpsPromptBanner';
 import { OnboardingActivationBanner } from './OnboardingActivationBanner';
+import { ActivationSuccessModal } from './ActivationSuccessModal';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
@@ -252,6 +253,13 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           </main>
         </SidebarInset>
         {!isAdminPreview && <NpsPromptBanner companyId={companyId} />}
+        {!isAdminPreview && companyId && companyId !== 'DEV_MODE' && (
+          <ActivationSuccessModal
+            companyId={companyId}
+            onGoToRides={() => setActiveView('dispatch')}
+            onGoToInvoices={() => setActiveView('settings')}
+          />
+        )}
       </div>
     </SidebarProvider>
   );
