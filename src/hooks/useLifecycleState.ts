@@ -31,6 +31,14 @@ export interface LifecycleSnapshot {
   isOnboarding: boolean;
   isActive: boolean;
   isLoading: boolean;
+  /** Sprint 4 — bron van laatste activatie ('api_completion' | 'admin_grant' | ...) */
+  activationSource: string | null;
+  /** Sprint 4 — einde huidige facturatieperiode (= datum volgende factuur). */
+  currentPeriodEnd: string | null;
+  billingCycle: 'monthly' | 'yearly' | null;
+  billingPlanName: string | null;
+  billingVehicleCount: number | null;
+  billingMrr: number | null;
 }
 
 function deriveUserFacingState(
