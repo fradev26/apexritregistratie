@@ -107,6 +107,8 @@ interface Company {
   cancel_at_period_end: boolean | null;
   current_period_end: string | null;
   last_stripe_sync_at: string | null;
+  subscription_source: string | null;
+  manual_status: string | null;
 }
 
 const fmtEur = (v: number) =>
