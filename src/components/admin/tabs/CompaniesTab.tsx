@@ -855,6 +855,46 @@ export function CompaniesTab() {
                 ) : (
                   <p className="text-sm text-muted-foreground italic">Nog geen actief abonnement</p>
                 )}
+
+                {/* Status badge + admin actions (manual subscriptions only) */}
+                {selectedCompany.subscription_source === 'manual' || selectedCompany.manual_status === 'paused' ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {selectedCompany.manual_status === 'paused' && (
+                      <Badge variant="outline" className="text-amber-600 border-amber-500/50">⏸ Gepauzeerd</Badge>
+                    )}
+                    {selectedCompany.manual_status === 'active' && (
+                      <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Actief</Badge>
+                    )}
+                    <div className="ml-auto flex flex-wrap gap-2">
+                      {selectedCompany.manual_status === 'active' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'pause', companyId: selectedCompany.id }); }}
+                        >
+                          Pauzeren
+                        </Button>
+                      )}
+                      {selectedCompany.manual_status === 'paused' && (
+                        <Button
+                          size="sm"
+                          onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'resume', companyId: selectedCompany.id }); }}
+                        >
+                          Hervatten
+                        </Button>
+                      )}
+                      {(selectedCompany.manual_status === 'active' || selectedCompany.manual_status === 'paused') && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'cancel', companyId: selectedCompany.id }); }}
+                        >
+                          Stopzetten
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
               </div>
 
               {/* Admin Notes */}
