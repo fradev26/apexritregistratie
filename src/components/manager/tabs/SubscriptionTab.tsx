@@ -455,8 +455,6 @@ export function SubscriptionTab({
                 </AlertDescription>
               </Alert>
             )}
-              </div>
-            )}
           </CardContent>
         </Card>
 
