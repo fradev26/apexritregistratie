@@ -37,8 +37,8 @@ export function ActivationSuccessModal({ companyId, onGoToInvoices, onGoToRides 
     // log UX event (fire-and-forget)
     void supabase.from('ux_events').insert({
       company_id: companyId,
-      event_type: 'activation_success_modal_shown',
-      metadata: { billing_activated_at: billingActivatedAt },
+      event_name: 'activation_success_modal_shown',
+      payload: { billing_activated_at: billingActivatedAt },
     });
   }, [lifecycleState, billingActivatedAt, isLoading, companyId]);
 
