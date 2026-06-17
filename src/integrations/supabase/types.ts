@@ -1277,6 +1277,33 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_prompts_state: {
+        Row: {
+          last_csat_shown_at: string | null
+          last_nps_answered_at: string | null
+          last_nps_shown_at: string | null
+          nps_dismissed_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          last_csat_shown_at?: string | null
+          last_nps_answered_at?: string | null
+          last_nps_shown_at?: string | null
+          nps_dismissed_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          last_csat_shown_at?: string | null
+          last_nps_answered_at?: string | null
+          last_nps_shown_at?: string | null
+          nps_dismissed_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       lead_activities: {
         Row: {
           activity_type: string
@@ -2191,6 +2218,70 @@ export type Database = {
         }
         Relationships: []
       }
+      user_feedback: {
+        Row: {
+          comment: string | null
+          company_id: string | null
+          context: Json | null
+          created_at: string
+          feedback_type: string
+          id: string
+          resolved: boolean
+          resolved_at: string | null
+          route: string | null
+          score: number | null
+          user_id: string | null
+        }
+        Insert: {
+          comment?: string | null
+          company_id?: string | null
+          context?: Json | null
+          created_at?: string
+          feedback_type: string
+          id?: string
+          resolved?: boolean
+          resolved_at?: string | null
+          route?: string | null
+          score?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          comment?: string | null
+          company_id?: string | null
+          context?: Json | null
+          created_at?: string
+          feedback_type?: string
+          id?: string
+          resolved?: boolean
+          resolved_at?: string | null
+          route?: string | null
+          score?: number | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_feedback_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_feedback_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_feedback_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           company_id: string | null
@@ -2230,6 +2321,61 @@ export type Database = {
           },
           {
             foreignKeyName: "user_roles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
+      ux_events: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          event_name: string
+          id: string
+          payload: Json | null
+          route: string | null
+          session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          event_name: string
+          id?: string
+          payload?: Json | null
+          route?: string | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          event_name?: string
+          id?: string
+          payload?: Json | null
+          route?: string | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ux_events_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ux_events_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ux_events_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "v_company_billing"
@@ -2699,6 +2845,7 @@ export type Database = {
         }[]
       }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
+      get_voice_of_customer_stats: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2735,6 +2882,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      should_show_nps_prompt: { Args: never; Returns: Json }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       slugify_company_name: { Args: { _name: string }; Returns: string }
