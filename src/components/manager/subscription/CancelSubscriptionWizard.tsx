@@ -372,12 +372,19 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
                 {t('manager.cancelWizard.warningTitle', 'Wat gebeurt er na annulering')}
               </div>
               <ul className="text-sm space-y-1 list-disc pl-5">
-                <li>{t('manager.cancelWizard.warning1', 'Toegang tot het dashboard stopt onmiddellijk.')}</li>
-                <li>{t('manager.cancelWizard.warning2', 'Chauffeurs kunnen geen nieuwe ritten meer registreren.')}</li>
-                <li>{t('manager.cancelWizard.warning3', 'Bestaande ritgegevens blijven 12 maanden bewaard voor compliance.')}</li>
-                <li>{t('manager.cancelWizard.warning4', 'U kan op elk moment terugkomen — uw bedrijfsgegevens blijven bestaan.')}</li>
+                <li>{t('manager.cancelWizard.warning1', 'Je behoudt toegang tot het einde van de huidige facturatieperiode.')}</li>
+                <li>{t('manager.cancelWizard.warning2', 'Daarna stopt de ritregistratie en kunnen chauffeurs geen nieuwe ritten meer aanmaken.')}</li>
+                <li>{t('manager.cancelWizard.warning3', 'Ritgegevens blijven 12 maanden bewaard voor Chiron-compliance.')}</li>
+                <li>{t('manager.cancelWizard.warning4', 'Je kan op elk moment terugkomen — je bedrijfsgegevens en instellingen blijven bestaan.')}</li>
+                <li>{t('manager.cancelWizard.warning5', 'Reeds gefactureerde periodes worden niet terugbetaald.')}</li>
               </ul>
             </div>
+            {reason && (
+              <p className="text-xs text-muted-foreground">
+                {t('manager.cancelWizard.recordedReason', 'Reden die wordt vastgelegd:')}{' '}
+                <span className="font-medium text-foreground">{reasons.find((r) => r.code === reason)?.label}</span>
+              </p>
+            )}
           </div>
         )}
 
