@@ -59,10 +59,10 @@
     "validationError": "Please check the entered data",
     "somethingWentWrong": "Something went wrong"
   },
-  "freeFree": {
-    "badge": "Free until you go live",
+  "freeTrial": {
+    "badge": "Free onboarding — no time limit",
     "title": "Start free with APEX Tracker",
-    "subtitle": "No payment details required. You only pay once your Chiron integration is live."
+    "subtitle": "No payment details required. You use APEX Tracker free throughout onboarding. Your subscription only starts once your Chiron integration goes live."
   },
   "nav": {
     "home": "Home",

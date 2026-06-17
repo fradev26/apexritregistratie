@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, Receipt, CalendarClock, AlertTriangle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
@@ -40,12 +38,10 @@ export function ActivationConfirmDialog({ open, companyId, onConfirm, onCancel }
   const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [preview, setPreview] = useState<BillingPreview | null>(null);
-  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) {
-      setAgreed(false);
       setPreview(null);
       setError(null);
       setLoading(true);
@@ -193,15 +189,6 @@ export function ActivationConfirmDialog({ open, companyId, onConfirm, onCancel }
               </p>
             </div>
 
-            <div className="flex items-start gap-2 pt-1">
-              <Checkbox id="activation-agree" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} />
-              <Label htmlFor="activation-agree" className="text-sm leading-snug cursor-pointer">
-                {t(
-                  'manager.activationConfirm.agreement',
-                  'Ik begrijp dat mijn abonnement nu start en dat de bovenstaande factuur vandaag wordt aangemaakt.',
-                )}
-              </Label>
-            </div>
           </>
         ) : null}
 
@@ -211,7 +198,7 @@ export function ActivationConfirmDialog({ open, companyId, onConfirm, onCancel }
           </Button>
           <Button
             onClick={onConfirm}
-            disabled={!agreed || loading || !!error || !preview}
+            disabled={loading || !!error || !preview}
           >
             {t('manager.activationConfirm.confirm', 'Activeer abonnement en start facturatie')}
           </Button>

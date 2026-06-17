@@ -60,9 +60,9 @@
     "somethingWentWrong": "Une erreur est survenue"
   },
   "freeTrial": {
-    "badge": "Gratuit jusqu’au lancement",
+    "badge": "Onboarding gratuit — sans limite de temps",
     "title": "Démarrez gratuitement avec APEX Tracker",
-    "subtitle": "Aucune information de paiement requise. Vous payez uniquement lorsque votre connexion Chiron est active."
+    "subtitle": "Aucune information de paiement requise. Vous utilisez APEX Tracker gratuitement pendant toute l'onboarding. Votre abonnement ne démarre qu'à la mise en service de votre connexion Chiron."
   },
   "nav": {
     "home": "Accueil",

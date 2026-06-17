@@ -59,10 +59,10 @@
     "validationError": "Controleer de ingevulde gegevens",
     "somethingWentWrong": "Er ging iets mis"
   },
-  "freeGratis": {
-    "badge": "Gratis tot je live gaat",
+  "freeTrial": {
+    "badge": "Gratis onboarding — zonder tijdslimiet",
     "title": "Start gratis met APEX Tracker",
-    "subtitle": "Geen betaalgegevens nodig. Je betaalt pas wanneer je Chiron-koppeling actief is."
+    "subtitle": "Geen betaalgegevens nodig. U gebruikt APEX Tracker gratis tijdens de volledige onboarding. Pas zodra uw Chiron-koppeling live gaat, start uw abonnement automatisch."
   },
   "nav": {
     "home": "Home",

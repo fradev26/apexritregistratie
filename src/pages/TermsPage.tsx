@@ -87,10 +87,22 @@ const TermsPage = () => {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-xl font-semibold text-foreground mb-4">4. Abonnementen en Betalingen</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-4">4. Gratis onboarding, Abonnementen en Betalingen</h2>
+            <p className="mb-3">
+              <strong>Gratis onboardingfase.</strong> Na registratie krijgt de Klant onbeperkte toegang tot het platform tijdens een gratis onboardingfase
+              zonder vaste tijdslimiet. Tijdens deze fase worden geen betaalgegevens gevraagd en wordt geen factuur opgemaakt.
+              De Klant kan op elk moment beslissen om de onboarding niet af te ronden, zonder enige financiële verplichting.
+            </p>
+            <p className="mb-3">
+              <strong>Automatische activatie van het abonnement.</strong> Het abonnement wordt automatisch geactiveerd en factureerbaar
+              vanaf het ogenblik dat de Chiron API-koppeling van de Klant succesvol in productie wordt opgeslagen.
+              Vanaf dat moment wordt onmiddellijk een eerste factuur aangemaakt op basis van het gekozen plan,
+              het aantal geregistreerde voertuigen en de gekozen facturatiecyclus (maandelijks of jaarlijks).
+              De Klant erkent en aanvaardt dat deze activatie een bewuste handeling is.
+            </p>
             <p>
-              De Klant betaalt een maandelijks abonnementsbedrag op basis van het aantal geregistreerde voertuigen. 
-              Facturatie vindt maandelijks plaats. Bij niet-tijdige betaling kan de toegang tot de Diensten worden 
+              <strong>Facturatie.</strong> Na activatie betaalt de Klant een abonnementsbedrag op basis van het aantal geregistreerde voertuigen.
+              Facturatie vindt plaats volgens de gekozen cyclus. Bij niet-tijdige betaling kan de toegang tot de Diensten worden
               opgeschort na een herinnering.
             </p>
           </section>
