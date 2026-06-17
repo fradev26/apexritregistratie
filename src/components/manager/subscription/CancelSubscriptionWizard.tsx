@@ -293,8 +293,19 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
               ? t('manager.cancelWizard.step4Title', 'Definitief annuleren?')
               : t('manager.cancelWizard.title', 'Abonnement annuleren')}
           </DialogTitle>
-          <DialogDescription>
-            {t('manager.cancelWizard.stepLabel', 'Stap {{current}} van 4', { current: step })}
+          <DialogDescription className="flex items-center gap-2">
+            <span>{t('manager.cancelWizard.stepLabel', 'Stap {{current}} van 4', { current: step })}</span>
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {[1, 2, 3, 4].map((n) => (
+                <span
+                  key={n}
+                  className={cn(
+                    'h-1.5 w-6 rounded-full transition-colors',
+                    n <= step ? 'bg-primary' : 'bg-muted',
+                  )}
+                />
+              ))}
+            </span>
           </DialogDescription>
         </DialogHeader>
 
@@ -372,12 +383,19 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
                 {t('manager.cancelWizard.warningTitle', 'Wat gebeurt er na annulering')}
               </div>
               <ul className="text-sm space-y-1 list-disc pl-5">
-                <li>{t('manager.cancelWizard.warning1', 'Toegang tot het dashboard stopt onmiddellijk.')}</li>
-                <li>{t('manager.cancelWizard.warning2', 'Chauffeurs kunnen geen nieuwe ritten meer registreren.')}</li>
-                <li>{t('manager.cancelWizard.warning3', 'Bestaande ritgegevens blijven 12 maanden bewaard voor compliance.')}</li>
-                <li>{t('manager.cancelWizard.warning4', 'U kan op elk moment terugkomen — uw bedrijfsgegevens blijven bestaan.')}</li>
+                <li>{t('manager.cancelWizard.warning1', 'Je behoudt toegang tot het einde van de huidige facturatieperiode.')}</li>
+                <li>{t('manager.cancelWizard.warning2', 'Daarna stopt de ritregistratie en kunnen chauffeurs geen nieuwe ritten meer aanmaken.')}</li>
+                <li>{t('manager.cancelWizard.warning3', 'Ritgegevens blijven 12 maanden bewaard voor Chiron-compliance.')}</li>
+                <li>{t('manager.cancelWizard.warning4', 'Je kan op elk moment terugkomen — je bedrijfsgegevens en instellingen blijven bestaan.')}</li>
+                <li>{t('manager.cancelWizard.warning5', 'Reeds gefactureerde periodes worden niet terugbetaald.')}</li>
               </ul>
             </div>
+            {reason && (
+              <p className="text-xs text-muted-foreground">
+                {t('manager.cancelWizard.recordedReason', 'Reden die wordt vastgelegd:')}{' '}
+                <span className="font-medium text-foreground">{reasons.find((r) => r.code === reason)?.label}</span>
+              </p>
+            )}
           </div>
         )}
 
@@ -396,7 +414,7 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-              {t('manager.cancelWizard.keepSubscription', 'Behoud abonnement')}
+              {t('manager.cancelWizard.keepSubscription', 'Behoud mijn abonnement')}
             </Button>
             {step < 4 && (
               <Button
