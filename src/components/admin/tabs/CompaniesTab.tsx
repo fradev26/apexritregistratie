@@ -859,45 +859,65 @@ export function CompaniesTab() {
                   <p className="text-sm text-muted-foreground italic">Nog geen actief abonnement</p>
                 )}
 
-                {/* Status badge + admin actions (manual subscriptions only) */}
-                {selectedCompany.subscription_source === 'manual' || selectedCompany.manual_status === 'paused' ? (
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {selectedCompany.manual_status === 'paused' && (
-                      <Badge variant="outline" className="text-amber-600 border-amber-500/50">⏸ Gepauzeerd</Badge>
-                    )}
-                    {selectedCompany.manual_status === 'active' && (
-                      <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Actief</Badge>
-                    )}
-                    <div className="ml-auto flex flex-wrap gap-2">
-                      {selectedCompany.manual_status === 'active' && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'pause', companyId: selectedCompany.id }); }}
-                        >
-                          Pauzeren
-                        </Button>
+                {/* Status badge + admin actions — beschikbaar voor elk abonnement (manual + Stripe) */}
+                {(() => {
+                  const isPaused =
+                    selectedCompany.manual_status === 'paused' ||
+                    selectedCompany.lifecycle_state === 'paused';
+                  const isActive =
+                    !isPaused &&
+                    (selectedCompany.has_active_subscription ||
+                      selectedCompany.manual_status === 'active' ||
+                      selectedCompany.lifecycle_state === 'active_paid_subscription');
+                  if (!isActive && !isPaused) return null;
+                  const isStripe = selectedCompany.subscription_source === 'stripe' || !!selectedCompany.stripe_subscription_id;
+                  return (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {isPaused && (
+                        <Badge variant="outline" className="text-amber-600 border-amber-500/50">⏸ Gepauzeerd</Badge>
                       )}
-                      {selectedCompany.manual_status === 'paused' && (
-                        <Button
-                          size="sm"
-                          onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'resume', companyId: selectedCompany.id }); }}
-                        >
-                          Hervatten
-                        </Button>
+                      {isActive && (
+                        <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Actief</Badge>
                       )}
-                      {(selectedCompany.manual_status === 'active' || selectedCompany.manual_status === 'paused') && (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'cancel', companyId: selectedCompany.id }); }}
-                        >
-                          Stopzetten
-                        </Button>
+                      {isStripe && (
+                        <Badge variant="outline" className="text-xs">Stripe</Badge>
+                      )}
+                      <div className="ml-auto flex flex-wrap gap-2">
+                        {isActive && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'pause', companyId: selectedCompany.id }); }}
+                          >
+                            Pauzeren
+                          </Button>
+                        )}
+                        {isPaused && (
+                          <Button
+                            size="sm"
+                            onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'resume', companyId: selectedCompany.id }); }}
+                          >
+                            Hervatten
+                          </Button>
+                        )}
+                        {(isActive || isPaused) && (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => { setSubActionReason(''); setSubActionDialog({ type: 'cancel', companyId: selectedCompany.id }); }}
+                          >
+                            Stopzetten
+                          </Button>
+                        )}
+                      </div>
+                      {isStripe && (
+                        <p className="w-full text-xs text-muted-foreground mt-1">
+                          Let op: dit wijzigt enkel de interne lifecycle. De Stripe-billing moet apart in Stripe worden stopgezet of gepauzeerd om verdere facturatie te voorkomen.
+                        </p>
                       )}
                     </div>
-                  </div>
-                ) : null}
+                  );
+                })()}
               </div>
 
               {/* Admin Notes */}
