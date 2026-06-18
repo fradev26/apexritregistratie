@@ -49,9 +49,12 @@ serve(async (req) => {
     if (!roleData) throw new Error("Access denied: Platform admin required");
 
     // Active subscriptions from the manual billing system
+    // IMPORTANT: filter on status='active' so cancelled/paused subs don't inflate MRR
+    // (Companies-tab does the same — single source of truth).
     const { data: subs, error: subsError } = await supabaseClient
       .from('subscriptions')
-      .select('company_id, vehicle_count, billing_cycle, pricing_plans:plan_id(name, price_per_vehicle), companies:company_id(is_internal)');
+      .select('company_id, vehicle_count, billing_cycle, status, pricing_plans:plan_id(name, price_per_vehicle), companies:company_id(is_internal)')
+      .eq('status', 'active');
     if (subsError) throw subsError;
 
     let mrr = 0;
