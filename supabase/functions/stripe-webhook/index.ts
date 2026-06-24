@@ -172,60 +172,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
 }
 
 async function syncSubscription(sub: Stripe.Subscription) {
-  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-  const companyId = (sub.metadata?.company_id as string | undefined)
-    ?? (await findCompanyByCustomer(customerId));
-  if (!companyId) {
-    log("sub_no_company", { subId: sub.id, customerId });
-    return;
-  }
-
-  const item = sub.items.data[0];
-  const productId = typeof item?.price.product === "string"
-    ? item.price.product
-    : item?.price.product?.id ?? null;
-  const planName = productId ? PRODUCT_TO_TIER[productId] ?? null : null;
-
-  const patch: Record<string, unknown> = {
-    status: sub.status === "active" || sub.status === "trialing" ? "active" : "active",
-    subscription_status: sub.status,
-    stripe_subscription_id: sub.id,
-    stripe_customer_id: customerId,
-    cancel_at_period_end: sub.cancel_at_period_end,
-    current_period_end: sub.current_period_end
-      ? new Date(sub.current_period_end * 1000).toISOString()
-      : null,
-    billing_plan_name: planName,
-    billing_vehicle_count: item?.quantity ?? null,
-    billing_price_per_unit: item?.price.unit_amount ? item.price.unit_amount / 100 : null,
-    billing_cycle: item?.price.recurring?.interval === "year" ? "yearly" : "monthly",
-    billing_mrr: item && item.price.unit_amount
-      ? (item.quantity ?? 1) * (item.price.unit_amount / 100) *
-        (item.price.recurring?.interval === "year" ? 1 / 12 : 1)
-      : null,
-    billing_activated_at: sub.start_date
-      ? new Date(sub.start_date * 1000).toISOString()
-      : null,
-    last_stripe_sync_at: new Date().toISOString(),
-  };
-
-  await admin.rpc("apply_stripe_subscription", {
-    _company_id: companyId,
-    _patch: patch,
-  });
-
-  // Trial einddatum bijhouden voor UI
-  if (sub.trial_end) {
-    await admin
-      .from("companies")
-      .update({
-        trial_ends_at: new Date(sub.trial_end * 1000).toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", companyId);
-  }
-
-  log("subscription_synced", { subId: sub.id, status: sub.status, companyId });
+  await sharedSyncSubscription(admin, sub);
 }
 
 serve(async (req) => {
