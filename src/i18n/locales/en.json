@@ -1247,7 +1247,9 @@
       "subscriptionCard": {
         "title": "Change or cancel subscription",
         "description": "You can adjust or cancel your subscription at any time, even before the API connection is active."
-      }
+      },
+      "apiConnectedToast": "API connected — opening dashboard",
+      "openDashboard": "Open dashboard"
     },
     "completionModal": {
       "title": "Congratulations!",
