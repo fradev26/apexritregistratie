@@ -181,10 +181,11 @@ export function StripeTestPanel() {
           </div>
 
           {expectsEmail && (
-            <p className="text-xs text-muted-foreground">
-              Verwachte email-template: <Badge variant="outline">{expectsEmail}</Badge>
-              {' '}— vereist <code>companies.billing_email</code> ingevuld.
-            </p>
+            <div className="text-xs text-muted-foreground flex items-center gap-1 flex-wrap">
+              <span>Verwachte email-template:</span>
+              <Badge variant="outline">{expectsEmail}</Badge>
+              <span>— vereist <code>companies.billing_email</code> ingevuld.</span>
+            </div>
           )}
 
           <div className="flex flex-wrap gap-2">

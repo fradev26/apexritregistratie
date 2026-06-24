@@ -245,7 +245,7 @@ serve(async (req) => {
       // Verify event was logged
       const { data: stored } = await admin
         .from("stripe_webhook_events")
-        .select("event_id, event_type, processed_at")
+        .select("event_id, event_type:type, processed_at, status, error")
         .eq("event_id", (event as any).id)
         .maybeSingle();
 
@@ -275,8 +275,8 @@ serve(async (req) => {
       const [events, emails] = await Promise.all([
         admin
           .from("stripe_webhook_events")
-          .select("event_id, event_type, processed_at, payload")
-          .order("processed_at", { ascending: false })
+          .select("event_id, event_type:type, processed_at")
+          .order("received_at", { ascending: false })
           .limit(20),
         admin
           .from("email_send_log")
