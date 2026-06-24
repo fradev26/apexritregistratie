@@ -72,9 +72,10 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     }
   }, []);
 
-  // Callback when a step is completed - auto-navigate to next tab
+  // Callback when a step is completed - auto-navigate to next tab.
+  // Fleet is the last onboarding step; navigation to API is explicit via button.
   const handleStepCompleted = useCallback((stepKey: string) => {
-    // Small delay so user sees success feedback before navigation
+    if (stepKey === 'fleet') return;
     setTimeout(() => {
       navigateToNextTab(stepKey);
     }, 500);
