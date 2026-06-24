@@ -109,15 +109,8 @@ serve(async (req) => {
       });
     }
 
-    if (
-      company.stripe_subscription_id &&
-      ["active", "trialing", "past_due"].includes(company.subscription_status ?? "")
-    ) {
-      return new Response(
-        JSON.stringify({ error: "subscription_already_active" }),
-        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    // We valideren stripe_subscription_id pas na Stripe-instantiatie (zie hieronder),
+    // zodat stale IDs uit een andere Stripe-account niet permanent blokkeren.
 
     // Verplichte facturatiegegevens (B2B + Peppol) — leesbron is v_company_billing
     const { data: billing } = await admin
