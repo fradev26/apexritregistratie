@@ -2096,10 +2096,23 @@
         "holderRequired": "Naam rekeninghouder is verplicht",
         "consentRequired": "Bevestig alle vakjes om verder te gaan",
         "generic": "Kon mandaat niet activeren. Probeer opnieuw of contacteer support.",
-        "blocked": "SEPA-mandaat ontbreekt voor automatische incasso"
+        "blocked": "SEPA-mandaat ontbreekt voor automatische incasso",
+        "missingOrNotSynced": "SEPA mandate missing or not synced"
       },
       "successToast": "Domiciliëringsmandaat geactiveerd",
-      "revokedToast": "Mandaat ingetrokken"
+      "revokedToast": "Mandaat ingetrokken",
+      "reference": {
+        "prefixLabel": "Mandaatreferentie-prefix",
+        "prefixHelp": "Gebruikt voor elke nieuw mandaatnummer (bv. FRADES-2026 → FRADES-2026-000001). Alleen A-Z, 0-9 en '-', maximaal 27 tekens.",
+        "prefixPlaceholder": "FRADES-2026",
+        "previewLabel": "Voorbeeld",
+        "savedToast": "Prefix opgeslagen",
+        "referenceLockedHint": "Mandaatreferentie blijft vergrendeld op deze prefix ({{prefix}}). Contacteer support om aan te passen.",
+        "errors": {
+          "prefixInvalid": "Prefix moet starten met A-Z of 0-9 en mag enkel A-Z, 0-9 en '-' bevatten (max 27 tekens).",
+          "prefixRequired": "Stel eerst de mandaatreferentie-prefix in voordat je het mandaat activeert."
+        }
+      }
     }
   },
   "pagination": {
