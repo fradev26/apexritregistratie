@@ -184,10 +184,27 @@ serve(async (req) => {
     if (input.companyId) {
       const { data: company } = await supabase
         .from('companies')
-        .select('name, exploitatievergunning_nummer')
+        .select('name, exploitatievergunning_nummer, payment_status, requires_payment_method')
         .eq('id', input.companyId)
         .maybeSingle();
       if (company?.name) companyName = company.name;
+
+      // Payment gate: block ride START when payment is past_due/failed (skip for grandfathered/manual-billing accounts).
+      if (input.status === 'vertrek' && company?.requires_payment_method !== false) {
+        const ps = company?.payment_status;
+        if (ps === 'past_due' || ps === 'failed') {
+          return new Response(
+            JSON.stringify({
+              error: 'Abonnement gepauzeerd wegens onbetaalde factuur',
+              code: 'PAYMENT_OVERDUE',
+              message:
+                'Uw laatste factuur is niet betaald. Werk uw betaalmethode bij om ritten te kunnen starten.',
+            }),
+            { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
+      }
+
 
       // Gate: block ride START (vertrek) when exploitatievergunning is missing.
       // Allow aankomst so in-flight rides can always be closed.
