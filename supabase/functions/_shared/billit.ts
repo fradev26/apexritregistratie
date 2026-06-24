@@ -216,6 +216,7 @@ export interface SepaMandateInfo {
   billit_mandate_id?: string | null;
   iban: string;
   account_holder_name: string;
+  signed_at?: string | null; // ISO date or null → defaults to today
 }
 
 export interface BuildBillitOrderManualInput {
