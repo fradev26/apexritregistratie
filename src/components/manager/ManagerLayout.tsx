@@ -47,6 +47,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   const [hasShownCompletionModal, setHasShownCompletionModal] = useState(false);
   const [companyData, setCompanyData] = useState<{ name?: string; kboNumber?: string } | null>(null);
   const [hasChironCredentials, setHasChironCredentials] = useState(false);
+  const [isInternal, setIsInternal] = useState(false);
+
   const [onboardingCompletedAt, setOnboardingCompletedAt] = useState<string | null>(null);
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(!isDevMode);
   const [isTransitioning, setIsTransitioning] = useState(false);
