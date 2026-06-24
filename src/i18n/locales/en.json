@@ -1980,6 +1980,7 @@
       "benefit3": "Cancel any time",
       "modeManual": "Pay later (standard invoice)",
       "modeSepa": "Automatic direct debit (recommended)",
+      "switchToSepaHint": "Switch your payment method to 'Automatic direct debit' to enter the mandate details (IBAN, account holder, reference prefix).",
       "iban": "IBAN",
       "ibanPlaceholder": "BE00 0000 0000 0000",
       "holder": "Account holder name",
