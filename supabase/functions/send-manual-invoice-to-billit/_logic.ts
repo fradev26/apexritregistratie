@@ -41,3 +41,20 @@ export function extractOrderId(body: unknown): string | null {
   if (typeof id === "number") return String(id);
   return null;
 }
+
+export type MandateGateResult =
+  | { kind: "blocked"; reason: string }
+  | { kind: "ok" };
+
+/**
+ * SEPA-mandaat gate: invoices marked sepa_direct_debit may not be sent to Billit
+ * until the company has an active mandate. Pure function for fast unit testing.
+ */
+export function checkMandateGate(args: {
+  payment_method: string | null | undefined;
+  active_mandate_id: string | null | undefined;
+}): MandateGateResult {
+  if (args.payment_method !== "sepa_direct_debit") return { kind: "ok" };
+  if (args.active_mandate_id && args.active_mandate_id.length > 0) return { kind: "ok" };
+  return { kind: "blocked", reason: "SEPA-mandaat ontbreekt voor automatische incasso" };
+}
