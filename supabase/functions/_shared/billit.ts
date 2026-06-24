@@ -179,7 +179,6 @@ export function buildBillitOrder({ invoice, billing, peppol, pdfBase64 }: BuildB
     OrderLines: orderLines,
   };
 
-
   if (pdfBase64) {
     (payload as Record<string, unknown>).OrderAttachments = [
       {
@@ -189,6 +188,9 @@ export function buildBillitOrder({ invoice, billing, peppol, pdfBase64 }: BuildB
       },
     ];
   }
+
+  // Peppol identifier is implicit via Customer.VatNumber for v1/orders.
+  void peppol;
 
   return payload;
 }
