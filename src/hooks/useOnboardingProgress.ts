@@ -145,16 +145,19 @@ export function useOnboardingProgress(
       const step2Complete = hasActiveSubscription || status.is_internal;
 
 
-      // Step 3: Fleet - at least 1 vehicle AND 1 driver with login
-      const step3Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
+      // Step 3: Billing - actief SEPA-mandaat OR internal
+      const step3Complete = status.has_sepa_mandate || status.is_internal;
 
-      // Step 4: API - Both test AND production Chiron credentials active (optional)
-      const step4Complete = status.has_chiron_test && status.has_chiron_production;
+      // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
+      const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
-      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete];
+      // Step 5: API - Both test AND production Chiron credentials active (optional)
+      const step5Complete = status.has_chiron_test && status.has_chiron_production;
 
-      // Onboarding is complete when first 3 steps are done (API is optional)
-      const allRequiredComplete = step1Complete && step2Complete && step3Complete;
+      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete, step5Complete];
+
+      // Onboarding is complete when first 4 steps are done (API is optional)
+      const allRequiredComplete = step1Complete && step2Complete && step3Complete && step4Complete;
 
       // Send completion email only once when transitioning to complete state
       if (allRequiredComplete && !previouslyComplete.current && !hasTriggeredCompletionEmail.current && status.contact_email && !status.onboarding_completed_at) {
