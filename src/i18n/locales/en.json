@@ -1947,6 +1947,45 @@
         "contact_required": "Contact person is required",
         "peppol_invalid": "Invalid Peppol ID format (e.g. 0208:0123456789)"
       }
+    },
+    "sepaMandate": {
+      "title": "Direct debit (SEPA)",
+      "intro": "Authorize SEPA direct debit so APEX invoices are paid automatically from your account.",
+      "benefitsTitle": "What you get",
+      "benefit1": "Invoices paid automatically",
+      "benefit2": "No reminders or late fees",
+      "benefit3": "Cancel any time",
+      "modeManual": "Pay later (standard invoice)",
+      "modeSepa": "Automatic direct debit (recommended)",
+      "iban": "IBAN",
+      "ibanPlaceholder": "BE00 0000 0000 0000",
+      "holder": "Account holder name",
+      "country": "Account country",
+      "consent1": "I authorize automatic collection via SEPA direct debit",
+      "consent2": "I confirm I am the account holder or am authorized to use this account",
+      "consent3": "I agree that amounts will be automatically debited per APEX invoices",
+      "submit": "Activate mandate",
+      "submitting": "Activating…",
+      "afterTitle": "What happens next?",
+      "after1": "Your mandate is registered in our system",
+      "after2": "You receive an email confirmation",
+      "after3": "Future invoices are collected via direct debit automatically",
+      "legalDisclaimer": "This mandate is a legal SEPA authorization for direct debit within the European Union.",
+      "activeTitle": "Direct debit active",
+      "activeDesc": "Future invoices will be debited automatically.",
+      "mandateRef": "Reference",
+      "revoke": "Revoke mandate",
+      "revokeConfirmTitle": "Revoke mandate?",
+      "revokeConfirmDesc": "Future invoices will no longer be debited automatically. You will receive a standard invoice again.",
+      "revokeConfirm": "Yes, revoke",
+      "errors": {
+        "invalidIban": "Invalid IBAN",
+        "holderRequired": "Account holder name is required",
+        "consentRequired": "Tick all boxes to continue",
+        "generic": "Could not activate mandate. Please try again or contact support."
+      },
+      "successToast": "SEPA mandate activated",
+      "revokedToast": "Mandate revoked"
     }
   },
   "pagination": {

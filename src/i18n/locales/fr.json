@@ -1947,6 +1947,45 @@
         "contact_required": "Personne de contact requise",
         "peppol_invalid": "Format d'identifiant Peppol invalide (ex. 0208:0123456789)"
       }
+    },
+    "sepaMandate": {
+      "title": "Domiciliation (SEPA)",
+      "intro": "Autorisez le prélèvement SEPA pour que les factures APEX soient payées automatiquement.",
+      "benefitsTitle": "Vos avantages",
+      "benefit1": "Factures payées automatiquement",
+      "benefit2": "Plus de rappels ni de retards",
+      "benefit3": "Annulable à tout moment",
+      "modeManual": "Payer plus tard (facture standard)",
+      "modeSepa": "Domiciliation automatique (recommandé)",
+      "iban": "Numéro IBAN",
+      "ibanPlaceholder": "BE00 0000 0000 0000",
+      "holder": "Nom du titulaire du compte",
+      "country": "Pays du compte",
+      "consent1": "J'autorise le prélèvement automatique via la domiciliation SEPA",
+      "consent2": "Je confirme être le titulaire du compte ou être habilité à l'utiliser",
+      "consent3": "J'accepte que les montants soient prélevés automatiquement selon les factures APEX",
+      "submit": "Activer le mandat",
+      "submitting": "Activation…",
+      "afterTitle": "Et ensuite ?",
+      "after1": "Votre mandat est enregistré dans notre système",
+      "after2": "Vous recevez une confirmation par e-mail",
+      "after3": "Les futures factures sont prélevées automatiquement",
+      "legalDisclaimer": "Ce mandat est une autorisation SEPA juridique de prélèvement au sein de l'Union européenne.",
+      "activeTitle": "Domiciliation active",
+      "activeDesc": "Les futures factures seront prélevées automatiquement.",
+      "mandateRef": "Référence",
+      "revoke": "Révoquer le mandat",
+      "revokeConfirmTitle": "Révoquer le mandat ?",
+      "revokeConfirmDesc": "Les futures factures ne seront plus prélevées automatiquement. Vous recevrez à nouveau une facture standard.",
+      "revokeConfirm": "Oui, révoquer",
+      "errors": {
+        "invalidIban": "IBAN invalide",
+        "holderRequired": "Le nom du titulaire est obligatoire",
+        "consentRequired": "Cochez toutes les cases pour continuer",
+        "generic": "Impossible d'activer le mandat. Réessayez ou contactez le support."
+      },
+      "successToast": "Mandat SEPA activé",
+      "revokedToast": "Mandat révoqué"
     }
   },
   "pagination": {

@@ -2037,6 +2037,45 @@
         "contact_required": "Contactpersoon is verplicht",
         "peppol_invalid": "Ongeldig Peppol ID-formaat (bv. 0208:0123456789)"
       }
+    },
+    "sepaMandate": {
+      "title": "Domiciliëring (SEPA)",
+      "intro": "Activeer domiciliëring zodat APEX-facturen automatisch van je rekening worden afgeschreven.",
+      "benefitsTitle": "Wat je krijgt",
+      "benefit1": "Facturen worden automatisch betaald",
+      "benefit2": "Geen herinneringen of late betalingen",
+      "benefit3": "Op elk moment opzegbaar",
+      "modeManual": "Later betalen (standaard factuur)",
+      "modeSepa": "Automatische domiciliëring (aanbevolen)",
+      "iban": "IBAN rekeningnummer",
+      "ibanPlaceholder": "BE00 0000 0000 0000",
+      "holder": "Naam rekeninghouder",
+      "country": "Land van de rekening",
+      "consent1": "Ik geef toestemming voor automatische incasso via SEPA domiciliëring",
+      "consent2": "Ik bevestig dat ik de rekeninghouder ben of gemachtigd ben deze rekening te gebruiken",
+      "consent3": "Ik ga akkoord dat bedragen automatisch worden afgeschreven volgens de facturen van APEX",
+      "submit": "Mandaat activeren",
+      "submitting": "Bezig met activeren…",
+      "afterTitle": "Wat gebeurt er daarna?",
+      "after1": "Je mandaat wordt geregistreerd in ons systeem",
+      "after2": "Je ontvangt een bevestiging per e-mail",
+      "after3": "Toekomstige facturen worden automatisch via domiciliëring verwerkt",
+      "legalDisclaimer": "Dit mandaat is een juridische SEPA-autorisatie voor automatische incasso binnen de Europese Unie.",
+      "activeTitle": "Domiciliëring actief",
+      "activeDesc": "Toekomstige facturen worden automatisch afgeschreven.",
+      "mandateRef": "Referentie",
+      "revoke": "Mandaat intrekken",
+      "revokeConfirmTitle": "Mandaat intrekken?",
+      "revokeConfirmDesc": "Toekomstige facturen worden niet meer automatisch afgeschreven. Je ontvangt opnieuw een standaard factuur.",
+      "revokeConfirm": "Ja, intrekken",
+      "errors": {
+        "invalidIban": "Ongeldig IBAN-nummer",
+        "holderRequired": "Naam rekeninghouder is verplicht",
+        "consentRequired": "Bevestig alle vakjes om verder te gaan",
+        "generic": "Kon mandaat niet activeren. Probeer opnieuw of contacteer support."
+      },
+      "successToast": "Domiciliëringsmandaat geactiveerd",
+      "revokedToast": "Mandaat ingetrokken"
     }
   },
   "pagination": {
