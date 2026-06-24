@@ -291,8 +291,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          {/* 4 tabs: Bedrijf -> Abonnement -> Vloot -> API */}
-          <TabsList className="grid w-full grid-cols-4">
+          {/* 5 tabs: Bedrijf -> Abonnement -> Domiciliëring -> Vloot -> API */}
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('nav.company')}</span>
@@ -302,6 +302,11 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               <CreditCard className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('nav.subscription')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('subscription')} />
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="flex items-center gap-1.5">
+              <CreditCard className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{t('manager.layout.menu.billing')}</span>
+              <TabCompletionIndicator isComplete={isTabComplete('billing')} />
             </TabsTrigger>
             <TabsTrigger value="fleet" className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 shrink-0" />
