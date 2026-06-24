@@ -129,7 +129,7 @@ export function useOnboardingProgress(
           .maybeSingle(),
         supabase
           .from('companies')
-          .select('lifecycle_state')
+          .select('lifecycle_state, subscription_status, stripe_subscription_id')
           .eq('id', companyId)
           .maybeSingle(),
       ]);
@@ -150,10 +150,21 @@ export function useOnboardingProgress(
       // Step 2: Billing address - MUST-HAVE for valid B2B invoice + Billit
       const step2Complete = status.has_billing_address || status.is_internal;
 
-      // Step 3: Subscription - active subscription row, active lifecycle, OR internal
+      // Step 3: Subscription complete when ANY of:
+      // - actieve subscriptions-rij (manueel of via Stripe-sync)
+      // - lifecycle_state = active_paid_subscription
+      // - Stripe abonnement actief/trialing/past_due met sub-id (UI toont al "trial actief")
+      // - internal account
       const hasActiveSubscription = !!subResult.data;
-      const isLifecycleActive = companyResult.data?.lifecycle_state === 'active_paid_subscription';
-      const step3Complete = hasActiveSubscription || isLifecycleActive || status.is_internal;
+      const company = companyResult.data as
+        | { lifecycle_state?: string | null; subscription_status?: string | null; stripe_subscription_id?: string | null }
+        | null;
+      const isLifecycleActive = company?.lifecycle_state === 'active_paid_subscription';
+      const hasStripeActiveStatus =
+        !!company?.stripe_subscription_id &&
+        ['active', 'trialing', 'past_due'].includes(company?.subscription_status ?? '');
+      const step3Complete =
+        hasActiveSubscription || isLifecycleActive || hasStripeActiveStatus || status.is_internal;
 
       // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
       const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
