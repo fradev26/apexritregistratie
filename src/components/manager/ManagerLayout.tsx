@@ -6,13 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Building2, Truck, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
 import { FleetTab } from './tabs/FleetTab';
-import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { SepaMandateCard } from './SepaMandateCard';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { OnboardingChat } from './chat/OnboardingChat';
 import { ManagerDashboardLayout } from './dashboard/ManagerDashboardLayout';
+import { ApiGateScreen } from './ApiGateScreen';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -20,6 +20,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { toast } from 'sonner';
 import apexLogo from '@/assets/apex-logo.png';
+
 
 export interface ManagerLayoutProps {
   companyId: string;
