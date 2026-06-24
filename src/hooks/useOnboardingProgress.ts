@@ -72,6 +72,7 @@ interface OnboardingStatusResult {
   driver_with_login_count: number;
   has_chiron_test: boolean;
   has_chiron_production: boolean;
+  has_sepa_mandate: boolean;
 }
 
 export function useOnboardingProgress(
