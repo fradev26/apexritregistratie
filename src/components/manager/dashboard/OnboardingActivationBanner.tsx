@@ -3,6 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
 import { HelpHint } from '@/components/help/HelpHint';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface Props {
   companyId?: string | null;
@@ -18,6 +19,8 @@ interface Props {
  */
 export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
   const { lifecycleState, billingBlockerReason, isLoading, isInternal } = useLifecycleState(companyId);
+  const { provider } = useBillingProvider();
+  const billitMode = provider === 'billit';
 
   if (isLoading || isInternal || !lifecycleState) return null;
   if (lifecycleState === 'active_paid_subscription' || lifecycleState === 'cancelled') return null;
@@ -109,14 +112,18 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
     <Alert className="border-primary/40 bg-primary/5">
       <Sparkles className="h-4 w-4 text-primary" />
       <AlertTitle className="flex items-center gap-1.5">
-        7-daagse gratis trial via Stripe
-        <HelpHint topic="lifecycle.banner.onboarding" title="Hoe werkt de 7-daagse trial?" learnMoreHref="/blog/api-integratie">
-          U start met een gratis trial van 7 dagen via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.
+        {billitMode ? 'Onboarding via Billit' : '7-daagse gratis trial'}
+        <HelpHint topic="lifecycle.banner.onboarding" title="Hoe werkt de onboarding?" learnMoreHref="/blog/api-integratie">
+          {billitMode
+            ? 'Uw abonnement wordt geactiveerd zodra uw Chiron-koppeling productieklaar is. U ontvangt vervolgens uw factuur via Billit-Peppol op uw facturatieadres.'
+            : 'U start met een gratis trial van 7 dagen. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.'}
         </HelpHint>
       </AlertTitle>
       <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
         <span>
-          Rond uw Chiron-koppeling af binnen de 7-daagse trial om meteen live te gaan. Op dag 8 wordt automatisch afgeschreven via de geregistreerde Stripe-betaalmethode. Opzegbaar op elk moment.
+          {billitMode
+            ? 'Rond uw Chiron-koppeling af om live te gaan. U ontvangt na activatie automatisch uw eerste factuur via Billit-Peppol.'
+            : 'Rond uw Chiron-koppeling af binnen de 7-daagse trial om meteen live te gaan. Op dag 8 wordt automatisch afgeschreven via uw geregistreerde betaalmethode. Opzegbaar op elk moment.'}
         </span>
         <Button size="sm" onClick={goToApi}>
           API koppelen <ArrowRight className="h-3.5 w-3.5 ml-1.5" />

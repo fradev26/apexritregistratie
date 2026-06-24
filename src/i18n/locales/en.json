@@ -60,9 +60,9 @@
     "somethingWentWrong": "Something went wrong"
   },
   "freeTrial": {
-    "badge": "7-day free trial via Stripe",
+    "badge": "7-day free trial",
     "title": "Start free with APEX Tracker",
-    "subtitle": "Start a 7-day free trial via Stripe today. You register your payment method up front — the first charge only happens on day 8. Cancel anytime."
+    "subtitle": "Start a 7-day free trial today. You register your payment method up front — the first charge only happens on day 8. Cancel anytime."
   },
   "nav": {
     "home": "Home",
@@ -185,12 +185,12 @@
     "seoHeadline": "The complete Chiron platform",
     "seoHeadlineSub": "for Belgian taxi companies",
     "subtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, automatic Peppol invoicing and an offline driver app — all in one audit-proof system.",
-    "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing via Stripe and an offline driver app. One audit-proof system for Belgian taxi companies.",
+    "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing and an offline driver app. One audit-proof system for Belgian taxi companies.",
     "ctaPrimary": "Start free — pay once you go live",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Every trip automatically to Chiron",
-      "peppol": "Peppol invoicing via Stripe",
+      "peppol": "Peppol invoicing",
       "offline": "Works offline, syncs automatically",
       "audit": "Audit log per trip — inspection-ready"
     },
@@ -305,7 +305,7 @@
       "complex": "Complex",
       "simple": "Online toggle + trip list",
       "noBilling": "Not supported",
-      "peppolNative": "Peppol via Stripe (native)"
+      "peppolNative": "Compliant e-invoicing (native)"
     },
     "note": "* Comparison with common alternatives in the Flemish market"
   },
@@ -448,8 +448,8 @@
         "description": "Assign trips, manage a customer database and see every trip live on the manager dashboard."
       },
       {
-        "title": "Peppol invoicing via Stripe",
-        "description": "Billing details (VAT number required) at subscription, automatically synced with Stripe."
+        "title": "Peppol invoicing",
+        "description": "Billing details (VAT number required) at subscription."
       },
       {
         "title": "Offline-first driver app",
@@ -481,7 +481,7 @@
       "mandatory": "Billing details before checkout",
       "vat": "VAT validation per country (BE / NL / FR / LU…)",
       "peppolId": "Peppol ID (0208:<KBO>) sent automatically",
-      "stripeInvoices": "Invoices via Stripe — compliant with e-invoicing 2026"
+      "stripeInvoices": "Invoices — compliant with e-invoicing 2026"
     }
   },
   "auditLog": {
@@ -646,7 +646,7 @@
       },
       {
         "question": "Can I try APEX Tracker for free?",
-        "answer": "Yes! You start with a 7-day free trial via Stripe. You register your payment method up front — the first charge only happens on day 8. Cancel anytime, no fees."
+        "answer": "Yes! You start with a 7-day free trial. You register your payment method up front — the first charge only happens on day 8. Cancel anytime, no fees."
       },
       {
         "question": "Does APEX Tracker work offline?",
@@ -803,7 +803,7 @@
     },
     "cta": {
       "title": "Ready to get started?",
-      "description": "Register today and get access to both applications. 7-day free trial via Stripe — cancel anytime.",
+      "description": "Register today and get access to both applications. 7-day free trial — cancel anytime.",
       "button": "Start Now Free"
     },
     "phonePlaceholder": {
@@ -1686,7 +1686,7 @@
       "yearlyDiscount": "Yearly discount (10%)",
       "activate": "Activate for",
       "preparing": "Preparing checkout...",
-      "checkoutOpened": "Stripe checkout opened in new tab",
+      "checkoutOpened": "Checkout opened in new tab",
       "checkoutError": "Could not start checkout. Please try again.",
       "vehicle": "vehicle",
       "vehicles": "vehicles"
@@ -1733,7 +1733,7 @@
       "countryLabel": "Country",
       "countryWhy": "Determines the VAT regime (domestic / intra-EU).",
       "emailLabel": "Billing email",
-      "emailWhy": "We send your invoice here (PDF via Stripe).",
+      "emailWhy": "We send your invoice here (PDF).",
       "saved": "Billing address saved",
       "saveError": "Save failed",
       "checklistAddress": "Address filled in",
@@ -1789,7 +1789,7 @@
       "trialActive": "7-day free trial active",
       "trialBadge": "Trial",
       "trialEnds": "First charge on day 8",
-      "trialEndsOn": "Your 7-day trial runs until {{date}}. After that, your registered Stripe payment method is automatically charged.",
+      "trialEndsOn": "Your 7-day trial runs until {{date}}. After that, your registered payment method is automatically charged.",
       "addPaymentMethod": "Add payment method",
       "pastDueWarning": "Your last payment failed. Update your payment method to avoid interruption."
     },
@@ -1847,12 +1847,12 @@
       "internalDescription": "This is an internal company account with unlimited access. No billing required.",
       "refreshStatus": "Refresh status",
       "subscriptionActive": "Subscription Active",
-      "activeDescription": "Your subscription is active and will be automatically billed via Stripe.",
+      "activeDescription": "Your subscription is active and will be automatically billed.",
       "trialActive": "7-day free trial",
-      "trialInfo": "You use APEX Tracker free during the 7-day trial. On day 8, your subscription starts automatically via the registered Stripe payment method.",
+      "trialInfo": "You use APEX Tracker free during the 7-day trial. On day 8, your subscription starts automatically via the registered payment method.",
       "trialEnds": "Trial ends on {{date}}",
       "trialDaysRemaining": "{{count}} day(s) left in your trial",
-      "trialAutoConvert": "On day 8, your Stripe payment method is automatically charged. Cancel anytime.",
+      "trialAutoConvert": "On day 8, your payment method is automatically charged. Cancel anytime.",
       "vehicles": "Vehicles",
       "plan": "Plan",
       "nextBilling": "Next billing",
@@ -1872,7 +1872,7 @@
       "activateSubscription": "Choose plan",
       "securePayment": "No upfront payment. Billing only starts once your Chiron API integration is live. Cancel anytime.",
       "activatedDemo": "Subscription activated (demo mode)",
-      "checkoutOpened": "Stripe checkout opened in a new tab",
+      "checkoutOpened": "Checkout opened in a new tab",
       "checkoutError": "Could not start checkout. Please try again.",
       "changePlan": "Change plan",
       "cancelSubscription": "Cancel subscription",
@@ -1977,7 +1977,7 @@
     },
     "billingDetails": {
       "title": "Billing details",
-      "description": "Required for automated invoicing via Stripe.",
+      "description": "Required for automated invoicing.",
       "requiredBanner": "Billing details are required so we can automatically generate your first invoice when your Chiron connection goes live.",
       "companyName": "Company name",
       "vatNumber": "VAT number",
@@ -2151,7 +2151,7 @@
     "chiron": "Chiron real-time",
     "chironDesc": "Certified integration with the Flemish Chiron API",
     "peppol": "Peppol-ready",
-    "peppolDesc": "Compliant with Belgian e-invoicing 2026 via Stripe",
+    "peppolDesc": "Compliant with Belgian e-invoicing 2026",
     "audit": "Audit log",
     "auditDesc": "Immutable logging of every Chiron call"
   },
@@ -2345,8 +2345,8 @@
       "learnMore": "Learn About Legislation",
       "contact": "Contact Us",
       "title": "Ready to get started?",
-      "subtitle": "In less than 5 minutes your company is connected to Chiron. 7-day free trial via Stripe — cancel anytime.",
-      "trial": "7-day free trial via Stripe • Cancel anytime"
+      "subtitle": "In less than 5 minutes your company is connected to Chiron. 7-day free trial — cancel anytime.",
+      "trial": "7-day free trial • Cancel anytime"
     },
     "problem": {
       "title": "Why manual connection is problematic",

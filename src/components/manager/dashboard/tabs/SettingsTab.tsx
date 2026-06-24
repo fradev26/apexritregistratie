@@ -23,6 +23,7 @@ import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { SepaMandateCard } from '@/components/manager/SepaMandateCard';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 
 interface SettingsTabProps {
@@ -41,6 +42,8 @@ interface CompanyData {
 
 export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const { t, i18n } = useTranslation();
+  const { provider: billingProvider } = useBillingProvider();
+  const billitMode = billingProvider === 'billit';
   const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading, isInternal, subscriptionStatus } = useSubscription(companyId);
   const { canStartRides, refetch: refetchGate } = useCanStartRides(companyId);
   const [companyData, setCompanyData] = useState<CompanyData | null>(null);
@@ -239,39 +242,48 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
 
               <Separator />
 
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button onClick={openCustomerPortal} variant="outline" className="flex-1">
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  {t('manager.settings.manageSubscription')}
-                </Button>
+              {billitMode ? (
+                <p className="text-sm text-muted-foreground">
+                  {t(
+                    'manager.settings.billitManagedNotice',
+                    'Uw abonnement loopt via Billit. Contacteer support voor wijzigingen of opzegging.',
+                  )}
+                </p>
+              ) : (
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button onClick={openCustomerPortal} variant="outline" className="flex-1">
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    {t('manager.settings.manageSubscription')}
+                  </Button>
 
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="flex-1">
-                      <AlertTriangle className="h-4 w-4 mr-2" />
-                      {t('manager.settings.cancelSubscription')}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{t('manager.settings.cancelConfirmTitle')}</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {t('manager.settings.cancelConfirmDesc', { date: formatDate(subscriptionEnd) })}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleCancelSubscription}
-                        disabled={isCancelling}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        {isCancelling ? t('common.loading') : t('manager.settings.yesCancel')}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" className="flex-1">
+                        <AlertTriangle className="h-4 w-4 mr-2" />
+                        {t('manager.settings.cancelSubscription')}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{t('manager.settings.cancelConfirmTitle')}</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {t('manager.settings.cancelConfirmDesc', { date: formatDate(subscriptionEnd) })}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={handleCancelSubscription}
+                          disabled={isCancelling}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          {isCancelling ? t('common.loading') : t('manager.settings.yesCancel')}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              )}
 
               {subscriptionStatus === 'past_due' && (
                 <p className="text-sm text-destructive">{t('manager.settings.pastDueWarning')}</p>
@@ -287,8 +299,8 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         </CardContent>
       </Card>
 
-      {/* SEPA Direct Debit */}
-      {companyId && companyId !== 'DEV_MODE' && (
+      {/* SEPA Direct Debit — only in Billit-modus */}
+      {billitMode && companyId && companyId !== 'DEV_MODE' && (
         <SepaMandateCard companyId={companyId} defaultCompanyName={companyData?.name} source="apex_settings_ui" />
       )}
 

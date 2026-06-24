@@ -16,6 +16,7 @@ import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { SepaMandateCard } from '../SepaMandateCard';
 import { supabase } from '@/integrations/supabase/client';
 import { EU_COUNTRIES } from '@/lib/billingDetails';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface BillingAddressTabProps {
   companyId: string;
@@ -44,6 +45,8 @@ export function BillingAddressTab({
   step,
 }: BillingAddressTabProps) {
   const { t } = useTranslation();
+  const { provider: billingProvider } = useBillingProvider();
+  const billitMode = billingProvider === 'billit';
   const isDevMode = companyId === 'DEV_MODE';
   const { data, isLoading, upsert, refetch } = useBillingDetails(isDevMode ? null : companyId);
   const [paymentMode, setPaymentMode] = useState<'manual' | 'sepa_direct_debit'>('manual');
@@ -217,40 +220,42 @@ export function BillingAddressTab({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('manager.billingAddress.paymentMethodTitle')}</CardTitle>
-          <CardDescription>{t('manager.billingAddress.paymentMethodIntro')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <label className="flex items-start gap-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/50">
-            <input
-              type="radio"
-              className="mt-1"
-              checked={paymentMode === 'manual'}
-              onChange={() => handlePaymentModeChange('manual')}
-            />
-            <div className="space-y-1">
-              <p className="text-sm font-medium">{t('manager.billingAddress.paymentManualLabel')}</p>
-              <p className="text-xs text-muted-foreground">{t('manager.billingAddress.paymentManualDesc')}</p>
-            </div>
-          </label>
-          <label className="flex items-start gap-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/50">
-            <input
-              type="radio"
-              className="mt-1"
-              checked={paymentMode === 'sepa_direct_debit'}
-              onChange={() => handlePaymentModeChange('sepa_direct_debit')}
-            />
-            <div className="space-y-1">
-              <p className="text-sm font-medium">{t('manager.billingAddress.paymentSepaLabel')}</p>
-              <p className="text-xs text-muted-foreground">{t('manager.billingAddress.paymentSepaDesc')}</p>
-            </div>
-          </label>
-        </CardContent>
-      </Card>
+      {billitMode && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('manager.billingAddress.paymentMethodTitle')}</CardTitle>
+            <CardDescription>{t('manager.billingAddress.paymentMethodIntro')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <label className="flex items-start gap-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/50">
+              <input
+                type="radio"
+                className="mt-1"
+                checked={paymentMode === 'manual'}
+                onChange={() => handlePaymentModeChange('manual')}
+              />
+              <div className="space-y-1">
+                <p className="text-sm font-medium">{t('manager.billingAddress.paymentManualLabel')}</p>
+                <p className="text-xs text-muted-foreground">{t('manager.billingAddress.paymentManualDesc')}</p>
+              </div>
+            </label>
+            <label className="flex items-start gap-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/50">
+              <input
+                type="radio"
+                className="mt-1"
+                checked={paymentMode === 'sepa_direct_debit'}
+                onChange={() => handlePaymentModeChange('sepa_direct_debit')}
+              />
+              <div className="space-y-1">
+                <p className="text-sm font-medium">{t('manager.billingAddress.paymentSepaLabel')}</p>
+                <p className="text-xs text-muted-foreground">{t('manager.billingAddress.paymentSepaDesc')}</p>
+              </div>
+            </label>
+          </CardContent>
+        </Card>
+      )}
 
-      {paymentMode === 'sepa_direct_debit' && (
+      {billitMode && paymentMode === 'sepa_direct_debit' && (
         <SepaMandateCard
           companyId={companyId}
           source="apex_onboarding_ui"

@@ -572,10 +572,15 @@ export function SubscriptionTab({
               )}
             </div>
             <CardDescription>
-              {requiresPaymentMethod
+              {billitMode
+                ? t(
+                    'manager.subscription.billitTrialNotice',
+                    'Onboarding via Billit. Contacteer support om uw abonnement te activeren — facturatie volgt via Billit-Peppol.',
+                  )
+                : requiresPaymentMethod
                 ? t(
                     'manager.subscription.stripeTrialNotice',
-                    '7 dagen gratis proberen. Voeg uw betaalmethode toe (SEPA, Bancontact of kaart). Automatische afschrijving op dag 8.',
+                    '7 dagen gratis proberen. Voeg uw betaalmethode toe (Bancontact of kaart). Automatische afschrijving op dag 8.',
                   )
                 : t(
                     'manager.subscription.manualBillingNotice',
@@ -587,15 +592,22 @@ export function SubscriptionTab({
             <Alert>
               <FileText className="h-4 w-4" />
               <AlertTitle>
-                {requiresPaymentMethod
+                {billitMode
+                  ? t('manager.subscription.billitTrialTitle', 'Activatie via Billit')
+                  : requiresPaymentMethod
                   ? t('manager.subscription.stripeTrialTitle', '7-daagse gratis proefperiode')
                   : t('manager.subscription.manualBillingTitle', 'Manuele facturatie')}
               </AlertTitle>
               <AlertDescription>
-                {requiresPaymentMethod
+                {billitMode
+                  ? t(
+                      'manager.subscription.billitTrialExplain',
+                      'Online checkout is uitgeschakeld. Contacteer support — uw eerste factuur wordt aangemaakt en via Billit-Peppol verstuurd naar uw facturatieadres.',
+                    )
+                  : requiresPaymentMethod
                   ? t(
                       'manager.subscription.stripeTrialExplain',
-                      'U registreert SEPA, Bancontact of kredietkaart via een beveiligde Stripe-pagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een factuur per e-mail (PDF) via Stripe.',
+                      'U registreert Bancontact of kredietkaart via een beveiligde betaalpagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een factuur per e-mail (PDF).',
                     )
                   : t(
                       'manager.subscription.manualBillingExplain',
@@ -603,6 +615,7 @@ export function SubscriptionTab({
                     )}
               </AlertDescription>
             </Alert>
+
 
 
             <div className="flex items-center justify-center gap-4 p-4 rounded-lg bg-muted/50">
