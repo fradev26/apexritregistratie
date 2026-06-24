@@ -46,6 +46,16 @@ export const billingDetailsSchema = z.object({
     .refine((v) => v === '' || PEPPOL_ID.test(v), 'peppol_invalid')
     .optional()
     .or(z.literal('')),
+  peppol_scheme_id: z
+    .enum(['0208', '9925', '0088', '0192', 'GLN', 'VAT'])
+    .optional()
+    .or(z.literal('')),
+  peppol_endpoint_id: z
+    .string()
+    .trim()
+    .max(50)
+    .optional()
+    .or(z.literal('')),
 });
 
 export type BillingDetailsInput = z.input<typeof billingDetailsSchema>;
@@ -63,6 +73,8 @@ export interface MergedBillingView {
   city: string | null;
   country: string;
   peppol_id: string | null;
+  peppol_scheme_id: string | null;
+  peppol_endpoint_id: string | null;
   stripe_customer_id: string | null;
   synced_to_stripe_at: string | null;
   has_company_override: boolean;

@@ -67,6 +67,8 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
       city: '',
       country: 'BE',
       peppol_id: '',
+      peppol_scheme_id: '0208',
+      peppol_endpoint_id: '',
     },
   });
 
@@ -90,6 +92,8 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
       city: data?.city ?? '',
       country: data?.country ?? 'BE',
       peppol_id: data?.peppol_id ?? '',
+      peppol_scheme_id: ((data as { peppol_scheme_id?: string } | null)?.peppol_scheme_id as '0208' | '9925' | '0088' | '0192' | 'GLN' | 'VAT' | undefined) ?? '0208',
+      peppol_endpoint_id: (data as { peppol_endpoint_id?: string } | null)?.peppol_endpoint_id ?? '',
     });
   }, [open, data, reset]);
 
@@ -245,12 +249,39 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
                 </div>
 
                 <div>
-                  <Label htmlFor="peppol_id">
-                    {t('manager.billingDetails.peppolId', { defaultValue: 'Peppol ID (optioneel)' })}
+                  <Label htmlFor="peppol_scheme_id">
+                    {t('manager.billingDetails.peppolScheme', { defaultValue: 'Peppol scheme' })} *
                   </Label>
-                  <Input id="peppol_id" placeholder="0208:0123456789" {...register('peppol_id')} />
-                  {errors.peppol_id && <p className="text-xs text-destructive mt-1">{errLabel(errors.peppol_id.message)}</p>}
+                  <select
+                    id="peppol_scheme_id"
+                    {...register('peppol_scheme_id')}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="0208">0208 — KBO (BE)</option>
+                    <option value="9925">9925 — BE VAT</option>
+                    <option value="0088">0088 — GLN</option>
+                    <option value="0192">0192 — NO ORG</option>
+                    <option value="GLN">GLN</option>
+                    <option value="VAT">VAT (generic)</option>
+                  </select>
                 </div>
+
+                <div>
+                  <Label htmlFor="peppol_endpoint_id">
+                    {t('manager.billingDetails.peppolEndpoint', { defaultValue: 'Peppol endpoint ID' })} *
+                  </Label>
+                  <Input
+                    id="peppol_endpoint_id"
+                    placeholder="0123456789"
+                    {...register('peppol_endpoint_id')}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {t('manager.billingDetails.peppolHint', {
+                      defaultValue: 'Wordt gebruikt om uw e-facturen via het Peppol-netwerk te routeren.',
+                    })}
+                  </p>
+                </div>
+
               </div>
             </div>
 

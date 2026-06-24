@@ -83,6 +83,8 @@ export function useBillingDetails(companyId?: string | null): UseBillingDetailsR
         city: input.city,
         country: input.country || 'BE',
         peppol_id: input.peppol_id || null,
+        peppol_scheme_id: (input as { peppol_scheme_id?: string }).peppol_scheme_id || null,
+        peppol_endpoint_id: (input as { peppol_endpoint_id?: string }).peppol_endpoint_id || null,
       };
       const { error: err } = await supabase
         .from('company_billing_details')

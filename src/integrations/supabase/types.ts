@@ -137,6 +137,67 @@ export type Database = {
           },
         ]
       }
+      billit_api_calls: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          endpoint: string
+          error_codes: string[] | null
+          id: string
+          request_payload: Json | null
+          response_body: Json | null
+          response_status: number | null
+          stripe_invoice_id: string | null
+          success: boolean
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          endpoint: string
+          error_codes?: string[] | null
+          id?: string
+          request_payload?: Json | null
+          response_body?: Json | null
+          response_status?: number | null
+          stripe_invoice_id?: string | null
+          success?: boolean
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          endpoint?: string
+          error_codes?: string[] | null
+          id?: string
+          request_payload?: Json | null
+          response_body?: Json | null
+          response_status?: number | null
+          stripe_invoice_id?: string | null
+          success?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billit_api_calls_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billit_api_calls_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billit_api_calls_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
       call_block_sessions: {
         Row: {
           call_results: Json
@@ -833,7 +894,9 @@ export type Database = {
           contact_name: string | null
           country: string
           created_at: string
+          peppol_endpoint_id: string | null
           peppol_id: string | null
+          peppol_scheme_id: string | null
           postal_code: string
           stripe_customer_id: string | null
           synced_to_stripe_at: string | null
@@ -850,7 +913,9 @@ export type Database = {
           contact_name?: string | null
           country?: string
           created_at?: string
+          peppol_endpoint_id?: string | null
           peppol_id?: string | null
+          peppol_scheme_id?: string | null
           postal_code: string
           stripe_customer_id?: string | null
           synced_to_stripe_at?: string | null
@@ -867,7 +932,9 @@ export type Database = {
           contact_name?: string | null
           country?: string
           created_at?: string
+          peppol_endpoint_id?: string | null
           peppol_id?: string | null
+          peppol_scheme_id?: string | null
           postal_code?: string
           stripe_customer_id?: string | null
           synced_to_stripe_at?: string | null
@@ -2052,6 +2119,11 @@ export type Database = {
         Row: {
           amount_tax: number | null
           amount_total: number | null
+          billit_attempts: number
+          billit_last_attempt_at: string | null
+          billit_last_error: string | null
+          billit_order_id: string | null
+          billit_status: string | null
           company_id: string
           created_at: string
           currency: string | null
@@ -2076,6 +2148,11 @@ export type Database = {
         Insert: {
           amount_tax?: number | null
           amount_total?: number | null
+          billit_attempts?: number
+          billit_last_attempt_at?: string | null
+          billit_last_error?: string | null
+          billit_order_id?: string | null
+          billit_status?: string | null
           company_id: string
           created_at?: string
           currency?: string | null
@@ -2100,6 +2177,11 @@ export type Database = {
         Update: {
           amount_tax?: number | null
           amount_total?: number | null
+          billit_attempts?: number
+          billit_last_attempt_at?: string | null
+          billit_last_error?: string | null
+          billit_order_id?: string | null
+          billit_status?: string | null
           company_id?: string
           created_at?: string
           currency?: string | null
@@ -2938,7 +3020,9 @@ export type Database = {
           has_contact_override: boolean | null
           has_email_override: boolean | null
           has_vat_override: boolean | null
+          peppol_endpoint_id: string | null
           peppol_id: string | null
+          peppol_scheme_id: string | null
           postal_code: string | null
           stripe_customer_id: string | null
           synced_to_stripe_at: string | null
@@ -3034,6 +3118,7 @@ export type Database = {
         Args: { _company_id: string; _patch: Json }
         Returns: undefined
       }
+      assert_billing_complete: { Args: { _company_id: string }; Returns: Json }
       auto_resume_expired_pauses: { Args: never; Returns: Json }
       cancel_my_subscription: {
         Args: { _company_id: string; _reason?: string }
