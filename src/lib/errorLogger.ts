@@ -98,6 +98,7 @@ function initNetworkErrorLogging() {
         const isAuthEndpoint = pathSegment.startsWith('/auth/v1/token') || pathSegment.startsWith('/auth/v1/signup');
         const isSessionCheckEndpoint = pathSegment.startsWith('/auth/v1/user') || pathSegment.startsWith('/auth/v1/logout');
         const isStripeTestAuthFailure = pathSegment.startsWith('/functions/v1/stripe-test-scenario') && (response.status === 401 || response.status === 403);
+        const isStripeTestValidation = pathSegment.startsWith('/functions/v1/stripe-test-scenario') && response.status === 400;
         const isValidationFunction = pathSegment.includes('validate-api-credentials');
 
         if (response.status === 400 && (isAuthEndpoint || isValidationFunction)) {
