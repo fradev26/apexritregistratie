@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { LogOut, Plug, ShieldCheck, Settings2 } from 'lucide-react';
+import { LogOut, Plug, ShieldCheck, Settings2, ArrowRight } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ApiTab } from './tabs/ApiTab';
@@ -99,6 +99,17 @@ export function ApiGateScreen({
             />
           </CardContent>
         </Card>
+
+        <div className="flex justify-end">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => { void refreshProgress(); }}
+          >
+            {t('manager.apiGate.openDashboard')}
+            <ArrowRight className="h-4 w-4 ml-1" />
+          </Button>
+        </div>
       </main>
 
       <Dialog open={subOpen} onOpenChange={setSubOpen}>
