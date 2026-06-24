@@ -53,15 +53,18 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(!isDevMode);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  // Callback when onboarding completes - triggers transition animation then shows dashboard
-  const handleOnboardingComplete = useCallback(() => {
+  // Trigger transition to the post-onboarding API gate (called explicitly
+  // by the "Onboarding afronden" button in the Fleet tab — not auto-fired).
+  const handleFinishOnboarding = useCallback(() => {
     setIsTransitioning(true);
-    // Short delay for fade-out effect, then show dashboard
     setTimeout(() => {
       setOnboardingCompletedAt(new Date().toISOString());
       setIsTransitioning(false);
     }, 300);
   }, []);
+
+  // No-op for hook completion callback — UI transition is user-driven via button.
+  const handleOnboardingComplete = useCallback(() => {}, []);
 
   // Navigate to next logical tab — order: company -> billing -> subscription -> fleet
   const navigateToNextTab = useCallback((currentTab: string) => {
