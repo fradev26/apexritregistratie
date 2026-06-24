@@ -38,13 +38,20 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
   {
     id: 3,
+    key: 'billing',
+    title: 'manager.onboardingProgress.steps.billing.title',
+    description: 'manager.onboardingProgress.steps.billing.description',
+    tab: 'billing',
+  },
+  {
+    id: 4,
     key: 'fleet',
     title: 'manager.onboardingProgress.steps.fleet.title',
     description: 'manager.onboardingProgress.steps.fleet.description',
     tab: 'fleet',
   },
   {
-    id: 4,
+    id: 5,
     key: 'api',
     title: 'manager.onboardingProgress.steps.api.title',
     description: 'manager.onboardingProgress.steps.api.description',
