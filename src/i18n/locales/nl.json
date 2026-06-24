@@ -1231,8 +1231,8 @@
           "description": "Verbind uw Chiron credentials voor de Vlaamse ritregistratie."
         },
         "billing": {
-          "title": "Domiciliëring activeren",
-          "description": "Activeer SEPA-domiciliëring zodat facturen automatisch worden afgeschreven"
+          "title": "Facturatieadres",
+          "description": "Vul je facturatieadres en e-mail voor B2B-facturen (incl. SEPA-keuze)."
         }
       }
     },
