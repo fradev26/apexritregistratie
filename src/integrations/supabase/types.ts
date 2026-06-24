@@ -3087,8 +3087,6 @@ export type Database = {
       }
       resume_my_subscription: { Args: { _company_id: string }; Returns: Json }
       should_show_nps_prompt: { Args: never; Returns: Json }
-      show_limit: { Args: never; Returns: number }
-      show_trgm: { Args: { "": string }; Returns: string[] }
       slugify_company_name: { Args: { _name: string }; Returns: string }
     }
     Enums: {
