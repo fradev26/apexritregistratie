@@ -102,6 +102,7 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
       if (!result?.ok) throw new Error('activation_failed');
       toast.success(t('manager.sepaMandate.successToast'));
       setMandate(result.mandate);
+      onActivated?.();
     } catch {
       toast.error(t('manager.sepaMandate.errors.generic'));
     } finally {
