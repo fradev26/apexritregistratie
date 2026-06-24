@@ -1125,7 +1125,12 @@
       "paymentFailedDescription": "Your last invoice could not be charged. Update your payment method to avoid suspension.",
       "paymentPastDueTitle": "Invoice overdue",
       "paymentPastDueDescription": "An open invoice is overdue. Please pay it to keep your subscription active.",
-      "paymentCta": "View invoice"
+      "paymentCta": "View invoice",
+      "mandateMissing": {
+        "title": "Activate your SEPA mandate",
+        "description": "Invoices can only be collected automatically once your mandate is active.",
+        "cta": "Activate mandate"
+      }
     },
     "onboardingReminder": {
       "title": "Onboarding incomplete",
@@ -1193,7 +1198,8 @@
         "settings": "Settings",
         "dispatch": "Dispatch",
         "customers": "Customers",
-        "pricing": "Pricing"
+        "pricing": "Pricing",
+        "billing": "Direct debit"
       },
       "skipToContent": "Skip to main content",
       "fleet": "Fleet"
@@ -1223,6 +1229,10 @@
         "api": {
           "title": "Connect API",
           "description": "Connect your Chiron credentials for Flemish trip registration."
+        },
+        "billing": {
+          "title": "Activate direct debit",
+          "description": "Authorize SEPA direct debit so invoices are paid automatically"
         }
       }
     },
@@ -1982,7 +1992,8 @@
         "invalidIban": "Invalid IBAN",
         "holderRequired": "Account holder name is required",
         "consentRequired": "Tick all boxes to continue",
-        "generic": "Could not activate mandate. Please try again or contact support."
+        "generic": "Could not activate mandate. Please try again or contact support.",
+        "blocked": "SEPA mandate missing for direct debit"
       },
       "successToast": "SEPA mandate activated",
       "revokedToast": "Mandate revoked"

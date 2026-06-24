@@ -1125,7 +1125,12 @@
       "paymentFailedDescription": "Votre dernière facture n'a pas pu être prélevée. Mettez à jour votre moyen de paiement pour éviter une suspension.",
       "paymentPastDueTitle": "Facture en retard",
       "paymentPastDueDescription": "Une facture ouverte est en retard. Payez-la pour conserver votre abonnement actif.",
-      "paymentCta": "Voir la facture"
+      "paymentCta": "Voir la facture",
+      "mandateMissing": {
+        "title": "Activez votre mandat SEPA",
+        "description": "Les factures ne peuvent être prélevées automatiquement qu'une fois le mandat actif.",
+        "cta": "Activer le mandat"
+      }
     },
     "onboardingReminder": {
       "title": "Onboarding incomplète",
@@ -1193,7 +1198,8 @@
         "settings": "Paramètres",
         "dispatch": "Dispatch",
         "customers": "Clients",
-        "pricing": "Tarifs"
+        "pricing": "Tarifs",
+        "billing": "Domiciliation"
       },
       "skipToContent": "Aller au contenu principal",
       "fleet": "Flotte"
@@ -1223,6 +1229,10 @@
         "api": {
           "title": "Connecter l'API",
           "description": "Connectez vos identifiants Chiron pour l'enregistrement des trajets flamands."
+        },
+        "billing": {
+          "title": "Activer la domiciliation",
+          "description": "Autorisez le prélèvement SEPA pour le paiement automatique des factures"
         }
       }
     },
@@ -1982,7 +1992,8 @@
         "invalidIban": "IBAN invalide",
         "holderRequired": "Le nom du titulaire est obligatoire",
         "consentRequired": "Cochez toutes les cases pour continuer",
-        "generic": "Impossible d'activer le mandat. Réessayez ou contactez le support."
+        "generic": "Impossible d'activer le mandat. Réessayez ou contactez le support.",
+        "blocked": "Mandat SEPA manquant pour le prélèvement"
       },
       "successToast": "Mandat SEPA activé",
       "revokedToast": "Mandat révoqué"
