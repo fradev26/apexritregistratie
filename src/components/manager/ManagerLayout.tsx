@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building2, Truck, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
+import { Building2, Truck, LogOut, CreditCard, CheckCircle2 } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
 import { FleetTab } from './tabs/FleetTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
