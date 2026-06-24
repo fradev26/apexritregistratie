@@ -162,6 +162,17 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
   }
 
   log("invoice_upserted", { invoiceId: invoice.id, status, companyId });
+
+  // Trigger Billit → Peppol verzending op finalized (best-effort, fire-and-forget log)
+  if (eventType === "invoice.finalized" || eventType === "invoice.paid") {
+    try {
+      await admin.functions.invoke("send-invoice-to-billit", {
+        body: { stripe_invoice_id: invoice.id },
+      });
+    } catch (billitErr) {
+      log("billit_dispatch_failed", { invoiceId: invoice.id, err: String(billitErr) });
+    }
+  }
 }
 
 async function syncSubscription(sub: Stripe.Subscription) {
