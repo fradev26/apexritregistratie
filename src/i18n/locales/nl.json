@@ -1125,7 +1125,12 @@
       "paymentFailedDescription": "Uw laatste factuur kon niet geïnd worden. Werk uw betaalmethode bij om opschorting te vermijden.",
       "paymentPastDueTitle": "Factuur niet betaald",
       "paymentPastDueDescription": "Een openstaande factuur is vervallen. Voer de betaling uit om uw abonnement actief te houden.",
-      "paymentCta": "Factuur bekijken"
+      "paymentCta": "Factuur bekijken",
+      "mandateMissing": {
+        "title": "Activeer je SEPA-mandaat",
+        "description": "Facturen kunnen pas automatisch afgeschreven worden zodra je mandaat actief is.",
+        "cta": "Mandaat activeren"
+      }
     },
     "onboardingReminder": {
       "title": "Onboarding niet voltooid",
@@ -1193,7 +1198,8 @@
         "settings": "Instellingen",
         "dispatch": "Dispatch",
         "customers": "Klanten",
-        "pricing": "Tarieven"
+        "pricing": "Tarieven",
+        "billing": "Domiciliëring"
       },
       "skipToContent": "Ga naar hoofdinhoud",
       "fleet": "Vloot"
@@ -1223,6 +1229,10 @@
         "api": {
           "title": "API Koppelen",
           "description": "Verbind uw Chiron credentials voor de Vlaamse ritregistratie."
+        },
+        "billing": {
+          "title": "Domiciliëring activeren",
+          "description": "Activeer SEPA-domiciliëring zodat facturen automatisch worden afgeschreven"
         }
       }
     },
@@ -2072,7 +2082,8 @@
         "invalidIban": "Ongeldig IBAN-nummer",
         "holderRequired": "Naam rekeninghouder is verplicht",
         "consentRequired": "Bevestig alle vakjes om verder te gaan",
-        "generic": "Kon mandaat niet activeren. Probeer opnieuw of contacteer support."
+        "generic": "Kon mandaat niet activeren. Probeer opnieuw of contacteer support.",
+        "blocked": "SEPA-mandaat ontbreekt voor automatische incasso"
       },
       "successToast": "Domiciliëringsmandaat geactiveerd",
       "revokedToast": "Mandaat ingetrokken"

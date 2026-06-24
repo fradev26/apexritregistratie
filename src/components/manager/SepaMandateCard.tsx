@@ -38,9 +38,10 @@ interface Props {
   companyId: string;
   defaultCompanyName?: string | null;
   source?: 'apex_onboarding_ui' | 'apex_settings_ui';
+  onActivated?: () => void;
 }
 
-export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_settings_ui' }: Props) {
+export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_settings_ui', onActivated }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [mandate, setMandate] = useState<MandateRow | null>(null);
@@ -101,6 +102,7 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
       if (!result?.ok) throw new Error('activation_failed');
       toast.success(t('manager.sepaMandate.successToast'));
       setMandate(result.mandate);
+      onActivated?.();
     } catch {
       toast.error(t('manager.sepaMandate.errors.generic'));
     } finally {

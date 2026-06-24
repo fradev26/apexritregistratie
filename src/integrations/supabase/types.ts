@@ -611,6 +611,7 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           current_period_end: string | null
+          default_payment_method: string
           drivers_setup_complete: boolean | null
           estimated_vehicles: number | null
           exploitatievergunning_nummer: string | null
@@ -683,6 +684,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           current_period_end?: string | null
+          default_payment_method?: string
           drivers_setup_complete?: boolean | null
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null
@@ -755,6 +757,7 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           current_period_end?: string | null
+          default_payment_method?: string
           drivers_setup_complete?: boolean | null
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null

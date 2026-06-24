@@ -72,6 +72,33 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
   const companyId = inv.company_id as string;
   const attempts = (inv.billit_attempts ?? 0) + 1;
 
+  // SEPA mandate gate: when invoice requires direct debit, abort early when no active mandate.
+  if (inv.payment_method === "sepa_direct_debit") {
+    const { data: mandateGate } = await admin
+      .from("sepa_mandates")
+      .select("id")
+      .eq("company_id", companyId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (!mandateGate) {
+      const err = "SEPA-mandaat ontbreekt voor automatische incasso";
+      await admin.from("manual_invoices").update({
+        billit_status: "blocked",
+        billit_last_error: err,
+        billit_last_attempt_at: new Date().toISOString(),
+        billit_attempts: attempts,
+        peppol_status: "blocked",
+      }).eq("id", invoiceId);
+      await logCall({
+        company_id: companyId, manual_invoice_id: invoiceId, endpoint: "mandate_gate",
+        request_payload: { payment_method: "sepa_direct_debit" }, response_status: 0,
+        response_body: { error: err }, success: false, error_codes: ["mandate_missing"],
+      });
+      return { ok: false, reason: err };
+    }
+  }
+
+
   const [{ data: company }, { data: billingRow }, { data: assertion }] = await Promise.all([
     admin.from("companies").select("kbo_number, btw_number, peppol_participant_id, name, contact_email").eq("id", companyId).maybeSingle(),
     admin.from("v_company_billing").select("*").eq("company_id", companyId).maybeSingle(),

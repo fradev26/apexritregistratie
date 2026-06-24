@@ -38,13 +38,20 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
   {
     id: 3,
+    key: 'billing',
+    title: 'manager.onboardingProgress.steps.billing.title',
+    description: 'manager.onboardingProgress.steps.billing.description',
+    tab: 'billing',
+  },
+  {
+    id: 4,
     key: 'fleet',
     title: 'manager.onboardingProgress.steps.fleet.title',
     description: 'manager.onboardingProgress.steps.fleet.description',
     tab: 'fleet',
   },
   {
-    id: 4,
+    id: 5,
     key: 'api',
     title: 'manager.onboardingProgress.steps.api.title',
     description: 'manager.onboardingProgress.steps.api.description',
@@ -65,6 +72,7 @@ interface OnboardingStatusResult {
   driver_with_login_count: number;
   has_chiron_test: boolean;
   has_chiron_production: boolean;
+  has_sepa_mandate: boolean;
 }
 
 export function useOnboardingProgress(
@@ -137,16 +145,19 @@ export function useOnboardingProgress(
       const step2Complete = hasActiveSubscription || status.is_internal;
 
 
-      // Step 3: Fleet - at least 1 vehicle AND 1 driver with login
-      const step3Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
+      // Step 3: Billing - actief SEPA-mandaat OR internal
+      const step3Complete = status.has_sepa_mandate || status.is_internal;
 
-      // Step 4: API - Both test AND production Chiron credentials active (optional)
-      const step4Complete = status.has_chiron_test && status.has_chiron_production;
+      // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
+      const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
-      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete];
+      // Step 5: API - Both test AND production Chiron credentials active (optional)
+      const step5Complete = status.has_chiron_test && status.has_chiron_production;
 
-      // Onboarding is complete when first 3 steps are done (API is optional)
-      const allRequiredComplete = step1Complete && step2Complete && step3Complete;
+      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete, step5Complete];
+
+      // Onboarding is complete when first 4 steps are done (API is optional)
+      const allRequiredComplete = step1Complete && step2Complete && step3Complete && step4Complete;
 
       // Send completion email only once when transitioning to complete state
       if (allRequiredComplete && !previouslyComplete.current && !hasTriggeredCompletionEmail.current && status.contact_email && !status.onboarding_completed_at) {
@@ -169,7 +180,7 @@ export function useOnboardingProgress(
 
       previouslyComplete.current = allRequiredComplete;
 
-      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 4;
+      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 5;
 
       // Sync onboarding_step to database (fire and forget)
       supabase
@@ -225,7 +236,7 @@ export function useOnboardingProgress(
   }, [checkStepCompletion]);
 
   const currentStep = steps.findIndex(s => !s.isComplete) + 1 || steps.length;
-  const isComplete = steps.slice(0, 3).every(s => s.isComplete);
+  const isComplete = steps.slice(0, 4).every(s => s.isComplete);
 
   const getStepForTab = (tab: string) => {
     const tabSteps = steps.filter(s => s.tab === tab);

@@ -14,6 +14,7 @@ import { AssignmentsSection } from '../tabs/AssignmentsSection';
 import { ApiTab } from '../tabs/ApiTab';
 import { ManagerBookingLinkTab } from '../tabs/ManagerBookingLinkTab';
 import { PricingConfigCard } from './tabs/PricingConfigCard';
+import { SepaMandateCard } from '../SepaMandateCard';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
@@ -27,6 +28,7 @@ import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatieBanner';
 import { NpsPromptBanner } from '@/components/feedback/NpsPromptBanner';
 import { OnboardingActivationBanner } from './OnboardingActivationBanner';
+import { SepaMandateBanner } from './SepaMandateBanner';
 import { ActivationSuccessModal } from './ActivationSuccessModal';
 import { LifecycleHealthBanners } from './LifecycleHealthBanners';
 import { LifecycleStatusBadge } from './LifecycleStatusBadge';
@@ -40,7 +42,7 @@ interface ManagerDashboardLayoutProps {
 export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = false }: ManagerDashboardLayoutProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const VALID_VIEWS = ['home', 'dispatch', 'rides', 'customers', 'drivers', 'vehicles', 'assignments', 'api', 'booking', 'pricing', 'settings'] as const;
+  const VALID_VIEWS = ['home', 'dispatch', 'rides', 'customers', 'drivers', 'vehicles', 'assignments', 'api', 'booking', 'pricing', 'billing', 'settings'] as const;
   const initialTab = searchParams.get('tab');
   const [activeView, setActiveViewState] = useState<string>(
     initialTab && (VALID_VIEWS as readonly string[]).includes(initialTab) ? initialTab : 'home'
@@ -122,6 +124,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       api: t('manager.layout.menu.api'),
       booking: 'Online boekingen',
       pricing: t('manager.layout.menu.pricing'),
+      billing: t('manager.layout.menu.billing'),
       settings: t('manager.layout.menu.settings'),
     };
     return labels[view] || view;
@@ -178,6 +181,22 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
             )}
           </div>
         );
+      case 'billing':
+        return (
+          <div className="space-y-6 max-w-3xl">
+            <h2 className="text-2xl font-bold">{t('manager.layout.menu.billing')}</h2>
+            {companyId && companyId !== 'DEV_MODE' ? (
+              <SepaMandateCard
+                companyId={companyId}
+                defaultCompanyName={companyName}
+                source="apex_onboarding_ui"
+                onActivated={() => setActiveView('vehicles')}
+              />
+            ) : (
+              <p className="text-muted-foreground">{t('manager.layout.demoCompany')}</p>
+            )}
+          </div>
+        );
       case 'settings':
         return <SettingsTab companyId={companyId} onLogout={onLogout} />;
       default:
@@ -229,7 +248,12 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
 
           {/* Critical health banners (api_health=broken, payment_status=failed/past_due) */}
           {companyId && companyId !== 'DEV_MODE' && (
-            <LifecycleHealthBanners companyId={companyId} onNavigate={setActiveView} />
+            <>
+              <LifecycleHealthBanners companyId={companyId} onNavigate={setActiveView} />
+              <div className="px-6 pt-4">
+                <SepaMandateBanner companyId={companyId} onNavigate={setActiveView} />
+              </div>
+            </>
           )}
 
           {/* API Warning Banner */}

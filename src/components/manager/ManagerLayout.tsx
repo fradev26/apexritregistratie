@@ -8,6 +8,7 @@ import { CompanyTab } from './tabs/CompanyTab';
 import { FleetTab } from './tabs/FleetTab';
 import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
+import { SepaMandateCard } from './SepaMandateCard';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { OnboardingChat } from './chat/OnboardingChat';
@@ -61,7 +62,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
 
   // Navigate to next logical tab - 4 tabs: company -> subscription -> fleet -> api
   const navigateToNextTab = useCallback((currentTab: string) => {
-    const tabOrder = ['company', 'subscription', 'fleet', 'api'];
+    const tabOrder = ['company', 'subscription', 'billing', 'fleet', 'api'];
     const currentIndex = tabOrder.indexOf(currentTab);
     if (currentIndex < tabOrder.length - 1) {
       setActiveTab(tabOrder[currentIndex + 1]);
@@ -290,8 +291,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          {/* 4 tabs: Bedrijf -> Abonnement -> Vloot -> API */}
-          <TabsList className="grid w-full grid-cols-4">
+          {/* 5 tabs: Bedrijf -> Abonnement -> Domiciliëring -> Vloot -> API */}
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('nav.company')}</span>
@@ -301,6 +302,11 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               <CreditCard className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('nav.subscription')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('subscription')} />
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="flex items-center gap-1.5">
+              <CreditCard className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{t('manager.layout.menu.billing')}</span>
+              <TabCompletionIndicator isComplete={isTabComplete('billing')} />
             </TabsTrigger>
             <TabsTrigger value="fleet" className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 shrink-0" />
@@ -335,6 +341,19 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               step={steps.find(s => s.key === 'subscription')}
               isAdminPreview={isAdminPreview}
             />
+          </TabsContent>
+
+          <TabsContent value="billing">
+            <div className="space-y-4 max-w-3xl">
+              <SepaMandateCard
+                companyId={companyId}
+                source="apex_onboarding_ui"
+                onActivated={async () => {
+                  await refreshProgress();
+                  navigateToNextTab('billing');
+                }}
+              />
+            </div>
           </TabsContent>
 
           <TabsContent value="fleet">
