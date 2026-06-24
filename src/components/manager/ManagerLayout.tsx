@@ -384,17 +384,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
             />
           </TabsContent>
 
-          <TabsContent value="api">
-            <ApiTab 
-              companyId={companyId} 
-              onStepComplete={refreshProgress}
-              onNextStep={() => navigateToNextTab('api')}
-              showOnboardingCard={!isComplete}
-              step={steps.find(s => s.key === 'api')}
-              isAdminPreview={isAdminPreview}
-            />
-          </TabsContent>
         </Tabs>
+
       </main>
 
       {/* Completion Modal */}
