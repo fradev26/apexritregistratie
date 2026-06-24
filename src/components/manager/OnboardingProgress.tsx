@@ -38,7 +38,6 @@ export function OnboardingProgress({
             completed: Math.min(completedCount, requiredSteps), 
             total: requiredSteps 
           })}
-          {completedCount >= requiredSteps && steps[3]?.isComplete && ` + ${t('manager.onboardingProgress.apiConnected')}`}
         </p>
       </div>
 
