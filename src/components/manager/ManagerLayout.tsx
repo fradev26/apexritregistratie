@@ -8,6 +8,7 @@ import { CompanyTab } from './tabs/CompanyTab';
 import { FleetTab } from './tabs/FleetTab';
 import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
+import { SepaMandateCard } from './SepaMandateCard';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { OnboardingChat } from './chat/OnboardingChat';
