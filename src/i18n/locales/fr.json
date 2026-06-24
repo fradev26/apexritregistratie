@@ -1247,7 +1247,9 @@
       "subscriptionCard": {
         "title": "Modifier ou résilier l'abonnement",
         "description": "Vous pouvez ajuster ou résilier votre abonnement à tout moment, même avant l'activation de l'API."
-      }
+      },
+      "apiConnectedToast": "API connectée — ouverture du tableau de bord",
+      "openDashboard": "Ouvrir le tableau de bord"
     },
     "completionModal": {
       "title": "Félicitations !",
