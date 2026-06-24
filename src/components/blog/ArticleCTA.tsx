@@ -32,7 +32,7 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
             {t('blog.cta.title', 'Klaar om te starten met automatische Chiron registratie?')}
           </h3>
           <p className="text-muted-foreground mb-4">
-            {t('blog.cta.subtitle', 'Probeer APEX Tracker 7 dagen gratis. Geen betaalgegevens nodig.')}
+            {t('blog.cta.subtitle', 'Probeer APEX Tracker 7 dagen gratis via Stripe. Opzegbaar op elk moment.')}
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild>

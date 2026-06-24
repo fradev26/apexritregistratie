@@ -11,10 +11,10 @@ interface Props {
 }
 
 /**
- * Sprint 3.5/3.6 — vervangt de oude "7-dagen trial"-banner. Toont waar de klant
- * staat in de activatie-funnel en stuurt richting de API-koppeling
- * (= het revenue-moment). CTA's gebruiken een render-prop zodat de
- * ManagerDashboardLayout zijn local view-state kan bijwerken.
+ * Toont waar de klant staat in de activatie-funnel (facturatiegegevens, API-koppeling, betaalmethode)
+ * en stuurt richting de eerstvolgende open stap. Werkt naast de 7-daagse Stripe-trial: deze banner
+ * verdwijnt zodra `lifecycleState === 'active_paid_subscription'`. CTA's gebruiken een render-prop
+ * zodat de ManagerDashboardLayout zijn local view-state kan bijwerken.
  */
 export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
   const { lifecycleState, billingBlockerReason, isLoading, isInternal } = useLifecycleState(companyId);
@@ -109,14 +109,14 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
     <Alert className="border-primary/40 bg-primary/5">
       <Sparkles className="h-4 w-4 text-primary" />
       <AlertTitle className="flex items-center gap-1.5">
-        Gratis tot je live gaat
-        <HelpHint topic="lifecycle.banner.onboarding" title="Hoe werkt de gratis onboarding?" learnMoreHref="/blog/api-integratie">
-          Tijdens de setup is APEX Tracker volledig gratis — geen tijdslimiet, geen creditcard. Je betaalt enkel zodra je Chiron-koppeling effectief live staat.
+        7-daagse gratis trial via Stripe
+        <HelpHint topic="lifecycle.banner.onboarding" title="Hoe werkt de 7-daagse trial?" learnMoreHref="/blog/api-integratie">
+          U start met een gratis trial van 7 dagen via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.
         </HelpHint>
       </AlertTitle>
       <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
         <span>
-          APEX Tracker is volledig gratis tijdens de setup. Zodra je Chiron-koppeling werkt start je abonnement en wordt je eerste factuur aangemaakt. Geen tijdslimiet, geen creditcard, geen verrassingen.
+          Rond uw Chiron-koppeling af binnen de 7-daagse trial om meteen live te gaan. Op dag 8 wordt automatisch afgeschreven via de geregistreerde Stripe-betaalmethode. Opzegbaar op elk moment.
         </span>
         <Button size="sm" onClick={goToApi}>
           API koppelen <ArrowRight className="h-3.5 w-3.5 ml-1.5" />

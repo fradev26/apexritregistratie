@@ -60,9 +60,9 @@
     "somethingWentWrong": "Er ging iets mis"
   },
   "freeTrial": {
-    "badge": "Gratis onboarding — zonder tijdslimiet",
+    "badge": "7 dagen gratis proberen via Stripe",
     "title": "Start gratis met APEX Tracker",
-    "subtitle": "Geen betaalgegevens nodig. U gebruikt APEX Tracker gratis tijdens de volledige onboarding. Pas zodra uw Chiron-koppeling live gaat, start uw abonnement automatisch."
+    "subtitle": "Start direct met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
   },
   "nav": {
     "home": "Home",
@@ -646,7 +646,7 @@
       },
       {
         "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Ja! Je gebruikt APEX Tracker volledig gratis tijdens de onboarding — zonder tijdslimiet. Geen betaalgegevens nodig om te starten. Je abonnement wordt pas geactiveerd en gefactureerd zodra je Chiron-API-koppeling werkt. Zo betaal je enkel voor échte waarde: een werkende koppeling."
+        "answer": "Ja! U start met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment, zonder kosten."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
@@ -803,7 +803,7 @@
     },
     "cta": {
       "title": "Klaar om te starten?",
-      "description": "Registreer vandaag en krijg toegang tot beide applicaties. Gratis tot u live gaat — geen creditcard nodig.",
+      "description": "Registreer vandaag en krijg toegang tot beide applicaties. 7-daagse gratis trial via Stripe — opzegbaar op elk moment.",
       "button": "Start Nu Gratis"
     },
     "phonePlaceholder": {
@@ -1727,10 +1727,10 @@
       "internalAccount": "Intern account",
       "internalBadge": "Onbeperkt",
       "internalAccountDesc": "Onbeperkte toegang zonder abonnement vereist.",
-      "trialActive": "Gratis tot je live gaat",
-      "trialBadge": "Onboarding",
-      "trialEnds": "Activatie volgt na API-koppeling",
-      "trialEndsOn": "Voltooi je Chiron-API-koppeling — pas dán start je abonnement en wordt de eerste factuur aangemaakt.",
+      "trialActive": "7-daagse gratis trial actief",
+      "trialBadge": "Trial",
+      "trialEnds": "Eerste afschrijving op dag 8",
+      "trialEndsOn": "Uw 7-daagse proefperiode loopt tot {{date}}. Daarna wordt automatisch afgeschreven via de geregistreerde Stripe-betaalmethode.",
       "addPaymentMethod": "Betaalmethode toevoegen",
       "pastDueWarning": "Je laatste betaling is mislukt. Werk je betaalmethode bij om onderbreking te vermijden."
     },
@@ -1789,11 +1789,11 @@
       "refreshStatus": "Status vernieuwen",
       "subscriptionActive": "Abonnement Actief",
       "activeDescription": "Uw abonnement is actief en wordt automatisch gefactureerd via Stripe.",
-      "trialActive": "Gratis tot je live gaat",
-      "trialInfo": "Je gebruikt APEX Tracker gratis tijdens de setup. Zodra je Chiron-koppeling werkt, start je abonnement automatisch en wordt de eerste factuur aangemaakt.",
-      "trialEnds": "Activatie & eerste factuur volgt zodra je live gaat",
-      "trialDaysRemaining": "Geen tijdslimiet — geen creditcard nodig",
-      "trialAutoConvert": "Bij geslaagde productie-koppeling wordt je eerste factuur automatisch aangemaakt.",
+      "trialActive": "7-daagse gratis trial",
+      "trialInfo": "U gebruikt APEX Tracker volledig gratis tijdens de 7-daagse proefperiode. Op dag 8 start uw abonnement automatisch via de geregistreerde Stripe-betaalmethode.",
+      "trialEnds": "Trial eindigt op {{date}}",
+      "trialDaysRemaining": "{{count}} dag(en) over in uw trial",
+      "trialAutoConvert": "Op dag 8 wordt automatisch afgeschreven via Stripe. Opzeggen kan op elk moment.",
       "vehicles": "Voertuigen",
       "plan": "Plan",
       "nextBilling": "Volgende facturatie",
@@ -2322,8 +2322,8 @@
       "learnMore": "Meer over Wetgeving",
       "contact": "Neem Contact Op",
       "title": "Klaar om te starten?",
-      "subtitle": "In minder dan 5 minuten is je bedrijf gekoppeld aan Chiron. Gratis tot je live gaat — geen creditcard nodig.",
-      "trial": "Gratis tot u live gaat • Geen creditcard nodig"
+      "subtitle": "In minder dan 5 minuten is je bedrijf gekoppeld aan Chiron. 7 dagen gratis proberen via Stripe — opzegbaar op elk moment.",
+      "trial": "7 dagen gratis proberen via Stripe • Opzegbaar op elk moment"
     },
     "problem": {
       "title": "Waarom handmatig koppelen problematisch is",
@@ -2529,7 +2529,7 @@
     },
     "cta": {
       "title": "Klaar om Over te Stappen naar Digitaal?",
-      "subtitle": "Start vandaag nog met APEX Tracker en ervaar het verschil. Gratis tot uw Chiron-koppeling live is.",
+      "subtitle": "Start vandaag nog met APEX Tracker. 7 dagen gratis proberen via Stripe — opzegbaar op elk moment.",
       "startFree": "Gratis starten",
       "contactUs": "Contact opnemen"
     },
@@ -2600,7 +2600,7 @@
     },
     "cta": {
       "title": "Klaar om te starten met automatische Chiron registratie?",
-      "subtitle": "Probeer APEX Tracker gratis. U betaalt pas zodra uw Chiron-koppeling live is. Geen betaalgegevens nodig.",
+      "subtitle": "Probeer APEX Tracker 7 dagen gratis via Stripe. Eerste afschrijving op dag 8. Opzegbaar op elk moment.",
       "sectionTitle": "Klaar om te starten?",
       "sectionSubtitle": "Ontdek hoe APEX Tracker uw ritregistratie automatiseert en u compliance-vrij maakt.",
       "startFree": "Gratis starten",

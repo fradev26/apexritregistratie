@@ -68,7 +68,7 @@ const ChironTaxiSoftwarePage = () => {
     },
     {
       question: "Kan ik APEX Tracker gratis uitproberen?",
-      answer: "Ja, u krijgt 7 dagen gratis toegang tot alle functies. Geen betaalgegevens nodig. Daarna kunt u kiezen voor een betaald abonnement of stoppen zonder kosten."
+      answer: "Ja, u krijgt 7 dagen gratis toegang tot alle functies via een Stripe-trial. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment, zonder kosten."
     }
   ];
 
@@ -460,7 +460,7 @@ const ChironTaxiSoftwarePage = () => {
                 <div>
                   <h3 className="font-semibold text-foreground mb-1">7 Dagen Gratis Testen</h3>
                   <p className="text-sm text-muted-foreground">
-                    Probeer alle functies 7 dagen gratis. Geen betaalgegevens nodig. 
+                    Probeer alle functies 7 dagen gratis via Stripe. Opzegbaar op elk moment. 
                     Annuleer wanneer u wilt zonder kosten.
                   </p>
                 </div>
@@ -515,7 +515,7 @@ const ChironTaxiSoftwarePage = () => {
             Start Vandaag met Chiron Taxi Software
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis. Geen betaalgegevens. Geen verplichtingen.
+            7 dagen gratis proberen via Stripe. Eerste afschrijving op dag 8. Opzegbaar op elk moment.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -533,7 +533,7 @@ const ChironTaxiSoftwarePage = () => {
           <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              Geen creditcard nodig
+              Opzegbaar op elk moment
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />

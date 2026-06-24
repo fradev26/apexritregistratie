@@ -60,9 +60,9 @@
     "somethingWentWrong": "Something went wrong"
   },
   "freeTrial": {
-    "badge": "Free onboarding — no time limit",
+    "badge": "7-day free trial via Stripe",
     "title": "Start free with APEX Tracker",
-    "subtitle": "No payment details required. You use APEX Tracker free throughout onboarding. Your subscription only starts once your Chiron integration goes live."
+    "subtitle": "Start a 7-day free trial via Stripe today. You register your payment method up front — the first charge only happens on day 8. Cancel anytime."
   },
   "nav": {
     "home": "Home",
@@ -646,7 +646,7 @@
       },
       {
         "question": "Can I try APEX Tracker for free?",
-        "answer": "Yes! You use APEX Tracker completely free during onboarding — no time limit. No payment details required to start. Your subscription is only activated and billed once your Chiron API integration works. You only pay for real value: a working connection."
+        "answer": "Yes! You start with a 7-day free trial via Stripe. You register your payment method up front — the first charge only happens on day 8. Cancel anytime, no fees."
       },
       {
         "question": "Does APEX Tracker work offline?",
@@ -803,7 +803,7 @@
     },
     "cta": {
       "title": "Ready to get started?",
-      "description": "Register today and get access to both applications. Free until you go live — no credit card required.",
+      "description": "Register today and get access to both applications. 7-day free trial via Stripe — cancel anytime.",
       "button": "Start Now Free"
     },
     "phonePlaceholder": {
@@ -1727,10 +1727,10 @@
       "internalAccount": "Internal account",
       "internalBadge": "Unlimited",
       "internalAccountDesc": "Unlimited access — no subscription required.",
-      "trialActive": "Free until you go live",
-      "trialBadge": "Onboarding",
-      "trialEnds": "Activation follows API setup",
-      "trialEndsOn": "Complete your Chiron API setup — only then your subscription starts and the first invoice is generated.",
+      "trialActive": "7-day free trial active",
+      "trialBadge": "Trial",
+      "trialEnds": "First charge on day 8",
+      "trialEndsOn": "Your 7-day trial runs until {{date}}. After that, your registered Stripe payment method is automatically charged.",
       "addPaymentMethod": "Add payment method",
       "pastDueWarning": "Your last payment failed. Update your payment method to avoid interruption."
     },
@@ -1789,11 +1789,11 @@
       "refreshStatus": "Refresh status",
       "subscriptionActive": "Subscription Active",
       "activeDescription": "Your subscription is active and will be automatically billed via Stripe.",
-      "trialActive": "Free until you go live",
-      "trialInfo": "You're using APEX Tracker for free during setup. As soon as your Chiron connection works, your subscription starts automatically and the first invoice is generated.",
-      "trialEnds": "Activation & first invoice once you go live",
-      "trialDaysRemaining": "No time limit — no credit card required",
-      "trialAutoConvert": "When your production connection succeeds, your first invoice is generated automatically.",
+      "trialActive": "7-day free trial",
+      "trialInfo": "You use APEX Tracker free during the 7-day trial. On day 8, your subscription starts automatically via the registered Stripe payment method.",
+      "trialEnds": "Trial ends on {{date}}",
+      "trialDaysRemaining": "{{count}} day(s) left in your trial",
+      "trialAutoConvert": "On day 8, your Stripe payment method is automatically charged. Cancel anytime.",
       "vehicles": "Vehicles",
       "plan": "Plan",
       "nextBilling": "Next billing",
@@ -2232,8 +2232,8 @@
       "learnMore": "Learn About Legislation",
       "contact": "Contact Us",
       "title": "Ready to get started?",
-      "subtitle": "In less than 5 minutes your company will be connected to Chiron. Free until your connection goes live — no credit card required.",
-      "trial": "Free until you go live • No credit card required"
+      "subtitle": "In less than 5 minutes your company is connected to Chiron. 7-day free trial via Stripe — cancel anytime.",
+      "trial": "7-day free trial via Stripe • Cancel anytime"
     },
     "problem": {
       "title": "Why manual connection is problematic",
