@@ -26,6 +26,14 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const { isBillitActive } = await import("../_shared/billingProvider.ts");
+    if (await isBillitActive()) {
+      return new Response(
+        JSON.stringify({ error: "billing_provider_billit", message: "Stripe checkout is uitgeschakeld omdat Billit als facturatieprovider actief is." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY missing");
 
