@@ -159,9 +159,12 @@ async function processInvoice(stripeInvoiceId: string): Promise<{ ok: boolean; r
     return { ok: false, reason: err };
   }
 
+  const attempts = (existing.billit_attempts ?? 0) + 1;
+  const idempotencyKey = `stripe-${stripeInvoiceId}-a${attempts}`;
+
   // 1) Create order
   const createRes = await fetchWithRetry(() =>
-    billitFetch(BILLIT_BASE, BILLIT_KEY, BILLIT_PARTY, "/v1/orders", { method: "POST", body: payload })
+    billitFetch(BILLIT_BASE, BILLIT_KEY, BILLIT_PARTY, "/v1/orders", { method: "POST", body: payload, idempotencyKey })
   );
   const createOk = createRes.status >= 200 && createRes.status < 300;
   const orderId = createOk ? extractOrderId(createRes.body) : null;
