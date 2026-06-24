@@ -1,120 +1,67 @@
+## Doel
+Onze Billit-integratie 1-op-1 laten matchen met het officiële `v1/orders` contract zoals beschreven in https://docs.billit.be. Vandaag werkt veel, maar enkele velden zijn niet-conform en Billit zal SEPA-domiciliëring stilzwijgend negeren of een 400 teruggeven.
 
-# APEX Onboarding Flow — Minimalistisch ontwerp
+## Gap-analyse (docs ↔ huidige code)
 
-## Stap 1 — Vereiste factuurvelden (analyse)
+| Onderdeel | Billit docs | Huidige code (`_shared/billit.ts`) | Status |
+|---|---|---|---|
+| `PaymentMethod` (SEPA) | `"Domiciliation"` | `"SEPA_DD"` | ❌ fout |
+| Mandaat-velden | `Customer.DefaultPaymentMethodTC = "Domiciliation"` + `Customer.DomiciliationMandateID` + `Customer.DomiciliationMandateSigningDate` | Eigen blok `SepaDirectDebit { MandateReference, MandateID, IBAN, AccountHolderName, MandateType }` op rootniveau | ❌ niet-bestaand schema |
+| Customer adres | Vlakke velden: `Street`, `Zipcode`, `City`, `CountryCode`, `Email`, `VatNumber`, `Nr` | Genest object `Customer.Address { Street, Zipcode, City, CountryCode }` + `VATNumber` (case) | ⚠️ werkt soms, niet doc-conform |
+| `OrderDirection` | `"Income"` voor sales invoices | Niet meegegeven | ⚠️ default werkt, beter expliciet |
+| Idempotency | Header `Idempotency-Key` (200 vs 409) | Niet gebruikt — eigen DB-idempotency op `billit_order_id` | ⚠️ retry-veiligheid <br/>verbetert met header |
+| PEPPOL identifier | Wordt door Billit afgeleid uit `Customer.VatNumber` + adres | Wij sturen extra `Customer.PEPPOL { EndpointSchemeID, EndpointID, Identifiers[] }` | ⚠️ overbodig/niet gedocumenteerd voor v1/orders, blijft toegestaan maar weghalen voorkomt afwijking |
+| Webhooks (status sync) | `Order` + `Message` webhooks met signature | Niet geïmplementeerd | ❌ ontbreekt |
+| Sandbox vs productie | `api.sandbox.billit.be` vs `api.billit.be` | `BILLIT_BASE_URL` env (default prod) | ✅ ok |
+| Auth | OAuth voor commercieel; apiKey+partyID enkel non-commercieel | Wij gebruiken apiKey+partyID | ℹ️ ok zolang Frades-eigen, OAuth = later |
 
-### A. MUST HAVE — geldige B2B factuur (EU)
-Wettelijk minimum volgens EU BTW-richtlijn 2006/112/EC + Belgische facturatieregels:
+## Wijzigingen
 
-| Veld | Reden |
-|---|---|
-| `company_name` | Wettelijke naam koper — verplicht op factuur |
-| `vat_number` (BTW) | Vereist voor B2B intracommunautair + reverse charge; bepaalt of factuur met/zonder BTW |
-| `address_line1` | Adres koper — verplicht factuurelement |
-| `postal_code` | Onderdeel adres + bepaalt belastingjurisdictie |
-| `city` | Onderdeel adres |
-| `country` (ISO-2) | Bepaalt BTW-regime (binnenland / intra-EU / export) |
-| `billing_email` | Bezorgkanaal e-factuur (Billit verstuurt PDF/UBL hier) |
+### 1. `supabase/functions/_shared/billit.ts` — payload-builder fixen
+- Vervang `SepaDirectDebit { … }` blok door doc-conforme velden:
+  - root: `PaymentMethod: "Domiciliation"`
+  - `Customer.DefaultPaymentMethodTC: "Domiciliation"`
+  - `Customer.DomiciliationMandateID: <mandate_reference>`
+  - `Customer.DomiciliationMandateSigningDate: <YYYY-MM-DD>` (uit `sepa_mandates.signed_at`)
+- Customer flatten naar doc-vorm: `Street`, `Zipcode`, `City`, `CountryCode`, `Email`, `VatNumber`, `Name`, `PartyType: "Customer"` — `Address` substructuur verwijderen.
+- Hernoem `VATNumber` → `VatNumber` (camelCase volgens doc).
+- Voeg `OrderDirection: "Income"` toe.
+- PEPPOL-block: laat staan als optioneel hint, maar maak hem leeg-veilig (geen verplichte resolver-failure meer als VAT al gekend is — alleen blokkeren als noch VAT noch KBO noch expliciete endpoint beschikbaar is).
+- Idem-aanpassing in beide builders: `buildBillitOrder` (Stripe) en `buildBillitOrderManual`.
 
-### B. MUST HAVE — SEPA domiciliëring (alleen bij keuze)
-Volgens SEPA Core Direct Debit Rulebook:
+### 2. `billitFetch` — idempotency-header
+- Extra param `idempotencyKey?: string`. Indien meegegeven → header `Idempotency-Key`.
+- Behandel HTTP 409 (`Idempotent token already exists`) als "already_sent" (haal dan order op via GET).
 
-| Veld | Reden |
-|---|---|
-| `iban` | Verplicht — rekening die gedebiteerd wordt |
-| `account_holder_name` | Verplicht — naam debtor op mandaat |
-| `mandate_reference` | Uniek mandaatID — auto-gegenereerd via `FRADES-2026-NNNNNN`, geen user input |
-| (impliciet) mandaat-acceptatie | Checkbox + datum — juridische basis SEPA-incasso |
+### 3. `send-manual-invoice-to-billit` + `send-invoice-to-billit` + `retry-billit-invoice`
+- Genereer idempotency-key per invoice: `manual-<invoice_id>` resp. `stripe-<invoice_id>`.
+- Geef die mee aan `billitFetch` bij POST `/v1/orders`.
+- Bij `payment_method === 'sepa_direct_debit'`: laad ook `signed_at` uit `sepa_mandates` en geef door aan builder.
+- `requireActiveMandate` uitbreiden zodat het ook `signed_at` retourneert (kolom bestaat al volgens eerdere migrations; anders defaulten op `mandates.created_at`).
 
-> BIC is sinds SEPA 2016 niet meer verplicht binnen EU → niet vragen.
+### 4. SEPA-mandaat datamodel
+- Verifieer/voeg toe: kolom `sepa_mandates.signed_at TIMESTAMPTZ NOT NULL DEFAULT now()`.
+- `SepaMandateCard` UI: toon `signed_at` (al aanwezig of read-only "Ondertekend op"); geen extra input — datum wordt gezet bij activatie.
 
-### C. MUST HAVE — Billit integratie
-Billit vereist bovenop A:
-- `company_name`, `vat_number`, `address_line1`, `postal_code`, `city`, `country`, `billing_email` — dekt zich al met A. Geen extra velden.
-- Peppol-routering: Billit valt automatisch terug op BTW-nummer als endpoint → géén `peppol_id` nodig in onboarding.
+### 5. Webhook-ontvanger (nieuw, optioneel maar aanbevolen)
+- Nieuwe edge function `billit-webhook` (`verify_jwt = false`).
+- Verifieer signature met `BILLIT_WEBHOOK_SECRET` (toe te voegen via `add_secret` zodra Billit-webhook geregistreerd is).
+- Update `manual_invoices.billit_status` + `peppol_status` op basis van `Order`/`Message` events.
+- Niet blokkerend: feature kan in dezelfde PR maar mag ook later — markeer als fase 2 indien gewenst.
 
-### D. SHOULD HAVE (NIET in onboarding — later via instellingen)
-`address_line2`, `contact_name`, `contact_phone`, `peppol_id`, `peppol_scheme_id`, `exploitatievergunning_nummer`, custom factuurreferentie, alternatief facturatie-emailadres.
+### 6. Tests / verificatie
+- Update bestaande unit tests in `_shared/sepa_test.ts` + nieuw test bestand `_shared/billit_test.ts`: snapshot van payload met en zonder SEPA → moet de doc-voorbeelden 1-op-1 matchen.
+- Manuele sandbox-call vanuit admin UI ("Test Billit verzenden") tegen `api.sandbox.billit.be` om 200 + Peppol-doorgave te bevestigen.
 
----
+## Niet in scope
+- OAuth-migratie (komt pas als Frades commercieel wil distribueren).
+- Receiving van inkomende facturen via Billit.
+- KSeF / PA France specifieke flows.
+- Wijzigingen aan onboarding, prijzen, dispatch.
 
-## Stap 2 — Compacte onboarding flow
-
-```text
-┌─────────────────────────────────────────────────────────────┐
-│  Registratie (auth)  →  4 onboarding-stappen  →  API-gate   │
-│                                                  → Dashboard │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Stap 1/4 — Bedrijf (identiteit)
-**Velden:** `company_name`, `kbo_number`, `vat_number`
-- `company_name` — wettelijke naam op factuur
-- `kbo_number` — wettelijke identificatie BE-onderneming + Chiron-vereiste
-- `vat_number` — bepaalt BTW-regime op uitgaande facturen (kan auto-afgeleid uit KBO via `BE` + 10 digits)
-
-### Stap 2/4 — Facturatieadres
-**Velden:** `address_line1`, `postal_code`, `city`, `country` (default BE), `billing_email`
-- Alleen velden die wettelijk op de factuur moeten + bezorgkanaal e-factuur
-
-### Stap 3/4 — Abonnement & betaalwijze
-**Keuze:** `payment_method` = `manual_transfer` | `sepa_direct_debit`
-- Geen velden bij keuze "manual_transfer" → klaar.
-- Bij keuze "sepa_direct_debit" → conditioneel sub-formulier:
-  - `iban`
-  - `account_holder_name`
-  - Checkbox "Ik machtig FRADES BV tot SEPA-incasso" (mandate acceptance)
-  - `mandate_reference` wordt **server-side** gegenereerd (`FRADES-2026-NNNNNN`) — niet getoond als invulveld
-  - `mandate_prefix` is door Frades vooraf ingesteld → niet aan klant vragen
-
-### Stap 4/4 — Vloot (Chiron-context)
-**Velden:** minstens 1 voertuig + 1 chauffeur (bestaande flow behouden — buiten facturatie-scope)
-
-### Gate na onboarding — API-koppeling
-**Bestaande `ApiGateScreen`** — Chiron test + productie credentials. Pas hierna toegang tot dashboard. Abonnement wijzigen/stopzetten blijft toegankelijk.
-
----
-
-## Samenvatting minimale velden + reden
-
-### Onboarding vraagt:
-| Veld | Stap | Waarom |
-|---|---|---|
-| `company_name` | 1 | Verplicht factuurelement |
-| `kbo_number` | 1 | Belgische ondernemingsidentificatie + Chiron |
-| `vat_number` | 1 | Bepaalt BTW-regime EU-facturatie |
-| `address_line1` | 2 | Verplicht factuuradres |
-| `postal_code` | 2 | Verplicht factuuradres |
-| `city` | 2 | Verplicht factuuradres |
-| `country` | 2 | Bepaalt BTW-regime |
-| `billing_email` | 2 | E-factuur bezorging (Billit) |
-| `payment_method` | 3 | Determineert SEPA-flow |
-| `iban` | 3 (cond.) | SEPA-incasso debit account |
-| `account_holder_name` | 3 (cond.) | SEPA debtor identificatie |
-| mandate acceptance | 3 (cond.) | Juridische basis SEPA |
-
-### Onboarding vraagt NIET (later in instellingen):
-`address_line2`, `contact_name`, `contact_phone`, `peppol_id/scheme`, `exploitatievergunning`, BIC, mandate prefix, custom factuurreferenties.
-
----
-
-## Implementatie-impact (technisch)
-
-**Wijzigingen t.o.v. huidige onboarding:**
-1. `useOnboardingProgress` — terug naar 4 vereiste stappen (Company, Address+Email, Subscription+Billing-combo, Fleet); API verhuist naar gate (al gedaan).
-2. **Samenvoegen** huidige stap 2 (Subscription) + stap 3 (Billing): één stap "Abonnement & betaalwijze" met conditionele SEPA-velden.
-3. `CompanyTab` — verwijder `contact_email` en `contact_phone` uit onboarding-checklist (verplaats naar settings-only sectie).
-4. `CompanyTab` — `exploitatievergunning` blijft optioneel, niet in onboarding-checklist.
-5. Nieuwe gecombineerde tab `SubscriptionBillingTab` of conditionele uitbreiding van bestaande Subscription-tab met SEPA-mini-form (IBAN + houder + mandate checkbox). Mandate reference wordt server-side toegekend bij activatie.
-6. Billing-adres komt in aparte stap "Facturatieadres" (`address_line1`, `postal_code`, `city`, `country`, `billing_email`) — herbruik `useBillingDetails` met gereduceerd zod-schema voor onboarding (`billingDetailsSchema.pick(...)`).
-7. `get_onboarding_status` RPC uitbreiden: `has_billing_address`, `has_payment_method_chosen` (en bij SEPA: `has_active_mandate`).
-8. i18n NL/EN/FR — nieuwe labels per stap + reden-tooltips.
-
-**Niet gewijzigd:** API-gate (`ApiGateScreen`), Fleet-stap, SEPA mandate-generator (`generate_sepa_mandate_reference`), Billit-integratie payload (gebruikt al bestaande velden).
-
-**Acceptatiecriteria:**
-- Onboarding telt exact 4 verplichte stappen vóór de API-gate.
-- Bij `manual_transfer` worden 0 SEPA-velden gevraagd.
-- Bij `sepa_direct_debit` worden exact IBAN + houder + checkbox gevraagd; reference auto-gegenereerd.
-- Geen `contact_phone`, `address_line2`, `peppol_*` of `exploitatievergunning` in onboarding.
-- Billit kan een factuur aanmaken met alleen de onboarding-data zonder fallback-errors.
+## Acceptatiecriteria
+1. SEPA-invoice naar Billit gebruikt `PaymentMethod: "Domiciliation"` + `DomiciliationMandateID` + `DomiciliationMandateSigningDate` op Customer — geen eigen `SepaDirectDebit` blok meer.
+2. Customer-velden flat (`Street/Zipcode/City/CountryCode/Email/VatNumber`) zoals in de Billit JSON-voorbeelden.
+3. POST `/v1/orders` stuurt `Idempotency-Key` header; HTTP 409 wordt correct als "already sent" afgehandeld.
+4. Logs in `billit_api_calls` tonen het nieuwe payload-schema.
+5. Bestaande non-SEPA flow blijft werken (regressietest via sample invoice).
