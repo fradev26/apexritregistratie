@@ -9,6 +9,14 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const billitEnabled = (Deno.env.get("BILLIT_DISPATCH_ENABLED") || "false").toLowerCase() === "true";
+  if (!billitEnabled) {
+    return new Response(JSON.stringify({ skipped: "billit_disabled" }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });

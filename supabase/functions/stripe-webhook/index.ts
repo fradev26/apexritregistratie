@@ -163,14 +163,20 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
 
   log("invoice_upserted", { invoiceId: invoice.id, status, companyId });
 
-  // Trigger Billit → Peppol verzending op finalized (best-effort, fire-and-forget log)
+  // Trigger Billit → Peppol verzending op finalized (best-effort, fire-and-forget log).
+  // Gated by BILLIT_DISPATCH_ENABLED feature flag — uit zolang Billit-integratie niet live is.
   if (eventType === "invoice.finalized" || eventType === "invoice.paid") {
-    try {
-      await admin.functions.invoke("send-invoice-to-billit", {
-        body: { stripe_invoice_id: invoice.id },
-      });
-    } catch (billitErr) {
-      log("billit_dispatch_failed", { invoiceId: invoice.id, err: String(billitErr) });
+    const billitEnabled = (Deno.env.get("BILLIT_DISPATCH_ENABLED") || "false").toLowerCase() === "true";
+    if (!billitEnabled) {
+      log("billit_skipped_flag_off", { invoiceId: invoice.id });
+    } else {
+      try {
+        await admin.functions.invoke("send-invoice-to-billit", {
+          body: { stripe_invoice_id: invoice.id },
+        });
+      } catch (billitErr) {
+        log("billit_dispatch_failed", { invoiceId: invoice.id, err: String(billitErr) });
+      }
     }
   }
 }

@@ -1733,7 +1733,7 @@
       "countryLabel": "Pays",
       "countryWhy": "Détermine le régime TVA (national / intra-UE).",
       "emailLabel": "E-mail de facturation",
-      "emailWhy": "Nous y envoyons votre facture Peppol/PDF via Billit.",
+      "emailWhy": "Nous y envoyons votre facture (PDF via Stripe).",
       "saved": "Adresse de facturation enregistrée",
       "saveError": "Échec de l'enregistrement",
       "checklistAddress": "Adresse remplie",
