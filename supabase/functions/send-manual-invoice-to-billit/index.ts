@@ -183,9 +183,11 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
 
   const payload = buildBillitOrderManual({ manual: manualInput, billing, peppol, mandate: mandateInfo });
 
+  const idempotencyKey = `manual-${invoiceId}-a${attempts}`;
+
   // 1) Create order
   const createRes = await fetchWithRetry(() =>
-    billitFetch(BILLIT_BASE, BILLIT_KEY, BILLIT_PARTY, "/v1/orders", { method: "POST", body: payload })
+    billitFetch(BILLIT_BASE, BILLIT_KEY, BILLIT_PARTY, "/v1/orders", { method: "POST", body: payload, idempotencyKey })
   );
   const createOk = createRes.status >= 200 && createRes.status < 300;
   const orderId = createOk ? extractOrderId(createRes.body) : null;
