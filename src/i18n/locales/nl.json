@@ -1733,7 +1733,7 @@
       "countryLabel": "Land",
       "countryWhy": "Bepaalt het BTW-regime (binnenland / intra-EU).",
       "emailLabel": "Facturatie-e-mail",
-      "emailWhy": "Hierheen sturen wij je Peppol- of PDF-factuur via Billit.",
+      "emailWhy": "Hierheen sturen wij je factuur (PDF via Stripe).",
       "saved": "Facturatieadres opgeslagen",
       "saveError": "Opslaan mislukt",
       "checklistAddress": "Adres ingevuld",
