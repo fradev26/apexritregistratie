@@ -186,7 +186,12 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           <div className="space-y-6 max-w-3xl">
             <h2 className="text-2xl font-bold">{t('manager.layout.menu.billing')}</h2>
             {companyId && companyId !== 'DEV_MODE' ? (
-              <SepaMandateCard companyId={companyId} defaultCompanyName={companyName} source="apex_onboarding_ui" />
+              <SepaMandateCard
+                companyId={companyId}
+                defaultCompanyName={companyName}
+                source="apex_onboarding_ui"
+                onActivated={() => setActiveView('fleet' in {} ? 'fleet' : 'vehicles')}
+              />
             ) : (
               <p className="text-muted-foreground">{t('manager.layout.demoCompany')}</p>
             )}
