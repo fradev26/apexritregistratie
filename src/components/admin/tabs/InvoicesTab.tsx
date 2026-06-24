@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Copy, Download, FileText, Loader2, Send, CheckCircle2, XCircle } from 'lucide-react';
+import { Copy, Download, FileText, Loader2, Send, CheckCircle2, XCircle, Zap, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 type InvoiceStatus = 'to_send' | 'sent' | 'paid' | 'cancelled';
@@ -51,6 +51,12 @@ interface Invoice {
   cancelled_at: string | null;
   admin_note: string | null;
   created_at: string;
+  billit_order_id: string | null;
+  billit_status: string | null;
+  billit_last_error: string | null;
+  billit_attempts: number | null;
+  peppol_status: string | null;
+  peppol_sent_at: string | null;
   companies?: { name: string } | null;
 }
 
