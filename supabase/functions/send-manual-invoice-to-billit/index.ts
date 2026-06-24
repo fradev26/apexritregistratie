@@ -75,7 +75,7 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
   const attempts = (inv.billit_attempts ?? 0) + 1;
 
   // SEPA mandate gate: when invoice requires direct debit, validate via single source of truth.
-  let mandateInfo: { mandate_reference: string; billit_mandate_id: string | null; iban: string; account_holder_name: string } | null = null;
+  let mandateInfo: { mandate_reference: string; billit_mandate_id: string | null; iban: string; account_holder_name: string; signed_at: string | null } | null = null;
   if (inv.payment_method === "sepa_direct_debit") {
     try {
       const mandate = await requireActiveMandate(admin, companyId, (inv.sepa_mandate_id as string | null) ?? null);
@@ -84,6 +84,7 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
         billit_mandate_id: mandate.billit_mandate_id,
         iban: mandate.iban,
         account_holder_name: mandate.account_holder_name,
+        signed_at: mandate.signed_at,
       };
     } catch (e) {
       const reason = e instanceof SepaMandateMissingError ? e.reason : "unknown";
