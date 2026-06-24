@@ -47,6 +47,14 @@ const EVENT_OPTIONS: { value: EventType; label: string; expectsEmail: string | n
   { value: 'invoice.payment_failed', label: 'Factuur betaling mislukt', expectsEmail: 'invoice-payment-failed' },
 ];
 
+const ensureActiveSession = async () => {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    await supabase.auth.signOut({ scope: 'local' });
+    throw new Error('Je sessie is verlopen. Log opnieuw in als admin en probeer opnieuw.');
+  }
+};
+
 export function StripeTestPanel() {
   const [companies, setCompanies] = useState<Array<{ id: string; name: string }>>([]);
   const [companyId, setCompanyId] = useState<string>('');
@@ -73,6 +81,7 @@ export function StripeTestPanel() {
   const loadActivity = async () => {
     setLoadingActivity(true);
     try {
+      await ensureActiveSession();
       const { data, error } = await supabase.functions.invoke('stripe-test-scenario', {
         body: { action: 'recent_activity' },
       });
@@ -93,6 +102,7 @@ export function StripeTestPanel() {
     setRunning(true);
     setResult(null);
     try {
+      await ensureActiveSession();
       const { data, error } = await supabase.functions.invoke('stripe-test-scenario', {
         body: {
           action: 'simulate_webhook',
@@ -125,6 +135,7 @@ export function StripeTestPanel() {
     }
     setCreatingCheckout(true);
     try {
+      await ensureActiveSession();
       const { data, error } = await supabase.functions.invoke('stripe-test-scenario', {
         body: { action: 'create_trial_checkout', price_id: priceId, company_id: companyId || undefined },
       });
