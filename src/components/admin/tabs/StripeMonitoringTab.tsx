@@ -88,7 +88,7 @@ export function StripeMonitoringTab() {
           .select('id,name')
           .in('id', ids);
         for (const c of comps ?? []) {
-          map[c.id as string] = (c as any).company_name || (c as any).name || c.id;
+          map[c.id as string] = (c as any).name || c.id;
         }
       }
       setCompanyMap(map);
