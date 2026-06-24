@@ -157,20 +157,27 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Auth check
+    // Auth check — extract bearer token and validate via admin client
     const auth = req.headers.get("Authorization");
-    if (!auth) {
+    const token = auth?.replace(/^Bearer\s+/i, "");
+    if (!token) {
       return new Response(JSON.stringify({ error: "unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const sb = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: auth } },
-    });
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user || !(await isPlatformAdmin(user.id))) {
-      return new Response(JSON.stringify({ error: "forbidden" }), {
+    const { data: userData, error: userErr } = await admin.auth.getUser(token);
+    const user = userData?.user;
+    if (userErr || !user) {
+      console.log("[stripe-test-scenario] auth_failed", { err: userErr?.message });
+      return new Response(JSON.stringify({ error: "unauthorized", detail: userErr?.message }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!(await isPlatformAdmin(user.id))) {
+      console.log("[stripe-test-scenario] not_admin", { userId: user.id });
+      return new Response(JSON.stringify({ error: "forbidden", userId: user.id }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
