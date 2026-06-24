@@ -1733,7 +1733,7 @@
       "countryLabel": "Land",
       "countryWhy": "Bepaalt het BTW-regime (binnenland / intra-EU).",
       "emailLabel": "Facturatie-e-mail",
-      "emailWhy": "Hierheen sturen wij je factuur (PDF via Stripe).",
+      "emailWhy": "Hierheen sturen wij je factuur (PDF).",
       "saved": "Facturatieadres opgeslagen",
       "saveError": "Opslaan mislukt",
       "checklistAddress": "Adres ingevuld",
