@@ -190,7 +190,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
                 companyId={companyId}
                 defaultCompanyName={companyName}
                 source="apex_onboarding_ui"
-                onActivated={() => setActiveView('fleet' in {} ? 'fleet' : 'vehicles')}
+                onActivated={() => setActiveView('vehicles')}
               />
             ) : (
               <p className="text-muted-foreground">{t('manager.layout.demoCompany')}</p>
