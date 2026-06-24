@@ -205,7 +205,9 @@ serve(async (req) => {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,
-      payment_method_types: ["card", "bancontact", "sepa_debit"],
+      // payment_method_types weggelaten → Stripe toont automatisch de methodes die in
+      // het dashboard geactiveerd zijn. Bancontact in subscription-mode vereist dat
+      // sepa_debit ook actief is; zonder die activatie weigert Stripe de sessie.
       payment_method_collection: "always",
       line_items: [{ price: priceId, quantity: body.vehicle_count }],
       subscription_data: {
