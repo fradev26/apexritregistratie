@@ -96,7 +96,8 @@ export function SubscriptionTab({
   const [billingDialogOpen, setBillingDialogOpen] = useState(false);
   const [isEditingPlan, setIsEditingPlan] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  
+  const [requiresPaymentMethod, setRequiresPaymentMethod] = useState<boolean>(true);
+
   const { data: billingDetails } = useBillingDetails(isDevMode ? null : companyId);
 
   const {
@@ -148,7 +149,17 @@ export function SubscriptionTab({
         if (data) setPlans(data);
         setIsLoadingPlans(false);
       });
-  }, [isDevMode]);
+    // Load requires_payment_method to decide between Stripe vs manual flow
+    void supabase
+      .from('companies')
+      .select('requires_payment_method')
+      .eq('id', companyId)
+      .maybeSingle()
+      .then(({ data }) => {
+        const v = (data as { requires_payment_method?: boolean } | null)?.requires_payment_method;
+        if (typeof v === 'boolean') setRequiresPaymentMethod(v);
+      });
+  }, [isDevMode, companyId]);
 
   const getSelectedPlan = (): PricingPlan | undefined =>
     plans.find((p) => p.id === selectedPlanId);
@@ -180,14 +191,68 @@ export function SubscriptionTab({
       return;
     }
 
-    if (!billingDetails?.has_address) {
-      toast.info(t('manager.billingDetails.fillFirst', 'Vul eerst het facturatieadres aan'));
+    if (!billingDetails?.has_address || !billingDetails?.vat_number) {
+      toast.info(
+        t(
+          'manager.billingDetails.fillFirstFull',
+          'Vul eerst alle facturatiegegevens aan (BTW-nummer + adres).',
+        ),
+      );
       setBillingDialogOpen(true);
       return;
     }
 
     setIsProcessing(true);
-    const { data, error } = await supabase.rpc('activate_manual_subscription', {
+
+    // Nieuwe klanten (requires_payment_method=true) → Stripe Checkout met 7-day trial
+    if (requiresPaymentMethod) {
+      const tierKey = selectedPlan.name.toLowerCase() as
+        | 'starter'
+        | 'team'
+        | 'professional'
+        | 'enterprise';
+      const { data, error } = await supabase.functions.invoke('create-trial-checkout', {
+        body: {
+          company_id: companyId,
+          tier: tierKey,
+          vehicle_count: vehicleCount,
+          billing_cycle: billingCycle,
+        },
+      });
+      setIsProcessing(false);
+
+      if (error || !data?.url) {
+        const errBody = (error as { context?: { body?: string } } | null)?.context?.body;
+        let parsed: { error?: string; missing?: string[] } | null = null;
+        try {
+          parsed = errBody ? JSON.parse(errBody) : null;
+        } catch {
+          // ignore
+        }
+        if (parsed?.error === 'missing_billing_details') {
+          toast.error(
+            t(
+              'manager.billingDetails.errorMissingFields',
+              'Ontbrekende facturatievelden: {{fields}}',
+              { fields: (parsed.missing ?? []).join(', ') },
+            ),
+          );
+          setBillingDialogOpen(true);
+          return;
+        }
+        toast.error(
+          parsed?.error ?? error?.message ?? t('manager.subscription.checkoutFailed', 'Checkout mislukt'),
+        );
+        return;
+      }
+
+      // Redirect naar Stripe Checkout (zelfde tab voor B2B = beste conversie)
+      window.location.href = data.url;
+      return;
+    }
+
+    // Grandfathered klanten → handmatige facturatie (RPC)
+    const { error } = await supabase.rpc('activate_manual_subscription', {
       _company_id: companyId,
       _plan_id: selectedPlan.id,
       _vehicle_count: vehicleCount,
