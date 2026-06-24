@@ -57,12 +57,12 @@ export function StripeMonitoringTab() {
           .limit(50),
         supabase
           .from('companies')
-          .select('id,name,company_name,payment_status,subscription_status')
+          .select('id,name,payment_status,subscription_status')
           .in('payment_status', ['past_due', 'failed'])
           .limit(50),
         supabase
           .from('companies')
-          .select('id,name,company_name,trial_ends_at,subscription_status')
+          .select('id,name,trial_ends_at,subscription_status')
           .eq('subscription_status', 'trialing')
           .not('trial_ends_at', 'is', null)
           .order('trial_ends_at', { ascending: true })
@@ -85,7 +85,7 @@ export function StripeMonitoringTab() {
       if (ids.length) {
         const { data: comps } = await supabase
           .from('companies')
-          .select('id,name,company_name')
+          .select('id,name')
           .in('id', ids);
         for (const c of comps ?? []) {
           map[c.id as string] = (c as any).company_name || (c as any).name || c.id;
