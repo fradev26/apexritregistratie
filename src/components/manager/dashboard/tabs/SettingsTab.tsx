@@ -287,6 +287,11 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         </CardContent>
       </Card>
 
+      {/* SEPA Direct Debit */}
+      {companyId && companyId !== 'DEV_MODE' && (
+        <SepaMandateCard companyId={companyId} defaultCompanyName={companyData?.name} source="apex_settings_ui" />
+      )}
+
       {/* Account */}
       <Card>
         <CardHeader>
