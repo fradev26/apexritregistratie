@@ -65,7 +65,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
 
   // Navigate to next logical tab — order: company -> billing -> subscription -> fleet
   const navigateToNextTab = useCallback((currentTab: string) => {
-    const tabOrder = ['company', 'billing', 'subscription', 'fleet'];
+    const tabOrder = ['company', 'billing', 'subscription', 'fleet', 'api'];
     const currentIndex = tabOrder.indexOf(currentTab);
     if (currentIndex < tabOrder.length - 1) {
       setActiveTab(tabOrder[currentIndex + 1]);
