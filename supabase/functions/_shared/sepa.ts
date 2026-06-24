@@ -46,12 +46,12 @@ export async function requireActiveMandate(
   const query = preferredMandateId
     ? admin
         .from("sepa_mandates")
-        .select("id, mandate_reference, billit_mandate_id, iban, account_holder_name, status")
+        .select("id, mandate_reference, billit_mandate_id, iban, account_holder_name, status, signed_at")
         .eq("id", preferredMandateId)
         .maybeSingle()
     : admin
         .from("sepa_mandates")
-        .select("id, mandate_reference, billit_mandate_id, iban, account_holder_name, status")
+        .select("id, mandate_reference, billit_mandate_id, iban, account_holder_name, status, signed_at")
         .eq("company_id", companyId)
         .eq("status", "active")
         .maybeSingle();
@@ -71,6 +71,7 @@ export async function requireActiveMandate(
     iban: data.iban as string,
     account_holder_name: data.account_holder_name as string,
     status: data.status as string,
+    signed_at: (data.signed_at as string | null) ?? null,
   };
 }
 
