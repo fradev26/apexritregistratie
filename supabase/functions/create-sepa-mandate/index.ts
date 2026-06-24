@@ -8,6 +8,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { billitFetch, fetchWithRetry } from "../_shared/billit.ts";
+import { generateMandateReference, isValidMandateReference } from "../_shared/sepa.ts";
+
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -148,9 +150,31 @@ serve(async (req) => {
       .eq("id", company_id)
       .maybeSingle();
 
-    const mandateReference = `APEX-${company_id.slice(0, 8).toUpperCase()}-${Date.now()}`;
+    let mandateReference: string;
+    try {
+      mandateReference = await generateMandateReference(admin, company_id);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      const status = msg === "prefix_not_configured" ? 409 : 500;
+      return new Response(
+        JSON.stringify({
+          error: msg,
+          hint: msg === "prefix_not_configured"
+            ? "Configureer eerst companies.sepa_mandate_ref_prefix (bv. FRADES-2026) in instellingen."
+            : undefined,
+        }),
+        { status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+    if (!isValidMandateReference(mandateReference)) {
+      return new Response(
+        JSON.stringify({ error: "generated_reference_invalid", value: mandateReference }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
     const consentIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
     const consentUserAgent = req.headers.get("user-agent") ?? null;
+
 
     const { data: inserted, error: insertErr } = await admin
       .from("sepa_mandates")

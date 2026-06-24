@@ -2006,10 +2006,23 @@
         "holderRequired": "Account holder name is required",
         "consentRequired": "Tick all boxes to continue",
         "generic": "Could not activate mandate. Please try again or contact support.",
-        "blocked": "SEPA mandate missing for direct debit"
+        "blocked": "SEPA mandate missing for direct debit",
+        "missingOrNotSynced": "SEPA mandate missing or not synced"
       },
       "successToast": "SEPA mandate activated",
-      "revokedToast": "Mandate revoked"
+      "revokedToast": "Mandate revoked",
+      "reference": {
+        "prefixLabel": "Mandate reference prefix",
+        "prefixHelp": "Used for every new mandate number (e.g. FRADES-2026 → FRADES-2026-000001). A-Z, 0-9 and '-' only, max 27 characters.",
+        "prefixPlaceholder": "FRADES-2026",
+        "previewLabel": "Preview",
+        "savedToast": "Prefix saved",
+        "referenceLockedHint": "Mandate reference is locked on this prefix ({{prefix}}). Contact support to change it.",
+        "errors": {
+          "prefixInvalid": "Prefix must start with A-Z or 0-9 and may only contain A-Z, 0-9 and '-' (max 27 characters).",
+          "prefixRequired": "Set the mandate reference prefix before activating the mandate."
+        }
+      }
     }
   },
   "pagination": {

@@ -293,15 +293,20 @@ export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64, man
   }
 
   if (mandate) {
+    const ref = mandate.mandate_reference;
+    if (!ref || ref.length === 0 || ref.length > 35 || !/^[A-Z0-9-]+$/.test(ref)) {
+      throw new Error("SEPA_MANDATE_MISSING_OR_NOT_SYNCED");
+    }
     payload.PaymentMethod = "SEPA_DD";
     payload.SepaDirectDebit = {
-      MandateReference: mandate.mandate_reference,
+      MandateReference: ref,
       MandateID: mandate.billit_mandate_id ?? null,
       IBAN: mandate.iban,
       AccountHolderName: mandate.account_holder_name,
       MandateType: "SEPA_CORE",
     };
   }
+
 
   return payload;
 }

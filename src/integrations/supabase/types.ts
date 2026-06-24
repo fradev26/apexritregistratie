@@ -641,6 +641,8 @@ export type Database = {
           reminder_stage: number
           requires_payment_method: boolean
           selected_plan_id: string | null
+          sepa_mandate_ref_counter: number
+          sepa_mandate_ref_prefix: string | null
           status: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
@@ -714,6 +716,8 @@ export type Database = {
           reminder_stage?: number
           requires_payment_method?: boolean
           selected_plan_id?: string | null
+          sepa_mandate_ref_counter?: number
+          sepa_mandate_ref_prefix?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -787,6 +791,8 @@ export type Database = {
           reminder_stage?: number
           requires_payment_method?: boolean
           selected_plan_id?: string | null
+          sepa_mandate_ref_counter?: number
+          sepa_mandate_ref_prefix?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -3324,6 +3330,10 @@ export type Database = {
       }
       expire_manual_subscriptions: { Args: never; Returns: number }
       generate_invoice_number: { Args: never; Returns: string }
+      generate_sepa_mandate_reference: {
+        Args: { p_company_id: string }
+        Returns: string
+      }
       get_admin_api_overview: {
         Args: never
         Returns: {

@@ -54,37 +54,81 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
   const [consent3, setConsent3] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [revoking, setRevoking] = useState(false);
+  const [prefix, setPrefix] = useState('');
+  const [prefixSaved, setPrefixSaved] = useState('');
+  const [savingPrefix, setSavingPrefix] = useState(false);
 
   const countries = useMemo(() => Array.from(SEPA_COUNTRIES).sort(), []);
+  const PREFIX_REGEX = /^[A-Z0-9]([A-Z0-9-]{0,26})$/;
+  const prefixValid = PREFIX_REGEX.test(prefix);
+  const prefixDirty = prefix !== prefixSaved;
+  const nextCounter = 1; // preview placeholder before activation
+  const previewReference = prefixValid
+    ? `${prefix}-${String(nextCounter).padStart(6, '0')}`
+    : '';
 
   useEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
-      const { data } = await supabase
-        .from('sepa_mandates')
-        .select('id, status, mandate_reference, iban, account_holder_name, account_country, signed_at')
-        .eq('company_id', companyId)
-        .eq('status', 'active')
-        .maybeSingle();
+      const [mandateRes, companyRes] = await Promise.all([
+        supabase
+          .from('sepa_mandates')
+          .select('id, status, mandate_reference, iban, account_holder_name, account_country, signed_at')
+          .eq('company_id', companyId)
+          .eq('status', 'active')
+          .maybeSingle(),
+        supabase
+          .from('companies')
+          .select('sepa_mandate_ref_prefix')
+          .eq('id', companyId)
+          .maybeSingle(),
+      ]);
       if (!active) return;
-      setMandate((data as MandateRow | null) ?? null);
+      setMandate((mandateRes.data as MandateRow | null) ?? null);
+      const p = (companyRes.data?.sepa_mandate_ref_prefix ?? '') as string;
+      setPrefix(p);
+      setPrefixSaved(p);
       setLoading(false);
     })();
     return () => { active = false; };
   }, [companyId]);
 
+  const handleSavePrefix = async () => {
+    if (!prefixValid) {
+      toast.error(t('manager.sepaMandate.reference.errors.prefixInvalid'));
+      return;
+    }
+    setSavingPrefix(true);
+    try {
+      const { error } = await supabase
+        .from('companies')
+        .update({ sepa_mandate_ref_prefix: prefix })
+        .eq('id', companyId);
+      if (error) throw error;
+      setPrefixSaved(prefix);
+      toast.success(t('manager.sepaMandate.reference.savedToast'));
+    } catch {
+      toast.error(t('manager.sepaMandate.errors.generic'));
+    } finally {
+      setSavingPrefix(false);
+    }
+  };
+
   const canSubmit =
     !submitting &&
+    !!prefixSaved &&
     isValidIban(iban) &&
     holder.trim().length >= 2 &&
     SEPA_COUNTRIES.has(country) &&
     consent1 && consent2 && consent3;
 
   const handleSubmit = async () => {
+    if (!prefixSaved) { toast.error(t('manager.sepaMandate.reference.errors.prefixRequired')); return; }
     if (!isValidIban(iban)) { toast.error(t('manager.sepaMandate.errors.invalidIban')); return; }
     if (holder.trim().length < 2) { toast.error(t('manager.sepaMandate.errors.holderRequired')); return; }
     if (!consent1 || !consent2 || !consent3) { toast.error(t('manager.sepaMandate.errors.consentRequired')); return; }
+
     setSubmitting(true);
     try {
       const { data, error } = await supabase.functions.invoke('create-sepa-mandate', {
@@ -165,6 +209,12 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
                 <span className="font-mono text-xs">{mandate.mandate_reference}</span>
               </div>
             </div>
+            {prefixSaved && (
+              <p className="text-xs text-muted-foreground">
+                {t('manager.sepaMandate.reference.referenceLockedHint', { prefix: prefixSaved })}
+              </p>
+            )}
+
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline">{t('manager.sepaMandate.revoke')}</Button>
@@ -198,6 +248,45 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
 
             {mode === 'sepa' && (
               <div className="space-y-4 pt-2">
+                <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
+                  <Label htmlFor="sepa-prefix" className="font-medium">
+                    {t('manager.sepaMandate.reference.prefixLabel')}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t('manager.sepaMandate.reference.prefixHelp')}
+                  </p>
+                  <div className="flex gap-2">
+                    <Input
+                      id="sepa-prefix"
+                      value={prefix}
+                      onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/\s+/g, '-').replace(/[^A-Z0-9-]/g, ''))}
+                      placeholder={t('manager.sepaMandate.reference.prefixPlaceholder')}
+                      className="font-mono"
+                      maxLength={27}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleSavePrefix}
+                      disabled={!prefixDirty || !prefixValid || savingPrefix}
+                    >
+                      {t('common.save')}
+                    </Button>
+                  </div>
+                  {prefix && !prefixValid && (
+                    <p className="text-xs text-destructive">
+                      {t('manager.sepaMandate.reference.errors.prefixInvalid')}
+                    </p>
+                  )}
+                  {previewReference && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('manager.sepaMandate.reference.previewLabel')}:{' '}
+                      <span className="font-mono">{previewReference}</span>
+                    </p>
+                  )}
+                </div>
+
+
                 <div className="space-y-2">
                   <Label htmlFor="sepa-iban">{t('manager.sepaMandate.iban')}</Label>
                   <Input

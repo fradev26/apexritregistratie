@@ -2006,10 +2006,23 @@
         "holderRequired": "Le nom du titulaire est obligatoire",
         "consentRequired": "Cochez toutes les cases pour continuer",
         "generic": "Impossible d'activer le mandat. Réessayez ou contactez le support.",
-        "blocked": "Mandat SEPA manquant pour le prélèvement"
+        "blocked": "Mandat SEPA manquant pour le prélèvement",
+        "missingOrNotSynced": "SEPA mandate missing or not synced"
       },
       "successToast": "Mandat SEPA activé",
-      "revokedToast": "Mandat révoqué"
+      "revokedToast": "Mandat révoqué",
+      "reference": {
+        "prefixLabel": "Préfixe de référence du mandat",
+        "prefixHelp": "Utilisé pour chaque nouveau numéro de mandat (ex. FRADES-2026 → FRADES-2026-000001). A-Z, 0-9 et '-' uniquement, max 27 caractères.",
+        "prefixPlaceholder": "FRADES-2026",
+        "previewLabel": "Aperçu",
+        "savedToast": "Préfixe enregistré",
+        "referenceLockedHint": "La référence du mandat est verrouillée sur ce préfixe ({{prefix}}). Contactez le support pour la modifier.",
+        "errors": {
+          "prefixInvalid": "Le préfixe doit commencer par A-Z ou 0-9 et ne peut contenir que A-Z, 0-9 et '-' (max 27 caractères).",
+          "prefixRequired": "Définissez le préfixe avant d'activer le mandat."
+        }
+      }
     }
   },
   "pagination": {
