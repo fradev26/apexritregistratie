@@ -311,8 +311,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          {/* 5 tabs: Bedrijf -> Abonnement -> Domiciliëring -> Vloot -> API */}
-          <TabsList className="grid w-full grid-cols-5">
+          {/* 4 tabs: Bedrijf -> Abonnement -> Domiciliëring -> Vloot. API is een aparte gate na onboarding. */}
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('nav.company')}</span>
@@ -333,12 +333,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               <span className="hidden sm:inline">{t('manager.layout.fleet')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('fleet')} />
             </TabsTrigger>
-            <TabsTrigger value="api" className="flex items-center gap-1.5">
-              <Plug className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('nav.api')}</span>
-              <TabCompletionIndicator isComplete={isTabComplete('api')} />
-            </TabsTrigger>
           </TabsList>
+
 
           <TabsContent value="company">
             <CompanyTab 
