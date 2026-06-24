@@ -341,12 +341,22 @@ serve(async (req) => {
         log("event_ignored", { type: event.type });
     }
 
-    await admin.from("stripe_webhook_events").insert({
-      event_id: event.id,
-      event_type: event.type,
-      processed_at: new Date().toISOString(),
-      payload: event as unknown as Record<string, unknown>,
-    });
+    {
+      const { error: logErr } = await admin.from("stripe_webhook_events").insert({
+        event_id: event.id,
+        type: event.type,
+        livemode: (event as any).livemode ?? false,
+        payload: event as unknown as Record<string, unknown>,
+        received_at: new Date().toISOString(),
+        processed_at: new Date().toISOString(),
+        status: "processed",
+        signature_verified: true,
+        event_created_at: event.created
+          ? new Date(event.created * 1000).toISOString()
+          : null,
+      });
+      if (logErr) log("event_log_insert_failed", { err: logErr.message, id: event.id });
+    }
 
     return new Response(JSON.stringify({ received: true }), {
       status: 200,
