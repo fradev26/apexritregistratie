@@ -1,90 +1,83 @@
-# SEPA-mandaat verplicht maken in onboarding
 
-Doel: na inloggen moet een manager eerst zijn SEPA-mandaat activeren. Zolang er geen actief mandaat is, worden er geen `manual_invoices` naar Billit/Peppol verstuurd.
+## Doel
 
-## 1. Nieuwe onboarding-stap "billing"
+De Chiron API-koppeling wordt een **verplichte gate** tussen onboarding en dashboard. Zolang de API niet correct werkt (zowel test- als productiecredentials actief), krijgt de manager het dashboard niet te zien. Het abonnement beheren (wijzigen/stopzetten) blijft wél toegankelijk vanaf het gate-scherm.
 
-`src/hooks/useOnboardingProgress.ts` — 5e stap toevoegen tussen `subscription` en `fleet`:
+## Huidige situatie
 
-```ts
-{ id: 3, key: 'billing', title: '…steps.billing.title',
-  description: '…steps.billing.description', tab: 'billing' }
+- Onboarding heeft 5 stappen: Bedrijf → Abonnement → Domiciliëring → Vloot → **API (optioneel)**.
+- `useOnboardingProgress.ts`: `isComplete` kijkt alleen naar stappen 1–4. Zodra die compleet zijn, wordt `onboarding_completed_at` gezet en toont `ManagerLayout` direct het volledige `ManagerDashboardLayout`. De API-stap is informatief.
+- Gevolg: managers kunnen zonder werkende Chiron-koppeling het dashboard bereiken.
+
+## Nieuwe flow
+
+```text
+[Onboarding wizard: Bedrijf → Abonnement → Domiciliëring → Vloot]
+                              │
+                              ▼  (alle 4 compleet → onboarding_completed_at gezet)
+        ┌─────────────────────────────────────────────┐
+        │  API-GATE SCHERM (nieuw)                    │
+        │  - Volledige ApiTab (Chiron test+prod)      │
+        │  - Read-only subscription card + "Beheer    │
+        │    abonnement" knop → opent SubscriptionTab │
+        │    in dialog/aparte view (stopzetten OK)    │
+        │  - Logout knop                              │
+        └─────────────────────────────────────────────┘
+                              │
+                              ▼  (has_chiron_test && has_chiron_production)
+                       [Manager Dashboard]
 ```
 
-Stap is `isComplete = true` zodra `sepa_mandates` rij bestaat met `status='active'` voor de company (of `is_internal=true` → skip). Query wordt toegevoegd aan de bestaande `OnboardingStatusResult`:
-- DB-functie `get_company_onboarding_status` uitbreiden met `has_sepa_mandate boolean`.
-- Mapping naar `billing` step: `is_internal || has_sepa_mandate`.
+## Wijzigingen
 
-## 2. Nieuwe view 'billing' in dashboard
+### 1. `src/components/manager/ManagerLayout.tsx`
+- Nieuwe afgeleide state `isApiComplete = isTabComplete('api')`.
+- Routing-logica vervangen:
+  - `!onboardingCompletedAt` → onboarding wizard (huidige 4-stappen view, zonder API-tab).
+  - `onboardingCompletedAt && !isApiComplete` → render nieuwe `<ApiGateScreen />`.
+  - `onboardingCompletedAt && isApiComplete` → render `ManagerDashboardLayout`.
+- API-tab uit de onboarding `TabsList` verwijderen (wordt apart afgehandeld door de gate). Wizard wordt dus 4 tabs.
+- `navigateToNextTab` array wordt `['company','subscription','billing','fleet']`.
 
-`ManagerDashboardLayout.tsx` switch-case `'billing'`:
+### 2. Nieuw: `src/components/manager/ApiGateScreen.tsx`
+- Eigen pagina-layout (header met logo, language switcher, theme, logout) — geen sidebar van dashboard.
+- Hero-blok: "Laatste stap: koppel uw Chiron-API om het dashboard te activeren" + uitleg waarom dit verplicht is (compliance).
+- Body bevat:
+  - `<ApiTab />` (volledig, ongewijzigd) met `onStepComplete={refreshProgress}`. Bij succes → `refreshProgress` → `isApiComplete` wordt true → component unmount, dashboard mount.
+  - `<SubscriptionManageCard />`: compacte read-only weergave huidige plan + status, met knop "Abonnement beheren" die een `Dialog` opent met de bestaande `SubscriptionTab` (in beheer-modus, niet onboarding-modus → `showOnboardingCard={false}`). Hiermee kan men upgraden/downgraden/stopzetten.
+- AdminPreviewBanner support meegenomen via `isAdminPreview` prop.
+- Behoudt `OnboardingChat` zodat managers hulp kunnen vragen.
 
-```tsx
-case 'billing':
-  return (
-    <div className="space-y-6 max-w-3xl">
-      <h2 className="text-2xl font-bold">{t('manager.layout.menu.billing')}</h2>
-      <SepaMandateCard companyId={companyId}
-        defaultCompanyName={companyName}
-        source="apex_onboarding_ui" />
-    </div>
-  );
-```
+### 3. `src/hooks/useOnboardingProgress.ts`
+- `isComplete` blijft op stappen 1–4 (= "onboarding wizard klaar"). De API-gate is een aparte fase, geen onboarding-stap meer in de wizard.
+- `onboarding_completed_at` blijft gezet zodra stap 1–4 klaar zijn (bestaande gedrag), zodat we de wizard-fase kunnen onderscheiden van de gate-fase.
+- Geen schemawijziging nodig.
 
-Sidebar-item "Domiciliëring" toevoegen en in `VALID_VIEWS` opnemen. `SettingsTab` houdt dezelfde kaart als shortcut.
+### 4. `ManagerDashboardLayout.tsx`
+- Geen lock nodig: layout wordt simpelweg niet meer gerenderd zolang API onvolledig is. Dit voorkomt complexe per-view checks.
+- Wel: defensieve guard — als iemand direct via een diepe URL/state binnenkomt zonder API → terug naar gate. Implementeren in `ManagerLayout` (single source of truth).
 
-## 3. Onboarding-banner / lock
+### 5. i18n (NL/EN/FR)
+Nieuwe keys onder `manager.apiGate`:
+- `title`, `subtitle`, `description`, `whyRequired`, `manageSubscription`, `manageSubscriptionDialogTitle`, `subscriptionCard.title`, `subscriptionCard.activePlan`, `subscriptionCard.status`.
 
-`OnboardingActivationBanner` of `LifecycleHealthBanners` krijgt een nieuwe variant "mandate_missing" die toont:
-- Titel: "Activeer je SEPA-mandaat"
-- CTA → `setActiveView('billing')`
-- Verschijnt zodra subscription actief is **en** er geen actief mandaat bestaat.
-- Verdwijnt zodra mandaat actief is.
+### 6. Edge cases
+- **Internal accounts (`is_internal=true`)**: skip de API-gate (geen Chiron-vereiste in productie). Conditie: `isApiComplete || isInternal` → dashboard. Vereist `is_internal` ophalen in `ManagerLayout` (of toevoegen aan `get_onboarding_status` rpc — die heeft `is_internal` al).
+- **Admin preview**: gate respecteren maar met banner; admin kan altijd via eigen dashboard navigeren.
+- **Subscription wordt stopgezet vanuit de gate**: `SubscriptionTab` triggert `refreshProgress`; als subscription inactief wordt, `isComplete` (stap 2) wordt false → `ManagerLayout` rendert weer de wizard i.p.v. de gate. Verwacht en correct gedrag.
 
-Bij eerste login na subscription-activering opent automatisch view `billing` (in de bestaande logica die naar `api` redirect, voorrang geven aan ontbrekend mandaat).
+### 7. Geen wijzigingen
+- Geen database/migration nodig.
+- Geen edge function-wijzigingen.
+- `ApiTab`, `SubscriptionTab`, `SepaMandateCard` ongewijzigd.
 
-## 4. Server-side gate op facturatie
+## Tests/validatie
 
-`supabase/functions/send-manual-invoice-to-billit/index.ts`:
-- Vóór de `assert_billing_complete` check: laad actief mandaat. Als ontbreekt **én** `payment_method='sepa_direct_debit'` is verwacht (default voor nieuwe companies, zie 5), markeer invoice als `billit_status='blocked'`, `billit_last_error='SEPA-mandaat ontbreekt'` en stop. Geen Billit-call.
-- Wanneer mandaat aanwezig: ongewijzigd (we koppelen `MandateReference` automatisch via bestaande code).
+- Handmatig in preview: testbedrijf met afgeronde onboarding zonder Chiron-prod → moet gate zien, geen sidebar/rides/dispatch bereiken.
+- Vanaf gate: "Abonnement beheren" → upgrade en stopzetten werken.
+- Na succesvolle Chiron test+prod activering → automatisch naar dashboard.
+- Internal account → gate overgeslagen.
 
-Edge case: bestaande klanten zonder mandaat die `payment_method='manual'` willen blijven gebruiken → blijven werken; gate triggert enkel op `sepa_direct_debit`.
-
-## 5. Default payment_method
-
-Migratie:
-- `companies` krijgt `default_payment_method TEXT NOT NULL DEFAULT 'sepa_direct_debit'`.
-- Nieuwe `manual_invoices` rijen kopiëren dit van companies via trigger `set_invoice_payment_method_default` (BEFORE INSERT) — bestaande rijen ongemoeid.
-- Bestaande companies blijven `manual` als ze geen mandaat hebben (UPDATE bij migratie zet `default_payment_method='manual'` wanneer er nog geen mandaat is op deploy-moment).
-
-## 6. UI: completion in SepaMandateCard
-
-Na succesvolle activering wordt `onComplete` prop aangeroepen → in onboarding-context navigeren we automatisch door naar de volgende stap (`fleet`). In settings-context geen navigatie.
-
-## 7. i18n (NL/EN/FR)
-
-Nieuwe keys:
-- `manager.onboardingProgress.steps.billing.{title,description}`
-- `manager.layout.menu.billing`
-- `manager.healthBanners.mandateMissing.{title,description,cta}`
-- `manager.sepaMandate.errors.blocked` (server-error mapping in UI bij gefaalde verzending)
-
-## 8. Tests
-
-- Unit: `useOnboardingProgress` met `has_sepa_mandate=false/true` → stap-status klopt.
-- Edge function: nieuwe Deno-test in `send-manual-invoice-to-billit/idempotency_test.ts` of nieuwe `mandate_gate_test.ts` → bij `payment_method='sepa_direct_debit'` zonder actief mandaat: 0 fetch-calls, status `blocked`.
-- Bestaande idempotency-tests blijven groen.
-
-## 9. Rollout
-
-1. Migratie: kolom `companies.default_payment_method`, trigger, uitbreiding `get_company_onboarding_status`.
-2. Edge function gate + tests.
-3. `useOnboardingProgress` + nieuwe view + sidebar item + i18n.
-4. Banner-variant `mandate_missing` + auto-redirect.
-5. `SepaMandateCard` `onComplete` callback.
-
-## Open vragen
-
-1. **Bestaande betalende klanten** zonder mandaat: bij deploy hard verplichten (banner + invoice-blok) of soft (alleen banner, facturen blijven werken via `payment_method='manual'`)? Voorstel: soft voor reeds-actieve subscriptions, hard voor nieuwe onboarding.
-2. Moet de manager kunnen kiezen tussen "later betalen" en "domiciliëring" tijdens onboarding (huidige `SepaMandateCard` toggle), of dwingen we domiciliëring af zonder opt-out? Jouw vorige prompt suggereerde een toggle met aanbeveling — bevestig.
+## Niet in scope
+- Geen wijziging aan de Driver-app gate (die heeft al eigen access-blocking logica).
+- Geen wijziging aan onboarding-emails of completion modal (blijven triggeren bij stap 1–4 compleet).

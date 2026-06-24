@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building2, Truck, LogOut, Plug, CreditCard, CheckCircle2 } from 'lucide-react';
+import { Building2, Truck, LogOut, CreditCard, CheckCircle2 } from 'lucide-react';
 import { CompanyTab } from './tabs/CompanyTab';
 import { FleetTab } from './tabs/FleetTab';
-import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { SepaMandateCard } from './SepaMandateCard';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
 import { OnboardingChat } from './chat/OnboardingChat';
 import { ManagerDashboardLayout } from './dashboard/ManagerDashboardLayout';
+import { ApiGateScreen } from './ApiGateScreen';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -20,6 +20,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { toast } from 'sonner';
 import apexLogo from '@/assets/apex-logo.png';
+
 
 export interface ManagerLayoutProps {
   companyId: string;
@@ -46,6 +47,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   const [hasShownCompletionModal, setHasShownCompletionModal] = useState(false);
   const [companyData, setCompanyData] = useState<{ name?: string; kboNumber?: string } | null>(null);
   const [hasChironCredentials, setHasChironCredentials] = useState(false);
+  const [isInternal, setIsInternal] = useState(false);
+
   const [onboardingCompletedAt, setOnboardingCompletedAt] = useState<string | null>(null);
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(!isDevMode);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -62,7 +65,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
 
   // Navigate to next logical tab - 4 tabs: company -> subscription -> fleet -> api
   const navigateToNextTab = useCallback((currentTab: string) => {
-    const tabOrder = ['company', 'subscription', 'billing', 'fleet', 'api'];
+    const tabOrder = ['company', 'subscription', 'billing', 'fleet'];
     const currentIndex = tabOrder.indexOf(currentTab);
     if (currentIndex < tabOrder.length - 1) {
       setActiveTab(tabOrder[currentIndex + 1]);
@@ -162,7 +165,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     const [companyResult, credentialsResult] = await Promise.all([
       supabase
         .from('companies')
-        .select('name, kbo_number')
+        .select('name, kbo_number, is_internal')
         .eq('id', companyId)
         .maybeSingle(),
       supabase
@@ -179,9 +182,11 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         name: companyResult.data.name,
         kboNumber: companyResult.data.kbo_number
       });
+      setIsInternal(!!companyResult.data.is_internal);
     }
     setHasChironCredentials(!!credentialsResult.data);
   };
+
 
   // Show completion modal when onboarding completes
   useEffect(() => {
@@ -235,14 +240,29 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     );
   }
 
-  // If onboarding is completed, show the dashboard (same for admin preview)
+  // Routing: onboarding wizard → API gate → dashboard
+  // Internal companies skip the API gate entirely.
+  const isApiComplete = isTabComplete('api');
   if (onboardingCompletedAt && !isDevMode) {
+    if (!isApiComplete && !isInternal) {
+      return (
+        <div className="animate-fade-in">
+          <ApiGateScreen
+            companyId={companyId}
+            onLogout={onLogout}
+            refreshProgress={refreshProgress}
+            isAdminPreview={isAdminPreview}
+          />
+        </div>
+      );
+    }
     return (
       <div className="animate-fade-in">
         <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} isAdminPreview={isAdminPreview} />
       </div>
     );
   }
+
 
   return (
     <div className={`min-h-screen bg-background transition-opacity duration-300 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
@@ -291,8 +311,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          {/* 5 tabs: Bedrijf -> Abonnement -> Domiciliëring -> Vloot -> API */}
-          <TabsList className="grid w-full grid-cols-5">
+          {/* 4 tabs: Bedrijf -> Abonnement -> Domiciliëring -> Vloot. API is een aparte gate na onboarding. */}
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="company" className="flex items-center gap-1.5">
               <Building2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t('nav.company')}</span>
@@ -313,12 +333,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               <span className="hidden sm:inline">{t('manager.layout.fleet')}</span>
               <TabCompletionIndicator isComplete={isTabComplete('fleet')} />
             </TabsTrigger>
-            <TabsTrigger value="api" className="flex items-center gap-1.5">
-              <Plug className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{t('nav.api')}</span>
-              <TabCompletionIndicator isComplete={isTabComplete('api')} />
-            </TabsTrigger>
           </TabsList>
+
 
           <TabsContent value="company">
             <CompanyTab 
@@ -368,17 +384,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
             />
           </TabsContent>
 
-          <TabsContent value="api">
-            <ApiTab 
-              companyId={companyId} 
-              onStepComplete={refreshProgress}
-              onNextStep={() => navigateToNextTab('api')}
-              showOnboardingCard={!isComplete}
-              step={steps.find(s => s.key === 'api')}
-              isAdminPreview={isAdminPreview}
-            />
-          </TabsContent>
         </Tabs>
+
       </main>
 
       {/* Completion Modal */}

@@ -1236,6 +1236,19 @@
         }
       }
     },
+    "apiGate": {
+      "title": "Laatste stap: koppel uw Chiron-API",
+      "subtitle": "Chiron API-koppeling",
+      "description": "Uw onboarding is voltooid. Voor toegang tot het dashboard moet de Chiron API-koppeling (test én productie) actief zijn. Dit is verplicht om ritten compliant te kunnen registreren.",
+      "whyRequired": "Zonder een werkende Chiron-koppeling kunnen ritten niet conform de Vlaamse decreten geregistreerd worden, daarom is deze stap verplicht voor het gebruik van het dashboard.",
+      "requiredBadge": "Verplicht",
+      "manageSubscription": "Abonnement beheren",
+      "manageSubscriptionDialogTitle": "Abonnement beheren",
+      "subscriptionCard": {
+        "title": "Abonnement wijzigen of stopzetten",
+        "description": "U kunt uw abonnement op elk moment aanpassen of stopzetten, ook voordat de API-koppeling actief is."
+      }
+    },
     "completionModal": {
       "title": "Gefeliciteerd!",
       "description": "Uw APEX Tracker account is volledig geconfigureerd. U bent klaar om compliant taxiritten te registreren.",

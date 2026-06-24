@@ -1236,6 +1236,19 @@
         }
       }
     },
+    "apiGate": {
+      "title": "Dernière étape : connectez votre API Chiron",
+      "subtitle": "Connexion API Chiron",
+      "description": "Votre onboarding est terminé. Pour accéder au tableau de bord, la connexion API Chiron (test et production) doit être active. C'est obligatoire pour enregistrer les courses de manière conforme.",
+      "whyRequired": "Sans connexion Chiron fonctionnelle, les courses ne peuvent pas être enregistrées conformément à la réglementation flamande ; cette étape est donc obligatoire avant d'utiliser le tableau de bord.",
+      "requiredBadge": "Obligatoire",
+      "manageSubscription": "Gérer l'abonnement",
+      "manageSubscriptionDialogTitle": "Gérer l'abonnement",
+      "subscriptionCard": {
+        "title": "Modifier ou résilier l'abonnement",
+        "description": "Vous pouvez ajuster ou résilier votre abonnement à tout moment, même avant l'activation de l'API."
+      }
+    },
     "completionModal": {
       "title": "Félicitations !",
       "description": "Votre compte APEX Tracker est entièrement configuré. Vous êtes prêt à enregistrer des trajets taxi conformes.",

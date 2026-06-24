@@ -1236,6 +1236,19 @@
         }
       }
     },
+    "apiGate": {
+      "title": "Final step: connect your Chiron API",
+      "subtitle": "Chiron API connection",
+      "description": "Your onboarding is complete. To access the dashboard, the Chiron API connection (test and production) must be active. This is required to register rides in a compliant way.",
+      "whyRequired": "Without a working Chiron connection, rides cannot be registered according to Flemish regulations, so this step is mandatory before using the dashboard.",
+      "requiredBadge": "Required",
+      "manageSubscription": "Manage subscription",
+      "manageSubscriptionDialogTitle": "Manage subscription",
+      "subscriptionCard": {
+        "title": "Change or cancel subscription",
+        "description": "You can adjust or cancel your subscription at any time, even before the API connection is active."
+      }
+    },
     "completionModal": {
       "title": "Congratulations!",
       "description": "Your APEX Tracker account is fully configured. You're ready to register compliant taxi rides.",
