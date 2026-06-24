@@ -60,7 +60,7 @@
     "somethingWentWrong": "Une erreur est survenue"
   },
   "freeTrial": {
-    "badge": "Onboarding gratuit — sans limite de temps",
+    "badge": "Essai gratuit de 7 jours via Stripe",
     "title": "Démarrez gratuitement avec APEX Tracker",
     "subtitle": "Aucune information de paiement requise. Vous utilisez APEX Tracker gratuitement pendant toute l'onboarding. Votre abonnement ne démarre qu'à la mise en service de votre connexion Chiron."
   },
@@ -1727,10 +1727,10 @@
       "internalAccount": "Compte interne",
       "internalBadge": "Illimité",
       "internalAccountDesc": "Accès illimité — aucun abonnement requis.",
-      "trialActive": "Gratuit jusqu'au lancement",
-      "trialBadge": "Onboarding",
-      "trialEnds": "Activation dès que l'API fonctionne",
-      "trialEndsOn": "Terminez la configuration de votre API Chiron — c'est seulement à ce moment que votre abonnement démarre et que la première facture est générée.",
+      "trialActive": "Essai gratuit de 7 jours actif",
+      "trialBadge": "Essai",
+      "trialEnds": "Premier prélèvement au jour 8",
+      "trialEndsOn": "Votre essai de 7 jours se termine le {{date}}. Ensuite, votre moyen de paiement Stripe enregistré est automatiquement débité.",
       "addPaymentMethod": "Ajouter un moyen de paiement",
       "pastDueWarning": "Votre dernier paiement a échoué. Mettez à jour votre moyen de paiement pour éviter une interruption."
     },
@@ -1789,11 +1789,11 @@
       "refreshStatus": "Actualiser le statut",
       "subscriptionActive": "Abonnement Actif",
       "activeDescription": "Votre abonnement est actif et sera automatiquement facturé via Stripe.",
-      "trialActive": "Gratuit jusqu'au lancement",
-      "trialInfo": "Vous utilisez APEX Tracker gratuitement pendant la configuration. Dès que votre API Chiron fonctionne, votre abonnement démarre automatiquement et la première facture est générée.",
-      "trialEnds": "Activation & première facture dès la mise en service",
-      "trialDaysRemaining": "Aucune limite de temps — aucune carte requise",
-      "trialAutoConvert": "Dès la réussite de la connexion en production, votre première facture est générée automatiquement.",
+      "trialActive": "Essai gratuit de 7 jours",
+      "trialInfo": "Vous utilisez APEX Tracker gratuitement pendant l'essai de 7 jours. Au jour 8, votre abonnement démarre automatiquement via le moyen de paiement Stripe enregistré.",
+      "trialEnds": "Essai termine le {{date}}",
+      "trialDaysRemaining": "{{count}} jour(s) restant(s) dans votre essai",
+      "trialAutoConvert": "Au jour 8, votre moyen de paiement Stripe est débité automatiquement. Annulable à tout moment.",
       "vehicles": "Véhicules",
       "plan": "Plan",
       "nextBilling": "Prochaine facturation",
@@ -2233,7 +2233,7 @@
       "contact": "Contactez-Nous",
       "title": "Prêt à commencer ?",
       "subtitle": "En moins de 5 minutes, votre entreprise est connectée à Chiron. Gratuit jusqu'à votre mise en production — aucune carte requise.",
-      "trial": "Gratuit jusqu'au lancement • Aucune carte requise"
+      "trial": "Essai gratuit de 7 jours via Stripe • Annulable à tout moment"
     },
     "problem": {
       "title": "Pourquoi la connexion manuelle est problématique",
