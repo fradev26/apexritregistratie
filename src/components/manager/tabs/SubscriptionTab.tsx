@@ -331,6 +331,7 @@ export function SubscriptionTab({
         <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
       </div>
 
+      {!isDevMode && <PaymentOverdueBanner companyId={companyId} />}
       {!isDevMode && <TrialBanner companyId={companyId} />}
 
 
