@@ -38,9 +38,10 @@ interface Props {
   companyId: string;
   defaultCompanyName?: string | null;
   source?: 'apex_onboarding_ui' | 'apex_settings_ui';
+  onActivated?: () => void;
 }
 
-export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_settings_ui' }: Props) {
+export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_settings_ui', onActivated }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [mandate, setMandate] = useState<MandateRow | null>(null);
