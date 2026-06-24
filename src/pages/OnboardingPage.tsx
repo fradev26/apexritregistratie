@@ -200,13 +200,13 @@ const OnboardingPage = () => {
             <div className="text-center mb-8">
               <Badge variant="outline" className="gap-2 px-4 py-2 text-base border-primary/30 bg-primary/5">
                 <Gift className="w-4 h-4 text-primary" />
-                {t('freeTrial.badge', 'Gratis onboarding — zonder tijdslimiet')}
+                {t('freeTrial.badge', '7 dagen gratis proberen via Stripe')}
               </Badge>
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mt-4 mb-2">
                 {t('freeTrial.title', 'Start gratis met APEX Tracker')}
               </h2>
               <p className="text-muted-foreground">
-                {t('freeTrial.subtitle', 'Geen betaalgegevens nodig. U gebruikt APEX Tracker gratis tijdens de volledige onboarding. Pas zodra uw Chiron-koppeling live gaat, start uw abonnement automatisch.')}
+                {t('freeTrial.subtitle', 'Start direct met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.')}
               </p>
             </div>
             

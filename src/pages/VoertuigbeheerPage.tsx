@@ -376,7 +376,7 @@ const VoertuigbeheerPage = () => {
             Start met Digitaal Voertuigbeheer
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis. Geen betaalgegevens. Geen verplichtingen.
+            7 dagen gratis proberen via Stripe. Eerste afschrijving op dag 8. Opzegbaar op elk moment.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

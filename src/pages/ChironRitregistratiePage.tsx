@@ -425,7 +425,7 @@ const ChironRitregistratiePage = () => {
               </Link>
             </Button>
             <p className="text-sm text-muted-foreground mt-4">
-              7 dagen gratis • Geen betaalgegevens • Belgische support
+              7 dagen gratis via Stripe • Opzegbaar op elk moment • Belgische support
             </p>
           </div>
         </div>
