@@ -15,7 +15,9 @@ import {
   type BillingProfile,
   type ManualInvoiceInput,
 } from "../_shared/billit.ts";
+import { requireActiveMandate, SepaMandateMissingError, SEPA_MISSING_CODE, SEPA_MISSING_MESSAGE } from "../_shared/sepa.ts";
 import { checkIdempotency, extractOrderId } from "./_logic.ts";
+
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,31 +74,36 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
   const companyId = inv.company_id as string;
   const attempts = (inv.billit_attempts ?? 0) + 1;
 
-  // SEPA mandate gate: when invoice requires direct debit, abort early when no active mandate.
+  // SEPA mandate gate: when invoice requires direct debit, validate via single source of truth.
+  let mandateInfo: { mandate_reference: string; billit_mandate_id: string | null; iban: string; account_holder_name: string } | null = null;
   if (inv.payment_method === "sepa_direct_debit") {
-    const { data: mandateGate } = await admin
-      .from("sepa_mandates")
-      .select("id")
-      .eq("company_id", companyId)
-      .eq("status", "active")
-      .maybeSingle();
-    if (!mandateGate) {
-      const err = "SEPA-mandaat ontbreekt voor automatische incasso";
+    try {
+      const mandate = await requireActiveMandate(admin, companyId, (inv.sepa_mandate_id as string | null) ?? null);
+      mandateInfo = {
+        mandate_reference: mandate.mandate_reference,
+        billit_mandate_id: mandate.billit_mandate_id,
+        iban: mandate.iban,
+        account_holder_name: mandate.account_holder_name,
+      };
+    } catch (e) {
+      const reason = e instanceof SepaMandateMissingError ? e.reason : "unknown";
       await admin.from("manual_invoices").update({
         billit_status: "blocked",
-        billit_last_error: err,
+        billit_last_error: SEPA_MISSING_MESSAGE,
         billit_last_attempt_at: new Date().toISOString(),
         billit_attempts: attempts,
         peppol_status: "blocked",
       }).eq("id", invoiceId);
       await logCall({
         company_id: companyId, manual_invoice_id: invoiceId, endpoint: "mandate_gate",
-        request_payload: { payment_method: "sepa_direct_debit" }, response_status: 0,
-        response_body: { error: err }, success: false, error_codes: ["mandate_missing"],
+        request_payload: { payment_method: "sepa_direct_debit", reason },
+        response_status: 0, response_body: { error: SEPA_MISSING_MESSAGE, reason },
+        success: false, error_codes: [SEPA_MISSING_CODE],
       });
-      return { ok: false, reason: err };
+      return { ok: false, reason: SEPA_MISSING_MESSAGE };
     }
   }
+
 
 
   const [{ data: company }, { data: billingRow }, { data: assertion }] = await Promise.all([
