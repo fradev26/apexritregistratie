@@ -449,7 +449,7 @@
       },
       {
         "title": "Facturation Peppol",
-        "description": "Données de facturation (numéro de TVA requis) à la souscription, automatiquement synchronisées avec Stripe."
+        "description": "Données de facturation (numéro de TVA requis) à la souscription."
       },
       {
         "title": "App chauffeur hors ligne d'abord",
@@ -1872,7 +1872,7 @@
       "activateSubscription": "Choisir un plan",
       "securePayment": "Aucun paiement à l'avance. La facturation démarre uniquement lorsque votre API Chiron est active. Annulable à tout moment.",
       "activatedDemo": "Abonnement activé (mode démo)",
-      "checkoutOpened": "Paiement Stripe ouvert dans un nouvel onglet",
+      "checkoutOpened": "Paiement ouvert dans un nouvel onglet",
       "checkoutError": "Impossible de démarrer le paiement. Veuillez réessayer.",
       "changePlan": "Changer de formule",
       "cancelSubscription": "Annuler l'abonnement",
