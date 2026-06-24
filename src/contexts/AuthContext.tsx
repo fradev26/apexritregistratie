@@ -184,14 +184,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
     let initialSessionHandled = false;
 
+    const clearInvalidSession = async () => {
+      authInfoCache = null;
+      if (isMounted) {
+        setAuthState({ user: null, session: null, roles: [], isLoading: false });
+        setErrorLoggerUserContext(undefined, undefined, undefined);
+      }
+
+      try {
+        await supabase.auth.signOut({ scope: 'local' });
+      } catch {
+        // Local cleanup is best-effort; the server session may already be gone.
+      }
+    };
+
     const updateAuthState = async (session: Session | null) => {
       if (!isMounted) return;
       if (session?.user) {
-        const roles = await fetchAuthInfo(session.user);
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError || !userData.user) {
+          await clearInvalidSession();
+          return;
+        }
+
+        const roles = await fetchAuthInfo(userData.user);
         if (isMounted) {
-          setAuthState({ user: session.user, session, roles, isLoading: false });
+          setAuthState({ user: userData.user, session, roles, isLoading: false });
           const active = deriveActiveRole(roles, window.location.pathname);
-          setErrorLoggerUserContext(session.user.id, active?.companyId || undefined, active?.role || undefined);
+          setErrorLoggerUserContext(userData.user.id, active?.companyId || undefined, active?.role || undefined);
         }
       } else {
         if (isMounted) {
@@ -208,23 +228,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         authInfoCache = null;
         if (isMounted) setAuthState({ user: null, session: null, roles: [], isLoading: false });
+        setErrorLoggerUserContext(undefined, undefined, undefined);
         return;
       }
 
       if (event === 'INITIAL_SESSION') initialSessionHandled = true;
 
       if (session?.user && isMounted) {
-        setAuthState(prev => ({ ...prev, user: session.user, session }));
+        setAuthState(prev => ({ ...prev, user: session.user, session, isLoading: true }));
         setTimeout(() => {
           if (!isMounted) return;
-          fetchAuthInfo(session.user).then(roles => {
-            if (!isMounted) return;
-            setAuthState({ user: session.user, session, roles, isLoading: false });
-          });
+          void updateAuthState(session);
         }, 0);
       } else if (!session && isMounted) {
         authInfoCache = null;
         setAuthState({ user: null, session: null, roles: [], isLoading: false });
+        setErrorLoggerUserContext(undefined, undefined, undefined);
       }
     });
 
