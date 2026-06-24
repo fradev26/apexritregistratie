@@ -54,7 +54,6 @@ export function OnboardingProgress({
         {steps.map((step, index) => {
           const isActive = step.id === currentStep;
           const isPast = step.isComplete;
-          const isOptional = index === 3; // API step is optional
           
           return (
             <button
