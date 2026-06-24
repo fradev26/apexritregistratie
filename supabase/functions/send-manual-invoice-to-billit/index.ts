@@ -58,12 +58,6 @@ async function logCall(args: {
   });
 }
 
-function extractOrderId(body: unknown): string | null {
-  if (!body || typeof body !== "object") return null;
-  const b = body as Record<string, unknown>;
-  return (b.OrderID as string) ?? (b.OrderId as string) ?? (b.id as string) ?? null;
-}
-
 async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; reason?: string; billit_order_id?: string }> {
   const { data: inv } = await admin
     .from("manual_invoices")
@@ -71,8 +65,9 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
     .eq("id", invoiceId)
     .maybeSingle();
 
-  if (!inv) return { ok: false, reason: "invoice_not_found" };
-  if (inv.billit_order_id) return { ok: true, reason: "already_sent", billit_order_id: inv.billit_order_id };
+  const idem = checkIdempotency(inv as { id: string; billit_order_id: string | null } | null);
+  if (idem.kind === "not_found") return { ok: false, reason: "invoice_not_found" };
+  if (idem.kind === "already_sent") return { ok: true, reason: "already_sent", billit_order_id: idem.billit_order_id };
 
   const companyId = inv.company_id as string;
   const attempts = (inv.billit_attempts ?? 0) + 1;
