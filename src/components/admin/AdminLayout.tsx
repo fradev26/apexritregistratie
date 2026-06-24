@@ -13,6 +13,7 @@ import {
   CreditCard,
   Wallet,
   LifeBuoy,
+  Settings,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
@@ -23,6 +24,7 @@ import { InvoicesTab } from './tabs/InvoicesTab';
 import { VoiceOfCustomerTab } from './tabs/VoiceOfCustomerTab';
 import { ProactiveHelpTab } from './tabs/ProactiveHelpTab';
 import { StripeMonitoringTab } from './tabs/StripeMonitoringTab';
+import { BillingProviderTab } from './tabs/BillingProviderTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
@@ -40,9 +42,13 @@ function FinancialTab() {
         <TabsTrigger value="invoices" className="flex items-center gap-2">
           <FileText className="h-4 w-4" /> Facturen
         </TabsTrigger>
+        <TabsTrigger value="provider" className="flex items-center gap-2">
+          <Settings className="h-4 w-4" /> Provider
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="stripe"><StripeMonitoringTab /></TabsContent>
       <TabsContent value="invoices"><InvoicesTab /></TabsContent>
+      <TabsContent value="provider"><BillingProviderTab /></TabsContent>
     </Tabs>
   );
 }
