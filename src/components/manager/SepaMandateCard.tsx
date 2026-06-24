@@ -209,6 +209,12 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
                 <span className="font-mono text-xs">{mandate.mandate_reference}</span>
               </div>
             </div>
+            {prefixSaved && (
+              <p className="text-xs text-muted-foreground">
+                {t('manager.sepaMandate.reference.referenceLockedHint', { prefix: prefixSaved })}
+              </p>
+            )}
+
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline">{t('manager.sepaMandate.revoke')}</Button>
