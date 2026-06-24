@@ -343,6 +343,19 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
             />
           </TabsContent>
 
+          <TabsContent value="billing">
+            <div className="space-y-4 max-w-3xl">
+              <SepaMandateCard
+                companyId={companyId}
+                source="apex_onboarding_ui"
+                onActivated={async () => {
+                  await refreshProgress();
+                  navigateToNextTab('billing');
+                }}
+              />
+            </div>
+          </TabsContent>
+
           <TabsContent value="fleet">
             <FleetTab 
               companyId={companyId} 
