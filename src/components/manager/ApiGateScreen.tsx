@@ -99,6 +99,17 @@ export function ApiGateScreen({
             />
           </CardContent>
         </Card>
+
+        <div className="flex justify-end">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => { void refreshProgress(); }}
+          >
+            {t('manager.apiGate.openDashboard')}
+            <ArrowRight className="h-4 w-4 ml-1" />
+          </Button>
+        </div>
       </main>
 
       <Dialog open={subOpen} onOpenChange={setSubOpen}>
