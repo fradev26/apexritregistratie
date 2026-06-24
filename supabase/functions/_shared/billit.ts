@@ -214,14 +214,22 @@ export interface ManualInvoiceInput {
   due_date?: string | null;
 }
 
+export interface SepaMandateInfo {
+  mandate_reference: string;
+  billit_mandate_id?: string | null;
+  iban: string;
+  account_holder_name: string;
+}
+
 export interface BuildBillitOrderManualInput {
   manual: ManualInvoiceInput;
   billing: BillingProfile;
   peppol: ResolvedPeppol;
   pdfBase64?: string | null;
+  mandate?: SepaMandateInfo | null;
 }
 
-export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64 }: BuildBillitOrderManualInput) {
+export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64, mandate }: BuildBillitOrderManualInput) {
   const issueDate = manual.issue_date ?? new Date().toISOString().slice(0, 10);
   const dueDate = manual.due_date ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
   const orderNumber = manual.invoice_number ?? `MAN-${Date.now()}`;
@@ -282,6 +290,17 @@ export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64 }: B
         Content: pdfBase64,
       },
     ];
+  }
+
+  if (mandate) {
+    payload.PaymentMethod = "SEPA_DD";
+    payload.SepaDirectDebit = {
+      MandateReference: mandate.mandate_reference,
+      MandateID: mandate.billit_mandate_id ?? null,
+      IBAN: mandate.iban,
+      AccountHolderName: mandate.account_holder_name,
+      MandateType: "SEPA_CORE",
+    };
   }
 
   return payload;

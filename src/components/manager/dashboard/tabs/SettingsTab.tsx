@@ -22,6 +22,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { SepaMandateCard } from '@/components/manager/SepaMandateCard';
 
 
 interface SettingsTabProps {
@@ -285,6 +286,11 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
           )}
         </CardContent>
       </Card>
+
+      {/* SEPA Direct Debit */}
+      {companyId && companyId !== 'DEV_MODE' && (
+        <SepaMandateCard companyId={companyId} defaultCompanyName={companyData?.name} source="apex_settings_ui" />
+      )}
 
       {/* Account */}
       <Card>

@@ -1587,6 +1587,7 @@ export type Database = {
           id: string
           invoice_number: string | null
           paid_at: string | null
+          payment_method: string
           peppol_message_id: string | null
           peppol_sent_at: string | null
           peppol_status: string | null
@@ -1595,6 +1596,7 @@ export type Database = {
           plan_name: string
           reminder_sent_at: string | null
           sent_at: string | null
+          sepa_mandate_id: string | null
           status: Database["public"]["Enums"]["invoice_status"]
           subscription_id: string | null
           updated_at: string
@@ -1618,6 +1620,7 @@ export type Database = {
           id?: string
           invoice_number?: string | null
           paid_at?: string | null
+          payment_method?: string
           peppol_message_id?: string | null
           peppol_sent_at?: string | null
           peppol_status?: string | null
@@ -1626,6 +1629,7 @@ export type Database = {
           plan_name: string
           reminder_sent_at?: string | null
           sent_at?: string | null
+          sepa_mandate_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subscription_id?: string | null
           updated_at?: string
@@ -1649,6 +1653,7 @@ export type Database = {
           id?: string
           invoice_number?: string | null
           paid_at?: string | null
+          payment_method?: string
           peppol_message_id?: string | null
           peppol_sent_at?: string | null
           peppol_status?: string | null
@@ -1657,6 +1662,7 @@ export type Database = {
           plan_name?: string
           reminder_sent_at?: string | null
           sent_at?: string | null
+          sepa_mandate_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subscription_id?: string | null
           updated_at?: string
@@ -1684,6 +1690,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_company_billing"
             referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "manual_invoices_sepa_mandate_id_fkey"
+            columns: ["sepa_mandate_id"]
+            isOneToOne: false
+            referencedRelation: "sepa_mandates"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "manual_invoices_subscription_id_fkey"
@@ -2124,6 +2137,94 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      sepa_mandates: {
+        Row: {
+          account_country: string
+          account_holder_name: string
+          bic: string | null
+          billit_mandate_id: string | null
+          company_id: string
+          company_name_snapshot: string | null
+          consent_ip: string | null
+          consent_user_agent: string | null
+          created_at: string
+          failure_reason: string | null
+          iban: string
+          id: string
+          mandate_reference: string
+          mandate_type: string
+          revoked_at: string | null
+          signed_at: string | null
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          account_country?: string
+          account_holder_name: string
+          bic?: string | null
+          billit_mandate_id?: string | null
+          company_id: string
+          company_name_snapshot?: string | null
+          consent_ip?: string | null
+          consent_user_agent?: string | null
+          created_at?: string
+          failure_reason?: string | null
+          iban: string
+          id?: string
+          mandate_reference: string
+          mandate_type?: string
+          revoked_at?: string | null
+          signed_at?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          account_country?: string
+          account_holder_name?: string
+          bic?: string | null
+          billit_mandate_id?: string | null
+          company_id?: string
+          company_name_snapshot?: string | null
+          consent_ip?: string | null
+          consent_user_agent?: string | null
+          created_at?: string
+          failure_reason?: string | null
+          iban?: string
+          id?: string
+          mandate_reference?: string
+          mandate_type?: string
+          revoked_at?: string | null
+          signed_at?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sepa_mandates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sepa_mandates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sepa_mandates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
       }
       site_settings: {
         Row: {

@@ -1,91 +1,98 @@
-## Doel
-Een directe Manual Invoice → Billit → Peppol-flow zonder dat Stripe ergens in de keten zit. Vandaag werkt alleen `stripe_invoices` → `send-invoice-to-billit`; `manual_invoices` (gegenereerd door `activate_manual_subscription`, herinneringen via `billing-notifications-cron`) hebben géén Peppol-uitgang.
+# SEPA-domiciliëringsmandaat (Billit) in onboarding
 
-## Eindresultaat
-- Wanneer een `manual_invoices`-rij `status='sent'` krijgt (of via admin-knop), wordt automatisch een Billit Order aangemaakt en via Peppol verstuurd.
-- Alle facturen (Stripe én Manual) hebben dezelfde audit trail in `billit_api_calls` en dezelfde statusvelden (`billit_status`, `peppol_status`, retries).
-- De bestaande Stripe-flow blijft 100% ongewijzigd.
+Doel: tijdens (en na) onboarding kan een manager een SEPA CORE mandaat ondertekenen. Het mandaat wordt opgeslagen in onze DB, gekoppeld aan Billit, en bepaalt of toekomstige `manual_invoices` automatisch via domiciliëring worden geïncasseerd in plaats van met een standaard betaalverzoek.
 
----
+## 1. Datamodel
 
-## Stap 1 — Datamodel uitbreiden (migratie)
+Nieuwe tabel `public.sepa_mandates` (1 actief mandaat per company):
 
-**`manual_invoices`** — Peppol/Billit trackingvelden toevoegen (mirror van `stripe_invoices`):
-- `billit_order_id text`, `billit_status text` (`pending|sent|failed|blocked|send_failed`)
-- `billit_attempts int default 0`, `billit_last_attempt_at timestamptz`, `billit_last_error text`
-- `peppol_status text`, `peppol_sent_at timestamptz`, `peppol_message_id text`
+- `company_id` (FK companies, unique waar status='active')
+- `mandate_reference` (intern, bijv. `APEX-<companyId>-<yyyymmdd>`)
+- `billit_mandate_id` (nullable, gevuld na sync)
+- `status`: `pending_activation` | `active` | `revoked` | `failed`
+- `mandate_type`: default `SEPA_CORE`
+- `iban`, `bic` (nullable), `account_holder_name`, `account_country`
+- `company_name_snapshot`
+- `source`: `apex_onboarding_ui` | `apex_settings_ui` | `admin`
+- `consent_ip`, `consent_user_agent`
+- `signed_at`, `revoked_at`
+- timestamps + RLS (manager van eigen company read/insert; service_role all; admin all)
+- GRANTs voor authenticated + service_role
 
-**`billit_api_calls`** — generiek maken zodat ook manual facturen erin passen:
-- `stripe_invoice_id` nullable maken
-- `manual_invoice_id uuid` toevoegen (FK → manual_invoices.id, nullable)
-- CHECK: precies één van beide gevuld
-- Index op `manual_invoice_id`
+Extra kolom op `manual_invoices`:
+- `payment_method`: `manual` | `sepa_direct_debit` (default `manual`)
+- `sepa_mandate_id` (nullable FK)
 
-Geen schemawijzigingen aan `stripe_invoices`, `companies`, of de bestaande RLS-policies van `billit_api_calls` — die blijven werken (admin-only read, append-only).
+Op `company_billing_details` (of `companies`) een afgeleide flag toevoegen is niet nodig — we leiden af via `sepa_mandates.status='active'`.
 
-## Stap 2 — Shared helper generiek maken
+## 2. Edge functions
 
-`supabase/functions/_shared/billit.ts`:
-- `buildBillitOrder()` accepteert nu óf een Stripe Invoice óf een nieuwe `ManualInvoiceInput` (factuurnummer, datum, vervaldatum, periode, regels, totalen). Refactor naar een tussenliggend `NormalizedInvoice` type dat beide bronnen voeden.
-- Geen breaking change voor `send-invoice-to-billit`: die blijft Stripe-invoice doorgeven via een dunne adapter.
+- `create-sepa-mandate` (verify_jwt = true)
+  - Input: `{ iban, account_holder_name, account_country, accept_terms: true }`
+  - Validatie (zod): IBAN-format/checksum, land in SEPA-zone, holder ≥ 2 chars, accept_terms = true
+  - Insert row met `status='pending_activation'`, `consent_ip`/`user_agent` uit headers
+  - Roep Billit `POST /v1/mandates` (of equivalent in `_shared/billit.ts`) → bewaar `billit_mandate_id`
+  - Zet `status='active'`, `signed_at=now()` bij succes; anders `status='failed'` met error log in `billit_api_calls`
+  - Verstuur bevestigingsmail via bestaande mail-flow
 
-## Stap 3 — Nieuwe edge function `send-manual-invoice-to-billit`
+- `revoke-sepa-mandate` (manager + admin): markeer revoked + meld aan Billit.
 
-Spiegel van `send-invoice-to-billit` maar zonder Stripe SDK:
+- Update `send-manual-invoice-to-billit`:
+  - Lees actief mandaat voor company; indien aanwezig én `payment_method='sepa_direct_debit'` (of company default), zet Billit order `PaymentMethod=SEPA_DD` + `MandateID`
+  - Idempotency-contract blijft ongewijzigd
 
-1. Input: `{ manual_invoice_id: uuid }`. Auth via service role (server-to-server) of admin JWT.
-2. Idempotentie: skip als `billit_order_id` al gezet.
-3. Laad `manual_invoices` + `companies` + `v_company_billing` + `assert_billing_complete`.
-4. Resolve Peppol-identifier via bestaande `resolvePeppolIdentifier`.
-5. Bouw één PDF (via bestaande PDF-generator als die er is, of optioneel: alleen gestructureerde data — Billit genereert dan zelf de PDF). MVP: geen PDF-attachment vereist; alleen orderlines met plan/voertuigaantal/periode.
-6. POST `/v1/orders` → POST `/v1/orders/commands/send` met `Transporttypes: ["Peppol"]`.
-7. Log elke call in `billit_api_calls` (met `manual_invoice_id` ipv `stripe_invoice_id`).
-8. Update `manual_invoices` met `billit_*`, `peppol_*` velden, en bij succes `status='sent'` + `sent_at`.
-9. Errors mapt naar `billit_status='blocked|failed|send_failed'` zoals Stripe-pad.
+## 3. UI — onboarding
 
-## Stap 4 — Auto-trigger
+Nieuwe stap/sectie in manager onboarding flow (na bedrijfsgegevens, voor "klaar"):
 
-Twee triggers, gekozen om dubbele verzending te vermijden:
+**Component:** `src/components/manager/onboarding/SepaMandateStep.tsx`
 
-**A. Database trigger** op `manual_invoices` (AFTER UPDATE OF status):
-- Als nieuwe status = `sent` en `billit_order_id IS NULL`, plaats een job in `pgmq` queue `billit_manual_send` (gebruik bestaande `enqueue_email` patroon, nieuwe queue).
-- Cron-functie (zie B) verwerkt queue.
+Inhoud (NL/EN/FR via i18n) — exacte copy uit user-prompt:
+- Uitleg-blok "Activeer domiciliëring voor jouw account"
+- Toggle bovenaan:
+  - ⭕ Later betalen (standaard factuur) — default
+  - 🔵 Automatische domiciliëring (aanbevolen)
+- Bij keuze "domiciliëring": formulier
+  - IBAN (live formatting + validatie)
+  - Naam rekeninghouder
+  - Bedrijfsnaam (prefill uit company)
+  - Land (select, default BE)
+- 3 verplichte checkboxes (toestemming, gemachtigd, akkoord automatische afschrijving)
+- Knop **"Mandaat activeren"** → roept `create-sepa-mandate`
+- Success-state: groene bevestiging + "Je ontvangt een bevestiging per e-mail"
+- "Wat gebeurt er daarna?"-lijst onderaan
+- Disclaimer SEPA CORE EU
 
-**B. Cron edge function `billit-manual-cron`** (elke 5 min):
-- Leest `billit_manual_send` queue (batch).
-- Roept `send-manual-invoice-to-billit` aan per ID.
-- Retry-logica via queue (max 5 attempts → DLQ).
+**Ook bereikbaar** via `SettingsTab` → nieuw blok "Betaalmethode & Domiciliëring" met huidige mandaat-status, IBAN gemaskeerd, knop "Mandaat intrekken".
 
-Voordeel boven directe HTTP-call vanuit trigger: bestand tegen Billit-downtime, geen blocking RPC, sluit aan bij bestaande pgmq-patroon (`enqueue_email`, `move_to_dlq`).
+## 4. Admin
 
-## Stap 5 — Manuele "Verstuur naar Peppol" admin actie
+In `InvoicesTab` detail-sheet: badge "Domiciliëring actief" tonen wanneer invoice via SEPA loopt; in company-detail (admin) een lijst van mandaten + status.
 
-In `src/components/admin/tabs/InvoicesTab.tsx`: per manual invoice rij een knop "Verstuur naar Peppol" (alleen zichtbaar voor `platform_admin` als `billit_order_id IS NULL`). Roept `send-manual-invoice-to-billit` direct aan zodat admins kunnen forceren / opnieuw proberen los van de cron.
+## 5. Validatie & security
 
-Toon `billit_status` / `peppol_status` badges naast bestaande factuurstatus.
+- IBAN client-side validatie (mod-97), server-side herhalen
+- Geen IBAN loggen in console; in `billit_api_calls` body bewaren is OK (al beveiligd)
+- RLS: managers zien enkel mandaten van eigen company
+- Audit trail in `admin_activity_log` voor admin-intrekkingen
 
-## Stap 6 — Retry-functie veralgemenen
+## 6. Testen
 
-`retry-billit-invoice` uitbreiden zodat het zowel `stripe_invoice_id` als `manual_invoice_id` als input accepteert. Vandaag werkt het alleen voor Stripe.
+- Unit: IBAN-validatie + zod schema
+- Edge function test (analog aan `idempotency_test.ts`): meervoudige submits voor zelfde company → max 1 actief mandaat (DB unique constraint partial index)
+- Integratie: dummy-Billit response, controleer dat `manual_invoices` met `payment_method='sepa_direct_debit'` een Billit order met `MandateID` aanmaakt
 
-## Stap 7 — Configuratie
+## 7. Rollout
 
-Hergebruikt bestaande secrets: `BILLIT_API_KEY`, `BILLIT_PARTY_ID`, `BILLIT_BASE_URL`. Géén nieuwe secrets nodig.
+1. Migratie `sepa_mandates` + extra kolommen
+2. Edge functions create/revoke + Billit helper
+3. UI onboarding-stap + settings-blok + i18n NL/EN/FR
+4. Aanpassing `send-manual-invoice-to-billit`
+5. Admin-zichtbaarheid
+6. Tests + handmatige sandbox-check tegen Billit
 
-`supabase/config.toml`: nieuwe function `send-manual-invoice-to-billit` krijgt `verify_jwt = true` (alleen admin/service mag invoken). Cron-function `billit-manual-cron` krijgt `verify_jwt = false` (zoals andere cron-functies).
+## Open vragen
 
----
-
-## Niet in scope
-- PDF-generatie van manual invoices (kan later — Billit kan zelf renderen).
-- Wijzigingen aan Stripe-flow.
-- Auto-mark `manual_invoices.status='sent'` zonder dat een mens of `activate_manual_subscription` dat triggert — we vertrouwen op bestaande flow.
-
-## Risicocheck
-- `billit_api_calls.stripe_invoice_id` nullable maken is backwards-compatible (bestaande rijen blijven gevuld).
-- RLS van `billit_api_calls` blijft admin-only → geen lek.
-- Idempotentie via `billit_order_id IS NULL` voorkomt dubbele Peppol-verzendingen.
-
-## Vragen voor je akkoord
-1. **PDF-attachment**: MVP zonder PDF (Billit rendert zelf) — akkoord, of moeten we direct een PDF-generator bouwen?
-2. **Trigger-keuze**: pgmq queue + cron (robuust, ~5 min vertraging) — akkoord, of liever directe synchrone call vanuit `activate_manual_subscription` RPC (sneller maar fragieler)?
+1. Moet domiciliëring **verplicht** zijn voor nieuwe klanten of optioneel (toggle)? Jouw prompt suggereert optioneel met aanbeveling — bevestig.
+2. Eén mandaat per company of meerdere IBANs ondersteunen?
+3. Bestaande klanten: één-malige e-mail/banner met uitnodiging om mandaat te activeren?

@@ -61,7 +61,7 @@ async function logCall(args: {
 async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; reason?: string; billit_order_id?: string }> {
   const { data: inv } = await admin
     .from("manual_invoices")
-    .select("id, company_id, invoice_number, plan_name, vehicle_count, billing_cycle, period_start, period_end, amount_excl_vat, vat_rate, amount_incl_vat, billit_order_id, billit_attempts, status, created_at")
+    .select("id, company_id, invoice_number, plan_name, vehicle_count, billing_cycle, period_start, period_end, amount_excl_vat, vat_rate, amount_incl_vat, billit_order_id, billit_attempts, status, created_at, payment_method, sepa_mandate_id")
     .eq("id", invoiceId)
     .maybeSingle();
 
@@ -143,7 +143,25 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
     due_date: null,
   };
 
-  const payload = buildBillitOrderManual({ manual: manualInput, billing, peppol });
+  // Load mandate when invoice opts for SEPA direct debit
+  let mandateInfo: { mandate_reference: string; billit_mandate_id: string | null; iban: string; account_holder_name: string } | null = null;
+  if (inv.payment_method === "sepa_direct_debit") {
+    const mandateId = inv.sepa_mandate_id as string | null;
+    const mandateQuery = mandateId
+      ? admin.from("sepa_mandates").select("mandate_reference, billit_mandate_id, iban, account_holder_name, status").eq("id", mandateId).maybeSingle()
+      : admin.from("sepa_mandates").select("mandate_reference, billit_mandate_id, iban, account_holder_name, status").eq("company_id", companyId).eq("status", "active").maybeSingle();
+    const { data: mandateRow } = await mandateQuery;
+    if (mandateRow && mandateRow.status === "active") {
+      mandateInfo = {
+        mandate_reference: mandateRow.mandate_reference as string,
+        billit_mandate_id: (mandateRow.billit_mandate_id as string | null) ?? null,
+        iban: mandateRow.iban as string,
+        account_holder_name: mandateRow.account_holder_name as string,
+      };
+    }
+  }
+
+  const payload = buildBillitOrderManual({ manual: manualInput, billing, peppol, mandate: mandateInfo });
 
   // 1) Create order
   const createRes = await fetchWithRetry(() =>
