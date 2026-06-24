@@ -50,13 +50,6 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
     description: 'manager.onboardingProgress.steps.fleet.description',
     tab: 'fleet',
   },
-  {
-    id: 5,
-    key: 'api',
-    title: 'manager.onboardingProgress.steps.api.title',
-    description: 'manager.onboardingProgress.steps.api.description',
-    tab: 'api',
-  },
 ];
 
 interface OnboardingStatusResult {
