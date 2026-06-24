@@ -194,7 +194,7 @@ const OnboardingPage = () => {
           <FAQSection />
         </section>
         
-        {/* 18. Registration Form — Free onboarding (no time limit, pay-on-activation) */}
+        {/* 18. Registration Form — 7-day Stripe trial */}
         <section ref={formRef} className="px-4 sm:px-6 py-16 md:py-24">
           <div className="max-w-xl mx-auto">
             <div className="text-center mb-8">
