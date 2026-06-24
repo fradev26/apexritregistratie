@@ -1980,6 +1980,7 @@
       "benefit3": "Annulable à tout moment",
       "modeManual": "Payer plus tard (facture standard)",
       "modeSepa": "Domiciliation automatique (recommandé)",
+      "switchToSepaHint": "Changez votre mode de paiement en 'Domiciliation automatique' pour saisir les données du mandat (IBAN, titulaire, préfixe de référence).",
       "iban": "Numéro IBAN",
       "ibanPlaceholder": "BE00 0000 0000 0000",
       "holder": "Nom du titulaire du compte",
