@@ -36,6 +36,7 @@ import { TrialBanner } from '@/components/manager/subscription/TrialBanner';
 import { PaymentOverdueBanner } from '@/components/manager/subscription/PaymentOverdueBanner';
 import { StripeInvoicesList } from '@/components/manager/subscription/StripeInvoicesList';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface OnboardingStep {
   id: number;
@@ -114,6 +115,8 @@ export function SubscriptionTab({
   } = useSubscription(companyId);
 
   const lifecycle = useLifecycleState(isDevMode ? null : companyId);
+  const { provider: billingProvider } = useBillingProvider();
+  const billitMode = billingProvider === 'billit';
   const isPaused = lifecycle.userFacingState === 'paused';
   const isCancelled = lifecycle.userFacingState === 'cancelled';
   const hasUnpaidInvoice =
@@ -700,9 +703,19 @@ export function SubscriptionTab({
               </label>
             </div>
 
+            {billitMode && !subscribed && (
+              <Alert variant="destructive" className="mb-2">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Online checkout tijdelijk niet beschikbaar</AlertTitle>
+                <AlertDescription>
+                  Facturatie loopt momenteel via Billit. Contacteer support om je abonnement te activeren.
+                </AlertDescription>
+              </Alert>
+            )}
+
             <Button
               onClick={handleActivate}
-              disabled={!selectedPlan || !termsAccepted || isProcessing}
+              disabled={!selectedPlan || !termsAccepted || isProcessing || (billitMode && !subscribed)}
               className="w-full"
               size="lg"
             >
