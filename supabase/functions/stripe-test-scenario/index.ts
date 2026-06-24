@@ -193,38 +193,91 @@ serve(async (req) => {
     const body = await req.json();
     const action = body?.action;
 
+    // --- ACTION: list_test_prices ---
+    if (action === "list_test_prices") {
+      const stripeMode = stripeKey.startsWith("sk_live_") ? "live" : "test";
+      try {
+        const prices = await stripe.prices.list({
+          active: true,
+          type: "recurring",
+          expand: ["data.product"],
+          limit: 50,
+        });
+        const items = prices.data.map((p) => {
+          const product = typeof p.product === "object" && p.product && "name" in p.product
+            ? (p.product as { name: string }).name
+            : "Onbekend product";
+          return {
+            id: p.id,
+            product_name: product,
+            unit_amount: p.unit_amount ?? 0,
+            currency: p.currency,
+            interval: p.recurring?.interval ?? null,
+          };
+        });
+        return new Response(
+          JSON.stringify({ ok: true, stripe_mode: stripeMode, prices: items }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      } catch (err) {
+        console.error("[stripe-test-scenario] list_test_prices_failed", err);
+        return new Response(
+          JSON.stringify({ error: err instanceof Error ? err.message : String(err), stripe_mode: stripeMode }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
+
     // --- ACTION: create_trial_checkout ---
     if (action === "create_trial_checkout") {
       const priceId = body?.price_id as string | undefined;
       const companyId = body?.company_id as string | undefined;
-      if (!priceId) {
-        return new Response(JSON.stringify({ error: "price_id_required" }), {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+      if (!priceId || !/^price_[A-Za-z0-9]{6,}$/.test(priceId)) {
+        return new Response(
+          JSON.stringify({ error: "price_id_invalid", detail: "Geef een geldige Stripe price-ID (begint met 'price_')." }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
       }
       const origin = req.headers.get("origin") ?? "https://apextracker.be";
-      const session = await stripe.checkout.sessions.create({
-        mode: "subscription",
-        payment_method_types: ["card", "bancontact", "sepa_debit"],
-        line_items: [{ price: priceId, quantity: 1 }],
-        subscription_data: {
-          trial_period_days: 7,
-          trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
+      try {
+        const session = await stripe.checkout.sessions.create({
+          mode: "subscription",
+          payment_method_types: ["card", "bancontact", "sepa_debit"],
+          line_items: [{ price: priceId, quantity: 1 }],
+          subscription_data: {
+            trial_period_days: 7,
+            trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
+            metadata: companyId ? { company_id: companyId } : undefined,
+          },
+          payment_method_collection: "always",
+          billing_address_collection: "required",
+          tax_id_collection: { enabled: true, required: "if_supported" },
+          customer_creation: "always",
           metadata: companyId ? { company_id: companyId } : undefined,
-        },
-        payment_method_collection: "always",
-        billing_address_collection: "required",
-        tax_id_collection: { enabled: true, required: "if_supported" },
-        customer_creation: "always",
-        metadata: companyId ? { company_id: companyId } : undefined,
-        success_url: `${origin}/manager?tab=subscription&test=success`,
-        cancel_url: `${origin}/manager?tab=subscription&test=cancel`,
-      });
-      return new Response(
-        JSON.stringify({ ok: true, checkout_url: session.url, session_id: session.id }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+          success_url: `${origin}/manager?tab=subscription&test=success`,
+          cancel_url: `${origin}/manager?tab=subscription&test=cancel`,
+        });
+        return new Response(
+          JSON.stringify({ ok: true, checkout_url: session.url, session_id: session.id }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      } catch (err) {
+        const anyErr = err as { type?: string; code?: string; param?: string; message?: string };
+        console.error("[stripe-test-scenario] create_trial_checkout_failed", {
+          priceId, code: anyErr.code, type: anyErr.type, message: anyErr.message,
+        });
+        const isStripeErr = typeof anyErr.type === "string" && anyErr.type.startsWith("Stripe");
+        const status = isStripeErr ? 400 : 500;
+        return new Response(
+          JSON.stringify({
+            error: anyErr.message ?? "checkout_failed",
+            code: anyErr.code ?? null,
+            param: anyErr.param ?? null,
+            stripe_mode: stripeKey.startsWith("sk_live_") ? "live" : "test",
+          }),
+          { status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
     }
 
     // --- ACTION: simulate_webhook ---
@@ -302,6 +355,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
+    console.error("[stripe-test-scenario] unhandled", err instanceof Error ? err.stack : err);
     return new Response(
       JSON.stringify({ error: err instanceof Error ? err.message : String(err) }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },

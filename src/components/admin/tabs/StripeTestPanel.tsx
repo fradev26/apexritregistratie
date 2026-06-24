@@ -55,12 +55,25 @@ const ensureActiveSession = async () => {
   }
 };
 
+interface TestPrice {
+  id: string;
+  product_name: string;
+  unit_amount: number;
+  currency: string;
+  interval: string | null;
+}
+
 export function StripeTestPanel() {
   const [companies, setCompanies] = useState<Array<{ id: string; name: string }>>([]);
   const [companyId, setCompanyId] = useState<string>('');
   const [eventType, setEventType] = useState<EventType>('invoice.paid');
   const [amount, setAmount] = useState<string>('188.76');
   const [priceId, setPriceId] = useState<string>('');
+  const [customPriceId, setCustomPriceId] = useState<string>('');
+  const [useCustomPrice, setUseCustomPrice] = useState(false);
+  const [prices, setPrices] = useState<TestPrice[]>([]);
+  const [stripeMode, setStripeMode] = useState<'test' | 'live' | null>(null);
+  const [loadingPrices, setLoadingPrices] = useState(false);
   const [running, setRunning] = useState(false);
   const [creatingCheckout, setCreatingCheckout] = useState(false);
   const [result, setResult] = useState<SimulateResult | null>(null);
@@ -75,8 +88,27 @@ export function StripeTestPanel() {
       .limit(200)
       .then(({ data }) => setCompanies((data as any[]) ?? []));
     void loadActivity();
+    void loadPrices();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const loadPrices = async () => {
+    setLoadingPrices(true);
+    try {
+      await ensureActiveSession();
+      const { data, error } = await supabase.functions.invoke('stripe-test-scenario', {
+        body: { action: 'list_test_prices' },
+      });
+      if (error) throw error;
+      const payload = data as { stripe_mode: 'test' | 'live'; prices: TestPrice[] };
+      setPrices(payload.prices ?? []);
+      setStripeMode(payload.stripe_mode);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoadingPrices(false);
+    }
+  };
 
   const loadActivity = async () => {
     setLoadingActivity(true);
@@ -129,17 +161,36 @@ export function StripeTestPanel() {
   };
 
   const createCheckout = async () => {
-    if (!priceId) {
-      toast.error('Geef een Stripe price_id op (test-mode)');
+    const effectivePriceId = useCustomPrice ? customPriceId.trim() : priceId;
+    if (!effectivePriceId) {
+      toast.error('Kies of geef een Stripe price-ID op');
+      return;
+    }
+    if (!/^price_[A-Za-z0-9]{6,}$/.test(effectivePriceId)) {
+      toast.error("Ongeldige price-ID — moet beginnen met 'price_' gevolgd door minstens 6 tekens");
       return;
     }
     setCreatingCheckout(true);
     try {
       await ensureActiveSession();
       const { data, error } = await supabase.functions.invoke('stripe-test-scenario', {
-        body: { action: 'create_trial_checkout', price_id: priceId, company_id: companyId || undefined },
+        body: { action: 'create_trial_checkout', price_id: effectivePriceId, company_id: companyId || undefined },
       });
-      if (error) throw error;
+      if (error) {
+        // Edge function returned non-2xx; try to read the body for a friendly message.
+        const body = (error as { context?: { body?: unknown } }).context?.body;
+        let parsed: { error?: string; code?: string; stripe_mode?: string } | null = null;
+        if (typeof body === 'string') {
+          try { parsed = JSON.parse(body); } catch { /* ignore */ }
+        } else if (body && typeof body === 'object') {
+          parsed = body as typeof parsed;
+        }
+        if (parsed?.code === 'resource_missing') {
+          toast.error(`Price-ID bestaat niet in Stripe ${parsed.stripe_mode ?? ''} mode`);
+          return;
+        }
+        throw new Error(parsed?.error ?? error.message);
+      }
       const url = (data as { checkout_url?: string }).checkout_url;
       if (url) window.open(url, '_blank');
       else toast.error('Geen checkout URL teruggekregen');
@@ -148,6 +199,13 @@ export function StripeTestPanel() {
     } finally {
       setCreatingCheckout(false);
     }
+  };
+
+  const formatPrice = (p: TestPrice) => {
+    const amount = (p.unit_amount / 100).toFixed(2);
+    const cur = p.currency.toUpperCase();
+    const intv = p.interval ? `/${p.interval}` : '';
+    return `${p.product_name} — ${amount} ${cur}${intv}`;
   };
 
   const expectsEmail = EVENT_OPTIONS.find((o) => o.value === eventType)?.expectsEmail;
@@ -254,21 +312,61 @@ export function StripeTestPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Live test-mode checkout</CardTitle>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <CardTitle className="text-base">Live test-mode checkout</CardTitle>
+            {stripeMode && (
+              <Badge variant={stripeMode === 'test' ? 'secondary' : 'destructive'}>
+                Stripe {stripeMode} mode
+              </Badge>
+            )}
+          </div>
           <CardDescription>
-            Maak een echte Stripe Checkout-sessie (test mode) met 7-daagse trial. Vul een test <code>price_id</code> in (begint met <code>price_</code>) en betaal met <code>4242 4242 4242 4242</code> of <code>BE68 5390 0754 7034</code> (SEPA).
+            Maak een echte Stripe Checkout-sessie met 7-daagse trial. Kies een price uit Stripe of geef een custom ID op. Betaal met <code>4242 4242 4242 4242</code> of <code>BE68 5390 0754 7034</code> (SEPA).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <Input placeholder="price_..." value={priceId} onChange={(e) => setPriceId(e.target.value)} />
-            <Button onClick={createCheckout} disabled={creatingCheckout || !priceId}>
-              {creatingCheckout ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-2" />}
-              Open checkout
+          {!useCustomPrice ? (
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Select value={priceId} onValueChange={setPriceId} disabled={loadingPrices || prices.length === 0}>
+                <SelectTrigger>
+                  <SelectValue placeholder={
+                    loadingPrices ? 'Prices laden…'
+                    : prices.length === 0 ? 'Geen actieve recurring prices in Stripe'
+                    : 'Kies een price'
+                  } />
+                </SelectTrigger>
+                <SelectContent>
+                  {prices.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{formatPrice(p)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button onClick={createCheckout} disabled={creatingCheckout || !priceId}>
+                {creatingCheckout ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-2" />}
+                Open checkout
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input placeholder="price_..." value={customPriceId} onChange={(e) => setCustomPriceId(e.target.value)} />
+              <Button onClick={createCheckout} disabled={creatingCheckout || !customPriceId}>
+                {creatingCheckout ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-2" />}
+                Open checkout
+              </Button>
+            </div>
+          )}
+          <div className="flex items-center gap-2 text-xs">
+            <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setUseCustomPrice(v => !v)}>
+              {useCustomPrice ? '← Kies uit Stripe' : 'Custom price-ID gebruiken'}
+            </Button>
+            <Button variant="ghost" size="sm" className="h-7 px-2" onClick={loadPrices} disabled={loadingPrices}>
+              <RefreshCw className={`h-3 w-3 mr-1 ${loadingPrices ? 'animate-spin' : ''}`} />
+              Vernieuw prices
             </Button>
           </div>
         </CardContent>
       </Card>
+
 
       <Card>
         <CardHeader>
