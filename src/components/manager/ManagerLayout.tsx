@@ -165,7 +165,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     const [companyResult, credentialsResult] = await Promise.all([
       supabase
         .from('companies')
-        .select('name, kbo_number')
+        .select('name, kbo_number, is_internal')
         .eq('id', companyId)
         .maybeSingle(),
       supabase
@@ -182,9 +182,11 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         name: companyResult.data.name,
         kboNumber: companyResult.data.kbo_number
       });
+      setIsInternal(!!companyResult.data.is_internal);
     }
     setHasChironCredentials(!!credentialsResult.data);
   };
+
 
   // Show completion modal when onboarding completes
   useEffect(() => {
