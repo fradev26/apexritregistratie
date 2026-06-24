@@ -16,6 +16,7 @@ import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { SepaMandateCard } from '../SepaMandateCard';
 import { supabase } from '@/integrations/supabase/client';
 import { EU_COUNTRIES } from '@/lib/billingDetails';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface BillingAddressTabProps {
   companyId: string;
@@ -44,6 +45,8 @@ export function BillingAddressTab({
   step,
 }: BillingAddressTabProps) {
   const { t } = useTranslation();
+  const { provider: billingProvider } = useBillingProvider();
+  const billitMode = billingProvider === 'billit';
   const isDevMode = companyId === 'DEV_MODE';
   const { data, isLoading, upsert, refetch } = useBillingDetails(isDevMode ? null : companyId);
   const [paymentMode, setPaymentMode] = useState<'manual' | 'sepa_direct_debit'>('manual');
