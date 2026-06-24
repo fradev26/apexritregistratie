@@ -224,7 +224,8 @@ serve(async (req) => {
       tax_id_collection: { enabled: true },
       billing_address_collection: "required",
       customer_update: { address: "auto", name: "auto" },
-      consent_collection: { terms_of_service: "required" },
+      // consent_collection.terms_of_service requires a ToS URL configured in Stripe Dashboard
+      // → Settings → Public details. Re-enable once the URL is set.
       locale: "nl",
       success_url: `${origin}/manager/billing?stripe_session={CHECKOUT_SESSION_ID}&status=success`,
       cancel_url: `${origin}/manager/billing?status=cancelled`,
