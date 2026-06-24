@@ -46,6 +46,16 @@ export const billingDetailsSchema = z.object({
     .refine((v) => v === '' || PEPPOL_ID.test(v), 'peppol_invalid')
     .optional()
     .or(z.literal('')),
+  peppol_scheme_id: z
+    .enum(['0208', '9925', '0088', '0192', 'GLN', 'VAT'])
+    .optional()
+    .or(z.literal('')),
+  peppol_endpoint_id: z
+    .string()
+    .trim()
+    .max(50)
+    .optional()
+    .or(z.literal('')),
 });
 
 export type BillingDetailsInput = z.input<typeof billingDetailsSchema>;
