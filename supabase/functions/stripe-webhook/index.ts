@@ -108,10 +108,54 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
     await admin
       .from("companies")
       .update({
-        payment_status: "paid",
+        payment_status: "ok",
         updated_at: new Date().toISOString(),
       })
       .eq("id", companyId);
+  }
+
+  // Email triggers
+  try {
+    const { data: company } = await admin
+      .from("companies")
+      .select("billing_email, company_name")
+      .eq("id", companyId)
+      .maybeSingle();
+    const recipient = (company?.billing_email as string | undefined) ?? null;
+    if (recipient) {
+      if (eventType === "invoice.payment_failed") {
+        await admin.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "invoice-payment-failed",
+            recipientEmail: recipient,
+            idempotencyKey: `invoice-failed-${invoice.id}`,
+            templateData: {
+              companyName: company?.company_name ?? "",
+              invoiceNumber: invoice.number ?? "",
+              amount: ((invoice.total ?? 0) / 100).toFixed(2),
+              hostedInvoiceUrl: invoice.hosted_invoice_url ?? "",
+            },
+          },
+        });
+      } else if (eventType === "invoice.paid") {
+        await admin.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "invoice-paid",
+            recipientEmail: recipient,
+            idempotencyKey: `invoice-paid-${invoice.id}`,
+            templateData: {
+              companyName: company?.company_name ?? "",
+              invoiceNumber: invoice.number ?? "",
+              amount: ((invoice.total ?? 0) / 100).toFixed(2),
+              invoicePdfUrl: invoice.invoice_pdf ?? "",
+              peppolSent: !!peppolMessageId,
+            },
+          },
+        });
+      }
+    }
+  } catch (mailErr) {
+    log("invoice_email_failed", { err: String(mailErr) });
   }
 
   log("invoice_upserted", { invoiceId: invoice.id, status, companyId });
