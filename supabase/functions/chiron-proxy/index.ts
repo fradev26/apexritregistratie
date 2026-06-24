@@ -116,6 +116,33 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
+    // ============= AUTH GUARD =============
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
+
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const token = authHeader.replace('Bearer ', '');
+    const { data: userData, error: userErr } = await userClient.auth.getUser(token);
+    if (userErr || !userData?.user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+    const userId = userData.user.id;
+    const supabase = createClient(supabaseUrl, serviceKey);
+
     const raw = await req.json();
     const parsed = requestSchema.safeParse(raw);
     if (!parsed.success) {
@@ -129,10 +156,25 @@ serve(async (req) => {
     }
     const input = parsed.data;
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
-    const supabase = createClient(supabaseUrl, serviceKey);
+    // Verify caller belongs to the target company (driver or manager) or is platform_admin
+    if (input.companyId) {
+      const [{ data: driverRow }, { data: roleRows }] = await Promise.all([
+        supabase.from('drivers').select('company_id').eq('user_id', userId).maybeSingle(),
+        supabase.from('user_roles').select('role, company_id').eq('user_id', userId),
+      ]);
+      const isAdmin = (roleRows ?? []).some((r: { role: string }) => r.role === 'platform_admin');
+      const isManagerOfCompany = (roleRows ?? []).some(
+        (r: { role: string; company_id: string | null }) =>
+          r.role === 'company_manager' && r.company_id === input.companyId,
+      );
+      const isDriverOfCompany = driverRow?.company_id === input.companyId;
+      if (!isAdmin && !isManagerOfCompany && !isDriverOfCompany) {
+        return new Response(
+          JSON.stringify({ error: 'Forbidden: not a member of this company' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+    }
 
     // Resolve company info + credentials
     let companyName = 'Onbekend Taxibedrijf';
