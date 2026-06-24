@@ -85,6 +85,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     steps, 
     currentStep, 
     isComplete, 
+    apiComplete,
     tourDismissed, 
     isLoading: isLoadingOnboarding,
     refreshProgress,
