@@ -161,16 +161,9 @@ export function FleetTab({
   // All fleet steps complete when vehicles, drivers with login, and assignments exist
   const allComplete = vehicleCount > 0 && driverWithLoginCount > 0 && assignmentCount > 0;
 
-  // Auto-redirect to API tab when all fleet steps are complete
-  useEffect(() => {
-    if (allComplete && activeStep === 'assignments' && onNextStep) {
-      // Small delay to show success state before navigating
-      const timer = setTimeout(() => {
-        onNextStep();
-      }, 800);
-      return () => clearTimeout(timer);
-    }
-  }, [allComplete, activeStep, onNextStep]);
+  // Note: navigation to API tab happens only when the user clicks
+  // the "Onboarding afronden" button — no automatic redirect.
+
 
   if (!hasSelectedPlan) {
     return (
