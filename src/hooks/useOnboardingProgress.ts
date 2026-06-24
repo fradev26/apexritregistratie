@@ -180,7 +180,7 @@ export function useOnboardingProgress(
 
       previouslyComplete.current = allRequiredComplete;
 
-      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 4;
+      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 5;
 
       // Sync onboarding_step to database (fire and forget)
       supabase
