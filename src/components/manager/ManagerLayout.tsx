@@ -240,14 +240,29 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     );
   }
 
-  // If onboarding is completed, show the dashboard (same for admin preview)
+  // Routing: onboarding wizard → API gate → dashboard
+  // Internal companies skip the API gate entirely.
+  const isApiComplete = isTabComplete('api');
   if (onboardingCompletedAt && !isDevMode) {
+    if (!isApiComplete && !isInternal) {
+      return (
+        <div className="animate-fade-in">
+          <ApiGateScreen
+            companyId={companyId}
+            onLogout={onLogout}
+            refreshProgress={refreshProgress}
+            isAdminPreview={isAdminPreview}
+          />
+        </div>
+      );
+    }
     return (
       <div className="animate-fade-in">
         <ManagerDashboardLayout companyId={companyId} onLogout={onLogout} isAdminPreview={isAdminPreview} />
       </div>
     );
   }
+
 
   return (
     <div className={`min-h-screen bg-background transition-opacity duration-300 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
