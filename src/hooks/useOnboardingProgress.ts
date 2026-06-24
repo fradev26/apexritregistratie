@@ -164,6 +164,9 @@ export function useOnboardingProgress(
       // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
       const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
+      // API connection (not part of onboarding stepper, but used for post-onboarding API gate)
+      setApiComplete(status.has_chiron_test && status.has_chiron_production);
+
       const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete];
 
       // Onboarding is complete when all 4 steps are done
