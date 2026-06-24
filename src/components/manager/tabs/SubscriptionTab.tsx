@@ -331,6 +331,9 @@ export function SubscriptionTab({
         <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
       </div>
 
+      {!isDevMode && <TrialBanner companyId={companyId} />}
+
+
       {isInternal ? (
         <Card className="border-amber-500/30 bg-amber-500/5">
           <CardHeader>
