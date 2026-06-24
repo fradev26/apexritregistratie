@@ -449,7 +449,7 @@
       },
       {
         "title": "Peppol-facturatie",
-        "description": "Facturatiegegevens (BTW-nummer vereist) bij abonnement, automatisch gesynchroniseerd met Stripe."
+        "description": "Facturatiegegevens (BTW-nummer vereist) bij abonnement."
       },
       {
         "title": "Offline-first chauffeur-app",
@@ -1686,7 +1686,7 @@
       "yearlyDiscount": "Jaarlijkse korting (10%)",
       "activate": "Activeer voor",
       "preparing": "Checkout voorbereiden...",
-      "checkoutOpened": "Stripe checkout geopend in een nieuw tabblad",
+      "checkoutOpened": "Checkout geopend in een nieuw tabblad",
       "checkoutError": "Kon checkout niet starten. Probeer het opnieuw.",
       "vehicle": "voertuig",
       "vehicles": "voertuigen"
@@ -1789,7 +1789,7 @@
       "trialActive": "7-daagse gratis trial actief",
       "trialBadge": "Trial",
       "trialEnds": "Eerste afschrijving op dag 8",
-      "trialEndsOn": "Uw 7-daagse proefperiode loopt tot {{date}}. Daarna wordt automatisch afgeschreven via de geregistreerde Stripe-betaalmethode.",
+      "trialEndsOn": "Uw 7-daagse proefperiode loopt tot {{date}}. Daarna wordt automatisch afgeschreven via de geregistreerde betaalmethode.",
       "addPaymentMethod": "Betaalmethode toevoegen",
       "pastDueWarning": "Je laatste betaling is mislukt. Werk je betaalmethode bij om onderbreking te vermijden."
     },
@@ -1849,7 +1849,7 @@
       "subscriptionActive": "Abonnement Actief",
       "activeDescription": "Uw abonnement is actief en wordt automatisch gefactureerd.",
       "trialActive": "7-daagse gratis trial",
-      "trialInfo": "U gebruikt APEX Tracker volledig gratis tijdens de 7-daagse proefperiode. Op dag 8 start uw abonnement automatisch via de geregistreerde Stripe-betaalmethode.",
+      "trialInfo": "U gebruikt APEX Tracker volledig gratis tijdens de 7-daagse proefperiode. Op dag 8 start uw abonnement automatisch via de geregistreerde betaalmethode.",
       "trialEnds": "Trial eindigt op {{date}}",
       "trialDaysRemaining": "{{count}} dag(en) over in uw trial",
       "trialAutoConvert": "Op dag 8 wordt automatisch afgeschreven. Opzeggen kan op elk moment.",
@@ -1872,7 +1872,7 @@
       "activateSubscription": "Plan kiezen",
       "securePayment": "Geen voorafbetaling. Je wordt pas gefactureerd wanneer je Chiron-API-koppeling actief is. Je kan op elk moment opzeggen.",
       "activatedDemo": "Abonnement geactiveerd (demo modus)",
-      "checkoutOpened": "Stripe checkout geopend in een nieuw tabblad",
+      "checkoutOpened": "Checkout geopend in een nieuw tabblad",
       "checkoutError": "Kon checkout niet starten. Probeer het opnieuw.",
       "changePlan": "Plan wijzigen",
       "cancelSubscription": "Abonnement annuleren",

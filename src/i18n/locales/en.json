@@ -449,7 +449,7 @@
       },
       {
         "title": "Peppol invoicing",
-        "description": "Billing details (VAT number required) at subscription, automatically synced with Stripe."
+        "description": "Billing details (VAT number required) at subscription."
       },
       {
         "title": "Offline-first driver app",
@@ -1686,7 +1686,7 @@
       "yearlyDiscount": "Yearly discount (10%)",
       "activate": "Activate for",
       "preparing": "Preparing checkout...",
-      "checkoutOpened": "Stripe checkout opened in new tab",
+      "checkoutOpened": "Checkout opened in new tab",
       "checkoutError": "Could not start checkout. Please try again.",
       "vehicle": "vehicle",
       "vehicles": "vehicles"
@@ -1789,7 +1789,7 @@
       "trialActive": "7-day free trial active",
       "trialBadge": "Trial",
       "trialEnds": "First charge on day 8",
-      "trialEndsOn": "Your 7-day trial runs until {{date}}. After that, your registered Stripe payment method is automatically charged.",
+      "trialEndsOn": "Your 7-day trial runs until {{date}}. After that, your registered payment method is automatically charged.",
       "addPaymentMethod": "Add payment method",
       "pastDueWarning": "Your last payment failed. Update your payment method to avoid interruption."
     },
@@ -1849,10 +1849,10 @@
       "subscriptionActive": "Subscription Active",
       "activeDescription": "Your subscription is active and will be automatically billed.",
       "trialActive": "7-day free trial",
-      "trialInfo": "You use APEX Tracker free during the 7-day trial. On day 8, your subscription starts automatically via the registered Stripe payment method.",
+      "trialInfo": "You use APEX Tracker free during the 7-day trial. On day 8, your subscription starts automatically via the registered payment method.",
       "trialEnds": "Trial ends on {{date}}",
       "trialDaysRemaining": "{{count}} day(s) left in your trial",
-      "trialAutoConvert": "On day 8, your Stripe payment method is automatically charged. Cancel anytime.",
+      "trialAutoConvert": "On day 8, your payment method is automatically charged. Cancel anytime.",
       "vehicles": "Vehicles",
       "plan": "Plan",
       "nextBilling": "Next billing",
@@ -1872,7 +1872,7 @@
       "activateSubscription": "Choose plan",
       "securePayment": "No upfront payment. Billing only starts once your Chiron API integration is live. Cancel anytime.",
       "activatedDemo": "Subscription activated (demo mode)",
-      "checkoutOpened": "Stripe checkout opened in a new tab",
+      "checkoutOpened": "Checkout opened in a new tab",
       "checkoutError": "Could not start checkout. Please try again.",
       "changePlan": "Change plan",
       "cancelSubscription": "Cancel subscription",
