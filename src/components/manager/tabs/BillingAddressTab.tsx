@@ -193,13 +193,12 @@ export function BillingAddressTab({
 
             <div className="space-y-2">
               <Label htmlFor="country">{t('manager.billingAddress.countryLabel')} *</Label>
-              <Select defaultValue={data?.country ?? 'BE'} onValueChange={(v) => reset((prev) => ({ ...prev, country: v }))}>
+              <Select value={watch('country') || 'BE'} onValueChange={(v) => setValue('country', v, { shouldDirty: true })}>
                 <SelectTrigger id="country"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {EU_COUNTRIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <input type="hidden" {...register('country')} />
               <p className="text-xs text-muted-foreground">{t('manager.billingAddress.countryWhy')}</p>
             </div>
 
