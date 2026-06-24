@@ -31,17 +31,17 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
   {
     id: 2,
-    key: 'subscription',
-    title: 'manager.onboardingProgress.steps.subscription.title',
-    description: 'manager.onboardingProgress.steps.subscription.description',
-    tab: 'subscription',
-  },
-  {
-    id: 3,
     key: 'billing',
     title: 'manager.onboardingProgress.steps.billing.title',
     description: 'manager.onboardingProgress.steps.billing.description',
     tab: 'billing',
+  },
+  {
+    id: 3,
+    key: 'subscription',
+    title: 'manager.onboardingProgress.steps.subscription.title',
+    description: 'manager.onboardingProgress.steps.subscription.description',
+    tab: 'subscription',
   },
   {
     id: 4,
@@ -63,6 +63,7 @@ interface OnboardingStatusResult {
   company_name: string | null;
   has_name: boolean;
   has_kbo: boolean;
+  has_vat: boolean;
   has_exploitatie: boolean;
   is_internal: boolean;
   tour_dismissed: boolean;
@@ -73,6 +74,7 @@ interface OnboardingStatusResult {
   has_chiron_test: boolean;
   has_chiron_production: boolean;
   has_sepa_mandate: boolean;
+  has_billing_address: boolean;
 }
 
 export function useOnboardingProgress(
