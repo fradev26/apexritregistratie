@@ -8,8 +8,11 @@
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { PRODUCT_TO_TIER } from "../_shared/pricing.ts";
+import {
+  getAdmin,
+  findCompanyByCustomer,
+  syncSubscription as sharedSyncSubscription,
+} from "../_shared/stripeSync.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,24 +23,11 @@ const corsHeaders = {
 const log = (s: string, d?: unknown) =>
   console.log(`[STRIPE-WEBHOOK] ${s}${d ? " - " + JSON.stringify(d) : ""}`);
 
-const admin = createClient(
-  Deno.env.get("SUPABASE_URL")!,
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  { auth: { persistSession: false } }
-);
+const admin = getAdmin();
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
   apiVersion: "2025-08-27.basil",
 });
-
-async function findCompanyByCustomer(customerId: string): Promise<string | null> {
-  const { data } = await admin
-    .from("companies")
-    .select("id")
-    .eq("stripe_customer_id", customerId)
-    .maybeSingle();
-  return data?.id ?? null;
-}
 
 async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
   const customerId = typeof invoice.customer === "string"
@@ -47,7 +37,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
   // Prefer metadata.company_id (used by test simulator + future-proof)
   const metaCompanyId = (invoice.metadata?.company_id as string | undefined) ?? null;
   const companyId = metaCompanyId
-    ?? (customerId ? await findCompanyByCustomer(customerId) : null);
+    ?? (customerId ? await findCompanyByCustomer(admin, customerId) : null);
   if (!companyId) {
     log("invoice_no_company", { invoiceId: invoice.id, customerId });
     return;
@@ -182,60 +172,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
 }
 
 async function syncSubscription(sub: Stripe.Subscription) {
-  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-  const companyId = (sub.metadata?.company_id as string | undefined)
-    ?? (await findCompanyByCustomer(customerId));
-  if (!companyId) {
-    log("sub_no_company", { subId: sub.id, customerId });
-    return;
-  }
-
-  const item = sub.items.data[0];
-  const productId = typeof item?.price.product === "string"
-    ? item.price.product
-    : item?.price.product?.id ?? null;
-  const planName = productId ? PRODUCT_TO_TIER[productId] ?? null : null;
-
-  const patch: Record<string, unknown> = {
-    status: sub.status === "active" || sub.status === "trialing" ? "active" : "active",
-    subscription_status: sub.status,
-    stripe_subscription_id: sub.id,
-    stripe_customer_id: customerId,
-    cancel_at_period_end: sub.cancel_at_period_end,
-    current_period_end: sub.current_period_end
-      ? new Date(sub.current_period_end * 1000).toISOString()
-      : null,
-    billing_plan_name: planName,
-    billing_vehicle_count: item?.quantity ?? null,
-    billing_price_per_unit: item?.price.unit_amount ? item.price.unit_amount / 100 : null,
-    billing_cycle: item?.price.recurring?.interval === "year" ? "yearly" : "monthly",
-    billing_mrr: item && item.price.unit_amount
-      ? (item.quantity ?? 1) * (item.price.unit_amount / 100) *
-        (item.price.recurring?.interval === "year" ? 1 / 12 : 1)
-      : null,
-    billing_activated_at: sub.start_date
-      ? new Date(sub.start_date * 1000).toISOString()
-      : null,
-    last_stripe_sync_at: new Date().toISOString(),
-  };
-
-  await admin.rpc("apply_stripe_subscription", {
-    _company_id: companyId,
-    _patch: patch,
-  });
-
-  // Trial einddatum bijhouden voor UI
-  if (sub.trial_end) {
-    await admin
-      .from("companies")
-      .update({
-        trial_ends_at: new Date(sub.trial_end * 1000).toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", companyId);
-  }
-
-  log("subscription_synced", { subId: sub.id, status: sub.status, companyId });
+  await sharedSyncSubscription(admin, sub);
 }
 
 serve(async (req) => {
@@ -307,7 +244,7 @@ serve(async (req) => {
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-        const companyId = await findCompanyByCustomer(customerId);
+        const companyId = await findCompanyByCustomer(admin, customerId);
         if (companyId) {
           await admin
             .from("companies")
@@ -323,7 +260,7 @@ serve(async (req) => {
       case "customer.subscription.trial_will_end": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-        const companyId = await findCompanyByCustomer(customerId);
+        const companyId = await findCompanyByCustomer(admin, customerId);
         if (companyId) {
           const { data: company } = await admin
             .from("companies")

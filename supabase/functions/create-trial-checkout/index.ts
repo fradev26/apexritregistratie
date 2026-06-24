@@ -109,15 +109,8 @@ serve(async (req) => {
       });
     }
 
-    if (
-      company.stripe_subscription_id &&
-      ["active", "trialing", "past_due"].includes(company.subscription_status ?? "")
-    ) {
-      return new Response(
-        JSON.stringify({ error: "subscription_already_active" }),
-        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    // We valideren stripe_subscription_id pas na Stripe-instantiatie (zie hieronder),
+    // zodat stale IDs uit een andere Stripe-account niet permanent blokkeren.
 
     // Verplichte facturatiegegevens (B2B + Peppol) — leesbron is v_company_billing
     const { data: billing } = await admin
@@ -169,10 +162,52 @@ serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
+    // Valideer een eventueel reeds opgeslagen subscription tegen Stripe.
+    // Alleen blokkeren als de subscription écht bestaat én actief is in dit Stripe-account.
+    if (company.stripe_subscription_id) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(company.stripe_subscription_id);
+        if (["active", "trialing", "past_due"].includes(sub.status)) {
+          return new Response(
+            JSON.stringify({ error: "subscription_already_active" }),
+            { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+      } catch (subErr) {
+        const code = (subErr as { code?: string }).code;
+        if (code !== "resource_missing") throw subErr;
+        log("stale_subscription_cleared", { subId: company.stripe_subscription_id });
+        // Stale ID — wis veilig en ga door.
+        await admin
+          .from("companies")
+          .update({ stripe_subscription_id: null, updated_at: new Date().toISOString() })
+          .eq("id", company.id);
+      }
+    }
+
     // Customer reuse of aanmaken
     const billingEmail = billing?.billing_email ?? company.contact_email ?? userEmail!;
     const companyName = billing?.company_name ?? company.name!;
     let customerId = company.stripe_customer_id ?? null;
+
+    // Verifieer bestaande customer; bij resource_missing/deleted: behandel als geen ID.
+    if (customerId) {
+      try {
+        const existing = await stripe.customers.retrieve(customerId);
+        if ((existing as Stripe.DeletedCustomer).deleted) {
+          log("stale_customer_deleted", { customerId });
+          customerId = null;
+        }
+      } catch (custErr) {
+        const code = (custErr as { code?: string }).code;
+        if (code === "resource_missing") {
+          log("stale_customer_cleared", { customerId });
+          customerId = null;
+        } else {
+          throw custErr;
+        }
+      }
+    }
 
     if (!customerId) {
       // Probeer eerst bestaande klant te vinden op email

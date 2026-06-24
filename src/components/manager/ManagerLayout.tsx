@@ -123,18 +123,63 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   // Detect Stripe payment return via URL params
   useEffect(() => {
     const paymentStatus = searchParams.get('payment');
+    const sessionId = searchParams.get('session_id');
     if (paymentStatus === 'success') {
-      toast.success(t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement wordt geactiveerd.'), {
-        duration: 8000,
-      });
-      // Clean up URL params
+      setActiveTab('subscription');
       searchParams.delete('payment');
       searchParams.delete('session_id');
       setSearchParams(searchParams, { replace: true });
-      // Set active tab to subscription to show status
-      setActiveTab('subscription');
-      // Refresh progress to pick up new subscription
-      refreshProgress();
+
+      const verifyAndPoll = async () => {
+        const loadingToast = toast.loading(
+          t('manager.subscription.paymentVerifying', 'Betaling ontvangen — abonnement wordt geactiveerd…'),
+        );
+        try {
+          if (sessionId) {
+            await supabase.functions.invoke('verify-checkout-session', {
+              body: { session_id: sessionId },
+            });
+          }
+
+          // Poll lifecycle_state tot active (~30s max)
+          let activated = false;
+          for (let i = 0; i < 10; i++) {
+            const { data } = await supabase
+              .from('companies')
+              .select('lifecycle_state')
+              .eq('id', companyId)
+              .maybeSingle();
+            if (data?.lifecycle_state === 'active_paid_subscription') {
+              activated = true;
+              break;
+            }
+            await new Promise((r) => setTimeout(r, 3000));
+          }
+
+          toast.dismiss(loadingToast);
+          if (activated) {
+            toast.success(
+              t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement is geactiveerd.'),
+              { duration: 8000 },
+            );
+          } else {
+            toast.info(
+              t(
+                'manager.subscription.paymentPending',
+                'Activatie duurt iets langer dan verwacht. Ververs de pagina over enkele seconden.',
+              ),
+              { duration: 10000 },
+            );
+          }
+          refreshProgress();
+        } catch (e) {
+          toast.dismiss(loadingToast);
+          toast.error(
+            t('manager.subscription.paymentVerifyFailed', 'Activatie verifiëren mislukte. Ververs de pagina.'),
+          );
+        }
+      };
+      void verifyAndPoll();
     } else if (paymentStatus === 'canceled') {
       toast.info(t('manager.subscription.paymentCanceled', 'Betaling geannuleerd. U kunt het later opnieuw proberen.'));
       searchParams.delete('payment');
