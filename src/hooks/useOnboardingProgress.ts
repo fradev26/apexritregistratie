@@ -260,6 +260,7 @@ export function useOnboardingProgress(
     steps,
     currentStep,
     isComplete,
+    apiComplete,
     tourDismissed,
     isLoading,
     refreshProgress: checkStepCompletion,
