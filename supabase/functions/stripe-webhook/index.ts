@@ -8,8 +8,11 @@
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { PRODUCT_TO_TIER } from "../_shared/pricing.ts";
+import {
+  getAdmin,
+  findCompanyByCustomer,
+  syncSubscription as sharedSyncSubscription,
+} from "../_shared/stripeSync.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,24 +23,11 @@ const corsHeaders = {
 const log = (s: string, d?: unknown) =>
   console.log(`[STRIPE-WEBHOOK] ${s}${d ? " - " + JSON.stringify(d) : ""}`);
 
-const admin = createClient(
-  Deno.env.get("SUPABASE_URL")!,
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  { auth: { persistSession: false } }
-);
+const admin = getAdmin();
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
   apiVersion: "2025-08-27.basil",
 });
-
-async function findCompanyByCustomer(customerId: string): Promise<string | null> {
-  const { data } = await admin
-    .from("companies")
-    .select("id")
-    .eq("stripe_customer_id", customerId)
-    .maybeSingle();
-  return data?.id ?? null;
-}
 
 async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
   const customerId = typeof invoice.customer === "string"
