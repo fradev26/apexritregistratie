@@ -33,6 +33,7 @@ import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { TIER_LIST, YEARLY_DISCOUNT as CONFIG_YEARLY_DISCOUNT } from '@/config/pricing';
 import { CancelSubscriptionWizard } from '@/components/manager/subscription/CancelSubscriptionWizard';
 import { TrialBanner } from '@/components/manager/subscription/TrialBanner';
+import { PaymentOverdueBanner } from '@/components/manager/subscription/PaymentOverdueBanner';
 import { StripeInvoicesList } from '@/components/manager/subscription/StripeInvoicesList';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
 
@@ -331,6 +332,7 @@ export function SubscriptionTab({
         <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
       </div>
 
+      {!isDevMode && <PaymentOverdueBanner companyId={companyId} />}
       {!isDevMode && <TrialBanner companyId={companyId} />}
 
 
