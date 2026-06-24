@@ -40,7 +40,7 @@ interface ManagerDashboardLayoutProps {
 export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = false }: ManagerDashboardLayoutProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const VALID_VIEWS = ['home', 'dispatch', 'rides', 'customers', 'drivers', 'vehicles', 'assignments', 'api', 'booking', 'pricing', 'settings'] as const;
+  const VALID_VIEWS = ['home', 'dispatch', 'rides', 'customers', 'drivers', 'vehicles', 'assignments', 'api', 'booking', 'pricing', 'billing', 'settings'] as const;
   const initialTab = searchParams.get('tab');
   const [activeView, setActiveViewState] = useState<string>(
     initialTab && (VALID_VIEWS as readonly string[]).includes(initialTab) ? initialTab : 'home'
