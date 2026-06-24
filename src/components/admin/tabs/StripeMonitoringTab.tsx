@@ -11,6 +11,7 @@ import { AlertTriangle, CheckCircle2, Clock, CreditCard, Loader2 } from 'lucide-
 interface StripeInvoiceRow {
   id: string;
   company_id: string;
+  stripe_invoice_id?: string | null;
   invoice_number: string | null;
   amount_total: number | null;
   currency: string | null;
@@ -19,6 +20,10 @@ interface StripeInvoiceRow {
   peppol_sent_at: string | null;
   hosted_invoice_url: string | null;
   created_at: string;
+  billit_order_id?: string | null;
+  billit_status?: string | null;
+  billit_last_error?: string | null;
+  billit_attempts?: number | null;
 }
 
 interface CompanyMini {
