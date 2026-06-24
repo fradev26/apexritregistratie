@@ -61,7 +61,7 @@ async function logCall(args: {
 async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; reason?: string; billit_order_id?: string }> {
   const { data: inv } = await admin
     .from("manual_invoices")
-    .select("id, company_id, invoice_number, plan_name, vehicle_count, billing_cycle, period_start, period_end, amount_excl_vat, vat_rate, amount_incl_vat, billit_order_id, billit_attempts, status, created_at")
+    .select("id, company_id, invoice_number, plan_name, vehicle_count, billing_cycle, period_start, period_end, amount_excl_vat, vat_rate, amount_incl_vat, billit_order_id, billit_attempts, status, created_at, payment_method, sepa_mandate_id")
     .eq("id", invoiceId)
     .maybeSingle();
 
