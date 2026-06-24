@@ -447,6 +447,45 @@ export function InvoicesTab() {
                   />
                 </section>
 
+                <section className="space-y-2 rounded-md border p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-semibold">Peppol / Billit</p>
+                      <p className="text-xs text-muted-foreground">
+                        {active.billit_order_id
+                          ? `Order ${active.billit_order_id} · ${active.peppol_status ?? active.billit_status ?? 'verzonden'}`
+                          : active.billit_status
+                          ? `Status: ${active.billit_status}${active.billit_attempts ? ` (${active.billit_attempts}× geprobeerd)` : ''}`
+                          : 'Nog niet verzonden.'}
+                      </p>
+                      {active.billit_last_error && (
+                        <p className="text-xs text-destructive mt-1">{active.billit_last_error}</p>
+                      )}
+                    </div>
+                    {!active.billit_order_id ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => sendToPeppol(active.id)}
+                        disabled={sendingPeppol}
+                      >
+                        {sendingPeppol ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                        Verstuur naar Peppol
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => sendToPeppol(active.id)}
+                        disabled={sendingPeppol}
+                      >
+                        {sendingPeppol ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+                        Opnieuw versturen
+                      </Button>
+                    )}
+                  </div>
+                </section>
+
                 <section className="flex flex-wrap gap-2">
                   {active.status === 'to_send' && (
                     <Button onClick={() => updateStatus(active.id, 'sent')} disabled={saving}>
