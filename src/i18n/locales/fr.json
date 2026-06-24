@@ -1231,8 +1231,8 @@
           "description": "Connectez vos identifiants Chiron pour l'enregistrement des trajets flamands."
         },
         "billing": {
-          "title": "Activer la domiciliation",
-          "description": "Autorisez le prélèvement SEPA pour le paiement automatique des factures"
+          "title": "Adresse de facturation",
+          "description": "Saisissez votre adresse et e-mail de facturation pour les factures B2B (incl. choix SEPA)."
         }
       }
     },
@@ -1707,8 +1707,10 @@
       "contactPhone": "Numéro de téléphone",
       "checklistName": "Nom de l'entreprise rempli",
       "checklistKbo": "Numéro KBO rempli",
+      "checklistVat": "Numéro de TVA rempli",
       "checklistExploitatie": "Numéro de licence d'exploitation rempli",
       "goToApi": "Aller à la connexion API",
+      "goToBilling": "Aller à l'adresse de facturation",
       "status": {
         "active": "Actif",
         "pending_validation": "En attente de validation",
@@ -1716,6 +1718,40 @@
         "draft": "Brouillon",
         "expired": "Expiré",
         "rejected": "Rejeté"
+      }
+    },
+    "billingAddress": {
+      "title": "Adresse de facturation",
+      "intro": "Minimum légal pour une facture B2B UE valide. Les autres données peuvent être complétées plus tard dans les paramètres.",
+      "streetLabel": "Rue et numéro",
+      "streetPlaceholder": "Rue Principale 1",
+      "streetWhy": "Obligatoire sur chaque facture sortante.",
+      "postalLabel": "Code postal",
+      "postalRequired": "Code postal obligatoire",
+      "cityLabel": "Ville",
+      "cityPlaceholder": "Bruxelles",
+      "countryLabel": "Pays",
+      "countryWhy": "Détermine le régime TVA (national / intra-UE).",
+      "emailLabel": "E-mail de facturation",
+      "emailWhy": "Nous y envoyons votre facture Peppol/PDF via Billit.",
+      "saved": "Adresse de facturation enregistrée",
+      "saveError": "Échec de l'enregistrement",
+      "checklistAddress": "Adresse remplie",
+      "checklistEmail": "E-mail de facturation rempli",
+      "goToSubscription": "Aller à l'abonnement",
+      "paymentMethodTitle": "Mode de paiement",
+      "paymentMethodIntro": "Comment souhaitez-vous payer vos factures ?",
+      "paymentManualLabel": "Virement bancaire manuel",
+      "paymentManualDesc": "Vous recevez une facture par e-mail et payez par virement.",
+      "paymentSepaLabel": "Domiciliation SEPA automatique",
+      "paymentSepaDesc": "Les factures sont prélevées automatiquement (activez le mandat ci-dessous).",
+      "paymentModeSaved": "Mode de paiement mis à jour",
+      "paymentModeSaveError": "Échec de la mise à jour du mode de paiement",
+      "errors": {
+        "addressRequired": "Adresse obligatoire",
+        "postalRequired": "Code postal obligatoire",
+        "cityRequired": "Ville obligatoire",
+        "emailInvalid": "Adresse e-mail invalide"
       }
     },
     "settings": {
