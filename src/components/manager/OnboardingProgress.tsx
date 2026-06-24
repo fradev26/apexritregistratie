@@ -51,7 +51,7 @@ export function OnboardingProgress({
 
       {/* Steps */}
       <div className="flex items-center justify-between gap-1 overflow-x-auto pb-2">
-        {steps.map((step, index) => {
+        {steps.map((step) => {
           const isActive = step.id === currentStep;
           const isPast = step.isComplete;
           
