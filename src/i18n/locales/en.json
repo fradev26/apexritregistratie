@@ -1672,7 +1672,7 @@
       "addVehicle": "At least 1 vehicle added",
       "addDriverWithLogin": "At least 1 driver with driver app login",
       "createAssignment": "Driver-vehicle assignment created",
-      "goToApi": "Go to API connection"
+      "finishOnboarding": "Finish onboarding"
     },
     "payment": {
       "readyToStart": "Ready to start!",
