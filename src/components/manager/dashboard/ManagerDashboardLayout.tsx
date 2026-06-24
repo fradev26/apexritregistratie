@@ -243,7 +243,12 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
 
           {/* Critical health banners (api_health=broken, payment_status=failed/past_due) */}
           {companyId && companyId !== 'DEV_MODE' && (
-            <LifecycleHealthBanners companyId={companyId} onNavigate={setActiveView} />
+            <>
+              <LifecycleHealthBanners companyId={companyId} onNavigate={setActiveView} />
+              <div className="px-6 pt-4">
+                <SepaMandateBanner companyId={companyId} onNavigate={setActiveView} />
+              </div>
+            </>
           )}
 
           {/* API Warning Banner */}
