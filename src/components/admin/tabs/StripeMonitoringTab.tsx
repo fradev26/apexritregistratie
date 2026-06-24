@@ -6,6 +6,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { AlertTriangle, CheckCircle2, Clock, CreditCard, Loader2 } from 'lucide-react';
+import { StripeTestPanel } from './StripeTestPanel';
 
 interface StripeInvoiceRow {
   id: string;
@@ -120,6 +121,9 @@ export function StripeMonitoringTab() {
         <StatCard icon={<Clock className="h-4 w-4 text-amber-600" />} label="Actieve proefperiodes" value={trialingCompanies.length} />
         <StatCard icon={<CheckCircle2 className="h-4 w-4 text-amber-600" />} label="Peppol pending/failed" value={peppolPending.length} />
       </div>
+
+      <StripeTestPanel />
+
 
       <Section title="Onbetaalde facturen (open / uncollectible)" description="Stripe-facturen die nog niet betaald zijn.">
         <InvoiceTable rows={failedInvoices} companyMap={companyMap} fmtAmount={fmtAmount} />

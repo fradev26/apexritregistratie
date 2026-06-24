@@ -43,13 +43,16 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
   const customerId = typeof invoice.customer === "string"
     ? invoice.customer
     : invoice.customer?.id ?? null;
-  if (!customerId) return;
 
-  const companyId = await findCompanyByCustomer(customerId);
+  // Prefer metadata.company_id (used by test simulator + future-proof)
+  const metaCompanyId = (invoice.metadata?.company_id as string | undefined) ?? null;
+  const companyId = metaCompanyId
+    ?? (customerId ? await findCompanyByCustomer(customerId) : null);
   if (!companyId) {
     log("invoice_no_company", { invoiceId: invoice.id, customerId });
     return;
   }
+
 
   const status = invoice.status ?? "unknown";
   const paidAt = invoice.status === "paid"
