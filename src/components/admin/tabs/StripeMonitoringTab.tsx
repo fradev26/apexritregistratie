@@ -39,73 +39,64 @@ export function StripeMonitoringTab() {
   const [loading, setLoading] = useState(true);
   const [failedInvoices, setFailedInvoices] = useState<StripeInvoiceRow[]>([]);
   const [peppolPending, setPeppolPending] = useState<StripeInvoiceRow[]>([]);
+  const [billitBlocked, setBillitBlocked] = useState<StripeInvoiceRow[]>([]);
   const [overdueCompanies, setOverdueCompanies] = useState<CompanyMini[]>([]);
   const [trialingCompanies, setTrialingCompanies] = useState<CompanyMini[]>([]);
   const [companyMap, setCompanyMap] = useState<Record<string, string>>({});
+  const [retrying, setRetrying] = useState<string | null>(null);
+
+  const reload = async () => {
+    setLoading(true);
+    const invoiceCols = 'id,company_id,stripe_invoice_id,invoice_number,amount_total,currency,status,peppol_status,peppol_sent_at,hosted_invoice_url,created_at,billit_order_id,billit_status,billit_last_error,billit_attempts';
+    const [failed, pending, billit, overdue, trialing] = await Promise.all([
+      supabase.from('stripe_invoices').select(invoiceCols).in('status', ['open', 'uncollectible']).order('created_at', { ascending: false }).limit(50),
+      supabase.from('stripe_invoices').select(invoiceCols).in('peppol_status', ['pending', 'failed', 'error']).eq('status', 'paid').order('created_at', { ascending: false }).limit(50),
+      supabase.from('stripe_invoices').select(invoiceCols).in('billit_status', ['blocked', 'failed', 'send_failed']).order('created_at', { ascending: false }).limit(50),
+      supabase.from('companies').select('id,name,payment_status,subscription_status').in('payment_status', ['past_due', 'failed']).limit(50),
+      supabase.from('companies').select('id,name,trial_ends_at,subscription_status').eq('subscription_status', 'trialing').not('trial_ends_at', 'is', null).order('trial_ends_at', { ascending: true }).limit(50),
+    ]);
+
+    const rows: StripeInvoiceRow[] = [
+      ...((failed.data as StripeInvoiceRow[]) ?? []),
+      ...((pending.data as StripeInvoiceRow[]) ?? []),
+      ...((billit.data as StripeInvoiceRow[]) ?? []),
+    ];
+    const ids = Array.from(new Set([
+      ...rows.map((r) => r.company_id),
+      ...(overdue.data ?? []).map((c: any) => c.id as string),
+      ...(trialing.data ?? []).map((c: any) => c.id as string),
+    ])).filter(Boolean);
+
+    const map: Record<string, string> = {};
+    if (ids.length) {
+      const { data: comps } = await supabase.from('companies').select('id,name').in('id', ids);
+      for (const c of comps ?? []) map[c.id as string] = (c as any).name || c.id;
+    }
+    setCompanyMap(map);
+    setFailedInvoices((failed.data as StripeInvoiceRow[]) ?? []);
+    setPeppolPending((pending.data as StripeInvoiceRow[]) ?? []);
+    setBillitBlocked((billit.data as StripeInvoiceRow[]) ?? []);
+    setOverdueCompanies((overdue.data as CompanyMini[]) ?? []);
+    setTrialingCompanies((trialing.data as CompanyMini[]) ?? []);
+    setLoading(false);
+  };
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setLoading(true);
-      const [failed, pending, overdue, trialing] = await Promise.all([
-        supabase
-          .from('stripe_invoices')
-          .select('id,company_id,invoice_number,amount_total,currency,status,peppol_status,peppol_sent_at,hosted_invoice_url,created_at')
-          .in('status', ['open', 'uncollectible'])
-          .order('created_at', { ascending: false })
-          .limit(50),
-        supabase
-          .from('stripe_invoices')
-          .select('id,company_id,invoice_number,amount_total,currency,status,peppol_status,peppol_sent_at,hosted_invoice_url,created_at')
-          .in('peppol_status', ['pending', 'failed', 'error'])
-          .eq('status', 'paid')
-          .order('created_at', { ascending: false })
-          .limit(50),
-        supabase
-          .from('companies')
-          .select('id,name,payment_status,subscription_status')
-          .in('payment_status', ['past_due', 'failed'])
-          .limit(50),
-        supabase
-          .from('companies')
-          .select('id,name,trial_ends_at,subscription_status')
-          .eq('subscription_status', 'trialing')
-          .not('trial_ends_at', 'is', null)
-          .order('trial_ends_at', { ascending: true })
-          .limit(50),
-      ]);
-
-      if (cancelled) return;
-
-      const rows: StripeInvoiceRow[] = [
-        ...((failed.data as StripeInvoiceRow[]) ?? []),
-        ...((pending.data as StripeInvoiceRow[]) ?? []),
-      ];
-      const ids = Array.from(new Set([
-        ...rows.map((r) => r.company_id),
-        ...(overdue.data ?? []).map((c: any) => c.id as string),
-        ...(trialing.data ?? []).map((c: any) => c.id as string),
-      ])).filter(Boolean);
-
-      const map: Record<string, string> = {};
-      if (ids.length) {
-        const { data: comps } = await supabase
-          .from('companies')
-          .select('id,name')
-          .in('id', ids);
-        for (const c of comps ?? []) {
-          map[c.id as string] = (c as any).name || c.id;
-        }
-      }
-      setCompanyMap(map);
-      setFailedInvoices((failed.data as StripeInvoiceRow[]) ?? []);
-      setPeppolPending((pending.data as StripeInvoiceRow[]) ?? []);
-      setOverdueCompanies((overdue.data as CompanyMini[]) ?? []);
-      setTrialingCompanies((trialing.data as CompanyMini[]) ?? []);
-      setLoading(false);
-    })();
+    (async () => { if (!cancelled) await reload(); })();
     return () => { cancelled = true; };
   }, []);
+
+  const handleRetry = async (stripeInvoiceId: string) => {
+    setRetrying(stripeInvoiceId);
+    try {
+      await supabase.functions.invoke('retry-billit-invoice', { body: { stripe_invoice_id: stripeInvoiceId } });
+      await reload();
+    } finally {
+      setRetrying(null);
+    }
+  };
+
 
   if (loading) {
     return (
