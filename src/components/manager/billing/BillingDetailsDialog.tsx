@@ -67,6 +67,8 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
       city: '',
       country: 'BE',
       peppol_id: '',
+      peppol_scheme_id: '0208',
+      peppol_endpoint_id: '',
     },
   });
 
