@@ -248,6 +248,16 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     }
   }, [isComplete, hasShownCompletionModal, tourDismissed]);
 
+  // Toast when API becomes complete during the API gate so the user
+  // notices the automatic transition to the dashboard.
+  const prevApiComplete = useRef(apiComplete);
+  useEffect(() => {
+    if (!prevApiComplete.current && apiComplete && onboardingCompletedAt) {
+      toast.success(t('manager.apiGate.apiConnectedToast'));
+    }
+    prevApiComplete.current = apiComplete;
+  }, [apiComplete, onboardingCompletedAt, t]);
+
   const fetchPlanStatus = async () => {
     // Single source of truth: covers stripe, manual (admin-granted) and internal
     const { data } = await supabase.rpc('get_effective_subscription', {
