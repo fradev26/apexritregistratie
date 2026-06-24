@@ -70,9 +70,9 @@ export function OnboardingProgress({
                 "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium mb-1 transition-colors",
                 isPast && "bg-primary text-primary-foreground",
                 isActive && !isPast && "bg-primary/20 text-primary border-2 border-primary",
-                !isPast && !isActive && "bg-muted text-muted-foreground",
-                isOptional && !isPast && "border-dashed"
+                !isPast && !isActive && "bg-muted text-muted-foreground"
               )}>
+
                 {isPast ? <Check className="h-4 w-4" /> : step.id}
               </div>
               
