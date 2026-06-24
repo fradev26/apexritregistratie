@@ -153,9 +153,11 @@ export function buildBillitOrder({ invoice, billing, peppol, pdfBase64 }: BuildB
   }
 
   const countryCode = (billing.country || "BE").toUpperCase().slice(0, 2);
+  const street = [billing.address_line1, billing.address_line2].filter(Boolean).join(", ");
 
   const payload: Record<string, unknown> = {
     OrderType: "Invoice",
+    OrderDirection: "Income",
     OrderNumber: invoice.number ?? invoice.id,
     OrderDate: issueDate,
     ExpiryDate: dueDate,
@@ -165,23 +167,18 @@ export function buildBillitOrder({ invoice, billing, peppol, pdfBase64 }: BuildB
     OrderTitle: orderTitle,
     Customer: {
       Name: billing.company_name,
-      VATNumber: billing.vat_number,
+      PartyType: "Customer",
+      VatNumber: billing.vat_number,
       Email: billing.billing_email,
       ContactName: billing.contact_name,
-      Address: {
-        Street: [billing.address_line1, billing.address_line2].filter(Boolean).join(", "),
-        Zipcode: billing.postal_code,
-        City: billing.city,
-        CountryCode: countryCode,
-      },
-      PEPPOL: {
-        EndpointSchemeID: peppol.EndpointSchemeID,
-        EndpointID: peppol.EndpointID,
-        Identifiers: peppol.Identifiers,
-      },
+      Street: street,
+      Zipcode: billing.postal_code,
+      City: billing.city,
+      CountryCode: countryCode,
     },
     OrderLines: orderLines,
   };
+
 
   if (pdfBase64) {
     (payload as Record<string, unknown>).OrderAttachments = [
