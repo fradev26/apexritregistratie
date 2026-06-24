@@ -22,6 +22,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { SepaMandateCard } from '@/components/manager/SepaMandateCard';
 
 
 interface SettingsTabProps {
