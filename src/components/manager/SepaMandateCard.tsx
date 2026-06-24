@@ -242,6 +242,45 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
 
             {mode === 'sepa' && (
               <div className="space-y-4 pt-2">
+                <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
+                  <Label htmlFor="sepa-prefix" className="font-medium">
+                    {t('manager.sepaMandate.reference.prefixLabel')}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t('manager.sepaMandate.reference.prefixHelp')}
+                  </p>
+                  <div className="flex gap-2">
+                    <Input
+                      id="sepa-prefix"
+                      value={prefix}
+                      onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/\s+/g, '-').replace(/[^A-Z0-9-]/g, ''))}
+                      placeholder={t('manager.sepaMandate.reference.prefixPlaceholder')}
+                      className="font-mono"
+                      maxLength={27}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleSavePrefix}
+                      disabled={!prefixDirty || !prefixValid || savingPrefix}
+                    >
+                      {t('common.save')}
+                    </Button>
+                  </div>
+                  {prefix && !prefixValid && (
+                    <p className="text-xs text-destructive">
+                      {t('manager.sepaMandate.reference.errors.prefixInvalid')}
+                    </p>
+                  )}
+                  {previewReference && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('manager.sepaMandate.reference.previewLabel')}:{' '}
+                      <span className="font-mono">{previewReference}</span>
+                    </p>
+                  )}
+                </div>
+
+
                 <div className="space-y-2">
                   <Label htmlFor="sepa-iban">{t('manager.sepaMandate.iban')}</Label>
                   <Input
