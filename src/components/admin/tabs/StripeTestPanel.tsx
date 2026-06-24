@@ -55,12 +55,25 @@ const ensureActiveSession = async () => {
   }
 };
 
+interface TestPrice {
+  id: string;
+  product_name: string;
+  unit_amount: number;
+  currency: string;
+  interval: string | null;
+}
+
 export function StripeTestPanel() {
   const [companies, setCompanies] = useState<Array<{ id: string; name: string }>>([]);
   const [companyId, setCompanyId] = useState<string>('');
   const [eventType, setEventType] = useState<EventType>('invoice.paid');
   const [amount, setAmount] = useState<string>('188.76');
   const [priceId, setPriceId] = useState<string>('');
+  const [customPriceId, setCustomPriceId] = useState<string>('');
+  const [useCustomPrice, setUseCustomPrice] = useState(false);
+  const [prices, setPrices] = useState<TestPrice[]>([]);
+  const [stripeMode, setStripeMode] = useState<'test' | 'live' | null>(null);
+  const [loadingPrices, setLoadingPrices] = useState(false);
   const [running, setRunning] = useState(false);
   const [creatingCheckout, setCreatingCheckout] = useState(false);
   const [result, setResult] = useState<SimulateResult | null>(null);
@@ -75,8 +88,27 @@ export function StripeTestPanel() {
       .limit(200)
       .then(({ data }) => setCompanies((data as any[]) ?? []));
     void loadActivity();
+    void loadPrices();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const loadPrices = async () => {
+    setLoadingPrices(true);
+    try {
+      await ensureActiveSession();
+      const { data, error } = await supabase.functions.invoke('stripe-test-scenario', {
+        body: { action: 'list_test_prices' },
+      });
+      if (error) throw error;
+      const payload = data as { stripe_mode: 'test' | 'live'; prices: TestPrice[] };
+      setPrices(payload.prices ?? []);
+      setStripeMode(payload.stripe_mode);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoadingPrices(false);
+    }
+  };
 
   const loadActivity = async () => {
     setLoadingActivity(true);
