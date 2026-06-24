@@ -122,6 +122,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
       api: t('manager.layout.menu.api'),
       booking: 'Online boekingen',
       pricing: t('manager.layout.menu.pricing'),
+      billing: t('manager.layout.menu.billing'),
       settings: t('manager.layout.menu.settings'),
     };
     return labels[view] || view;
