@@ -246,6 +246,12 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
               </Label>
             </RadioGroup>
 
+            {mode === 'manual' && (
+              <div className="rounded-lg border border-dashed bg-muted/30 p-3 text-sm text-muted-foreground">
+                {t('manager.sepaMandate.switchToSepaHint')}
+              </div>
+            )}
+
             {mode === 'sepa' && (
               <div className="space-y-4 pt-2">
                 <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
