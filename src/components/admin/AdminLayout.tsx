@@ -10,6 +10,7 @@ import {
   LogOut,
   Heart,
   Sparkles,
+  CreditCard,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
@@ -19,6 +20,7 @@ import { AdminHelpTab } from './tabs/AdminHelpTab';
 import { InvoicesTab } from './tabs/InvoicesTab';
 import { VoiceOfCustomerTab } from './tabs/VoiceOfCustomerTab';
 import { ProactiveHelpTab } from './tabs/ProactiveHelpTab';
+import { StripeMonitoringTab } from './tabs/StripeMonitoringTab';
 import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
@@ -52,7 +54,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-8 lg:w-auto lg:inline-grid">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -76,6 +78,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
             <TabsTrigger value="invoices" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
               <span className="hidden sm:inline">Facturen</span>
+            </TabsTrigger>
+            <TabsTrigger value="stripe" className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4" />
+              <span className="hidden sm:inline">Stripe &amp; Peppol</span>
             </TabsTrigger>
             <TabsTrigger value="help" className="flex items-center gap-2">
               <HelpCircle className="h-4 w-4" />
@@ -105,6 +111,10 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
           <TabsContent value="invoices">
             <InvoicesTab />
+          </TabsContent>
+
+          <TabsContent value="stripe">
+            <StripeMonitoringTab />
           </TabsContent>
 
           <TabsContent value="help">
