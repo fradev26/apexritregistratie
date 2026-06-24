@@ -187,7 +187,7 @@ export function FleetTab({
           isComplete={allComplete}
           checklist={checklist}
           onNextStep={allComplete ? onNextStep : undefined}
-          nextStepLabel={t('manager.fleet.goToApi')}
+          nextStepLabel={t('manager.fleet.finishOnboarding')}
         />
       )}
 
@@ -282,7 +282,7 @@ export function FleetTab({
           </Button>
         ) : allComplete && onNextStep ? (
           <Button onClick={onNextStep}>
-            {t('manager.fleet.goToApi')}
+            {t('manager.fleet.finishOnboarding')}
             <ChevronRight className="h-4 w-4 ml-1" />
           </Button>
         ) : null}
