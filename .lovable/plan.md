@@ -1,58 +1,26 @@
 ## Probleem
+De UI toont in de abonnementskaart dat de 7-daagse testperiode actief is, maar de bovenste onboarding-stap blijft op nummer 3 staan. In de database staat het bedrijf met `subscription_status = trialing`, `payment_status = ok`, `stripe_subscription_id` ingevuld en `trial_ends_at` ingevuld, maar `lifecycle_state` staat nog op `onboarding_free` en er is geen actieve rij in `subscriptions`. Daardoor ziet de abonnementspagina zelf “trial actief”, terwijl `useOnboardingProgress` stap 3 niet als voltooid markeert.
 
-Na een geslaagde Stripe-betaling blijft stap 3 "Abonnement" zonder vinkje staan, ook al is de betaling verwerkt.
+## Plan
+1. **Onboarding-progress robuust maken**
+   - Pas `src/hooks/useOnboardingProgress.ts` aan zodat stap 3 ook voltooid is bij een geldige Stripe-status:
+     - `companies.subscription_status in ('active', 'trialing', 'past_due')`
+     - en `stripe_subscription_id` aanwezig
+   - Behoud bestaande checks op actieve `subscriptions`-rij, `lifecycle_state = active_paid_subscription` en interne accounts.
 
-**Oorzaak (geverifieerd in DB + logs)**: Bedrijf `d7d8b9b0…` heeft na betaling:
-- `companies.stripe_subscription_id = sub_1Tl…` en `billing_activated_at` ingevuld ✓
-- `companies.lifecycle_state = 'onboarding_free'` ✗ (had `active_paid_subscription` moeten worden)
-- `subscriptions`-tabel: 0 rijen ✗
+2. **Backend-sync corrigeren voor nieuwe betalingen**
+   - Maak een migratie die `apply_stripe_subscription` corrigeert zodat `trialing` en `active` altijd `lifecycle_state = active_paid_subscription` zetten.
+   - Maak de plan-match tolerant: Stripe gebruikt nu `billing_plan_name = 'APEX Starter'`, terwijl `pricing_plans.name = 'Starter'`; daardoor werd geen `subscriptions`-rij aangemaakt. De functie moet beide namen correct matchen.
 
-De gedeelde `stripeSync.ts` roept de RPC `apply_stripe_subscription` aan, maar die RPC zet enkel billing-metadata op `companies`. Hij **transitioneert de lifecycle niet** en schrijft **geen rij in `public.subscriptions`**. Daardoor:
+3. **Bestaand getroffen bedrijf repareren**
+   - Voer een gerichte data-update uit voor bedrijven met een actieve Stripe-status (`active`/`trialing`) en `stripe_subscription_id`, zodat hun `lifecycle_state` naar `active_paid_subscription` gaat.
+   - Voor zover plan en voertuigcount beschikbaar zijn, maak/update ook de actieve rij in `subscriptions`.
 
-- `useOnboardingProgress` (stap 3 controleert `subscriptions.status='active'`) ziet niets → geen vinkje.
-- `useSubscription` (afhankelijk van `lifecycle_state='active_paid_subscription'`) blijft `subscribed=false`.
-- Polling in `ManagerLayout` na de redirect loopt 30 s, eindigt in "Activatie duurt iets langer…".
+4. **Frontend-refresh na Stripe redirect verbeteren**
+   - In `src/components/manager/ManagerLayout.tsx`: na succesvolle verificatie eerst `refreshProgress()` uitvoeren en daarna naar `fleet` schakelen.
+   - De abonnement-tab blijft zichtbaar/clickbaar zodat klanten later terug kunnen om het abonnement te wijzigen.
 
-## Oplossing
-
-### 1. DB-migratie — `apply_stripe_subscription` uitbreiden
-
-In dezelfde RPC, na de bestaande UPDATE op `companies`:
-
-- Wanneer `_patch->>'subscription_status'` in `('active','trialing')` zit: zet ook
-  `lifecycle_state = 'active_paid_subscription'`, `payment_status = 'ok'`, `billing_blocker_reason = NULL`, `subscription_source = COALESCE(subscription_source,'stripe')`.
-- Wanneer status `past_due` is: `payment_status = 'past_due'` (lifecycle ongemoeid).
-- Wanneer status `canceled`/`unpaid`: `lifecycle_state = 'cancelled'`.
-- Upsert een rij in `public.subscriptions` met `(company_id, plan_id resolved via billing_plan_name → pricing_plans.name, vehicle_count, billing_cycle, status='active', stripe_subscription_id, started_at)` zodat de bestaande UI (incl. `useOnboardingProgress` stap 3) ook werkt voor Stripe-klanten. `ON CONFLICT (stripe_subscription_id)` doet update.
-- Klein toegevoegd veld nodig op `subscriptions.stripe_subscription_id` (unique index als die nog niet bestaat — checken en toevoegen).
-
-### 2. Frontend — `useOnboardingProgress.ts`
-
-Stap 3 ook complete maken als `companies.lifecycle_state = 'active_paid_subscription'` (extra OR), zodat we niet afhankelijk zijn van de subscriptions-rij voor zowel Billit als Stripe.
-
-### 3. Auto-doorschakelen naar Vloot na activatie
-
-In `ManagerLayout.tsx` (de `verifyAndPoll`-handler): wanneer `activated === true`, na `refreshProgress()`:
-
-```ts
-setActiveTab('fleet');
-```
-
-De tab "Abonnement" blijft zichtbaar/clickbaar in de sidebar — gebruikers kunnen er handmatig naar terugkeren om aanpassingen (plan/aantal voertuigen wijzigen) te doen. Geen extra logica nodig; alle tabs zijn al altijd bereikbaar via de sidebar.
-
-### 4. (Geen UI-werk verder)
-
-Geen wijzigingen aan Billit-flow, geen wijzigingen aan webhook-flow zelf (die gebruikt al dezelfde `syncSubscription` → krijgt de fix automatisch). Geen wijziging aan visuele copy.
-
-## Bestanden
-
-- **Nieuw**: `supabase/migrations/<timestamp>_apply_stripe_subscription_activate_lifecycle.sql`
-- **Edit**: `src/hooks/useOnboardingProgress.ts` (extra OR-check op lifecycle_state)
-- **Edit**: `src/components/manager/ManagerLayout.tsx` (`setActiveTab('fleet')` na succesvolle activatie)
-
-## Acceptatiecriteria
-
-- Voor het bestaande bedrijf met `sub_1TlvP7…`: na opnieuw triggeren van `verify-checkout-session` (of door re-run van de webhook) wordt lifecycle `active_paid_subscription`, verschijnt een rij in `subscriptions`, en krijgt stap 3 een vinkje zonder pagina-refresh.
-- Na een nieuwe geslaagde Stripe-checkout: binnen ~10 s vinkje op "Abonnement", tab springt automatisch naar "Vloot", succes-toast verschijnt.
-- Klant kan via de sidebar terug naar "Abonnement" en aanpassingen doen — geen redirect-loops.
-- Billit-flow blijft ongewijzigd werken (RPC `activate_company_subscription` blijft de bron voor handmatige activatie).
+5. **Validatie**
+   - Controleer na de wijziging dat het getroffen bedrijf `lifecycle_state = active_paid_subscription` heeft.
+   - Controleer dat `useOnboardingProgress` stap 3 als compleet zal tonen bij `trialing`.
+   - Controleer dat de UI-conditie voor het vinkje en de “Ga naar Voertuigen”-flow dezelfde bron gebruiken.
