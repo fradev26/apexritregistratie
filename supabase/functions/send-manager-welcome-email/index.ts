@@ -98,9 +98,9 @@ serve(async (req: Request): Promise<Response> => {
               <!-- Trial Info Box -->
               <div style="background-color: #eff6ff; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
                 <p style="color: #1e40af; font-size: 14px; margin: 0; line-height: 1.6;">
-                  <strong>🎁 Gratis proefperiode</strong><br>
-                  U heeft 7 dagen gratis toegang tot alle functies. 
-                  Geen verplichtingen, geen creditcard nodig tijdens de proefperiode.
+                  <strong>🎁 7-daagse gratis trial</strong><br>
+                  U start met een gratis trial van 7 dagen via Stripe. U registreert uw betaalmethode bij aanvang —
+                  de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.
                 </p>
               </div>
               
