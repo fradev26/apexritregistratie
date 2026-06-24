@@ -161,17 +161,36 @@ export function StripeTestPanel() {
   };
 
   const createCheckout = async () => {
-    if (!priceId) {
-      toast.error('Geef een Stripe price_id op (test-mode)');
+    const effectivePriceId = useCustomPrice ? customPriceId.trim() : priceId;
+    if (!effectivePriceId) {
+      toast.error('Kies of geef een Stripe price-ID op');
+      return;
+    }
+    if (!/^price_[A-Za-z0-9]{6,}$/.test(effectivePriceId)) {
+      toast.error("Ongeldige price-ID — moet beginnen met 'price_' gevolgd door minstens 6 tekens");
       return;
     }
     setCreatingCheckout(true);
     try {
       await ensureActiveSession();
       const { data, error } = await supabase.functions.invoke('stripe-test-scenario', {
-        body: { action: 'create_trial_checkout', price_id: priceId, company_id: companyId || undefined },
+        body: { action: 'create_trial_checkout', price_id: effectivePriceId, company_id: companyId || undefined },
       });
-      if (error) throw error;
+      if (error) {
+        // Edge function returned non-2xx; try to read the body for a friendly message.
+        const body = (error as { context?: { body?: unknown } }).context?.body;
+        let parsed: { error?: string; code?: string; stripe_mode?: string } | null = null;
+        if (typeof body === 'string') {
+          try { parsed = JSON.parse(body); } catch { /* ignore */ }
+        } else if (body && typeof body === 'object') {
+          parsed = body as typeof parsed;
+        }
+        if (parsed?.code === 'resource_missing') {
+          toast.error(`Price-ID bestaat niet in Stripe ${parsed.stripe_mode ?? ''} mode`);
+          return;
+        }
+        throw new Error(parsed?.error ?? error.message);
+      }
       const url = (data as { checkout_url?: string }).checkout_url;
       if (url) window.open(url, '_blank');
       else toast.error('Geen checkout URL teruggekregen');
@@ -180,6 +199,13 @@ export function StripeTestPanel() {
     } finally {
       setCreatingCheckout(false);
     }
+  };
+
+  const formatPrice = (p: TestPrice) => {
+    const amount = (p.unit_amount / 100).toFixed(2);
+    const cur = p.currency.toUpperCase();
+    const intv = p.interval ? `/${p.interval}` : '';
+    return `${p.product_name} — ${amount} ${cur}${intv}`;
   };
 
   const expectsEmail = EVENT_OPTIONS.find((o) => o.value === eventType)?.expectsEmail;
