@@ -292,6 +292,17 @@ export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64, man
     ];
   }
 
+  if (mandate) {
+    payload.PaymentMethod = "SEPA_DD";
+    payload.SepaDirectDebit = {
+      MandateReference: mandate.mandate_reference,
+      MandateID: mandate.billit_mandate_id ?? null,
+      IBAN: mandate.iban,
+      AccountHolderName: mandate.account_holder_name,
+      MandateType: "SEPA_CORE",
+    };
+  }
+
   return payload;
 }
 
