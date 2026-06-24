@@ -155,6 +155,11 @@ serve(async (req) => {
       });
     }
 
+    const priceId =
+      body.billing_cycle === "yearly"
+        ? tierConfig.stripeYearlyPriceId
+        : tierConfig.stripeMonthlyPriceId;
+
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
     // Valideer een eventueel reeds opgeslagen subscription tegen Stripe.
