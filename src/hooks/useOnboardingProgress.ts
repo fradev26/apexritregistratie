@@ -162,12 +162,9 @@ export function useOnboardingProgress(
       // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
       const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
-      // Step 5: API - Both test AND production Chiron credentials active (gated post-onboarding)
-      const step5Complete = status.has_chiron_test && status.has_chiron_production;
+      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete];
 
-      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete, step5Complete];
-
-      // Onboarding is complete when first 4 steps are done (API is optional)
+      // Onboarding is complete when all 4 steps are done
       const allRequiredComplete = step1Complete && step2Complete && step3Complete && step4Complete;
 
       // Send completion email only once when transitioning to complete state
@@ -191,7 +188,7 @@ export function useOnboardingProgress(
 
       previouslyComplete.current = allRequiredComplete;
 
-      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 5;
+      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 4;
 
       // Sync onboarding_step to database (fire and forget)
       supabase
