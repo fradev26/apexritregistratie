@@ -40,6 +40,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
     { id: 'api', title: t('manager.layout.menu.api'), icon: Plug },
     { id: 'booking', title: 'Online boekingen', icon: Globe },
     { id: 'pricing', title: t('manager.layout.menu.pricing'), icon: Calculator },
+    { id: 'billing', title: t('manager.layout.menu.billing'), icon: CreditCard },
     { id: 'settings', title: t('manager.layout.menu.settings'), icon: Settings },
   ];
 
