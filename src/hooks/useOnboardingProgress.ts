@@ -81,6 +81,7 @@ export function useOnboardingProgress(
     ONBOARDING_STEPS.map(s => ({ ...s, isComplete: false }))
   );
   const [tourDismissed, setTourDismissed] = useState(false);
+  const [apiComplete, setApiComplete] = useState(false);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const hasTriggeredCompletionEmail = useRef(false);
   const previouslyComplete = useRef(false);
