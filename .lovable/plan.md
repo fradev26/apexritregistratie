@@ -1,30 +1,34 @@
-## Root cause
-De checkout-call faalt omdat de admin handmatig `price_12` invult; Stripe antwoordt `No such price: 'price_12'`. De edge function wikkelt dat in een generieke HTTP 500, waardoor het eruitziet als een systeemfout. Auth, sessie, refresh, RLS en webhook-config functioneren correct (bewijs in dezelfde request-batch).
+
+## Doel
+Admin-dashboard rustiger maken zonder functionaliteit te verliezen. Niets uit Dashboard-tab verwijderen, alle bestaande tabs blijven bereikbaar — maar verwante onderdelen worden gegroepeerd en de dev-only Stripe-testcheckout gaat eruit.
 
 ## Wijzigingen
 
-### 1. `supabase/functions/stripe-test-scenario/index.ts`
-- Nieuwe action `list_test_prices`: haalt actieve recurring prices op via Stripe API (test of live afhankelijk van `STRIPE_SECRET_KEY`), inclusief product-naam, bedrag, interval. Beperkt tot 50.
-- Geeft ook `stripe_mode` (`test`/`live`, afgeleid uit `sk_test_` vs `sk_live_` prefix) zodat de UI dit kan tonen.
-- `create_trial_checkout`: vangt `Stripe.errors.StripeError` apart af en retourneert **HTTP 400** met `{error, code, param}` i.p.v. 500. Schrijft duidelijke `console.error` met action + price_id.
-- Generieke `catch` logt nu `console.error("[stripe-test-scenario] unhandled", err)` met stacktrace, zodat toekomstige fouten in de function-logs zichtbaar zijn.
+### 1. Top-tabs: 8 → 5
+Huidig: Dashboard · Bedrijven · Monitoring · Proactief · Voice of Customer · Facturen · Stripe & Peppol · Help
 
-### 2. `src/components/admin/tabs/StripeTestPanel.tsx`
-- Vervang de vrije `Input` voor `price_id` door een `Select` gevuld via `list_test_prices` (bij mount). Toont `product naam — €X / interval (price_xxx)`.
-- Behoud een "Custom price ID"-fallback (collapsible) voor zeldzame gevallen.
-- Toon een `Badge` met de huidige Stripe-mode (test/live) naast de checkout-card-titel.
-- Client-side guard: weiger submit als `priceId` niet matcht `/^price_[A-Za-z0-9]{6,}$/`.
-- Bij `error.context?.body` met `{code:"resource_missing"}` toon een vriendelijke `toast.error("Deze price_id bestaat niet in de huidige Stripe-omgeving (mode: …)")`.
+Nieuw:
+- **Dashboard** — ongewijzigd
+- **Bedrijven** — ongewijzigd
+- **Monitoring** — ongewijzigd (Compliance / Foutmeldingen / API)
+- **Financieel** *(nieuw, gegroepeerd)* — sub-tabs: Stripe & Peppol · Facturen
+- **Support** *(nieuw, gegroepeerd)* — sub-tabs: Help · Proactief · Voice of Customer
 
-### 3. `src/lib/errorLogger.ts`
-- Voeg toe: voor `/functions/v1/stripe-test-scenario` met status **400** → skip logging (input-validatie, geen systeemfout). 500 blijft gelogd worden.
+Voordeel: 5 tabs passen comfortabel zonder `grid-cols-8` truc en de TabsList hoeft niet meer horizontaal te schrappen op kleinere schermen.
 
-## Wat niet wijzigt
-- AuthContext / sessie-refresh: bewijs toont dat dit werkt. Geen aanpassingen.
-- Webhook secret, signature, RLS, success/cancel URLs: ongewijzigd, allemaal correct.
-- Geen schema-migratie nodig.
+### 2. StripeTestPanel verwijderen
+`StripeMonitoringTab` rendert nu een `<StripeTestPanel />` blok (dev-only test-checkout). Dit blok wordt verwijderd uit de tab. Het bestand `src/components/admin/tabs/StripeTestPanel.tsx` blijft staan (kan later nog gebruikt worden) maar wordt niet meer geïmporteerd of gerenderd. Bijhorende `list_test_prices` / `create_trial_checkout`-knoppen zijn dus niet meer zichtbaar in de UI.
 
-## Verificatie na implementatie
-1. Open `/admin` → Stripe-tab → Live test-mode checkout: dropdown toont reële test-mode prices.
-2. Kies een price → "Open checkout" → Stripe Checkout opent in nieuwe tab.
-3. Typ een fake price via fallback → krijgt nette toast, géén `client_error_logs` entry, géén 500.
+### 3. Dashboard
+Geen wijzigingen — MRR-hero, tier-breakdown, KPI's, funnel, asset overview blijven exact zoals nu.
+
+## Technisch
+- `src/components/admin/AdminLayout.tsx`: TabsList van `grid-cols-8` → `grid-cols-5`, twee nieuwe wrapper-componenten (`FinancialTab`, `SupportTab`) die intern shadcn `Tabs` gebruiken voor de sub-tabs. Iconen: `Wallet` voor Financieel, `LifeBuoy` voor Support.
+- `src/components/admin/tabs/StripeMonitoringTab.tsx`: import + render van `StripeTestPanel` verwijderen. Rest van het bestand (monitoring-statistieken) blijft.
+- Geen wijzigingen aan `DashboardTab`, `CompaniesTab`, `MonitoringTab`, `ProactiveHelpTab`, `VoiceOfCustomerTab`, `InvoicesTab`, `AdminHelpTab`, of edge functions.
+- Geen database- of routewijzigingen.
+
+## Niet in scope
+- TestimonialsTab (zit nu al niet in de TabsList, blijft zo).
+- Pricing Sync panel in Monitoring blijft staan.
+- Geen herontwerp van individuele tab-content.
