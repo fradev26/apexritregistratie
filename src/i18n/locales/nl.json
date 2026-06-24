@@ -1707,8 +1707,10 @@
       "contactPhone": "Telefoonnummer",
       "checklistName": "Bedrijfsnaam ingevuld",
       "checklistKbo": "KBO nummer ingevuld",
+      "checklistVat": "BTW nummer ingevuld",
       "checklistExploitatie": "Exploitatievergunning nummer ingevuld",
       "goToApi": "Ga naar API Koppelen",
+      "goToBilling": "Ga naar facturatieadres",
       "status": {
         "active": "Actief",
         "pending_validation": "In behandeling",
