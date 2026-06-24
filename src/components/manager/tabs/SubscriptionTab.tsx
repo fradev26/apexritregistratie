@@ -728,9 +728,7 @@ export function SubscriptionTab({
         <StripeInvoicesList companyId={companyId} />
       )}
 
-          </CardContent>
-        </Card>
-      )}
+
 
       <BillingDetailsDialog
         open={billingDialogOpen}
