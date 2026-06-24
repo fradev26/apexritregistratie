@@ -338,7 +338,17 @@ export function InvoicesTab() {
                         {new Date(inv.created_at).toLocaleDateString('nl-BE')}
                       </TableCell>
                       <TableCell>
-                        <Badge className={STATUS_BADGE[inv.status]}>{STATUS_LABEL[inv.status]}</Badge>
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <Badge className={STATUS_BADGE[inv.status]}>{STATUS_LABEL[inv.status]}</Badge>
+                          {inv.peppol_status === 'sent' && (
+                            <Badge variant="outline" className="border-emerald-500 text-emerald-700">Peppol ✓</Badge>
+                          )}
+                          {inv.peppol_status && inv.peppol_status !== 'sent' && (
+                            <Badge variant="outline" className="border-amber-500 text-amber-700">
+                              Peppol: {inv.peppol_status}
+                            </Badge>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
