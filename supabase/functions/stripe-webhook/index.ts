@@ -301,8 +301,30 @@ serve(async (req) => {
         break;
       }
       case "customer.subscription.trial_will_end": {
-        // Mail-trigger (optioneel) — laat staan voor latere implementatie
-        log("trial_will_end", { subId: (event.data.object as Stripe.Subscription).id });
+        const sub = event.data.object as Stripe.Subscription;
+        const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        const companyId = await findCompanyByCustomer(customerId);
+        if (companyId) {
+          const { data: company } = await admin
+            .from("companies")
+            .select("billing_email, company_name")
+            .eq("id", companyId)
+            .maybeSingle();
+          const recipient = (company?.billing_email as string | undefined) ?? null;
+          if (recipient && sub.trial_end) {
+            await admin.functions.invoke("send-transactional-email", {
+              body: {
+                templateName: "trial-ending-soon",
+                recipientEmail: recipient,
+                idempotencyKey: `trial-ending-${sub.id}`,
+                templateData: {
+                  companyName: company?.company_name ?? "",
+                  trialEndsAt: new Date(sub.trial_end * 1000).toLocaleDateString("nl-BE"),
+                },
+              },
+            });
+          }
+        }
         break;
       }
       case "invoice.finalized":
