@@ -60,9 +60,9 @@
     "somethingWentWrong": "Une erreur est survenue"
   },
   "freeTrial": {
-    "badge": "Essai gratuit de 7 jours via Stripe",
+    "badge": "Essai gratuit de 7 jours",
     "title": "Démarrez gratuitement avec APEX Tracker",
-    "subtitle": "Démarrez aujourd'hui un essai gratuit de 7 jours via Stripe. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment."
+    "subtitle": "Démarrez aujourd'hui un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment."
   },
   "nav": {
     "home": "Accueil",
@@ -185,12 +185,12 @@
     "seoHeadline": "La plateforme Chiron complète",
     "seoHeadlineSub": "pour les entreprises de taxi belges",
     "subtext": "Enregistrement des trajets en temps réel vers le portail Chiron flamand, dispatching pour votre flotte, facturation Peppol automatique et application chauffeur hors ligne — le tout dans un seul système prêt pour l'audit.",
-    "seoSubtext": "Enregistrement Chiron temps réel, dispatching, facturation Peppol via Stripe et application chauffeur hors ligne. Un seul système prêt pour l'audit pour les entreprises de taxi belges.",
+    "seoSubtext": "Enregistrement Chiron temps réel, dispatching, facturation Peppol et application chauffeur hors ligne. Un seul système prêt pour l'audit pour les entreprises de taxi belges.",
     "ctaPrimary": "Commencez gratuitement — payez une fois en service",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Chaque trajet envoyé automatiquement à Chiron",
-      "peppol": "Facturation Peppol via Stripe",
+      "peppol": "Facturation Peppol",
       "offline": "Fonctionne hors ligne, synchronisation automatique",
       "audit": "Journal d'audit par trajet — prêt pour le contrôle"
     },
@@ -448,7 +448,7 @@
         "description": "Affectez les trajets, gérez un fichier client et voyez chaque trajet en direct sur le tableau de bord manager."
       },
       {
-        "title": "Facturation Peppol via Stripe",
+        "title": "Facturation Peppol",
         "description": "Données de facturation (numéro de TVA requis) à la souscription, automatiquement synchronisées avec Stripe."
       },
       {
@@ -481,7 +481,7 @@
       "mandatory": "Données de facturation avant le paiement",
       "vat": "Validation TVA par pays (BE / NL / FR / LU…)",
       "peppolId": "ID Peppol (0208:<KBO>) envoyé automatiquement",
-      "stripeInvoices": "Factures via Stripe — conformes à l'e-invoicing 2026"
+      "stripeInvoices": "Factures — conformes à l'e-invoicing 2026"
     }
   },
   "auditLog": {
@@ -646,7 +646,7 @@
       },
       {
         "question": "Puis-je essayer APEX Tracker gratuitement ?",
-        "answer": "Oui ! Vous démarrez avec un essai gratuit de 7 jours via Stripe. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment, sans frais."
+        "answer": "Oui ! Vous démarrez avec un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment, sans frais."
       },
       {
         "question": "APEX Tracker fonctionne-t-il hors ligne ?",
@@ -1847,7 +1847,7 @@
       "internalDescription": "Ceci est un compte d'entreprise interne avec accès illimité. Aucune facturation requise.",
       "refreshStatus": "Actualiser le statut",
       "subscriptionActive": "Abonnement Actif",
-      "activeDescription": "Votre abonnement est actif et sera automatiquement facturé via Stripe.",
+      "activeDescription": "Votre abonnement est actif et sera automatiquement facturé.",
       "trialActive": "Essai gratuit de 7 jours",
       "trialInfo": "Vous utilisez APEX Tracker gratuitement pendant l'essai de 7 jours. Au jour 8, votre abonnement démarre automatiquement via le moyen de paiement Stripe enregistré.",
       "trialEnds": "Essai termine le {{date}}",
@@ -1977,7 +1977,7 @@
     },
     "billingDetails": {
       "title": "Coordonnées de facturation",
-      "description": "Requis pour la facturation automatique via Stripe.",
+      "description": "Requis pour la facturation automatique.",
       "requiredBanner": "Les coordonnées de facturation sont requises afin que nous puissions générer automatiquement votre première facture dès la mise en service de votre connexion Chiron.",
       "companyName": "Nom de l'entreprise",
       "vatNumber": "Numéro de TVA",
@@ -2346,7 +2346,7 @@
       "contact": "Contactez-Nous",
       "title": "Prêt à commencer ?",
       "subtitle": "En moins de 5 minutes, votre entreprise est connectée à Chiron. Gratuit jusqu'à votre mise en production — aucune carte requise.",
-      "trial": "Essai gratuit de 7 jours via Stripe • Annulable à tout moment"
+      "trial": "Essai gratuit de 7 jours • Annulable à tout moment"
     },
     "problem": {
       "title": "Pourquoi la connexion manuelle est problématique",

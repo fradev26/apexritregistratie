@@ -60,9 +60,9 @@
     "somethingWentWrong": "Er ging iets mis"
   },
   "freeTrial": {
-    "badge": "7 dagen gratis proberen via Stripe",
+    "badge": "7 dagen gratis proberen",
     "title": "Start gratis met APEX Tracker",
-    "subtitle": "Start direct met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
+    "subtitle": "Start direct met een 7-daagse gratis trial. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
   },
   "nav": {
     "home": "Home",
@@ -185,12 +185,12 @@
     "seoHeadline": "Het complete Chiron-platform",
     "seoHeadlineSub": "voor Belgische taxibedrijven",
     "subtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, automatische Peppol-facturatie en een offline chauffeur-app — alles in één audit-proof systeem.",
-    "seoSubtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, Peppol-conforme facturatie via Stripe en een offline chauffeur-app. Eén audit-proof systeem voor Belgische taxibedrijven.",
+    "seoSubtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, Peppol-conforme facturatie en een offline chauffeur-app. Eén audit-proof systeem voor Belgische taxibedrijven.",
     "ctaPrimary": "Start gratis — betaal pas zodra u live gaat",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Elke rit automatisch naar Chiron",
-      "peppol": "Peppol-facturatie via Stripe",
+      "peppol": "Peppol-facturatie",
       "offline": "Werkt offline, synct automatisch",
       "audit": "Audit log per rit — inspectie-klaar"
     },
@@ -305,7 +305,7 @@
       "complex": "Complex",
       "simple": "Online-toggle + ritlijst",
       "noBilling": "Niet ondersteund",
-      "peppolNative": "Peppol via Stripe (native)"
+      "peppolNative": "Peppol (native)"
     },
     "note": "* Vergelijking met gangbare alternatieven in de Vlaamse markt"
   },
@@ -448,7 +448,7 @@
         "description": "Wijs ritten toe, beheer een klantenbestand en zie elke rit live op het manager-dashboard."
       },
       {
-        "title": "Peppol-facturatie via Stripe",
+        "title": "Peppol-facturatie",
         "description": "Facturatiegegevens (BTW-nummer vereist) bij abonnement, automatisch gesynchroniseerd met Stripe."
       },
       {
@@ -481,7 +481,7 @@
       "mandatory": "Facturatiegegevens vóór checkout",
       "vat": "BTW-validatie per land (BE / NL / FR / LU…)",
       "peppolId": "Peppol-ID (0208:<KBO>) automatisch meegestuurd",
-      "stripeInvoices": "Facturen via Stripe — conform e-invoicing 2026"
+      "stripeInvoices": "Facturen — conform e-invoicing 2026"
     }
   },
   "auditLog": {
@@ -646,7 +646,7 @@
       },
       {
         "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Ja! U start met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment, zonder kosten."
+        "answer": "Ja! U start met een 7-daagse gratis trial. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment, zonder kosten."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
@@ -803,7 +803,7 @@
     },
     "cta": {
       "title": "Klaar om te starten?",
-      "description": "Registreer vandaag en krijg toegang tot beide applicaties. 7-daagse gratis trial via Stripe — opzegbaar op elk moment.",
+      "description": "Registreer vandaag en krijg toegang tot beide applicaties. 7-daagse gratis trial — opzegbaar op elk moment.",
       "button": "Start Nu Gratis"
     },
     "phonePlaceholder": {
@@ -1847,12 +1847,12 @@
       "internalDescription": "Dit is een intern bedrijfsaccount met onbeperkte toegang. Geen facturatie vereist.",
       "refreshStatus": "Status vernieuwen",
       "subscriptionActive": "Abonnement Actief",
-      "activeDescription": "Uw abonnement is actief en wordt automatisch gefactureerd via Stripe.",
+      "activeDescription": "Uw abonnement is actief en wordt automatisch gefactureerd.",
       "trialActive": "7-daagse gratis trial",
       "trialInfo": "U gebruikt APEX Tracker volledig gratis tijdens de 7-daagse proefperiode. Op dag 8 start uw abonnement automatisch via de geregistreerde Stripe-betaalmethode.",
       "trialEnds": "Trial eindigt op {{date}}",
       "trialDaysRemaining": "{{count}} dag(en) over in uw trial",
-      "trialAutoConvert": "Op dag 8 wordt automatisch afgeschreven via Stripe. Opzeggen kan op elk moment.",
+      "trialAutoConvert": "Op dag 8 wordt automatisch afgeschreven. Opzeggen kan op elk moment.",
       "vehicles": "Voertuigen",
       "plan": "Plan",
       "nextBilling": "Volgende facturatie",
@@ -2067,7 +2067,7 @@
     },
     "billingDetails": {
       "title": "Facturatiegegevens",
-      "description": "Vereist voor automatische facturatie via Stripe.",
+      "description": "Vereist voor automatische facturatie.",
       "requiredBanner": "Facturatiegegevens zijn vereist zodat we uw eerste factuur automatisch kunnen aanmaken zodra uw Chiron-koppeling live gaat.",
       "companyName": "Bedrijfsnaam",
       "vatNumber": "BTW-nummer",
@@ -2241,7 +2241,7 @@
     "chiron": "Chiron real-time",
     "chironDesc": "Gecertificeerde integratie met de Vlaamse Chiron API",
     "peppol": "Peppol-ready",
-    "peppolDesc": "Conform Belgische e-invoicing 2026 via Stripe",
+    "peppolDesc": "Conform Belgische e-invoicing 2026",
     "audit": "Audit log",
     "auditDesc": "Onveranderlijke logging van elke Chiron-call"
   },
@@ -2435,8 +2435,8 @@
       "learnMore": "Meer over Wetgeving",
       "contact": "Neem Contact Op",
       "title": "Klaar om te starten?",
-      "subtitle": "In minder dan 5 minuten is je bedrijf gekoppeld aan Chiron. 7 dagen gratis proberen via Stripe — opzegbaar op elk moment.",
-      "trial": "7 dagen gratis proberen via Stripe • Opzegbaar op elk moment"
+      "subtitle": "In minder dan 5 minuten is je bedrijf gekoppeld aan Chiron. 7 dagen gratis proberen — opzegbaar op elk moment.",
+      "trial": "7 dagen gratis proberen • Opzegbaar op elk moment"
     },
     "problem": {
       "title": "Waarom handmatig koppelen problematisch is",
@@ -2642,7 +2642,7 @@
     },
     "cta": {
       "title": "Klaar om Over te Stappen naar Digitaal?",
-      "subtitle": "Start vandaag nog met APEX Tracker. 7 dagen gratis proberen via Stripe — opzegbaar op elk moment.",
+      "subtitle": "Start vandaag nog met APEX Tracker. 7 dagen gratis proberen — opzegbaar op elk moment.",
       "startFree": "Gratis starten",
       "contactUs": "Contact opnemen"
     },
@@ -2713,7 +2713,7 @@
     },
     "cta": {
       "title": "Klaar om te starten met automatische Chiron registratie?",
-      "subtitle": "Probeer APEX Tracker 7 dagen gratis via Stripe. Eerste afschrijving op dag 8. Opzegbaar op elk moment.",
+      "subtitle": "Probeer APEX Tracker 7 dagen gratis. Eerste afschrijving op dag 8. Opzegbaar op elk moment.",
       "sectionTitle": "Klaar om te starten?",
       "sectionSubtitle": "Ontdek hoe APEX Tracker uw ritregistratie automatiseert en u compliance-vrij maakt.",
       "startFree": "Gratis starten",
