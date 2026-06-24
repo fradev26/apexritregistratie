@@ -1,9 +1,15 @@
 import { Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useBillingProvider } from "@/hooks/useBillingProvider";
 
 const WhyApexSection = () => {
   const { t } = useTranslation();
+  const { provider } = useBillingProvider();
+  const peppolApex =
+    provider === 'billit'
+      ? t('whyApex.comparison.peppolBillit', 'Peppol via Billit (native)')
+      : t('whyApex.comparison.peppolStripe', 'Conforme e-facturatie (native)');
 
   const comparisonItems = [
     {
@@ -21,7 +27,7 @@ const WhyApexSection = () => {
     {
       feature: t('whyApex.features.billing'),
       others: t('whyApex.comparison.noBilling'),
-      apex: t('whyApex.comparison.peppolNative'),
+      apex: peppolApex,
       apexBetter: true
     },
     {

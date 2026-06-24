@@ -1,8 +1,14 @@
 import { Shield, Lock, Server, CheckCircle, FileText, Receipt } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useBillingProvider } from "@/hooks/useBillingProvider";
 
 const TrustBadgesBar = () => {
   const { t } = useTranslation();
+  const { provider } = useBillingProvider();
+  const peppolDesc =
+    provider === 'billit'
+      ? t('trustBadges.peppolDescBillit', 'Conform Belgische e-invoicing 2026 via Billit-Peppol')
+      : t('trustBadges.peppolDescStripe', 'Conform Belgische e-invoicing 2026');
 
   const badges = [
     {
@@ -18,7 +24,7 @@ const TrustBadgesBar = () => {
     {
       icon: <Receipt className="w-4 h-4 text-primary" />,
       text: t('trustBadges.peppol'),
-      description: t('trustBadges.peppolDesc')
+      description: peppolDesc
     },
     {
       icon: <FileText className="w-4 h-4 text-primary" />,
