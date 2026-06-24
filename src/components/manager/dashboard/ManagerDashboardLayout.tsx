@@ -28,6 +28,7 @@ import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatieBanner';
 import { NpsPromptBanner } from '@/components/feedback/NpsPromptBanner';
 import { OnboardingActivationBanner } from './OnboardingActivationBanner';
+import { SepaMandateBanner } from './SepaMandateBanner';
 import { ActivationSuccessModal } from './ActivationSuccessModal';
 import { LifecycleHealthBanners } from './LifecycleHealthBanners';
 import { LifecycleStatusBadge } from './LifecycleStatusBadge';
