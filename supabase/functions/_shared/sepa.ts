@@ -14,6 +14,7 @@ export interface ActiveSepaMandate {
   iban: string;
   account_holder_name: string;
   status: string;
+  signed_at: string | null;
 }
 
 export class SepaMandateMissingError extends Error {
