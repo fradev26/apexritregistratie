@@ -426,7 +426,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               companyId={companyId} 
               hasSelectedPlan={hasSelectedPlan}
               onStepComplete={refreshProgress}
-              onNextStep={() => navigateToNextTab('fleet')}
+              onNextStep={handleFinishOnboarding}
               showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'fleet')}
               onRefreshProgress={refreshProgress}
