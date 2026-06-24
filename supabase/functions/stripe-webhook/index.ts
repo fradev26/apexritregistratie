@@ -37,7 +37,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
   // Prefer metadata.company_id (used by test simulator + future-proof)
   const metaCompanyId = (invoice.metadata?.company_id as string | undefined) ?? null;
   const companyId = metaCompanyId
-    ?? (customerId ? await findCompanyByCustomer(customerId) : null);
+    ?? (customerId ? await findCompanyByCustomer(admin, customerId) : null);
   if (!companyId) {
     log("invoice_no_company", { invoiceId: invoice.id, customerId });
     return;
@@ -244,7 +244,7 @@ serve(async (req) => {
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-        const companyId = await findCompanyByCustomer(customerId);
+        const companyId = await findCompanyByCustomer(admin, customerId);
         if (companyId) {
           await admin
             .from("companies")
@@ -260,7 +260,7 @@ serve(async (req) => {
       case "customer.subscription.trial_will_end": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-        const companyId = await findCompanyByCustomer(customerId);
+        const companyId = await findCompanyByCustomer(admin, customerId);
         if (companyId) {
           const { data: company } = await admin
             .from("companies")
