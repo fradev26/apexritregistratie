@@ -73,6 +73,8 @@ export interface MergedBillingView {
   city: string | null;
   country: string;
   peppol_id: string | null;
+  peppol_scheme_id: string | null;
+  peppol_endpoint_id: string | null;
   stripe_customer_id: string | null;
   synced_to_stripe_at: string | null;
   has_company_override: boolean;
