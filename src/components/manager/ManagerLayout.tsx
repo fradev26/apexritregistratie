@@ -291,7 +291,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
 
   // Routing: onboarding wizard → API gate → dashboard
   // Internal companies skip the API gate entirely.
-  const isApiComplete = isTabComplete('api');
+  const isApiComplete = apiComplete;
   if (onboardingCompletedAt && !isDevMode) {
     if (!isApiComplete && !isInternal) {
       return (
