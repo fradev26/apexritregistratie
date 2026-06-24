@@ -97,6 +97,7 @@ function initNetworkErrorLogging() {
         // Skip expected user-caused errors that are not system issues
         const isAuthEndpoint = pathSegment.startsWith('/auth/v1/token') || pathSegment.startsWith('/auth/v1/signup');
         const isSessionCheckEndpoint = pathSegment.startsWith('/auth/v1/user') || pathSegment.startsWith('/auth/v1/logout');
+        const isStripeTestAuthFailure = pathSegment.startsWith('/functions/v1/stripe-test-scenario') && (response.status === 401 || response.status === 403);
         const isValidationFunction = pathSegment.includes('validate-api-credentials');
 
         if (response.status === 400 && (isAuthEndpoint || isValidationFunction)) {
@@ -106,6 +107,9 @@ function initNetworkErrorLogging() {
           return response;
         }
         if ((response.status === 401 || response.status === 403) && isSessionCheckEndpoint) {
+          return response;
+        }
+        if (isStripeTestAuthFailure) {
           return response;
         }
 
