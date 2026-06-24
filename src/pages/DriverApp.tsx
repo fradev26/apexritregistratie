@@ -88,7 +88,7 @@ const DriverContent = () => {
       // Check if company has active API credentials (robust query for multiple records)
       console.log('[DriverApp] Checking API credentials for company:', companyId);
       const { data: apiCredentials, error: apiError } = await supabase
-        .from('company_api_credentials')
+        .from('company_api_credentials_safe')
         .select('id, is_active, environment, test_phase_completed_at')
         .eq('company_id', companyId)
         .eq('provider', 'chiron')

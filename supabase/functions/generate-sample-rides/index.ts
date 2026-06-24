@@ -39,6 +39,28 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // ============= AUTH GUARD =============
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+    const token = authHeader.replace("Bearer ", "");
+    const { data: userData } = await supabase.auth.getUser(token);
+    const userId = userData?.user?.id;
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { companyId } = await req.json();
     if (!companyId) {
       return new Response(JSON.stringify({ error: "companyId is required" }), {
@@ -47,10 +69,22 @@ Deno.serve(async (req) => {
       });
     }
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    // Verify caller is manager of this company or platform_admin
+    const { data: roleRows } = await supabase
+      .from("user_roles")
+      .select("role, company_id")
+      .eq("user_id", userId);
+    const allowed = (roleRows ?? []).some(
+      (r: { role: string; company_id: string | null }) =>
+        r.role === "platform_admin" ||
+        (r.role === "company_manager" && r.company_id === companyId)
     );
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Check if real (non-test) completed rides already exist
     const { data: existingRides } = await supabase

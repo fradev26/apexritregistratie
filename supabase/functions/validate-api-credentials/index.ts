@@ -36,6 +36,28 @@ serve(async (req) => {
   }
 
   try {
+    // ============= AUTH GUARD =============
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const token = authHeader.replace('Bearer ', '');
+    const { data: userData } = await supabase.auth.getUser(token);
+    if (!userData?.user) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Invalid token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const userId = userData.user.id;
+
     const rawBody = await req.json();
 
     // Validate input using Zod schema
@@ -68,10 +90,23 @@ serve(async (req) => {
       jwtPrivateKey: directJwtPrivateKey,
     } = validationResult.data;
 
-    // Create Supabase client with service role
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    // Verify caller is manager of this company or platform_admin
+    const { data: roleRows } = await supabase
+      .from('user_roles')
+      .select('role, company_id')
+      .eq('user_id', userId);
+    const allowed = (roleRows ?? []).some(
+      (r: { role: string; company_id: string | null }) =>
+        r.role === 'platform_admin' ||
+        (r.role === 'company_manager' && r.company_id === companyId)
+    );
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Forbidden: not a manager of this company' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
 
     // If direct credentials are provided, validate them directly (for testing new credentials)

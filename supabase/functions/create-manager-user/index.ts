@@ -55,8 +55,36 @@ serve(async (req: Request): Promise<Response> => {
 
     // Check if this is a full registration (no companyId) or legacy call (with companyId)
     if (body.companyId) {
-      // Legacy mode: company already exists
+      // Legacy mode: company already exists — REQUIRE platform_admin
       console.log("📋 Legacy mode: using existing company ID");
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) {
+        return new Response(
+          JSON.stringify({ error: "Unauthorized" }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const token = authHeader.replace("Bearer ", "");
+      const { data: userData } = await supabaseAdmin.auth.getUser(token);
+      if (!userData?.user) {
+        return new Response(
+          JSON.stringify({ error: "Unauthorized" }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const { data: adminRow } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userData.user.id)
+        .eq("role", "platform_admin")
+        .maybeSingle();
+      if (!adminRow) {
+        return new Response(
+          JSON.stringify({ error: "Forbidden: legacy attach mode requires platform_admin" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       const validationResult = legacySchema.safeParse(body);
       if (!validationResult.success) {
         const errors = validationResult.error.errors.map(e => e.message).join(", ");
@@ -70,6 +98,14 @@ serve(async (req: Request): Promise<Response> => {
       contactName = validationResult.data.contactName;
       companyName = validationResult.data.companyName;
     } else {
+      // Full registration mode: PUBLIC — apply DB-level rate limit
+      const { data: rateOk } = await supabaseAdmin.rpc('check_registration_rate_limit');
+      if (rateOk === false) {
+        return new Response(
+          JSON.stringify({ error: "Te veel registraties op korte tijd. Probeer later opnieuw." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
       // Full registration mode: create company first
       console.log("🏢 Full registration mode: creating company atomically");
       const validationResult = fullRegistrationSchema.safeParse(body);

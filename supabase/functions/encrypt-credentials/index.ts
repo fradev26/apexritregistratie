@@ -87,6 +87,33 @@ serve(async (req) => {
 
     const input = validationResult.data;
 
+    // ============= COMPANY-LEVEL AUTHORIZATION =============
+    // The caller must be platform_admin OR a company_manager of the target company.
+    // Otherwise any authenticated user could deactivate/overwrite another company's credentials.
+    const callerUserId = claimsData.claims.sub as string | undefined;
+    if (!callerUserId) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: roleRows } = await adminClient
+      .from('user_roles')
+      .select('role, company_id')
+      .eq('user_id', callerUserId);
+    const isAdmin = (roleRows ?? []).some((r: { role: string }) => r.role === 'platform_admin');
+    const isManagerOfCompany = (roleRows ?? []).some(
+      (r: { role: string; company_id: string | null }) =>
+        r.role === 'company_manager' && r.company_id === input.companyId,
+    );
+    if (!isAdmin && !isManagerOfCompany) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: not a manager of this company' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Encrypt sensitive fields only if not already encrypted
     let encryptedClientSecret = input.clientSecret;
     let encryptedApiKey = input.apiKey;
