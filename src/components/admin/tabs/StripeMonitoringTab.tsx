@@ -129,6 +129,51 @@ export function StripeMonitoringTab() {
         <InvoiceTable rows={peppolPending} companyMap={companyMap} fmtAmount={fmtAmount} />
       </Section>
 
+      <Section
+        title="Billit verzending geblokkeerd of mislukt"
+        description="Facturen die niet (volledig) naar Billit/Peppol verstuurd zijn. Klik 'Opnieuw versturen' nadat ontbrekende gegevens zijn aangevuld."
+      >
+        {billitBlocked.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Geen geblokkeerde Billit-verzendingen.</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Bedrijf</TableHead>
+                <TableHead>Factuur</TableHead>
+                <TableHead>Billit status</TableHead>
+                <TableHead>Pogingen</TableHead>
+                <TableHead>Laatste fout</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {billitBlocked.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell>{companyMap[r.company_id] ?? r.company_id}</TableCell>
+                  <TableCell className="font-mono text-xs">{r.invoice_number ?? r.stripe_invoice_id ?? '—'}</TableCell>
+                  <TableCell><Badge variant="destructive">{r.billit_status}</Badge></TableCell>
+                  <TableCell>{r.billit_attempts ?? 0}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground max-w-[280px] truncate" title={r.billit_last_error ?? ''}>{r.billit_last_error ?? '—'}</TableCell>
+                  <TableCell>
+                    {r.stripe_invoice_id && (
+                      <button
+                        className="text-xs underline disabled:opacity-50"
+                        disabled={retrying === r.stripe_invoice_id}
+                        onClick={() => handleRetry(r.stripe_invoice_id!)}
+                      >
+                        {retrying === r.stripe_invoice_id ? 'Bezig…' : 'Opnieuw versturen'}
+                      </button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Section>
+
+
       <Section title="Bedrijven met betaalprobleem" description="payment_status = past_due of failed — Chiron-koppeling wordt geblokkeerd voor nieuwe ritten.">
         {overdueCompanies.length === 0 ? (
           <p className="text-sm text-muted-foreground">Geen bedrijven met betaalproblemen.</p>
