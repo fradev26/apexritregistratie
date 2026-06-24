@@ -119,11 +119,11 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
     return <div className="text-center py-8 text-destructive">{t('manager.company.notFound')}</div>;
   }
 
-  // Checklist for onboarding card — EV vergunningsnr is optioneel tijdens onboarding
+  // Checklist for onboarding card — MUST HAVE for valid B2B invoice (EU): name + KBO + VAT
   const hasName = !!company.name;
   const hasKbo = !!company.kbo_number;
-  const hasExploitatievergunning = !!company.exploitatievergunning_nummer;
-  const isStepComplete = hasName && hasKbo;
+  const hasVat = !!company.btw_number;
+  const isStepComplete = hasName && hasKbo && hasVat;
 
   return (
     <div className="space-y-6">
@@ -131,16 +131,17 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
       {showOnboardingCard && step && (
         <OnboardingStepCard
           stepNumber={step.id}
-          totalSteps={6}
+          totalSteps={4}
           title={step.title}
           description={step.description}
           checklist={[
             { label: t('manager.company.checklistName'), isComplete: hasName },
             { label: t('manager.company.checklistKbo'), isComplete: hasKbo },
+            { label: t('manager.company.checklistVat'), isComplete: hasVat },
           ]}
           isComplete={isStepComplete}
           onNextStep={onNextStep}
-          nextStepLabel={t('manager.company.goToApi')}
+          nextStepLabel={t('manager.company.goToBilling')}
         />
       )}
 

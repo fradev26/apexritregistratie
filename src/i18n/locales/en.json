@@ -1231,8 +1231,8 @@
           "description": "Connect your Chiron credentials for Flemish trip registration."
         },
         "billing": {
-          "title": "Activate direct debit",
-          "description": "Authorize SEPA direct debit so invoices are paid automatically"
+          "title": "Billing address",
+          "description": "Enter your billing address and email for B2B invoices (incl. SEPA choice)."
         }
       }
     },
@@ -1707,8 +1707,10 @@
       "contactPhone": "Phone Number",
       "checklistName": "Company name filled in",
       "checklistKbo": "KBO number filled in",
+      "checklistVat": "VAT number filled in",
       "checklistExploitatie": "Operating license number filled in",
       "goToApi": "Go to API Connection",
+      "goToBilling": "Go to billing address",
       "status": {
         "active": "Active",
         "pending_validation": "Pending Validation",
@@ -1716,6 +1718,40 @@
         "draft": "Draft",
         "expired": "Expired",
         "rejected": "Rejected"
+      }
+    },
+    "billingAddress": {
+      "title": "Billing address",
+      "intro": "Legal minimum for a valid EU B2B invoice. Other details can be added later in settings.",
+      "streetLabel": "Street and number",
+      "streetPlaceholder": "Main Street 1",
+      "streetWhy": "Required on every outgoing invoice.",
+      "postalLabel": "Postal code",
+      "postalRequired": "Postal code is required",
+      "cityLabel": "City",
+      "cityPlaceholder": "Brussels",
+      "countryLabel": "Country",
+      "countryWhy": "Determines the VAT regime (domestic / intra-EU).",
+      "emailLabel": "Billing email",
+      "emailWhy": "We send your Peppol/PDF invoice here via Billit.",
+      "saved": "Billing address saved",
+      "saveError": "Save failed",
+      "checklistAddress": "Address filled in",
+      "checklistEmail": "Billing email filled in",
+      "goToSubscription": "Go to subscription",
+      "paymentMethodTitle": "Payment method",
+      "paymentMethodIntro": "How do you want to pay your invoices?",
+      "paymentManualLabel": "Manual bank transfer",
+      "paymentManualDesc": "You receive an invoice by email and pay by transfer.",
+      "paymentSepaLabel": "Automatic SEPA direct debit",
+      "paymentSepaDesc": "Invoices are debited automatically (activate mandate below).",
+      "paymentModeSaved": "Payment method updated",
+      "paymentModeSaveError": "Failed to update payment method",
+      "errors": {
+        "addressRequired": "Address is required",
+        "postalRequired": "Postal code is required",
+        "cityRequired": "City is required",
+        "emailInvalid": "Invalid email address"
       }
     },
     "settings": {

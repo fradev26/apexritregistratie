@@ -1,104 +1,120 @@
 
-## Doel
+# APEX Onboarding Flow — Minimalistisch ontwerp
 
-Het SEPA-mandaatnummer (mandate reference) wordt **de enige bron van waarheid** in heel APEX: één canonieke `mandate_reference` per klant, configureerbaar via instellingen (bv. prefix `FRADES-2026`), nooit overschreven, en verplicht gevalideerd vóór elke externe SEPA-call (Billit, etc.).
+## Stap 1 — Vereiste factuurvelden (analyse)
 
-## Huidige situatie (kort)
+### A. MUST HAVE — geldige B2B factuur (EU)
+Wettelijk minimum volgens EU BTW-richtlijn 2006/112/EC + Belgische facturatieregels:
 
-- `sepa_mandates.mandate_reference` is `UNIQUE NOT NULL`, één actief mandaat per `company_id` (partial unique index).
-- `create-sepa-mandate` genereert `APEX-<uuid8>-<timestamp>` — onleesbaar, niet brand-specifiek, niet door manager te beheren.
-- `buildBillitOrderManual` zet `MandateReference: mandate.mandate_reference` (oké), maar valideert niet of het non-empty is.
-- `send-manual-invoice-to-billit` heeft al een gate, maar de foutboodschap is `SEPA-mandaat ontbreekt` (niet de gevraagde uniforme melding).
+| Veld | Reden |
+|---|---|
+| `company_name` | Wettelijke naam koper — verplicht op factuur |
+| `vat_number` (BTW) | Vereist voor B2B intracommunautair + reverse charge; bepaalt of factuur met/zonder BTW |
+| `address_line1` | Adres koper — verplicht factuurelement |
+| `postal_code` | Onderdeel adres + bepaalt belastingjurisdictie |
+| `city` | Onderdeel adres |
+| `country` (ISO-2) | Bepaalt BTW-regime (binnenland / intra-EU / export) |
+| `billing_email` | Bezorgkanaal e-factuur (Billit verstuurt PDF/UBL hier) |
 
-## Wijzigingen
+### B. MUST HAVE — SEPA domiciliëring (alleen bij keuze)
+Volgens SEPA Core Direct Debit Rulebook:
 
-### 1. Database (migratie)
+| Veld | Reden |
+|---|---|
+| `iban` | Verplicht — rekening die gedebiteerd wordt |
+| `account_holder_name` | Verplicht — naam debtor op mandaat |
+| `mandate_reference` | Uniek mandaatID — auto-gegenereerd via `FRADES-2026-NNNNNN`, geen user input |
+| (impliciet) mandaat-acceptatie | Checkbox + datum — juridische basis SEPA-incasso |
 
-**`companies` uitbreiden** met door de manager te configureren prefix + monotone teller:
-- `sepa_mandate_ref_prefix TEXT` — gevalideerd via CHECK: `^[A-Z0-9]([A-Z0-9-]{0,26})$` (max 27 chars zodat `-NNNNNN` = 7 extra past binnen de SEPA-limiet van 35).
-- `sepa_mandate_ref_counter INTEGER NOT NULL DEFAULT 0`.
+> BIC is sinds SEPA 2016 niet meer verplicht binnen EU → niet vragen.
 
-**Nieuwe function** `public.generate_sepa_mandate_reference(p_company_id uuid) RETURNS text`:
-- `SECURITY DEFINER`, `search_path=public`.
-- `SELECT ... FOR UPDATE` op `companies`; faalt met `prefix_not_configured` als prefix leeg.
-- Increment counter, formatteer als `PREFIX-NNNNNN` (6 cijfers, zero-padded).
-- Re-valideer max 35 chars + `^[A-Z0-9-]+$` voor we teruggeven.
-- Wordt door edge functions met service-role aangeroepen — geen client toegang nodig.
+### C. MUST HAVE — Billit integratie
+Billit vereist bovenop A:
+- `company_name`, `vat_number`, `address_line1`, `postal_code`, `city`, `country`, `billing_email` — dekt zich al met A. Geen extra velden.
+- Peppol-routering: Billit valt automatisch terug op BTW-nummer als endpoint → géén `peppol_id` nodig in onboarding.
 
-**Trigger** `trg_sepa_mandate_reference_immutable` op `sepa_mandates`:
-- BEFORE UPDATE: als `OLD.mandate_reference IS NOT NULL AND NEW.mandate_reference <> OLD.mandate_reference` → `RAISE EXCEPTION 'mandate_reference is immutable'`.
-- Garandeert dat geen enkele code het nummer kan overschrijven.
+### D. SHOULD HAVE (NIET in onboarding — later via instellingen)
+`address_line2`, `contact_name`, `contact_phone`, `peppol_id`, `peppol_scheme_id`, `exploitatievergunning_nummer`, custom factuurreferentie, alternatief facturatie-emailadres.
 
-GRANT: `GRANT SELECT, UPDATE (sepa_mandate_ref_prefix) ON public.companies TO authenticated` (alleen prefix mag een manager wijzigen; counter blijft service-role only). Actuele update-policies op `companies` regelen dat dit alleen voor eigen company kan.
+---
 
-### 2. Shared helper `supabase/functions/_shared/sepa.ts` (nieuw)
+## Stap 2 — Compacte onboarding flow
 
-```ts
-export const SEPA_MISSING_CODE = 'SEPA_MANDATE_MISSING_OR_NOT_SYNCED';
-
-export async function requireActiveMandate(admin, companyId): Promise<{
-  id, mandate_reference, billit_mandate_id, iban, account_holder_name, status
-}> { ... throw new SepaMandateMissingError() ... }
+```text
+┌─────────────────────────────────────────────────────────────┐
+│  Registratie (auth)  →  4 onboarding-stappen  →  API-gate   │
+│                                                  → Dashboard │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-- Eén plek voor: lookup actief mandaat → null/inactief/missing ref → uniforme error.
-- Validatie: `mandate_reference` non-empty, `length <= 35`, regex `/^[A-Z0-9-]+$/`. Anders → zelfde error met `reason: 'invalid_reference'` in logs.
-- Helper `generateMandateReference(admin, companyId)` wrapt de RPC en zorgt voor één retry bij unique-violation race.
+### Stap 1/4 — Bedrijf (identiteit)
+**Velden:** `company_name`, `kbo_number`, `vat_number`
+- `company_name` — wettelijke naam op factuur
+- `kbo_number` — wettelijke identificatie BE-onderneming + Chiron-vereiste
+- `vat_number` — bepaalt BTW-regime op uitgaande facturen (kan auto-afgeleid uit KBO via `BE` + 10 digits)
 
-### 3. Edge function `create-sepa-mandate`
+### Stap 2/4 — Facturatieadres
+**Velden:** `address_line1`, `postal_code`, `city`, `country` (default BE), `billing_email`
+- Alleen velden die wettelijk op de factuur moeten + bezorgkanaal e-factuur
 
-- Vervang `const mandateReference = 'APEX-...'` door `await generateMandateReference(admin, company_id)`.
-- Bij `prefix_not_configured` → 409 met body `{ error: 'prefix_not_configured', hint: 'set companies.sepa_mandate_ref_prefix first' }`.
-- Idempotentie ongewijzigd: bestaand actief mandaat → return zonder nieuwe reference.
-- Billit-call onveranderd, behalve dat `MandateReference` nu de gegenereerde waarde gebruikt (al via `mandateReference` variabele).
+### Stap 3/4 — Abonnement & betaalwijze
+**Keuze:** `payment_method` = `manual_transfer` | `sepa_direct_debit`
+- Geen velden bij keuze "manual_transfer" → klaar.
+- Bij keuze "sepa_direct_debit" → conditioneel sub-formulier:
+  - `iban`
+  - `account_holder_name`
+  - Checkbox "Ik machtig FRADES BV tot SEPA-incasso" (mandate acceptance)
+  - `mandate_reference` wordt **server-side** gegenereerd (`FRADES-2026-NNNNNN`) — niet getoond als invulveld
+  - `mandate_prefix` is door Frades vooraf ingesteld → niet aan klant vragen
 
-### 4. Edge function `send-manual-invoice-to-billit`
+### Stap 4/4 — Vloot (Chiron-context)
+**Velden:** minstens 1 voertuig + 1 chauffeur (bestaande flow behouden — buiten facturatie-scope)
 
-- Vervang inline mandate-load door `requireActiveMandate(admin, companyId)` zodra `payment_method === 'sepa_direct_debit'`.
-- Error mapping: vangt `SepaMandateMissingError` → schrijft `billit_status='blocked'`, `billit_last_error='SEPA mandate missing or not synced'`, en logt naar `billit_api_calls` met `error_codes:['SEPA_MANDATE_MISSING_OR_NOT_SYNCED']`. Update `mandate_gate_test.ts` voor nieuwe foutstring.
-- Voor we payload bouwen: assert `mandate.mandate_reference` non-empty (defense-in-depth; helper doet het al).
+### Gate na onboarding — API-koppeling
+**Bestaande `ApiGateScreen`** — Chiron test + productie credentials. Pas hierna toegang tot dashboard. Abonnement wijzigen/stopzetten blijft toegankelijk.
 
-### 5. `_shared/billit.ts` — `buildBillitOrderManual`
+---
 
-- Bij `mandate` aanwezig: `throw new Error('SEPA_MANDATE_MISSING_OR_NOT_SYNCED')` als `mandate.mandate_reference` leeg of `>35` chars. Zo kan nooit een payload zonder geldige reference uitgaan, ook niet als een nieuwe caller de helper omzeilt.
-- `MandateID` blijft optioneel (Billit-side ID kan later synchroniseren), maar `MandateReference` is verplicht.
+## Samenvatting minimale velden + reden
 
-### 6. UI — `SepaMandateCard.tsx` + nieuwe `MandateReferenceSettings.tsx`
+### Onboarding vraagt:
+| Veld | Stap | Waarom |
+|---|---|---|
+| `company_name` | 1 | Verplicht factuurelement |
+| `kbo_number` | 1 | Belgische ondernemingsidentificatie + Chiron |
+| `vat_number` | 1 | Bepaalt BTW-regime EU-facturatie |
+| `address_line1` | 2 | Verplicht factuuradres |
+| `postal_code` | 2 | Verplicht factuuradres |
+| `city` | 2 | Verplicht factuuradres |
+| `country` | 2 | Bepaalt BTW-regime |
+| `billing_email` | 2 | E-factuur bezorging (Billit) |
+| `payment_method` | 3 | Determineert SEPA-flow |
+| `iban` | 3 (cond.) | SEPA-incasso debit account |
+| `account_holder_name` | 3 (cond.) | SEPA debtor identificatie |
+| mandate acceptance | 3 (cond.) | Juridische basis SEPA |
 
-- Nieuwe sectie boven het mandaatformulier (zichtbaar als er nog géén actief mandaat is, of in een aparte read-only weergave als wel):
-  - Input "Mandaatreferentie-prefix" met live validatie (regex, lengte ≤ 27, automatisch uppercase, spaties → `-`).
-  - Voorbeeldweergave: `FRADES-2026-000001`.
-  - Opslaan via `supabase.from('companies').update({ sepa_mandate_ref_prefix })`.
-- Als mandaat al actief → prefix-input read-only met tooltip "Vergrendeld na activatie; vraag support om aanpassing."
-- Activeer-knop disabled wanneer prefix leeg + duidelijke message.
+### Onboarding vraagt NIET (later in instellingen):
+`address_line2`, `contact_name`, `contact_phone`, `peppol_id/scheme`, `exploitatievergunning`, BIC, mandate prefix, custom factuurreferenties.
 
-### 7. i18n (NL/EN/FR)
+---
 
-Nieuwe keys onder `manager.sepaMandate.reference.*`:
-- `prefixLabel`, `prefixHelp` (regels: A-Z 0-9 -, max 27), `prefixPlaceholder` ("FRADES-2026"),
-- `referenceLockedHint`, `previewLabel`, `errors.prefixInvalid`, `errors.prefixRequired`,
-- Globale foutmelding `errors.missingOrNotSynced` = "SEPA mandate missing or not synced".
+## Implementatie-impact (technisch)
 
-### 8. Tests / validatie
+**Wijzigingen t.o.v. huidige onboarding:**
+1. `useOnboardingProgress` — terug naar 4 vereiste stappen (Company, Address+Email, Subscription+Billing-combo, Fleet); API verhuist naar gate (al gedaan).
+2. **Samenvoegen** huidige stap 2 (Subscription) + stap 3 (Billing): één stap "Abonnement & betaalwijze" met conditionele SEPA-velden.
+3. `CompanyTab` — verwijder `contact_email` en `contact_phone` uit onboarding-checklist (verplaats naar settings-only sectie).
+4. `CompanyTab` — `exploitatievergunning` blijft optioneel, niet in onboarding-checklist.
+5. Nieuwe gecombineerde tab `SubscriptionBillingTab` of conditionele uitbreiding van bestaande Subscription-tab met SEPA-mini-form (IBAN + houder + mandate checkbox). Mandate reference wordt server-side toegekend bij activatie.
+6. Billing-adres komt in aparte stap "Facturatieadres" (`address_line1`, `postal_code`, `city`, `country`, `billing_email`) — herbruik `useBillingDetails` met gereduceerd zod-schema voor onboarding (`billingDetailsSchema.pick(...)`).
+7. `get_onboarding_status` RPC uitbreiden: `has_billing_address`, `has_payment_method_chosen` (en bij SEPA: `has_active_mandate`).
+8. i18n NL/EN/FR — nieuwe labels per stap + reden-tooltips.
 
-- Nieuwe Deno test `supabase/functions/_shared/sepa_test.ts`:
-  - `requireActiveMandate` → throws bij ontbrekend/revoked/empty reference.
-  - `generateMandateReference` produceert `PREFIX-000001`, `PREFIX-000002`, voldoet aan regex+lengte.
-- Update `send-manual-invoice-to-billit/mandate_gate_test.ts` voor de nieuwe error-string.
-- Update `idempotency_test.ts`: bij retry blijft `mandate_reference` identiek, geen tweede mandaat in DB, geen tweede Billit `/v1/mandates` POST.
-- Handmatige check via Frades-account: prefix `FRADES-2026` opslaan → mandaat activeren → reference = `FRADES-2026-000001`. Tweede revoke + create → `FRADES-2026-000002`. Onveranderd na invoice-retries.
+**Niet gewijzigd:** API-gate (`ApiGateScreen`), Fleet-stap, SEPA mandate-generator (`generate_sepa_mandate_reference`), Billit-integratie payload (gebruikt al bestaande velden).
 
-### 9. Niet in scope
-
-- Migreren van bestaande `APEX-…`-references naar nieuwe stijl (immutability-regel verbiedt dit standaard). Eventuele eenmalige herstel via admin-only SQL kan apart aangevraagd.
-- Andere SEPA-aanbieders dan Billit (nog niet aanwezig).
-- UI in admin-dashboard om prefix voor klant te overschrijven (optioneel later).
-
-## Acceptatiecriteria
-
-1. Manager kan in instellingen prefix `FRADES-2026` opslaan; UI weigert ongeldige tekens.
-2. Eerste mandaatactivatie produceert `FRADES-2026-000001`, opgeslagen in `sepa_mandates`, doorgestuurd naar Billit als `MandateReference`.
-3. Een rechtstreekse `UPDATE sepa_mandates SET mandate_reference=…` faalt met trigger-exception.
-4. `send-manual-invoice-to-billit` zonder actief mandaat antwoordt met `billit_last_error="SEPA mandate missing or not synced"` en stuurt geen Billit-order.
-5. Bij retry van invoice of mandaat-creatie: zelfde reference, geen duplicaten in `sepa_mandates` of Billit (audit log `billit_api_calls`).
-6. `buildBillitOrderManual` gooit als `mandate.mandate_reference` ontbreekt — defensieve guard tegen toekomstige callers.
+**Acceptatiecriteria:**
+- Onboarding telt exact 4 verplichte stappen vóór de API-gate.
+- Bij `manual_transfer` worden 0 SEPA-velden gevraagd.
+- Bij `sepa_direct_debit` worden exact IBAN + houder + checkbox gevraagd; reference auto-gegenereerd.
+- Geen `contact_phone`, `address_line2`, `peppol_*` of `exploitatievergunning` in onboarding.
+- Billit kan een factuur aanmaken met alleen de onboarding-data zonder fallback-errors.

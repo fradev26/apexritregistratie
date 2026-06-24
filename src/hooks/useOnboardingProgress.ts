@@ -31,17 +31,17 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
   },
   {
     id: 2,
-    key: 'subscription',
-    title: 'manager.onboardingProgress.steps.subscription.title',
-    description: 'manager.onboardingProgress.steps.subscription.description',
-    tab: 'subscription',
-  },
-  {
-    id: 3,
     key: 'billing',
     title: 'manager.onboardingProgress.steps.billing.title',
     description: 'manager.onboardingProgress.steps.billing.description',
     tab: 'billing',
+  },
+  {
+    id: 3,
+    key: 'subscription',
+    title: 'manager.onboardingProgress.steps.subscription.title',
+    description: 'manager.onboardingProgress.steps.subscription.description',
+    tab: 'subscription',
   },
   {
     id: 4,
@@ -63,6 +63,7 @@ interface OnboardingStatusResult {
   company_name: string | null;
   has_name: boolean;
   has_kbo: boolean;
+  has_vat: boolean;
   has_exploitatie: boolean;
   is_internal: boolean;
   tour_dismissed: boolean;
@@ -73,6 +74,7 @@ interface OnboardingStatusResult {
   has_chiron_test: boolean;
   has_chiron_production: boolean;
   has_sepa_mandate: boolean;
+  has_billing_address: boolean;
 }
 
 export function useOnboardingProgress(
@@ -137,21 +139,20 @@ export function useOnboardingProgress(
 
       setTourDismissed(status.tour_dismissed);
 
-      // Step 1: Company - name + KBO. Exploitatievergunning is informatief.
-      const step1Complete = status.has_name && status.has_kbo;
+      // Step 1: Company - name + KBO + VAT (MUST-HAVE for B2B invoice)
+      const step1Complete = status.has_name && status.has_kbo && status.has_vat;
 
-      // Step 2: Subscription - actieve subscriptions-rij OR internal
+      // Step 2: Billing address - MUST-HAVE for valid B2B invoice + Billit
+      const step2Complete = status.has_billing_address || status.is_internal;
+
+      // Step 3: Subscription - active subscription OR internal
       const hasActiveSubscription = !!subResult.data;
-      const step2Complete = hasActiveSubscription || status.is_internal;
-
-
-      // Step 3: Billing - actief SEPA-mandaat OR internal
-      const step3Complete = status.has_sepa_mandate || status.is_internal;
+      const step3Complete = hasActiveSubscription || status.is_internal;
 
       // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
       const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
-      // Step 5: API - Both test AND production Chiron credentials active (optional)
+      // Step 5: API - Both test AND production Chiron credentials active (gated post-onboarding)
       const step5Complete = status.has_chiron_test && status.has_chiron_production;
 
       const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete, step5Complete];
