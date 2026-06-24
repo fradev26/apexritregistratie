@@ -118,14 +118,19 @@ export function useOnboardingProgress(
     }
 
     try {
-      // Single RPC call + DB read for active subscription (manual billing — no Stripe)
-      const [rpcResult, subResult] = await Promise.all([
+      // Single RPC call + DB read for active subscription (Stripe or manual)
+      const [rpcResult, subResult, companyResult] = await Promise.all([
         supabase.rpc('get_onboarding_status', { p_company_id: companyId }),
         supabase
           .from('subscriptions')
           .select('id')
           .eq('company_id', companyId)
           .eq('status', 'active')
+          .maybeSingle(),
+        supabase
+          .from('companies')
+          .select('lifecycle_state')
+          .eq('id', companyId)
           .maybeSingle(),
       ]);
 
@@ -145,9 +150,10 @@ export function useOnboardingProgress(
       // Step 2: Billing address - MUST-HAVE for valid B2B invoice + Billit
       const step2Complete = status.has_billing_address || status.is_internal;
 
-      // Step 3: Subscription - active subscription OR internal
+      // Step 3: Subscription - active subscription row, active lifecycle, OR internal
       const hasActiveSubscription = !!subResult.data;
-      const step3Complete = hasActiveSubscription || status.is_internal;
+      const isLifecycleActive = companyResult.data?.lifecycle_state === 'active_paid_subscription';
+      const step3Complete = hasActiveSubscription || isLifecycleActive || status.is_internal;
 
       // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
       const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
