@@ -118,6 +118,29 @@ export function InvoicesTab() {
     });
   }, [invoices, statusFilter, search]);
 
+  const [sendingPeppol, setSendingPeppol] = useState(false);
+
+  const sendToPeppol = async (id: string) => {
+    setSendingPeppol(true);
+    const { data, error } = await supabase.functions.invoke('send-manual-invoice-to-billit', {
+      body: { manual_invoice_id: id },
+    });
+    setSendingPeppol(false);
+    if (error) {
+      toast.error(`Peppol verzending mislukt: ${error.message}`);
+      return false;
+    }
+    const result = data as { ok?: boolean; reason?: string; billit_order_id?: string };
+    if (!result?.ok) {
+      toast.error(`Peppol mislukt: ${result?.reason ?? 'onbekende fout'}`);
+      await fetchInvoices();
+      return false;
+    }
+    toast.success(`Verzonden via Peppol (Billit order ${result.billit_order_id})`);
+    await fetchInvoices();
+    return true;
+  };
+
   const updateStatus = async (id: string, status: InvoiceStatus) => {
     setSaving(true);
     const { error } = await supabase.rpc('admin_update_invoice_status', {
@@ -132,6 +155,10 @@ export function InvoicesTab() {
     }
     toast.success('Status bijgewerkt');
     setNote('');
+    // Auto-trigger Peppol send when marking as sent
+    if (status === 'sent') {
+      void sendToPeppol(id);
+    }
     setActive(null);
     await fetchInvoices();
   };
