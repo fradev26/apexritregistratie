@@ -196,6 +196,97 @@ export function buildBillitOrder({ invoice, billing, peppol, pdfBase64 }: BuildB
   return payload;
 }
 
+// ============================================================================
+// Manual invoice builder — no Stripe SDK required, uses public.manual_invoices.
+// ============================================================================
+
+export interface ManualInvoiceInput {
+  invoice_number: string | null;
+  plan_name: string;
+  vehicle_count: number;
+  billing_cycle: string;
+  period_start: string; // YYYY-MM-DD
+  period_end: string;   // YYYY-MM-DD
+  amount_excl_vat: number;
+  vat_rate: number;
+  amount_incl_vat: number;
+  issue_date?: string | null;
+  due_date?: string | null;
+}
+
+export interface BuildBillitOrderManualInput {
+  manual: ManualInvoiceInput;
+  billing: BillingProfile;
+  peppol: ResolvedPeppol;
+  pdfBase64?: string | null;
+}
+
+export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64 }: BuildBillitOrderManualInput) {
+  const issueDate = manual.issue_date ?? new Date().toISOString().slice(0, 10);
+  const dueDate = manual.due_date ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const orderNumber = manual.invoice_number ?? `MAN-${Date.now()}`;
+
+  const qty = Math.max(1, manual.vehicle_count || 1);
+  const unitPriceExcl = qty > 0 ? manual.amount_excl_vat / qty : manual.amount_excl_vat;
+  const cycleLabel = manual.billing_cycle === "yearly" ? "jaar" : "maand";
+
+  const orderLines: Record<string, unknown>[] = [
+    {
+      Description: `${manual.plan_name} — ${qty} voertuig${qty === 1 ? "" : "en"} (${cycleLabel}) — Periode ${manual.period_start} → ${manual.period_end}`,
+      Quantity: qty,
+      UnitPriceExcl: Number(unitPriceExcl.toFixed(4)),
+      VATPercentage: manual.vat_rate,
+      InvoicePeriod: {
+        StartDate: manual.period_start,
+        EndDate: manual.period_end,
+      },
+    },
+  ];
+
+  const countryCode = (billing.country || "BE").toUpperCase().slice(0, 2);
+
+  const payload: Record<string, unknown> = {
+    OrderType: "Invoice",
+    OrderNumber: orderNumber,
+    OrderDate: issueDate,
+    ExpiryDate: dueDate,
+    Currency: "EUR",
+    Paymentreference: orderNumber,
+    OrderReference: null,
+    OrderTitle: `${manual.plan_name} ${manual.period_start} → ${manual.period_end}`,
+    Customer: {
+      Name: billing.company_name,
+      VATNumber: billing.vat_number,
+      Email: billing.billing_email,
+      ContactName: billing.contact_name,
+      Address: {
+        Street: [billing.address_line1, billing.address_line2].filter(Boolean).join(", "),
+        Zipcode: billing.postal_code,
+        City: billing.city,
+        CountryCode: countryCode,
+      },
+      PEPPOL: {
+        EndpointSchemeID: peppol.EndpointSchemeID,
+        EndpointID: peppol.EndpointID,
+        Identifiers: peppol.Identifiers,
+      },
+    },
+    OrderLines: orderLines,
+  };
+
+  if (pdfBase64) {
+    (payload as Record<string, unknown>).OrderAttachments = [
+      {
+        FileName: `${orderNumber}.pdf`,
+        MimeType: "application/pdf",
+        Content: pdfBase64,
+      },
+    ];
+  }
+
+  return payload;
+}
+
 export async function billitFetch(
   baseUrl: string,
   apiKey: string,
