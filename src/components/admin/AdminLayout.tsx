@@ -11,6 +11,8 @@ import {
   Heart,
   Sparkles,
   CreditCard,
+  Wallet,
+  LifeBuoy,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { DashboardTab } from './tabs/DashboardTab';
@@ -25,6 +27,46 @@ import apexLogo from '@/assets/apex-logo.png';
 
 interface AdminLayoutProps {
   onLogout: () => void;
+}
+
+function FinancialTab() {
+  const [tab, setTab] = useState('stripe');
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+      <TabsList>
+        <TabsTrigger value="stripe" className="flex items-center gap-2">
+          <CreditCard className="h-4 w-4" /> Stripe &amp; Peppol
+        </TabsTrigger>
+        <TabsTrigger value="invoices" className="flex items-center gap-2">
+          <FileText className="h-4 w-4" /> Facturen
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="stripe"><StripeMonitoringTab /></TabsContent>
+      <TabsContent value="invoices"><InvoicesTab /></TabsContent>
+    </Tabs>
+  );
+}
+
+function SupportTab() {
+  const [tab, setTab] = useState('help');
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+      <TabsList>
+        <TabsTrigger value="help" className="flex items-center gap-2">
+          <HelpCircle className="h-4 w-4" /> Help
+        </TabsTrigger>
+        <TabsTrigger value="proactive" className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4" /> Proactief
+        </TabsTrigger>
+        <TabsTrigger value="voc" className="flex items-center gap-2">
+          <Heart className="h-4 w-4" /> Voice of Customer
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="help"><AdminHelpTab /></TabsContent>
+      <TabsContent value="proactive"><ProactiveHelpTab /></TabsContent>
+      <TabsContent value="voc"><VoiceOfCustomerTab /></TabsContent>
+    </Tabs>
+  );
 }
 
 export function AdminLayout({ onLogout }: AdminLayoutProps) {
@@ -54,7 +96,7 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-8 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -67,59 +109,21 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Monitoring</span>
             </TabsTrigger>
-            <TabsTrigger value="proactive" className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
-              <span className="hidden sm:inline">Proactief</span>
+            <TabsTrigger value="financial" className="flex items-center gap-2">
+              <Wallet className="h-4 w-4" />
+              <span className="hidden sm:inline">Financieel</span>
             </TabsTrigger>
-            <TabsTrigger value="voc" className="flex items-center gap-2">
-              <Heart className="h-4 w-4" />
-              <span className="hidden sm:inline">Voice of Customer</span>
-            </TabsTrigger>
-            <TabsTrigger value="invoices" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Facturen</span>
-            </TabsTrigger>
-            <TabsTrigger value="stripe" className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4" />
-              <span className="hidden sm:inline">Stripe &amp; Peppol</span>
-            </TabsTrigger>
-            <TabsTrigger value="help" className="flex items-center gap-2">
-              <HelpCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">Help</span>
+            <TabsTrigger value="support" className="flex items-center gap-2">
+              <LifeBuoy className="h-4 w-4" />
+              <span className="hidden sm:inline">Support</span>
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="dashboard">
-            <DashboardTab />
-          </TabsContent>
-
-          <TabsContent value="companies">
-            <CompaniesTab />
-          </TabsContent>
-
-          <TabsContent value="monitoring">
-            <MonitoringTab />
-          </TabsContent>
-
-          <TabsContent value="proactive">
-            <ProactiveHelpTab />
-          </TabsContent>
-
-          <TabsContent value="voc">
-            <VoiceOfCustomerTab />
-          </TabsContent>
-
-          <TabsContent value="invoices">
-            <InvoicesTab />
-          </TabsContent>
-
-          <TabsContent value="stripe">
-            <StripeMonitoringTab />
-          </TabsContent>
-
-          <TabsContent value="help">
-            <AdminHelpTab />
-          </TabsContent>
+          <TabsContent value="dashboard"><DashboardTab /></TabsContent>
+          <TabsContent value="companies"><CompaniesTab /></TabsContent>
+          <TabsContent value="monitoring"><MonitoringTab /></TabsContent>
+          <TabsContent value="financial"><FinancialTab /></TabsContent>
+          <TabsContent value="support"><SupportTab /></TabsContent>
         </Tabs>
       </main>
     </div>
