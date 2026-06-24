@@ -312,21 +312,61 @@ export function StripeTestPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Live test-mode checkout</CardTitle>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <CardTitle className="text-base">Live test-mode checkout</CardTitle>
+            {stripeMode && (
+              <Badge variant={stripeMode === 'test' ? 'secondary' : 'destructive'}>
+                Stripe {stripeMode} mode
+              </Badge>
+            )}
+          </div>
           <CardDescription>
-            Maak een echte Stripe Checkout-sessie (test mode) met 7-daagse trial. Vul een test <code>price_id</code> in (begint met <code>price_</code>) en betaal met <code>4242 4242 4242 4242</code> of <code>BE68 5390 0754 7034</code> (SEPA).
+            Maak een echte Stripe Checkout-sessie met 7-daagse trial. Kies een price uit Stripe of geef een custom ID op. Betaal met <code>4242 4242 4242 4242</code> of <code>BE68 5390 0754 7034</code> (SEPA).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <Input placeholder="price_..." value={priceId} onChange={(e) => setPriceId(e.target.value)} />
-            <Button onClick={createCheckout} disabled={creatingCheckout || !priceId}>
-              {creatingCheckout ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-2" />}
-              Open checkout
+          {!useCustomPrice ? (
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Select value={priceId} onValueChange={setPriceId} disabled={loadingPrices || prices.length === 0}>
+                <SelectTrigger>
+                  <SelectValue placeholder={
+                    loadingPrices ? 'Prices laden…'
+                    : prices.length === 0 ? 'Geen actieve recurring prices in Stripe'
+                    : 'Kies een price'
+                  } />
+                </SelectTrigger>
+                <SelectContent>
+                  {prices.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{formatPrice(p)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button onClick={createCheckout} disabled={creatingCheckout || !priceId}>
+                {creatingCheckout ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-2" />}
+                Open checkout
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input placeholder="price_..." value={customPriceId} onChange={(e) => setCustomPriceId(e.target.value)} />
+              <Button onClick={createCheckout} disabled={creatingCheckout || !customPriceId}>
+                {creatingCheckout ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-2" />}
+                Open checkout
+              </Button>
+            </div>
+          )}
+          <div className="flex items-center gap-2 text-xs">
+            <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setUseCustomPrice(v => !v)}>
+              {useCustomPrice ? '← Kies uit Stripe' : 'Custom price-ID gebruiken'}
+            </Button>
+            <Button variant="ghost" size="sm" className="h-7 px-2" onClick={loadPrices} disabled={loadingPrices}>
+              <RefreshCw className={`h-3 w-3 mr-1 ${loadingPrices ? 'animate-spin' : ''}`} />
+              Vernieuw prices
             </Button>
           </div>
         </CardContent>
       </Card>
+
 
       <Card>
         <CardHeader>
