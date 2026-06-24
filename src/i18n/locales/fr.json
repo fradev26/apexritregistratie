@@ -1672,7 +1672,7 @@
       "addVehicle": "Au moins 1 véhicule ajouté",
       "addDriverWithLogin": "Au moins 1 chauffeur avec login d'application",
       "createAssignment": "Affectation chauffeur-véhicule créée",
-      "goToApi": "Aller à la connexion API"
+      "finishOnboarding": "Terminer l'intégration"
     },
     "payment": {
       "readyToStart": "Prêt à démarrer !",

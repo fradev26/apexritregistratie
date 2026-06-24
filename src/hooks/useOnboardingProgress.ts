@@ -14,6 +14,7 @@ interface OnboardingProgress {
   steps: OnboardingStep[];
   currentStep: number;
   isComplete: boolean;
+  apiComplete: boolean;
   tourDismissed: boolean;
   isLoading: boolean;
   refreshProgress: () => Promise<void>;
@@ -50,13 +51,6 @@ const ONBOARDING_STEPS: Omit<OnboardingStep, 'isComplete'>[] = [
     description: 'manager.onboardingProgress.steps.fleet.description',
     tab: 'fleet',
   },
-  {
-    id: 5,
-    key: 'api',
-    title: 'manager.onboardingProgress.steps.api.title',
-    description: 'manager.onboardingProgress.steps.api.description',
-    tab: 'api',
-  },
 ];
 
 interface OnboardingStatusResult {
@@ -87,6 +81,7 @@ export function useOnboardingProgress(
     ONBOARDING_STEPS.map(s => ({ ...s, isComplete: false }))
   );
   const [tourDismissed, setTourDismissed] = useState(false);
+  const [apiComplete, setApiComplete] = useState(false);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const hasTriggeredCompletionEmail = useRef(false);
   const previouslyComplete = useRef(false);
@@ -169,12 +164,12 @@ export function useOnboardingProgress(
       // Step 4: Fleet - at least 1 vehicle AND 1 driver with login
       const step4Complete = status.vehicle_count > 0 && status.driver_with_login_count > 0;
 
-      // Step 5: API - Both test AND production Chiron credentials active (gated post-onboarding)
-      const step5Complete = status.has_chiron_test && status.has_chiron_production;
+      // API connection (not part of onboarding stepper, but used for post-onboarding API gate)
+      setApiComplete(status.has_chiron_test && status.has_chiron_production);
 
-      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete, step5Complete];
+      const completionStatus = [step1Complete, step2Complete, step3Complete, step4Complete];
 
-      // Onboarding is complete when first 4 steps are done (API is optional)
+      // Onboarding is complete when all 4 steps are done
       const allRequiredComplete = step1Complete && step2Complete && step3Complete && step4Complete;
 
       // Send completion email only once when transitioning to complete state
@@ -198,7 +193,7 @@ export function useOnboardingProgress(
 
       previouslyComplete.current = allRequiredComplete;
 
-      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 5;
+      const newCurrentStep = completionStatus.findIndex(c => !c) + 1 || 4;
 
       // Sync onboarding_step to database (fire and forget)
       supabase
@@ -254,7 +249,7 @@ export function useOnboardingProgress(
   }, [checkStepCompletion]);
 
   const currentStep = steps.findIndex(s => !s.isComplete) + 1 || steps.length;
-  const isComplete = steps.slice(0, 4).every(s => s.isComplete);
+  const isComplete = steps.every(s => s.isComplete);
 
   const getStepForTab = (tab: string) => {
     const tabSteps = steps.filter(s => s.tab === tab);
@@ -265,6 +260,7 @@ export function useOnboardingProgress(
     steps,
     currentStep,
     isComplete,
+    apiComplete,
     tourDismissed,
     isLoading,
     refreshProgress: checkStepCompletion,

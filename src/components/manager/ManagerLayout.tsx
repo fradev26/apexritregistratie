@@ -53,15 +53,18 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(!isDevMode);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  // Callback when onboarding completes - triggers transition animation then shows dashboard
-  const handleOnboardingComplete = useCallback(() => {
+  // Trigger transition to the post-onboarding API gate (called explicitly
+  // by the "Onboarding afronden" button in the Fleet tab — not auto-fired).
+  const handleFinishOnboarding = useCallback(() => {
     setIsTransitioning(true);
-    // Short delay for fade-out effect, then show dashboard
     setTimeout(() => {
       setOnboardingCompletedAt(new Date().toISOString());
       setIsTransitioning(false);
     }, 300);
   }, []);
+
+  // No-op for hook completion callback — UI transition is user-driven via button.
+  const handleOnboardingComplete = useCallback(() => {}, []);
 
   // Navigate to next logical tab — order: company -> billing -> subscription -> fleet
   const navigateToNextTab = useCallback((currentTab: string) => {
@@ -72,9 +75,10 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     }
   }, []);
 
-  // Callback when a step is completed - auto-navigate to next tab
+  // Callback when a step is completed - auto-navigate to next tab.
+  // Fleet is the last onboarding step; navigation to API is explicit via button.
   const handleStepCompleted = useCallback((stepKey: string) => {
-    // Small delay so user sees success feedback before navigation
+    if (stepKey === 'fleet') return;
     setTimeout(() => {
       navigateToNextTab(stepKey);
     }, 500);
@@ -84,6 +88,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     steps, 
     currentStep, 
     isComplete, 
+    apiComplete,
     tourDismissed, 
     isLoading: isLoadingOnboarding,
     refreshProgress,
@@ -289,7 +294,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
 
   // Routing: onboarding wizard → API gate → dashboard
   // Internal companies skip the API gate entirely.
-  const isApiComplete = isTabComplete('api');
+  const isApiComplete = apiComplete;
   if (onboardingCompletedAt && !isDevMode) {
     if (!isApiComplete && !isInternal) {
       return (
@@ -421,7 +426,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               companyId={companyId} 
               hasSelectedPlan={hasSelectedPlan}
               onStepComplete={refreshProgress}
-              onNextStep={() => navigateToNextTab('fleet')}
+              onNextStep={handleFinishOnboarding}
               showOnboardingCard={!isComplete}
               step={steps.find(s => s.key === 'fleet')}
               onRefreshProgress={refreshProgress}
