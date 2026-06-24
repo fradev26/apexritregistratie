@@ -267,6 +267,14 @@ async function isAuthorized(req: Request): Promise<{ ok: boolean; reason?: strin
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  const billitEnabled = (Deno.env.get("BILLIT_DISPATCH_ENABLED") || "false").toLowerCase() === "true";
+  if (!billitEnabled) {
+    log("skipped_flag_off");
+    return new Response(JSON.stringify({ skipped: "billit_disabled" }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const auth = await isAuthorized(req);
     if (!auth.ok) {
