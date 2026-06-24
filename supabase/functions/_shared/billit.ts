@@ -314,17 +314,19 @@ export async function billitFetch(
   apiKey: string,
   partyId: string,
   path: string,
-  init: { method?: string; body?: unknown } = {},
+  init: { method?: string; body?: unknown; idempotencyKey?: string } = {},
 ): Promise<{ status: number; body: unknown }> {
   const url = `${baseUrl.replace(/\/$/, "")}${path}`;
+  const headers: Record<string, string> = {
+    apiKey,
+    partyID: partyId,
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+  if (init.idempotencyKey) headers["Idempotency-Key"] = init.idempotencyKey;
   const res = await fetch(url, {
     method: init.method ?? "POST",
-    headers: {
-      apiKey,
-      partyID: partyId,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
+    headers,
     body: init.body ? JSON.stringify(init.body) : undefined,
   });
   const text = await res.text();
