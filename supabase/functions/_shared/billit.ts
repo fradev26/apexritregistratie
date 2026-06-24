@@ -250,9 +250,23 @@ export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64, man
   ];
 
   const countryCode = (billing.country || "BE").toUpperCase().slice(0, 2);
+  const street = [billing.address_line1, billing.address_line2].filter(Boolean).join(", ");
+
+  const customer: Record<string, unknown> = {
+    Name: billing.company_name,
+    PartyType: "Customer",
+    VatNumber: billing.vat_number,
+    Email: billing.billing_email,
+    ContactName: billing.contact_name,
+    Street: street,
+    Zipcode: billing.postal_code,
+    City: billing.city,
+    CountryCode: countryCode,
+  };
 
   const payload: Record<string, unknown> = {
     OrderType: "Invoice",
+    OrderDirection: "Income",
     OrderNumber: orderNumber,
     OrderDate: issueDate,
     ExpiryDate: dueDate,
@@ -260,23 +274,7 @@ export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64, man
     Paymentreference: orderNumber,
     OrderReference: null,
     OrderTitle: `${manual.plan_name} ${manual.period_start} → ${manual.period_end}`,
-    Customer: {
-      Name: billing.company_name,
-      VATNumber: billing.vat_number,
-      Email: billing.billing_email,
-      ContactName: billing.contact_name,
-      Address: {
-        Street: [billing.address_line1, billing.address_line2].filter(Boolean).join(", "),
-        Zipcode: billing.postal_code,
-        City: billing.city,
-        CountryCode: countryCode,
-      },
-      PEPPOL: {
-        EndpointSchemeID: peppol.EndpointSchemeID,
-        EndpointID: peppol.EndpointID,
-        Identifiers: peppol.Identifiers,
-      },
-    },
+    Customer: customer,
     OrderLines: orderLines,
   };
 
@@ -295,16 +293,16 @@ export function buildBillitOrderManual({ manual, billing, peppol, pdfBase64, man
     if (!ref || ref.length === 0 || ref.length > 35 || !/^[A-Z0-9-]+$/.test(ref)) {
       throw new Error("SEPA_MANDATE_MISSING_OR_NOT_SYNCED");
     }
-    payload.PaymentMethod = "SEPA_DD";
-    payload.SepaDirectDebit = {
-      MandateReference: ref,
-      MandateID: mandate.billit_mandate_id ?? null,
-      IBAN: mandate.iban,
-      AccountHolderName: mandate.account_holder_name,
-      MandateType: "SEPA_CORE",
-    };
+    const signingDate = (mandate.signed_at ?? new Date().toISOString()).slice(0, 10);
+    // Billit doc-conform Direct Debit (Domiciliation) fields.
+    payload.PaymentMethod = "Domiciliation";
+    customer.DefaultPaymentMethodTC = "Domiciliation";
+    customer.DomiciliationMandateID = ref;
+    customer.DomiciliationMandateSigningDate = signingDate;
   }
 
+  // Suppress unused-import noise: peppol identifier is implicit via VatNumber for v1/orders.
+  void peppol;
 
   return payload;
 }
