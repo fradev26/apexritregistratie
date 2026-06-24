@@ -245,7 +245,7 @@ serve(async (req) => {
       // Verify event was logged
       const { data: stored } = await admin
         .from("stripe_webhook_events")
-        .select("event_id, event_type, processed_at")
+        .select("event_id, event_type:type, processed_at, status, error")
         .eq("event_id", (event as any).id)
         .maybeSingle();
 
