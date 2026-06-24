@@ -11,10 +11,10 @@ interface Props {
 }
 
 /**
- * Sprint 3.5/3.6 — vervangt de oude "7-dagen trial"-banner. Toont waar de klant
- * staat in de activatie-funnel en stuurt richting de API-koppeling
- * (= het revenue-moment). CTA's gebruiken een render-prop zodat de
- * ManagerDashboardLayout zijn local view-state kan bijwerken.
+ * Toont waar de klant staat in de activatie-funnel (facturatiegegevens, API-koppeling, betaalmethode)
+ * en stuurt richting de eerstvolgende open stap. Werkt naast de 7-daagse Stripe-trial: deze banner
+ * verdwijnt zodra `lifecycleState === 'active_paid_subscription'`. CTA's gebruiken een render-prop
+ * zodat de ManagerDashboardLayout zijn local view-state kan bijwerken.
  */
 export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
   const { lifecycleState, billingBlockerReason, isLoading, isInternal } = useLifecycleState(companyId);
