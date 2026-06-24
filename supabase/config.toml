@@ -1,6 +1,8 @@
 project_id = "sbehsnndszeamowstrya"
 
 [functions]
+  [functions.billit-webhook]
+    verify_jwt = false
   [functions.public-booking]
     verify_jwt = false
   [functions.public-maps-proxy]
