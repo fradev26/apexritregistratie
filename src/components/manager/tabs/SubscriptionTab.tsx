@@ -32,6 +32,8 @@ import { BillingDetailsDialog } from '@/components/manager/billing/BillingDetail
 import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { TIER_LIST, YEARLY_DISCOUNT as CONFIG_YEARLY_DISCOUNT } from '@/config/pricing';
 import { CancelSubscriptionWizard } from '@/components/manager/subscription/CancelSubscriptionWizard';
+import { TrialBanner } from '@/components/manager/subscription/TrialBanner';
+import { StripeInvoicesList } from '@/components/manager/subscription/StripeInvoicesList';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
 
 interface OnboardingStep {
@@ -96,7 +98,8 @@ export function SubscriptionTab({
   const [billingDialogOpen, setBillingDialogOpen] = useState(false);
   const [isEditingPlan, setIsEditingPlan] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  
+  const [requiresPaymentMethod, setRequiresPaymentMethod] = useState<boolean>(true);
+
   const { data: billingDetails } = useBillingDetails(isDevMode ? null : companyId);
 
   const {
@@ -148,7 +151,17 @@ export function SubscriptionTab({
         if (data) setPlans(data);
         setIsLoadingPlans(false);
       });
-  }, [isDevMode]);
+    // Load requires_payment_method to decide between Stripe vs manual flow
+    void supabase
+      .from('companies')
+      .select('requires_payment_method')
+      .eq('id', companyId)
+      .maybeSingle()
+      .then(({ data }) => {
+        const v = (data as { requires_payment_method?: boolean } | null)?.requires_payment_method;
+        if (typeof v === 'boolean') setRequiresPaymentMethod(v);
+      });
+  }, [isDevMode, companyId]);
 
   const getSelectedPlan = (): PricingPlan | undefined =>
     plans.find((p) => p.id === selectedPlanId);
@@ -180,14 +193,68 @@ export function SubscriptionTab({
       return;
     }
 
-    if (!billingDetails?.has_address) {
-      toast.info(t('manager.billingDetails.fillFirst', 'Vul eerst het facturatieadres aan'));
+    if (!billingDetails?.has_address || !billingDetails?.vat_number) {
+      toast.info(
+        t(
+          'manager.billingDetails.fillFirstFull',
+          'Vul eerst alle facturatiegegevens aan (BTW-nummer + adres).',
+        ),
+      );
       setBillingDialogOpen(true);
       return;
     }
 
     setIsProcessing(true);
-    const { data, error } = await supabase.rpc('activate_manual_subscription', {
+
+    // Nieuwe klanten (requires_payment_method=true) → Stripe Checkout met 7-day trial
+    if (requiresPaymentMethod) {
+      const tierKey = selectedPlan.name.toLowerCase() as
+        | 'starter'
+        | 'team'
+        | 'professional'
+        | 'enterprise';
+      const { data, error } = await supabase.functions.invoke('create-trial-checkout', {
+        body: {
+          company_id: companyId,
+          tier: tierKey,
+          vehicle_count: vehicleCount,
+          billing_cycle: billingCycle,
+        },
+      });
+      setIsProcessing(false);
+
+      if (error || !data?.url) {
+        const errBody = (error as { context?: { body?: string } } | null)?.context?.body;
+        let parsed: { error?: string; missing?: string[] } | null = null;
+        try {
+          parsed = errBody ? JSON.parse(errBody) : null;
+        } catch {
+          // ignore
+        }
+        if (parsed?.error === 'missing_billing_details') {
+          toast.error(
+            t(
+              'manager.billingDetails.errorMissingFields',
+              'Ontbrekende facturatievelden: {{fields}}',
+              { fields: (parsed.missing ?? []).join(', ') },
+            ),
+          );
+          setBillingDialogOpen(true);
+          return;
+        }
+        toast.error(
+          parsed?.error ?? error?.message ?? t('manager.subscription.checkoutFailed', 'Checkout mislukt'),
+        );
+        return;
+      }
+
+      // Redirect naar Stripe Checkout (zelfde tab voor B2B = beste conversie)
+      window.location.href = data.url;
+      return;
+    }
+
+    // Grandfathered klanten → handmatige facturatie (RPC)
+    const { error } = await supabase.rpc('activate_manual_subscription', {
       _company_id: companyId,
       _plan_id: selectedPlan.id,
       _vehicle_count: vehicleCount,
@@ -263,6 +330,9 @@ export function SubscriptionTab({
         <CreditCard className="h-5 w-5" />
         <h2 className="text-xl font-semibold">{t('manager.subscription.title')}</h2>
       </div>
+
+      {!isDevMode && <TrialBanner companyId={companyId} />}
+
 
       {isInternal ? (
         <Card className="border-amber-500/30 bg-amber-500/5">
@@ -497,23 +567,38 @@ export function SubscriptionTab({
               )}
             </div>
             <CardDescription>
-              {t(
-                'manager.subscription.manualBillingNotice',
-                'Geen online betaling — u activeert direct en wij sturen u manueel een factuur.',
-              )}
+              {requiresPaymentMethod
+                ? t(
+                    'manager.subscription.stripeTrialNotice',
+                    '7 dagen gratis proberen. Voeg uw betaalmethode toe (SEPA, Bancontact of kaart). Automatische afschrijving op dag 8.',
+                  )
+                : t(
+                    'manager.subscription.manualBillingNotice',
+                    'Geen online betaling — u activeert direct en wij sturen u manueel een factuur.',
+                  )}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Alert>
               <FileText className="h-4 w-4" />
-              <AlertTitle>{t('manager.subscription.manualBillingTitle', 'Manuele facturatie')}</AlertTitle>
+              <AlertTitle>
+                {requiresPaymentMethod
+                  ? t('manager.subscription.stripeTrialTitle', '7-daagse gratis proefperiode')
+                  : t('manager.subscription.manualBillingTitle', 'Manuele facturatie')}
+              </AlertTitle>
               <AlertDescription>
-                {t(
-                  'manager.subscription.manualBillingExplain',
-                  'U start meteen. Onze administratie maakt een factuur op en stuurt die per e-mail of Peppol naar de facturatiegegevens die u hebt opgegeven.',
-                )}
+                {requiresPaymentMethod
+                  ? t(
+                      'manager.subscription.stripeTrialExplain',
+                      'U registreert SEPA, Bancontact of kredietkaart via een beveiligde Stripe-pagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een Peppol-factuur (verzonden via Billit).',
+                    )
+                  : t(
+                      'manager.subscription.manualBillingExplain',
+                      'U start meteen. Onze administratie maakt een factuur op en stuurt die per e-mail of Peppol naar de facturatiegegevens die u hebt opgegeven.',
+                    )}
               </AlertDescription>
             </Alert>
+
 
             <div className="flex items-center justify-center gap-4 p-4 rounded-lg bg-muted/50">
               <span className={cn('text-sm font-medium', billingCycle === 'monthly' && 'text-primary')}>
@@ -601,10 +686,15 @@ export function SubscriptionTab({
                 onCheckedChange={(c) => setTermsAccepted(c === true)}
               />
               <label htmlFor="terms" className="text-sm cursor-pointer">
-                {t(
-                  'manager.subscription.acceptTerms',
-                  'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens correct zijn. Ik weet dat de factuur manueel verstuurd wordt.',
-                )}
+                {requiresPaymentMethod
+                  ? t(
+                      'manager.subscription.acceptTermsStripe',
+                      'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens (BTW-nummer + adres) correct zijn. Na 7 dagen trial wordt automatisch afgeschreven en ontvang ik een Peppol-factuur.',
+                    )
+                  : t(
+                      'manager.subscription.acceptTerms',
+                      'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens correct zijn. Ik weet dat de factuur manueel verstuurd wordt.',
+                    )}
               </label>
             </div>
 
@@ -617,18 +707,28 @@ export function SubscriptionTab({
               {isProcessing ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  {t('common.saving')}
+                  {requiresPaymentMethod
+                    ? t('manager.subscription.redirectingStripe', 'Doorsturen naar Stripe…')
+                    : t('common.saving')}
                 </>
               ) : (
                 <>
                   <Check className="h-4 w-4 mr-2" />
-                  {t('manager.subscription.activateNow', 'Activeer abonnement')}
+                  {requiresPaymentMethod
+                    ? t('manager.subscription.startTrialNow', 'Start 7-daagse gratis trial')
+                    : t('manager.subscription.activateNow', 'Activeer abonnement')}
                 </>
               )}
             </Button>
           </CardContent>
         </Card>
       )}
+
+      {!isDevMode && subscribed && requiresPaymentMethod && (
+        <StripeInvoicesList companyId={companyId} />
+      )}
+
+
 
       <BillingDetailsDialog
         open={billingDialogOpen}
