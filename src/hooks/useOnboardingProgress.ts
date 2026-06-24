@@ -236,7 +236,7 @@ export function useOnboardingProgress(
   }, [checkStepCompletion]);
 
   const currentStep = steps.findIndex(s => !s.isComplete) + 1 || steps.length;
-  const isComplete = steps.slice(0, 3).every(s => s.isComplete);
+  const isComplete = steps.slice(0, 4).every(s => s.isComplete);
 
   const getStepForTab = (tab: string) => {
     const tabSteps = steps.filter(s => s.tab === tab);
