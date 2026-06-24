@@ -567,23 +567,38 @@ export function SubscriptionTab({
               )}
             </div>
             <CardDescription>
-              {t(
-                'manager.subscription.manualBillingNotice',
-                'Geen online betaling — u activeert direct en wij sturen u manueel een factuur.',
-              )}
+              {requiresPaymentMethod
+                ? t(
+                    'manager.subscription.stripeTrialNotice',
+                    '7 dagen gratis proberen. Voeg uw betaalmethode toe (SEPA, Bancontact of kaart). Automatische afschrijving op dag 8.',
+                  )
+                : t(
+                    'manager.subscription.manualBillingNotice',
+                    'Geen online betaling — u activeert direct en wij sturen u manueel een factuur.',
+                  )}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Alert>
               <FileText className="h-4 w-4" />
-              <AlertTitle>{t('manager.subscription.manualBillingTitle', 'Manuele facturatie')}</AlertTitle>
+              <AlertTitle>
+                {requiresPaymentMethod
+                  ? t('manager.subscription.stripeTrialTitle', '7-daagse gratis proefperiode')
+                  : t('manager.subscription.manualBillingTitle', 'Manuele facturatie')}
+              </AlertTitle>
               <AlertDescription>
-                {t(
-                  'manager.subscription.manualBillingExplain',
-                  'U start meteen. Onze administratie maakt een factuur op en stuurt die per e-mail of Peppol naar de facturatiegegevens die u hebt opgegeven.',
-                )}
+                {requiresPaymentMethod
+                  ? t(
+                      'manager.subscription.stripeTrialExplain',
+                      'U registreert SEPA, Bancontact of kredietkaart via een beveiligde Stripe-pagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een Peppol-factuur (verzonden via Billit).',
+                    )
+                  : t(
+                      'manager.subscription.manualBillingExplain',
+                      'U start meteen. Onze administratie maakt een factuur op en stuurt die per e-mail of Peppol naar de facturatiegegevens die u hebt opgegeven.',
+                    )}
               </AlertDescription>
             </Alert>
+
 
             <div className="flex items-center justify-center gap-4 p-4 rounded-lg bg-muted/50">
               <span className={cn('text-sm font-medium', billingCycle === 'monthly' && 'text-primary')}>
