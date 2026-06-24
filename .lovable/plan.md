@@ -1,26 +1,35 @@
-## Probleem
-De UI toont in de abonnementskaart dat de 7-daagse testperiode actief is, maar de bovenste onboarding-stap blijft op nummer 3 staan. In de database staat het bedrijf met `subscription_status = trialing`, `payment_status = ok`, `stripe_subscription_id` ingevuld en `trial_ends_at` ingevuld, maar `lifecycle_state` staat nog op `onboarding_free` en er is geen actieve rij in `subscriptions`. Daardoor ziet de abonnementspagina zelf “trial actief”, terwijl `useOnboardingProgress` stap 3 niet als voltooid markeert.
+## Doel
 
-## Plan
-1. **Onboarding-progress robuust maken**
-   - Pas `src/hooks/useOnboardingProgress.ts` aan zodat stap 3 ook voltooid is bij een geldige Stripe-status:
-     - `companies.subscription_status in ('active', 'trialing', 'past_due')`
-     - en `stripe_subscription_id` aanwezig
-   - Behoud bestaande checks op actieve `subscriptions`-rij, `lifecycle_state = active_paid_subscription` en interne accounts.
+1. Voeg een duidelijke "Onboarding afronden" knop toe in de Vloot-tab die de gebruiker naar de API-tussenstap brengt.
+2. Verberg "API koppelen" als 5de stap in de onboardingsvoortgang (stepper + voortgangskaart). De API-tab blijft bereikbaar via de sidebar.
 
-2. **Backend-sync corrigeren voor nieuwe betalingen**
-   - Maak een migratie die `apply_stripe_subscription` corrigeert zodat `trialing` en `active` altijd `lifecycle_state = active_paid_subscription` zetten.
-   - Maak de plan-match tolerant: Stripe gebruikt nu `billing_plan_name = 'APEX Starter'`, terwijl `pricing_plans.name = 'Starter'`; daardoor werd geen `subscriptions`-rij aangemaakt. De functie moet beide namen correct matchen.
+## Wijzigingen
 
-3. **Bestaand getroffen bedrijf repareren**
-   - Voer een gerichte data-update uit voor bedrijven met een actieve Stripe-status (`active`/`trialing`) en `stripe_subscription_id`, zodat hun `lifecycle_state` naar `active_paid_subscription` gaat.
-   - Voor zover plan en voertuigcount beschikbaar zijn, maak/update ook de actieve rij in `subscriptions`.
+### `src/hooks/useOnboardingProgress.ts`
+- Verwijder stap 5 (`api`) uit `ONBOARDING_STEPS`. Onboarding bestaat nu uit 4 stappen: Bedrijf, Facturatie, Abonnement, Vloot.
+- `isComplete` baseren op alle 4 stappen (i.p.v. eerste 4 van 5).
+- API-status (`has_chiron_test` / `has_chiron_production`) blijft beschikbaar voor andere componenten, maar telt niet meer mee als onboarding-stap.
 
-4. **Frontend-refresh na Stripe redirect verbeteren**
-   - In `src/components/manager/ManagerLayout.tsx`: na succesvolle verificatie eerst `refreshProgress()` uitvoeren en daarna naar `fleet` schakelen.
-   - De abonnement-tab blijft zichtbaar/clickbaar zodat klanten later terug kunnen om het abonnement te wijzigen.
+### `src/components/manager/OnboardingProgress.tsx`
+- `requiredSteps` blijft op de eerste 3 (Bedrijf, Facturatie, Abonnement) – Vloot is stap 4 en sluit onboarding af.
+- Verwijder de "+ API verbonden" subtekst en de "optional/dashed" behandeling van stap 4 (was de oude API-stap).
+- Stepper toont nu 4 bolletjes i.p.v. 5.
 
-5. **Validatie**
-   - Controleer na de wijziging dat het getroffen bedrijf `lifecycle_state = active_paid_subscription` heeft.
-   - Controleer dat `useOnboardingProgress` stap 3 als compleet zal tonen bij `trialing`.
-   - Controleer dat de UI-conditie voor het vinkje en de “Ga naar Voertuigen”-flow dezelfde bron gebruiken.
+### `src/components/manager/tabs/FleetTab.tsx`
+- Wanneer `allComplete` (voertuig + chauffeur + assignment): toon prominente "Onboarding afronden" CTA-knop in de OnboardingStepCard / onderaan, die `onNextStep` aanroept om naar de API-tab te navigeren.
+- Knoplabel: nieuwe i18n-key `manager.fleet.finishOnboarding` ("Onboarding afronden" / "Finish onboarding" / "Terminer l'intégration"), vervangt huidige `goToApi` knop op deze plek.
+- Auto-redirect timer naar API-tab verwijderen — alleen op klik van de nieuwe knop navigeren.
+
+### `src/components/manager/ManagerLayout.tsx` (indien nodig)
+- Controleer dat de Vloot-stap nu als laatste onboarding-stap wordt behandeld en dat `onboarding_completed_at` correct getriggerd wordt zodra Vloot compleet is (gebeurt al in de hook).
+
+### i18n (`nl.json`, `en.json`, `fr.json`)
+- Voeg `manager.fleet.finishOnboarding` toe.
+- Verwijder/behoud `manager.onboardingProgress.steps.api.*` (laten staan is OK; alleen niet meer gebruikt in stepper).
+- Verwijder `manager.onboardingProgress.apiConnected` referentie in component (key mag blijven).
+
+## Acceptatie
+- Onboarding stepper toont 4 stappen, geen "API koppelen".
+- Vloot-tab toont na voltooiing een knop "Onboarding afronden" die naar de API-tab navigeert.
+- API-tab blijft toegankelijk via sidebar.
+- Na voltooiing Vloot wordt `onboarding_completed_at` gezet en verdwijnt de onboarding-kaart.
