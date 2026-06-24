@@ -52,6 +52,8 @@ export function BillingAddressTab({
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<MinimalAddressInput>({
     resolver: zodResolver(minimalAddressSchema),
