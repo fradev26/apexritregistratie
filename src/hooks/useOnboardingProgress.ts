@@ -14,6 +14,7 @@ interface OnboardingProgress {
   steps: OnboardingStep[];
   currentStep: number;
   isComplete: boolean;
+  apiComplete: boolean;
   tourDismissed: boolean;
   isLoading: boolean;
   refreshProgress: () => Promise<void>;
