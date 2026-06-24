@@ -88,6 +88,13 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "method_not_allowed" }, 405);
 
+  const billitEnabled = (Deno.env.get("BILLIT_DISPATCH_ENABLED") || "false").toLowerCase() === "true";
+  if (!billitEnabled) {
+    console.log("[BILLIT-WEBHOOK] skipped_flag_off");
+    return jsonResponse({ skipped: "billit_disabled" }, 200);
+  }
+
+
   const secret = Deno.env.get("BILLIT_WEBHOOK_SECRET");
   if (!secret) {
     console.error("BILLIT_WEBHOOK_SECRET not configured");
