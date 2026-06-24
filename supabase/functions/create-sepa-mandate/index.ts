@@ -46,12 +46,16 @@ function isValidIban(input: string): boolean {
   const len = IBAN_LENGTHS[v.slice(0, 2)];
   if (!len || v.length !== len) return false;
   const rearranged = v.slice(4) + v.slice(0, 4);
-  let remainder = 0;
+  let expanded = "";
   for (const ch of rearranged) {
     const code = ch.charCodeAt(0);
-    const digit = code >= 65 && code <= 90 ? code - 55 : Number(ch);
-    if (Number.isNaN(digit)) return false;
-    remainder = (remainder * 10 + digit) % 97;
+    if (code >= 65 && code <= 90) expanded += String(code - 55);
+    else if (code >= 48 && code <= 57) expanded += ch;
+    else return false;
+  }
+  let remainder = 0;
+  for (let i = 0; i < expanded.length; i += 7) {
+    remainder = Number(String(remainder) + expanded.slice(i, i + 7)) % 97;
   }
   return remainder === 1;
 }
