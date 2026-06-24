@@ -162,6 +162,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement is geactiveerd.'),
               { duration: 8000 },
             );
+            // Doorschakelen naar Vloot — gebruiker kan via de sidebar terug naar Abonnement
+            setActiveTab('fleet');
           } else {
             toast.info(
               t(
