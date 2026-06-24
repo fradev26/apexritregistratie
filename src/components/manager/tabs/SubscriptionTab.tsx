@@ -33,6 +33,7 @@ import { useBillingDetails } from '@/hooks/useBillingDetails';
 import { TIER_LIST, YEARLY_DISCOUNT as CONFIG_YEARLY_DISCOUNT } from '@/config/pricing';
 import { CancelSubscriptionWizard } from '@/components/manager/subscription/CancelSubscriptionWizard';
 import { TrialBanner } from '@/components/manager/subscription/TrialBanner';
+import { PaymentOverdueBanner } from '@/components/manager/subscription/PaymentOverdueBanner';
 import { StripeInvoicesList } from '@/components/manager/subscription/StripeInvoicesList';
 import { useLifecycleState } from '@/hooks/useLifecycleState';
 
