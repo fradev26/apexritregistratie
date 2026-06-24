@@ -1720,6 +1720,40 @@
         "rejected": "Afgewezen"
       }
     },
+    "billingAddress": {
+      "title": "Facturatieadres",
+      "intro": "Wettelijk minimum voor een geldige B2B-factuur (EU). Andere gegevens kun je later in instellingen aanvullen.",
+      "streetLabel": "Straat en nummer",
+      "streetPlaceholder": "Hoofdstraat 1",
+      "streetWhy": "Verplicht op elke uitgaande factuur.",
+      "postalLabel": "Postcode",
+      "postalRequired": "Postcode is verplicht",
+      "cityLabel": "Gemeente",
+      "cityPlaceholder": "Brussel",
+      "countryLabel": "Land",
+      "countryWhy": "Bepaalt het BTW-regime (binnenland / intra-EU).",
+      "emailLabel": "Facturatie-e-mail",
+      "emailWhy": "Hierheen sturen wij je Peppol- of PDF-factuur via Billit.",
+      "saved": "Facturatieadres opgeslagen",
+      "saveError": "Opslaan mislukt",
+      "checklistAddress": "Adres ingevuld",
+      "checklistEmail": "Facturatie-e-mail ingevuld",
+      "goToSubscription": "Ga naar abonnement",
+      "paymentMethodTitle": "Betaalwijze",
+      "paymentMethodIntro": "Hoe wens je je facturen te betalen?",
+      "paymentManualLabel": "Handmatige overschrijving",
+      "paymentManualDesc": "Je ontvangt een factuur per e-mail en betaalt zelf met overschrijving.",
+      "paymentSepaLabel": "Automatische SEPA-domiciliëring",
+      "paymentSepaDesc": "Facturen worden automatisch afgeschreven (mandaat hieronder activeren).",
+      "paymentModeSaved": "Betaalwijze bijgewerkt",
+      "paymentModeSaveError": "Kon betaalwijze niet bijwerken",
+      "errors": {
+        "addressRequired": "Adres is verplicht",
+        "postalRequired": "Postcode is verplicht",
+        "cityRequired": "Gemeente is verplicht",
+        "emailInvalid": "Ongeldig e-mailadres"
+      }
+    },
     "settings": {
       "companyInfo": "Bedrijfsgegevens",
       "companyInfoDesc": "Overzicht van je bedrijfsinformatie",
