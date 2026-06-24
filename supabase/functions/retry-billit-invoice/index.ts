@@ -25,8 +25,22 @@ serve(async (req) => {
     const { data: isAdmin } = await admin.rpc("has_role", { _user_id: claims.claims.sub, _role: "platform_admin" });
     if (!isAdmin) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-    const { stripe_invoice_id } = await req.json();
-    if (!stripe_invoice_id) return new Response(JSON.stringify({ error: "stripe_invoice_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const { stripe_invoice_id, manual_invoice_id } = await req.json();
+    if (!stripe_invoice_id && !manual_invoice_id) {
+      return new Response(JSON.stringify({ error: "stripe_invoice_id or manual_invoice_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    if (manual_invoice_id) {
+      await admin.from("manual_invoices").update({ billit_order_id: null, billit_status: "pending", billit_last_error: null }).eq("id", manual_invoice_id);
+      const fnUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-manual-invoice-to-billit`;
+      const res = await fetch(fnUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
+        body: JSON.stringify({ manual_invoice_id }),
+      });
+      const body = await res.json();
+      return new Response(JSON.stringify(body), { status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Clear billit_order_id so processInvoice re-runs
     await admin.from("stripe_invoices").update({ billit_order_id: null, billit_status: "pending", billit_last_error: null }).eq("stripe_invoice_id", stripe_invoice_id);

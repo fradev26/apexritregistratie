@@ -144,6 +144,7 @@ export type Database = {
           endpoint: string
           error_codes: string[] | null
           id: string
+          manual_invoice_id: string | null
           request_payload: Json | null
           response_body: Json | null
           response_status: number | null
@@ -156,6 +157,7 @@ export type Database = {
           endpoint: string
           error_codes?: string[] | null
           id?: string
+          manual_invoice_id?: string | null
           request_payload?: Json | null
           response_body?: Json | null
           response_status?: number | null
@@ -168,6 +170,7 @@ export type Database = {
           endpoint?: string
           error_codes?: string[] | null
           id?: string
+          manual_invoice_id?: string | null
           request_payload?: Json | null
           response_body?: Json | null
           response_status?: number | null
@@ -195,6 +198,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_company_billing"
             referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "billit_api_calls_manual_invoice_id_fkey"
+            columns: ["manual_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "manual_invoices"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1566,12 +1576,20 @@ export type Database = {
           amount_incl_vat: number
           billing_cycle: string
           billing_snapshot: Json
+          billit_attempts: number
+          billit_last_attempt_at: string | null
+          billit_last_error: string | null
+          billit_order_id: string | null
+          billit_status: string | null
           cancelled_at: string | null
           company_id: string
           created_at: string
           id: string
           invoice_number: string | null
           paid_at: string | null
+          peppol_message_id: string | null
+          peppol_sent_at: string | null
+          peppol_status: string | null
           period_end: string
           period_start: string
           plan_name: string
@@ -1589,12 +1607,20 @@ export type Database = {
           amount_incl_vat: number
           billing_cycle: string
           billing_snapshot: Json
+          billit_attempts?: number
+          billit_last_attempt_at?: string | null
+          billit_last_error?: string | null
+          billit_order_id?: string | null
+          billit_status?: string | null
           cancelled_at?: string | null
           company_id: string
           created_at?: string
           id?: string
           invoice_number?: string | null
           paid_at?: string | null
+          peppol_message_id?: string | null
+          peppol_sent_at?: string | null
+          peppol_status?: string | null
           period_end: string
           period_start: string
           plan_name: string
@@ -1612,12 +1638,20 @@ export type Database = {
           amount_incl_vat?: number
           billing_cycle?: string
           billing_snapshot?: Json
+          billit_attempts?: number
+          billit_last_attempt_at?: string | null
+          billit_last_error?: string | null
+          billit_order_id?: string | null
+          billit_status?: string | null
           cancelled_at?: string | null
           company_id?: string
           created_at?: string
           id?: string
           invoice_number?: string | null
           paid_at?: string | null
+          peppol_message_id?: string | null
+          peppol_sent_at?: string | null
+          peppol_status?: string | null
           period_end?: string
           period_start?: string
           plan_name?: string

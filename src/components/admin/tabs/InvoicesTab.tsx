@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Copy, Download, FileText, Loader2, Send, CheckCircle2, XCircle } from 'lucide-react';
+import { Copy, Download, FileText, Loader2, Send, CheckCircle2, XCircle, Zap, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 type InvoiceStatus = 'to_send' | 'sent' | 'paid' | 'cancelled';
@@ -51,6 +51,12 @@ interface Invoice {
   cancelled_at: string | null;
   admin_note: string | null;
   created_at: string;
+  billit_order_id: string | null;
+  billit_status: string | null;
+  billit_last_error: string | null;
+  billit_attempts: number | null;
+  peppol_status: string | null;
+  peppol_sent_at: string | null;
   companies?: { name: string } | null;
 }
 
@@ -112,6 +118,29 @@ export function InvoicesTab() {
     });
   }, [invoices, statusFilter, search]);
 
+  const [sendingPeppol, setSendingPeppol] = useState(false);
+
+  const sendToPeppol = async (id: string) => {
+    setSendingPeppol(true);
+    const { data, error } = await supabase.functions.invoke('send-manual-invoice-to-billit', {
+      body: { manual_invoice_id: id },
+    });
+    setSendingPeppol(false);
+    if (error) {
+      toast.error(`Peppol verzending mislukt: ${error.message}`);
+      return false;
+    }
+    const result = data as { ok?: boolean; reason?: string; billit_order_id?: string };
+    if (!result?.ok) {
+      toast.error(`Peppol mislukt: ${result?.reason ?? 'onbekende fout'}`);
+      await fetchInvoices();
+      return false;
+    }
+    toast.success(`Verzonden via Peppol (Billit order ${result.billit_order_id})`);
+    await fetchInvoices();
+    return true;
+  };
+
   const updateStatus = async (id: string, status: InvoiceStatus) => {
     setSaving(true);
     const { error } = await supabase.rpc('admin_update_invoice_status', {
@@ -126,6 +155,10 @@ export function InvoicesTab() {
     }
     toast.success('Status bijgewerkt');
     setNote('');
+    // Auto-trigger Peppol send when marking as sent
+    if (status === 'sent') {
+      void sendToPeppol(id);
+    }
     setActive(null);
     await fetchInvoices();
   };
@@ -305,7 +338,17 @@ export function InvoicesTab() {
                         {new Date(inv.created_at).toLocaleDateString('nl-BE')}
                       </TableCell>
                       <TableCell>
-                        <Badge className={STATUS_BADGE[inv.status]}>{STATUS_LABEL[inv.status]}</Badge>
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <Badge className={STATUS_BADGE[inv.status]}>{STATUS_LABEL[inv.status]}</Badge>
+                          {inv.peppol_status === 'sent' && (
+                            <Badge variant="outline" className="border-emerald-500 text-emerald-700">Peppol ✓</Badge>
+                          )}
+                          {inv.peppol_status && inv.peppol_status !== 'sent' && (
+                            <Badge variant="outline" className="border-amber-500 text-amber-700">
+                              Peppol: {inv.peppol_status}
+                            </Badge>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -402,6 +445,45 @@ export function InvoicesTab() {
                     rows={3}
                     placeholder="Optionele notitie voor intern gebruik"
                   />
+                </section>
+
+                <section className="space-y-2 rounded-md border p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-semibold">Peppol / Billit</p>
+                      <p className="text-xs text-muted-foreground">
+                        {active.billit_order_id
+                          ? `Order ${active.billit_order_id} · ${active.peppol_status ?? active.billit_status ?? 'verzonden'}`
+                          : active.billit_status
+                          ? `Status: ${active.billit_status}${active.billit_attempts ? ` (${active.billit_attempts}× geprobeerd)` : ''}`
+                          : 'Nog niet verzonden.'}
+                      </p>
+                      {active.billit_last_error && (
+                        <p className="text-xs text-destructive mt-1">{active.billit_last_error}</p>
+                      )}
+                    </div>
+                    {!active.billit_order_id ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => sendToPeppol(active.id)}
+                        disabled={sendingPeppol}
+                      >
+                        {sendingPeppol ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                        Verstuur naar Peppol
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => sendToPeppol(active.id)}
+                        disabled={sendingPeppol}
+                      >
+                        {sendingPeppol ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+                        Opnieuw versturen
+                      </Button>
+                    )}
+                  </div>
                 </section>
 
                 <section className="flex flex-wrap gap-2">
