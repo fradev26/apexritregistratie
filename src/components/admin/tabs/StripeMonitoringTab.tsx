@@ -122,7 +122,7 @@ export function StripeMonitoringTab() {
         <StatCard icon={<CheckCircle2 className="h-4 w-4 text-amber-600" />} label="Peppol pending/failed" value={peppolPending.length} />
       </div>
 
-      <StripeTestPanel />
+
 
 
       <Section title="Onbetaalde facturen (open / uncollectible)" description="Stripe-facturen die nog niet betaald zijn.">
