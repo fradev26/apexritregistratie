@@ -49,13 +49,17 @@ export function isValidIban(input: string): boolean {
 
   // Move first 4 to end, expand letters → numbers (A=10..Z=35)
   const rearranged = v.slice(4) + v.slice(0, 4);
-  let remainder = 0;
+  let expanded = "";
   for (const ch of rearranged) {
     const code = ch.charCodeAt(0);
-    const digit = code >= 65 && code <= 90 ? code - 55 : Number(ch);
-    if (Number.isNaN(digit)) return false;
-    // Process in chunks to stay in safe integer range
-    remainder = (remainder * 10 + digit) % 97;
+    if (code >= 65 && code <= 90) expanded += String(code - 55);
+    else if (code >= 48 && code <= 57) expanded += ch;
+    else return false;
+  }
+  // mod-97 in chunks to stay within safe integer range
+  let remainder = 0;
+  for (let i = 0; i < expanded.length; i += 7) {
+    remainder = Number(String(remainder) + expanded.slice(i, i + 7)) % 97;
   }
   return remainder === 1;
 }
