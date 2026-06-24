@@ -1,98 +1,90 @@
-# SEPA-domiciliëringsmandaat (Billit) in onboarding
+# SEPA-mandaat verplicht maken in onboarding
 
-Doel: tijdens (en na) onboarding kan een manager een SEPA CORE mandaat ondertekenen. Het mandaat wordt opgeslagen in onze DB, gekoppeld aan Billit, en bepaalt of toekomstige `manual_invoices` automatisch via domiciliëring worden geïncasseerd in plaats van met een standaard betaalverzoek.
+Doel: na inloggen moet een manager eerst zijn SEPA-mandaat activeren. Zolang er geen actief mandaat is, worden er geen `manual_invoices` naar Billit/Peppol verstuurd.
 
-## 1. Datamodel
+## 1. Nieuwe onboarding-stap "billing"
 
-Nieuwe tabel `public.sepa_mandates` (1 actief mandaat per company):
+`src/hooks/useOnboardingProgress.ts` — 5e stap toevoegen tussen `subscription` en `fleet`:
 
-- `company_id` (FK companies, unique waar status='active')
-- `mandate_reference` (intern, bijv. `APEX-<companyId>-<yyyymmdd>`)
-- `billit_mandate_id` (nullable, gevuld na sync)
-- `status`: `pending_activation` | `active` | `revoked` | `failed`
-- `mandate_type`: default `SEPA_CORE`
-- `iban`, `bic` (nullable), `account_holder_name`, `account_country`
-- `company_name_snapshot`
-- `source`: `apex_onboarding_ui` | `apex_settings_ui` | `admin`
-- `consent_ip`, `consent_user_agent`
-- `signed_at`, `revoked_at`
-- timestamps + RLS (manager van eigen company read/insert; service_role all; admin all)
-- GRANTs voor authenticated + service_role
+```ts
+{ id: 3, key: 'billing', title: '…steps.billing.title',
+  description: '…steps.billing.description', tab: 'billing' }
+```
 
-Extra kolom op `manual_invoices`:
-- `payment_method`: `manual` | `sepa_direct_debit` (default `manual`)
-- `sepa_mandate_id` (nullable FK)
+Stap is `isComplete = true` zodra `sepa_mandates` rij bestaat met `status='active'` voor de company (of `is_internal=true` → skip). Query wordt toegevoegd aan de bestaande `OnboardingStatusResult`:
+- DB-functie `get_company_onboarding_status` uitbreiden met `has_sepa_mandate boolean`.
+- Mapping naar `billing` step: `is_internal || has_sepa_mandate`.
 
-Op `company_billing_details` (of `companies`) een afgeleide flag toevoegen is niet nodig — we leiden af via `sepa_mandates.status='active'`.
+## 2. Nieuwe view 'billing' in dashboard
 
-## 2. Edge functions
+`ManagerDashboardLayout.tsx` switch-case `'billing'`:
 
-- `create-sepa-mandate` (verify_jwt = true)
-  - Input: `{ iban, account_holder_name, account_country, accept_terms: true }`
-  - Validatie (zod): IBAN-format/checksum, land in SEPA-zone, holder ≥ 2 chars, accept_terms = true
-  - Insert row met `status='pending_activation'`, `consent_ip`/`user_agent` uit headers
-  - Roep Billit `POST /v1/mandates` (of equivalent in `_shared/billit.ts`) → bewaar `billit_mandate_id`
-  - Zet `status='active'`, `signed_at=now()` bij succes; anders `status='failed'` met error log in `billit_api_calls`
-  - Verstuur bevestigingsmail via bestaande mail-flow
+```tsx
+case 'billing':
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <h2 className="text-2xl font-bold">{t('manager.layout.menu.billing')}</h2>
+      <SepaMandateCard companyId={companyId}
+        defaultCompanyName={companyName}
+        source="apex_onboarding_ui" />
+    </div>
+  );
+```
 
-- `revoke-sepa-mandate` (manager + admin): markeer revoked + meld aan Billit.
+Sidebar-item "Domiciliëring" toevoegen en in `VALID_VIEWS` opnemen. `SettingsTab` houdt dezelfde kaart als shortcut.
 
-- Update `send-manual-invoice-to-billit`:
-  - Lees actief mandaat voor company; indien aanwezig én `payment_method='sepa_direct_debit'` (of company default), zet Billit order `PaymentMethod=SEPA_DD` + `MandateID`
-  - Idempotency-contract blijft ongewijzigd
+## 3. Onboarding-banner / lock
 
-## 3. UI — onboarding
+`OnboardingActivationBanner` of `LifecycleHealthBanners` krijgt een nieuwe variant "mandate_missing" die toont:
+- Titel: "Activeer je SEPA-mandaat"
+- CTA → `setActiveView('billing')`
+- Verschijnt zodra subscription actief is **en** er geen actief mandaat bestaat.
+- Verdwijnt zodra mandaat actief is.
 
-Nieuwe stap/sectie in manager onboarding flow (na bedrijfsgegevens, voor "klaar"):
+Bij eerste login na subscription-activering opent automatisch view `billing` (in de bestaande logica die naar `api` redirect, voorrang geven aan ontbrekend mandaat).
 
-**Component:** `src/components/manager/onboarding/SepaMandateStep.tsx`
+## 4. Server-side gate op facturatie
 
-Inhoud (NL/EN/FR via i18n) — exacte copy uit user-prompt:
-- Uitleg-blok "Activeer domiciliëring voor jouw account"
-- Toggle bovenaan:
-  - ⭕ Later betalen (standaard factuur) — default
-  - 🔵 Automatische domiciliëring (aanbevolen)
-- Bij keuze "domiciliëring": formulier
-  - IBAN (live formatting + validatie)
-  - Naam rekeninghouder
-  - Bedrijfsnaam (prefill uit company)
-  - Land (select, default BE)
-- 3 verplichte checkboxes (toestemming, gemachtigd, akkoord automatische afschrijving)
-- Knop **"Mandaat activeren"** → roept `create-sepa-mandate`
-- Success-state: groene bevestiging + "Je ontvangt een bevestiging per e-mail"
-- "Wat gebeurt er daarna?"-lijst onderaan
-- Disclaimer SEPA CORE EU
+`supabase/functions/send-manual-invoice-to-billit/index.ts`:
+- Vóór de `assert_billing_complete` check: laad actief mandaat. Als ontbreekt **én** `payment_method='sepa_direct_debit'` is verwacht (default voor nieuwe companies, zie 5), markeer invoice als `billit_status='blocked'`, `billit_last_error='SEPA-mandaat ontbreekt'` en stop. Geen Billit-call.
+- Wanneer mandaat aanwezig: ongewijzigd (we koppelen `MandateReference` automatisch via bestaande code).
 
-**Ook bereikbaar** via `SettingsTab` → nieuw blok "Betaalmethode & Domiciliëring" met huidige mandaat-status, IBAN gemaskeerd, knop "Mandaat intrekken".
+Edge case: bestaande klanten zonder mandaat die `payment_method='manual'` willen blijven gebruiken → blijven werken; gate triggert enkel op `sepa_direct_debit`.
 
-## 4. Admin
+## 5. Default payment_method
 
-In `InvoicesTab` detail-sheet: badge "Domiciliëring actief" tonen wanneer invoice via SEPA loopt; in company-detail (admin) een lijst van mandaten + status.
+Migratie:
+- `companies` krijgt `default_payment_method TEXT NOT NULL DEFAULT 'sepa_direct_debit'`.
+- Nieuwe `manual_invoices` rijen kopiëren dit van companies via trigger `set_invoice_payment_method_default` (BEFORE INSERT) — bestaande rijen ongemoeid.
+- Bestaande companies blijven `manual` als ze geen mandaat hebben (UPDATE bij migratie zet `default_payment_method='manual'` wanneer er nog geen mandaat is op deploy-moment).
 
-## 5. Validatie & security
+## 6. UI: completion in SepaMandateCard
 
-- IBAN client-side validatie (mod-97), server-side herhalen
-- Geen IBAN loggen in console; in `billit_api_calls` body bewaren is OK (al beveiligd)
-- RLS: managers zien enkel mandaten van eigen company
-- Audit trail in `admin_activity_log` voor admin-intrekkingen
+Na succesvolle activering wordt `onComplete` prop aangeroepen → in onboarding-context navigeren we automatisch door naar de volgende stap (`fleet`). In settings-context geen navigatie.
 
-## 6. Testen
+## 7. i18n (NL/EN/FR)
 
-- Unit: IBAN-validatie + zod schema
-- Edge function test (analog aan `idempotency_test.ts`): meervoudige submits voor zelfde company → max 1 actief mandaat (DB unique constraint partial index)
-- Integratie: dummy-Billit response, controleer dat `manual_invoices` met `payment_method='sepa_direct_debit'` een Billit order met `MandateID` aanmaakt
+Nieuwe keys:
+- `manager.onboardingProgress.steps.billing.{title,description}`
+- `manager.layout.menu.billing`
+- `manager.healthBanners.mandateMissing.{title,description,cta}`
+- `manager.sepaMandate.errors.blocked` (server-error mapping in UI bij gefaalde verzending)
 
-## 7. Rollout
+## 8. Tests
 
-1. Migratie `sepa_mandates` + extra kolommen
-2. Edge functions create/revoke + Billit helper
-3. UI onboarding-stap + settings-blok + i18n NL/EN/FR
-4. Aanpassing `send-manual-invoice-to-billit`
-5. Admin-zichtbaarheid
-6. Tests + handmatige sandbox-check tegen Billit
+- Unit: `useOnboardingProgress` met `has_sepa_mandate=false/true` → stap-status klopt.
+- Edge function: nieuwe Deno-test in `send-manual-invoice-to-billit/idempotency_test.ts` of nieuwe `mandate_gate_test.ts` → bij `payment_method='sepa_direct_debit'` zonder actief mandaat: 0 fetch-calls, status `blocked`.
+- Bestaande idempotency-tests blijven groen.
+
+## 9. Rollout
+
+1. Migratie: kolom `companies.default_payment_method`, trigger, uitbreiding `get_company_onboarding_status`.
+2. Edge function gate + tests.
+3. `useOnboardingProgress` + nieuwe view + sidebar item + i18n.
+4. Banner-variant `mandate_missing` + auto-redirect.
+5. `SepaMandateCard` `onComplete` callback.
 
 ## Open vragen
 
-1. Moet domiciliëring **verplicht** zijn voor nieuwe klanten of optioneel (toggle)? Jouw prompt suggereert optioneel met aanbeveling — bevestig.
-2. Eén mandaat per company of meerdere IBANs ondersteunen?
-3. Bestaande klanten: één-malige e-mail/banner met uitnodiging om mandaat te activeren?
+1. **Bestaande betalende klanten** zonder mandaat: bij deploy hard verplichten (banner + invoice-blok) of soft (alleen banner, facturen blijven werken via `payment_method='manual'`)? Voorstel: soft voor reeds-actieve subscriptions, hard voor nieuwe onboarding.
+2. Moet de manager kunnen kiezen tussen "later betalen" en "domiciliëring" tijdens onboarding (huidige `SepaMandateCard` toggle), of dwingen we domiciliëring af zonder opt-out? Jouw vorige prompt suggereerde een toggle met aanbeveling — bevestig.
