@@ -1672,7 +1672,7 @@
       "addVehicle": "Minstens 1 voertuig toegevoegd",
       "addDriverWithLogin": "Minstens 1 chauffeur met driver app login",
       "createAssignment": "Chauffeur-voertuig toewijzing aangemaakt",
-      "goToApi": "Ga naar API koppeling"
+      "finishOnboarding": "Onboarding afronden"
     },
     "payment": {
       "readyToStart": "Klaar om te starten!",
