@@ -111,11 +111,12 @@ export function StripeMonitoringTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <StatCard icon={<AlertTriangle className="h-4 w-4 text-destructive" />} label="Onbetaalde facturen" value={failedInvoices.length} />
         <StatCard icon={<CreditCard className="h-4 w-4 text-destructive" />} label="Bedrijven met betaalprobleem" value={overdueCompanies.length} />
         <StatCard icon={<Clock className="h-4 w-4 text-amber-600" />} label="Actieve proefperiodes" value={trialingCompanies.length} />
         <StatCard icon={<CheckCircle2 className="h-4 w-4 text-amber-600" />} label="Peppol pending/failed" value={peppolPending.length} />
+        <StatCard icon={<AlertTriangle className="h-4 w-4 text-destructive" />} label="Billit blocked/failed" value={billitBlocked.length} />
       </div>
 
 
