@@ -1247,7 +1247,9 @@
       "subscriptionCard": {
         "title": "Abonnement wijzigen of stopzetten",
         "description": "U kunt uw abonnement op elk moment aanpassen of stopzetten, ook voordat de API-koppeling actief is."
-      }
+      },
+      "apiConnectedToast": "API verbonden — dashboard wordt geopend",
+      "openDashboard": "Open dashboard"
     },
     "completionModal": {
       "title": "Gefeliciteerd!",
