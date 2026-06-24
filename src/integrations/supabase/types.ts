@@ -517,10 +517,16 @@ export type Database = {
           api_health: string
           assignments_setup_complete: boolean | null
           billing_activated_at: string | null
+          billing_address_line1: string | null
+          billing_address_line2: string | null
           billing_blocker_reason: string | null
+          billing_city: string | null
+          billing_country: string | null
           billing_cycle: string | null
+          billing_email: string | null
           billing_mrr: number | null
           billing_plan_name: string | null
+          billing_postal_code: string | null
           billing_price_per_unit: number | null
           billing_vehicle_count: number | null
           booking_brand_color: string | null
@@ -556,10 +562,12 @@ export type Database = {
           onboarding_reminder_sent_at: string | null
           onboarding_step: number | null
           payment_status: string | null
+          peppol_participant_id: string | null
           permit_documents_submitted_at: string | null
           plan_selected_at: string | null
           reminder_last_sent_at: string | null
           reminder_stage: number
+          requires_payment_method: boolean
           selected_plan_id: string | null
           status: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id: string | null
@@ -567,7 +575,11 @@ export type Database = {
           subscription_source: string
           subscription_status: string | null
           tour_dismissed: boolean | null
+          trial_ends_at: string | null
           updated_at: string
+          vat_number: string | null
+          vat_valid: boolean | null
+          vat_validated_at: string | null
           vehicles_setup_complete: boolean | null
         }
         Insert: {
@@ -577,10 +589,16 @@ export type Database = {
           api_health?: string
           assignments_setup_complete?: boolean | null
           billing_activated_at?: string | null
+          billing_address_line1?: string | null
+          billing_address_line2?: string | null
           billing_blocker_reason?: string | null
+          billing_city?: string | null
+          billing_country?: string | null
           billing_cycle?: string | null
+          billing_email?: string | null
           billing_mrr?: number | null
           billing_plan_name?: string | null
+          billing_postal_code?: string | null
           billing_price_per_unit?: number | null
           billing_vehicle_count?: number | null
           booking_brand_color?: string | null
@@ -616,10 +634,12 @@ export type Database = {
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
           payment_status?: string | null
+          peppol_participant_id?: string | null
           permit_documents_submitted_at?: string | null
           plan_selected_at?: string | null
           reminder_last_sent_at?: string | null
           reminder_stage?: number
+          requires_payment_method?: boolean
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
@@ -627,7 +647,11 @@ export type Database = {
           subscription_source?: string
           subscription_status?: string | null
           tour_dismissed?: boolean | null
+          trial_ends_at?: string | null
           updated_at?: string
+          vat_number?: string | null
+          vat_valid?: boolean | null
+          vat_validated_at?: string | null
           vehicles_setup_complete?: boolean | null
         }
         Update: {
@@ -637,10 +661,16 @@ export type Database = {
           api_health?: string
           assignments_setup_complete?: boolean | null
           billing_activated_at?: string | null
+          billing_address_line1?: string | null
+          billing_address_line2?: string | null
           billing_blocker_reason?: string | null
+          billing_city?: string | null
+          billing_country?: string | null
           billing_cycle?: string | null
+          billing_email?: string | null
           billing_mrr?: number | null
           billing_plan_name?: string | null
+          billing_postal_code?: string | null
           billing_price_per_unit?: number | null
           billing_vehicle_count?: number | null
           booking_brand_color?: string | null
@@ -676,10 +706,12 @@ export type Database = {
           onboarding_reminder_sent_at?: string | null
           onboarding_step?: number | null
           payment_status?: string | null
+          peppol_participant_id?: string | null
           permit_documents_submitted_at?: string | null
           plan_selected_at?: string | null
           reminder_last_sent_at?: string | null
           reminder_stage?: number
+          requires_payment_method?: boolean
           selected_plan_id?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
@@ -687,7 +719,11 @@ export type Database = {
           subscription_source?: string
           subscription_status?: string | null
           tour_dismissed?: boolean | null
+          trial_ends_at?: string | null
           updated_at?: string
+          vat_number?: string | null
+          vat_valid?: boolean | null
+          vat_validated_at?: string | null
           vehicles_setup_complete?: boolean | null
         }
         Relationships: [
@@ -2011,6 +2047,103 @@ export type Database = {
           value?: Json
         }
         Relationships: []
+      }
+      stripe_invoices: {
+        Row: {
+          amount_tax: number | null
+          amount_total: number | null
+          company_id: string
+          created_at: string
+          currency: string | null
+          hosted_invoice_url: string | null
+          id: string
+          invoice_number: string | null
+          invoice_pdf_url: string | null
+          paid_at: string | null
+          peppol_error: string | null
+          peppol_message_id: string | null
+          peppol_sent_at: string | null
+          peppol_status: string | null
+          period_end: string | null
+          period_start: string | null
+          raw_payload: Json | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_invoice_id: string
+          stripe_subscription_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_tax?: number | null
+          amount_total?: number | null
+          company_id: string
+          created_at?: string
+          currency?: string | null
+          hosted_invoice_url?: string | null
+          id?: string
+          invoice_number?: string | null
+          invoice_pdf_url?: string | null
+          paid_at?: string | null
+          peppol_error?: string | null
+          peppol_message_id?: string | null
+          peppol_sent_at?: string | null
+          peppol_status?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          raw_payload?: Json | null
+          status: string
+          stripe_customer_id?: string | null
+          stripe_invoice_id: string
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_tax?: number | null
+          amount_total?: number | null
+          company_id?: string
+          created_at?: string
+          currency?: string | null
+          hosted_invoice_url?: string | null
+          id?: string
+          invoice_number?: string | null
+          invoice_pdf_url?: string | null
+          paid_at?: string | null
+          peppol_error?: string | null
+          peppol_message_id?: string | null
+          peppol_sent_at?: string | null
+          peppol_status?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          raw_payload?: Json | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_invoice_id?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stripe_invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stripe_invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stripe_invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
       }
       stripe_sync_runs: {
         Row: {
