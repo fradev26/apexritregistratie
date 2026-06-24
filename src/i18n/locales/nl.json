@@ -646,7 +646,7 @@
       },
       {
         "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Ja! Je gebruikt APEX Tracker volledig gratis tijdens de onboarding — zonder tijdslimiet. Geen betaalgegevens nodig om te starten. Je abonnement wordt pas geactiveerd en gefactureerd zodra je Chiron-API-koppeling werkt. Zo betaal je enkel voor échte waarde: een werkende koppeling."
+        "answer": "Ja! U start met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment, zonder kosten."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
@@ -803,7 +803,7 @@
     },
     "cta": {
       "title": "Klaar om te starten?",
-      "description": "Registreer vandaag en krijg toegang tot beide applicaties. Gratis tot u live gaat — geen creditcard nodig.",
+      "description": "Registreer vandaag en krijg toegang tot beide applicaties. 7-daagse gratis trial via Stripe — opzegbaar op elk moment.",
       "button": "Start Nu Gratis"
     },
     "phonePlaceholder": {
@@ -2529,7 +2529,7 @@
     },
     "cta": {
       "title": "Klaar om Over te Stappen naar Digitaal?",
-      "subtitle": "Start vandaag nog met APEX Tracker en ervaar het verschil. Gratis tot uw Chiron-koppeling live is.",
+      "subtitle": "Start vandaag nog met APEX Tracker. 7 dagen gratis proberen via Stripe — opzegbaar op elk moment.",
       "startFree": "Gratis starten",
       "contactUs": "Contact opnemen"
     },

@@ -62,7 +62,7 @@
   "freeTrial": {
     "badge": "Essai gratuit de 7 jours via Stripe",
     "title": "Démarrez gratuitement avec APEX Tracker",
-    "subtitle": "Aucune information de paiement requise. Vous utilisez APEX Tracker gratuitement pendant toute l'onboarding. Votre abonnement ne démarre qu'à la mise en service de votre connexion Chiron."
+    "subtitle": "Démarrez aujourd'hui un essai gratuit de 7 jours via Stripe. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment."
   },
   "nav": {
     "home": "Accueil",
@@ -646,7 +646,7 @@
       },
       {
         "question": "Puis-je essayer APEX Tracker gratuitement ?",
-        "answer": "Oui ! Vous utilisez APEX Tracker entièrement gratuitement pendant l'onboarding — sans limite de temps. Aucune information de paiement requise. Votre abonnement n'est activé et facturé qu'une fois votre connexion API Chiron opérationnelle. Vous ne payez que pour une vraie valeur : une connexion qui fonctionne."
+        "answer": "Oui ! Vous démarrez avec un essai gratuit de 7 jours via Stripe. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment, sans frais."
       },
       {
         "question": "APEX Tracker fonctionne-t-il hors ligne ?",
