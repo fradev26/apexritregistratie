@@ -305,7 +305,7 @@
       "complex": "Complex",
       "simple": "Online toggle + trip list",
       "noBilling": "Not supported",
-      "peppolNative": "Peppol via Stripe (native)"
+      "peppolNative": "Compliant e-invoicing (native)"
     },
     "note": "* Comparison with common alternatives in the Flemish market"
   },
@@ -1733,7 +1733,7 @@
       "countryLabel": "Country",
       "countryWhy": "Determines the VAT regime (domestic / intra-EU).",
       "emailLabel": "Billing email",
-      "emailWhy": "We send your invoice here (PDF via Stripe).",
+      "emailWhy": "We send your invoice here (PDF).",
       "saved": "Billing address saved",
       "saveError": "Save failed",
       "checklistAddress": "Address filled in",
@@ -2151,7 +2151,7 @@
     "chiron": "Chiron real-time",
     "chironDesc": "Certified integration with the Flemish Chiron API",
     "peppol": "Peppol-ready",
-    "peppolDesc": "Compliant with Belgian e-invoicing 2026 via Stripe",
+    "peppolDesc": "Compliant with Belgian e-invoicing 2026",
     "audit": "Audit log",
     "auditDesc": "Immutable logging of every Chiron call"
   },

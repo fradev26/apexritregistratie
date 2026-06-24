@@ -305,7 +305,7 @@
       "complex": "Complexe",
       "simple": "Interrupteur en ligne + liste",
       "noBilling": "Non supporté",
-      "peppolNative": "Peppol via Stripe (natif)"
+      "peppolNative": "E-facturation conforme (natif)"
     },
     "note": "* Comparaison avec les alternatives courantes sur le marché flamand"
   },
@@ -1733,7 +1733,7 @@
       "countryLabel": "Pays",
       "countryWhy": "Détermine le régime TVA (national / intra-UE).",
       "emailLabel": "E-mail de facturation",
-      "emailWhy": "Nous y envoyons votre facture (PDF via Stripe).",
+      "emailWhy": "Nous y envoyons votre facture (PDF).",
       "saved": "Adresse de facturation enregistrée",
       "saveError": "Échec de l'enregistrement",
       "checklistAddress": "Adresse remplie",
@@ -2151,7 +2151,7 @@
     "chiron": "Chiron temps réel",
     "chironDesc": "Intégration certifiée avec l'API Chiron flamande",
     "peppol": "Prêt pour Peppol",
-    "peppolDesc": "Conforme à l'e-invoicing belge 2026 via Stripe",
+    "peppolDesc": "Conforme à l'e-invoicing belge 2026",
     "audit": "Journal d'audit",
     "auditDesc": "Journalisation immuable de chaque appel Chiron"
   },
