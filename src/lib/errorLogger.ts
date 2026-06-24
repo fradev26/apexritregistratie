@@ -110,7 +110,7 @@ function initNetworkErrorLogging() {
         if ((response.status === 401 || response.status === 403) && isSessionCheckEndpoint) {
           return response;
         }
-        if (isStripeTestAuthFailure) {
+        if (isStripeTestAuthFailure || isStripeTestValidation) {
           return response;
         }
 
