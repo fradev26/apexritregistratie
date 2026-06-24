@@ -686,10 +686,15 @@ export function SubscriptionTab({
                 onCheckedChange={(c) => setTermsAccepted(c === true)}
               />
               <label htmlFor="terms" className="text-sm cursor-pointer">
-                {t(
-                  'manager.subscription.acceptTerms',
-                  'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens correct zijn. Ik weet dat de factuur manueel verstuurd wordt.',
-                )}
+                {requiresPaymentMethod
+                  ? t(
+                      'manager.subscription.acceptTermsStripe',
+                      'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens (BTW-nummer + adres) correct zijn. Na 7 dagen trial wordt automatisch afgeschreven en ontvang ik een Peppol-factuur.',
+                    )
+                  : t(
+                      'manager.subscription.acceptTerms',
+                      'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens correct zijn. Ik weet dat de factuur manueel verstuurd wordt.',
+                    )}
               </label>
             </div>
 
@@ -702,15 +707,27 @@ export function SubscriptionTab({
               {isProcessing ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  {t('common.saving')}
+                  {requiresPaymentMethod
+                    ? t('manager.subscription.redirectingStripe', 'Doorsturen naar Stripe…')
+                    : t('common.saving')}
                 </>
               ) : (
                 <>
                   <Check className="h-4 w-4 mr-2" />
-                  {t('manager.subscription.activateNow', 'Activeer abonnement')}
+                  {requiresPaymentMethod
+                    ? t('manager.subscription.startTrialNow', 'Start 7-daagse gratis trial')
+                    : t('manager.subscription.activateNow', 'Activeer abonnement')}
                 </>
               )}
             </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {!isDevMode && subscribed && requiresPaymentMethod && (
+        <StripeInvoicesList companyId={companyId} />
+      )}
+
           </CardContent>
         </Card>
       )}
