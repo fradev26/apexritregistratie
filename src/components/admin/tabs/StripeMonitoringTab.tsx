@@ -6,7 +6,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { AlertTriangle, CheckCircle2, Clock, CreditCard, Loader2 } from 'lucide-react';
-import { StripeTestPanel } from './StripeTestPanel';
+
 
 interface StripeInvoiceRow {
   id: string;
