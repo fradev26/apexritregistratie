@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Receipt, FileDown, ExternalLink, CheckCircle2, Clock, XCircle, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface StripeInvoice {
   id: string;
@@ -35,6 +36,8 @@ const STATUS_VARIANT: Record<string, { label: string; icon: typeof CheckCircle2;
 
 export function StripeInvoicesList({ companyId }: StripeInvoicesListProps) {
   const { t } = useTranslation();
+  const { provider } = useBillingProvider();
+  const billitMode = provider === 'billit';
   const [invoices, setInvoices] = useState<StripeInvoice[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -68,10 +71,15 @@ export function StripeInvoicesList({ companyId }: StripeInvoicesListProps) {
           {t('manager.invoices.title', 'Facturen')}
         </CardTitle>
         <CardDescription>
-          {t(
-            'manager.invoices.description',
-            'Stripe-facturen — automatisch verzonden via Peppol naar uw BTW-adres.',
-          )}
+          {billitMode
+            ? t(
+                'manager.invoices.descriptionBillit',
+                'Facturen — verzonden via Billit-Peppol naar uw BTW-adres.',
+              )
+            : t(
+                'manager.invoices.description',
+                'Facturen — automatisch verzonden per e-mail naar uw facturatieadres.',
+              )}
         </CardDescription>
       </CardHeader>
       <CardContent>

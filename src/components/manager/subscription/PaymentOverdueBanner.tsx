@@ -5,6 +5,7 @@ import { AlertTriangle, CreditCard, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface Props {
   companyId: string;
@@ -12,10 +13,12 @@ interface Props {
 
 /**
  * Toont waarschuwing wanneer companies.payment_status = 'past_due' of 'failed'.
- * CTA opent Stripe Customer Portal voor herstel betaalmethode.
+ * In Stripe-modus opent CTA de Stripe Customer Portal; in Billit-modus geen CTA (klant betaalt via Billit-factuur).
  */
 export function PaymentOverdueBanner({ companyId }: Props) {
   const { t } = useTranslation();
+  const { provider } = useBillingProvider();
+  const billitMode = provider === 'billit';
   const [status, setStatus] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
 
@@ -64,17 +67,24 @@ export function PaymentOverdueBanner({ companyId }: Props) {
               {t('manager.paymentOverdue.title', 'Factuur onbetaald')}
             </div>
             <p className="text-sm text-muted-foreground">
-              {t(
-                'manager.paymentOverdue.description',
-                'Uw laatste factuur kon niet worden geïnd. Werk uw betaalmethode bij om onderbreking van de Chiron-koppeling te voorkomen.',
-              )}
+              {billitMode
+                ? t(
+                    'manager.paymentOverdue.descriptionBillit',
+                    'Uw laatste Billit-factuur is nog niet betaald. Voer de overschrijving uit om onderbreking van de Chiron-koppeling te voorkomen.',
+                  )
+                : t(
+                    'manager.paymentOverdue.description',
+                    'Uw laatste factuur kon niet worden geïnd. Werk uw betaalmethode bij om onderbreking van de Chiron-koppeling te voorkomen.',
+                  )}
             </p>
           </div>
         </div>
-        <Button size="sm" variant="destructive" onClick={openPortal} disabled={opening}>
-          {opening ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CreditCard className="h-4 w-4 mr-2" />}
-          {t('manager.paymentOverdue.cta', 'Betaalmethode bijwerken')}
-        </Button>
+        {!billitMode && (
+          <Button size="sm" variant="destructive" onClick={openPortal} disabled={opening}>
+            {opening ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CreditCard className="h-4 w-4 mr-2" />}
+            {t('manager.paymentOverdue.cta', 'Betaalmethode bijwerken')}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

@@ -6,6 +6,7 @@ import { Clock, CreditCard, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface TrialBannerProps {
   companyId: string;
@@ -13,10 +14,12 @@ interface TrialBannerProps {
 
 /**
  * Toont een trial-countdown wanneer companies.trial_ends_at in de toekomst ligt.
- * De auto-charge gebeurt door Stripe op het einde van de trial.
+ * In Stripe-modus gebeurt de auto-charge door Stripe; in Billit-modus volgt manueel een Billit-Peppol-factuur.
  */
 export function TrialBanner({ companyId }: TrialBannerProps) {
   const { t } = useTranslation();
+  const { provider } = useBillingProvider();
+  const billitMode = provider === 'billit';
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
 
@@ -88,22 +91,30 @@ export function TrialBanner({ companyId }: TrialBannerProps) {
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              {t(
-                'manager.trial.description',
-                'Automatische afschrijving op {{date}} via uw geregistreerde betaalmethode.',
-                { date: dateStr },
-              )}
+              {billitMode
+                ? t(
+                    'manager.trial.descriptionBillit',
+                    'Na {{date}} ontvangt u uw eerste factuur via Billit-Peppol op uw facturatieadres.',
+                    { date: dateStr },
+                  )
+                : t(
+                    'manager.trial.description',
+                    'Automatische afschrijving op {{date}} via uw geregistreerde betaalmethode.',
+                    { date: dateStr },
+                  )}
             </p>
           </div>
         </div>
-        <Button size="sm" variant="outline" onClick={openPortal} disabled={opening}>
-          {opening ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-          ) : (
-            <CreditCard className="h-4 w-4 mr-2" />
-          )}
-          {t('manager.trial.managePayment', 'Betaalmethode beheren')}
-        </Button>
+        {!billitMode && (
+          <Button size="sm" variant="outline" onClick={openPortal} disabled={opening}>
+            {opening ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <CreditCard className="h-4 w-4 mr-2" />
+            )}
+            {t('manager.trial.managePayment', 'Betaalmethode beheren')}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
