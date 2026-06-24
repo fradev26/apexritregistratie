@@ -592,7 +592,7 @@ export function SubscriptionTab({
                 {requiresPaymentMethod
                   ? t(
                       'manager.subscription.stripeTrialExplain',
-                      'U registreert SEPA, Bancontact of kredietkaart via een beveiligde Stripe-pagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een Peppol-factuur (verzonden via Billit).',
+                      'U registreert SEPA, Bancontact of kredietkaart via een beveiligde Stripe-pagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een factuur per e-mail (PDF) via Stripe.',
                     )
                   : t(
                       'manager.subscription.manualBillingExplain',
