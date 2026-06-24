@@ -92,6 +92,8 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
       city: data?.city ?? '',
       country: data?.country ?? 'BE',
       peppol_id: data?.peppol_id ?? '',
+      peppol_scheme_id: ((data as { peppol_scheme_id?: string } | null)?.peppol_scheme_id as '0208' | '9925' | '0088' | '0192' | 'GLN' | 'VAT' | undefined) ?? '0208',
+      peppol_endpoint_id: (data as { peppol_endpoint_id?: string } | null)?.peppol_endpoint_id ?? '',
     });
   }, [open, data, reset]);
 
