@@ -1733,7 +1733,7 @@
       "countryLabel": "Country",
       "countryWhy": "Determines the VAT regime (domestic / intra-EU).",
       "emailLabel": "Billing email",
-      "emailWhy": "We send your Peppol/PDF invoice here via Billit.",
+      "emailWhy": "We send your invoice here (PDF via Stripe).",
       "saved": "Billing address saved",
       "saveError": "Save failed",
       "checklistAddress": "Address filled in",
