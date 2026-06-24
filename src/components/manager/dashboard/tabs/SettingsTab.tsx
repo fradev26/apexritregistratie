@@ -23,6 +23,7 @@ import { useCanStartRides } from '@/hooks/useCanStartRides';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { SepaMandateCard } from '@/components/manager/SepaMandateCard';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 
 interface SettingsTabProps {
@@ -41,6 +42,8 @@ interface CompanyData {
 
 export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
   const { t, i18n } = useTranslation();
+  const { provider: billingProvider } = useBillingProvider();
+  const billitMode = billingProvider === 'billit';
   const { subscribed, tierName, vehicleCount, subscriptionEnd, openCustomerPortal, isLoading, isInternal, subscriptionStatus } = useSubscription(companyId);
   const { canStartRides, refetch: refetchGate } = useCanStartRides(companyId);
   const [companyData, setCompanyData] = useState<CompanyData | null>(null);

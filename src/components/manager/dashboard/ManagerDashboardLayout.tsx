@@ -15,6 +15,7 @@ import { ApiTab } from '../tabs/ApiTab';
 import { ManagerBookingLinkTab } from '../tabs/ManagerBookingLinkTab';
 import { PricingConfigCard } from './tabs/PricingConfigCard';
 import { SepaMandateCard } from '../SepaMandateCard';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
@@ -41,6 +42,8 @@ interface ManagerDashboardLayoutProps {
 
 export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = false }: ManagerDashboardLayoutProps) {
   const { t } = useTranslation();
+  const { provider: billingProvider } = useBillingProvider();
+  const billitMode = billingProvider === 'billit';
   const [searchParams, setSearchParams] = useSearchParams();
   const VALID_VIEWS = ['home', 'dispatch', 'rides', 'customers', 'drivers', 'vehicles', 'assignments', 'api', 'booking', 'pricing', 'billing', 'settings'] as const;
   const initialTab = searchParams.get('tab');
@@ -186,12 +189,21 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           <div className="space-y-6 max-w-3xl">
             <h2 className="text-2xl font-bold">{t('manager.layout.menu.billing')}</h2>
             {companyId && companyId !== 'DEV_MODE' ? (
-              <SepaMandateCard
-                companyId={companyId}
-                defaultCompanyName={companyName}
-                source="apex_onboarding_ui"
-                onActivated={() => setActiveView('vehicles')}
-              />
+              billitMode ? (
+                <SepaMandateCard
+                  companyId={companyId}
+                  defaultCompanyName={companyName}
+                  source="apex_onboarding_ui"
+                  onActivated={() => setActiveView('vehicles')}
+                />
+              ) : (
+                <p className="text-muted-foreground">
+                  {t(
+                    'manager.billing.stripeManagedNotice',
+                    'Facturatie en betaling worden volledig afgehandeld via uw abonnement. Beheer uw betaalmethode bij Abonnement → Instellingen.',
+                  )}
+                </p>
+              )
             ) : (
               <p className="text-muted-foreground">{t('manager.layout.demoCompany')}</p>
             )}

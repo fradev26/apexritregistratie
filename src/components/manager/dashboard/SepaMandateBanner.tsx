@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { CreditCard, ArrowRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface Props {
   companyId?: string | null;
@@ -12,15 +13,16 @@ interface Props {
 
 /**
  * Toont een waarschuwing zolang de company nog geen actief SEPA-mandaat heeft.
- * Verdwijnt voor internal companies en zodra er een actief mandaat bestaat.
+ * Volledig verborgen in Stripe-modus — SEPA is dan niet van toepassing.
  */
 export function SepaMandateBanner({ companyId, onNavigate }: Props) {
   const { t } = useTranslation();
+  const { provider } = useBillingProvider();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
     let active = true;
-    if (!companyId || companyId === 'DEV_MODE') { setShow(false); return; }
+    if (!companyId || companyId === 'DEV_MODE' || provider !== 'billit') { setShow(false); return; }
     (async () => {
       const [{ data: company }, { data: mandate }] = await Promise.all([
         supabase.from('companies').select('is_internal, default_payment_method').eq('id', companyId).maybeSingle(),
@@ -32,7 +34,7 @@ export function SepaMandateBanner({ companyId, onNavigate }: Props) {
       setShow(!mandate);
     })();
     return () => { active = false; };
-  }, [companyId]);
+  }, [companyId, provider]);
 
   if (!show) return null;
 
