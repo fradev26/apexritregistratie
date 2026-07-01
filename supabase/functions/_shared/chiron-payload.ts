@@ -5,7 +5,7 @@
  * Strict schema-first: geen extra velden, exacte nesting per handleiding.
  */
 
-import { describeChironError } from './chiron-error-codes.ts';
+// Response parser importeert error-codes lokaal om circular imports te vermijden.
 
 // ============= TYPES =============
 
