@@ -159,6 +159,32 @@ export function useRideActions(ctx: ActionContext) {
           };
           const result = await sendChironRequest(payload, ctx.isOnline);
           if (!result.success) {
+            // Permanente afwijzing: rit lokaal afsluiten met foutmarkering
+            // zodat de chauffeur niet vastloopt.  Manager ziet fout in ritten-tab.
+            if (result.permanent) {
+              const ok = await updateStatus(ride, "completed", {
+                end_time: now,
+                end_lat: ctx.position.latitude,
+                end_lng: ctx.position.longitude,
+                completed_at: now,
+                price_eur: input.priceEur,
+                payment_method: input.paymentMethod,
+                afstand_km: input.afstandKm ?? null,
+                kostprijs_eur: input.priceEur,
+                contractnummer: input.contractnummer ?? null,
+                contractant: input.contractant ?? null,
+                is_error: true,
+                manager_note: `Chiron afgewezen: ${result.error ?? "onbekende fout"}`,
+              });
+              if (ok) {
+                toast.warning(
+                  "Rit lokaal afgesloten — Chiron heeft de rit afgewezen. Uw manager wordt genotificeerd.",
+                  { duration: 12000 },
+                );
+              }
+              return ok;
+            }
+            // Transiente fout: driver kan opnieuw proberen.
             toast.error(result.error || "Chiron aankomst mislukt", { duration: 12000 });
             return false;
           }

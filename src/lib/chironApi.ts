@@ -8,6 +8,7 @@ interface ChironErrorPayload {
   message?: string;
   errorCodes?: string[];
   code?: string;
+  permanent?: boolean;
   httpStatus?: number;
   chironResponse?: unknown;
 }
@@ -33,6 +34,9 @@ function buildErrorMessage(payload: ChironErrorPayload): string {
   if (payload.code === 'DISTANCE_OR_PRICE_MISSING') {
     return payload.message || 'Vul afstand en prijs in voor de rit.';
   }
+  if (payload.code === 'PAYMENT_OVERDUE') {
+    return payload.message || 'Abonnement gepauzeerd — werk uw betaalmethode bij.';
+  }
   return payload.message || payload.error || 'Onbekende fout bij Chiron.';
 }
 
@@ -57,14 +61,14 @@ export async function sendChironRequest(
       body: payload,
     });
 
-    // Edge function 4xx returns parsed body in `data` AND sets `error`.
-    // Prefer parsing the structured body for actionable Chiron error info.
     if (error || (data && typeof data === 'object' && (data.error || data.errorCodes))) {
       const errorPayload: ChironErrorPayload =
         (data && typeof data === 'object') ? (data as ChironErrorPayload) : { error: error?.message };
       return {
         success: false,
         error: buildErrorMessage(errorPayload),
+        permanent: errorPayload.permanent === true,
+        errorCodes: errorPayload.errorCodes,
       };
     }
 
