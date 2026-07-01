@@ -1956,6 +1956,8 @@ export type Database = {
       }
       rides: {
         Row: {
+          accumulated_km: number | null
+          accumulated_km_updated_at: string | null
           afstand_km: number | null
           arrived_at: string | null
           assigned_at: string | null
@@ -1981,6 +1983,9 @@ export type Database = {
           id: string
           is_error: boolean | null
           kostprijs_eur: number | null
+          last_gps_at: string | null
+          last_gps_lat: number | null
+          last_gps_lng: number | null
           manager_note: string | null
           payment_method: Database["public"]["Enums"]["payment_method"] | null
           pickup_address: string | null
@@ -1997,6 +2002,8 @@ export type Database = {
           vehicle_id: string | null
         }
         Insert: {
+          accumulated_km?: number | null
+          accumulated_km_updated_at?: string | null
           afstand_km?: number | null
           arrived_at?: string | null
           assigned_at?: string | null
@@ -2022,6 +2029,9 @@ export type Database = {
           id?: string
           is_error?: boolean | null
           kostprijs_eur?: number | null
+          last_gps_at?: string | null
+          last_gps_lat?: number | null
+          last_gps_lng?: number | null
           manager_note?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
           pickup_address?: string | null
@@ -2038,6 +2048,8 @@ export type Database = {
           vehicle_id?: string | null
         }
         Update: {
+          accumulated_km?: number | null
+          accumulated_km_updated_at?: string | null
           afstand_km?: number | null
           arrived_at?: string | null
           assigned_at?: string | null
@@ -2063,6 +2075,9 @@ export type Database = {
           id?: string
           is_error?: boolean | null
           kostprijs_eur?: number | null
+          last_gps_at?: string | null
+          last_gps_lat?: number | null
+          last_gps_lng?: number | null
           manager_note?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
           pickup_address?: string | null

@@ -29,6 +29,11 @@ export interface DriverRide {
   arrived_at: string | null;
   completed_at: string | null;
   created_at: string;
+  chiron_status: string | null;
+  accumulated_km: number | null;
+  last_gps_lat: number | null;
+  last_gps_lng: number | null;
+  last_gps_at: string | null;
   customers?: { name: string; phone: string | null } | null;
 }
 
@@ -52,7 +57,7 @@ export function useDriverRides({ driverId, companyId, enabled = true }: Options)
     }
 
     const baseSelect =
-      "id,ritnummer,ride_status,driver_id,vehicle_id,customer_id,pickup_address,dropoff_address,pickup_time,price_eur,payment_method,contractnummer,contractant,assigned_at,start_time,arrived_at,completed_at,created_at,customers(name,phone)";
+      "id,ritnummer,ride_status,driver_id,vehicle_id,customer_id,pickup_address,dropoff_address,pickup_time,price_eur,payment_method,contractnummer,contractant,assigned_at,start_time,arrived_at,completed_at,created_at,chiron_status,accumulated_km,last_gps_lat,last_gps_lng,last_gps_at,customers(name,phone)";
 
     const [{ data: mine }, { data: pool }] = await Promise.all([
       supabase

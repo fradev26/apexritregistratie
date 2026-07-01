@@ -7,7 +7,7 @@
  *
  * Vervangt het oude single-tap START/STOP scherm.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { NoVehicleScreen } from "@/components/driver/NoVehicleScreen";
@@ -21,6 +21,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
 import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
+import { useActiveTripTracking } from "@/hooks/useActiveTripTracking";
 import type { DriverConfig } from "@/types/driver";
 import { FileText, LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -74,10 +75,37 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   const [newRideOpen, setNewRideOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
 
+  // Active (started) ride = DB source of truth for resume flow
+  const activeRide = myRides.find((r) => r.ride_status === "started") ?? null;
+  const activeCardRef = useRef<HTMLDivElement | null>(null);
+  const resumeAnnouncedRef = useRef<string | null>(null);
+
+  // Persistent GPS tracking for the active ride (resumes from DB snapshot)
+  useActiveTripTracking({
+    rideId: activeRide?.id ?? null,
+    enabled: !!activeRide,
+    initialAccumulatedKm: activeRide?.accumulated_km ?? null,
+    initialLastGps: activeRide
+      ? { lat: activeRide.last_gps_lat, lng: activeRide.last_gps_lng }
+      : null,
+  });
+
   // Get GPS position once on mount; refresh on online toggle
   useEffect(() => {
     getCurrentPosition().then(setPosition).catch(() => {});
   }, [getCurrentPosition, isOnline]);
+
+  // Resume notification + auto-scroll when an active ride is detected after (re)login
+  useEffect(() => {
+    if (!activeRide) return;
+    if (resumeAnnouncedRef.current === activeRide.id) return;
+    resumeAnnouncedRef.current = activeRide.id;
+    toast.success(t("driver.tripResumed"), { duration: 4000 });
+    // Scroll into view on next frame so the layout is settled
+    requestAnimationFrame(() => {
+      activeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }, [activeRide, t]);
 
   if (!config.hasApiConnection) {
     return <NoApiConnectionScreen onLogout={onLogout} onRetry={onRetry} companyName={config.bedrijfsnaam} />;
@@ -214,15 +242,19 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
             <p className="text-sm text-muted-foreground text-center py-6">{t("driver.noMyRides")}</p>
           ) : (
             myRides.map((ride) => (
-              <RideCard
+              <div
                 key={ride.id}
-                ride={ride}
-                variant="mine"
-                busy={actions.busyRideId === ride.id}
-                onStart={(r) => actions.start(r)}
-                onComplete={(r) => setCompletingRide(r)}
-                onCancel={(r) => setCancellingRide(r)}
-              />
+                ref={ride.id === activeRide?.id ? activeCardRef : undefined}
+              >
+                <RideCard
+                  ride={ride}
+                  variant="mine"
+                  busy={actions.busyRideId === ride.id}
+                  onStart={(r) => actions.start(r)}
+                  onComplete={(r) => setCompletingRide(r)}
+                  onCancel={(r) => setCancellingRide(r)}
+                />
+              </div>
             ))
           )}
         </section>
@@ -294,7 +326,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         onClose={() => setCompletingRide(null)}
         companyId={config.companyId}
         startedAt={completingRide?.start_time ?? null}
-        estimatedKm={undefined}
+        estimatedKm={completingRide?.accumulated_km ?? undefined}
         onConfirm={async (data) => {
           if (!completingRide) return false;
           return actions.complete(completingRide, data);
