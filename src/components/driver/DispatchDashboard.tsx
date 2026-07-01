@@ -326,7 +326,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         onClose={() => setCompletingRide(null)}
         companyId={config.companyId}
         startedAt={completingRide?.start_time ?? null}
-        estimatedKm={undefined}
+        estimatedKm={completingRide?.accumulated_km ?? undefined}
         onConfirm={async (data) => {
           if (!completingRide) return false;
           return actions.complete(completingRide, data);
