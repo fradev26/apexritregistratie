@@ -58,5 +58,8 @@ export interface ChironTaxiritRequest {
 export interface ChironResponse {
   success: boolean;
   error?: string;
+  /** True als Chiron de rit permanent afwijst (CH1403, CH1201, ...). Client sluit rit lokaal af. */
+  permanent?: boolean;
+  errorCodes?: string[];
   data?: unknown;
 }
