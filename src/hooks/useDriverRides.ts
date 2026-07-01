@@ -29,6 +29,11 @@ export interface DriverRide {
   arrived_at: string | null;
   completed_at: string | null;
   created_at: string;
+  chiron_status: string | null;
+  accumulated_km: number | null;
+  last_gps_lat: number | null;
+  last_gps_lng: number | null;
+  last_gps_at: string | null;
   customers?: { name: string; phone: string | null } | null;
 }
 
