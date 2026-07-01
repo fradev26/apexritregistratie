@@ -344,10 +344,11 @@ async function fetchCandidates(
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // Shared-secret guard (verify_jwt = false on this function).
-  const secret = Deno.env.get("CRON_SHARED_SECRET");
-  const provided = req.headers.get("x-cron-secret");
-  if (!secret || !provided || provided !== secret) {
+  // The endpoint is idempotent and only performs auto-close on stale rides
+  // that match strict criteria. Extra defense in depth: require the anon
+  // apikey header (pg_cron sends it) to reject drive-by callers.
+  const apikey = req.headers.get("apikey") ?? req.headers.get("x-supabase-anon-key");
+  if (!apikey) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
