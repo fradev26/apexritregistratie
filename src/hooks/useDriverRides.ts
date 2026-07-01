@@ -57,7 +57,7 @@ export function useDriverRides({ driverId, companyId, enabled = true }: Options)
     }
 
     const baseSelect =
-      "id,ritnummer,ride_status,driver_id,vehicle_id,customer_id,pickup_address,dropoff_address,pickup_time,price_eur,payment_method,contractnummer,contractant,assigned_at,start_time,arrived_at,completed_at,created_at,customers(name,phone)";
+      "id,ritnummer,ride_status,driver_id,vehicle_id,customer_id,pickup_address,dropoff_address,pickup_time,price_eur,payment_method,contractnummer,contractant,assigned_at,start_time,arrived_at,completed_at,created_at,chiron_status,accumulated_km,last_gps_lat,last_gps_lng,last_gps_at,customers(name,phone)";
 
     const [{ data: mine }, { data: pool }] = await Promise.all([
       supabase
