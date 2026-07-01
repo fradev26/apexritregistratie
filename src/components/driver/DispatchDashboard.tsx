@@ -242,15 +242,19 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
             <p className="text-sm text-muted-foreground text-center py-6">{t("driver.noMyRides")}</p>
           ) : (
             myRides.map((ride) => (
-              <RideCard
+              <div
                 key={ride.id}
-                ride={ride}
-                variant="mine"
-                busy={actions.busyRideId === ride.id}
-                onStart={(r) => actions.start(r)}
-                onComplete={(r) => setCompletingRide(r)}
-                onCancel={(r) => setCancellingRide(r)}
-              />
+                ref={ride.id === activeRide?.id ? activeCardRef : undefined}
+              >
+                <RideCard
+                  ride={ride}
+                  variant="mine"
+                  busy={actions.busyRideId === ride.id}
+                  onStart={(r) => actions.start(r)}
+                  onComplete={(r) => setCompletingRide(r)}
+                  onCancel={(r) => setCancellingRide(r)}
+                />
+              </div>
             ))
           )}
         </section>
