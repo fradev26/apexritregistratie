@@ -377,7 +377,13 @@ serve(async (req) => {
     const { httpStatus, bodyText } = await postToChiron(payload, accessToken, credentials.environment);
     const result = parseChironResponse(httpStatus, bodyText);
 
-    console.log('[chiron-proxy] Response:', { httpStatus, success: result.success, errorCodes: result.errorCodes });
+    console.log('[chiron-proxy] Response:', {
+      httpStatus,
+      success: result.success,
+      hardErrors: result.errorCodes,
+      notices: result.notices.map((n) => n.code),
+      permanent: result.hasPermanentError,
+    });
 
     // Audit log — best-effort, never block the response on log failure
     try {
@@ -391,6 +397,9 @@ serve(async (req) => {
         request_payload: payload as any,
         response_body: typeof parsedResponse === 'string' ? { raw: parsedResponse } : parsedResponse as any,
         error_codes: result.errorCodes ?? null,
+        // Log als success zodra Chiron de rit heeft geaccepteerd (ook wanneer er
+        // enkel Update-notices in fouten[] staan).  Zo werkt de idempotency-cache
+        // en zien we niet elke retry als "failure" in de dashboards.
         success: result.success,
         environment: credentials.environment,
       });
@@ -399,7 +408,8 @@ serve(async (req) => {
     }
 
     if (!result.success) {
-      // Mark ride as error
+      // Mark ride as error op de DB.  Client krijgt permanent-flag mee zodat de
+      // rit lokaal kan worden afgesloten zonder retry-lus.
       if (input.companyId) {
         await supabase
           .from('rides')
@@ -414,6 +424,9 @@ serve(async (req) => {
         JSON.stringify({
           error: result.errorMessage ?? 'Chiron API afwijzing',
           errorCodes: result.errorCodes,
+          permanent: result.hasPermanentError,
+          hardErrors: result.hardErrors,
+          notices: result.notices,
           httpStatus,
           chironResponse: result.rawResponse,
         }),
@@ -421,10 +434,16 @@ serve(async (req) => {
       );
     }
 
-    return new Response(JSON.stringify(result.rawResponse ?? { success: true }), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    // Success (mogelijk met Update-notices).  Notices meegeven voor observability.
+    return new Response(
+      JSON.stringify({
+        ...(typeof result.rawResponse === 'object' && result.rawResponse !== null
+          ? result.rawResponse
+          : { success: true }),
+        notices: result.notices,
+      }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    );
   } catch (error) {
     console.error('[chiron-proxy] Error:', error);
     return new Response(
