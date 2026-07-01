@@ -252,18 +252,34 @@ function validateGeo(point: any, label: string, errors: string[]) {
 
 // ============= RESPONSE PARSER =============
 
+import { classifyChironFout, describeChironError as _describe, PERMANENT_SEVERITIES } from './chiron-error-codes.ts';
+
+export interface ChironFoutItem {
+  code: string | null;
+  type: string | null;
+  message: string | null;
+  severity: 'notice' | 'transient' | 'permanent' | 'validation';
+}
+
 export interface ChironParsedResponse {
-  success: boolean;          // true alleen als HTTP 2xx EN fouten[].length === 0
+  success: boolean;                  // true als HTTP 2xx EN geen hardErrors (Update-notices zijn OK)
   httpStatus: number;
-  errorCodes: string[];
+  errorCodes: string[];              // codes van hardErrors (backwards-compat voor logging)
+  hardErrors: ChironFoutItem[];      // blokkeren de rit
+  notices: ChironFoutItem[];         // informatief; rit is geaccepteerd
+  hasPermanentError: boolean;        // client-hint: geen retry, lokaal afsluiten met is_error
   errorMessage: string | null;
   rawResponse: unknown;
   rawText: string;
 }
 
 /**
- * Parse Chiron response. Een HTTP 200 betekent NIET automatisch success —
- * als `fouten[]` items bevat, beschouw als failed.
+ * Parse Chiron response. Chiron classificeert `fouten[]` via `type`:
+ *   - `Update`      → informatief (veldwaarde bijgewerkt); rit is verwerkt.
+ *   - `Inhoudelijk` → businessregel-afwijzing (permanent).
+ *   - `Structureel` → payloadfout (validation).
+ *   - `Authenticatie`/`Autorisatie` → auth-probleem.
+ * Alleen non-Update items maken de call falend.
  */
 export function parseChironResponse(httpStatus: number, body: string): ChironParsedResponse {
   let parsed: any = null;
@@ -273,22 +289,36 @@ export function parseChironResponse(httpStatus: number, body: string): ChironPar
     parsed = { raw: body };
   }
 
-  const fouten: any[] = Array.isArray(parsed?.fouten) ? parsed.fouten : [];
-  const errorCodes: string[] = fouten
-    .map((f) => (typeof f === 'string' ? f : f?.code ?? f?.foutcode ?? null))
-    .filter((c): c is string => typeof c === 'string' && /^CH\d{3,4}$/.test(c));
+  const foutenRaw: any[] = Array.isArray(parsed?.fouten) ? parsed.fouten : [];
+  const items: ChironFoutItem[] = foutenRaw.map((f) => {
+    if (typeof f === 'string') {
+      return { code: /^CH\d{3,4}$/.test(f) ? f : null, type: null, message: f, severity: classifyChironFout({ code: f }) };
+    }
+    const code = typeof f?.code === 'string' ? f.code : (typeof f?.foutcode === 'string' ? f.foutcode : null);
+    const type = typeof f?.type === 'string' ? f.type : null;
+    const message = typeof f?.message === 'string' ? f.message : null;
+    return { code, type, message, severity: classifyChironFout({ code: code ?? undefined, type: type ?? undefined }) };
+  });
+
+  const notices = items.filter((i) => i.severity === 'notice');
+  const hardErrors = items.filter((i) => i.severity !== 'notice');
 
   const httpOk = httpStatus >= 200 && httpStatus < 300;
-  const success = httpOk && errorCodes.length === 0 && fouten.length === 0;
+  const success = httpOk && hardErrors.length === 0;
+  const hasPermanentError = hardErrors.some((e) => PERMANENT_SEVERITIES.has(e.severity));
+
+  const errorCodes: string[] = hardErrors
+    .map((e) => e.code)
+    .filter((c): c is string => typeof c === 'string' && /^CH\d{3,4}$/.test(c));
 
   let errorMessage: string | null = null;
   if (!success) {
-    if (errorCodes.length > 0) {
-      errorMessage = errorCodes.map((c) => `${c}: ${describeChironError(c)}`).join('; ');
+    if (hardErrors.length > 0) {
+      errorMessage = hardErrors
+        .map((e) => e.code ? `${e.code}: ${e.message ?? _describe(e.code)}` : (e.message ?? 'Chiron fout zonder code'))
+        .join('; ');
     } else if (!httpOk) {
       errorMessage = `Chiron API HTTP ${httpStatus}: ${body.slice(0, 300)}`;
-    } else if (fouten.length > 0) {
-      errorMessage = `Chiron rapporteerde ${fouten.length} fout(en) zonder bekende code`;
     }
   }
 
@@ -296,6 +326,9 @@ export function parseChironResponse(httpStatus: number, body: string): ChironPar
     success,
     httpStatus,
     errorCodes,
+    hardErrors,
+    notices,
+    hasPermanentError,
     errorMessage,
     rawResponse: parsed,
     rawText: body,
