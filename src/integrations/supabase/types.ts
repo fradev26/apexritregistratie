@@ -1954,6 +1954,86 @@ export type Database = {
         }
         Relationships: []
       }
+      ride_auto_close_audit: {
+        Row: {
+          accumulated_km: number | null
+          chiron_error: string | null
+          chiron_success: boolean
+          closed_at: string
+          company_id: string
+          created_at: string
+          end_lat: number | null
+          end_lng: number | null
+          id: string
+          original_start_time: string | null
+          payload: Json | null
+          reason: string
+          ride_id: string
+          ritnummer: string
+        }
+        Insert: {
+          accumulated_km?: number | null
+          chiron_error?: string | null
+          chiron_success?: boolean
+          closed_at?: string
+          company_id: string
+          created_at?: string
+          end_lat?: number | null
+          end_lng?: number | null
+          id?: string
+          original_start_time?: string | null
+          payload?: Json | null
+          reason: string
+          ride_id: string
+          ritnummer: string
+        }
+        Update: {
+          accumulated_km?: number | null
+          chiron_error?: string | null
+          chiron_success?: boolean
+          closed_at?: string
+          company_id?: string
+          created_at?: string
+          end_lat?: number | null
+          end_lng?: number | null
+          id?: string
+          original_start_time?: string | null
+          payload?: Json | null
+          reason?: string
+          ride_id?: string
+          ritnummer?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_auto_close_audit_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_auto_close_audit_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_auto_close_audit_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "ride_auto_close_audit_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rides: {
         Row: {
           accumulated_km: number | null
@@ -1961,9 +2041,12 @@ export type Database = {
           afstand_km: number | null
           arrived_at: string | null
           assigned_at: string | null
+          auto_close_reason: string | null
+          auto_closed_at: string | null
           cancellation_reason: string | null
           cancelled_at: string | null
           chiron_correlation_id: string | null
+          chiron_retry_until: string | null
           chiron_status: string | null
           company_id: string
           completed_at: string | null
@@ -2007,9 +2090,12 @@ export type Database = {
           afstand_km?: number | null
           arrived_at?: string | null
           assigned_at?: string | null
+          auto_close_reason?: string | null
+          auto_closed_at?: string | null
           cancellation_reason?: string | null
           cancelled_at?: string | null
           chiron_correlation_id?: string | null
+          chiron_retry_until?: string | null
           chiron_status?: string | null
           company_id: string
           completed_at?: string | null
@@ -2053,9 +2139,12 @@ export type Database = {
           afstand_km?: number | null
           arrived_at?: string | null
           assigned_at?: string | null
+          auto_close_reason?: string | null
+          auto_closed_at?: string | null
           cancellation_reason?: string | null
           cancelled_at?: string | null
           chiron_correlation_id?: string | null
+          chiron_retry_until?: string | null
           chiron_status?: string | null
           company_id?: string
           completed_at?: string | null
