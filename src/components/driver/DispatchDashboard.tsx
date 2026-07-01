@@ -7,7 +7,7 @@
  *
  * Vervangt het oude single-tap START/STOP scherm.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { NoVehicleScreen } from "@/components/driver/NoVehicleScreen";
@@ -21,6 +21,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
 import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
+import { useActiveTripTracking } from "@/hooks/useActiveTripTracking";
 import type { DriverConfig } from "@/types/driver";
 import { FileText, LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
