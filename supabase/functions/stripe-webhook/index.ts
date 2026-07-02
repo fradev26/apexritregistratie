@@ -244,14 +244,24 @@ serve(async (req) => {
     });
   }
 
+  let resolvedCompanyId: string | null = null;
+  let resolvedCustomerId: string | null = null;
+  let resolvedSubscriptionId: string | null = null;
+  let dbUpdateOk = true;
+
   try {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        const companyId = session.metadata?.company_id;
+        const companyId = session.metadata?.company_id ?? null;
         const customerId = typeof session.customer === "string"
           ? session.customer
-          : session.customer?.id;
+          : session.customer?.id ?? null;
+        resolvedCompanyId = companyId;
+        resolvedCustomerId = customerId;
+        resolvedSubscriptionId = typeof session.subscription === "string"
+          ? session.subscription
+          : session.subscription?.id ?? null;
         if (companyId && customerId) {
           await admin
             .from("companies")
@@ -262,18 +272,27 @@ serve(async (req) => {
             })
             .eq("id", companyId);
         }
-        // Subscription wordt apart gesynct via subscription.created
+        // Subscription wordt apart gesynct via subscription.created;
+        // fallback via invoice.* dekt gemiste subscription-events.
         break;
       }
       case "customer.subscription.created":
       case "customer.subscription.updated":
-      case "customer.subscription.resumed":
-        await syncSubscription(event.data.object as Stripe.Subscription);
+      case "customer.subscription.resumed": {
+        const sub = event.data.object as Stripe.Subscription;
+        resolvedSubscriptionId = sub.id;
+        resolvedCustomerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        const res = await syncSubscription(sub);
+        resolvedCompanyId = res.companyId;
         break;
+      }
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        resolvedSubscriptionId = sub.id;
+        resolvedCustomerId = customerId;
         const companyId = await findCompanyByCustomer(admin, customerId);
+        resolvedCompanyId = companyId;
         if (companyId) {
           await admin
             .from("companies")
@@ -289,7 +308,10 @@ serve(async (req) => {
       case "customer.subscription.trial_will_end": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        resolvedSubscriptionId = sub.id;
+        resolvedCustomerId = customerId;
         const companyId = await findCompanyByCustomer(admin, customerId);
+        resolvedCompanyId = companyId;
         if (companyId) {
           const { data: company } = await admin
             .from("companies")
@@ -317,9 +339,13 @@ serve(async (req) => {
       case "invoice.paid":
       case "invoice.payment_failed":
       case "invoice.payment_succeeded":
-      case "invoice.updated":
-        await upsertInvoice(event.data.object as Stripe.Invoice, event.type);
+      case "invoice.updated": {
+        const res = await upsertInvoice(event.data.object as Stripe.Invoice, event.type);
+        resolvedCompanyId = res.companyId;
+        resolvedCustomerId = res.customerId;
+        resolvedSubscriptionId = res.subscriptionId;
         break;
+      }
       default:
         log("event_ignored", { type: event.type });
     }
@@ -337,9 +363,14 @@ serve(async (req) => {
         event_created_at: event.created
           ? new Date(event.created * 1000).toISOString()
           : null,
+        customer_id: resolvedCustomerId,
+        subscription_id: resolvedSubscriptionId,
+        company_id_resolved: resolvedCompanyId,
+        db_update_ok: dbUpdateOk,
       });
       if (logErr) log("event_log_insert_failed", { err: logErr.message, id: event.id });
     }
+
 
     return new Response(JSON.stringify({ received: true }), {
       status: 200,
