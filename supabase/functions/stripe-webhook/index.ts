@@ -196,6 +196,8 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
       }
     }
   }
+
+  return { companyId, subscriptionId, customerId };
 }
 
 async function syncSubscription(sub: Stripe.Subscription) {
