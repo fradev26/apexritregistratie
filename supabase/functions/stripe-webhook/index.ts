@@ -29,10 +29,13 @@ const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
   apiVersion: "2025-08-27.basil",
 });
 
-async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
+async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promise<{ companyId: string | null; subscriptionId: string | null; customerId: string | null; }> {
   const customerId = typeof invoice.customer === "string"
     ? invoice.customer
     : invoice.customer?.id ?? null;
+  const subscriptionId = typeof invoice.subscription === "string"
+    ? invoice.subscription
+    : invoice.subscription?.id ?? null;
 
   // Prefer metadata.company_id (used by test simulator + future-proof)
   const metaCompanyId = (invoice.metadata?.company_id as string | undefined) ?? null;
@@ -40,7 +43,31 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
     ?? (customerId ? await findCompanyByCustomer(admin, customerId) : null);
   if (!companyId) {
     log("invoice_no_company", { invoiceId: invoice.id, customerId });
-    return;
+    return { companyId: null, subscriptionId, customerId };
+  }
+
+  // Fallback: als het abonnement nog niet gesynct is (checkout.session.completed
+  // of customer.subscription.created gemist), doe het nu alsnog vanuit deze invoice.
+  if (subscriptionId) {
+    const { data: companyRow } = await admin
+      .from("companies")
+      .select("stripe_subscription_id, subscription_status, lifecycle_state")
+      .eq("id", companyId)
+      .maybeSingle();
+    const needsSync = !companyRow
+      || companyRow.stripe_subscription_id !== subscriptionId
+      || !companyRow.subscription_status
+      || companyRow.lifecycle_state === "onboarding_free"
+      || companyRow.lifecycle_state === "onboarding_in_progress";
+    if (needsSync) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(subscriptionId);
+        await sharedSyncSubscription(admin, sub);
+        log("invoice_triggered_subscription_sync", { subscriptionId, companyId });
+      } catch (err) {
+        log("invoice_subscription_sync_failed", { subscriptionId, err: String(err) });
+      }
+    }
   }
 
 
