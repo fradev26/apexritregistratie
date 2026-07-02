@@ -135,40 +135,79 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       searchParams.delete('session_id');
       setSearchParams(searchParams, { replace: true });
 
+      const ACTIVE_LIFECYCLES = new Set(['active_paid_subscription']);
+      const ACTIVE_STATUSES = new Set(['trialing', 'active']);
+
+      const isActivated = (lifecycle?: string | null, status?: string | null) =>
+        (!!lifecycle && ACTIVE_LIFECYCLES.has(lifecycle)) ||
+        (!!status && ACTIVE_STATUSES.has(status));
+
+      const advanceToFleet = () => {
+        toast.success(
+          t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement is geactiveerd.'),
+          { duration: 8000 },
+        );
+        setHasSelectedPlan(true);
+        setActiveTab('fleet');
+        void fetchPlanStatus();
+        refreshProgress();
+      };
+
       const verifyAndPoll = async () => {
         const loadingToast = toast.loading(
           t('manager.subscription.paymentVerifying', 'Betaling ontvangen — abonnement wordt geactiveerd…'),
         );
         try {
+          let verified: {
+            lifecycle_state?: string | null;
+            subscription_status?: string | null;
+            synced?: boolean;
+          } | null = null;
+
           if (sessionId) {
-            await supabase.functions.invoke('verify-checkout-session', {
+            const { data } = await supabase.functions.invoke('verify-checkout-session', {
               body: { session_id: sessionId },
             });
+            verified = (data as typeof verified) ?? null;
           }
 
-          // Poll lifecycle_state tot active (~30s max)
+          // Vertrouw verify-response als primaire bron — vermijdt polling-race
+          // met read-replica lag of trage webhook.
+          if (
+            verified &&
+            (isActivated(verified.lifecycle_state, verified.subscription_status) || verified.synced === true)
+          ) {
+            toast.dismiss(loadingToast);
+            advanceToFleet();
+            return;
+          }
+
+          // Fallback-poll (60 s) enkel als verify géén activatie-signaal geeft.
           let activated = false;
-          for (let i = 0; i < 10; i++) {
+          for (let i = 0; i < 20; i++) {
             const { data } = await supabase
               .from('companies')
-              .select('lifecycle_state')
+              .select('lifecycle_state, subscription_status, stripe_subscription_id')
               .eq('id', companyId)
               .maybeSingle();
-            if (data?.lifecycle_state === 'active_paid_subscription') {
+            if (
+              isActivated(data?.lifecycle_state, data?.subscription_status) ||
+              !!data?.stripe_subscription_id
+            ) {
               activated = true;
               break;
+            }
+            // Refresh in-app state elke ~6 s zodat het vinkje live bijwerkt.
+            if (i % 2 === 0) {
+              void fetchPlanStatus();
+              refreshProgress();
             }
             await new Promise((r) => setTimeout(r, 3000));
           }
 
           toast.dismiss(loadingToast);
-          if (activated) {
-            toast.success(
-              t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement is geactiveerd.'),
-              { duration: 8000 },
-            );
-            // Doorschakelen naar Vloot — gebruiker kan via de sidebar terug naar Abonnement
-            setActiveTab('fleet');
+          if (activated || verified?.synced) {
+            advanceToFleet();
           } else {
             toast.info(
               t(
@@ -177,8 +216,9 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               ),
               { duration: 10000 },
             );
+            void fetchPlanStatus();
+            refreshProgress();
           }
-          refreshProgress();
         } catch (e) {
           toast.dismiss(loadingToast);
           toast.error(
@@ -192,7 +232,9 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
       searchParams.delete('payment');
       setSearchParams(searchParams, { replace: true });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   useEffect(() => {
     if (!isDevMode) {
