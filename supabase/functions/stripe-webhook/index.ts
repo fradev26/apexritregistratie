@@ -29,10 +29,13 @@ const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
   apiVersion: "2025-08-27.basil",
 });
 
-async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
+async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promise<{ companyId: string | null; subscriptionId: string | null; customerId: string | null; }> {
   const customerId = typeof invoice.customer === "string"
     ? invoice.customer
     : invoice.customer?.id ?? null;
+  const subscriptionId = typeof invoice.subscription === "string"
+    ? invoice.subscription
+    : invoice.subscription?.id ?? null;
 
   // Prefer metadata.company_id (used by test simulator + future-proof)
   const metaCompanyId = (invoice.metadata?.company_id as string | undefined) ?? null;
@@ -40,7 +43,31 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
     ?? (customerId ? await findCompanyByCustomer(admin, customerId) : null);
   if (!companyId) {
     log("invoice_no_company", { invoiceId: invoice.id, customerId });
-    return;
+    return { companyId: null, subscriptionId, customerId };
+  }
+
+  // Fallback: als het abonnement nog niet gesynct is (checkout.session.completed
+  // of customer.subscription.created gemist), doe het nu alsnog vanuit deze invoice.
+  if (subscriptionId) {
+    const { data: companyRow } = await admin
+      .from("companies")
+      .select("stripe_subscription_id, subscription_status, lifecycle_state")
+      .eq("id", companyId)
+      .maybeSingle();
+    const needsSync = !companyRow
+      || companyRow.stripe_subscription_id !== subscriptionId
+      || !companyRow.subscription_status
+      || companyRow.lifecycle_state === "onboarding_free"
+      || companyRow.lifecycle_state === "onboarding_in_progress";
+    if (needsSync) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(subscriptionId);
+        await sharedSyncSubscription(admin, sub);
+        log("invoice_triggered_subscription_sync", { subscriptionId, companyId });
+      } catch (err) {
+        log("invoice_subscription_sync_failed", { subscriptionId, err: String(err) });
+      }
+    }
   }
 
 
@@ -169,6 +196,8 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string) {
       }
     }
   }
+
+  return { companyId, subscriptionId, customerId };
 }
 
 async function syncSubscription(sub: Stripe.Subscription) {
@@ -215,14 +244,24 @@ serve(async (req) => {
     });
   }
 
+  let resolvedCompanyId: string | null = null;
+  let resolvedCustomerId: string | null = null;
+  let resolvedSubscriptionId: string | null = null;
+  let dbUpdateOk = true;
+
   try {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        const companyId = session.metadata?.company_id;
+        const companyId = session.metadata?.company_id ?? null;
         const customerId = typeof session.customer === "string"
           ? session.customer
-          : session.customer?.id;
+          : session.customer?.id ?? null;
+        resolvedCompanyId = companyId;
+        resolvedCustomerId = customerId;
+        resolvedSubscriptionId = typeof session.subscription === "string"
+          ? session.subscription
+          : session.subscription?.id ?? null;
         if (companyId && customerId) {
           await admin
             .from("companies")
@@ -233,18 +272,27 @@ serve(async (req) => {
             })
             .eq("id", companyId);
         }
-        // Subscription wordt apart gesynct via subscription.created
+        // Subscription wordt apart gesynct via subscription.created;
+        // fallback via invoice.* dekt gemiste subscription-events.
         break;
       }
       case "customer.subscription.created":
       case "customer.subscription.updated":
-      case "customer.subscription.resumed":
-        await syncSubscription(event.data.object as Stripe.Subscription);
+      case "customer.subscription.resumed": {
+        const sub = event.data.object as Stripe.Subscription;
+        resolvedSubscriptionId = sub.id;
+        resolvedCustomerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        const res = await syncSubscription(sub);
+        resolvedCompanyId = res.companyId;
         break;
+      }
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        resolvedSubscriptionId = sub.id;
+        resolvedCustomerId = customerId;
         const companyId = await findCompanyByCustomer(admin, customerId);
+        resolvedCompanyId = companyId;
         if (companyId) {
           await admin
             .from("companies")
@@ -260,7 +308,10 @@ serve(async (req) => {
       case "customer.subscription.trial_will_end": {
         const sub = event.data.object as Stripe.Subscription;
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+        resolvedSubscriptionId = sub.id;
+        resolvedCustomerId = customerId;
         const companyId = await findCompanyByCustomer(admin, customerId);
+        resolvedCompanyId = companyId;
         if (companyId) {
           const { data: company } = await admin
             .from("companies")
@@ -288,9 +339,13 @@ serve(async (req) => {
       case "invoice.paid":
       case "invoice.payment_failed":
       case "invoice.payment_succeeded":
-      case "invoice.updated":
-        await upsertInvoice(event.data.object as Stripe.Invoice, event.type);
+      case "invoice.updated": {
+        const res = await upsertInvoice(event.data.object as Stripe.Invoice, event.type);
+        resolvedCompanyId = res.companyId;
+        resolvedCustomerId = res.customerId;
+        resolvedSubscriptionId = res.subscriptionId;
         break;
+      }
       default:
         log("event_ignored", { type: event.type });
     }
@@ -308,9 +363,14 @@ serve(async (req) => {
         event_created_at: event.created
           ? new Date(event.created * 1000).toISOString()
           : null,
+        customer_id: resolvedCustomerId,
+        subscription_id: resolvedSubscriptionId,
+        company_id_resolved: resolvedCompanyId,
+        db_update_ok: dbUpdateOk,
       });
       if (logErr) log("event_log_insert_failed", { err: logErr.message, id: event.id });
     }
+
 
     return new Response(JSON.stringify({ received: true }), {
       status: 200,
