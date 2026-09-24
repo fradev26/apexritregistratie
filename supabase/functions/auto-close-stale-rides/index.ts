@@ -66,7 +66,7 @@ async function getCompanyCredentials(
   companyId: string,
   encryptionKey: string | undefined,
 ): Promise<ChironOAuthCredentials | null> {
-  for (const env of ["production", "test"] as const) {
+  for (const env of ["production"] as const) { // echte ritten: enkel productie
     const { data } = await supabase
       .from("company_api_credentials")
       .select("client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key")
