@@ -1520,7 +1520,8 @@
       "copied": "Copié dans le presse-papiers",
       "clipboardCleared": "Presse-papiers effacé pour sécurité",
       "passwordWarning": "Le mot de passe est affiché ici une seule fois pour vos dossiers.",
-      "autoSecureHint": "Généré automatiquement et vérifié auprès des fuites de données connues."
+      "autoSecureHint": "Généré automatiquement et vérifié auprès des fuites de données connues.",
+      "copy": "Copier",
       "copiedBtn": "Copié",
       "close": "Fermer",
       "hidePassword": "Masquer le mot de passe",

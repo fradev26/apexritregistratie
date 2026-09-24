@@ -1520,7 +1520,8 @@
       "copied": "Copied to clipboard",
       "clipboardCleared": "Clipboard cleared for security",
       "passwordWarning": "The password is shown here once for your records.",
-      "autoSecureHint": "Automatically generated and checked against known data breaches."
+      "autoSecureHint": "Automatically generated and checked against known data breaches.",
+      "copy": "Copy",
       "copiedBtn": "Copied",
       "close": "Close",
       "hidePassword": "Hide password",
