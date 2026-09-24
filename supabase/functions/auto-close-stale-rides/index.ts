@@ -18,6 +18,7 @@ import {
   buildAankomstPayload,
   parseChironResponse,
   validateChironPayload,
+  serializeChironPayload,
 } from "../_shared/chiron-payload.ts";
 import {
   getChironAccessToken,
@@ -194,7 +195,7 @@ async function processRide(
         } else {
           const accessToken = await getChironAccessToken(credentials, c.company_id);
           const { httpStatus, bodyText } = await postToChiron(
-            payload,
+            serializeChironPayload(payload as any),
             accessToken,
             credentials.environment,
           );
