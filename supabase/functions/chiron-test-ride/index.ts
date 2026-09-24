@@ -8,6 +8,7 @@ import {
   buildAankomstPayload,
   validateChironPayload,
   parseChironResponse,
+  serializeChironPayload,
 } from '../_shared/chiron-payload.ts';
 import {
   getChironAccessToken,
@@ -155,7 +156,6 @@ serve(async (req) => {
     };
 
     const now = new Date();
-    const startTime = new Date(now.getTime() - 20 * 60 * 1000);
 
     let payload;
     if (type === 'vertrek') {
@@ -165,24 +165,37 @@ serve(async (req) => {
         bedrijfsnaam: company.name || 'Test Taxibedrijf',
         nummerplaat: vehicle.nummerplaat,
         bestuurderspasnummer: driver.bestuurderspasnummer,
-        vertrektijdstip: now.toISOString(),
-        vertrekLat: 50.85030,
-        vertrekLng: 4.35170,
+        vertrektijdstip: now,
+        vertrekLat: 50.85034,
+        vertrekLng: 4.35172,
       });
     } else {
+      // Vertrektijdstip en vertrekpunt MOETEN identiek zijn aan het vertrekbericht
+      // (anders verwerkt Chiron het als Update, wat in de testfase niet mag).
+      const { data: vertrekRow } = await supabase
+        .from('chiron_test_rides').select('request_payload')
+        .eq('company_id', companyId).eq('ritnummer', finalRitnummer)
+        .eq('status', 'vertrek').eq('success', true)
+        .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      const vRit = (vertrekRow?.request_payload as any)?.rit;
+      if (!vRit?.vertrektijdstip || !vRit?.vertrekpunt) {
+        return new Response(JSON.stringify({ success: false, error: 'Vertrekbericht van deze testrit niet gevonden. Start een nieuwe testrit.' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
       payload = buildAankomstPayload({
         ritnummer: finalRitnummer,
         kboNummer: kboNummer,
         bedrijfsnaam: company.name || 'Test Taxibedrijf',
         nummerplaat: vehicle.nummerplaat,
         bestuurderspasnummer: driver.bestuurderspasnummer,
-        vertrektijdstip: startTime.toISOString(),
-        vertrekLat: 50.85030,
-        vertrekLng: 4.35170,
-        aankomsttijdstip: now.toISOString(),
-        aankomstLat: 51.05430,
-        aankomstLng: 3.71740,
-        afstandKm: 21.130,
+        vertrektijdstip: vRit.vertrektijdstip,
+        vertrekLat: vRit.vertrekpunt.breedtegraad,
+        vertrekLng: vRit.vertrekpunt.lengtegraad,
+        aankomsttijdstip: now,
+        aankomstLat: 51.05431,
+        aankomstLng: 3.71743,
+        afstandKm: 21.137,
         kostprijsEur: 21.13,
       });
     }
@@ -210,7 +223,7 @@ serve(async (req) => {
     } else {
       try {
         const accessToken = await getChironAccessToken(credentials, `single-${companyId}`);
-        const { httpStatus, bodyText } = await postToChiron(payload, accessToken, 'test');
+        const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(payload), accessToken, 'test');
         const parsed = parseChironResponse(httpStatus, bodyText);
         success = parsed.success;
         chironResponse = parsed.rawResponse;
@@ -224,7 +237,7 @@ serve(async (req) => {
 
     await supabase.from('chiron_test_rides').insert({
       company_id: companyId, ritnummer: finalRitnummer, status: type,
-      success, chiron_response: chironResponse,
+      success, chiron_response: chironResponse, request_payload: payload,
       error_message: errorMessage, error_codes: errorCodes,
     });
 

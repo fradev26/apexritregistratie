@@ -8,6 +8,7 @@ import {
   buildAankomstPayload,
   validateChironPayload,
   parseChironResponse,
+  serializeChironPayload,
 } from '../_shared/chiron-payload.ts';
 import {
   getChironAccessToken,
@@ -41,11 +42,15 @@ function generateRitnummer(companyId: string, n: number): string {
 
 // Realistic test coordinates: start in Brussels, arrive ~5-15km away
 function pickTestCoords(seed: number) {
-  const startLat = 50.8503 + (seed * 0.003);
-  const startLng = 4.3517 + (seed * 0.003);
-  // arrival ~ 0.05-0.10 deg further (~ 5-10 km)
-  const endLat = startLat + 0.05 + (seed % 3) * 0.02;
-  const endLng = startLng + 0.04 + (seed % 4) * 0.015;
+  // Coördinaten met 5 significante decimalen (laatste decimaal nooit 0).
+  const sig5 = (x: number) => {
+    const r = Math.round(x * 100000);
+    return (r % 10 === 0 ? r + 3 : r) / 100000;
+  };
+  const startLat = sig5(50.85034 + seed * 0.00311);
+  const startLng = sig5(4.35172 + seed * 0.00313);
+  const endLat = sig5(startLat + 0.05017 + (seed % 3) * 0.02011);
+  const endLng = sig5(startLng + 0.04013 + (seed % 4) * 0.01507);
   return { startLat, startLng, endLat, endLng };
 }
 
@@ -207,7 +212,7 @@ serve(async (req) => {
     for (let i = 1; i <= 10; i++) {
       const ritnummer = generateRitnummer(companyId, i);
       const coords = pickTestCoords(i);
-      const startTime = new Date(Date.now() - 30 * 60 * 1000); // 30 min ago
+      const startTime = new Date(Date.now() - 30 * 60 * 1000); // 30 min geleden — zelfde waarde in vertrek én aankomst
       const endTime = new Date(Date.now() - (30 - i) * 60 * 1000);
 
       const result: RideResult = {
@@ -221,7 +226,7 @@ serve(async (req) => {
       };
 
       // Realistic afstand & kostprijs
-      const afstandKm = 5 + (i % 5) * 2.5;       // 5.0 - 15.0 km
+      const afstandKm = 5.137 + (i % 5) * 2.5;   // km, 3 decimalen
       const kostprijsEur = 12.5 + (i % 4) * 5.0; // 12.50 - 27.50 EUR
 
       // ---- VERTREK ----
@@ -246,14 +251,14 @@ serve(async (req) => {
         });
       } else {
         try {
-          const { httpStatus, bodyText } = await postToChiron(vertrekPayload, accessToken, 'test');
+          const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(vertrekPayload), accessToken, 'test');
           const parsed = parseChironResponse(httpStatus, bodyText);
           result.vertrekSuccess = parsed.success;
           result.vertrekError = parsed.errorMessage;
           result.vertrekErrorCodes = parsed.errorCodes;
           await supabase.from('chiron_test_rides').insert({
             company_id: companyId, ritnummer, status: 'vertrek',
-            success: parsed.success, chiron_response: parsed.rawResponse,
+            success: parsed.success, chiron_response: parsed.rawResponse, request_payload: vertrekPayload,
             error_message: parsed.errorMessage, error_codes: parsed.errorCodes,
           });
         } catch (e) {
@@ -291,14 +296,14 @@ serve(async (req) => {
           });
         } else {
           try {
-            const { httpStatus, bodyText } = await postToChiron(aankomstPayload, accessToken, 'test');
+            const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(aankomstPayload), accessToken, 'test');
             const parsed = parseChironResponse(httpStatus, bodyText);
             result.aankomstSuccess = parsed.success;
             result.aankomstError = parsed.errorMessage;
             result.aankomstErrorCodes = parsed.errorCodes;
             await supabase.from('chiron_test_rides').insert({
               company_id: companyId, ritnummer, status: 'aankomst',
-              success: parsed.success, chiron_response: parsed.rawResponse,
+              success: parsed.success, chiron_response: parsed.rawResponse, request_payload: aankomstPayload,
               error_message: parsed.errorMessage, error_codes: parsed.errorCodes,
             });
           } catch (e) {
