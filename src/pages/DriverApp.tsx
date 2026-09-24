@@ -86,13 +86,13 @@ const DriverContent = () => {
         .single();
 
       // Check if company has active API credentials (robust query for multiple records)
-      console.log('[DriverApp] Checking API credentials for company:', companyId);
       const { data: apiCredentials, error: apiError } = await supabase
         .from('company_api_credentials_safe')
         .select('id, is_active, environment, test_phase_completed_at')
         .eq('company_id', companyId)
         .eq('provider', 'chiron')
         .eq('is_active', true)
+        .eq('environment', 'production')
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -100,15 +100,10 @@ const DriverContent = () => {
       if (apiError) {
         console.error('[DriverApp] API credentials query error:', apiError);
       } else {
-        console.log('[DriverApp] API credentials result:', apiCredentials);
       }
 
-      // Valid API connection: production credentials OR test credentials with completed test phase
-      const hasApiConnection = !!apiCredentials && (
-        apiCredentials.environment === 'production' || 
-        apiCredentials.test_phase_completed_at !== null
-      );
-      console.log('[DriverApp] Has API connection:', hasApiConnection);
+      // Valid API connection: ONLY active production credentials (real rides never go to test)
+      const hasApiConnection = !!apiCredentials && apiCredentials.environment === 'production';
 
       if (driver && company) {
         const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
@@ -128,7 +123,7 @@ const DriverContent = () => {
           companyId: companyId,
           hasVehicleAssignment: hasAssignment || isTestAccount,
           // For test accounts, allow API even if not configured
-          hasApiConnection: hasApiConnection || isTestAccount,
+          hasApiConnection,
         });
       }
     } catch (error) {
