@@ -1,253 +1,343 @@
 /**
- * Chiron Taxirit API r3.0 — payload builders, validator en response parser.
+ * Chiron Taxirit API r3.0 — payload builders, serializer, validator en response parser.
  * Eén autoritatieve module voor alle edge functions die met Chiron praten.
- *
- * Strict schema-first: geen extra velden, exacte nesting per handleiding.
+ * Structuur exact volgens Technische handleiding r3.0 (REFERENTIE §B).
  */
 
-// Response parser importeert error-codes lokaal om circular imports te vermijden.
+// ============= CENTRALE CONFIGURATIE =============
+
+/** Plaatsing van contract/subregistratie — enige plek waar dit bepaald wordt (§B). */
+export const CHIRON_PLACEMENT = {
+  /** rit.taxibedrijf.contract */
+  contract: ['taxibedrijf', 'contract'] as const,
+  /** rit.taxibedrijf.aanbieder.subregistratie */
+  subregistratie: ['taxibedrijf', 'aanbieder', 'subregistratie'] as const,
+};
+
+/**
+ * "Binnen Europa" — de handleiding definieert geen polygon (niet gedocumenteerd).
+ * Ruime bounding box om CH1408 lokaal te voorkomen. Centraal aanpasbaar.
+ */
+export const CHIRON_EUROPE_BOUNDS = { minLng: -31, maxLng: 45, minLat: 34, maxLat: 72 };
+/** Tolerantie voor klokverschil bij "niet in de toekomst". */
+export const CHIRON_FUTURE_TOLERANCE_MS = 2 * 60 * 1000;
+/** Chiron weigert tijdstippen > 5 dagen oud (CH1403 / CH1404). */
+export const CHIRON_MAX_AGE_MS = 5 * 24 * 60 * 60 * 1000;
+export const CHIRON_MIN_PLATE_LENGTH = 7;
 
 // ============= TYPES =============
 
 export type ChironStatus = 'reservatie' | 'vertrek' | 'aankomst';
+export const CHIRON_STATUSES: readonly ChironStatus[] = ['reservatie', 'vertrek', 'aankomst'];
 
 export interface ChironBaseInput {
   ritnummer: string;
-  kboNummer: string;          // 10-digit registratie
+  kboNummer: string;          // 10-cijferige registratie
   bedrijfsnaam: string;
-  broncreatiedatum?: string;  // ISO; default = now
-}
-
-export interface ChironVertrekInput extends ChironBaseInput {
-  nummerplaat: string;
-  bestuurderspasnummer: string;
-  vertrektijdstip: string;
-  vertrekLat: number;
-  vertrekLng: number;
+  /** Moment waarop de gebeurtenis in APEX ontstond. Default: het gebeurtenistijdstip. */
+  broncreatiedatum?: string | Date;
   contractnummer?: string | null;
   contractant?: string | null;
   subregistratie?: string | null;
 }
 
+export interface ChironVertrekInput extends ChironBaseInput {
+  nummerplaat: string;
+  bestuurderspasnummer: string;
+  vertrektijdstip: string | Date;
+  vertrekLat: number;
+  vertrekLng: number;
+  /** Vooraf gekende/afgesproken prijs (verplicht bij subregistratie). */
+  kostprijsEur?: number | null;
+}
+
 export interface ChironAankomstInput extends ChironVertrekInput {
-  aankomsttijdstip: string;
+  aankomsttijdstip: string | Date;
   aankomstLat: number;
   aankomstLng: number;
-  afstandKm: number;          // verplicht bij aankomst
-  kostprijsEur: number;       // verplicht bij aankomst (0 toegestaan met contract)
+  afstandKm: number;
+  kostprijsEur: number;
 }
 
 export interface ChironPayload {
   status: ChironStatus;
   ritnummer: string;
-  broncreatiedatum: string;
   rit: Record<string, unknown>;
+  broncreatiedatum: string;
 }
 
 // ============= FORMATTERS =============
 
-/**
- * ISO 8601 UTC met seconde-precisie en `Z` suffix.
- * Voorbeeld: "2020-05-03T12:00:00Z"
- */
+/** UTC "YYYY-MM-DDThh:mm:ssZ". */
 export function formatChironDateTime(input: string | Date): string {
   const date = input instanceof Date ? input : new Date(input);
-  if (isNaN(date.getTime())) {
-    throw new Error(`Invalid datetime: ${String(input)}`);
-  }
+  if (isNaN(date.getTime())) throw new Error(`Invalid datetime: ${String(input)}`);
   return date.toISOString().slice(0, 19) + 'Z';
 }
 
-/** EPSG:4326 decimal degrees — minimaal 5 decimalen. */
-export function formatGeo(coord: number): number {
-  return Math.round(coord * 100000) / 100000;
+function roundTo(n: number, d: number): number {
+  const f = 10 ** d;
+  return Math.round((n + Number.EPSILON * Math.sign(n)) * f) / f;
 }
+/** Coördinaat afgerond op 5 decimalen (uitschrijven gebeurt in de serializer). */
+export function formatGeo(coord: number): number { return roundTo(coord, 5); }
+export function formatAfstand(km: number): number { return roundTo(km, 3); }
+export function formatKostprijs(eur: number): number { return roundTo(eur, 2); }
 
-/** Kilometers met 3 decimalen. */
-export function formatAfstand(km: number): number {
-  return Math.round(km * 1000) / 1000;
-}
-
-/** Euro met 2 decimalen. */
-export function formatKostprijs(eur: number): number {
-  return Math.round(eur * 100) / 100;
-}
-
-/** Strip non-alfanumerieke karakters van nummerplaat (CH1212 fix). */
+/** Strip niet-alfanumerieke tekens (CH1212) en zet in hoofdletters. */
 export function normalizeLicensePlate(plate: string): string {
-  return plate.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  return (plate ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
 }
 
 // ============= BUILDERS =============
 
-function buildContractOrSubregistratie(
+function setPath(obj: Record<string, any>, path: readonly string[], value: unknown) {
+  let cur = obj;
+  for (let i = 0; i < path.length - 1; i++) {
+    cur[path[i]] = cur[path[i]] ?? {};
+    cur = cur[path[i]];
+  }
+  cur[path[path.length - 1]] = value;
+}
+
+function getPath(obj: any, path: readonly string[]): any {
+  return path.reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+/** Plaatst contract of subregistratie op de officiële plek. Nooit beide. */
+export function applyTaxibedrijfExtras(
   rit: Record<string, unknown>,
   input: { contractnummer?: string | null; contractant?: string | null; subregistratie?: string | null },
 ) {
-  if (input.contractnummer && input.contractant) {
-    rit.contract = {
-      contractnummer: input.contractnummer,
-      contractant: input.contractant,
-    };
-  } else if (input.subregistratie) {
-    rit.subregistratie = input.subregistratie;
+  const hasContract = !!(input.contractnummer || input.contractant);
+  const hasSub = !!input.subregistratie;
+  if (hasContract && hasSub) {
+    throw new Error('Contract en subregistratie mogen nooit samen voorkomen');
+  }
+  if (hasContract) {
+    const c: Record<string, string> = {};
+    if (input.contractnummer) c.contractnummer = input.contractnummer;
+    if (input.contractant) c.contractant = input.contractant;
+    setPath(rit, CHIRON_PLACEMENT.contract, c);
+  } else if (hasSub) {
+    setPath(rit, CHIRON_PLACEMENT.subregistratie, input.subregistratie);
   }
 }
 
-export function buildReservatiePayload(input: ChironBaseInput): ChironPayload {
+function baseRit(input: ChironBaseInput): Record<string, unknown> {
+  return { taxibedrijf: { aanbieder: { registratie: input.kboNummer, naam: input.bedrijfsnaam } } };
+}
+
+export function buildReservatiePayload(input: ChironBaseInput & { gebeurtenis?: string | Date }): ChironPayload {
+  const rit = baseRit(input);
+  applyTaxibedrijfExtras(rit, input);
   return {
     status: 'reservatie',
     ritnummer: input.ritnummer,
-    broncreatiedatum: formatChironDateTime(input.broncreatiedatum ?? new Date()),
-    rit: {
-      taxibedrijf: {
-        aanbieder: {
-          registratie: input.kboNummer,
-          naam: input.bedrijfsnaam,
-        },
-      },
-    },
+    rit,
+    broncreatiedatum: formatChironDateTime(input.broncreatiedatum ?? input.gebeurtenis ?? new Date()),
   };
 }
 
-export function buildVertrekPayload(input: ChironVertrekInput): ChironPayload {
-  const rit: Record<string, unknown> = {
-    taxibedrijf: {
-      aanbieder: {
-        registratie: input.kboNummer,
-        naam: input.bedrijfsnaam,
-      },
-    },
-    voertuig: {
-      nummerplaat: normalizeLicensePlate(input.nummerplaat),
-    },
-    uitvoerder: {
-      bestuurderspasnummer: input.bestuurderspasnummer,
-    },
-    vertrektijdstip: formatChironDateTime(input.vertrektijdstip),
-    vertrekpunt: {
-      lengtegraad: formatGeo(input.vertrekLng),
-      breedtegraad: formatGeo(input.vertrekLat),
-    },
-  };
-  buildContractOrSubregistratie(rit, input);
+function vertrekFields(rit: Record<string, unknown>, input: ChironVertrekInput) {
+  rit.voertuig = { nummerplaat: normalizeLicensePlate(input.nummerplaat) };
+  rit.uitvoerder = { bestuurderspasnummer: (input.bestuurderspasnummer ?? '').trim() };
+  rit.vertrektijdstip = formatChironDateTime(input.vertrektijdstip);
+  rit.vertrekpunt = { lengtegraad: formatGeo(input.vertrekLng), breedtegraad: formatGeo(input.vertrekLat) };
+}
 
+export function buildVertrekPayload(input: ChironVertrekInput): ChironPayload {
+  const rit = baseRit(input);
+  applyTaxibedrijfExtras(rit, input);
+  vertrekFields(rit, input);
+  if (input.kostprijsEur != null && Number.isFinite(input.kostprijsEur)) {
+    rit.kostprijs = { waarde: formatKostprijs(input.kostprijsEur) };
+  }
   return {
     status: 'vertrek',
     ritnummer: input.ritnummer,
-    broncreatiedatum: formatChironDateTime(input.broncreatiedatum ?? new Date()),
     rit,
+    broncreatiedatum: formatChironDateTime(input.broncreatiedatum ?? input.vertrektijdstip),
   };
 }
 
 export function buildAankomstPayload(input: ChironAankomstInput): ChironPayload {
-  const rit: Record<string, unknown> = {
-    taxibedrijf: {
-      aanbieder: {
-        registratie: input.kboNummer,
-        naam: input.bedrijfsnaam,
-      },
-    },
-    voertuig: {
-      nummerplaat: normalizeLicensePlate(input.nummerplaat),
-    },
-    uitvoerder: {
-      bestuurderspasnummer: input.bestuurderspasnummer,
-    },
-    vertrektijdstip: formatChironDateTime(input.vertrektijdstip),
-    vertrekpunt: {
-      lengtegraad: formatGeo(input.vertrekLng),
-      breedtegraad: formatGeo(input.vertrekLat),
-    },
-    aankomsttijdstip: formatChironDateTime(input.aankomsttijdstip),
-    aankomstpunt: {
-      lengtegraad: formatGeo(input.aankomstLng),
-      breedtegraad: formatGeo(input.aankomstLat),
-    },
-    afstand: {
-      waarde: formatAfstand(input.afstandKm),
-    },
-    kostprijs: {
-      waarde: formatKostprijs(input.kostprijsEur),
-    },
-  };
-  buildContractOrSubregistratie(rit, input);
-
+  const rit = baseRit(input);
+  applyTaxibedrijfExtras(rit, input);
+  vertrekFields(rit, input);
+  rit.aankomsttijdstip = formatChironDateTime(input.aankomsttijdstip);
+  rit.aankomstpunt = { lengtegraad: formatGeo(input.aankomstLng), breedtegraad: formatGeo(input.aankomstLat) };
+  rit.afstand = { waarde: formatAfstand(input.afstandKm) };
+  rit.kostprijs = { waarde: formatKostprijs(input.kostprijsEur) };
   return {
     status: 'aankomst',
     ritnummer: input.ritnummer,
-    broncreatiedatum: formatChironDateTime(input.broncreatiedatum ?? new Date()),
     rit,
+    broncreatiedatum: formatChironDateTime(input.broncreatiedatum ?? input.aankomsttijdstip),
   };
+}
+
+// ============= SERIALIZER =============
+
+const DECIMALS_BY_KEY: Record<string, number> = { lengtegraad: 5, breedtegraad: 5 };
+const DECIMALS_BY_PARENT: Record<string, number> = { afstand: 3, kostprijs: 2 };
+
+function serializeValue(v: unknown, key: string | null, parent: string | null): string {
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v)) throw new Error(`Ongeldig getal voor ${key}`);
+    let d: number | undefined;
+    if (key && DECIMALS_BY_KEY[key] != null) d = DECIMALS_BY_KEY[key];
+    else if (key === 'waarde' && parent && DECIMALS_BY_PARENT[parent] != null) d = DECIMALS_BY_PARENT[parent];
+    if (d == null) return JSON.stringify(v);
+    const s = v.toFixed(d);
+    return s.startsWith('-') && Number(s) === 0 ? s.slice(1) : s; // nooit "-0.00000"
+  }
+  if (Array.isArray(v)) return '[' + v.map((x) => serializeValue(x, null, key)).join(',') + ']';
+  if (v && typeof v === 'object') {
+    const parts: string[] = [];
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      if (val === undefined) continue;
+      parts.push(JSON.stringify(k) + ':' + serializeValue(val, k, key));
+    }
+    return '{' + parts.join(',') + '}';
+  }
+  return JSON.stringify(v);
+}
+
+/**
+ * JSON voor Chiron: coördinaten altijd exact 5 decimalen, afstand 3, kostprijs 2 —
+ * als JSON-getallen (geen strings). JSON.stringify laat nullen achteraan vallen; dit niet.
+ */
+export function serializeChironPayload(p: ChironPayload): string {
+  return serializeValue(p, null, null);
 }
 
 // ============= VALIDATOR =============
 
+export interface ValidationIssue {
+  field: string;
+  message: string;
+  /** Chiron-code die deze lokale regel voorkomt (indien gedocumenteerd). */
+  code?: string;
+}
+
 export interface ValidationResult {
   valid: boolean;
   errors: string[];
+  issues: ValidationIssue[];
+}
+
+export interface ValidationContext {
+  now?: Date;
+  contractStart?: string | Date | null;
+  contractEnd?: string | Date | null;
 }
 
 const ISO_UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const ALNUM_RE = /^[A-Za-z0-9]+$/;
 
-export function validateChironPayload(p: ChironPayload): ValidationResult {
-  const errors: string[] = [];
+export function validateChironPayload(p: ChironPayload, ctx: ValidationContext = {}): ValidationResult {
+  const issues: ValidationIssue[] = [];
+  const add = (field: string, message: string, code?: string) => issues.push({ field, message, code });
+  const now = (ctx.now ?? new Date()).getTime();
+  const rit = (p?.rit ?? {}) as any;
 
-  if (!p.ritnummer || p.ritnummer.length === 0) errors.push('ritnummer is verplicht');
-  if (p.ritnummer && p.ritnummer.length > 50) errors.push('ritnummer mag maximaal 50 karakters zijn');
-  if (!ISO_UTC_RE.test(p.broncreatiedatum)) errors.push('broncreatiedatum moet ISO 8601 UTC zijn (YYYY-MM-DDTHH:mm:ssZ)');
+  // Technische vereisten / syntax
+  if (!p?.ritnummer) add('ritnummer', 'ritnummer ontbreekt', 'CH0102');
+  else if (p.ritnummer.length > 50) add('ritnummer', 'ritnummer mag maximaal 50 tekens zijn');
+  if (!p?.status) add('status', 'status ontbreekt', 'CH0103');
+  else if (!CHIRON_STATUSES.includes(p.status)) add('status', 'status moet reservatie, vertrek of aankomst zijn', 'CH1202');
+  if (!p?.broncreatiedatum) add('broncreatiedatum', 'broncreatiedatum ontbreekt', 'CH1111');
+  else if (!ISO_UTC_RE.test(p.broncreatiedatum)) add('broncreatiedatum', 'broncreatiedatum moet YYYY-MM-DDThh:mm:ssZ zijn', 'CH1111');
 
-  const rit = p.rit as any;
   const aanbieder = rit?.taxibedrijf?.aanbieder;
-  if (!aanbieder?.registratie || !/^\d{10}$/.test(aanbieder.registratie)) {
-    errors.push('rit.taxibedrijf.aanbieder.registratie moet een 10-cijferig KBO-nummer zijn');
+  if (!aanbieder?.registratie) add('rit.taxibedrijf.aanbieder.registratie', 'registratie (KBO) ontbreekt', 'CH0101');
+  else if (!/^\d{10}$/.test(aanbieder.registratie)) add('rit.taxibedrijf.aanbieder.registratie', 'registratie moet 10 cijfers zijn', 'CH0101');
+  if (!aanbieder?.naam) add('rit.taxibedrijf.aanbieder.naam', 'naam taxibedrijf ontbreekt', 'CH1110');
+
+  // Legacy (foute) plaatsing mag nooit meer voorkomen
+  if (rit.contract !== undefined) add('rit.contract', 'contract hoort in rit.taxibedrijf.contract');
+  if (rit.subregistratie !== undefined) add('rit.subregistratie', 'subregistratie hoort in rit.taxibedrijf.aanbieder.subregistratie');
+
+  const contract = getPath(rit, CHIRON_PLACEMENT.contract);
+  const sub = getPath(rit, CHIRON_PLACEMENT.subregistratie);
+  if (contract && sub) add('rit.taxibedrijf', 'contract en subregistratie mogen nooit samen');
+
+  const kostprijs = rit?.kostprijs?.waarde;
+  const hasKostprijs = kostprijs !== undefined && kostprijs !== null;
+  if (hasKostprijs && (typeof kostprijs !== 'number' || !Number.isFinite(kostprijs) || kostprijs < 0)) {
+    add('rit.kostprijs.waarde', 'kostprijs moet een getal ≥ 0 zijn', 'CH1109');
   }
-  if (!aanbieder?.naam) errors.push('rit.taxibedrijf.aanbieder.naam is verplicht');
-
-  // Mutual exclusion contract <-> subregistratie
-  if (rit?.contract && rit?.subregistratie) {
-    errors.push('rit.contract en rit.subregistratie mogen NOOIT gecombineerd worden');
+  if (hasKostprijs && kostprijs === 0) {
+    if (!contract?.contractnummer) add('rit.taxibedrijf.contract.contractnummer', 'kostprijs 0: contractnummer verplicht', 'CH1112');
+    if (!contract?.contractant) add('rit.taxibedrijf.contract.contractant', 'kostprijs 0: contractant verplicht', 'CH1113');
+  }
+  if (sub && !hasKostprijs && (p.status === 'vertrek' || p.status === 'aankomst')) {
+    add('rit.kostprijs.waarde', 'bij subregistratie is de afgesproken kostprijs verplicht, ook bij vertrek', 'CH1109');
   }
 
-  if (p.status === 'vertrek' || p.status === 'aankomst') {
-    if (!rit?.voertuig?.nummerplaat) errors.push('rit.voertuig.nummerplaat is verplicht');
-    if (!rit?.uitvoerder?.bestuurderspasnummer) errors.push('rit.uitvoerder.bestuurderspasnummer is verplicht');
-    if (!ISO_UTC_RE.test(rit?.vertrektijdstip ?? '')) errors.push('rit.vertrektijdstip moet ISO 8601 UTC zijn');
-    validateGeo(rit?.vertrekpunt, 'vertrekpunt', errors);
-  }
+  if (p?.status === 'vertrek' || p?.status === 'aankomst') {
+    const plate = rit?.voertuig?.nummerplaat;
+    if (!plate) add('rit.voertuig.nummerplaat', 'nummerplaat ontbreekt', 'CH1100');
+    else {
+      if (!ALNUM_RE.test(plate)) add('rit.voertuig.nummerplaat', 'nummerplaat mag enkel letters en cijfers bevatten', 'CH1212');
+      if (plate.length < CHIRON_MIN_PLATE_LENGTH) add('rit.voertuig.nummerplaat', `nummerplaat moet minstens ${CHIRON_MIN_PLATE_LENGTH} tekens hebben`, 'CH1211');
+    }
+    const pas = rit?.uitvoerder?.bestuurderspasnummer;
+    if (!pas) add('rit.uitvoerder.bestuurderspasnummer', 'bestuurderspasnummer ontbreekt', 'CH1101');
+    else if (!ALNUM_RE.test(pas)) add('rit.uitvoerder.bestuurderspasnummer', 'bestuurderspasnummer mag enkel letters en cijfers bevatten');
 
-  if (p.status === 'aankomst') {
-    if (!ISO_UTC_RE.test(rit?.aankomsttijdstip ?? '')) errors.push('rit.aankomsttijdstip moet ISO 8601 UTC zijn');
-    validateGeo(rit?.aankomstpunt, 'aankomstpunt', errors);
+    const vt = checkTime(rit?.vertrektijdstip, 'rit.vertrektijdstip', 'CH1102', 'CH1403', now, add);
+    checkPoint(rit?.vertrekpunt, 'rit.vertrekpunt', 'CH1103', 'CH1104', add);
 
-    const afstand = rit?.afstand?.waarde;
-    if (typeof afstand !== 'number' || afstand < 0) {
-      errors.push('rit.afstand.waarde is verplicht (kilometer, 3 decimalen)');
+    if (vt != null) {
+      const cs = ctx.contractStart ? new Date(ctx.contractStart).getTime() : null;
+      const ce = ctx.contractEnd ? new Date(ctx.contractEnd).getTime() : null;
+      if (contract && cs != null && !isNaN(cs) && vt < cs) add('rit.vertrektijdstip', 'vertrektijdstip ligt vóór de startdatum van het contract', 'CH1401');
+      if (contract && ce != null && !isNaN(ce) && vt > ce) add('rit.vertrektijdstip', 'vertrektijdstip ligt na de einddatum van het contract', 'CH1407');
     }
 
-    const kostprijs = rit?.kostprijs?.waarde;
-    if (typeof kostprijs !== 'number' || kostprijs < 0) {
-      errors.push('rit.kostprijs.waarde is verplicht (euro, 2 decimalen)');
-    }
-
-    // Business rule: kostprijs=0 -> contract verplicht
-    if (typeof kostprijs === 'number' && kostprijs === 0 && !rit?.contract) {
-      errors.push('Wanneer kostprijs = 0, is rit.contract (contractnummer + contractant) verplicht');
+    if (p.status === 'aankomst') {
+      const at = checkTime(rit?.aankomsttijdstip, 'rit.aankomsttijdstip', 'CH1105', 'CH1404', now, add);
+      checkPoint(rit?.aankomstpunt, 'rit.aankomstpunt', 'CH1106', 'CH1107', add);
+      if (vt != null && at != null && vt > at) add('rit.vertrektijdstip', 'vertrektijdstip ligt na aankomsttijdstip', 'CH1405');
+      const afstand = rit?.afstand?.waarde;
+      if (typeof afstand !== 'number' || !Number.isFinite(afstand) || afstand < 0) add('rit.afstand.waarde', 'afstand ontbreekt of is ongeldig', 'CH1108');
+      if (!hasKostprijs) add('rit.kostprijs.waarde', 'kostprijs ontbreekt', 'CH1109');
     }
   }
 
-  return { valid: errors.length === 0, errors };
+  return { valid: issues.length === 0, errors: issues.map((i) => (i.code ? `${i.code}: ${i.message}` : i.message)), issues };
 }
 
-function validateGeo(point: any, label: string, errors: string[]) {
+function checkTime(
+  value: unknown, field: string, missingCode: string, tooOldCode: string, now: number,
+  add: (f: string, m: string, c?: string) => void,
+): number | null {
+  if (!value) { add(field, `${field.split('.').pop()} ontbreekt`, missingCode); return null; }
+  if (typeof value !== 'string' || !ISO_UTC_RE.test(value)) { add(field, 'tijdstip moet YYYY-MM-DDThh:mm:ssZ zijn', missingCode); return null; }
+  const t = new Date(value).getTime();
+  if (now - t > CHIRON_MAX_AGE_MS) add(field, 'tijdstip ligt meer dan 5 dagen in het verleden', tooOldCode);
+  if (t - now > CHIRON_FUTURE_TOLERANCE_MS) add(field, 'tijdstip ligt in de toekomst');
+  return t;
+}
+
+function checkPoint(
+  point: any, field: string, lngCode: string, latCode: string,
+  add: (f: string, m: string, c?: string) => void,
+) {
   const lng = point?.lengtegraad;
   const lat = point?.breedtegraad;
-  if (typeof lng !== 'number' || lng < -180 || lng > 180) {
-    errors.push(`rit.${label}.lengtegraad moet tussen -180 en 180 liggen`);
-  }
-  if (typeof lat !== 'number' || lat < -90 || lat > 90) {
-    errors.push(`rit.${label}.breedtegraad moet tussen -90 en 90 liggen`);
-  }
+  const lngOk = typeof lng === 'number' && Number.isFinite(lng);
+  const latOk = typeof lat === 'number' && Number.isFinite(lat);
+  if (!lngOk) add(`${field}.lengtegraad`, 'lengtegraad ontbreekt', lngCode);
+  if (!latOk) add(`${field}.breedtegraad`, 'breedtegraad ontbreekt', latCode);
+  if (!lngOk || !latOk) return;
+  if (lng < -180 || lng > 180) add(`${field}.lengtegraad`, 'lengtegraad moet tussen -180 en 180 liggen');
+  if (lat < -90 || lat > 90) add(`${field}.breedtegraad`, 'breedtegraad moet tussen -90 en 90 liggen');
+  if (lng === 0 && lat === 0) { add(field, 'coördinaten 0,0 zijn ongeldig (geen GPS-positie)'); return; }
+  const b = CHIRON_EUROPE_BOUNDS;
+  if (lng < b.minLng || lng > b.maxLng || lat < b.minLat || lat > b.maxLat) add(field, 'coördinaten liggen buiten Europa', 'CH1408');
 }
 
 // ============= RESPONSE PARSER =============

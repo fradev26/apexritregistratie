@@ -166,7 +166,8 @@ export async function postToChiron(
       'Authorization': `Bearer ${accessToken}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(payload),
+    // Een string is al door serializeChironPayload() gegaan (exacte decimalen).
+    body: typeof payload === 'string' ? payload : JSON.stringify(payload),
   });
   const bodyText = await resp.text();
   return { httpStatus: resp.status, bodyText };

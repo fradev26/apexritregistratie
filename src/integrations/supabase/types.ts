@@ -473,6 +473,7 @@ export type Database = {
           error_codes: string[] | null
           error_message: string | null
           id: string
+          request_payload: Json | null
           ritnummer: string
           sent_at: string
           status: string
@@ -485,6 +486,7 @@ export type Database = {
           error_codes?: string[] | null
           error_message?: string | null
           id?: string
+          request_payload?: Json | null
           ritnummer: string
           sent_at?: string
           status: string
@@ -497,6 +499,7 @@ export type Database = {
           error_codes?: string[] | null
           error_message?: string | null
           id?: string
+          request_payload?: Json | null
           ritnummer?: string
           sent_at?: string
           status?: string

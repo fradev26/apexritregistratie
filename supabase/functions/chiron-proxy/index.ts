@@ -8,6 +8,7 @@ import {
   buildAankomstPayload,
   validateChironPayload,
   parseChironResponse,
+  serializeChironPayload,
 } from "../_shared/chiron-payload.ts";
 import {
   getChironAccessToken,
@@ -22,46 +23,48 @@ const corsHeaders = {
 };
 
 // ============= INPUT SCHEMA (van driver app) =============
+// De client stuurt ENKEL rit-identificatie, status, tijdstip en GPS (+ afstand/prijs/
+// betaalwijze/contract bij aankomst). Nummerplaat, bestuurderspasnummer, KBO en
+// bedrijfsnaam worden server-side opgehaald; eventueel meegestuurde velden worden
+// door zod gestript en genegeerd.
+
+const lat = z.number().min(-90).max(90);
+const lng = z.number().min(-180).max(180);
 
 const baseSchema = z.object({
-  status: z.enum(['vertrek', 'aankomst']),
+  rideId: z.string().uuid().optional(),
   ritnummer: z.string().min(1).max(50).regex(/^[A-Z0-9\-_]+$/i),
-  nummerplaatVoertuig: z.string().min(1).max(15),
-  bestuurderspasnummer: z.string().min(1).max(20),
-  kboNummerExploitant: z
-    .string()
-    .min(1)
-    .transform((v) => formatKboNumber(v) || v)
-    .refine((v) => /^\d{10}$/.test(v), 'KBO-nummer moet 10 cijfers zijn'),
   companyId: z.string().uuid().optional(),
 });
 
 const vertrekSchema = baseSchema.extend({
   status: z.literal('vertrek'),
   vertrektijdstip: z.string().min(1),
-  vertrekpuntLengtegraad: z.number().min(-180).max(180),
-  vertrekpuntBreedtegraad: z.number().min(-90).max(90),
+  vertrekpuntLengtegraad: lng,
+  vertrekpuntBreedtegraad: lat,
 });
 
 const aankomstSchema = baseSchema.extend({
   status: z.literal('aankomst'),
   aankomsttijdstip: z.string().min(1),
-  aankomstpuntLengtegraad: z.number().min(-180).max(180),
-  aankomstpuntBreedtegraad: z.number().min(-90).max(90),
-  // Optional completion fields — when supplied (e.g. offline-sync replay),
-  // we use them directly instead of relying solely on the rides DB row.
+  aankomstpuntLengtegraad: lng,
+  aankomstpuntBreedtegraad: lat,
   afstandKm: z.number().min(0).optional(),
   kostprijsEur: z.number().min(0).optional(),
+  betaalwijze: z.string().max(20).optional(),
   contractnummer: z.string().max(50).optional(),
   contractant: z.string().max(255).optional(),
-  subregistratie: z.string().max(50).optional(),
-  // Optional vertrek-data fallback for offline-sync where the DB row may not exist
+  // Offline-replay fallback wanneer de rides-rij (nog) niet bestaat
   vertrektijdstip: z.string().min(1).optional(),
-  vertrekpuntLengtegraad: z.number().min(-180).max(180).optional(),
-  vertrekpuntBreedtegraad: z.number().min(-90).max(90).optional(),
+  vertrekpuntLengtegraad: lng.optional(),
+  vertrekpuntBreedtegraad: lat.optional(),
 });
 
 const requestSchema = z.discriminatedUnion('status', [vertrekSchema, aankomstSchema]);
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+}
 
 // ============= CREDENTIAL FETCH =============
 
@@ -136,183 +139,172 @@ serve(async (req) => {
     const raw = await req.json();
     const parsed = requestSchema.safeParse(raw);
     if (!parsed.success) {
-      return new Response(
-        JSON.stringify({
-          error: 'Validation failed',
-          details: parsed.error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      return json({
+        error: 'Validation failed',
+        details: parsed.error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
+      }, 400);
     }
     const input = parsed.data;
 
-    // Verify caller belongs to the target company (driver or manager) or is platform_admin
-    if (input.companyId) {
-      const [{ data: driverRow }, { data: roleRows }] = await Promise.all([
-        supabase.from('drivers').select('company_id').eq('user_id', userId).maybeSingle(),
-        supabase.from('user_roles').select('role, company_id').eq('user_id', userId),
-      ]);
-      const isAdmin = (roleRows ?? []).some((r: { role: string }) => r.role === 'platform_admin');
-      const isManagerOfCompany = (roleRows ?? []).some(
-        (r: { role: string; company_id: string | null }) =>
-          r.role === 'company_manager' && r.company_id === input.companyId,
-      );
-      const isDriverOfCompany = driverRow?.company_id === input.companyId;
-      if (!isAdmin && !isManagerOfCompany && !isDriverOfCompany) {
-        return new Response(
-          JSON.stringify({ error: 'Forbidden: not a member of this company' }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
+    // ============= SERVER-SIDE RESOLUTIE =============
+    const [{ data: callerDriver }, { data: roleRows }] = await Promise.all([
+      supabase.from('drivers').select('id, company_id, bestuurderspasnummer').eq('user_id', userId).maybeSingle(),
+      supabase.from('user_roles').select('role, company_id').eq('user_id', userId),
+    ]);
+
+    const rideCols = 'id, company_id, driver_id, vehicle_id, start_time, start_lat, start_lng, afstand_km, kostprijs_eur, price_eur, contractnummer, contractant, subregistratie';
+    let ride: any = null;
+    if (input.rideId) {
+      const { data } = await supabase.from('rides').select(rideCols).eq('id', input.rideId).maybeSingle();
+      ride = data;
+    }
+    const companyId: string | null = ride?.company_id ?? input.companyId ?? callerDriver?.company_id ?? null;
+    if (!ride && companyId) {
+      const { data } = await supabase.from('rides').select(rideCols)
+        .eq('company_id', companyId).eq('ritnummer', input.ritnummer).maybeSingle();
+      ride = data;
+    }
+    if (!companyId) {
+      return json({ error: 'Bedrijf onbekend', code: 'NO_PRODUCTION_CONNECTION', message: 'Geen bedrijf gekoppeld aan deze gebruiker.' });
     }
 
-    // Resolve company info + credentials
-    let companyName = 'Onbekend Taxibedrijf';
-    let credentials: ChironOAuthCredentials | null = null;
-    let cacheKey = '';
+    const isAdmin = (roleRows ?? []).some((r: { role: string }) => r.role === 'platform_admin');
+    const isManager = (roleRows ?? []).some(
+      (r: { role: string; company_id: string | null }) => r.role === 'company_manager' && r.company_id === companyId,
+    );
+    const isDriver = callerDriver?.company_id === companyId;
+    if (!isAdmin && !isManager && !isDriver) return json({ error: 'Forbidden: not a member of this company' }, 403);
 
-    if (input.companyId) {
-      const { data: company } = await supabase
-        .from('companies')
-        .select('name, exploitatievergunning_nummer, payment_status, requires_payment_method')
-        .eq('id', input.companyId)
-        .maybeSingle();
-      if (company?.name) companyName = company.name;
+    const { data: company } = await supabase
+      .from('companies')
+      .select('name, kbo_number, exploitatievergunning_nummer, payment_status, requires_payment_method')
+      .eq('id', companyId)
+      .maybeSingle();
 
-      // Payment gate: block ride START when payment is past_due/failed (skip for grandfathered/manual-billing accounts).
-      if (input.status === 'vertrek' && company?.requires_payment_method !== false) {
-        const ps = company?.payment_status;
-        if (ps === 'past_due' || ps === 'failed') {
-          return new Response(
-            JSON.stringify({
-              error: 'Abonnement gepauzeerd wegens onbetaalde factuur',
-              code: 'PAYMENT_OVERDUE',
-              message:
-                'Uw laatste factuur is niet betaald. Werk uw betaalmethode bij om ritten te kunnen starten.',
-            }),
-            { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-          );
-        }
+    // Payment gate (ongewijzigd): blokkeer rit-START bij onbetaalde factuur.
+    if (input.status === 'vertrek' && company?.requires_payment_method !== false) {
+      const ps = company?.payment_status;
+      if (ps === 'past_due' || ps === 'failed') {
+        return json({
+          error: 'Abonnement gepauzeerd wegens onbetaalde factuur',
+          code: 'PAYMENT_OVERDUE',
+          message: 'Uw laatste factuur is niet betaald. Werk uw betaalmethode bij om ritten te kunnen starten.',
+        }, 402);
       }
-
-
-      // Gate: block ride START (vertrek) when exploitatievergunning is missing.
-      // Allow aankomst so in-flight rides can always be closed.
-      if (input.status === 'vertrek') {
-        const ev = company?.exploitatievergunning_nummer;
-        if (!ev || String(ev).trim() === '') {
-          return new Response(
-            JSON.stringify({
-              error: 'Exploitatievergunningsnummer ontbreekt',
-              code: 'MISSING_EXPLOITATIE',
-              message:
-                'Voeg eerst je exploitatievergunningsnummer toe in Bedrijf-instellingen om ritten te kunnen uitvoeren.',
-            }),
-            { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-          );
-        }
-      }
-
-      credentials = await getCompanyCredentials(supabase, input.companyId, encryptionKey);
-      if (credentials) cacheKey = input.companyId;
     }
-
-    if (!credentials) {
-      return new Response(
-        JSON.stringify({
-          error: 'Geen productiekoppeling met Chiron',
-          code: 'NO_PRODUCTION_CONNECTION',
-          message: 'Uw bedrijf heeft geen actieve Chiron-productiekoppeling. Ritten kunnen pas starten na een geslaagde testfase.',
-        }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-
-    // Build payload
-    let payload;
+    // Vergunnings-gate (ongewijzigd): enkel bij vertrek.
     if (input.status === 'vertrek') {
-      payload = buildVertrekPayload({
-        ritnummer: input.ritnummer,
-        kboNummer: input.kboNummerExploitant,
-        bedrijfsnaam: companyName,
-        nummerplaat: input.nummerplaatVoertuig,
-        bestuurderspasnummer: input.bestuurderspasnummer,
-        vertrektijdstip: input.vertrektijdstip,
-        vertrekLat: input.vertrekpuntBreedtegraad,
-        vertrekLng: input.vertrekpuntLengtegraad,
-      });
-    } else {
-      // Fetch ride from DB if available; payload-supplied values take precedence so
-      // offline-sync replays still work when the row is missing.
-      let dbRide: any = null;
-      if (input.companyId) {
-        const { data } = await supabase
-          .from('rides')
-          .select('start_time, start_lat, start_lng, afstand_km, kostprijs_eur, contractnummer, contractant, subregistratie')
-          .eq('ritnummer', input.ritnummer)
-          .eq('company_id', input.companyId)
-          .maybeSingle();
-        dbRide = data;
+      const ev = company?.exploitatievergunning_nummer;
+      if (!ev || String(ev).trim() === '') {
+        return json({
+          error: 'Exploitatievergunningsnummer ontbreekt',
+          code: 'MISSING_EXPLOITATIE',
+          message: 'Voeg eerst je exploitatievergunningsnummer toe in Bedrijf-instellingen om ritten te kunnen uitvoeren.',
+        }, 422);
       }
+    }
 
-      const inputAny = input as any;
-      const vertrektijdstip = (dbRide?.start_time as string | undefined) ?? inputAny.vertrektijdstip;
-      const vertrekLat = dbRide?.start_lat ?? inputAny.vertrekpuntBreedtegraad;
-      const vertrekLng = dbRide?.start_lng ?? inputAny.vertrekpuntLengtegraad;
+    const credentials: ChironOAuthCredentials | null = await getCompanyCredentials(supabase, companyId, encryptionKey);
+    const cacheKey = companyId;
+    if (!credentials) {
+      return json({
+        error: 'Geen productiekoppeling met Chiron',
+        code: 'NO_PRODUCTION_CONNECTION',
+        message: 'Uw bedrijf heeft geen actieve Chiron-productiekoppeling. Ritten kunnen pas starten na een geslaagde testfase.',
+      });
+    }
 
-      if (!vertrektijdstip || vertrekLat == null || vertrekLng == null) {
-        return new Response(
-          JSON.stringify({
+    // Voertuig: rides.vehicle_id, anders actieve toewijzing van de chauffeur
+    const driverId: string | null = ride?.driver_id ?? callerDriver?.id ?? null;
+    let vehicleId: string | null = ride?.vehicle_id ?? null;
+    if (!vehicleId && driverId) {
+      const { data: asg } = await supabase.from('assignments').select('vehicle_id')
+        .eq('driver_id', driverId).eq('is_active', true).maybeSingle();
+      vehicleId = asg?.vehicle_id ?? null;
+    }
+    const [{ data: vehicle }, { data: driver }] = await Promise.all([
+      vehicleId
+        ? supabase.from('vehicles').select('nummerplaat').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      driverId
+        ? supabase.from('drivers').select('bestuurderspasnummer').eq('id', driverId).eq('company_id', companyId).maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+
+    const common = {
+      ritnummer: input.ritnummer,
+      kboNummer: formatKboNumber(company?.kbo_number ?? '') || '',
+      bedrijfsnaam: company?.name ?? '',
+      nummerplaat: (vehicle as any)?.nummerplaat ?? '',
+      bestuurderspasnummer: (driver as any)?.bestuurderspasnummer ?? '',
+    };
+    const num = (v: unknown) => (v == null ? null : Number(v));
+
+    let payload;
+    try {
+      if (input.status === 'vertrek') {
+        payload = buildVertrekPayload({
+          ...common,
+          vertrektijdstip: input.vertrektijdstip,
+          vertrekLat: input.vertrekpuntBreedtegraad,
+          vertrekLng: input.vertrekpuntLengtegraad,
+          kostprijsEur: num(ride?.price_eur) ?? num(ride?.kostprijs_eur),
+          contractnummer: ride?.contractnummer,
+          contractant: ride?.contractant,
+          subregistratie: ride?.subregistratie,
+        });
+      } else {
+        const vertrektijdstip = (ride?.start_time as string | undefined) ?? input.vertrektijdstip;
+        const vertrekLat = ride?.start_lat ?? input.vertrekpuntBreedtegraad;
+        const vertrekLng = ride?.start_lng ?? input.vertrekpuntLengtegraad;
+        if (!vertrektijdstip || vertrekLat == null || vertrekLng == null) {
+          return json({
             error: 'Vertrekgegevens niet gevonden',
             code: 'DEPARTURE_DATA_MISSING',
             message: 'De vertrekgegevens voor deze rit konden niet worden opgehaald.',
-          }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-
-      const afstandKm = inputAny.afstandKm ?? (dbRide?.afstand_km != null ? Number(dbRide.afstand_km) : null);
-      const kostprijsEur = inputAny.kostprijsEur ?? (dbRide?.kostprijs_eur != null ? Number(dbRide.kostprijs_eur) : null);
-
-      if (afstandKm == null || kostprijsEur == null) {
-        return new Response(
-          JSON.stringify({
+          });
+        }
+        const afstandKm = input.afstandKm ?? num(ride?.afstand_km);
+        const kostprijsEur = input.kostprijsEur ?? num(ride?.kostprijs_eur) ?? num(ride?.price_eur);
+        if (afstandKm == null || kostprijsEur == null) {
+          return json({
             error: 'Afstand of kostprijs ontbreekt',
             code: 'DISTANCE_OR_PRICE_MISSING',
             message: 'Vul afstand en kostprijs in voordat de rit naar Chiron verstuurd wordt.',
-          }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+          });
+        }
+        const clientContract = !!(input.contractnummer || input.contractant);
+        payload = buildAankomstPayload({
+          ...common,
+          vertrektijdstip,
+          vertrekLat,
+          vertrekLng,
+          aankomsttijdstip: input.aankomsttijdstip,
+          aankomstLat: input.aankomstpuntBreedtegraad,
+          aankomstLng: input.aankomstpuntLengtegraad,
+          afstandKm,
+          kostprijsEur,
+          contractnummer: clientContract ? input.contractnummer : ride?.contractnummer,
+          contractant: clientContract ? input.contractant : ride?.contractant,
+          subregistratie: clientContract ? null : ride?.subregistratie,
+        });
       }
-
-      payload = buildAankomstPayload({
-        ritnummer: input.ritnummer,
-        kboNummer: input.kboNummerExploitant,
-        bedrijfsnaam: companyName,
-        nummerplaat: input.nummerplaatVoertuig,
-        bestuurderspasnummer: input.bestuurderspasnummer,
-        vertrektijdstip,
-        vertrekLat,
-        vertrekLng,
-        aankomsttijdstip: input.aankomsttijdstip,
-        aankomstLat: input.aankomstpuntBreedtegraad,
-        aankomstLng: input.aankomstpuntLengtegraad,
-        afstandKm: Number(afstandKm),
-        kostprijsEur: Number(kostprijsEur),
-        contractnummer: inputAny.contractnummer ?? dbRide?.contractnummer,
-        contractant: inputAny.contractant ?? dbRide?.contractant,
-        subregistratie: inputAny.subregistratie ?? dbRide?.subregistratie,
+    } catch (buildErr) {
+      return json({
+        error: buildErr instanceof Error ? buildErr.message : 'Ongeldige ritgegevens',
+        code: 'LOCAL_VALIDATION',
+        permanent: false,
       });
     }
 
     // ============= IDEMPOTENCY CHECK =============
     // Als er al een succesvolle call bestaat voor (company_id, ritnummer, direction),
     // retourneer cached success zonder Chiron opnieuw te bellen.
-    if (input.companyId) {
+    if (companyId) {
       const { data: prior } = await supabase
         .from('chiron_api_calls')
         .select('response_body, http_status, created_at')
-        .eq('company_id', input.companyId)
+        .eq('company_id', companyId)
         .eq('ritnummer', input.ritnummer)
         .eq('direction', input.status)
         .eq('success', true)
@@ -339,22 +331,20 @@ serve(async (req) => {
       }
     }
 
-    // Pre-submit validation
+    // Pre-submit validation — lokaal geweigerd = niets verzonden
     const validation = validateChironPayload(payload);
     if (!validation.valid) {
-      console.error('[chiron-proxy] Pre-submit validation failed:', validation.errors);
-      return new Response(
-        JSON.stringify({
-          error: 'Chiron payload validation failed',
-          details: validation.errors,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      return json({
+        error: validation.errors.join(' | '),
+        code: 'LOCAL_VALIDATION',
+        details: validation.issues,
+        permanent: false,
+      });
     }
 
     // Send
     const accessToken = await getChironAccessToken(credentials, cacheKey);
-    const { httpStatus, bodyText } = await postToChiron(payload, accessToken, credentials.environment);
+    const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(payload), accessToken, credentials.environment);
     const result = parseChironResponse(httpStatus, bodyText);
 
     console.log('[chiron-proxy] Response:', {
@@ -370,7 +360,7 @@ serve(async (req) => {
       let parsedResponse: unknown = bodyText;
       try { parsedResponse = JSON.parse(bodyText); } catch { /* keep text */ }
       await supabase.from('chiron_api_calls').insert({
-        company_id: input.companyId ?? null,
+        company_id: companyId,
         ritnummer: input.ritnummer,
         direction: input.status,
         http_status: httpStatus,
@@ -390,7 +380,7 @@ serve(async (req) => {
     if (!result.success) {
       // Mark ride as error op de DB.  Client krijgt permanent-flag mee zodat de
       // rit lokaal kan worden afgesloten zonder retry-lus.
-      if (input.companyId) {
+      {
         await supabase
           .from('rides')
           .update({
@@ -398,7 +388,7 @@ serve(async (req) => {
             manager_note: `Chiron afgewezen: ${result.errorMessage ?? 'onbekende fout'}`,
           })
           .eq('ritnummer', input.ritnummer)
-          .eq('company_id', input.companyId);
+          .eq('company_id', companyId);
       }
       return new Response(
         JSON.stringify({

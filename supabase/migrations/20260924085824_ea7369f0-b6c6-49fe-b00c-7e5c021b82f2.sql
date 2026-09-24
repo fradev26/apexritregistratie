@@ -1,0 +1,1 @@
+ALTER TABLE public.chiron_test_rides ADD COLUMN IF NOT EXISTS request_payload jsonb;
