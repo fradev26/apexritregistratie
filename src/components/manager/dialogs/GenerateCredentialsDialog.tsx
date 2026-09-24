@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
 import { supabase } from '@/integrations/supabase/client';
+import { readFunctionError, normalizeCredentialErrorCode, generateSecurePassword } from '@/lib/functionError';
 import { toast } from 'sonner';
-import { Copy, Check, Key, Mail, Eye, EyeOff } from 'lucide-react';
+import { Copy, Check, Key, Mail, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
 interface GenerateCredentialsDialogProps {
   open: boolean;
