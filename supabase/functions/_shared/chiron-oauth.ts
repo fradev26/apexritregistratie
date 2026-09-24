@@ -144,7 +144,7 @@ export function normalizePrivateKeyPem(pem: string): string {
 export async function importChironPrivateKey(pem: string): Promise<CryptoKey> {
   return await crypto.subtle.importKey(
     'pkcs8',
-    privateKeyPemToPkcs8(pem),
+    (() => { const d = privateKeyPemToPkcs8(pem); return d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) as ArrayBuffer; })(),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
     false,
     ['sign'],
