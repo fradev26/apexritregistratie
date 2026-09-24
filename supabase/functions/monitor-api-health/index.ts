@@ -3,10 +3,11 @@
 // api-broken-escalation (level 2) zonder dat de manager hoeft in te loggen.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.57.2'
+import { requireCronSecret } from '../_shared/auth.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
 }
 
 const SUPPORT_EMAIL = 'support@frades.be'
@@ -42,6 +43,9 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     { auth: { persistSession: false } },
   )
+  // deno-lint-ignore no-explicit-any
+  const denied = await requireCronSecret(req, supabase as any, corsHeaders)
+  if (denied) return denied
 
   try {
     const { data, error } = await supabase.rpc('detect_broken_api_companies')

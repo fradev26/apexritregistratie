@@ -13,6 +13,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { safeDecrypt } from "../_shared/crypto.ts";
 import { formatKboNumber } from "../_shared/kbo.ts";
+import { requireCronSecret } from "../_shared/auth.ts";
 import {
   buildAankomstPayload,
   parseChironResponse,
@@ -76,9 +77,9 @@ async function getCompanyCredentials(
     if (!data?.client_id) continue;
 
     let secret = (data as any).client_secret as string | null;
-    if (encryptionKey && secret) secret = (await safeDecrypt(secret, encryptionKey)) || secret;
+    if (encryptionKey && secret) secret = await safeDecrypt(secret, encryptionKey);
     let pkey = (data as any).jwt_private_key as string | null;
-    if (encryptionKey && pkey) pkey = (await safeDecrypt(pkey, encryptionKey)) || pkey;
+    if (encryptionKey && pkey) pkey = await safeDecrypt(pkey, encryptionKey);
 
     return {
       client_id: (data as any).client_id,
@@ -344,21 +345,12 @@ async function fetchCandidates(
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // The endpoint is idempotent and only performs auto-close on stale rides
-  // that match strict criteria. Extra defense in depth: require the anon
-  // apikey header (pg_cron sends it) to reject drive-by callers.
-  const apikey = req.headers.get("apikey") ?? req.headers.get("x-supabase-anon-key");
-  if (!apikey) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const encryptionKey = Deno.env.get("CREDENTIALS_ENCRYPTION_KEY");
   const supabase = createClient(supabaseUrl, serviceKey);
+  const denied = await requireCronSecret(req, supabase, corsHeaders);
+  if (denied) return denied;
 
   const summary = {
     processed: 0,

@@ -111,21 +111,26 @@ export function isEncrypted(value: string): boolean {
   return parts.length === 3 && parts.every(p => p.length > 0);
 }
 
+export class CredentialDecryptError extends Error {
+  constructor() {
+    super('Credentials konden niet ontsleuteld worden (configuratiefout: controleer CREDENTIALS_ENCRYPTION_KEY)');
+    this.name = 'CredentialDecryptError';
+  }
+}
+
 /**
- * Safely decrypts a value, returning the original if not encrypted or on error
+ * Decrypts a value. Legacy plaintext (not in encrypted format) is returned as-is.
+ * On decryption failure a CredentialDecryptError is thrown — the ciphertext is
+ * NEVER returned as if it were the secret.
  */
 export async function safeDecrypt(value: string | null, base64Key: string): Promise<string | null> {
   if (!value) return null;
-  
-  if (!isEncrypted(value)) {
-    // Not encrypted (legacy plaintext), return as-is
-    return value;
-  }
-  
+  if (!isEncrypted(value)) return value;
+  if (!base64Key) throw new CredentialDecryptError();
   try {
     return await decrypt(value, base64Key);
-  } catch (error) {
-    console.error('Decryption failed, returning original value:', error);
-    return value;
+  } catch {
+    console.error('Credential decryption failed');
+    throw new CredentialDecryptError();
   }
 }

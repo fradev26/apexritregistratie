@@ -80,25 +80,15 @@ async function getCompanyCredentials(
     .eq('environment', 'production')
     .maybeSingle();
 
-  let row: any = prod;
-  if (!row) {
-    const { data: test } = await supabase
-      .from('company_api_credentials')
-      .select('client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key')
-      .eq('company_id', companyId)
-      .eq('provider', 'chiron')
-      .eq('is_active', true)
-      .eq('environment', 'test')
-      .maybeSingle();
-    row = test;
-  }
+  // Echte ritten gaan UITSLUITEND via actieve productie-credentials van het bedrijf.
+  const row: any = prod;
   if (!row?.client_id) return null;
 
   let secret = row.client_secret;
-  if (encryptionKey && secret) secret = (await safeDecrypt(secret, encryptionKey)) || secret;
+  if (encryptionKey && secret) secret = await safeDecrypt(secret, encryptionKey);
 
   let pkey = row.jwt_private_key as string | null;
-  if (encryptionKey && pkey) pkey = (await safeDecrypt(pkey, encryptionKey)) || pkey;
+  if (encryptionKey && pkey) pkey = await safeDecrypt(pkey, encryptionKey);
 
   return {
     client_id: row.client_id,
@@ -179,7 +169,7 @@ serve(async (req) => {
     // Resolve company info + credentials
     let companyName = 'Onbekend Taxibedrijf';
     let credentials: ChironOAuthCredentials | null = null;
-    let cacheKey = 'global';
+    let cacheKey = '';
 
     if (input.companyId) {
       const { data: company } = await supabase
@@ -228,24 +218,14 @@ serve(async (req) => {
     }
 
     if (!credentials) {
-      const cid = Deno.env.get('CHIRON_CLIENT_ID');
-      const cs = Deno.env.get('CHIRON_CLIENT_SECRET');
-      if (!cid || !cs) {
-        return new Response(
-          JSON.stringify({
-            error: 'API-koppeling niet ingesteld',
-            code: 'NO_API_CONNECTION',
-            message: 'Uw bedrijf heeft nog geen Chiron API-koppeling geconfigureerd.',
-          }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      credentials = {
-        client_id: cid,
-        client_secret: cs,
-        environment: 'test',
-        auth_method: 'client_credentials',
-      };
+      return new Response(
+        JSON.stringify({
+          error: 'Geen productiekoppeling met Chiron',
+          code: 'NO_PRODUCTION_CONNECTION',
+          message: 'Uw bedrijf heeft geen actieve Chiron-productiekoppeling. Ritten kunnen pas starten na een geslaagde testfase.',
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
     }
 
     // Build payload

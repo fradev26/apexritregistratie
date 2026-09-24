@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { safeDecrypt } from '../_shared/crypto.ts';
+import { requireCompanyAccess } from '../_shared/auth.ts';
 import { formatKboNumber } from '../_shared/kbo.ts';
 import {
   buildVertrekPayload,
@@ -65,6 +66,9 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
+    const access = await requireCompanyAccess(req, companyId, supabase, corsHeaders);
+    if (access instanceof Response) return access;
 
     const { data: company } = await supabase
       .from('companies')

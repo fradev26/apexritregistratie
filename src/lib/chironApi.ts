@@ -22,7 +22,7 @@ function buildErrorMessage(payload: ChironErrorPayload): string {
     });
     return parts.join(' | ');
   }
-  if (payload.code === 'NO_API_CONNECTION') {
+  if (payload.code === 'NO_API_CONNECTION' || payload.code === 'NO_PRODUCTION_CONNECTION') {
     return payload.message || 'API-koppeling niet ingesteld. Vraag uw manager om de configuratie.';
   }
   if (payload.code === 'MISSING_EXPLOITATIE') {

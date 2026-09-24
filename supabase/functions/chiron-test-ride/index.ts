@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { decrypt, isEncrypted } from '../_shared/crypto.ts';
+import { safeDecrypt } from '../_shared/crypto.ts';
+import { requireCompanyAccess } from '../_shared/auth.ts';
 import { formatKboNumber } from '../_shared/kbo.ts';
 import {
   buildVertrekPayload,
@@ -46,6 +47,9 @@ serve(async (req) => {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
+    const access = await requireCompanyAccess(req, companyId, supabase, corsHeaders);
+    if (access instanceof Response) return access;
 
     const { data: company } = await supabase
       .from('companies').select('kbo_number, name').eq('id', companyId).single();
@@ -102,18 +106,15 @@ serve(async (req) => {
       });
     }
 
-    let secret = credRow.client_secret;
-    if (encryptionKey && secret && isEncrypted(secret)) {
-      try { secret = await decrypt(secret, encryptionKey); }
-      catch {
-        return new Response(JSON.stringify({ success: false, error: 'Kon credentials niet ontsleutelen' }), {
-          status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-    }
-    let pkey = credRow.jwt_private_key;
-    if (encryptionKey && pkey && isEncrypted(pkey)) {
-      try { pkey = await decrypt(pkey, encryptionKey); } catch {}
+    let secret: string | null;
+    let pkey: string | null;
+    try {
+      secret = await safeDecrypt(credRow.client_secret, encryptionKey ?? '');
+      pkey = await safeDecrypt(credRow.jwt_private_key, encryptionKey ?? '');
+    } catch {
+      return new Response(JSON.stringify({ success: false, error: 'Kon credentials niet ontsleutelen (configuratiefout)' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const isDemo = credRow.client_id?.startsWith('DEMO-') || credRow.client_id?.startsWith('TEST-');
