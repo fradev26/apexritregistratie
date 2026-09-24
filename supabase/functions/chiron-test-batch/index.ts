@@ -253,13 +253,15 @@ serve(async (req) => {
         try {
           const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(vertrekPayload), accessToken, 'test');
           const parsed = parseChironResponse(httpStatus, bodyText);
-          result.vertrekSuccess = parsed.success;
+          // Testfase (§E): geslaagd = geen enkele foutcode, ook geen Syntax of Update.
+          const testOk = parsed.state === 'sent' && parsed.allCodes.length === 0;
+          result.vertrekSuccess = testOk;
           result.vertrekError = parsed.errorMessage;
-          result.vertrekErrorCodes = parsed.errorCodes;
+          result.vertrekErrorCodes = parsed.allCodes;
           await supabase.from('chiron_test_rides').insert({
             company_id: companyId, ritnummer, status: 'vertrek',
-            success: parsed.success, chiron_response: parsed.rawResponse, request_payload: vertrekPayload,
-            error_message: parsed.errorMessage, error_codes: parsed.errorCodes,
+            success: testOk, chiron_response: parsed.rawResponse, request_payload: vertrekPayload,
+            error_message: parsed.errorMessage ?? (testOk ? null : `Niet toegelaten in testfase: ${parsed.allCodes.join(', ')}`), error_codes: parsed.allCodes,
           });
         } catch (e) {
           result.vertrekError = e instanceof Error ? e.message : 'unknown';
@@ -298,13 +300,15 @@ serve(async (req) => {
           try {
             const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(aankomstPayload), accessToken, 'test');
             const parsed = parseChironResponse(httpStatus, bodyText);
-            result.aankomstSuccess = parsed.success;
+          // Testfase (§E): geslaagd = geen enkele foutcode, ook geen Syntax of Update.
+          const testOk = parsed.state === 'sent' && parsed.allCodes.length === 0;
+            result.aankomstSuccess = testOk;
             result.aankomstError = parsed.errorMessage;
-            result.aankomstErrorCodes = parsed.errorCodes;
+            result.aankomstErrorCodes = parsed.allCodes;
             await supabase.from('chiron_test_rides').insert({
               company_id: companyId, ritnummer, status: 'aankomst',
-              success: parsed.success, chiron_response: parsed.rawResponse, request_payload: aankomstPayload,
-              error_message: parsed.errorMessage, error_codes: parsed.errorCodes,
+              success: testOk, chiron_response: parsed.rawResponse, request_payload: aankomstPayload,
+              error_message: parsed.errorMessage ?? (testOk ? null : `Niet toegelaten in testfase: ${parsed.allCodes.join(', ')}`), error_codes: parsed.allCodes,
             });
           } catch (e) {
             result.aankomstError = e instanceof Error ? e.message : 'unknown';

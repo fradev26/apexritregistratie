@@ -323,7 +323,9 @@ serve(async (req) => {
           JSON.stringify({
             ...(typeof prior.response_body === 'object' && prior.response_body !== null
               ? prior.response_body
-              : { success: true }),
+              : {}),
+            success: true,
+            state: 'sent',
             idempotent: true,
             originallyProcessedAt: prior.created_at,
           }),

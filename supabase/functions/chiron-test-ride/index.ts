@@ -225,10 +225,12 @@ serve(async (req) => {
         const accessToken = await getChironAccessToken(credentials, `single-${companyId}`);
         const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(payload), accessToken, 'test');
         const parsed = parseChironResponse(httpStatus, bodyText);
-        success = parsed.success;
+          // Testfase (§E): geslaagd = geen enkele foutcode, ook geen Syntax of Update.
+          const testOk = parsed.state === 'sent' && parsed.allCodes.length === 0;
+        success = testOk;
         chironResponse = parsed.rawResponse;
         errorMessage = parsed.errorMessage;
-        errorCodes = parsed.errorCodes;
+        errorCodes = parsed.allCodes;
       } catch (e) {
         errorMessage = e instanceof Error ? e.message : 'Onbekende fout';
         chironResponse = { error: errorMessage };
