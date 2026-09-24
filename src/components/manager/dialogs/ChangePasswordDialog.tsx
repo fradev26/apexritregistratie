@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
 import { supabase } from '@/integrations/supabase/client';
+import { readFunctionError, normalizeCredentialErrorCode } from '@/lib/functionError';
 import { toast } from 'sonner';
 import { KeyRound, Eye, EyeOff, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
 
