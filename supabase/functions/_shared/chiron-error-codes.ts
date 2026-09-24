@@ -1,85 +1,204 @@
 /**
- * Bekende Chiron foutcodes (CH11xx / CH12xx / CH13xx / CH14xx) met NL omschrijving + severity.
- * Bron: Chiron Technische Handleiding r3.0 + MOW autorisatie reeks.
+ * ENIGE bron van waarheid voor Chiron-foutcodes (Foutenlijst r3.0).
+ * Dit bestand wordt ook door de frontend geïmporteerd (src/lib/chiron-error-codes.ts
+ * re-exporteert het), dus: GEEN imports, geen Deno-API's.
  *
- * severity:
- *   - 'notice'    : Chiron heeft de rit geaccepteerd; een veldwaarde is bijgewerkt.
- *                   Blokkeert nooit de afronding.
- *   - 'transient' : Tijdelijke fout — opnieuw proberen is zinvol (netwerk, token).
- *   - 'permanent' : Rit is niet meer verwerkbaar; lokaal afsluiten met is_error=true.
- *   - 'validation': Payload-fout die corrigeerbaar is voor het opnieuw verzenden.
+ * Classificatie (opdracht fase 2.2):
+ *   - Technische vereisten (CH0101–0106) + CH1202 → 'rejected'   (bericht niet verwerkt)
+ *   - Volgorde (CH1000–1002)                        → 'sequence'   (eerst het eerdere bericht sturen)
+ *   - Volledigheid / Inhoudelijk                    → 'needs_correction'
+ *   - Syntax (behalve CH1202)                       → 'warning'    (verzonden, met melding)
+ *   - Update (CH1300–1313)                          → 'update'     (informatief, verzonden)
+ *   - Onbekend type én onbekende code               → 'needs_correction' (nooit stil negeren)
  */
-export type ChironErrorSeverity = 'notice' | 'transient' | 'permanent' | 'validation';
+
+export type ChironFoutType =
+  | 'Technische vereisten'
+  | 'Volgorde'
+  | 'Volledigheid'
+  | 'Syntax'
+  | 'Update'
+  | 'Inhoudelijk';
+
+export type ChironFoutCategory = 'rejected' | 'sequence' | 'needs_correction' | 'warning' | 'update';
+
+/** Eindtoestand van één verzonden bericht (zelfde namen als de outbox in fase 3). */
+export type ChironMessageState =
+  | 'sent'
+  | 'sent_with_warnings'
+  | 'needs_correction'
+  | 'rejected'
+  | 'sequence_error';
 
 export interface ChironErrorInfo {
+  code: string;
+  type: ChironFoutType;
+  /** Nederlandstalige betekenis uit de officiële lijst. */
   message: string;
+  /** Wat de manager moet doen. */
   hint?: string;
-  severity: ChironErrorSeverity;
 }
 
-export const CHIRON_ERROR_CODES: Record<string, ChironErrorInfo> = {
-  // 11xx — payload validatie
-  CH1101: { message: 'Ritnummer ontbreekt of ongeldig', severity: 'validation' },
-  CH1102: { message: 'Vertrektijdstip ontbreekt of komt niet overeen', severity: 'validation' },
-  CH1103: { message: 'Vertrekpunt (lengte/breedtegraad) ontbreekt', severity: 'validation' },
-  CH1104: { message: 'Vertrekgegevens incompleet', severity: 'validation' },
-  CH1105: { message: 'Aankomsttijdstip ontbreekt', severity: 'validation' },
-  CH1106: { message: 'Aankomstpunt (lengte/breedtegraad) ontbreekt', severity: 'validation' },
-  CH1107: { message: 'Status sequencing fout (aankomst zonder vertrek)', severity: 'permanent' },
-  CH1108: { message: 'Afstand ontbreekt of ongeldig', hint: 'Vul een geldige afstand in km in.', severity: 'validation' },
-  CH1109: { message: 'Kostprijs ontbreekt of ongeldig', hint: 'Vul een geldige prijs in EUR in.', severity: 'validation' },
-  CH1110: { message: 'Contract verplicht wanneer kostprijs = 0', hint: 'Voeg contractnummer + contractant toe of gebruik een prijs > 0.', severity: 'validation' },
-  CH1111: { message: 'Contract en subregistratie mogen niet gecombineerd worden', severity: 'validation' },
-  CH1112: { message: 'Bestuurderspasnummer ontbreekt of ongeldig', severity: 'validation' },
-  CH1113: { message: 'KBO/registratie ontbreekt of ongeldig', severity: 'validation' },
-  // 12xx — protocol / duplicaten
-  CH1201: { message: 'Duplicate status update voor dit ritnummer', severity: 'permanent' },
-  CH1202: { message: 'Ritnummer reeds afgesloten', severity: 'permanent' },
-  CH1203: { message: 'Onbekende taxibedrijf-registratie', hint: 'KBO-nummer is niet bekend bij MOW. Controleer registratie.', severity: 'permanent' },
-  CH1204: { message: 'Ongeldige timestamp (geen ISO 8601 UTC)', severity: 'validation' },
-  CH1205: { message: 'Coordinaten buiten geldige range (EPSG:4326)', severity: 'validation' },
-  CH1212: { message: 'Nummerplaat bevat ongeldige tekens', severity: 'validation' },
-  // 13xx — Update-notices (informatief; Chiron heeft rit geaccepteerd en enkel een veld
-  // bijgewerkt t.o.v. een eerdere melding).  Blokkeren de afronding NOOIT.
-  CH1301: { message: 'Authenticatie mislukt', hint: 'Controleer client_id en client_secret bij MOW.', severity: 'transient' },
-  CH1302: { message: 'Token verlopen of ongeldig', hint: 'Probeer opnieuw; als het probleem blijft, controleer credentials.', severity: 'transient' },
-  CH1303: { message: 'Onvoldoende rechten voor deze actie', hint: 'Contacteer MOW om de juiste scopes toe te kennen.', severity: 'permanent' },
-  CH1304: { message: 'Aankomsttijdstip is bijgewerkt (informatief)', severity: 'notice' },
-  CH1305: { message: 'Vertrektijdstip is bijgewerkt (informatief)', severity: 'notice' },
-  CH1306: { message: 'Kostprijs of afstand is bijgewerkt (informatief)', severity: 'notice' },
-  CH1307: { message: 'Aankomst lengtegraad is bijgewerkt (informatief)', severity: 'notice' },
-  CH1308: { message: 'Aankomst breedtegraad is bijgewerkt (informatief)', severity: 'notice' },
-  CH1309: { message: 'Vertrekpunt is bijgewerkt (informatief)', severity: 'notice' },
-  // 14xx — Inhoudelijke afwijzingen
-  CH1401: { message: 'Aankomsttijdstip ligt vóór vertrektijdstip', severity: 'permanent' },
-  CH1402: { message: 'Aankomsttijdstip ligt in de toekomst', severity: 'validation' },
-  CH1403: {
-    message: 'Vertrektijdstip ligt meer dan 5 dagen in het verleden',
-    hint: 'Chiron accepteert geen aankomstmelding meer voor deze rit. Rit wordt lokaal afgesloten met foutmarkering.',
-    severity: 'permanent',
-  },
+const def = (code: string, type: ChironFoutType, message: string, hint?: string): ChironErrorInfo =>
+  ({ code, type, message, hint });
+
+const HINT_REJECTED = 'Bericht werd door Chiron afgekeurd en niet verwerkt. Corrigeer en verstuur opnieuw.';
+const HINT_ORDER = 'Het eerdere bericht van deze rit moet eerst verzonden worden.';
+const HINT_FIX = 'Rit is ontvangen maar bevat een fout. Corrigeer de rit; daarna wordt een nieuw bericht verstuurd.';
+const HINT_SYNTAX = 'Rit geldt als verzonden; Chiron heeft de waarde aangepast.';
+const HINT_UPDATE = 'Informatief: Chiron heeft een eerder bericht bijgewerkt.';
+
+export const CHIRON_ERROR_CODES: Record<string, ChironErrorInfo> = Object.fromEntries(
+  [
+    def('CH0101', 'Technische vereisten', 'Registratie (KBO) ontbreekt', HINT_REJECTED),
+    def('CH0102', 'Technische vereisten', 'Ritnummer ontbreekt', HINT_REJECTED),
+    def('CH0103', 'Technische vereisten', 'Status ontbreekt', HINT_REJECTED),
+    def('CH0106', 'Technische vereisten', 'Geauthenticeerd KBO-nummer verschilt van de registratie in het bericht', 'Controleer het KBO-nummer van het bedrijf en de Chiron-koppeling. ' + HINT_REJECTED),
+    def('CH1000', 'Volgorde', 'Reservatie ontvangen na vertrek', HINT_ORDER),
+    def('CH1001', 'Volgorde', 'Reservatie ontvangen na aankomst', HINT_ORDER),
+    def('CH1002', 'Volgorde', 'Vertrek ontvangen na aankomst', HINT_ORDER),
+    def('CH1100', 'Volledigheid', 'Nummerplaat ontbreekt', 'Koppel een voertuig met nummerplaat aan de rit. ' + HINT_FIX),
+    def('CH1101', 'Volledigheid', 'Bestuurderspas ontbreekt', 'Vul het bestuurderspasnummer van de chauffeur in. ' + HINT_FIX),
+    def('CH1102', 'Volledigheid', 'Vertrektijdstip ontbreekt', HINT_FIX),
+    def('CH1103', 'Volledigheid', 'Vertrekpunt lengtegraad ontbreekt', HINT_FIX),
+    def('CH1104', 'Volledigheid', 'Vertrekpunt breedtegraad ontbreekt', HINT_FIX),
+    def('CH1105', 'Volledigheid', 'Aankomsttijdstip ontbreekt', HINT_FIX),
+    def('CH1106', 'Volledigheid', 'Aankomstpunt lengtegraad ontbreekt', HINT_FIX),
+    def('CH1107', 'Volledigheid', 'Aankomstpunt breedtegraad ontbreekt', HINT_FIX),
+    def('CH1108', 'Volledigheid', 'Afstand ontbreekt', HINT_FIX),
+    def('CH1109', 'Volledigheid', 'Kostprijs ontbreekt', HINT_FIX),
+    def('CH1110', 'Volledigheid', 'Naam taxibedrijf ontbreekt', HINT_FIX),
+    def('CH1111', 'Volledigheid', 'Broncreatiedatum ontbreekt', HINT_FIX),
+    def('CH1112', 'Volledigheid', 'Kostprijs is 0 maar het contractnummer ontbreekt', HINT_FIX),
+    def('CH1113', 'Volledigheid', 'Kostprijs is 0 maar de contractant ontbreekt', HINT_FIX),
+    def('CH1202', 'Syntax', 'Status moet reservatie, vertrek of aankomst zijn', HINT_REJECTED),
+    def('CH1204', 'Syntax', 'Vertrekpunt lengtegraad: te veel decimalen (max 5, afgekapt)', HINT_SYNTAX),
+    def('CH1205', 'Syntax', 'Vertrekpunt breedtegraad: te veel decimalen (max 5, afgekapt)', HINT_SYNTAX),
+    def('CH1207', 'Syntax', 'Aankomstpunt lengtegraad: te veel decimalen (max 5, afgekapt)', HINT_SYNTAX),
+    def('CH1208', 'Syntax', 'Aankomstpunt breedtegraad: te veel decimalen (max 5, afgekapt)', HINT_SYNTAX),
+    def('CH1209', 'Syntax', 'Kostprijs heeft meer dan 2 decimalen (afgerond)', HINT_SYNTAX),
+    def('CH1210', 'Syntax', 'Afstand heeft meer dan 3 decimalen (afgerond)', HINT_SYNTAX),
+    def('CH1211', 'Syntax', 'Kentekenplaat heeft minder dan 7 tekens', 'Controleer de nummerplaat van het voertuig. ' + HINT_SYNTAX),
+    def('CH1212', 'Syntax', 'Kentekenplaat bevat niet-alfanumerieke tekens', 'Controleer de nummerplaat van het voertuig. ' + HINT_SYNTAX),
+    def('CH1300', 'Update', 'Broncreatiedatum gewijzigd', HINT_UPDATE),
+    def('CH1301', 'Update', 'Nummerplaat gewijzigd', HINT_UPDATE),
+    def('CH1302', 'Update', 'Bestuurderspasnummer gewijzigd', HINT_UPDATE),
+    def('CH1303', 'Update', 'Vertrektijdstip gewijzigd', HINT_UPDATE),
+    def('CH1304', 'Update', 'Aankomsttijdstip gewijzigd', HINT_UPDATE),
+    def('CH1305', 'Update', 'Vertrek lengtegraad gewijzigd', HINT_UPDATE),
+    def('CH1306', 'Update', 'Vertrek breedtegraad gewijzigd', HINT_UPDATE),
+    def('CH1307', 'Update', 'Aankomst lengtegraad gewijzigd', HINT_UPDATE),
+    def('CH1308', 'Update', 'Aankomst breedtegraad gewijzigd', HINT_UPDATE),
+    def('CH1309', 'Update', 'Afstand gewijzigd', HINT_UPDATE),
+    def('CH1310', 'Update', 'Kostprijs gewijzigd', HINT_UPDATE),
+    def('CH1311', 'Update', 'Contractnummer gewijzigd', HINT_UPDATE),
+    def('CH1312', 'Update', 'Contractant gewijzigd', HINT_UPDATE),
+    def('CH1313', 'Update', 'Sub-KBO-nummer gewijzigd', HINT_UPDATE),
+    def('CH1400', 'Inhoudelijk', 'Contractnummer niet gekend', 'Registreer het contract in het Chiron-portaal. ' + HINT_FIX),
+    def('CH1401', 'Inhoudelijk', 'Vertrektijdstip ligt vóór de startdatum van het contract', HINT_FIX),
+    def('CH1402', 'Inhoudelijk', 'Subregistratie heeft niet de verplichte NACE-codes', HINT_FIX),
+    def('CH1403', 'Inhoudelijk', 'Vertrektijdstip ligt meer dan 5 dagen in het verleden', HINT_FIX),
+    def('CH1404', 'Inhoudelijk', 'Aankomsttijdstip ligt meer dan 5 dagen in het verleden', HINT_FIX),
+    def('CH1405', 'Inhoudelijk', 'Vertrektijdstip ligt na het aankomsttijdstip', HINT_FIX),
+    def('CH1406', 'Inhoudelijk', 'Contractnummer is niet meer geldig', HINT_FIX),
+    def('CH1407', 'Inhoudelijk', 'Vertrektijdstip ligt na de einddatum van het contract', HINT_FIX),
+    def('CH1408', 'Inhoudelijk', 'Coördinaten liggen buiten Europa', HINT_FIX),
+  ].map((i) => [i.code, i]),
+);
+
+const TYPE_ALIASES: Record<string, ChironFoutType> = {
+  'technische vereisten': 'Technische vereisten',
+  'volgorde': 'Volgorde',
+  'volledigheid': 'Volledigheid',
+  'syntax': 'Syntax',
+  'update': 'Update',
+  'inhoudelijk': 'Inhoudelijk',
 };
 
-export function describeChironError(code: string): string {
-  const info = CHIRON_ERROR_CODES[code];
-  if (!info) return `Onbekende Chiron foutcode (${code})`;
-  return info.hint ? `${info.message} — ${info.hint}` : info.message;
+export function normalizeFoutType(type: string | null | undefined): ChironFoutType | null {
+  if (!type) return null;
+  return TYPE_ALIASES[type.trim().toLowerCase()] ?? null;
+}
+
+/** Classificeer één fouten[]-item: eerst op type, anders op code. */
+export function classifyChironFout(fout: { code?: string | null; type?: string | null }): ChironFoutCategory {
+  const code = fout?.code ?? undefined;
+  if (code === 'CH1202') return 'rejected';
+  const type = normalizeFoutType(fout?.type) ?? (code ? CHIRON_ERROR_CODES[code]?.type ?? null : null);
+  switch (type) {
+    case 'Technische vereisten': return 'rejected';
+    case 'Volgorde': return 'sequence';
+    case 'Volledigheid':
+    case 'Inhoudelijk': return 'needs_correction';
+    case 'Syntax': return 'warning';
+    case 'Update': return 'update';
+    default: return 'needs_correction';
+  }
+}
+
+/** Eindtoestand van een bericht op basis van alle categorieën (zwaarste wint). */
+export function aggregateChironState(categories: ChironFoutCategory[]): ChironMessageState {
+  if (categories.includes('rejected')) return 'rejected';
+  if (categories.includes('sequence')) return 'sequence_error';
+  if (categories.includes('needs_correction')) return 'needs_correction';
+  if (categories.includes('warning')) return 'sent_with_warnings';
+  return 'sent';
+}
+
+export function isDeliveredState(state: ChironMessageState): boolean {
+  return state === 'sent' || state === 'sent_with_warnings';
 }
 
 export function getChironErrorInfo(code: string): ChironErrorInfo {
-  return CHIRON_ERROR_CODES[code] ?? { message: `Onbekende Chiron foutcode (${code})`, severity: 'transient' };
+  return CHIRON_ERROR_CODES[code] ?? {
+    code,
+    type: 'Inhoudelijk',
+    message: `Onbekende Chiron-foutcode (${code})`,
+    hint: 'Deze code staat niet in de officiële foutenlijst. Controleer de rit en contacteer support.',
+  };
 }
 
-/** Classificeer een `fouten[]`-item op basis van Chiron's `type`-veld.  Fallback op codetabel. */
-export function classifyChironFout(fout: { code?: string; type?: string }): ChironErrorSeverity {
-  const t = (fout?.type ?? '').toLowerCase();
-  if (t === 'update') return 'notice';
-  if (t === 'authenticatie' || t === 'autorisatie') return 'permanent';
-  if (t === 'structureel') return 'validation';
-  if (t === 'inhoudelijk') return 'permanent';
-  const code = fout?.code;
-  if (code && CHIRON_ERROR_CODES[code]) return CHIRON_ERROR_CODES[code].severity;
-  return 'permanent';
+export function describeChironError(code: string): string {
+  const info = getChironErrorInfo(code);
+  return info.hint ? `${info.message} — ${info.hint}` : info.message;
 }
 
-export const PERMANENT_SEVERITIES: ReadonlySet<ChironErrorSeverity> = new Set(['permanent', 'validation']);
+// ============= HTTP-fouten (REFERENTIE §C) =============
+
+export type ChironHttpErrorKind =
+  | 'config'          // credentials fout → geen retry, alert manager + admin
+  | 'token_invalid'   // rit-API: token ongeldig → cache wissen, één nieuwe poging
+  | 'transient'       // 5xx / 429 / time-out / netwerk → retry met backoff
+  | 'bug';            // "Invalid path or operation" → fout in onze code, alert admin
+
+/**
+ * Classificeer een niet-geslaagd HTTP-antwoord van het token-endpoint of de rit-API.
+ * Geeft null terug wanneer het antwoord geen HTTP-fout is (rit-API 200).
+ */
+export function classifyChironHttp(
+  stage: 'token' | 'ride',
+  httpStatus: number,
+  bodyText: string,
+): ChironHttpErrorKind | null {
+  const b = (bodyText ?? '').toLowerCase();
+  if (httpStatus === 429 || httpStatus >= 500) return 'transient';
+  if (b.includes('invalid path or operation')) return 'bug';
+  if (stage === 'ride') {
+    if (httpStatus >= 200 && httpStatus < 300) return null;
+    if (b.includes('access token invalid')) return 'token_invalid';
+    return 'bug';
+  }
+  // token-endpoint
+  if (httpStatus >= 200 && httpStatus < 300) return null;
+  if (b.includes('token id (jti) is already used')) return 'transient'; // nieuwe jti bij volgende poging
+  if (b.includes('error generating token')) return 'transient';        // niet gedocumenteerd als config
+  // Invalid credentials, Authentication missing, JWT-decodeer-/validatiefouten, expiry → configuratie
+  return 'config';
+}
+
+export const CHIRON_HTTP_MESSAGES: Record<ChironHttpErrorKind, string> = {
+  config: 'De Chiron-koppeling weigert de inloggegevens. Controleer client-ID, secret of sleutel in de API-instellingen.',
+  token_invalid: 'Het toegangstoken werd door Chiron geweigerd.',
+  transient: 'Chiron is tijdelijk niet bereikbaar. Het bericht wordt later opnieuw verstuurd.',
+  bug: 'Onverwachte fout in de Chiron-koppeling. Support is verwittigd.',
+};
