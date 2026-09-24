@@ -76,6 +76,33 @@ export function GenerateCredentialsDialog({
 
     setIsGenerating(true);
 
+    // Maps a structured edge-function failure to a human message.
+    const showError = (payload: { error?: string; code?: string; details?: string } | null) => {
+      const code = normalizeCredentialErrorCode(payload);
+      switch (code) {
+        case 'email_linked':
+          toast.error(t('manager.credentials.emailLinkedToOther', { details: payload?.details ?? '' }));
+          break;
+        case 'cross_company_conflict':
+          toast.error(payload?.details || t('manager.credentials.createError'));
+          break;
+        case 'email_exists':
+          toast.error(t('manager.credentials.emailAlreadyExists'));
+          break;
+        case 'pwned':
+          toast.error(t('manager.credentials.passwordCompromised'), { duration: 8000 });
+          break;
+        case 'weak':
+          toast.error(t('manager.credentials.passwordWeak'), { duration: 8000 });
+          break;
+        case 'password_update_failed':
+          toast.error(t('manager.credentials.passwordUpdateFailed'));
+          break;
+        default:
+          toast.error(payload?.error || t('manager.credentials.createError'));
+      }
+    };
+
     try {
       // Create auth user via edge function (since we can't use admin API from client)
       const { data, error } = await supabase.functions.invoke('create-driver-user', {
@@ -86,31 +113,16 @@ export function GenerateCredentialsDialog({
         },
       });
 
-      if (error) throw error;
+      // A non-2xx status puts the structured body inside error.context, not data.
+      if (error) {
+        const payload = await readFunctionError(error);
+        showError(payload);
+        return;
+      }
 
-      // Check for specific error codes in the response
+      // Some paths return 200 with an error field in the body
       if (data?.error) {
-        const errorMessage = data.error;
-        const errorCode = data.code;
-        
-        console.log('Create driver user response:', { errorMessage, errorCode, data });
-        
-        if (errorCode === 'email_linked') {
-          toast.error(t('manager.credentials.emailLinkedToOther', { details: data.details }));
-        } else if (errorCode === 'cross_company_conflict') {
-          toast.error(data.details || t('manager.credentials.createError'));
-        } else if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' ||
-            errorMessage?.includes('already been registered')) {
-          toast.error(t('manager.credentials.emailAlreadyExists'));
-        } else if (errorCode === 'pwned' || errorMessage === 'password_compromised') {
-          toast.error(t('manager.credentials.passwordCompromised'));
-        } else if (errorCode === 'weak' || errorMessage === 'password_weak') {
-          toast.error(t('manager.credentials.passwordWeak'));
-        } else if (errorCode === 'password_update_failed') {
-          toast.error(t('manager.credentials.passwordUpdateFailed'));
-        } else {
-          toast.error(errorMessage || t('manager.credentials.createError'));
-        }
+        showError(data);
         return;
       }
 
@@ -135,7 +147,7 @@ export function GenerateCredentialsDialog({
       setEmailSent(data?.emailSent === true);
     } catch (error: any) {
       console.error('Generate error:', error);
-      toast.error(t('manager.credentials.createError'));
+      showError(await readFunctionError(error));
     } finally {
       setIsGenerating(false);
     }
