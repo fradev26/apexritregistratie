@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
 import { supabase } from '@/integrations/supabase/client';
+import { readFunctionError, normalizeCredentialErrorCode, generateSecurePassword } from '@/lib/functionError';
 import { toast } from 'sonner';
-import { Copy, Check, Key, Mail, Eye, EyeOff } from 'lucide-react';
+import { Copy, Check, Key, Mail, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
 interface GenerateCredentialsDialogProps {
   open: boolean;
@@ -50,15 +51,22 @@ export function GenerateCredentialsDialog({
     };
   }, [clipboardTimeout]);
 
-  const generatePassword = () => {
-    // Include special characters to reduce chance of pwned passwords
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&*';
-    let result = '';
-    for (let i = 0; i < 14; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
+  const generatePassword = useCallback(() => {
+    setPassword(generateSecurePassword(16));
+  }, []);
+
+  // Pre-fill a safe password when the dialog opens, reset when it closes.
+  useEffect(() => {
+    if (open) {
+      setPassword(generateSecurePassword(16));
+      setCredentials(null);
+      setCopied(false);
+      setEmailSent(false);
+      setShowPassword(false);
+    } else {
+      setPassword('');
     }
-    setPassword(result);
-  };
+  }, [open]);
 
   const handleGenerate = async () => {
     if (!driver || !password) {
@@ -67,6 +75,33 @@ export function GenerateCredentialsDialog({
     }
 
     setIsGenerating(true);
+
+    // Maps a structured edge-function failure to a human message.
+    const showError = (payload: { error?: string; code?: string; details?: string } | null) => {
+      const code = normalizeCredentialErrorCode(payload);
+      switch (code) {
+        case 'email_linked':
+          toast.error(t('manager.credentials.emailLinkedToOther', { details: payload?.details ?? '' }));
+          break;
+        case 'cross_company_conflict':
+          toast.error(payload?.details || t('manager.credentials.createError'));
+          break;
+        case 'email_exists':
+          toast.error(t('manager.credentials.emailAlreadyExists'));
+          break;
+        case 'pwned':
+          toast.error(t('manager.credentials.passwordCompromised'), { duration: 8000 });
+          break;
+        case 'weak':
+          toast.error(t('manager.credentials.passwordWeak'), { duration: 8000 });
+          break;
+        case 'password_update_failed':
+          toast.error(t('manager.credentials.passwordUpdateFailed'));
+          break;
+        default:
+          toast.error(payload?.error || t('manager.credentials.createError'));
+      }
+    };
 
     try {
       // Create auth user via edge function (since we can't use admin API from client)
@@ -78,31 +113,16 @@ export function GenerateCredentialsDialog({
         },
       });
 
-      if (error) throw error;
+      // A non-2xx status puts the structured body inside error.context, not data.
+      if (error) {
+        const payload = await readFunctionError(error);
+        showError(payload);
+        return;
+      }
 
-      // Check for specific error codes in the response
+      // Some paths return 200 with an error field in the body
       if (data?.error) {
-        const errorMessage = data.error;
-        const errorCode = data.code;
-        
-        console.log('Create driver user response:', { errorMessage, errorCode, data });
-        
-        if (errorCode === 'email_linked') {
-          toast.error(t('manager.credentials.emailLinkedToOther', { details: data.details }));
-        } else if (errorCode === 'cross_company_conflict') {
-          toast.error(data.details || t('manager.credentials.createError'));
-        } else if (errorCode === 'email_exists' || errorMessage === 'email_already_exists' ||
-            errorMessage?.includes('already been registered')) {
-          toast.error(t('manager.credentials.emailAlreadyExists'));
-        } else if (errorCode === 'pwned' || errorMessage === 'password_compromised') {
-          toast.error(t('manager.credentials.passwordCompromised'));
-        } else if (errorCode === 'weak' || errorMessage === 'password_weak') {
-          toast.error(t('manager.credentials.passwordWeak'));
-        } else if (errorCode === 'password_update_failed') {
-          toast.error(t('manager.credentials.passwordUpdateFailed'));
-        } else {
-          toast.error(errorMessage || t('manager.credentials.createError'));
-        }
+        showError(data);
         return;
       }
 
@@ -127,7 +147,7 @@ export function GenerateCredentialsDialog({
       setEmailSent(data?.emailSent === true);
     } catch (error: any) {
       console.error('Generate error:', error);
-      toast.error(t('manager.credentials.createError'));
+      showError(await readFunctionError(error));
     } finally {
       setIsGenerating(false);
     }
@@ -210,6 +230,10 @@ export function GenerateCredentialsDialog({
                 </Button>
               </div>
               <PasswordRequirements password={password} className="mt-2" />
+              <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                {t('manager.credentials.autoSecureHint')}
+              </p>
             </div>
 
             <div className="flex justify-end gap-2 pt-4">

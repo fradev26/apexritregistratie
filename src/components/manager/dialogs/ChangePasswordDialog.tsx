@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
 import { supabase } from '@/integrations/supabase/client';
+import { readFunctionError, normalizeCredentialErrorCode } from '@/lib/functionError';
 import { toast } from 'sonner';
 import { KeyRound, Eye, EyeOff, RefreshCw, Mail, CheckCircle2 } from 'lucide-react';
 
@@ -80,6 +81,18 @@ export function ChangePasswordDialog({
 
     setIsChanging(true);
 
+    // Maps a structured edge-function failure to a human message.
+    const showError = (payload: { error?: string; code?: string } | null) => {
+      const code = normalizeCredentialErrorCode(payload);
+      if (code === 'pwned') {
+        toast.error(t('manager.changePassword.passwordCompromised'), { duration: 8000 });
+      } else if (code === 'weak') {
+        toast.error(t('manager.changePassword.passwordTooWeak'), { duration: 8000 });
+      } else {
+        toast.error(payload?.error || t('manager.changePassword.error'));
+      }
+    };
+
     try {
       const { data, error } = await supabase.functions.invoke('update-driver-password', {
         body: {
@@ -89,26 +102,25 @@ export function ChangePasswordDialog({
         },
       });
 
-      // Check data first - edge function returns error details in body even on non-2xx
-      if (data?.error) {
-        if (data.code === 'pwned') {
-          toast.error(t('manager.changePassword.passwordCompromised'));
-        } else if (data.code === 'weak') {
-          toast.error(t('manager.changePassword.passwordTooWeak'));
-        } else {
-          toast.error(data.error || t('manager.changePassword.error'));
-        }
+      // A non-2xx status puts the structured body inside error.context, not data.
+      if (error) {
+        const payload = await readFunctionError(error);
+        showError(payload);
         return;
       }
 
-      if (error) throw error;
+      // Some paths return 200 with an error field in the body
+      if (data?.error) {
+        showError(data);
+        return;
+      }
 
       setSuccess(true);
       setEmailSent(data?.emailSent === true);
       toast.success(t('manager.personnel.passwordChanged'));
     } catch (error: any) {
       console.error('Change password error:', error);
-      toast.error(t('manager.changePassword.error'));
+      showError(await readFunctionError(error));
     } finally {
       setIsChanging(false);
     }
