@@ -3559,6 +3559,7 @@ export type Database = {
       resume_my_subscription: { Args: { _company_id: string }; Returns: Json }
       should_show_nps_prompt: { Args: never; Returns: Json }
       slugify_company_name: { Args: { _name: string }; Returns: string }
+      verify_cron_secret: { Args: { _secret: string }; Returns: boolean }
     }
     Enums: {
       api_environment: "test" | "production"
