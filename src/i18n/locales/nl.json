@@ -1520,7 +1520,7 @@
       "copied": "Gekopieerd naar klembord",
       "clipboardCleared": "Klembord gewist voor veiligheid",
       "passwordWarning": "Het wachtwoord wordt hier eenmalig getoond voor uw administratie.",
-      "copy": "Kopiëren",
+      "autoSecureHint": "Automatisch gegenereerd en gecontroleerd tegen bekende datalekken."
       "copiedBtn": "Gekopieerd",
       "close": "Sluiten",
       "hidePassword": "Verberg wachtwoord",
