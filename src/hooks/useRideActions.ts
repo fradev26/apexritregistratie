@@ -97,6 +97,7 @@ export function useRideActions(ctx: ActionContext) {
 
         if (direction === "vertrek") {
           const payload: ChironTaxiritRequest = {
+            rideId: ride.id,
             ritnummer: ride.ritnummer,
             status: "vertrek",
             nummerplaatVoertuig: ctx.config.nummerplaat,
@@ -143,6 +144,7 @@ export function useRideActions(ctx: ActionContext) {
 
         if (direction === "aankomst") {
           const payload: ChironTaxiritRequest = {
+            rideId: ride.id,
             ritnummer: ride.ritnummer,
             status: "aankomst",
             nummerplaatVoertuig: ctx.config.nummerplaat,
@@ -156,6 +158,7 @@ export function useRideActions(ctx: ActionContext) {
             kostprijsEur: input.priceEur,
             contractnummer: input.contractnummer,
             contractant: input.contractant,
+            betaalwijze: input.paymentMethod,
           };
           const result = await sendChironRequest(payload, ctx.isOnline);
           if (!result.success) {

@@ -42,9 +42,15 @@ export interface ChironTaxiritRequest {
   vertrekpuntBreedtegraad?: number;
   aankomstpuntLengtegraad?: number;
   aankomstpuntBreedtegraad?: number;
-  nummerplaatVoertuig: string;
-  bestuurderspasnummer: string;
-  kboNummerExploitant: string;
+  /** rides.id — server haalt nummerplaat, pasnummer, KBO en naam zelf op. */
+  rideId?: string;
+  /** @deprecated genegeerd door de server (server-side opgehaald). */
+  nummerplaatVoertuig?: string;
+  /** @deprecated genegeerd door de server. */
+  bestuurderspasnummer?: string;
+  /** @deprecated genegeerd door de server. */
+  kboNummerExploitant?: string;
+  betaalwijze?: string;
   // Required for chiron-proxy to find company-specific API credentials
   companyId?: string;
   // Optional completion fields (used at aankomst, also for offline-sync where DB row may not exist)
