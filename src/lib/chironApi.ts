@@ -107,12 +107,11 @@ export async function syncPendingTrips(): Promise<{ synced: number; failed: numb
 
   for (const trip of pendingTrips) {
     try {
-      const { data, error } = await supabase.functions.invoke('chiron-proxy', {
-        body: trip.payload,
-      });
-
-      if (error || (data && typeof data === 'object' && (data.error || data.errorCodes))) {
-        throw new Error(buildErrorMessage((data as ChironErrorPayload) ?? { error: error?.message }));
+      const res = await invokeProxy(trip.payload);
+      // Permanent (rejected / needs_correction): niet eindeloos herhalen — de rit staat
+      // al gemarkeerd voor de manager. Enkel tijdelijke fouten blijven in de wachtrij.
+      if (!res.success && !res.permanent) {
+        throw new Error(res.error ?? 'Chiron-verzending mislukt');
       }
 
       await deletePendingTrip(trip.id);
