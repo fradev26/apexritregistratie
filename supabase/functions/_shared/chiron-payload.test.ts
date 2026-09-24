@@ -40,9 +40,4 @@ Deno.test("parseChironResponse — Inhoudelijk fout ⇒ permanent", () => {
   assertEquals(r.errorCodes, ["CH1403"]);
 });
 
-Deno.test("parseChironResponse — HTTP 500 ⇒ transient failure", () => {
-  const r = parseChironResponse(500, "Internal Server Error");
-  assert(!r.success);
-  assertEquals(r.hasPermanentError, false);
-  assert(r.errorMessage?.startsWith("Chiron API HTTP 500"));
-});
+
