@@ -51,15 +51,22 @@ export function GenerateCredentialsDialog({
     };
   }, [clipboardTimeout]);
 
-  const generatePassword = () => {
-    // Include special characters to reduce chance of pwned passwords
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&*';
-    let result = '';
-    for (let i = 0; i < 14; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
+  const generatePassword = useCallback(() => {
+    setPassword(generateSecurePassword(16));
+  }, []);
+
+  // Pre-fill a safe password when the dialog opens, reset when it closes.
+  useEffect(() => {
+    if (open) {
+      setPassword(generateSecurePassword(16));
+      setCredentials(null);
+      setCopied(false);
+      setEmailSent(false);
+      setShowPassword(false);
+    } else {
+      setPassword('');
     }
-    setPassword(result);
-  };
+  }, [open]);
 
   const handleGenerate = async () => {
     if (!driver || !password) {
