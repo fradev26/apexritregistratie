@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { encrypt, isEncrypted } from "../_shared/crypto.ts";
+import { normalizePrivateKeyPem, importChironPrivateKey } from "../_shared/chiron-oauth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
