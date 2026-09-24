@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { encrypt, isEncrypted } from "../_shared/crypto.ts";
+import { normalizePrivateKeyPem, importChironPrivateKey } from "../_shared/chiron-oauth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -128,7 +129,18 @@ serve(async (req) => {
     }
 
     if (input.jwtPrivateKey && !isEncrypted(input.jwtPrivateKey)) {
-      encryptedJwtPrivateKey = await encrypt(input.jwtPrivateKey, encryptionKey);
+      // PKCS#1 ("BEGIN RSA PRIVATE KEY") → PKCS#8 en controleren dat de sleutel bruikbaar is.
+      let normalized: string;
+      try {
+        normalized = normalizePrivateKeyPem(input.jwtPrivateKey);
+        await importChironPrivateKey(normalized);
+      } catch {
+        return new Response(
+          JSON.stringify({ error: 'De private key is ongeldig. Gebruik een RSA-sleutel in PEM-formaat (PKCS#8 of PKCS#1).', code: 'INVALID_PRIVATE_KEY' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      encryptedJwtPrivateKey = await encrypt(normalized, encryptionKey);
     }
 
     // Use service role for database operations

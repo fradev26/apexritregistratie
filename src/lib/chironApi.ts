@@ -2,25 +2,28 @@ import { supabase } from '@/integrations/supabase/client';
 import { ChironTaxiritRequest, ChironResponse, PendingTrip } from '@/types/driver';
 import { savePendingTrip, getPendingTrips, deletePendingTrip } from './offlineStorage';
 import { getChironErrorInfo } from './chiron-error-codes';
+import { readFunctionError } from './functionError';
 
 interface ChironErrorPayload {
+  success?: boolean;
+  state?: string;
   error?: string;
   message?: string;
   errorCodes?: string[];
+  errors?: Array<{ code: string | null; message: string }>;
   code?: string;
   permanent?: boolean;
+  retryable?: boolean;
   httpStatus?: number;
-  chironResponse?: unknown;
 }
 
 function buildErrorMessage(payload: ChironErrorPayload): string {
   const codes = Array.isArray(payload.errorCodes) ? payload.errorCodes.filter(Boolean) : [];
   if (codes.length > 0) {
-    const parts = codes.map((c) => {
+    return codes.map((c) => {
       const info = getChironErrorInfo(c);
       return info.hint ? `${c}: ${info.message} — ${info.hint}` : `${c}: ${info.message}`;
-    });
-    return parts.join(' | ');
+    }).join(' | ');
   }
   if (payload.code === 'NO_API_CONNECTION' || payload.code === 'NO_PRODUCTION_CONNECTION') {
     return payload.message || 'API-koppeling niet ingesteld. Vraag uw manager om de configuratie.';
@@ -40,6 +43,35 @@ function buildErrorMessage(payload: ChironErrorPayload): string {
   return payload.message || payload.error || 'Onbekende fout bij Chiron.';
 }
 
+/** Zet het antwoord van chiron-proxy om naar een ChironResponse. */
+function toChironResponse(data: ChironErrorPayload | null): ChironResponse {
+  const d = data ?? {};
+  const delivered = d.success === true || (d.success === undefined && !d.error && !d.code);
+  if (delivered) {
+    const warnings = d.state === 'sent_with_warnings' ? buildErrorMessage(d) : undefined;
+    return { success: true, state: (d.state as ChironResponse['state']) ?? 'sent', warning: warnings, errorCodes: d.errorCodes, data: d };
+  }
+  return {
+    success: false,
+    state: d.state as ChironResponse['state'],
+    code: d.code,
+    error: buildErrorMessage(d),
+    permanent: d.permanent === true,
+    retryable: d.retryable === true,
+    errorCodes: d.errorCodes,
+  };
+}
+
+async function invokeProxy(body: unknown): Promise<ChironResponse> {
+  const { data, error } = await supabase.functions.invoke('chiron-proxy', { body });
+  if (error) {
+    // Non-2xx (bv. 401/402/403/422): body uitlezen i.p.v. generieke melding.
+    const payload = (await readFunctionError(error)) as ChironErrorPayload | null;
+    return toChironResponse({ success: false, ...(payload ?? { error: error.message }) });
+  }
+  return toChironResponse(data as ChironErrorPayload);
+}
+
 export async function sendChironRequest(
   payload: ChironTaxiritRequest,
   isOnline: boolean
@@ -57,26 +89,12 @@ export async function sendChironRequest(
   }
 
   try {
-    const { data, error } = await supabase.functions.invoke('chiron-proxy', {
-      body: payload,
-    });
-
-    if (error || (data && typeof data === 'object' && (data.error || data.errorCodes))) {
-      const errorPayload: ChironErrorPayload =
-        (data && typeof data === 'object') ? (data as ChironErrorPayload) : { error: error?.message };
-      return {
-        success: false,
-        error: buildErrorMessage(errorPayload),
-        permanent: errorPayload.permanent === true,
-        errorCodes: errorPayload.errorCodes,
-      };
-    }
-
-    return { success: true, data };
+    return await invokeProxy(payload);
   } catch (error) {
     console.error('Chiron API exception:', error);
     return {
       success: false,
+      retryable: true,
       error: error instanceof Error ? error.message : 'Onbekende fout',
     };
   }
@@ -89,12 +107,11 @@ export async function syncPendingTrips(): Promise<{ synced: number; failed: numb
 
   for (const trip of pendingTrips) {
     try {
-      const { data, error } = await supabase.functions.invoke('chiron-proxy', {
-        body: trip.payload,
-      });
-
-      if (error || (data && typeof data === 'object' && (data.error || data.errorCodes))) {
-        throw new Error(buildErrorMessage((data as ChironErrorPayload) ?? { error: error?.message }));
+      const res = await invokeProxy(trip.payload);
+      // Permanent (rejected / needs_correction): niet eindeloos herhalen — de rit staat
+      // al gemarkeerd voor de manager. Enkel tijdelijke fouten blijven in de wachtrij.
+      if (!res.success && !res.permanent) {
+        throw new Error(res.error ?? 'Chiron-verzending mislukt');
       }
 
       await deletePendingTrip(trip.id);

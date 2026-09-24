@@ -212,7 +212,7 @@ async function processRide(
               http_status: httpStatus,
               request_payload: payload as any,
               response_body: typeof parsedBody === "string" ? { raw: parsedBody } : (parsedBody as any),
-              error_codes: parsed.errorCodes ?? null,
+              error_codes: parsed.allCodes.length ? parsed.allCodes : null,
               success: parsed.success,
               environment: credentials.environment,
             });

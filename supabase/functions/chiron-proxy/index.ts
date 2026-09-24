@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
-import { safeDecrypt } from "../_shared/crypto.ts";
+import { safeDecrypt, CredentialDecryptError } from "../_shared/crypto.ts";
 import { formatKboNumber } from "../_shared/kbo.ts";
 import {
   buildVertrekPayload,
@@ -11,10 +11,11 @@ import {
   serializeChironPayload,
 } from "../_shared/chiron-payload.ts";
 import {
-  getChironAccessToken,
-  postToChiron,
+  sendChironMessage,
+  ChironHttpError,
   type ChironOAuthCredentials,
 } from "../_shared/chiron-oauth.ts";
+import { CHIRON_HTTP_MESSAGES } from "../_shared/chiron-error-codes.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -322,7 +323,9 @@ serve(async (req) => {
           JSON.stringify({
             ...(typeof prior.response_body === 'object' && prior.response_body !== null
               ? prior.response_body
-              : { success: true }),
+              : {}),
+            success: true,
+            state: 'sent',
             idempotent: true,
             originallyProcessedAt: prior.created_at,
           }),
@@ -342,17 +345,50 @@ serve(async (req) => {
       });
     }
 
-    // Send
-    const accessToken = await getChironAccessToken(credentials, cacheKey);
-    const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(payload), accessToken, credentials.environment);
+    // Send — altijd HTTP 200 terug naar de client met {success, state, ...} zodat de
+    // details niet verloren gaan (supabase.functions.invoke verliest de body bij non-2xx).
+    const serialized = serializeChironPayload(payload);
+    let httpStatus: number;
+    let bodyText: string;
+    try {
+      ({ httpStatus, bodyText } = await sendChironMessage(credentials, cacheKey, serialized));
+    } catch (err) {
+      if (!(err instanceof ChironHttpError)) throw err;
+      const state = err.kind === 'config' ? 'failed_config' : err.kind === 'bug' ? 'failed_bug' : 'failed_transient';
+      console.error('[chiron-proxy] HTTP error:', { kind: err.kind, stage: err.stage, httpStatus: err.httpStatus });
+      try {
+        await supabase.from('chiron_api_calls').insert({
+          company_id: companyId,
+          ritnummer: input.ritnummer,
+          direction: input.status,
+          http_status: err.httpStatus ?? 0,
+          request_payload: payload as any,
+          response_body: { error_kind: err.kind, stage: err.stage, detail: err.detail.slice(0, 500) } as any,
+          error_codes: [`HTTP_${err.kind.toUpperCase()}`],
+          success: false,
+          environment: credentials.environment,
+        });
+      } catch (logErr) {
+        console.error('[chiron-proxy] Audit log failed (non-fatal):', logErr);
+      }
+      return json({
+        success: false,
+        state,
+        code: `CHIRON_HTTP_${err.kind.toUpperCase()}`,
+        error: CHIRON_HTTP_MESSAGES[err.kind],
+        errorCodes: [],
+        errors: [],
+        // Tijdelijke fouten: chauffeur/worker mag opnieuw proberen. Config/bug: niet blind herhalen.
+        retryable: err.kind === 'transient',
+        permanent: false,
+      });
+    }
     const result = parseChironResponse(httpStatus, bodyText);
 
     console.log('[chiron-proxy] Response:', {
       httpStatus,
-      success: result.success,
-      hardErrors: result.errorCodes,
-      notices: result.notices.map((n) => n.code),
-      permanent: result.hasPermanentError,
+      state: result.state,
+      codes: result.allCodes,
     });
 
     // Audit log — best-effort, never block the response on log failure
@@ -366,10 +402,7 @@ serve(async (req) => {
         http_status: httpStatus,
         request_payload: payload as any,
         response_body: typeof parsedResponse === 'string' ? { raw: parsedResponse } : parsedResponse as any,
-        error_codes: result.errorCodes ?? null,
-        // Log als success zodra Chiron de rit heeft geaccepteerd (ook wanneer er
-        // enkel Update-notices in fouten[] staan).  Zo werkt de idempotency-cache
-        // en zien we niet elke retry als "failure" in de dashboards.
+        error_codes: result.allCodes.length ? result.allCodes : null,
         success: result.success,
         environment: credentials.environment,
       });
@@ -377,48 +410,50 @@ serve(async (req) => {
       console.error('[chiron-proxy] Audit log failed (non-fatal):', logErr);
     }
 
-    if (!result.success) {
-      // Mark ride as error op de DB.  Client krijgt permanent-flag mee zodat de
-      // rit lokaal kan worden afgesloten zonder retry-lus.
-      {
-        await supabase
-          .from('rides')
-          .update({
-            is_error: true,
-            manager_note: `Chiron afgewezen: ${result.errorMessage ?? 'onbekende fout'}`,
-          })
-          .eq('ritnummer', input.ritnummer)
-          .eq('company_id', companyId);
-      }
-      return new Response(
-        JSON.stringify({
-          error: result.errorMessage ?? 'Chiron API afwijzing',
-          errorCodes: result.errorCodes,
-          permanent: result.hasPermanentError,
-          hardErrors: result.hardErrors,
-          notices: result.notices,
-          httpStatus,
-          chironResponse: result.rawResponse,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+    const errors = [...result.hardErrors, ...result.warnings].map((e) => ({
+      code: e.code,
+      type: e.type,
+      category: e.category,
+      message: e.explanation,
+      chironMessage: e.message,
+    }));
+
+    // Taak voor de manager: rit markeren zodra Chiron iets anders dan "verzonden" meldt,
+    // of bij Syntax-waarschuwingen (verzonden, maar melding).
+    if (result.state !== 'sent') {
+      const label = result.success ? 'Chiron-waarschuwing' : 'Chiron: corrigeren nodig';
+      const detail = errors.map((e) => (e.code ? `${e.code} ${e.message}` : e.message)).join('; ');
+      await supabase
+        .from('rides')
+        .update({
+          is_error: !result.success,
+          manager_note: `${label} (${input.status}): ${detail || 'onbekende fout'}`,
+        })
+        .eq('ritnummer', input.ritnummer)
+        .eq('company_id', companyId);
     }
 
-    // Success (mogelijk met Update-notices).  Notices meegeven voor observability.
-    return new Response(
-      JSON.stringify({
-        ...(typeof result.rawResponse === 'object' && result.rawResponse !== null
-          ? result.rawResponse
-          : { success: true }),
-        notices: result.notices,
-      }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    return json({
+      success: result.success,
+      state: result.state,
+      errorCodes: result.errorCodes,
+      errors,
+      notices: result.notices.map((n) => ({ code: n.code, message: n.explanation })),
+      permanent: result.hasPermanentError,
+      error: result.success ? undefined : (result.errorMessage ?? 'Chiron heeft het bericht niet aanvaard'),
+      httpStatus,
+    });
   } catch (error) {
-    console.error('[chiron-proxy] Error:', error);
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    console.error('[chiron-proxy] Error:', error instanceof Error ? error.message : 'unknown');
+    return json({
+      success: false,
+      state: 'failed_transient',
+      code: 'INTERNAL_ERROR',
+      error: error instanceof CredentialDecryptError
+        ? 'De opgeslagen Chiron-sleutels kunnen niet ontsleuteld worden. Sla de API-gegevens opnieuw op.'
+        : 'Interne fout bij het versturen naar Chiron.',
+      retryable: !(error instanceof CredentialDecryptError),
+      permanent: false,
+    }, 200);
   }
 });

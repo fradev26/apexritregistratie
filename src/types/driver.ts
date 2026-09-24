@@ -63,9 +63,17 @@ export interface ChironTaxiritRequest {
 
 export interface ChironResponse {
   success: boolean;
+  /** Toestand volgens de officiële foutenlijst (of failed_* bij HTTP-/configuratiefout). */
+  state?: 'sent' | 'sent_with_warnings' | 'needs_correction' | 'rejected' | 'sequence_error'
+    | 'failed_config' | 'failed_transient' | 'failed_bug';
+  code?: string;
   error?: string;
-  /** True als Chiron de rit permanent afwijst (CH1403, CH1201, ...). Client sluit rit lokaal af. */
+  /** Melding bij sent_with_warnings (rit geldt als verzonden). */
+  warning?: string;
+  /** True bij rejected / needs_correction: zelfde bericht opnieuw sturen heeft geen zin. */
   permanent?: boolean;
+  /** True bij tijdelijke fout: later opnieuw proberen. */
+  retryable?: boolean;
   errorCodes?: string[];
   data?: unknown;
 }

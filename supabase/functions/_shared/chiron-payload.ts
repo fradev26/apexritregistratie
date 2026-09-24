@@ -342,34 +342,49 @@ function checkPoint(
 
 // ============= RESPONSE PARSER =============
 
-import { classifyChironFout, describeChironError as _describe, PERMANENT_SEVERITIES } from './chiron-error-codes.ts';
+import {
+  aggregateChironState,
+  classifyChironFout,
+  getChironErrorInfo,
+  isDeliveredState,
+  type ChironFoutCategory,
+  type ChironMessageState,
+} from './chiron-error-codes.ts';
 
 export interface ChironFoutItem {
   code: string | null;
   type: string | null;
   message: string | null;
-  severity: 'notice' | 'transient' | 'permanent' | 'validation';
+  uniekNummer: string | null;
+  category: ChironFoutCategory;
+  /** Officiële NL-uitleg (of "onbekende code"). */
+  explanation: string;
 }
 
 export interface ChironParsedResponse {
-  success: boolean;                  // true als HTTP 2xx EN geen hardErrors (Update-notices zijn OK)
+  /** Eindtoestand volgens de officiële foutenlijst. */
+  state: ChironMessageState;
+  /** true bij sent / sent_with_warnings: het bericht telt als verzonden. */
+  success: boolean;
   httpStatus: number;
-  errorCodes: string[];              // codes van hardErrors (backwards-compat voor logging)
-  hardErrors: ChironFoutItem[];      // blokkeren de rit
-  notices: ChironFoutItem[];         // informatief; rit is geaccepteerd
-  hasPermanentError: boolean;        // client-hint: geen retry, lokaal afsluiten met is_error
+  /** Alle CH-codes uit fouten[] (ook Updates/Syntax), voor audit. */
+  allCodes: string[];
+  /** Codes die actie vragen (alles behalve Update). */
+  errorCodes: string[];
+  hardErrors: ChironFoutItem[];   // rejected / sequence / needs_correction
+  warnings: ChironFoutItem[];     // Syntax (verzonden, met melding)
+  notices: ChironFoutItem[];      // Update (informatief)
+  /** Zelfde payload opnieuw sturen heeft geen zin (rejected / needs_correction). */
+  hasPermanentError: boolean;
   errorMessage: string | null;
   rawResponse: unknown;
   rawText: string;
 }
 
 /**
- * Parse Chiron response. Chiron classificeert `fouten[]` via `type`:
- *   - `Update`      → informatief (veldwaarde bijgewerkt); rit is verwerkt.
- *   - `Inhoudelijk` → businessregel-afwijzing (permanent).
- *   - `Structureel` → payloadfout (validation).
- *   - `Authenticatie`/`Autorisatie` → auth-probleem.
- * Alleen non-Update items maken de call falend.
+ * Parse een HTTP-200-antwoord van de rit-API. Classificatie op het `type`-veld,
+ * met de code als fallback (zie chiron-error-codes.ts). HTTP-fouten horen hier
+ * niet thuis: die worden in sendChironMessage als ChironHttpError gegooid.
  */
 export function parseChironResponse(httpStatus: number, body: string): ChironParsedResponse {
   let parsed: any = null;
@@ -381,44 +396,40 @@ export function parseChironResponse(httpStatus: number, body: string): ChironPar
 
   const foutenRaw: any[] = Array.isArray(parsed?.fouten) ? parsed.fouten : [];
   const items: ChironFoutItem[] = foutenRaw.map((f) => {
-    if (typeof f === 'string') {
-      return { code: /^CH\d{3,4}$/.test(f) ? f : null, type: null, message: f, severity: classifyChironFout({ code: f }) };
-    }
-    const code = typeof f?.code === 'string' ? f.code : (typeof f?.foutcode === 'string' ? f.foutcode : null);
-    const type = typeof f?.type === 'string' ? f.type : null;
-    const message = typeof f?.message === 'string' ? f.message : null;
-    return { code, type, message, severity: classifyChironFout({ code: code ?? undefined, type: type ?? undefined }) };
+    const obj = typeof f === 'string' ? { code: /^CH\d{4}$/.test(f) ? f : null, message: f } : (f ?? {});
+    const code = typeof obj.code === 'string' ? obj.code : null;
+    const type = typeof obj.type === 'string' ? obj.type : null;
+    const message = typeof obj.message === 'string' ? obj.message : null;
+    const uniekNummer = obj.uniekNummer != null ? String(obj.uniekNummer) : null;
+    const category = classifyChironFout({ code, type });
+    const explanation = code ? getChironErrorInfo(code).message : (message ?? 'Chiron-fout zonder code');
+    return { code, type, message, uniekNummer, category, explanation };
   });
 
-  const notices = items.filter((i) => i.severity === 'notice');
-  const hardErrors = items.filter((i) => i.severity !== 'notice');
-
   const httpOk = httpStatus >= 200 && httpStatus < 300;
-  const success = httpOk && hardErrors.length === 0;
-  const hasPermanentError = hardErrors.some((e) => PERMANENT_SEVERITIES.has(e.severity));
-
-  const errorCodes: string[] = hardErrors
-    .map((e) => e.code)
-    .filter((c): c is string => typeof c === 'string' && /^CH\d{3,4}$/.test(c));
+  const state: ChironMessageState = httpOk ? aggregateChironState(items.map((i) => i.category)) : 'rejected';
+  const hardErrors = items.filter((i) => i.category === 'rejected' || i.category === 'sequence' || i.category === 'needs_correction');
+  const warnings = items.filter((i) => i.category === 'warning');
+  const notices = items.filter((i) => i.category === 'update');
+  const codesOf = (xs: ChironFoutItem[]) => xs.map((e) => e.code).filter((c): c is string => !!c);
 
   let errorMessage: string | null = null;
-  if (!success) {
-    if (hardErrors.length > 0) {
-      errorMessage = hardErrors
-        .map((e) => e.code ? `${e.code}: ${e.message ?? _describe(e.code)}` : (e.message ?? 'Chiron fout zonder code'))
-        .join('; ');
-    } else if (!httpOk) {
-      errorMessage = `Chiron API HTTP ${httpStatus}: ${body.slice(0, 300)}`;
-    }
+  if (!isDeliveredState(state)) {
+    errorMessage = hardErrors.length > 0
+      ? hardErrors.map((e) => (e.code ? `${e.code}: ${e.explanation}` : e.explanation)).join('; ')
+      : `Chiron API HTTP ${httpStatus}: ${body.slice(0, 300)}`;
   }
 
   return {
-    success,
+    state,
+    success: isDeliveredState(state),
     httpStatus,
-    errorCodes,
+    allCodes: codesOf(items),
+    errorCodes: codesOf([...hardErrors, ...warnings]),
     hardErrors,
+    warnings,
     notices,
-    hasPermanentError,
+    hasPermanentError: state === 'rejected' || state === 'needs_correction',
     errorMessage,
     rawResponse: parsed,
     rawText: body,

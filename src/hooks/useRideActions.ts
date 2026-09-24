@@ -109,9 +109,18 @@ export function useRideActions(ctx: ActionContext) {
             companyId: ctx.config.companyId,
           };
           const result = await sendChironRequest(payload, ctx.isOnline);
+          if (result.success && result.warning) {
+            toast.warning(`Rit verzonden met waarschuwing: ${result.warning}`, { duration: 10000 });
+          }
           if (!result.success) {
-            toast.error(result.error || "Chiron vertrek mislukt", { duration: 12000 });
-            return false;
+            // Chiron heeft het vertrek ontvangen maar het moet gecorrigeerd worden:
+            // chauffeur rijdt verder, manager krijgt de taak (rit staat gemarkeerd).
+            if (result.state === "needs_correction") {
+              toast.warning("Rit gestart — Chiron meldt een fout die uw manager moet corrigeren.", { duration: 12000 });
+            } else {
+              toast.error(result.error || "Chiron vertrek mislukt", { duration: 12000 });
+              return false;
+            }
           }
         }
 
@@ -161,6 +170,9 @@ export function useRideActions(ctx: ActionContext) {
             betaalwijze: input.paymentMethod,
           };
           const result = await sendChironRequest(payload, ctx.isOnline);
+          if (result.success && result.warning) {
+            toast.warning(`Rit verzonden met waarschuwing: ${result.warning}`, { duration: 10000 });
+          }
           if (!result.success) {
             // Permanente afwijzing: rit lokaal afsluiten met foutmarkering
             // zodat de chauffeur niet vastloopt.  Manager ziet fout in ritten-tab.

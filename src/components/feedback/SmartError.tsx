@@ -57,7 +57,7 @@ export function SmartError({
   }, []);
 
   // Specifieke fix-acties per code
-  const showMowContact = firstCode === 'CH1304' || firstCode === 'CH1306';
+  const showMowContact = firstCode === 'CH0106' || firstCode === 'CH1400' || firstCode === 'CH1406';
   const showCredCheck = firstCode === 'CH1301' || firstCode === 'CH1302' || firstCode === 'CH1305';
 
   return (
