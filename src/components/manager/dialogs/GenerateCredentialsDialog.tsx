@@ -230,6 +230,10 @@ export function GenerateCredentialsDialog({
                 </Button>
               </div>
               <PasswordRequirements password={password} className="mt-2" />
+              <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                {t('manager.credentials.autoSecureHint')}
+              </p>
             </div>
 
             <div className="flex justify-end gap-2 pt-4">
