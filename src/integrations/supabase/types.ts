@@ -432,6 +432,117 @@ export type Database = {
         }
         Relationships: []
       }
+      chiron_outbox: {
+        Row: {
+          attempts: number
+          broncreatiedatum: string
+          company_id: string
+          correction_log: Json
+          created_at: string
+          environment: string
+          escalated_at: string | null
+          id: string
+          last_error_codes: string[] | null
+          last_error_message: string | null
+          last_http_status: number | null
+          last_response: Json | null
+          locked_at: string | null
+          message_type: string
+          next_attempt_at: string
+          payload: Json
+          request_body: string | null
+          ride_id: string | null
+          ritnummer: string
+          sent_at: string | null
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          broncreatiedatum: string
+          company_id: string
+          correction_log?: Json
+          created_at?: string
+          environment?: string
+          escalated_at?: string | null
+          id?: string
+          last_error_codes?: string[] | null
+          last_error_message?: string | null
+          last_http_status?: number | null
+          last_response?: Json | null
+          locked_at?: string | null
+          message_type: string
+          next_attempt_at?: string
+          payload?: Json
+          request_body?: string | null
+          ride_id?: string | null
+          ritnummer: string
+          sent_at?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          broncreatiedatum?: string
+          company_id?: string
+          correction_log?: Json
+          created_at?: string
+          environment?: string
+          escalated_at?: string | null
+          id?: string
+          last_error_codes?: string[] | null
+          last_error_message?: string | null
+          last_http_status?: number | null
+          last_response?: Json | null
+          locked_at?: string | null
+          message_type?: string
+          next_attempt_at?: string
+          payload?: Json
+          request_body?: string | null
+          ride_id?: string | null
+          ritnummer?: string
+          sent_at?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chiron_outbox_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chiron_outbox_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chiron_outbox_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "chiron_outbox_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "ride_chiron_status"
+            referencedColumns: ["ride_id"]
+          },
+          {
+            foreignKeyName: "chiron_outbox_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chiron_test_ride_archive: {
         Row: {
           aankomst_payload: Json | null
@@ -2032,6 +2143,13 @@ export type Database = {
             foreignKeyName: "ride_auto_close_audit_ride_id_fkey"
             columns: ["ride_id"]
             isOneToOne: false
+            referencedRelation: "ride_chiron_status"
+            referencedColumns: ["ride_id"]
+          },
+          {
+            foreignKeyName: "ride_auto_close_audit_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
             referencedRelation: "rides"
             referencedColumns: ["id"]
           },
@@ -3255,6 +3373,46 @@ export type Database = {
           },
         ]
       }
+      ride_chiron_status: {
+        Row: {
+          aankomst_attempts: number | null
+          aankomst_error: string | null
+          aankomst_error_codes: string[] | null
+          aankomst_outbox_id: string | null
+          aankomst_state: string | null
+          company_id: string | null
+          ride_id: string | null
+          ritnummer: string | null
+          vertrek_attempts: number | null
+          vertrek_error: string | null
+          vertrek_error_codes: string[] | null
+          vertrek_outbox_id: string | null
+          vertrek_state: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rides_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
       v_company_billing: {
         Row: {
           address_line1: string | null
@@ -3284,6 +3442,13 @@ export type Database = {
       }
     }
     Functions: {
+      _chiron_ride_gate: {
+        Args: {
+          _is_start: boolean
+          _ride: Database["public"]["Tables"]["rides"]["Row"]
+        }
+        Returns: undefined
+      }
       activate_manual_subscription: {
         Args: {
           _billing_cycle: string
@@ -3376,7 +3541,58 @@ export type Database = {
         Returns: Json
       }
       check_registration_rate_limit: { Args: never; Returns: boolean }
+      claim_chiron_outbox: {
+        Args: { _id?: string; _limit?: number }
+        Returns: {
+          attempts: number
+          broncreatiedatum: string
+          company_id: string
+          correction_log: Json
+          created_at: string
+          environment: string
+          escalated_at: string | null
+          id: string
+          last_error_codes: string[] | null
+          last_error_message: string | null
+          last_http_status: number | null
+          last_response: Json | null
+          locked_at: string | null
+          message_type: string
+          next_attempt_at: string
+          payload: Json
+          request_body: string | null
+          ride_id: string | null
+          ritnummer: string
+          sent_at: string | null
+          state: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "chiron_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       cleanup_old_ride_data: { Args: never; Returns: number }
+      complete_ride: {
+        Args: {
+          _afstand_km: number
+          _betaalwijze: string
+          _contractant?: string
+          _contractnummer?: string
+          _lat: number
+          _lng: number
+          _prijs_eur: number
+          _ride_id: string
+          _ts: string
+        }
+        Returns: Json
+      }
+      correct_and_resend_outbox: {
+        Args: { _fields: Json; _id: string }
+        Returns: Json
+      }
       create_public_booking: {
         Args: {
           _customer_email: string
@@ -3562,6 +3778,10 @@ export type Database = {
       resume_my_subscription: { Args: { _company_id: string }; Returns: Json }
       should_show_nps_prompt: { Args: never; Returns: Json }
       slugify_company_name: { Args: { _name: string }; Returns: string }
+      start_ride: {
+        Args: { _lat: number; _lng: number; _ride_id: string; _ts: string }
+        Returns: Json
+      }
       verify_cron_secret: { Args: { _secret: string }; Returns: boolean }
     }
     Enums: {
