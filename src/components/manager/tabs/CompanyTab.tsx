@@ -91,7 +91,6 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
         .update({
           name: company.name,
           btw_number: company.btw_number,
-          kbo_number: company.kbo_number,
           contact_email: company.contact_email,
           contact_phone: company.contact_phone,
           exploitatievergunning_nummer: company.exploitatievergunning_nummer,

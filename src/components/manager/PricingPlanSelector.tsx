@@ -84,11 +84,12 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
     
     try {
       // Save plan selection to database (no Stripe checkout yet)
-      const { error } = await supabase.from('companies').update({
-        selected_plan_id: selectedPlan.id,
-        estimated_vehicles: vehicleCount,
-        plan_selected_at: new Date().toISOString()
-      }).eq('id', companyId);
+      // Beschermd veld: enkel via de servercontrole (select_plan)
+      const { error } = await (supabase.rpc as any)('select_plan', {
+        p_company_id: companyId,
+        p_plan_id: selectedPlan.id,
+        p_vehicle_count: vehicleCount,
+      });
 
       if (error) {
         throw new Error(error.message);
