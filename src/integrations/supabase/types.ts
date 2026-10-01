@@ -1270,10 +1270,13 @@ export type Database = {
       customers: {
         Row: {
           btw_number: string | null
+          chiron_contract_registered: boolean
           company_id: string
           company_name: string | null
           contract_number: string | null
           contract_party: string | null
+          contract_valid_from: string | null
+          contract_valid_until: string | null
           created_at: string
           created_by: string | null
           customer_type: Database["public"]["Enums"]["customer_type"]
@@ -1290,10 +1293,13 @@ export type Database = {
         }
         Insert: {
           btw_number?: string | null
+          chiron_contract_registered?: boolean
           company_id: string
           company_name?: string | null
           contract_number?: string | null
           contract_party?: string | null
+          contract_valid_from?: string | null
+          contract_valid_until?: string | null
           created_at?: string
           created_by?: string | null
           customer_type?: Database["public"]["Enums"]["customer_type"]
@@ -1310,10 +1316,13 @@ export type Database = {
         }
         Update: {
           btw_number?: string | null
+          chiron_contract_registered?: boolean
           company_id?: string
           company_name?: string | null
           contract_number?: string | null
           contract_party?: string | null
+          contract_valid_from?: string | null
+          contract_valid_until?: string | null
           created_at?: string
           created_by?: string | null
           customer_type?: Database["public"]["Enums"]["customer_type"]
@@ -2167,6 +2176,9 @@ export type Database = {
           cancellation_reason: string | null
           cancelled_at: string | null
           chiron_correlation_id: string | null
+          chiron_issue_deadline: string | null
+          chiron_issue_detail: string | null
+          chiron_open_issue: string | null
           chiron_retry_until: string | null
           chiron_status: string | null
           company_id: string
@@ -2216,6 +2228,9 @@ export type Database = {
           cancellation_reason?: string | null
           cancelled_at?: string | null
           chiron_correlation_id?: string | null
+          chiron_issue_deadline?: string | null
+          chiron_issue_detail?: string | null
+          chiron_open_issue?: string | null
           chiron_retry_until?: string | null
           chiron_status?: string | null
           company_id: string
@@ -2265,6 +2280,9 @@ export type Database = {
           cancellation_reason?: string | null
           cancelled_at?: string | null
           chiron_correlation_id?: string | null
+          chiron_issue_deadline?: string | null
+          chiron_issue_detail?: string | null
+          chiron_open_issue?: string | null
           chiron_retry_until?: string | null
           chiron_status?: string | null
           company_id?: string
@@ -3442,12 +3460,37 @@ export type Database = {
       }
     }
     Functions: {
+      _chiron_check_zero_price_contract: {
+        Args: {
+          _nr: string
+          _party: string
+          _ride: Database["public"]["Tables"]["rides"]["Row"]
+        }
+        Returns: {
+          nr: string
+          party: string
+        }[]
+      }
       _chiron_ride_gate: {
         Args: {
           _is_start: boolean
           _ride: Database["public"]["Tables"]["rides"]["Row"]
         }
         Returns: undefined
+      }
+      _complete_ride_core: {
+        Args: {
+          _afstand_km: number
+          _betaalwijze: string
+          _contractant: string
+          _contractnummer: string
+          _lat: number
+          _lng: number
+          _prijs_eur: number
+          _ts: string
+          r: Database["public"]["Tables"]["rides"]["Row"]
+        }
+        Returns: Json
       }
       activate_manual_subscription: {
         Args: {
@@ -3535,6 +3578,10 @@ export type Database = {
         Returns: undefined
       }
       assert_billing_complete: { Args: { _company_id: string }; Returns: Json }
+      auto_complete_ride: {
+        Args: { _reason: string; _ride_id: string }
+        Returns: Json
+      }
       auto_resume_expired_pauses: { Args: never; Returns: Json }
       cancel_my_subscription: {
         Args: { _company_id: string; _reason?: string }
@@ -3742,6 +3789,19 @@ export type Database = {
         Args: { _assigned_to: string; _status: string; _user_id: string }
         Returns: boolean
       }
+      manager_complete_open_ride: {
+        Args: {
+          _afstand_km: number
+          _contractant?: string
+          _contractnummer?: string
+          _lat: number
+          _lng: number
+          _prijs_eur: number
+          _ride_id: string
+          _ts: string
+        }
+        Returns: Json
+      }
       mark_api_alert_sent: {
         Args: { p_company_id: string; p_level: number }
         Returns: undefined
@@ -3774,6 +3834,10 @@ export type Database = {
       resolve_intervention: {
         Args: { _id: string; _note?: string; _status: string }
         Returns: undefined
+      }
+      resolve_open_departure: {
+        Args: { _note: string; _ride_id: string }
+        Returns: Json
       }
       resume_my_subscription: { Args: { _company_id: string }; Returns: Json }
       should_show_nps_prompt: { Args: never; Returns: Json }
