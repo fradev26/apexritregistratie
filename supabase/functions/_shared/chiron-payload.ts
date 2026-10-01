@@ -231,6 +231,8 @@ export interface ValidationContext {
   now?: Date;
   contractStart?: string | Date | null;
   contractEnd?: string | Date | null;
+  /** Contract van de klant bevestigd als geregistreerd in het Chiron-portaal. */
+  contractConfirmed?: boolean;
 }
 
 const ISO_UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -292,9 +294,19 @@ export function validateChironPayload(p: ChironPayload, ctx: ValidationContext =
 
     if (vt != null) {
       const cs = ctx.contractStart ? new Date(ctx.contractStart).getTime() : null;
-      const ce = ctx.contractEnd ? new Date(ctx.contractEnd).getTime() : null;
+      // Einddatum (YYYY-MM-DD) is inclusief: geldig tot het einde van die dag.
+      const ceRaw = ctx.contractEnd;
+      const ce = ceRaw
+        ? (typeof ceRaw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ceRaw)
+            ? new Date(`${ceRaw}T23:59:59.999Z`).getTime() + 2 * 3600_000 // Europe/Brussels marge
+            : new Date(ceRaw).getTime())
+        : null;
       if (contract && cs != null && !isNaN(cs) && vt < cs) add('rit.vertrektijdstip', 'vertrektijdstip ligt vóór de startdatum van het contract', 'CH1401');
       if (contract && ce != null && !isNaN(ce) && vt > ce) add('rit.vertrektijdstip', 'vertrektijdstip ligt na de einddatum van het contract', 'CH1407');
+      if (hasKostprijs && kostprijs === 0 && contract) {
+        if (ctx.contractConfirmed !== true) add('rit.taxibedrijf.contract', 'kostprijs 0: contract niet bevestigd als geregistreerd in het Chiron-portaal');
+        if (ctx.contractConfirmed === true && (!ctx.contractStart || !ctx.contractEnd)) add('rit.taxibedrijf.contract', 'kostprijs 0: contractperiode ontbreekt');
+      }
     }
 
     if (p.status === 'aankomst') {

@@ -22,6 +22,9 @@ export interface CustomerFull {
   invoice_address: string | null;
   contract_number: string | null;
   contract_party: string | null;
+  chiron_contract_registered: boolean;
+  contract_valid_from: string | null;
+  contract_valid_until: string | null;
   is_archived: boolean;
   created_at: string;
   updated_at: string;
@@ -40,10 +43,13 @@ export interface CustomerInput {
   invoice_address?: string | null;
   contract_number?: string | null;
   contract_party?: string | null;
+  chiron_contract_registered?: boolean;
+  contract_valid_from?: string | null;
+  contract_valid_until?: string | null;
 }
 
 const COLUMNS =
-  "id,company_id,name,customer_type,phone,email,notes,default_pickup_address,default_dropoff_address,company_name,btw_number,invoice_address,contract_number,contract_party,is_archived,created_at,updated_at";
+  "id,company_id,name,customer_type,phone,email,notes,default_pickup_address,default_dropoff_address,company_name,btw_number,invoice_address,contract_number,contract_party,chiron_contract_registered,contract_valid_from,contract_valid_until,is_archived,created_at,updated_at";
 
 export function useCustomersAdmin(companyId?: string) {
   const [customers, setCustomers] = useState<CustomerFull[]>([]);

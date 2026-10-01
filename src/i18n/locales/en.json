@@ -1929,11 +1929,15 @@
         "btw": "VAT number",
         "invoiceAddress": "Invoice address",
         "contractNumber": "Contract number",
-        "contractParty": "Contracting party"
+        "contractParty": "Contracting party",
+        "chironRegistered": "Registered in the Chiron portal",
+        "contractFrom": "Contract valid from",
+        "contractUntil": "Contract valid until"
       },
       "placeholders": {
         "address": "Street, number, postcode, city"
-      }
+      },
+      "contractChironHint": "Confirm this contract is registered in the Chiron portal and fill in the start and end date. Only then are rides at price 0 allowed."
     },
     "dispatch": {
       "title": "Dispatch",

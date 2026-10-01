@@ -1929,11 +1929,15 @@
         "btw": "Numéro de TVA",
         "invoiceAddress": "Adresse de facturation",
         "contractNumber": "Numéro de contrat",
-        "contractParty": "Partie contractante"
+        "contractParty": "Partie contractante",
+        "chironRegistered": "Enregistré dans le portail Chiron",
+        "contractFrom": "Contrat valable du",
+        "contractUntil": "Contrat valable jusqu'au"
       },
       "placeholders": {
         "address": "Rue, numéro, code postal, ville"
-      }
+      },
+      "contractChironHint": "Confirmez que ce contrat est enregistré dans le portail Chiron et indiquez les dates de début et de fin. Ce n'est qu'alors que les courses à prix 0 sont autorisées."
     },
     "dispatch": {
       "title": "Dispatch",
