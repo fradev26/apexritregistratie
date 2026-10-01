@@ -75,3 +75,5 @@ project_id = "sbehsnndszeamowstrya"
     verify_jwt = false
   [functions.verify-pricing-sync]
     verify_jwt = false
+  [functions.chiron-outbox-worker]
+    verify_jwt = false
