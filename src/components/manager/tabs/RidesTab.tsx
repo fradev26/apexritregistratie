@@ -193,7 +193,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
               .from('rides')
               .select(RIDE_SELECT)
               .eq('id', payload.new.id)
-              .single();
+              .eq('is_demo', false)
+              .maybeSingle();
 
             if (newRide) {
               setRides((prev) => [newRide, ...prev]);
@@ -206,7 +207,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
               .from('rides')
               .select(RIDE_SELECT)
               .eq('id', payload.new.id)
-              .single();
+              .eq('is_demo', false)
+              .maybeSingle();
 
             if (updatedRide) {
               setRides((prev) =>
@@ -398,7 +400,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
           drivers(name),
           vehicles(nummerplaat)
         `)
-        .eq('company_id', companyId);
+        .eq('company_id', companyId)
+        .eq('is_demo', false);
 
       if (debouncedSearch) {
         query = query.or(`ritnummer.ilike.%${debouncedSearch}%`);

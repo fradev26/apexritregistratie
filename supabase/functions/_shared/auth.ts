@@ -25,21 +25,13 @@ export function escapeHtml(s: unknown): string {
   );
 }
 
-/** Geldige service role key in de Authorization-header? */
+/** Geldige service role key in de Authorization-header? Alleen exacte sleutelvergelijking — nooit payload-claims vertrouwen. */
 export function isServiceRole(req: Request): boolean {
   const authHeader = req.headers.get('Authorization') ?? '';
   if (!authHeader.startsWith('Bearer ')) return false;
   const token = authHeader.slice(7).trim();
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  if (!serviceKey) return false;
-  if (token === serviceKey) return true;
-  // Service role JWT's dragen de rol-claim "service_role".
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1] ?? ''));
-    return payload?.role === 'service_role';
-  } catch {
-    return false;
-  }
+  return !!serviceKey && token === serviceKey;
 }
 
 /** Weiger tenzij de aanroep intern (service role) gebeurt. */
