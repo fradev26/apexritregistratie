@@ -149,7 +149,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '5. Bewaartermijnen',
         blocks: [
-          { kind: 'table', head: RETENTION_HEADS.nl, rows: RETENTION_ROWS.map(r => [r[0] === 'Rit- en Chiron-registratiegegevens' ? r[0] : r[0], r[1]]) },
+          { kind: 'table', head: RETENTION_HEADS.nl, rows: retentionRows('nl') },
         ],
       },
       {
@@ -218,7 +218,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       },
       {
         h: '5. Retention periods',
-        blocks: [{ kind: 'table', head: RETENTION_HEADS.en, rows: RETENTION_ROWS }],
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.en, rows: retentionRows('en') }],
       },
       {
         h: '6. Security',
@@ -286,7 +286,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       },
       {
         h: '5. Durées de conservation',
-        blocks: [{ kind: 'table', head: RETENTION_HEADS.fr, rows: RETENTION_ROWS }],
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.fr, rows: retentionRows('fr') }],
       },
       {
         h: '6. Sécurité',
@@ -371,7 +371,7 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
       },
       {
         h: '6. Bewaartermijnen',
-        blocks: [{ kind: 'table', head: RETENTION_HEADS.nl, rows: RETENTION_ROWS }],
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.nl, rows: retentionRows('nl') }],
       },
       {
         h: '7. Beveiligingsmaatregelen',
@@ -446,7 +446,7 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
       },
       {
         h: '6. Retention periods',
-        blocks: [{ kind: 'table', head: RETENTION_HEADS.en, rows: RETENTION_ROWS }],
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.en, rows: retentionRows('en') }],
       },
       {
         h: '7. Security measures',
@@ -521,7 +521,7 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
       },
       {
         h: '6. Durées de conservation',
-        blocks: [{ kind: 'table', head: RETENTION_HEADS.fr, rows: RETENTION_ROWS }],
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.fr, rows: retentionRows('fr') }],
       },
       {
         h: '7. Mesures de sécurité',
