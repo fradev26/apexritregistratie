@@ -97,13 +97,16 @@ const RETENTION_HEADS: Record<LegalLang, string[]> = {
   fr: ['Type de données', 'Durée de conservation'],
 };
 
-const RETENTION_ROWS: string[][] = [
-  ['Rit- en Chiron-registratiegegevens', RETENTION_PENDING.en],
-  ['Facturatiegegevens', '7 jaar (fiscale bewaarplicht)'],
-  ['Accountgegevens', RETENTION_PENDING.en],
-  ['Ondersteuningschat', RETENTION_PENDING.en],
-  ['Logbestanden', RETENTION_PENDING.en],
-];
+const retentionRows = (lang: LegalLang): string[][] => {
+  const pending = RETENTION_PENDING[lang];
+  return [
+    ['Rit- en Chiron-registratiegegevens', pending],
+    ['Facturatiegegevens', '7 jaar (fiscale bewaarplicht)'],
+    ['Accountgegevens', pending],
+    ['Ondersteuningschat', pending],
+    ['Logbestanden', pending],
+  ];
+};
 
 // ---------- PRIVACYBELEID ----------
 
