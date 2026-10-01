@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { validateCustomerContract } from "@/lib/chironContract";
 import type { CustomerFull, CustomerInput, CustomerType } from "@/hooks/useCustomersAdmin";
 
 const schema = z.object({
@@ -24,6 +26,9 @@ const schema = z.object({
   invoice_address: z.string().trim().max(255).optional().or(z.literal("")),
   contract_number: z.string().trim().max(80).optional().or(z.literal("")),
   contract_party: z.string().trim().max(160).optional().or(z.literal("")),
+  chiron_contract_registered: z.boolean().optional(),
+  contract_valid_from: z.string().optional().or(z.literal("")),
+  contract_valid_until: z.string().optional().or(z.literal("")),
 });
 
 interface Props {
@@ -58,6 +63,9 @@ export function CustomerFormDialog({ open, onOpenChange, customer, onSubmit }: P
               invoice_address: customer.invoice_address ?? "",
               contract_number: customer.contract_number ?? "",
               contract_party: customer.contract_party ?? "",
+              chiron_contract_registered: customer.chiron_contract_registered ?? false,
+              contract_valid_from: customer.contract_valid_from ?? "",
+              contract_valid_until: customer.contract_valid_until ?? "",
             }
           : { name: "", customer_type: "particulier" },
       );
@@ -71,6 +79,11 @@ export function CustomerFormDialog({ open, onOpenChange, customer, onSubmit }: P
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message || t("common.validationError"));
+      return;
+    }
+    const contractError = validateCustomerContract(parsed.data);
+    if (contractError) {
+      toast.error(contractError);
       return;
     }
     // Normalize empty strings to null
@@ -218,6 +231,27 @@ export function CustomerFormDialog({ open, onOpenChange, customer, onSubmit }: P
                         value={form.contract_party ?? ""}
                         onChange={(e) => set("contract_party", e.target.value)}
                       />
+                    </div>
+                    <div className="col-span-2 flex items-start gap-2">
+                      <Checkbox
+                        id="chiron_contract_registered"
+                        checked={!!form.chiron_contract_registered}
+                        onCheckedChange={(v) => set("chiron_contract_registered", v === true)}
+                      />
+                      <div>
+                        <Label htmlFor="chiron_contract_registered">{t("manager.customers.fields.chironRegistered")} *</Label>
+                        <p className="text-xs text-muted-foreground">{t("manager.customers.contractChironHint")}</p>
+                      </div>
+                    </div>
+                    <div>
+                      <Label>{t("manager.customers.fields.contractFrom")} *</Label>
+                      <Input type="date" value={form.contract_valid_from ?? ""}
+                        onChange={(e) => set("contract_valid_from", e.target.value)} />
+                    </div>
+                    <div>
+                      <Label>{t("manager.customers.fields.contractUntil")} *</Label>
+                      <Input type="date" value={form.contract_valid_until ?? ""}
+                        onChange={(e) => set("contract_valid_until", e.target.value)} />
                     </div>
                   </>
                 )}
