@@ -15,6 +15,7 @@ import {
   postToChiron,
   type ChironOAuthCredentials,
 } from '../_shared/chiron-oauth.ts';
+import { buildSequentialTestTimes } from './timing.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -209,11 +210,11 @@ serve(async (req) => {
       aankomst_sent_at: string;
     }> = [];
 
+    const testTimes = buildSequentialTestTimes(Date.now(), 10);
     for (let i = 1; i <= 10; i++) {
       const ritnummer = generateRitnummer(companyId, i);
       const coords = pickTestCoords(i);
-      const startTime = new Date(Date.now() - 30 * 60 * 1000); // 30 min geleden — zelfde waarde in vertrek én aankomst
-      const endTime = new Date(Date.now() - (30 - i) * 60 * 1000);
+      const { startTime, endTime } = testTimes[i - 1];
 
       const result: RideResult = {
         ritnummer,

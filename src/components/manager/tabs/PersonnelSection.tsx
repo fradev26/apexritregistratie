@@ -34,13 +34,16 @@ interface Driver {
   bestuurderspasnummer: string | null;
   status: string;
   user_id: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  internal_number: string | null;
 }
 
 // Mock drivers for dev mode
 const MOCK_DRIVERS: Driver[] = [
-  { id: '1', name: 'Jan Janssen', email: 'jan@example.com', bestuurderspasnummer: 'BP123456', status: 'active', user_id: 'user-1' },
-  { id: '2', name: 'Piet Pieters', email: 'piet@example.com', bestuurderspasnummer: 'BP789012', status: 'active', user_id: null },
-  { id: '3', name: 'Klaas Kansen', email: 'klaas@example.com', bestuurderspasnummer: null, status: 'draft', user_id: null },
+  { id: '1', name: 'Jan Janssen', email: 'jan@example.com', bestuurderspasnummer: 'BP123456', status: 'active', user_id: 'user-1', first_name: 'Jan', last_name: 'Janssen', internal_number: '1' },
+  { id: '2', name: 'Piet Pieters', email: 'piet@example.com', bestuurderspasnummer: 'BP789012', status: 'active', user_id: null, first_name: 'Piet', last_name: 'Pieters', internal_number: '2' },
+  { id: '3', name: 'Klaas Kansen', email: 'klaas@example.com', bestuurderspasnummer: null, status: 'draft', user_id: null, first_name: 'Klaas', last_name: 'Kansen', internal_number: null },
 ];
 
 export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAdded }: PersonnelSectionProps) {
