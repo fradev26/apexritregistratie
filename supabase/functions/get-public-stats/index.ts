@@ -33,10 +33,11 @@ Deno.serve(async (req) => {
     
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get total rides count (only completed/aankomst rides)
+    // Get total rides count (only completed/aankomst rides, excluding demo rides)
     const { count: totalRides, error: ridesError } = await supabase
       .from('rides')
       .select('*', { count: 'exact', head: true })
+      .eq('is_demo', false)
       .in('chiron_status', ['aankomst', 'completed']);
 
     if (ridesError) {
@@ -110,12 +111,11 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-    
-    // Return fallback data
+
     return new Response(JSON.stringify({
-      total_rides: 19500,
-      active_vehicles: 20,
-      active_companies: 4,
+      total_rides: 0,
+      active_vehicles: 0,
+      active_companies: 0,
       last_updated: new Date().toISOString(),
       fallback: true,
     }), {
