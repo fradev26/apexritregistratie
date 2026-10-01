@@ -1,3 +1,8 @@
+// onboarding-chat — beveiligde versie.
+// Verplichte login als manager van het bedrijf of platform_admin.
+// Het bedrijf en de context komen uit de database; wat de app meestuurt wordt genegeerd.
+// Beperkingen: max 20 berichten, 2000 tekens per bericht, 30 gebruikersberichten per uur.
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -5,6 +10,10 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_LENGTH = 2000;
+const RATE_LIMIT_PER_HOUR = 30;
 
 const SYSTEM_PROMPT = `Je bent de APEX Tracker Support Assistent. Je helpt taxi-exploitanten in Vlaanderen met alle vragen over het APEX Tracker platform — van onboarding tot dagelijks gebruik.
 
@@ -23,13 +32,13 @@ Wanneer een gebruiker aangeeft persoonlijk contact te willen (mailen, demo, offe
 - "Ik wil graag een demo"
 - "Mag ik een offerte krijgen?"
 - "Stuur mij een mail op ..."
-- "Ik heb dringend hulp nodig van het team"
+- "Ik dringend hulp nodig van het team"
 
 Roep de tool NIET aan voor algemene info-vragen ("wat kost het?", "hoe werkt X?"). Eerst beantwoorden, en pas oproepen wanneer er een duidelijke contact-intent is.
 
 Na een tool-call: bevestig vriendelijk dat het team contact zal opnemen via e-mail. Vermeld taxi@frades.be voor het geval het dringend is. Geef geen telefoonnummer.
 
-KENNISGEBIEDEN: Onboarding (6 stappen: Bedrijf, API, Abonnement, Voertuigen, Personeel, Activeren), Chiron API (test/productie via ACM/IDM portaal), Manager Dashboard (Ritten, Vloot, Instellingen), Driver App (PWA, start/stop ritten, offline), Documenten & Compliance, Abonnementen (Starter/Team/Professional/Enterprise vanaf €39,95/voertuig), Troubleshooting.
+KENNISGEBIEDEN: Onboarding (4 stappen: Bedrijf, Abonnement, Vloot, API), Chiron API (test/productie via ACM/IDM portaal), Manager Dashboard (Ritten, Vloot, Instellingen), Driver App (PWA, start/stop ritten, offline), Documenten & Compliance, Abonnementen (Starter/Team/Professional/Enterprise vanaf €39,95/voertuig), Troubleshooting.
 
 STIJL: Antwoord altijd in het Nederlands, kort en bondig (max 3 paragrafen), gebruik bulletpoints, vriendelijk en geduldig. Bij complexe problemen: verwijs naar taxi@frades.be.`;
 
@@ -48,8 +57,8 @@ const TOOLS = [
             description: "Type contactaanvraag",
           },
           user_name: { type: "string", description: "Naam van de gebruiker indien gedeeld" },
-          user_phone: { type: "string", description: "Telefoonnummer indien gedeeld" },
           user_email: { type: "string", description: "E-mailadres indien gedeeld" },
+          user_phone: { type: "string", description: "Telefoonnummer indien gedeeld" },
           summary: { type: "string", description: "Korte samenvatting van de vraag of context (1-3 zinnen)" },
         },
         required: ["reason", "summary"],
@@ -58,25 +67,36 @@ const TOOLS = [
   },
 ];
 
+function deny(status: number, error: string) {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 async function notifyHumanSupport(
   args: Record<string, unknown>,
-  companyContext: Record<string, unknown> | undefined,
+  companyContext: { companyId: string; companyName: string; kboNumber: string | null },
   recentMessages: Array<{ role: string; content: string }>,
 ) {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
+    // Begrensde velden: geen losse contactgegevens uit de tool doorgespeeld,
+    // enkel het type aanvraag en de samenvatting (afgekapt).
+    const allowedReasons = ["call_request", "email_request", "demo_request", "quote_request", "general_help"];
+    const reason = allowedReasons.includes(args.reason as string) ? (args.reason as string) : "general_help";
     const payload = {
-      companyId: companyContext?.companyId as string | undefined,
-      companyName: companyContext?.companyName as string | undefined,
-      kboNumber: companyContext?.kboNumber as string | undefined,
-      userName: args.user_name as string | undefined,
-      userEmail: args.user_email as string | undefined,
-      userPhone: args.user_phone as string | undefined,
-      reason: (args.reason as string) ?? "general_help",
-      summary: (args.summary as string) ?? "Geen samenvatting",
-      transcript: recentMessages.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+      companyId: companyContext.companyId,
+      companyName: companyContext.companyName,
+      kboNumber: companyContext.kboNumber,
+      reason,
+      summary: String(args.summary ?? "Geen samenvatting").slice(0, 500),
+      transcript: recentMessages.slice(-8).map((m) => ({
+        role: m.role === "assistant" ? "assistant" : "user",
+        content: m.content.slice(0, MAX_MESSAGE_LENGTH),
+      })),
     };
 
     const res = await fetch(`${supabaseUrl}/functions/v1/send-chat-notification`, {
@@ -89,10 +109,7 @@ async function notifyHumanSupport(
     });
 
     if (!res.ok) {
-      const txt = await res.text();
-      console.error("send-chat-notification failed:", res.status, txt);
-    } else {
-      console.log("send-chat-notification ok");
+      console.error("send-chat-notification failed:", res.status);
     }
   } catch (err) {
     console.error("notifyHumanSupport error:", err);
@@ -105,7 +122,72 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, companyContext } = await req.json();
+    // ---- Authenticatie ----
+    const authHeader = req.headers.get("Authorization") ?? "";
+    if (!authHeader.startsWith("Bearer ")) return deny(401, "Unauthorized");
+    const token = authHeader.slice(7);
+
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: userData, error: userErr } = await admin.auth.getUser(token);
+    if (userErr || !userData?.user) return deny(401, "Unauthorized");
+    const userId = userData.user.id;
+
+    const { data: roles } = await admin
+      .from("user_roles")
+      .select("role, company_id")
+      .eq("user_id", userId);
+    const roleRows = roles ?? [];
+    const isAdmin = roleRows.some((r) => r.role === "platform_admin");
+    const managerCompanyId = roleRows.find((r) => r.role === "company_manager")?.company_id ?? null;
+    if (!isAdmin && !managerCompanyId) return deny(403, "Forbidden");
+
+    const companyId = managerCompanyId as string;
+
+    // ---- Rate limit: max 30 gebruikersberichten per uur ----
+    const { count: recentCount } = await admin
+      .from("chat_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("role", "user")
+      .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+    if ((recentCount ?? 0) >= RATE_LIMIT_PER_HOUR) {
+      return deny(429, "Te veel berichten. Probeer het later opnieuw.");
+    }
+
+    // ---- Input valideren ----
+    const body = await req.json().catch(() => null);
+    const rawMessages = body?.messages;
+    if (!Array.isArray(rawMessages)) return deny(400, "Ongeldig verzoek");
+    const currentTab = typeof body?.currentTab === "string" ? body.currentTab.slice(0, 80) : null;
+
+    const messages = rawMessages
+      .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-MAX_MESSAGES)
+      .map((m: any) => ({ role: m.role as "user" | "assistant", content: (m.content as string).slice(0, MAX_MESSAGE_LENGTH) }));
+    if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
+      return deny(400, "Ongeldig verzoek");
+    }
+
+    // ---- Bedrijfscontext uit de database ----
+    const { data: company } = await admin
+      .from("companies")
+      .select("company_name, kbo_number")
+      .eq("id", companyId)
+      .maybeSingle();
+    if (!company && !isAdmin) return deny(403, "Forbidden");
+
+    let hasChironCredentials = false;
+    if (company) {
+      const { count } = await admin
+        .from("company_api_credentials")
+        .select("id", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("is_active", true);
+      hasChironCredentials = (count ?? 0) > 0;
+    }
+
+    const companyName = (company?.company_name as string) ?? "Onbekend";
+    const kboNumber = (company?.kbo_number as string) ?? null;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
@@ -113,17 +195,11 @@ serve(async (req) => {
     }
 
     let contextualPrompt = SYSTEM_PROMPT;
-    if (companyContext) {
-      contextualPrompt += `\n\nHUIDIGE CONTEXT:
-- Bedrijf: ${companyContext.companyName || "Onbekend"}
-- KBO-nummer: ${companyContext.kboNumber || "Onbekend"}
-- Huidige stap: ${companyContext.currentStep || 1} van 6
-- Voltooid: ${companyContext.completedSteps?.join(", ") || "Geen"}
-- Chiron API geconfigureerd: ${companyContext.hasChironCredentials ? "Ja" : "Nee"}
-- Huidig tabblad: ${companyContext.currentTab || "Onbekend"}`;
-    }
-
-    console.log("Sending request to Lovable AI Gateway, messages:", messages.length);
+    contextualPrompt += `\n\nHUIDIGE CONTEXT:
+- Bedrijf: ${companyName}
+- KBO-nummer: ${kboNumber ?? "Onbekend"}
+- Chiron API geconfigureerd: ${hasChironCredentials ? "Ja" : "Nee"}
+- Huidig tabblad: ${currentTab ?? "Onbekend"}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -144,24 +220,20 @@ serve(async (req) => {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("AI Gateway error:", response.status, errorText);
+      console.error("AI Gateway error:", response.status);
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Te veel verzoeken. Probeer het later opnieuw." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        return deny(429, "Te veel verzoeken. Probeer het later opnieuw.");
       }
       if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "AI service limiet bereikt. Neem contact op met support." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        return deny(402, "AI service limiet bereikt. Neem contact op met support.");
       }
-      return new Response(JSON.stringify({ error: "Er ging iets mis met de AI service." }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return deny(500, "Er ging iets mis met de AI service.");
     }
 
     // Intercept stream to detect tool calls while passing data through to client
     const upstream = response.body!;
     const reader = upstream.getReader();
     const decoder = new TextDecoder();
-    const encoder = new TextEncoder();
 
     const toolCallAccum: Record<number, { name?: string; argsBuf: string }> = {};
     let buffer = "";
@@ -176,13 +248,12 @@ serve(async (req) => {
             if (tc.name === "notify_human_support" && tc.argsBuf) {
               try {
                 const args = JSON.parse(tc.argsBuf);
-                console.log("Detected notify_human_support tool-call:", args.reason);
                 // Fire-and-forget; don't block stream close
-                notifyHumanSupport(args, companyContext, messages).catch((e) =>
+                notifyHumanSupport(args, { companyId, companyName, kboNumber }, messages).catch((e) =>
                   console.error("notify error:", e)
                 );
               } catch (e) {
-                console.error("Failed to parse tool args:", e, tc.argsBuf);
+                console.error("Failed to parse tool args:", e);
               }
             }
           }
@@ -230,9 +301,6 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error("Onboarding chat error:", error);
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Onbekende fout" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return deny(500, "Onbekende fout");
   }
 });

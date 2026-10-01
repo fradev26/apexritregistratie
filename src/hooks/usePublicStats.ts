@@ -19,9 +19,9 @@ export function usePublicStats() {
         console.error('Error fetching public stats:', error);
         // Return fallback data on error
         return {
-          total_rides: 19500,
-          active_vehicles: 20,
-          active_companies: 4,
+          total_rides: 0,
+          active_vehicles: 0,
+          active_companies: 0,
           last_updated: new Date().toISOString(),
           fallback: true,
         };

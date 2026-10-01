@@ -2284,6 +2284,7 @@ export type Database = {
           end_lng: number | null
           end_time: string | null
           id: string
+          is_demo: boolean
           is_error: boolean | null
           kostprijs_eur: number | null
           last_gps_at: string | null
@@ -2336,6 +2337,7 @@ export type Database = {
           end_lng?: number | null
           end_time?: string | null
           id?: string
+          is_demo?: boolean
           is_error?: boolean | null
           kostprijs_eur?: number | null
           last_gps_at?: string | null
@@ -2388,6 +2390,7 @@ export type Database = {
           end_lng?: number | null
           end_time?: string | null
           id?: string
+          is_demo?: boolean
           is_error?: boolean | null
           kostprijs_eur?: number | null
           last_gps_at?: string | null
