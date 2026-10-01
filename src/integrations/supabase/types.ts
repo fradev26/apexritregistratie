@@ -3550,6 +3550,7 @@ export type Database = {
       }
     }
     Functions: {
+      _can_manage_company: { Args: { _company_id: string }; Returns: boolean }
       _chiron_check_zero_price_contract: {
         Args: {
           _nr: string
@@ -3565,6 +3566,7 @@ export type Database = {
         Args: {
           _is_start: boolean
           _ride: Database["public"]["Tables"]["rides"]["Row"]
+          _skip_payment?: boolean
         }
         Returns: undefined
       }
@@ -3602,6 +3604,10 @@ export type Database = {
       }
       admin_cancel_subscription: {
         Args: { _company_id: string; _reason?: string }
+        Returns: Json
+      }
+      admin_delete_company_chiron_data: {
+        Args: { _company_id: string }
         Returns: Json
       }
       admin_grant_manual_subscription:
@@ -3650,6 +3656,10 @@ export type Database = {
           email_confirmed: boolean
           user_id: string
         }[]
+      }
+      admin_set_credential_active: {
+        Args: { _active: boolean; _id: string }
+        Returns: Json
       }
       admin_update_invoice_status: {
         Args: {
@@ -3721,6 +3731,10 @@ export type Database = {
         }
       }
       cleanup_old_ride_data: { Args: never; Returns: number }
+      complete_chiron_test_phase: {
+        Args: { _company_id: string }
+        Returns: Json
+      }
       complete_ride: {
         Args: {
           _afstand_km: number
@@ -3729,6 +3743,7 @@ export type Database = {
           _contractnummer?: string
           _lat: number
           _lng: number
+          _offline?: boolean
           _prijs_eur: number
           _ride_id: string
           _ts: string
@@ -3932,6 +3947,14 @@ export type Database = {
         }
         Returns: Json
       }
+      manager_flag_missing_arrival: {
+        Args: { _ride_id: string }
+        Returns: Json
+      }
+      manager_set_ride_note: {
+        Args: { _is_error: boolean; _note: string; _ride_id: string }
+        Returns: Json
+      }
       mark_api_alert_sent: {
         Args: { p_company_id: string; p_level: number }
         Returns: undefined
@@ -3963,6 +3986,19 @@ export type Database = {
           read_ct: number
         }[]
       }
+      report_offline_action_failure: {
+        Args: {
+          _error_code: string
+          _error_message: string
+          _kind: string
+          _lat: number
+          _lng: number
+          _ride_id: string
+          _ts: string
+        }
+        Returns: Json
+      }
+      reset_chiron_test_phase: { Args: { _company_id: string }; Returns: Json }
       resolve_intervention: {
         Args: { _id: string; _note?: string; _status: string }
         Returns: undefined
@@ -3979,7 +4015,13 @@ export type Database = {
       should_show_nps_prompt: { Args: never; Returns: Json }
       slugify_company_name: { Args: { _name: string }; Returns: string }
       start_ride: {
-        Args: { _lat: number; _lng: number; _ride_id: string; _ts: string }
+        Args: {
+          _lat: number
+          _lng: number
+          _offline?: boolean
+          _ride_id: string
+          _ts: string
+        }
         Returns: Json
       }
       verify_cron_secret: { Args: { _secret: string }; Returns: boolean }
