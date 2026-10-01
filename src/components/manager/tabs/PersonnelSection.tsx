@@ -1,3 +1,4 @@
+import { MaskedPassNumber } from '@/components/shared/MaskedPassNumber';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
@@ -208,8 +209,8 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
                       <p className="font-semibold truncate">{driver.name}</p>
                       <p className="text-sm text-muted-foreground truncate">{driver.email}</p>
                       {driver.bestuurderspasnummer && (
-                        <p className="text-xs text-muted-foreground font-mono">
-                          {driver.bestuurderspasnummer}
+                        <p className="text-xs text-muted-foreground">
+                          <MaskedPassNumber driverId={driver.id} value={driver.bestuurderspasnummer} />
                         </p>
                       )}
                     </div>
