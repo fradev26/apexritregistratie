@@ -330,8 +330,8 @@ export function generateRittenstaat(company: CompanyDocumentInfo, rides: RideFor
   const columnStyles = Object.fromEntries(RIDE_COLUMNS.map((column, index) => [index, { cellWidth: column.width, halign: column.align }]));
   autoTable(doc, {
     startY: 47, head, body, theme: 'plain',
-    headStyles: { fillColor: [255, 255, 255], textColor: TEXT, font: 'helvetica', fontStyle: 'bold', fontSize: 7, lineWidth: { bottom: 0.2 }, lineColor: TEXT },
-    bodyStyles: { textColor: TEXT, font: 'helvetica', fontSize: 7, cellPadding: { top: 0.8, bottom: 0.8, left: 0.5, right: 0.5 }, minCellHeight: 3.3 },
+    headStyles: { fillColor: [255, 255, 255], textColor: TEXT, font: 'helvetica', fontStyle: 'bold', fontSize: 6.5, cellPadding: { top: 0.6, bottom: 0.6, left: 0.4, right: 0.4 }, lineWidth: { bottom: 0.2 }, lineColor: TEXT },
+    bodyStyles: { textColor: TEXT, font: 'helvetica', fontSize: 6.5, cellPadding: { top: 0.35, bottom: 0.35, left: 0.4, right: 0.4 }, minCellHeight: 2.8 },
     columnStyles, margin: { left: MARGIN, right: MARGIN },
   });
   const tableEnd = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
