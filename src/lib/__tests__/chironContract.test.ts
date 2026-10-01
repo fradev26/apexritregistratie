@@ -18,7 +18,7 @@ describe("fase 4.3 contracten", () => {
 
   it("prijs 0 toegelaten binnen de periode (grensdagen inclusief, Brusselse tijd)", () => {
     expect(isZeroPriceAllowed(ok, new Date("2026-06-10T10:00:00Z"))).toBe(true);
-    expect(isZeroPriceAllowed(ok, new Date("2026-12-31T22:30:00Z"))).toBe(false); // al 1 jan in Brussel
+    expect(isZeroPriceAllowed(ok, new Date("2026-12-31T23:30:00Z"))).toBe(false); // al 1 jan in Brussel
     expect(isZeroPriceAllowed(ok, new Date("2025-12-31T23:30:00Z"))).toBe(true); // 1 jan in Brussel
   });
   it("prijs 0 geweigerd zonder bevestiging of buiten de periode", () => {
