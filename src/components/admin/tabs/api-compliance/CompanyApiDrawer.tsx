@@ -81,10 +81,7 @@ export function CompanyApiDrawer({ company, open, onClose }: Props) {
   };
 
   const toggleActive = async (cred: CredentialDetail) => {
-    const { error } = await supabase
-      .from('company_api_credentials')
-      .update({ is_active: !cred.is_active })
-      .eq('id', cred.id);
+    const { error } = await supabase.rpc('admin_set_credential_active', { _id: cred.id, _active: !cred.is_active });
     if (error) {
       toast.error('Kon status niet wijzigen');
       return;

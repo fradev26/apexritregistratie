@@ -72,24 +72,8 @@ export function useAdminChironTestPhase() {
     setIsResetting(true);
     try {
       // Delete all test rides for this company
-      const { error: deleteError } = await supabase
-        .from('chiron_test_rides')
-        .delete()
-        .eq('company_id', companyId);
-
-      if (deleteError) throw deleteError;
-
-      // Reset the credentials
-      const { error: updateError } = await supabase
-        .from('company_api_credentials')
-        .update({
-          test_phase_completed_at: null,
-          environment: 'test',
-        })
-        .eq('company_id', companyId)
-        .eq('provider', 'chiron');
-
-      if (updateError) throw updateError;
+      const { error: resetError } = await supabase.rpc('reset_chiron_test_phase', { _company_id: companyId });
+      if (resetError) throw resetError;
 
       toast.success('Testfase succesvol gereset');
       return true;

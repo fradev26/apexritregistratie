@@ -235,16 +235,10 @@ export function useChironTestPhase(companyId: string | undefined) {
     if (!companyId || progress.successfulMessages < 20) return false;
 
     try {
-      const { error } = await supabase
-        .from('company_api_credentials')
-        .update({
-          environment: 'production',
-          test_phase_completed_at: new Date().toISOString(),
-        })
-        .eq('company_id', companyId)
-        .eq('provider', 'chiron');
-
+      // Testfase wordt enkel server-side afgerond (controle op 10 echte geslaagde testritten).
+      const { data, error } = await supabase.rpc('complete_chiron_test_phase', { _company_id: companyId });
       if (error) throw error;
+      if (!(data as { completed?: boolean } | null)?.completed) throw new Error('Testfase nog niet volledig geslaagd');
 
       toast({
         title: 'Productie Geactiveerd',
@@ -268,24 +262,8 @@ export function useChironTestPhase(companyId: string | undefined) {
 
     try {
       // Delete all test rides
-      const { error: deleteError } = await supabase
-        .from('chiron_test_rides')
-        .delete()
-        .eq('company_id', companyId);
-
-      if (deleteError) throw deleteError;
-
-      // Reset test_phase_completed_at
-      const { error: updateError } = await supabase
-        .from('company_api_credentials')
-        .update({
-          test_phase_completed_at: null,
-          environment: 'test',
-        })
-        .eq('company_id', companyId)
-        .eq('provider', 'chiron');
-
-      if (updateError) throw updateError;
+      const { error: resetError } = await supabase.rpc('reset_chiron_test_phase', { _company_id: companyId });
+      if (resetError) throw resetError;
 
       toast({
         title: 'Testfase Gereset',

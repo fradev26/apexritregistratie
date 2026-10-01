@@ -390,8 +390,8 @@ export function CompaniesTab() {
       const { error: ridesError } = await supabase.from('rides').delete().eq('company_id', companyId);
       if (ridesError) throw new Error(`Fout bij verwijderen ritten: ${ridesError.message}`);
 
-      const { error: testRidesError } = await supabase.from('chiron_test_rides').delete().eq('company_id', companyId);
-      if (testRidesError) throw new Error(`Fout bij verwijderen test-ritten: ${testRidesError.message}`);
+      const { error: chironDataError } = await supabase.rpc('admin_delete_company_chiron_data', { _company_id: companyId });
+      if (chironDataError) throw new Error(`Fout bij verwijderen Chiron-gegevens: ${chironDataError.message}`);
 
       const { data: drivers } = await supabase.from('drivers').select('id').eq('company_id', companyId);
       if (drivers && drivers.length > 0) {
@@ -417,9 +417,7 @@ export function CompaniesTab() {
 
       const { error: companyDocsError } = await supabase.from('company_documents').delete().eq('company_id', companyId);
       if (companyDocsError) throw new Error(`Fout bij verwijderen bedrijfsdocumenten: ${companyDocsError.message}`);
-
-      const { error: apiError } = await supabase.from('company_api_credentials').delete().eq('company_id', companyId);
-      if (apiError) throw new Error(`Fout bij verwijderen API credentials: ${apiError.message}`);
+      // company_api_credentials al verwijderd via admin_delete_company_chiron_data
 
       const { error: rolesError } = await supabase.from('user_roles').delete().eq('company_id', companyId);
       if (rolesError) throw new Error(`Fout bij verwijderen gebruikersrollen: ${rolesError.message}`);

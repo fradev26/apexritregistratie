@@ -169,7 +169,6 @@ export function ProductionCredentialsForm({
           environment: 'production',
           isActive: true,
           authMethod,
-          testPhaseCompletedAt: new Date().toISOString(),
         };
         if (authMethod === 'jwt_assertion') {
           saveBody.jwtKid = form.jwt_kid;
