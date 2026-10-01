@@ -1,21 +1,17 @@
 /**
  * Acties die een chauffeur op een ride uitvoert.
- * Centraliseert: state-validatie → DB-update → Chiron-trigger.
- *
- * Chiron-koppeling (auto via state machine):
- *   started   → chiron-proxy 'vertrek'
- *   completed → chiron-proxy 'aankomst'
+ * start/complete lopen via de RPC's start_ride/complete_ride: ritstatus + Chiron-outbox
+ * in één transactie, daarna een realtime verzendpoging (worker neemt over bij falen).
  */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   type RideStatus,
   type PaymentMethod,
-  triggersChironCall,
   validateTransition,
 } from "@/lib/rideStateMachine";
-import { sendChironRequest } from "@/lib/chironApi";
-import type { ChironTaxiritRequest, DriverConfig } from "@/types/driver";
+import { performRideAction, syncPendingTrips } from "@/lib/chironApi";
+import type { ChironResponse, DriverConfig } from "@/types/driver";
 import type { DriverRide } from "@/hooks/useDriverRides";
 import { toast } from "sonner";
 
@@ -83,149 +79,91 @@ export function useRideActions(ctx: ActionContext) {
     [ctx.config.driverId, ctx.config.vehicleId, updateStatus],
   );
 
-  /** Start (assigned → started). Chiron 'vertrek'. */
+  /** Toon de uitkomst van een ritactie. Geeft true als de rit lokaal geregistreerd is. */
+  const report = (result: ChironResponse, okText: string): boolean => {
+    if (result.blocked) {
+      toast.error(result.error || "Actie geweigerd", { duration: 12000 });
+      return false;
+    }
+    if (result.offline) {
+      toast.info("Offline opgeslagen — wordt verstuurd zodra er verbinding is.", { duration: 8000 });
+      return true;
+    }
+    if (!result.success) {
+      // Rit is geregistreerd; Chiron meldt een fout → taak voor de manager, chauffeur loopt niet vast.
+      toast.warning(`${okText} — Chiron meldt een fout die uw manager moet corrigeren.`, { duration: 12000 });
+      return true;
+    }
+    if (result.warning) {
+      toast.warning(`${okText} — verzonden met waarschuwing: ${result.warning}`, { duration: 10000 });
+    } else if (result.queued) {
+      toast.success(`${okText} — Chiron-bericht wordt zo dadelijk verstuurd.`);
+    } else {
+      toast.success(okText);
+    }
+    return true;
+  };
+
+  /** Start (assigned → started). Rit + Chiron 'vertrek' in één transactie (outbox). */
   const start = useCallback(
     async (ride: DriverRide) => {
       if (!ctx.position) {
         toast.error("GPS positie niet beschikbaar");
         return false;
       }
+      const err = validateTransition(ride.ride_status, "started", {
+        driverId: ride.driver_id, pickupAddress: ride.pickup_address,
+        priceEur: ride.price_eur, paymentMethod: ride.payment_method,
+      });
+      if (err) { toast.error(err); return false; }
       setBusyRideId(ride.id);
       try {
-        const direction = triggersChironCall(ride.ride_status, "started");
-        const now = new Date().toISOString();
-
-        if (direction === "vertrek") {
-          const payload: ChironTaxiritRequest = {
-            rideId: ride.id,
-            ritnummer: ride.ritnummer,
-            status: "vertrek",
-            nummerplaatVoertuig: ctx.config.nummerplaat,
-            bestuurderspasnummer: ctx.config.bestuurderspasnummer,
-            kboNummerExploitant: ctx.config.kboNummer,
-            vertrektijdstip: now,
-            vertrekpuntLengtegraad: ctx.position.longitude,
-            vertrekpuntBreedtegraad: ctx.position.latitude,
-            companyId: ctx.config.companyId,
-          };
-          const result = await sendChironRequest(payload, ctx.isOnline);
-          if (result.success && result.warning) {
-            toast.warning(`Rit verzonden met waarschuwing: ${result.warning}`, { duration: 10000 });
-          }
-          if (!result.success) {
-            // Chiron heeft het vertrek ontvangen maar het moet gecorrigeerd worden:
-            // chauffeur rijdt verder, manager krijgt de taak (rit staat gemarkeerd).
-            if (result.state === "needs_correction") {
-              toast.warning("Rit gestart — Chiron meldt een fout die uw manager moet corrigeren.", { duration: 12000 });
-            } else {
-              toast.error(result.error || "Chiron vertrek mislukt", { duration: 12000 });
-              return false;
-            }
-          }
-        }
-
-        const ok = await updateStatus(ride, "started", {
-          start_time: now,
-          start_lat: ctx.position.latitude,
-          start_lng: ctx.position.longitude,
-          chiron_status: "vertrek",
-        });
-        if (ok) toast.success("Rit gestart");
-        return ok;
+        const result = await performRideAction({
+          kind: "start", rideId: ride.id, ts: new Date().toISOString(),
+          lat: ctx.position.latitude, lng: ctx.position.longitude,
+        }, ctx.isOnline);
+        return report(result, "Rit gestart");
       } finally {
         setBusyRideId(null);
       }
     },
-    [ctx, updateStatus],
+    [ctx],
   );
 
-  /** Voltooi (started/arrived → completed). Chiron 'aankomst'. */
+  /** Voltooi (started/arrived → completed). Rit + Chiron 'aankomst' in één transactie. */
   const complete = useCallback(
     async (ride: DriverRide, input: CompletionInput) => {
       if (!ctx.position) {
         toast.error("GPS positie niet beschikbaar");
         return false;
       }
+      if (input.afstandKm == null) {
+        toast.error("Afstand ontbreekt");
+        return false;
+      }
       setBusyRideId(ride.id);
       try {
-        const direction = triggersChironCall(ride.ride_status, "completed");
-        const now = new Date().toISOString();
-
-        if (direction === "aankomst") {
-          const payload: ChironTaxiritRequest = {
-            rideId: ride.id,
-            ritnummer: ride.ritnummer,
-            status: "aankomst",
-            nummerplaatVoertuig: ctx.config.nummerplaat,
-            bestuurderspasnummer: ctx.config.bestuurderspasnummer,
-            kboNummerExploitant: ctx.config.kboNummer,
-            aankomsttijdstip: now,
-            aankomstpuntLengtegraad: ctx.position.longitude,
-            aankomstpuntBreedtegraad: ctx.position.latitude,
-            companyId: ctx.config.companyId,
-            afstandKm: input.afstandKm,
-            kostprijsEur: input.priceEur,
-            contractnummer: input.contractnummer,
-            contractant: input.contractant,
-            betaalwijze: input.paymentMethod,
-          };
-          const result = await sendChironRequest(payload, ctx.isOnline);
-          if (result.success && result.warning) {
-            toast.warning(`Rit verzonden met waarschuwing: ${result.warning}`, { duration: 10000 });
-          }
-          if (!result.success) {
-            // Permanente afwijzing: rit lokaal afsluiten met foutmarkering
-            // zodat de chauffeur niet vastloopt.  Manager ziet fout in ritten-tab.
-            if (result.permanent) {
-              const ok = await updateStatus(ride, "completed", {
-                end_time: now,
-                end_lat: ctx.position.latitude,
-                end_lng: ctx.position.longitude,
-                completed_at: now,
-                price_eur: input.priceEur,
-                payment_method: input.paymentMethod,
-                afstand_km: input.afstandKm ?? null,
-                kostprijs_eur: input.priceEur,
-                contractnummer: input.contractnummer ?? null,
-                contractant: input.contractant ?? null,
-                is_error: true,
-                manager_note: `Chiron afgewezen: ${result.error ?? "onbekende fout"}`,
-              });
-              if (ok) {
-                toast.warning(
-                  "Rit lokaal afgesloten — Chiron heeft de rit afgewezen. Uw manager wordt genotificeerd.",
-                  { duration: 12000 },
-                );
-              }
-              return ok;
-            }
-            // Transiente fout: driver kan opnieuw proberen.
-            toast.error(result.error || "Chiron aankomst mislukt", { duration: 12000 });
-            return false;
-          }
-        }
-
-        const ok = await updateStatus(ride, "completed", {
-          end_time: now,
-          end_lat: ctx.position.latitude,
-          end_lng: ctx.position.longitude,
-          completed_at: now,
-          price_eur: input.priceEur,
-          payment_method: input.paymentMethod,
-          afstand_km: input.afstandKm ?? null,
-          kostprijs_eur: input.priceEur,
-          contractnummer: input.contractnummer ?? null,
-          contractant: input.contractant ?? null,
-          chiron_status: "aankomst",
-        });
-        if (ok) toast.success("Rit voltooid");
-        return ok;
+        const result = await performRideAction({
+          kind: "complete", rideId: ride.id, ts: new Date().toISOString(),
+          lat: ctx.position.latitude, lng: ctx.position.longitude,
+          afstandKm: input.afstandKm, prijsEur: input.priceEur, betaalwijze: input.paymentMethod,
+          contractnummer: input.contractnummer ?? null, contractant: input.contractant ?? null,
+        }, ctx.isOnline);
+        return report(result, "Rit voltooid");
       } finally {
         setBusyRideId(null);
       }
     },
-    [ctx, updateStatus],
+    [ctx],
   );
+
+  // Offline-wachtrij synchroniseren zodra het netwerk terug is (chronologisch).
+  useEffect(() => {
+    if (!ctx.isOnline) return;
+    syncPendingTrips().then(({ synced }) => {
+      if (synced > 0) toast.success(`${synced} offline ritactie(s) gesynchroniseerd`);
+    }).catch(() => undefined);
+  }, [ctx.isOnline]);
 
   /** Annuleer (elk niet-eindstate → cancelled). Geen Chiron-call. */
   const cancel = useCallback(
