@@ -399,6 +399,7 @@ export type Database = {
           error_codes: string[] | null
           http_status: number | null
           id: string
+          pii_masked_at: string | null
           request_payload: Json | null
           response_body: Json | null
           ritnummer: string | null
@@ -412,6 +413,7 @@ export type Database = {
           error_codes?: string[] | null
           http_status?: number | null
           id?: string
+          pii_masked_at?: string | null
           request_payload?: Json | null
           response_body?: Json | null
           ritnummer?: string | null
@@ -425,10 +427,41 @@ export type Database = {
           error_codes?: string[] | null
           http_status?: number | null
           id?: string
+          pii_masked_at?: string | null
           request_payload?: Json | null
           response_body?: Json | null
           ritnummer?: string | null
           success?: boolean
+        }
+        Relationships: []
+      }
+      chiron_notifications: {
+        Row: {
+          batch_key: string
+          company_id: string
+          created_at: string
+          id: string
+          item_key: string
+          kind: string
+          recipients: string[]
+        }
+        Insert: {
+          batch_key: string
+          company_id: string
+          created_at?: string
+          id?: string
+          item_key: string
+          kind: string
+          recipients?: string[]
+        }
+        Update: {
+          batch_key?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          item_key?: string
+          kind?: string
+          recipients?: string[]
         }
         Relationships: []
       }
@@ -450,6 +483,7 @@ export type Database = {
           message_type: string
           next_attempt_at: string
           payload: Json
+          pii_masked_at: string | null
           request_body: string | null
           ride_id: string | null
           ritnummer: string
@@ -474,6 +508,7 @@ export type Database = {
           message_type: string
           next_attempt_at?: string
           payload?: Json
+          pii_masked_at?: string | null
           request_body?: string | null
           ride_id?: string | null
           ritnummer: string
@@ -498,6 +533,7 @@ export type Database = {
           message_type?: string
           next_attempt_at?: string
           payload?: Json
+          pii_masked_at?: string | null
           request_body?: string | null
           ride_id?: string | null
           ritnummer?: string
@@ -542,6 +578,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      chiron_retention_runs: {
+        Row: {
+          api_calls_masked: number
+          cutoff: string
+          id: string
+          outbox_masked: number
+          ran_at: string
+          retention_months: number
+        }
+        Insert: {
+          api_calls_masked?: number
+          cutoff: string
+          id?: string
+          outbox_masked?: number
+          ran_at?: string
+          retention_months: number
+        }
+        Update: {
+          api_calls_masked?: number
+          cutoff?: string
+          id?: string
+          outbox_masked?: number
+          ran_at?: string
+          retention_months?: number
+        }
+        Relationships: []
       }
       chiron_test_ride_archive: {
         Row: {
@@ -3607,6 +3670,7 @@ export type Database = {
           message_type: string
           next_attempt_at: string
           payload: Json
+          pii_masked_at: string | null
           request_body: string | null
           ride_id: string | null
           ritnummer: string
@@ -3723,11 +3787,42 @@ export type Database = {
           test_total: number
         }[]
       }
+      get_admin_chiron_compliance: {
+        Args: never
+        Returns: {
+          company_id: string
+          company_name: string
+          expired: number
+          last_success_at: string
+          open_departures: number
+          pending: number
+          rides_total: number
+          sent: number
+          sent_with_warnings: number
+          to_correct: number
+        }[]
+      }
       get_admin_company_details: {
         Args: { company_uuid: string }
         Returns: Json
       }
       get_admin_stats: { Args: never; Returns: Json }
+      get_chiron_notification_candidates: {
+        Args: never
+        Returns: {
+          company_id: string
+          company_name: string
+          contact_email: string
+          deadline: string
+          error_codes: string[]
+          error_message: string
+          item_key: string
+          kind: string
+          last_batch_at: string
+          message_type: string
+          ritnummer: string
+        }[]
+      }
       get_current_user_auth_info: {
         Args: never
         Returns: {
@@ -3806,6 +3901,8 @@ export type Database = {
         Args: { p_company_id: string; p_level: number }
         Returns: undefined
       }
+      mask_chiron_json: { Args: { j: Json }; Returns: Json }
+      mask_old_chiron_payloads: { Args: never; Returns: Json }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -3840,6 +3937,10 @@ export type Database = {
         Returns: Json
       }
       resume_my_subscription: { Args: { _company_id: string }; Returns: Json }
+      reveal_driver_pass_number: {
+        Args: { _driver_id: string }
+        Returns: string
+      }
       should_show_nps_prompt: { Args: never; Returns: Json }
       slugify_company_name: { Args: { _name: string }; Returns: string }
       start_ride: {
