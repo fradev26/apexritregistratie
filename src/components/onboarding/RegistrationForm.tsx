@@ -105,19 +105,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         return;
       }
 
-      // Send credentials email with direct reset link
-      const { error: credentialsEmailError } = await supabase.functions.invoke('send-manager-credentials-email', {
-        body: {
-          email: data.contact_email,
-          contactName: data.contact_name,
-          companyName: data.company_name,
-          resetLink: result.resetLink,
-        },
-      });
-
-      if (credentialsEmailError) {
-        console.error('Failed to send credentials email:', credentialsEmailError);
-      }
+      // De uitnodiging (wachtwoord instellen) wordt server-side per mail naar het adres zelf gestuurd.
 
       // Send admin notification (non-blocking)
       try {
