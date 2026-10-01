@@ -2019,11 +2019,15 @@
         "btw": "BTW-nummer",
         "invoiceAddress": "Factuuradres",
         "contractNumber": "Contractnummer",
-        "contractParty": "Contractant"
+        "contractParty": "Contractant",
+        "chironRegistered": "Geregistreerd in het Chiron-portaal",
+        "contractFrom": "Contract geldig vanaf",
+        "contractUntil": "Contract geldig tot"
       },
       "placeholders": {
         "address": "Straat, nummer, postcode, gemeente"
-      }
+      },
+      "contractChironHint": "Bevestig dat dit contract in het Chiron-portaal geregistreerd is en vul de start- en einddatum in. Enkel dan zijn ritten aan prijs 0 toegelaten."
     },
     "dispatch": {
       "title": "Dispatch",
