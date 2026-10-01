@@ -112,26 +112,18 @@ export function ManagerLoginScreen() {
         return;
       }
 
-      // Success - auto-login and redirect to dashboard
+      // Succes — het e-mailadres moet eerst bevestigd worden via de mail
+      // die naar het adres zelf vertrekt. Daarna kan de manager inloggen.
+      setEmail(regData.contactEmail);
+      setActiveTab('login');
       toast({
         title: t('auth.manager.registrationSuccess'),
-        description: t('auth.manager.redirecting'),
+        description: t(
+          'auth.manager.confirmEmailFirst',
+          'Bevestig eerst je e-mailadres via de link in de mail die we je stuurden. Daarna kan je inloggen.'
+        ),
+        duration: 10000,
       });
-
-      // Auto-login with the credentials just used
-      const { error: loginError } = await signIn(regData.contactEmail, regData.password);
-      
-      if (loginError) {
-        // Fallback: if auto-login fails, switch to login tab with pre-filled email
-        console.error('Auto-login failed:', loginError);
-        setEmail(regData.contactEmail);
-        setActiveTab('login');
-        toast({
-          title: t('auth.manager.registrationSuccess'),
-          description: t('auth.manager.registrationSuccessDesc'),
-        });
-      }
-      // If login succeeds, AuthContext will handle the redirect to dashboard
     } catch (err) {
       console.error('Registration error:', err);
       setRegError(t('auth.errorOccurred'));
