@@ -16,19 +16,16 @@ export function setErrorLoggerUserContext(userId?: string, companyId?: string, r
 
 export async function logClientError(entry: ErrorLogEntry) {
   try {
-    const payload: Record<string, unknown> = {
-      error_message: entry.error_message.slice(0, 2000),
-      error_stack: entry.error_stack?.slice(0, 5000) || null,
-      component_stack: entry.component_stack?.slice(0, 3000) || null,
-      page_url: entry.page_url || window.location.href,
-      user_agent: navigator.userAgent.slice(0, 500),
-      severity: entry.severity || 'error',
-      user_id: currentUserMeta.userId || null,
-      company_id: currentUserMeta.companyId || null,
-      user_role: currentUserMeta.role || null,
-    };
-
-    await supabase.from('client_error_logs' as any).insert(payload);
+    await supabase.rpc('log_client_error' as any, {
+      _error_message: entry.error_message.slice(0, 2000),
+      _error_stack: entry.error_stack?.slice(0, 5000) || null,
+      _component_stack: entry.component_stack?.slice(0, 3000) || null,
+      _page_url: entry.page_url || window.location.href,
+      _user_agent: navigator.userAgent.slice(0, 500),
+      _severity: entry.severity || 'error',
+      _company_id: currentUserMeta.companyId || null,
+      _user_role: currentUserMeta.role || null,
+    });
   } catch {
     // Silently fail — we don't want error logging to cause more errors
   }
@@ -81,7 +78,7 @@ function initNetworkErrorLogging() {
       const response = await originalFetch.apply(window, args);
 
       // Log non-OK responses (skip 4xx auth errors on client_error_logs to avoid loops)
-      if (!response.ok && !url.includes('client_error_logs')) {
+      if (!response.ok && !url.includes('log_client_error')) {
         const pathSegment = url.replace(supabaseUrl, '');
         const isEdgeFunction = pathSegment.startsWith('/functions/');
         const isRestApi = pathSegment.startsWith('/rest/');
@@ -127,7 +124,7 @@ function initNetworkErrorLogging() {
       return response;
     } catch (networkError) {
       // Log network failures (offline, DNS, CORS, etc.) — skip self-logging calls
-      if (!url.includes('client_error_logs')) {
+      if (!url.includes('log_client_error')) {
         const pathSegment = url.replace(supabaseUrl, '');
         const errorMsg = networkError instanceof Error ? networkError.message : String(networkError);
 
