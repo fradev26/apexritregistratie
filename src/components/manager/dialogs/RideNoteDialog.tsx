@@ -45,13 +45,11 @@ export function RideNoteDialog({ open, onOpenChange, ride, onSaved }: RideNoteDi
 
     setIsSaving(true);
     try {
-      const { error } = await supabase
-        .from('rides')
-        .update({
-          manager_note: note.trim() || null,
-          is_error: isError,
-        })
-        .eq('id', ride.id);
+      const { error } = await supabase.rpc('manager_set_ride_note', {
+        _ride_id: ride.id,
+        _note: note.trim(),
+        _is_error: isError,
+      });
 
       if (error) throw error;
 

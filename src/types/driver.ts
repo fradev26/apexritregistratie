@@ -40,6 +40,11 @@ export interface PendingRideAction {
   action: RideActionInput;
   timestamp: string;
   retryCount: number;
+  /** 'failed' = door de server geweigerd; blijft bewaard tot de manager het oplost. */
+  status?: 'pending' | 'failed';
+  errorCode?: string;
+  errorMessage?: string;
+  reportedAt?: string;
 }
 
 /** @deprecated alias */

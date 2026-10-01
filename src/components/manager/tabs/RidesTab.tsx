@@ -282,19 +282,10 @@ export function RidesTab({ companyId }: RidesTabProps) {
       let failCount = 0;
       for (const ride of stuckRides) {
         try {
-          const { error: fnError } = await supabase.functions.invoke('close-orphaned-ride', {
-            body: { rideId: ride.id },
-          });
+          // Vastgelopen rit → taak "rit zonder aankomst" (aanvullen via ChironOutboxAttention).
+          const { error: fnError } = await supabase.rpc('manager_flag_missing_arrival', { _ride_id: ride.id });
           if (fnError) {
-            console.error(`[handleMarkAllStuckAsError] Edge function error for ${ride.id}:`, fnError);
-            // Fallback: mark in DB only
-            await supabase
-              .from('rides')
-              .update({
-                is_error: true,
-                manager_note: 'Handmatig als fout gemarkeerd (Chiron-afsluiting mislukt)',
-              })
-              .eq('id', ride.id);
+            console.error(`[handleMarkAllStuckAsError] Error for ${ride.id}:`, fnError.message);
             failCount++;
           } else {
             successCount++;
