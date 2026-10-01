@@ -3573,6 +3573,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      _company_read_allowed: {
+        Args: { p_company_id: string }
+        Returns: boolean
+      }
       _complete_ride_core: {
         Args: {
           _afstand_km: number
@@ -3585,6 +3589,18 @@ export type Database = {
           _ts: string
           r: Database["public"]["Tables"]["rides"]["Row"]
         }
+        Returns: Json
+      }
+      _get_effective_subscription_unchecked: {
+        Args: { p_company_id: string }
+        Returns: Json
+      }
+      _get_lifecycle_state_unchecked: {
+        Args: { p_company_id: string }
+        Returns: Json
+      }
+      _get_onboarding_status_unchecked: {
+        Args: { p_company_id: string }
         Returns: Json
       }
       activate_manual_subscription: {
@@ -3947,6 +3963,19 @@ export type Database = {
       is_sales_with_access: {
         Args: { _assigned_to: string; _status: string; _user_id: string }
         Returns: boolean
+      }
+      log_client_error: {
+        Args: {
+          _company_id: string
+          _component_stack: string
+          _error_message: string
+          _error_stack: string
+          _page_url: string
+          _severity: string
+          _user_agent: string
+          _user_role: string
+        }
+        Returns: undefined
       }
       manager_complete_open_ride: {
         Args: {
