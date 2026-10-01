@@ -178,11 +178,8 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
             </div>
             <div className="space-y-2">
               <Label htmlFor="kbo">{t('manager.company.kboNumber')} *</Label>
-              <Input
-                id="kbo"
-                value={company.kbo_number}
-                onChange={(e) => setCompany({ ...company, kbo_number: e.target.value })}
-              />
+              <Input id="kbo" value={company.kbo_number} disabled readOnly />
+              <p className="text-xs text-muted-foreground">Het KBO-nummer kan enkel door support gewijzigd worden.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="exploitatievergunning">{t('manager.company.exploitatieNumber')}</Label>
