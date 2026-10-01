@@ -35,8 +35,6 @@ interface Ride {
   start_lng: number | null;
   end_lat: number | null;
   end_lng: number | null;
-  drivers: { name: string; bestuurderspasnummer: string | null } | null;
-  vehicles: { nummerplaat: string } | null;
   manager_note: string | null;
   is_error: boolean;
   afstand_km: number | null;
