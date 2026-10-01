@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.handle_ride_cancel_after_departure() FROM PUBLIC, anon, authenticated;
