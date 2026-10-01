@@ -25,7 +25,7 @@ import { safeDecrypt, CredentialDecryptError } from './crypto.ts';
 
 export type OutboxState =
   | 'pending' | 'sending' | 'sent' | 'sent_with_warnings'
-  | 'needs_correction' | 'rejected' | 'failed_config' | 'expired';
+  | 'needs_correction' | 'rejected' | 'failed_config' | 'expired' | 'cancelled';
 
 export interface OutboxRow {
   id: string;
@@ -128,6 +128,21 @@ export async function buildOutboxMessage(db: Db, row: OutboxRow): Promise<Chiron
   throw new Error('Reservatieberichten worden niet verstuurd');
 }
 
+/** Contractperiode + bevestiging van de klant (fase 4.3) voor lokale validatie. */
+export async function loadContractContext(db: Db, row: OutboxRow) {
+  if (!row.ride_id) return {};
+  const { data: ride } = await db.from('rides').select('customer_id').eq('id', row.ride_id).maybeSingle();
+  if (!ride?.customer_id) return { contractConfirmed: false };
+  const { data: c } = await db.from('customers')
+    .select('chiron_contract_registered, contract_valid_from, contract_valid_until')
+    .eq('id', ride.customer_id).eq('company_id', row.company_id).maybeSingle();
+  return {
+    contractConfirmed: !!c?.chiron_contract_registered,
+    contractStart: c?.contract_valid_from ?? null,
+    contractEnd: c?.contract_valid_until ?? null,
+  };
+}
+
 async function finish(db: Db, id: string, patch: Record<string, unknown>) {
   await db.from('chiron_outbox').update({ locked_at: null, ...patch }).eq('id', id);
 }
@@ -190,7 +205,7 @@ export async function processOutboxRow(db: Db, row: OutboxRow, encryptionKey: st
       await markRide(db, row, true, `Chiron (${row.message_type}): corrigeren nodig — ${msg}`);
       return { ...base, state: 'needs_correction', success: false, retryable: false, permanent: true, error: msg, code: 'LOCAL_VALIDATION' };
     }
-    const v = validateChironPayload(payload, { now });
+    const v = validateChironPayload(payload, { now, ...(await loadContractContext(db, row)) });
     if (!v.valid) {
       const codes = v.issues.map((i) => i.code).filter((c): c is string => !!c);
       const msg = v.errors.join(' | ');
