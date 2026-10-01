@@ -51,14 +51,8 @@ serve(async (req: Request): Promise<Response> => {
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
-    const { data: user } = await supabase.rpc("admin_find_user_by_email", { _email: " " }).maybeSingle().catch(() => ({ data: null }));
-    // e-mail via auth users ophalen:
-    const { data: authUser } = await supabase
-      .schema("auth")
-      .from("users")
-      .select("email")
-      .eq("id", driver.user_id)
-      .maybeSingle();
+    const { data: authRes } = await supabase.auth.admin.getUserById(driver.user_id);
+    const authUser = authRes?.user ?? null;
     if (!authUser?.email) {
       return new Response(
         JSON.stringify({ success: false, error: "Geen e-mailadres gevonden" }),

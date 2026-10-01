@@ -54,7 +54,8 @@ serve(async (req: Request): Promise<Response> => {
 
     // Link alleen accepteren van vertrouwde interne aanroepers (service role),
     // en enkel als hij op ons eigen domein of bij Stripe hoort.
-    const safeResetLink = resetLink && resetLink.startsWith(APP_URL + "/") ? resetLink : null;
+    const supaUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const safeResetLink = resetLink && (resetLink.startsWith(APP_URL + "/") || (supaUrl && resetLink.startsWith(supaUrl + "/auth/v1/verify"))) ? resetLink : null;
     const safeCheckoutUrl = safeExternalUrl(checkoutUrl, "https://checkout.stripe.com/");
 
     const passwordSetupUrl = safeResetLink || `${APP_URL}/forgot-password?email=${encodeURIComponent(email)}`;
