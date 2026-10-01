@@ -80,3 +80,6 @@ project_id = "sbehsnndszeamowstrya"
 
   [functions.chiron-retention]
     verify_jwt = false
+
+  [functions.notify-company-event]
+    verify_jwt = false
