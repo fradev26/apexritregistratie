@@ -7,6 +7,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const APP_URL = "https://apextracker.be";
+
+// Neutrale foutmelding — onthult niet of een e-mailadres al bestaat.
+const NEUTRAL_REGISTRATION_ERROR =
+  "Registratie kon niet worden voltooid. Als dit e-mailadres al een account heeft, probeer dan in te loggen of neem contact op met support.";
+
 // Password validation regex
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
@@ -38,7 +44,6 @@ serve(async (req: Request): Promise<Response> => {
 
   try {
     const body = await req.json();
-    console.log("📥 Received request body:", JSON.stringify(body, null, 2));
 
     // Create Supabase admin client
     const supabaseAdmin = createClient(
@@ -56,7 +61,6 @@ serve(async (req: Request): Promise<Response> => {
     // Check if this is a full registration (no companyId) or legacy call (with companyId)
     if (body.companyId) {
       // Legacy mode: company already exists — REQUIRE platform_admin
-      console.log("📋 Legacy mode: using existing company ID");
       const authHeader = req.headers.get("Authorization");
       if (!authHeader?.startsWith("Bearer ")) {
         return new Response(
@@ -106,8 +110,7 @@ serve(async (req: Request): Promise<Response> => {
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
-      // Full registration mode: create company first
-      console.log("🏢 Full registration mode: creating company atomically");
+      // Full registration mode
       const validationResult = fullRegistrationSchema.safeParse(body);
       if (!validationResult.success) {
         const errors = validationResult.error.errors.map(e => e.message).join(", ");
@@ -123,11 +126,22 @@ serve(async (req: Request): Promise<Response> => {
       companyName = data.companyName;
       password = data.password;
 
+      // K1: opzoeken op e-mail via RPC (geen listUsers). Bestaat het account al,
+      // dan NEUTRAAL weigeren: geen rol, geen bedrijf, geen link, geen aanmaak.
+      const { data: existing } = await supabaseAdmin.rpc('admin_find_user_by_email', { _email: email });
+      const existingUser = Array.isArray(existing) ? existing[0] : existing;
+      if (existingUser?.id) {
+        console.log("Registration blocked: email already registered (no details returned)");
+        return new Response(
+          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       // Clean KBO number
       const cleanKbo = data.kboNumber.replace(/\./g, "");
 
       // Create company using SECURITY DEFINER function
-      console.log("🔐 Calling create_registration_company function...");
       const { data: newCompanyId, error: companyError } = await supabaseAdmin.rpc(
         'create_registration_company',
         {
@@ -140,15 +154,14 @@ serve(async (req: Request): Promise<Response> => {
       );
 
       if (companyError || !newCompanyId) {
-        console.error("❌ Company creation failed:", companyError);
+        console.error("Company creation failed");
         return new Response(
-          JSON.stringify({ error: `Fout bij aanmaken bedrijf: ${companyError?.message || 'Onbekende fout'}` }),
+          JSON.stringify({ error: "Fout bij aanmaken bedrijf" }),
           { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
       companyId = newCompanyId;
-      console.log("✅ Company created with ID:", companyId);
 
       // Persist contact_name on companies (single source of truth) + optional exploitatie nummer
       const companyPatch: Record<string, unknown> = { contact_name: contactName };
@@ -158,7 +171,6 @@ serve(async (req: Request): Promise<Response> => {
       await supabaseAdmin.from("companies").update(companyPatch).eq("id", companyId);
 
       // Also insert registration record for tracking
-      console.log("📝 Inserting registration record...");
       const { error: regError } = await supabaseAdmin
         .from("company_registrations")
         .insert({
@@ -172,24 +184,23 @@ serve(async (req: Request): Promise<Response> => {
         });
 
       if (regError) {
-        console.warn("⚠️ Registration record insert failed (non-critical):", regError);
+        console.warn("Registration record insert failed (non-critical)");
         // Continue anyway - the company was created successfully
       }
     }
 
-    // Check if user already exists
-    console.log("🔍 Checking for existing user...");
-    const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
-    const existingUser = existingUsers?.users?.find(u => u.email?.toLowerCase() === email.toLowerCase());
-    
-    if (existingUser) {
-      // Check if they already have a company_manager role
+    // Bestaande gebruiker opzoeken via RPC op e-mail (geen listUsers — > 50 gebruikers)
+    const { data: existingResult } = await supabaseAdmin.rpc('admin_find_user_by_email', { _email: email });
+    const existingUser = Array.isArray(existingResult) ? existingResult[0] : existingResult;
+
+    if (body.companyId && existingUser?.id) {
+      // Legacy/admin-modus: bestaat er al een manager-account voor dit e-mailadres?
       const { data: existingRole } = await supabaseAdmin
         .from("user_roles")
-        .select("*")
+        .select("id")
         .eq("user_id", existingUser.id)
         .eq("role", "company_manager")
-        .single();
+        .maybeSingle();
 
       if (existingRole) {
         return new Response(
@@ -201,48 +212,49 @@ serve(async (req: Request): Promise<Response> => {
 
     let userId: string;
 
-    if (existingUser) {
-      // User exists but doesn't have manager role - add the role
-      console.log("👤 User exists, adding manager role...");
+    if (existingUser?.id && body.companyId) {
+      // Legacy-modus: gebruiker bestaat, rol wordt toegevoegd (geen wachtwoordwijziging)
       userId = existingUser.id;
     } else {
-      // Create new auth user - with password if provided, otherwise email_confirm only
-      console.log("👤 Creating new auth user...", password ? "with password" : "without password");
-      
-      const createUserOptions: {
-        email: string;
-        email_confirm: boolean;
-        user_metadata: { full_name: string; company_name: string };
-        password?: string;
-      } = {
-        email,
-        email_confirm: true,
-        user_metadata: {
-          full_name: contactName,
-          company_name: companyName,
-        },
-      };
-
-      // Add password if provided
+      // Nieuwe gebruiker — K1: e-mailadres moet bevestigd worden vóór toegang,
+      // geen email_confirm: true, geen link in het antwoord.
+      let createdUserId: string | null = null;
       if (password) {
-        createUserOptions.password = password;
+        // signUp met anon key: supabase verstuurt de bevestigingsmail zelf naar het adres.
+        const anon = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
+        const { data: signUpData, error: signUpError } = await anon.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: contactName, company_name: companyName } },
+        });
+        if (signUpError || !signUpData?.user) {
+          console.error("Auth signup failed");
+          return new Response(
+            // Neutraal: geen detail over bestaande accounts
+            JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        createdUserId = signUpData.user.id;
+      } else {
+        // Uitnodiging per mail naar het adres zelf (geen link in het HTTP-antwoord).
+        const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+          data: { full_name: contactName, company_name: companyName },
+          redirectTo: `${APP_URL}/manager`,
+        });
+        if (inviteError || !invited?.user) {
+          console.error("Invite failed");
+          return new Response(
+            JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        createdUserId = invited.user.id;
       }
-
-      const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser(createUserOptions);
-
-      if (createError) {
-        console.error("❌ Error creating auth user:", createError);
-        return new Response(
-          JSON.stringify({ error: `Fout bij aanmaken gebruiker: ${createError.message}` }),
-          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      userId = newUser.user.id;
+      userId = createdUserId;
     }
 
     // Create user_roles record
-    console.log("🔑 Creating user role...");
     const { error: roleError } = await supabaseAdmin
       .from("user_roles")
       .insert({
@@ -252,54 +264,40 @@ serve(async (req: Request): Promise<Response> => {
       });
 
     if (roleError) {
-      console.error("❌ Error creating user role:", roleError);
+      console.error("Error creating user role");
       // If we created a new user, we should clean up
-      if (!existingUser) {
+      if (!existingUser?.id) {
         await supabaseAdmin.auth.admin.deleteUser(userId);
       }
       return new Response(
-        JSON.stringify({ error: `Fout bij toewijzen rol: ${roleError.message}` }),
+        JSON.stringify({ error: "Fout bij toewijzen rol" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Only generate password reset link if no password was provided
-    let resetLink: string | null = null;
-    if (!password) {
-      console.log("🔗 Generating password reset link...");
-      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
-        type: 'recovery',
-        email: email,
-        options: {
-          redirectTo: 'https://apextracker.be/reset-password',
-        },
-      });
-
-      if (linkError) {
-        console.warn("⚠️ Could not generate reset link:", linkError);
-        // Non-fatal - continue without the link
-      } else {
-        resetLink = linkData?.properties?.action_link || null;
-        console.log("✅ Reset link generated successfully");
+    // Legacy-modus zonder wachtwoord: stuur de uitnodigingsmail intern
+    // (server genereert de link zelf en mailt die naar het adres; niets in het antwoord).
+    if (body.companyId && existingUser?.id) {
+      try {
+        await supabaseAdmin.functions.invoke("send-manager-credentials-email", {
+          body: { email, contactName, companyName },
+        });
+      } catch (emailErr) {
+        console.warn("Could not send credentials email (non-critical)");
       }
-    } else {
-      console.log("✅ Password provided, skipping reset link generation");
     }
-
-    console.log(`✅ Manager user created successfully for ${email}, userId: ${userId}, companyId: ${companyId}`);
 
     // Send welcome email (non-blocking) when password was provided
     if (password) {
-      console.log("📧 Sending welcome email...");
       try {
         const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
         const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-        
+        // interne aanroep met service role (mailfuncties zijn service-role-only)
         await fetch(`${supabaseUrl}/functions/v1/send-manager-welcome-email`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${supabaseAnonKey}`,
+            "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? supabaseAnonKey}`,
           },
           body: JSON.stringify({
             email,
@@ -307,10 +305,8 @@ serve(async (req: Request): Promise<Response> => {
             companyName,
           }),
         });
-        console.log("✅ Welcome email sent");
       } catch (emailError) {
-        console.warn("⚠️ Could not send welcome email:", emailError);
-        // Non-fatal - continue anyway
+        console.warn("Could not send welcome email (non-critical)");
       }
     }
 
@@ -319,14 +315,12 @@ serve(async (req: Request): Promise<Response> => {
         success: true,
         userId,
         companyId,
-        resetLink,
-        hasPassword: !!password,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 
   } catch (error) {
-    console.error("❌ Unexpected error:", error);
+    console.error("Unexpected error in create-manager-user");
     return new Response(
       JSON.stringify({ error: "Er is een onverwachte fout opgetreden" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

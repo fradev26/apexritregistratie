@@ -36,41 +36,10 @@ export function LifecycleHealthBanners({ companyId, onNavigate }: Props) {
     if (localStorage.getItem(storageKey)) return;
     localStorage.setItem(storageKey, '1');
 
-    void (async () => {
-      const { data: company } = await supabase
-        .from('companies')
-        .select('name, contact_email')
-        .eq('id', companyId)
-        .maybeSingle();
-      if (!company?.contact_email) return;
-
-      const { data: lastError } = await supabase
-        .from('chiron_api_calls')
-        .select('created_at, error_codes, http_status')
-        .eq('company_id', companyId)
-        .eq('success', false)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      await supabase.functions.invoke('send-transactional-email', {
-        body: {
-          templateName: 'api-broken-alert',
-          recipientEmail: company.contact_email,
-          idempotencyKey: `api-broken-${companyId}-${today}`,
-          templateData: {
-            companyName: company.name ?? 'Uw bedrijf',
-            lastErrorAt: lastError?.created_at
-              ? new Date(lastError.created_at).toLocaleString('nl-BE')
-              : undefined,
-            lastErrorCode: lastError?.error_codes?.[0] ?? undefined,
-            lastErrorMessage: lastError?.http_status
-              ? `HTTP ${lastError.http_status}`
-              : undefined,
-          },
-        },
-      });
-    })();
+    // De server haalt ontvanger en gegevens zelf op (geen vrije mailrelay).
+    void supabase.functions.invoke('notify-company-event', {
+      body: { event: 'api-broken-alert', companyId },
+    });
   }, [showApiBroken, companyId]);
 
   if (!showApiBroken && !showPayment) return null;

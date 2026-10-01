@@ -101,10 +101,11 @@ export function SepaMandateCard({ companyId, defaultCompanyName, source = 'apex_
     }
     setSavingPrefix(true);
     try {
-      const { error } = await supabase
-        .from('companies')
-        .update({ sepa_mandate_ref_prefix: prefix })
-        .eq('id', companyId);
+      // Beschermd veld: enkel via de servercontrole
+      const { error } = await (supabase.rpc as any)('set_sepa_mandate_ref_prefix', {
+        p_company_id: companyId,
+        p_prefix: prefix,
+      });
       if (error) throw error;
       setPrefixSaved(prefix);
       toast.success(t('manager.sepaMandate.reference.savedToast'));

@@ -3610,6 +3610,13 @@ export type Database = {
         Args: { _company_id: string }
         Returns: Json
       }
+      admin_find_user_by_email: {
+        Args: { _email: string }
+        Returns: {
+          email: string
+          id: string
+        }[]
+      }
       admin_grant_manual_subscription:
         | {
             Args: {
@@ -3660,6 +3667,10 @@ export type Database = {
       admin_set_credential_active: {
         Args: { _active: boolean; _id: string }
         Returns: Json
+      }
+      admin_update_company_verification: {
+        Args: { p_company_id: string; p_notes: string; p_status: string }
+        Returns: undefined
       }
       admin_update_invoice_status: {
         Args: {
@@ -4011,6 +4022,18 @@ export type Database = {
       reveal_driver_pass_number: {
         Args: { _driver_id: string }
         Returns: string
+      }
+      select_plan: {
+        Args: {
+          p_company_id: string
+          p_plan_id: string
+          p_vehicle_count: number
+        }
+        Returns: undefined
+      }
+      set_sepa_mandate_ref_prefix: {
+        Args: { p_company_id: string; p_prefix: string }
+        Returns: undefined
       }
       should_show_nps_prompt: { Args: never; Returns: Json }
       slugify_company_name: { Args: { _name: string }; Returns: string }

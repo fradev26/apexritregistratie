@@ -318,14 +318,11 @@ export function CompaniesTab() {
   // Verification status mutation
   const updateVerification = useMutation({
     mutationFn: async ({ companyId, status, notes: adminNotes }: { companyId: string; status?: string; notes?: string }) => {
-      const updateData: Record<string, string> = {};
-      if (status !== undefined) updateData.admin_verification_status = status;
-      if (adminNotes !== undefined) updateData.admin_notes = adminNotes;
-
-      const { error } = await supabase
-        .from('companies')
-        .update(updateData)
-        .eq('id', companyId);
+      const { error } = await (supabase.rpc as any)('admin_update_company_verification', {
+        p_company_id: companyId,
+        p_status: status ?? null,
+        p_notes: adminNotes ?? null,
+      });
       if (error) throw error;
     },
     onSuccess: () => {
