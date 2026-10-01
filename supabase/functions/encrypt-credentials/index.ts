@@ -185,10 +185,8 @@ serve(async (req) => {
       updated_at: new Date().toISOString(),
     };
 
-    // Only include test_phase_completed_at if it was provided
-    if (input.testPhaseCompletedAt !== undefined) {
-      credentialData.test_phase_completed_at = input.testPhaseCompletedAt;
-    }
+    // test_phase_completed_at wordt NOOIT uit de app overgenomen; enkel server-side
+    // via complete_chiron_test_phase (controle op 10 echte geslaagde testritten).
 
     if (existing) {
       // Update existing
@@ -212,6 +210,10 @@ serve(async (req) => {
         throw new Error('Failed to save credentials');
       }
     }
+
+    // Testfase-datum overnemen/afleiden (server-side controle); triggert eventueel de activatie.
+    const { error: phaseError } = await supabase.rpc('complete_chiron_test_phase', { _company_id: input.companyId });
+    if (phaseError) console.error('complete_chiron_test_phase failed:', phaseError.message);
 
     return new Response(
       JSON.stringify({ success: true, message: 'Credentials encrypted and saved' }),

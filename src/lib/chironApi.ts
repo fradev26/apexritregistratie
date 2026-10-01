@@ -35,12 +35,26 @@ function describeCodes(codes: string[] | undefined): string | undefined {
 }
 
 const RPC_CODES = ['PAYMENT_OVERDUE', 'MISSING_EXPLOITATIE', 'NO_PRODUCTION_CONNECTION', 'FORBIDDEN',
-  'UNAUTHORIZED', 'RIDE_NOT_FOUND', 'INVALID_STATE', 'DISTANCE_OR_PRICE_MISSING', 'CONTRACT_REQUIRED'] as const;
+  'UNAUTHORIZED', 'RIDE_NOT_FOUND', 'INVALID_STATE', 'DISTANCE_OR_PRICE_MISSING', 'CONTRACT_REQUIRED',
+  'MISSING_VEHICLE', 'MISSING_DRIVER_PASS', 'INVALID_GPS', 'INVALID_TIME', 'INVALID_VALUE',
+  'END_LOCATION_MISSING', 'PROTECTED_FIELD'] as const;
+
+/** Nederlandstalige meldingen voor de startcontroles (fase A6). */
+export const RPC_MESSAGES: Partial<Record<(typeof RPC_CODES)[number], string>> = {
+  MISSING_VEHICLE: 'Geen voertuig met geldige nummerplaat gekoppeld. Vraag uw manager een voertuig toe te wijzen.',
+  MISSING_DRIVER_PASS: 'Uw bestuurderspasnummer ontbreekt of is ongeldig (enkel letters en cijfers). Vraag uw manager het aan te passen.',
+  INVALID_GPS: 'Geen geldige GPS-positie. Zet locatie aan en probeer opnieuw.',
+  INVALID_TIME: 'Het tijdstip van deze actie is ongeldig (te ver in de toekomst of ouder dan 5 dagen). Controleer de klok van uw toestel.',
+  PROTECTED_FIELD: 'Deze wijziging kan enkel via starten of afronden van de rit.',
+};
 
 /** Haal "CODE: uitleg" uit een Postgres RAISE EXCEPTION. */
 export function parseRpcError(message: string | undefined): { code?: string; message: string } {
   const m = (message ?? '').match(/^([A-Z_]+):\s*(.*)$/s);
-  if (m && (RPC_CODES as readonly string[]).includes(m[1])) return { code: m[1], message: m[2] };
+  if (m && (RPC_CODES as readonly string[]).includes(m[1])) {
+    const code = m[1] as (typeof RPC_CODES)[number];
+    return { code, message: RPC_MESSAGES[code] ?? m[2] };
+  }
   return { message: message || 'Onbekende fout' };
 }
 
@@ -80,14 +94,15 @@ async function sendOutboxNow(outboxId: string): Promise<ChironResponse> {
   }
 }
 
-async function callRpc(action: RideActionInput): Promise<{ outboxId?: string; error?: { code?: string; message: string }; network?: boolean }> {
+async function callRpc(action: RideActionInput, offline = false): Promise<{ outboxId?: string; error?: { code?: string; message: string }; network?: boolean }> {
   try {
     const { data, error } = action.kind === 'start'
-      ? await supabase.rpc('start_ride', { _ride_id: action.rideId, _ts: action.ts, _lat: action.lat, _lng: action.lng })
+      ? await supabase.rpc('start_ride', { _ride_id: action.rideId, _ts: action.ts, _lat: action.lat, _lng: action.lng, _offline: offline })
       : await supabase.rpc('complete_ride', {
           _ride_id: action.rideId, _ts: action.ts, _lat: action.lat, _lng: action.lng,
           _afstand_km: action.afstandKm, _prijs_eur: action.prijsEur, _betaalwijze: action.betaalwijze,
           _contractnummer: action.contractnummer ?? null, _contractant: action.contractant ?? null,
+          _offline: offline,
         });
     if (error) {
       if (isNetworkError(error)) return { network: true };
@@ -130,26 +145,66 @@ export function sortPendingActions<T extends PendingRideAction>(items: T[]): T[]
   });
 }
 
+export const OFFLINE_FAILURES_EVENT = 'apex-offline-failures-changed';
+
+/** Door de server geweigerde offline acties (blijven bewaard; nooit stil verwijderd). */
+export async function getFailedOfflineActions(): Promise<PendingRideAction[]> {
+  const all = (await getPendingTrips()) as PendingRideAction[];
+  return all.filter((i) => i.action && i.status === 'failed');
+}
+
+async function reportFailure(item: PendingRideAction, code: string | undefined, message: string): Promise<boolean> {
+  try {
+    const { error } = await supabase.rpc('report_offline_action_failure', {
+      _ride_id: item.action.rideId, _kind: item.action.kind, _ts: item.action.ts,
+      _lat: item.action.lat, _lng: item.action.lng,
+      _error_code: code ?? 'UNKNOWN', _error_message: message,
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 export async function syncPendingTrips(): Promise<{ synced: number; failed: number }> {
   const all = (await getPendingTrips()) as unknown as Array<PendingRideAction | { action?: undefined; id: string }>;
   // Oude (pre-outbox) wachtrij-items zonder ritactie worden opgeruimd.
   for (const item of all) if (!item.action) await deletePendingTrip(item.id);
-  const actions = sortPendingActions(all.filter((i): i is PendingRideAction => !!i.action));
+  const valid = all.filter((i): i is PendingRideAction => !!i.action);
 
+  // Eerder geweigerde acties die nog niet bij de server gemeld zijn: opnieuw melden.
+  for (const item of valid.filter((i) => i.status === 'failed' && !i.reportedAt)) {
+    if (await reportFailure(item, item.errorCode, item.errorMessage ?? '')) {
+      await savePendingTrip({ ...item, reportedAt: new Date().toISOString() });
+    }
+  }
+
+  const actions = sortPendingActions(valid.filter((i) => i.status !== 'failed'));
   let synced = 0;
   let failed = 0;
+  let changed = false;
   for (const item of actions) {
-    const res = await callRpc(item.action);
+    const res = await callRpc(item.action, true);
     if (res.network) {
       failed++;
       await savePendingTrip({ ...item, retryCount: item.retryCount + 1 });
       break; // volgorde bewaren: niet verder met latere acties
     }
+    if (res.error) {
+      failed++;
+      changed = true;
+      const failedItem: PendingRideAction = {
+        ...item, status: 'failed', errorCode: res.error.code, errorMessage: res.error.message,
+      };
+      const reported = await reportFailure(failedItem, res.error.code, res.error.message);
+      await savePendingTrip(reported ? { ...failedItem, reportedAt: new Date().toISOString() } : failedItem);
+      continue;
+    }
     await deletePendingTrip(item.id);
-    if (res.error) { failed++; continue; }
     if (res.outboxId) await sendOutboxNow(res.outboxId);
     synced++;
   }
+  if (changed && typeof window !== 'undefined') window.dispatchEvent(new Event(OFFLINE_FAILURES_EVENT));
   return { synced, failed };
 }
 

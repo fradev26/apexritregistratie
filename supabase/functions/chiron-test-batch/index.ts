@@ -129,7 +129,7 @@ serve(async (req) => {
     }
 
     // Credentials — prefer test
-    let { data: credRow } = await supabase
+    const { data: credRow } = await supabase
       .from('company_api_credentials')
       .select('client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key')
       .eq('company_id', companyId)
@@ -140,19 +140,7 @@ serve(async (req) => {
       .maybeSingle();
 
     if (!credRow) {
-      const { data: anyCred } = await supabase
-        .from('company_api_credentials')
-        .select('client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key')
-        .eq('company_id', companyId)
-        .eq('provider', 'chiron')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      credRow = anyCred;
-    }
-    if (!credRow) {
-      return new Response(JSON.stringify({ success: false, error: 'Geen Chiron credentials' }), {
+      return new Response(JSON.stringify({ success: false, error: 'Geen Chiron TEST-credentials gevonden. De testbatch gebruikt nooit productiegegevens — vul eerst de testgegevens in (Stap 1).' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -162,8 +150,6 @@ serve(async (req) => {
     if (encryptionKey && secret) secret = await safeDecrypt(secret, encryptionKey);
     let pkey = credRow.jwt_private_key;
     if (encryptionKey && pkey) pkey = await safeDecrypt(pkey, encryptionKey);
-
-    const isDemo = credRow.client_id?.startsWith('DEMO-') || credRow.client_id?.startsWith('TEST-');
 
     const credentials: ChironOAuthCredentials = {
       client_id: credRow.client_id,
@@ -175,8 +161,8 @@ serve(async (req) => {
       jwt_private_key: pkey,
     };
 
-    let accessToken = 'DEMO-TOKEN';
-    if (!isDemo) {
+    let accessToken: string;
+    {
       try {
         accessToken = await getChironAccessToken(credentials, `batch-${companyId}`);
       } catch (e) {
@@ -244,12 +230,6 @@ serve(async (req) => {
       const vertrekValidation = validateChironPayload(vertrekPayload);
       if (!vertrekValidation.valid) {
         result.vertrekError = vertrekValidation.errors.join('; ');
-      } else if (isDemo) {
-        result.vertrekSuccess = true;
-        await supabase.from('chiron_test_rides').insert({
-          company_id: companyId, ritnummer, status: 'vertrek', success: true,
-          chiron_response: { demo: true }, error_codes: [],
-        });
       } else {
         try {
           const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(vertrekPayload), accessToken, 'test');
@@ -291,12 +271,6 @@ serve(async (req) => {
         const aankomstValidation = validateChironPayload(aankomstPayload);
         if (!aankomstValidation.valid) {
           result.aankomstError = aankomstValidation.errors.join('; ');
-        } else if (isDemo) {
-          result.aankomstSuccess = true;
-          await supabase.from('chiron_test_rides').insert({
-            company_id: companyId, ritnummer, status: 'aankomst', success: true,
-            chiron_response: { demo: true }, error_codes: [],
-          });
         } else {
           try {
             const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(aankomstPayload), accessToken, 'test');
@@ -344,6 +318,12 @@ serve(async (req) => {
       } catch (e) {
         console.error('[chiron-test-batch] archive insert failed:', e);
       }
+    }
+
+    // Testfase enkel server-side afronden, na controle op echte geslaagde berichten.
+    if (successfulRides >= 10) {
+      const { error: phaseError } = await supabase.rpc('complete_chiron_test_phase', { _company_id: companyId });
+      if (phaseError) console.error('[chiron-test-batch] complete_chiron_test_phase failed:', phaseError.message);
     }
 
     return new Response(

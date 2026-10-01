@@ -31,7 +31,7 @@ interface IssueRide {
   id: string;
   ritnummer: string;
   start_time: string | null;
-  chiron_open_issue: 'missing_arrival' | 'open_departure_cancelled';
+  chiron_open_issue: 'missing_arrival' | 'open_departure_cancelled' | 'offline_action_rejected';
   chiron_issue_deadline: string | null;
   chiron_issue_detail: string | null;
   price_eur: number | null;
@@ -204,15 +204,17 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-mono">{r.ritnummer}</span>
                 <Badge variant="destructive">
-                  {r.chiron_open_issue === 'missing_arrival' ? 'Rit zonder aankomst' : 'Open vertrek bij Chiron'}
+                  {r.chiron_open_issue === 'missing_arrival' ? 'Rit zonder aankomst'
+                    : r.chiron_open_issue === 'offline_action_rejected' ? 'Offline actie geweigerd'
+                    : 'Open vertrek bij Chiron'}
                 </Badge>
                 {r.start_time && (
                   <span className="text-xs text-muted-foreground">vertrek {format(new Date(r.start_time), 'dd MMM HH:mm', { locale: nl })}</span>
                 )}
               </div>
               <p className="text-xs text-muted-foreground break-words">
-                {r.chiron_open_issue === 'missing_arrival' && r.chiron_issue_deadline
-                  ? `Vul prijs en eindpunt aan vóór ${format(new Date(r.chiron_issue_deadline), 'dd MMM yyyy HH:mm', { locale: nl })}. `
+                {(r.chiron_open_issue === 'missing_arrival' || r.chiron_open_issue === 'offline_action_rejected') && r.chiron_issue_deadline
+                  ? `${r.chiron_open_issue === 'offline_action_rejected' ? 'Corrigeer de rit en registreer' : 'Vul prijs en eindpunt aan'} vóór ${format(new Date(r.chiron_issue_deadline), 'dd MMM yyyy HH:mm', { locale: nl })}. `
                   : ''}
                 {r.chiron_issue_detail}
               </p>

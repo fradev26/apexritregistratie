@@ -9,7 +9,7 @@ export const BUNDLE_WINDOW_MS = 15 * 60 * 1000;
 
 export type NotifyKind =
   | 'pending_stale' | 'needs_correction' | 'rejected' | 'failed_config'
-  | 'escalated' | 'expired' | 'missing_arrival_due';
+  | 'escalated' | 'expired' | 'missing_arrival_due' | 'offline_action_rejected';
 
 /** Welke soorten gaan ook naar de admin (support). */
 export const ADMIN_KINDS: ReadonlySet<NotifyKind> = new Set(['failed_config', 'escalated', 'expired']);
@@ -22,6 +22,7 @@ export const KIND_LABELS: Record<NotifyKind, string> = {
   escalated: 'Al 3 dagen niet verzonden — escalatie',
   expired: 'Verlopen: na 5 dagen niet meer te verzenden',
   missing_arrival_due: 'Rit zonder aankomst — termijn verloopt binnen 24 uur',
+  offline_action_rejected: 'Offline ritactie geweigerd — rit moet manueel gecorrigeerd worden',
 };
 
 export interface NotifyCandidate {

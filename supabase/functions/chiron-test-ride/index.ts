@@ -88,21 +88,13 @@ serve(async (req) => {
     }
 
     // Credentials
-    let { data: credRow } = await supabase
+    const { data: credRow } = await supabase
       .from('company_api_credentials')
       .select('client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key')
       .eq('company_id', companyId).eq('provider', 'chiron').eq('environment', 'test')
       .order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (!credRow) {
-      const { data: any2 } = await supabase
-        .from('company_api_credentials')
-        .select('client_id, client_secret, environment, auth_method, jwt_kid, jwt_private_key')
-        .eq('company_id', companyId).eq('provider', 'chiron').eq('is_active', true)
-        .order('created_at', { ascending: false }).limit(1).maybeSingle();
-      credRow = any2;
-    }
-    if (!credRow) {
-      return new Response(JSON.stringify({ success: false, error: 'API credentials niet geconfigureerd' }), {
+      return new Response(JSON.stringify({ success: false, error: 'Geen Chiron TEST-credentials gevonden. Vul eerst de testgegevens in (Stap 1).' }), {
         status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -117,8 +109,6 @@ serve(async (req) => {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-
-    const isDemo = credRow.client_id?.startsWith('DEMO-') || credRow.client_id?.startsWith('TEST-');
 
     // Determine ritnummer (existing logic)
     const { data: existingRides } = await supabase
@@ -217,10 +207,7 @@ serve(async (req) => {
     let errorMessage: string | null = null;
     let errorCodes: string[] = [];
 
-    if (isDemo) {
-      success = true;
-      chironResponse = { demo: true, message: 'Simulated success', ritnummer: finalRitnummer };
-    } else {
+    {
       try {
         const accessToken = await getChironAccessToken(credentials, `single-${companyId}`);
         const { httpStatus, bodyText } = await postToChiron(serializeChironPayload(payload), accessToken, 'test');
