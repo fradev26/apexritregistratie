@@ -23,6 +23,7 @@ interface VehicleFormDialogProps {
     nummerplaat: string;
     brand?: string | null;
     model?: string | null;
+    internal_number?: string | null;
   } | null;
 }
 
@@ -37,6 +38,7 @@ export function VehicleFormDialog({
   const [nummerplaat, setNummerplaat] = useState('');
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
+  const [internalNumber, setInternalNumber] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -44,10 +46,12 @@ export function VehicleFormDialog({
       setNummerplaat(vehicle.nummerplaat);
       setBrand(vehicle.brand || '');
       setModel(vehicle.model || '');
+      setInternalNumber(vehicle.internal_number || '');
     } else {
       setNummerplaat('');
       setBrand('');
       setModel('');
+      setInternalNumber('');
     }
   }, [vehicle]);
 
@@ -69,6 +73,7 @@ export function VehicleFormDialog({
             nummerplaat: nummerplaat.toUpperCase(),
             brand: brand || null,
             model: model || null,
+            internal_number: internalNumber.trim() || null,
           })
           .eq('id', vehicle.id);
 
@@ -82,6 +87,7 @@ export function VehicleFormDialog({
             nummerplaat: nummerplaat.toUpperCase(),
             brand: brand || null,
             model: model || null,
+            internal_number: internalNumber.trim() || null,
             status: 'draft',
           });
 
@@ -122,6 +128,15 @@ export function VehicleFormDialog({
                   onChange={(e) => setNummerplaat(e.target.value.toUpperCase())}
                   placeholder="1-ABC-123"
                   required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="internal-number">Intern wagennummer</Label>
+                <Input
+                  id="internal-number"
+                  value={internalNumber}
+                  onChange={(e) => setInternalNumber(e.target.value)}
+                  placeholder="12"
                 />
               </div>
               <div className="space-y-2">

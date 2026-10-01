@@ -30,13 +30,14 @@ interface Vehicle {
   brand: string | null;
   model: string | null;
   status: string;
+  internal_number: string | null;
 }
 
 // Mock vehicles for dev mode
 const MOCK_VEHICLES: Vehicle[] = [
-  { id: '1', nummerplaat: '1-ABC-123', brand: 'Toyota', model: 'Prius', status: 'active' },
-  { id: '2', nummerplaat: '1-DEF-456', brand: 'Volkswagen', model: 'ID.4', status: 'active' },
-  { id: '3', nummerplaat: '1-GHI-789', brand: 'Tesla', model: 'Model 3', status: 'draft' },
+  { id: '1', nummerplaat: '1-ABC-123', brand: 'Toyota', model: 'Prius', status: 'active', internal_number: '1' },
+  { id: '2', nummerplaat: '1-DEF-456', brand: 'Volkswagen', model: 'ID.4', status: 'active', internal_number: '2' },
+  { id: '3', nummerplaat: '1-GHI-789', brand: 'Tesla', model: 'Model 3', status: 'draft', internal_number: null },
 ];
 
 export function VehiclesSection({ companyId, hasSelectedPlan = true, onVehicleAdded }: VehiclesSectionProps) {

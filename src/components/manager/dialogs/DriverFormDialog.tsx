@@ -23,6 +23,9 @@ interface DriverFormDialogProps {
     name: string;
     email: string;
     bestuurderspasnummer?: string | null;
+    first_name?: string | null;
+    last_name?: string | null;
+    internal_number?: string | null;
   } | null;
 }
 
@@ -37,6 +40,9 @@ export function DriverFormDialog({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [bestuurderspasnummer, setBestuurderspasnummer] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [internalNumber, setInternalNumber] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -44,10 +50,16 @@ export function DriverFormDialog({
       setName(driver.name);
       setEmail(driver.email);
       setBestuurderspasnummer(driver.bestuurderspasnummer || '');
+      setFirstName(driver.first_name || '');
+      setLastName(driver.last_name || '');
+      setInternalNumber(driver.internal_number || '');
     } else {
       setName('');
       setEmail('');
       setBestuurderspasnummer('');
+      setFirstName('');
+      setLastName('');
+      setInternalNumber('');
     }
   }, [driver]);
 
@@ -69,6 +81,9 @@ export function DriverFormDialog({
             name,
             email,
             bestuurderspasnummer,
+            first_name: firstName.trim() || null,
+            last_name: lastName.trim() || null,
+            internal_number: internalNumber.trim() || null,
           })
           .eq('id', driver.id);
 
@@ -82,6 +97,9 @@ export function DriverFormDialog({
             name,
             email,
             bestuurderspasnummer,
+            first_name: firstName.trim() || null,
+            last_name: lastName.trim() || null,
+            internal_number: internalNumber.trim() || null,
             status: 'active',
           });
 
@@ -118,6 +136,18 @@ export function DriverFormDialog({
                   onChange={(e) => setName(e.target.value)}
                   required
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="first-name">Voornaam</Label>
+                <Input id="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="last-name">Achternaam</Label>
+                <Input id="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="personnel-number">Personeelsnummer</Label>
+                <Input id="personnel-number" value={internalNumber} onChange={(e) => setInternalNumber(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">{t('manager.personnel.email')} *</Label>
