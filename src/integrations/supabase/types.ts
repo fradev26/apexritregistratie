@@ -612,7 +612,9 @@ export type Database = {
           aankomst_sent_at: string | null
           archived_at: string
           company_id: string
+          dropoff_address: string | null
           id: string
+          pickup_address: string | null
           ritnummer: string
           vertrek_payload: Json | null
           vertrek_sent_at: string | null
@@ -622,7 +624,9 @@ export type Database = {
           aankomst_sent_at?: string | null
           archived_at?: string
           company_id: string
+          dropoff_address?: string | null
           id?: string
+          pickup_address?: string | null
           ritnummer: string
           vertrek_payload?: Json | null
           vertrek_sent_at?: string | null
@@ -632,7 +636,9 @@ export type Database = {
           aankomst_sent_at?: string | null
           archived_at?: string
           company_id?: string
+          dropoff_address?: string | null
           id?: string
+          pickup_address?: string | null
           ritnummer?: string
           vertrek_payload?: Json | null
           vertrek_sent_at?: string | null
@@ -783,6 +789,8 @@ export type Database = {
           booking_slug: string | null
           btw_number: string | null
           cancel_at_period_end: boolean
+          complaint_authority: string | null
+          complaint_phone: string | null
           contact_email: string
           contact_name: string | null
           contact_phone: string | null
@@ -829,6 +837,7 @@ export type Database = {
           trial_ends_at: string | null
           updated_at: string
           vat_number: string | null
+          vat_rate_passenger: number
           vat_valid: boolean | null
           vat_validated_at: string | null
           vehicles_setup_complete: boolean | null
@@ -858,6 +867,8 @@ export type Database = {
           booking_slug?: string | null
           btw_number?: string | null
           cancel_at_period_end?: boolean
+          complaint_authority?: string | null
+          complaint_phone?: string | null
           contact_email: string
           contact_name?: string | null
           contact_phone?: string | null
@@ -904,6 +915,7 @@ export type Database = {
           trial_ends_at?: string | null
           updated_at?: string
           vat_number?: string | null
+          vat_rate_passenger?: number
           vat_valid?: boolean | null
           vat_validated_at?: string | null
           vehicles_setup_complete?: boolean | null
@@ -933,6 +945,8 @@ export type Database = {
           booking_slug?: string | null
           btw_number?: string | null
           cancel_at_period_end?: boolean
+          complaint_authority?: string | null
+          complaint_phone?: string | null
           contact_email?: string
           contact_name?: string | null
           contact_phone?: string | null
@@ -979,6 +993,7 @@ export type Database = {
           trial_ends_at?: string | null
           updated_at?: string
           vat_number?: string | null
+          vat_rate_passenger?: number
           vat_valid?: boolean | null
           vat_validated_at?: string | null
           vehicles_setup_complete?: boolean | null
@@ -1459,8 +1474,11 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           email: string
+          first_name: string | null
           id: string
+          internal_number: string | null
           is_online: boolean
+          last_name: string | null
           name: string
           online_since: string | null
           status: Database["public"]["Enums"]["entity_status"]
@@ -1473,8 +1491,11 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           email: string
+          first_name?: string | null
           id?: string
+          internal_number?: string | null
           is_online?: boolean
+          last_name?: string | null
           name: string
           online_since?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
@@ -1487,8 +1508,11 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           email?: string
+          first_name?: string | null
           id?: string
+          internal_number?: string | null
           is_online?: boolean
+          last_name?: string | null
           name?: string
           online_since?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
@@ -3273,6 +3297,7 @@ export type Database = {
           company_id: string
           created_at: string
           id: string
+          internal_number: string | null
           model: string | null
           nummerplaat: string
           status: Database["public"]["Enums"]["entity_status"]
@@ -3283,6 +3308,7 @@ export type Database = {
           company_id: string
           created_at?: string
           id?: string
+          internal_number?: string | null
           model?: string | null
           nummerplaat: string
           status?: Database["public"]["Enums"]["entity_status"]
@@ -3293,6 +3319,7 @@ export type Database = {
           company_id?: string
           created_at?: string
           id?: string
+          internal_number?: string | null
           model?: string | null
           nummerplaat?: string
           status?: Database["public"]["Enums"]["entity_status"]
@@ -3646,6 +3673,14 @@ export type Database = {
         Returns: Json
       }
       auto_resume_expired_pauses: { Args: never; Returns: Json }
+      cache_chiron_test_ride_addresses: {
+        Args: {
+          _archive_id: string
+          _dropoff_address?: string
+          _pickup_address?: string
+        }
+        Returns: undefined
+      }
       cancel_my_subscription: {
         Args: { _company_id: string; _reason?: string }
         Returns: Json
