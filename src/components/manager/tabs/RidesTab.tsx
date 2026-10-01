@@ -136,7 +136,8 @@ export function RidesTab({ companyId }: RidesTabProps) {
       let query = supabase
         .from('rides')
         .select(RIDE_SELECT, { count: 'exact' })
-        .eq('company_id', companyId);
+        .eq('company_id', companyId)
+        .eq('is_demo', false);
 
       // Apply search filter if present
       if (debouncedSearch) {
