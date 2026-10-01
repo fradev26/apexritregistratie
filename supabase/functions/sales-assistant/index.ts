@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUser, getRoles } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,6 +15,17 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
+
+    // Enkel rollen sales en platform_admin (JWT + rolcontrole)
+    const auth = await requireUser(req, supabaseAdmin, corsHeaders);
+    if (auth instanceof Response) return auth;
+    const roles = await getRoles(supabaseAdmin, auth.userId);
+    if (!roles.some((r) => r.role === "sales" || r.role === "platform_admin")) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Get top 50 active leads
     const { data: leads } = await supabaseAdmin

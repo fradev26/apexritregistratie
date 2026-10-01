@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { requireServiceRole, escapeHtml } from "../_shared/auth.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -19,8 +20,15 @@ serve(async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // K4: enkel interne aanroep (service role)
+  const denied = requireServiceRole(req, corsHeaders);
+  if (denied) return denied;
+
   try {
-    const { email, contactName, companyName }: WelcomeEmailRequest = await req.json();
+    const raw: WelcomeEmailRequest = await req.json();
+    const email = raw.email;
+    const contactName = escapeHtml(raw.contactName);
+    const companyName = escapeHtml(raw.companyName);
 
     if (!email || !contactName || !companyName) {
       return new Response(
