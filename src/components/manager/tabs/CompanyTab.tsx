@@ -66,7 +66,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
       .from('companies')
       .select('*')
       .eq('id', companyId)
-      .single();
+      .maybeSingle();
 
     if (error) {
       toast.error(t('manager.company.loadError'));
