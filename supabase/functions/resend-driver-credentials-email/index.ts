@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Resend } from "https://esm.sh/resend@2.0.0";
-
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUser, getRoles } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,119 +8,68 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-interface ResendCredentialsEmailRequest {
-  email: string;
-  driverName: string;
-  companyName: string;
-}
+// K4: login als manager van het bedrijf (of platform_admin) verplicht.
+// De ontvanger wordt server-side uit drivers/auth.users gehaald; er wordt
+// een wachtwoord-herstelmail (recovery) naar dat adres zelf gestuurd.
+// Er wordt geen link of ontvanger uit de request overgenomen.
 
-const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
+
+serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const { email, driverName, companyName }: ResendCredentialsEmailRequest = await req.json();
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
 
-    if (!email || !driverName || !companyName) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Missing required fields: email, driverName, companyName" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+  const auth = await requireUser(req, admin, corsHeaders);
+  if (auth instanceof Response) return auth;
+
+  try {
+    const body = await req.json().catch(() => ({}));
+    const driverId = typeof body?.driverId === "string" ? body.driverId : null;
+    if (!driverId) return json(400, { success: false, error: "driverId is verplicht" });
+
+    const { data: driver } = await admin
+      .from("drivers")
+      .select("id, company_id, user_id")
+      .eq("id", driverId)
+      .maybeSingle();
+    if (!driver) return json(404, { success: false, error: "Chauffeur niet gevonden" });
+
+    const roles = await getRoles(admin, auth.userId);
+    const allowed = roles.some(
+      (r) => r.role === "platform_admin" || (r.role === "company_manager" && r.company_id === driver.company_id),
+    );
+    if (!allowed) return json(403, { success: false, error: "Forbidden" });
+
+    if (!driver.user_id) return json(400, { success: false, error: "Chauffeur heeft nog geen login" });
+
+    const { data: authRes } = await admin.auth.admin.getUserById(driver.user_id);
+    const email = authRes?.user?.email;
+    if (!email) return json(400, { success: false, error: "Geen e-mailadres gevonden" });
+
+    // Herstelmail via de auth-mailflow naar het adres zelf (link komt nooit in het antwoord)
+    const anon = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
+    const { error: resetErr } = await anon.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://apextracker.be/reset-password?return=/driver",
+    });
+    if (resetErr) {
+      console.error("[RESEND-DRIVER-CREDENTIALS] recovery mail failed");
+      return json(500, { success: false, error: "Mail kon niet verstuurd worden" });
     }
 
-    console.log(`[RESEND-DRIVER-CREDENTIALS] Resending credentials email to ${email} for driver ${driverName}`);
-
-    const resetPasswordUrl = `https://apextracker.be/forgot-password?email=${encodeURIComponent(email)}&return=/driver`;
-    const driverAppUrl = "https://apextracker.be/driver";
-
-    const emailResponse = await resend.emails.send({
-      from: "APEX Tracker <noreply@apextracker.be>",
-      to: [email],
-      subject: `APEX Tracker - Inloggegevens voor ${companyName}`,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>APEX Tracker Inloggegevens</title>
-        </head>
-        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <img src="https://apextracker.be/apex-logo.png" alt="APEX Tracker" style="height: 50px; width: auto;">
-          </div>
-          
-          <h1 style="color: #1a1a2e; font-size: 24px; margin-bottom: 20px;">Hallo ${driverName}!</h1>
-          
-          <p style="margin-bottom: 20px;">
-            Uw werkgever <strong>${companyName}</strong> heeft uw inloggegevens opnieuw verzonden voor APEX Tracker.
-          </p>
-          
-          <div style="background-color: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 25px;">
-            <h2 style="color: #1a1a2e; font-size: 18px; margin-top: 0; margin-bottom: 15px;">Uw inloggegevens</h2>
-            <p style="margin: 8px 0;"><strong>Email:</strong> ${email}</p>
-            <p style="margin: 8px 0; color: #6c757d;">Uw wachtwoord is niet gewijzigd. Als u uw wachtwoord bent vergeten, klik dan op de knop hieronder.</p>
-          </div>
-          
-          <div style="text-align: center; margin-bottom: 15px;">
-            <a href="${driverAppUrl}" 
-               style="display: inline-block; background-color: #0ea5e9; color: white; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 16px;">
-              Naar de Driver App
-            </a>
-          </div>
-          
-          <div style="text-align: center; margin-bottom: 25px;">
-            <a href="${resetPasswordUrl}" 
-               style="display: inline-block; background-color: transparent; color: #0ea5e9; text-decoration: underline; padding: 10px 20px; font-size: 14px;">
-              Wachtwoord vergeten? Klik hier om te resetten
-            </a>
-          </div>
-          
-          <h3 style="color: #1a1a2e; font-size: 16px; margin-bottom: 15px;">Hoe werkt de Driver App?</h3>
-          <ol style="padding-left: 20px; margin-bottom: 25px;">
-            <li style="margin-bottom: 8px;">Log in met uw email en wachtwoord</li>
-            <li style="margin-bottom: 8px;">Selecteer uw voertuig voor vandaag</li>
-            <li style="margin-bottom: 8px;">Start een rit wanneer u begint</li>
-            <li style="margin-bottom: 8px;">Stop de rit wanneer u klaar bent</li>
-            <li style="margin-bottom: 8px;">De rit wordt automatisch doorgestuurd naar Chiron</li>
-          </ol>
-          
-          <hr style="border: none; border-top: 1px solid #e9ecef; margin: 30px 0;">
-          
-          <p style="font-size: 13px; color: #6c757d; text-align: center;">
-            Als u vragen heeft, neem dan contact op met uw werkgever of stuur een email naar 
-            <a href="mailto:support@apextracker.be" style="color: #0ea5e9;">support@apextracker.be</a>.
-          </p>
-          
-          <p style="font-size: 12px; color: #adb5bd; text-align: center; margin-top: 20px;">
-            © ${new Date().getFullYear()} APEX Tracker - Ritregistratie voor Vlaamse taxi-exploitanten
-          </p>
-        </body>
-        </html>
-      `,
-    });
-
-    console.log("[RESEND-DRIVER-CREDENTIALS] Email sent successfully:", emailResponse);
-
-    return new Response(JSON.stringify({ success: true, data: emailResponse }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        ...corsHeaders,
-      },
-    });
-  } catch (error: any) {
-    console.error("[RESEND-DRIVER-CREDENTIALS] Error sending email:", error);
-    return new Response(
-      JSON.stringify({ success: false, error: error.message }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return json(200, { success: true });
+  } catch {
+    console.error("[RESEND-DRIVER-CREDENTIALS] unexpected error");
+    return json(500, { success: false, error: "Interne fout" });
   }
-};
-
-serve(handler);
+});
