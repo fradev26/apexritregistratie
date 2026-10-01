@@ -21,8 +21,6 @@ project_id = "sbehsnndszeamowstrya"
     verify_jwt = false
   [functions.encrypt-credentials]
     verify_jwt = false
-  [functions.generate-sample-rides]
-    verify_jwt = false
   [functions.get-public-stats]
     verify_jwt = false
   [functions.get-subscription-stats]
