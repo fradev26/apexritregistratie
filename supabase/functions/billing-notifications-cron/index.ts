@@ -1,3 +1,4 @@
+import { requireCronSecret } from '../_shared/auth.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 
@@ -18,6 +19,9 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   )
+
+  const denied = await requireCronSecret(req, supabase as any, corsHeaders)
+  if (denied) return denied
 
   const results = { trialEnded: 0, invoiceReminders: 0, errors: [] as string[] }
 

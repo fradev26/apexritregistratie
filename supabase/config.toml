@@ -43,13 +43,9 @@ project_id = "sbehsnndszeamowstrya"
     verify_jwt = false
   [functions.seed-dev-data]
     verify_jwt = false
-  [functions.send-document-review-email]
-    verify_jwt = false
   [functions.send-driver-credentials-email]
     verify_jwt = false
   [functions.send-manager-credentials-email]
-    verify_jwt = false
-  [functions.simulate-demo-rides]
     verify_jwt = false
   [functions.send-onboarding-reminders]
     verify_jwt = false
@@ -62,12 +58,6 @@ project_id = "sbehsnndszeamowstrya"
   [functions.handle-email-suppression]
     verify_jwt = false
   [functions.stripe-webhook]
-    verify_jwt = false
-  [functions.stripe-sync-subscriptions]
-    verify_jwt = false
-  [functions.stripe-env-check]
-    verify_jwt = false
-  [functions.stripe-admin-tools]
     verify_jwt = false
   [functions.update-driver-password]
     verify_jwt = false

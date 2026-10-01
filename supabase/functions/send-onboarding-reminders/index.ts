@@ -1,3 +1,4 @@
+import { requireCronSecret } from '../_shared/auth.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 // Unified customer reminder cron.
@@ -36,6 +37,11 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
 
+  {
+    const gate = createClient(supabaseUrl!, supabaseServiceKey!)
+    const denied = await requireCronSecret(req, gate as any, corsHeaders)
+    if (denied) return denied
+  }
   if (!supabaseUrl || !supabaseServiceKey) {
     console.error('Missing required environment variables')
     return new Response(
