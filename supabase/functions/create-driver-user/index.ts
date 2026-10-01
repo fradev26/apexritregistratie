@@ -7,7 +7,11 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const APP_URL = 'https://apextracker.be';
+
 // ============= INPUT VALIDATION SCHEMA =============
+// K2: geen wachtwoorden meer — nieuwe chauffeurs krijgen een uitnodigingslink
+// (wachtwoord instellen) per mail naar hun eigen adres.
 
 const createDriverUserSchema = z.object({
   driverId: z.string()
@@ -16,12 +20,6 @@ const createDriverUserSchema = z.object({
     .email("Invalid email address format")
     .max(255, "Email must be 255 characters or less")
     .transform(val => val.toLowerCase().trim()),
-  password: z.string()
-    .min(8, "Password must be at least 8 characters")
-    .max(72, "Password must be 72 characters or less") // bcrypt limit
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/[0-9]/, "Password must contain at least one number"),
 });
 
 // ============= END VALIDATION SCHEMA =============
@@ -57,32 +55,31 @@ serve(async (req) => {
     // Verify the JWT and get user claims
     const token = authHeader.replace('Bearer ', '');
     const { data: { user: callingUser }, error: authError } = await supabaseAdmin.auth.getUser(token);
-    
+
     if (authError || !callingUser) {
-      console.error('Auth error:', authError);
+      console.error('Auth error');
       return new Response(
         JSON.stringify({ error: 'Invalid token' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Check if user is a company_manager or platform_admin
-    const { data: userRole, error: roleError } = await supabaseAdmin
+    // Check if user is a company_manager or platform_admin (alle rolrijen, niet .single())
+    const { data: roleRows, error: roleError } = await supabaseAdmin
       .from('user_roles')
       .select('role, company_id')
-      .eq('user_id', callingUser.id)
-      .single();
+      .eq('user_id', callingUser.id);
 
-    if (roleError || !userRole) {
-      console.error('Role check failed:', roleError);
+    if (roleError || !roleRows || roleRows.length === 0) {
+      console.error('Role check failed');
       return new Response(
         JSON.stringify({ error: 'Access denied. No role found.' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    const isManager = userRole.role === 'company_manager';
-    const isAdmin = userRole.role === 'platform_admin';
+    const isManager = roleRows.some((r) => r.role === 'company_manager');
+    const isAdmin = roleRows.some((r) => r.role === 'platform_admin');
 
     if (!isManager && !isAdmin) {
       return new Response(
@@ -96,15 +93,14 @@ serve(async (req) => {
 
     // Validate input using Zod schema
     const validationResult = createDriverUserSchema.safeParse(rawBody);
-    
+
     if (!validationResult.success) {
       const errors = validationResult.error.errors.map(e => ({
         field: e.path.join('.'),
         message: e.message
       }));
-      console.error('Validation errors:', errors);
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Validation failed',
           details: errors
         }),
@@ -112,7 +108,7 @@ serve(async (req) => {
       );
     }
 
-    const { driverId, email, password } = validationResult.data;
+    const { driverId, email } = validationResult.data;
 
     // Verify the driver exists and doesn't have a user_id
     const { data: driver, error: driverError } = await supabaseAdmin
@@ -130,7 +126,7 @@ serve(async (req) => {
 
     // ============= COMPANY AUTHORIZATION CHECK =============
     // Managers can only create credentials for drivers in their company
-    if (isManager && driver.company_id !== userRole.company_id) {
+    if (isManager && driver.company_id !== roleRows.find((r) => r.role === 'company_manager')?.company_id) {
       return new Response(
         JSON.stringify({ error: 'Access denied. Driver does not belong to your company.' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -145,147 +141,124 @@ serve(async (req) => {
       );
     }
 
-    // Check if email already exists in auth.users
-    const { data: existingUsers, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+    // Bestaande gebruiker opzoeken op e-mail via RPC (geen listUsers — > 50 gebruikers)
+    const { data: existingResult } = await supabaseAdmin.rpc('admin_find_user_by_email', { _email: email });
+    const existingUser = Array.isArray(existingResult) ? existingResult[0] : existingResult;
 
-    if (!listError && existingUsers) {
-      const existingUser = existingUsers.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
+    if (existingUser?.id) {
+      // Bestaande rollen van dit account
+      const { data: existingRoles } = await supabaseAdmin
+        .from('user_roles')
+        .select('role, company_id')
+        .eq('user_id', existingUser.id);
 
-      if (existingUser) {
-        // Email exists - check if this user is already linked to another driver
-        const { data: linkedDriver } = await supabaseAdmin
-          .from('drivers')
-          .select('id, name')
-          .eq('user_id', existingUser.id)
-          .maybeSingle();
-
-        if (linkedDriver) {
-          return new Response(
-            JSON.stringify({
-              error: 'email_linked_to_other_driver',
-              code: 'email_linked',
-              details: `This email is already linked to driver: ${linkedDriver.name}`
-            }),
-            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-
-        // Check if existing user is a manager — if so, cross-company guard
-        const { data: existingRoles } = await supabaseAdmin
-          .from('user_roles')
-          .select('role, company_id')
-          .eq('user_id', existingUser.id);
-
-        const managerRole = existingRoles?.find(r => r.role === 'company_manager');
-        const isManagerOfOtherCompany = managerRole && managerRole.company_id !== driver.company_id;
-
-        if (isManagerOfOtherCompany) {
-          return new Response(
-            JSON.stringify({
-              error: 'email_belongs_to_other_company_manager',
-              code: 'cross_company_conflict',
-              details: 'Dit e-mailadres is reeds gekoppeld aan een manager van een ander bedrijf. Gebruik een ander e-mailadres.'
-            }),
-            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-
-        const isExistingManager = !!managerRole;
-        console.log('Existing auth user found, linking to driver:', existingUser.id, 'isManager:', isExistingManager);
-
-        // IMPORTANT: when the existing account is a manager (same company), we MUST NOT
-        // overwrite their password. Their existing password remains valid for both roles.
-        if (!isExistingManager) {
-          const { error: updatePwError } = await supabaseAdmin.auth.admin.updateUserById(
-            existingUser.id,
-            { password }
-          );
-          if (updatePwError) {
-            console.error('Password update error:', updatePwError);
-            return new Response(
-              JSON.stringify({ error: 'Failed to update password for existing user', code: 'password_update_failed' }),
-              { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-            );
-          }
-        }
-
-        // Link driver to existing user
-        const { error: linkError } = await supabaseAdmin
-          .from('drivers')
-          .update({ user_id: existingUser.id })
-          .eq('id', driverId);
-
-        if (linkError) {
-          console.error('Link error:', linkError);
-          return new Response(
-            JSON.stringify({ error: 'Failed to link existing user to driver' }),
-            { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-
-        // Add driver role if not present
-        const hasDriverRole = existingRoles?.some(r => r.role === 'driver');
-        if (!hasDriverRole) {
-          await supabaseAdmin
-            .from('user_roles')
-            .insert({
-              user_id: existingUser.id,
-              role: 'driver',
-              company_id: driver.company_id,
-            });
-        }
-
+      // K2: nooit koppelen aan een platform_admin- of sales-account
+      if (existingRoles?.some((r) => r.role === 'platform_admin' || r.role === 'sales')) {
         return new Response(
           JSON.stringify({
-            success: true,
-            userId: existingUser.id,
-            linked: true,
-            passwordKept: isExistingManager,
-            addedRoleToManager: isExistingManager,
+            error: 'Dit e-mailadres behoort tot een intern account en kan niet als chauffeur gekoppeld worden.',
+            code: 'email_reserved',
           }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+
+      // Email exists - check if this user is already linked to another driver
+      const { data: linkedDriver } = await supabaseAdmin
+        .from('drivers')
+        .select('id, name')
+        .eq('user_id', existingUser.id)
+        .maybeSingle();
+
+      if (linkedDriver) {
+        return new Response(
+          JSON.stringify({
+            error: 'email_linked_to_other_driver',
+            code: 'email_linked',
+            details: `This email is already linked to driver: ${linkedDriver.name}`
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Check if existing user is a manager — cross-company guard
+      const managerRole = existingRoles?.find((r) => r.role === 'company_manager');
+      const isManagerOfOtherCompany = managerRole && managerRole.company_id !== driver.company_id;
+
+      if (isManagerOfOtherCompany) {
+        return new Response(
+          JSON.stringify({
+            error: 'email_belongs_to_other_company_manager',
+            code: 'cross_company_conflict',
+            details: 'Dit e-mailadres is reeds gekoppeld aan een manager van een ander bedrijf. Gebruik een ander e-mailadres.'
+          }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // K2: NOOIT het wachtwoord van een bestaand account overschrijven.
+      // Bestaand account wordt gekoppeld zonder wachtwoordwijziging.
+      const isExistingManager = !!managerRole;
+
+      // Link driver to existing user
+      const { error: linkError } = await supabaseAdmin
+        .from('drivers')
+        .update({ user_id: existingUser.id })
+        .eq('id', driverId);
+
+      if (linkError) {
+        console.error('Link error');
+        return new Response(
+          JSON.stringify({ error: 'Failed to link existing user to driver' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Add driver role if not present
+      const hasDriverRole = existingRoles?.some((r) => r.role === 'driver');
+      if (!hasDriverRole) {
+        await supabaseAdmin
+          .from('user_roles')
+          .insert({
+            user_id: existingUser.id,
+            role: 'driver',
+            company_id: driver.company_id,
+          });
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          userId: existingUser.id,
+          linked: true,
+          passwordKept: true,
+          addedRoleToManager: isExistingManager,
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-
-    // Create new auth user
-    const { data: authData, error: createAuthError } = await supabaseAdmin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
+    // Nieuwe gebruiker: uitnodiging per mail naar het eigen adres
+    // (geen email_confirm: true, geen wachtwoord in mails of responses).
+    const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+      redirectTo: `${APP_URL}/driver`,
     });
 
-    if (createAuthError) {
-      console.error('Auth error:', createAuthError);
-      
-      // Handle specific error codes with user-friendly messages
-      let errorMessage = createAuthError.message;
+    if (inviteError || !invited?.user) {
+      console.error('Invite error');
+      let errorMessage = inviteError?.message ?? 'Invite failed';
       let errorCode = 'unknown';
-      
-      if ((createAuthError as any).code === 'email_exists' || createAuthError.message.includes('already been registered')) {
+      if (inviteError && (inviteError.message.includes('already been registered') || (inviteError as any).code === 'email_exists')) {
         errorMessage = 'email_already_exists';
         errorCode = 'email_exists';
-      } else if (
-        createAuthError.message.includes('pwned') || 
-        createAuthError.message.includes('leaked') ||
-        createAuthError.message.includes('data breach') ||
-        (createAuthError as any).code === 'weak_password'
-      ) {
-        errorMessage = 'password_compromised';
-        errorCode = 'pwned';
-      } else if (createAuthError.message.includes('weak') || (createAuthError as any).code === 'weak_password') {
-        errorMessage = 'password_weak';
-        errorCode = 'weak';
       }
-      
       return new Response(
         JSON.stringify({ error: errorMessage, code: errorCode }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    const userId = authData.user.id;
+    const userId = invited.user.id;
 
     // Update driver with user_id
     const { error: updateError } = await supabaseAdmin
@@ -294,7 +267,7 @@ serve(async (req) => {
       .eq('id', driverId);
 
     if (updateError) {
-      console.error('Update error:', updateError);
+      console.error('Update error');
       // Try to clean up the created user
       await supabaseAdmin.auth.admin.deleteUser(userId);
       return new Response(
@@ -313,16 +286,16 @@ serve(async (req) => {
       });
 
     if (insertRoleError) {
-      console.error('Role insert error:', insertRoleError);
+      console.error('Role insert error');
       // Non-critical, continue anyway
     }
 
     return new Response(
-      JSON.stringify({ success: true, userId }),
+      JSON.stringify({ success: true, userId, invited: true }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
-    console.error('Unexpected error:', error);
+    console.error('Unexpected error');
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
