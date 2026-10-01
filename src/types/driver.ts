@@ -25,55 +25,40 @@ export interface ActiveTrip {
   rideId?: string;
 }
 
-export interface PendingTrip {
+/** Ritactie die via start_ride / complete_ride (outbox) loopt. ts = gebeurtenistijdstip. */
+export type RideActionInput =
+  | { kind: 'start'; rideId: string; ts: string; lat: number; lng: number }
+  | {
+      kind: 'complete'; rideId: string; ts: string; lat: number; lng: number;
+      afstandKm: number; prijsEur: number; betaalwijze: string;
+      contractnummer?: string | null; contractant?: string | null;
+    };
+
+/** Offline wachtrij-item: enkel ritacties, gesynchroniseerd op tijdstip. */
+export interface PendingRideAction {
   id: string;
-  type: 'vertrek' | 'aankomst';
-  payload: ChironTaxiritRequest;
+  action: RideActionInput;
   timestamp: string;
   retryCount: number;
 }
 
-export interface ChironTaxiritRequest {
-  status: 'vertrek' | 'aankomst';
-  ritnummer: string;
-  vertrektijdstip?: string;
-  aankomsttijdstip?: string;
-  vertrekpuntLengtegraad?: number;
-  vertrekpuntBreedtegraad?: number;
-  aankomstpuntLengtegraad?: number;
-  aankomstpuntBreedtegraad?: number;
-  /** rides.id — server haalt nummerplaat, pasnummer, KBO en naam zelf op. */
-  rideId?: string;
-  /** @deprecated genegeerd door de server (server-side opgehaald). */
-  nummerplaatVoertuig?: string;
-  /** @deprecated genegeerd door de server. */
-  bestuurderspasnummer?: string;
-  /** @deprecated genegeerd door de server. */
-  kboNummerExploitant?: string;
-  betaalwijze?: string;
-  // Required for chiron-proxy to find company-specific API credentials
-  companyId?: string;
-  // Optional completion fields (used at aankomst, also for offline-sync where DB row may not exist)
-  afstandKm?: number;
-  kostprijsEur?: number;
-  contractnummer?: string;
-  contractant?: string;
-  subregistratie?: string;
-}
+/** @deprecated alias */
+export type PendingTrip = PendingRideAction;
 
 export interface ChironResponse {
   success: boolean;
-  /** Toestand volgens de officiële foutenlijst (of failed_* bij HTTP-/configuratiefout). */
-  state?: 'sent' | 'sent_with_warnings' | 'needs_correction' | 'rejected' | 'sequence_error'
-    | 'failed_config' | 'failed_transient' | 'failed_bug';
+  /** Toestand van het outbox-bericht. */
+  state?: 'pending' | 'sending' | 'sent' | 'sent_with_warnings' | 'needs_correction' | 'rejected'
+    | 'failed_config' | 'expired' | 'sequence_error';
   code?: string;
   error?: string;
-  /** Melding bij sent_with_warnings (rit geldt als verzonden). */
   warning?: string;
-  /** True bij rejected / needs_correction: zelfde bericht opnieuw sturen heeft geen zin. */
+  /** Rit lokaal geregistreerd; verzending loopt via de wachtrij. */
+  queued?: boolean;
+  offline?: boolean;
+  /** Rit-actie geweigerd door de server (gate/validatie) — rit niet gewijzigd. */
+  blocked?: boolean;
   permanent?: boolean;
-  /** True bij tijdelijke fout: later opnieuw proberen. */
   retryable?: boolean;
   errorCodes?: string[];
-  data?: unknown;
 }

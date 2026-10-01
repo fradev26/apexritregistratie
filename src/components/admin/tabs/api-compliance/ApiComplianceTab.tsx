@@ -7,6 +7,7 @@ import { ErrorLogTable } from './ErrorLogTable';
 import { TestRidesTable } from './TestRidesTable';
 import { CompanyApiDrawer } from './CompanyApiDrawer';
 import { useAdminApiOverview, type AdminApiOverviewRow } from '@/hooks/useAdminApiOverview';
+import { ChironOutboxAttention } from '@/components/shared/ChironOutboxAttention';
 
 export function ApiComplianceTab() {
   const { data } = useAdminApiOverview();
@@ -40,6 +41,9 @@ export function ApiComplianceTab() {
           trend={stats.companiesWithErrors > 0 ? 'down' : 'neutral'}
         />
       </div>
+
+      <ChironOutboxAttention />
+
 
       <Tabs defaultValue="companies">
         <TabsList>

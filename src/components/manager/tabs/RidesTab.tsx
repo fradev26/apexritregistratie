@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, AlertTriangle, FileText, FileSpreadsheet } from 'lucide-react';
 import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
 import { downloadVervoersbewijs, downloadRittenstaat } from '@/lib/rideDocuments';
+import { ChironOutboxAttention } from '@/components/shared/ChironOutboxAttention';
 
 interface RidesTabProps {
   companyId: string;
@@ -488,6 +489,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
   return (
     <div className="space-y-6">
+      {!isDevMode && <ChironOutboxAttention companyId={companyId} />}
       {/* Stuck rides warning */}
       {stuckRides.length > 0 && (
         <Card className="border-orange-500/30 bg-orange-500/5">
