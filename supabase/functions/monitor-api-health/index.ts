@@ -4,6 +4,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2.57.2'
 import { requireCronSecret } from '../_shared/auth.ts'
+import { planChironNotifications, type NotifyCandidate } from '../_shared/chiron-notify.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -118,8 +119,11 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Fase 5.1 — gebundelde Chiron-meldingen (max. 1 per bedrijf per kwartier).
+    const notify = await sendChironNotifications(supabase)
+
     return new Response(
-      JSON.stringify({ ok: true, scanned: rows.length, processed: results.length, results }),
+      JSON.stringify({ ok: true, scanned: rows.length, processed: results.length, results, notify }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 },
     )
   } catch (e) {
@@ -130,3 +134,41 @@ Deno.serve(async (req) => {
     )
   }
 })
+
+function fmtDeadline(iso: string | null): string | null {
+  if (!iso) return null
+  try { return new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Brussels' }) } catch { return iso }
+}
+
+// deno-lint-ignore no-explicit-any
+async function sendChironNotifications(supabase: any) {
+  const { data, error } = await supabase.rpc('get_chiron_notification_candidates')
+  if (error) return { error: error.message }
+  const plan = planChironNotifications((data ?? []) as NotifyCandidate[], new Date())
+  const sent: Array<{ company_id: string; items: number; ok: boolean; error?: string }> = []
+  for (const mail of plan.mails) {
+    try {
+      for (const r of mail.recipients) {
+        const { error: e } = await supabase.functions.invoke('send-transactional-email', {
+          body: {
+            templateName: 'chiron-outbox-alert',
+            recipientEmail: r.email,
+            idempotencyKey: r.idempotencyKey,
+            templateData: {
+              companyName: mail.companyName,
+              isAdminCopy: r.isAdmin,
+              items: mail.items.map((i) => ({ ...i, deadline: fmtDeadline(i.deadline) })),
+            },
+          },
+        })
+        if (e) throw e
+      }
+      const { error: insErr } = await supabase.from('chiron_notifications').upsert(mail.records, { onConflict: 'kind,item_key', ignoreDuplicates: true })
+      if (insErr) throw insErr
+      sent.push({ company_id: mail.companyId, items: mail.items.length, ok: true })
+    } catch (e) {
+      sent.push({ company_id: mail.companyId, items: mail.items.length, ok: false, error: e instanceof Error ? e.message : String(e) })
+    }
+  }
+  return { mails: sent, skipped: plan.skipped }
+}

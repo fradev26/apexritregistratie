@@ -19,6 +19,7 @@ import { template as trialStarted } from './trial-started.tsx'
 import { template as trialEndingSoon } from './trial-ending-soon.tsx'
 import { template as invoicePaid } from './invoice-paid.tsx'
 import { template as invoicePaymentFailed } from './invoice-payment-failed.tsx'
+import { template as chironOutboxAlert } from './chiron-outbox-alert.tsx'
 
 // Sprint 3.6 — `billing-trial-ended` template verwijderd (7-dagen-trial concept geschrapt).
 // Sprint 3.6 fase 4 — `activation-receipt` + `api-broken-alert` toegevoegd.
@@ -35,4 +36,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'trial-ending-soon': trialEndingSoon,
   'invoice-paid': invoicePaid,
   'invoice-payment-failed': invoicePaymentFailed,
+  'chiron-outbox-alert': chironOutboxAlert,
 }
