@@ -76,7 +76,7 @@ Deno.test("§B snapshot — aankomst met contract (exact voorbeeld handleiding)"
     '"aankomstpunt":{"lengtegraad":3.71062,"breedtegraad":50.99981},"afstand":{"waarde":21.130},' +
     '"kostprijs":{"waarde":0.00}},"broncreatiedatum":"2020-05-03T12:18:00Z"}';
   assertEquals(serializeChironPayload(p), expected);
-  assertEquals(codes(p, { now: new Date("2020-05-03T12:20:00Z") }), []);
+  assertEquals(codes(p, { now: new Date("2020-05-03T12:20:00Z"), contractConfirmed: true, contractStart: "2020-01-01", contractEnd: "2020-12-31" } as any), []);
 });
 
 Deno.test("§B snapshot — subregistratie onder aanbieder, geen contract, wel prijs", () => {
@@ -208,7 +208,7 @@ Deno.test("Subregistratie zonder prijs bij vertrek geweigerd", () => {
 Deno.test("Inhoudelijk CH1401 — vertrek vóór startdatum contract", () => {
   const p = buildAankomstPayload(aankomstInput({ kostprijsEur: 0, contractnummer: "C1", contractant: "X" }));
   assert(codes(p, { contractStart: minutesAgo(10) }).includes("CH1401"));
-  assertEquals(codes(p, { contractStart: daysAgo(30) }), []);
+  assertEquals(codes(p, { contractStart: daysAgo(30), contractEnd: new Date(Date.now() + 86400000), contractConfirmed: true } as any), []);
 });
 Deno.test("Inhoudelijk CH1407 — vertrek na einddatum contract", () => {
   const p = buildAankomstPayload(aankomstInput({ kostprijsEur: 0, contractnummer: "C1", contractant: "X" }));
