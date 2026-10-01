@@ -1,0 +1,765 @@
+// Juridische documenten — NL/EN/FR.
+// LET OP: dit zijn ontwerpteksten die nog juridisch nagekeken moeten worden.
+// Bewaartermijnen waar juridisch advies nodig is, staan expliciet als zodanig gemarkeerd.
+
+export type LegalLang = 'nl' | 'en' | 'fr';
+
+export interface LegalTable {
+  kind: 'table';
+  head: string[];
+  rows: string[][];
+}
+
+export interface LegalList {
+  kind: 'list';
+  items: string[];
+}
+
+export interface LegalParagraph {
+  kind: 'p';
+  text: string;
+}
+
+export type LegalBlock = LegalParagraph | LegalList | LegalTable;
+
+export interface LegalSection {
+  h: string;
+  blocks: LegalBlock[];
+}
+
+export interface LegalDoc {
+  title: string;
+  sections: LegalSection[];
+}
+
+export const LEGAL_VERSION_DATE = '1 oktober 2026';
+
+export const LEGAL_DRAFT_LABEL: Record<LegalLang, string> = {
+  nl: 'Ontwerp — deze teksten moeten nog juridisch nagekeken worden voordat ze bindend gebruikt worden.',
+  en: 'Draft — these texts must still be legally reviewed before being used as binding.',
+  fr: 'Projet — ces textes doivent encore être vérifiés juridiquement avant toute utilisation contraignante.',
+};
+
+const CONTROLLER: Record<LegalLang, string[]> = {
+  nl: ['Frades BV (APEX Tracker)', 'Gent, België', 'KBO-nummer: wordt aangevuld door Frades BV', 'E-mail: privacy@apextracker.be'],
+  en: ['Frades BV (APEX Tracker)', 'Ghent, Belgium', 'KBO number: to be completed by Frades BV', 'Email: privacy@apextracker.be'],
+  fr: ['Frades BV (APEX Tracker)', 'Gand, Belgique', 'Numéro KBO : à compléter par Frades BV', 'E-mail : privacy@apextracker.be'],
+};
+
+const RETENTION_PENDING: Record<LegalLang, string> = {
+  nl: 'Nog te bepalen na juridisch advies.',
+  en: 'To be determined after legal advice.',
+  fr: 'À déterminer après avis juridique.',
+};
+
+const SUBPROCESSORS_HEAD: Record<LegalLang, string[]> = {
+  nl: ['Subverwerker', 'Dienst', 'Regio'],
+  en: ['Sub-processor', 'Service', 'Region'],
+  fr: ['Sous-traitant', 'Service', 'Région'],
+};
+
+const SUBPROCESSORS: string[][] = [
+  ['Lovable Cloud (Supabase)', 'Hosting, database, authentication', 'EU'],
+  ['Resend', 'Transactionele e-mails', 'EU'],
+  ['Stripe Payments Europe', 'Betalingsverwerking', 'EU (Ierland)'],
+  ['Billit', 'E-facturatie / Peppol', 'EU (België)'],
+  ['Mapbox', 'Adreszoeking en routeberekening', 'VS — passende waarborgen'],
+  ['Lovable AI Gateway', 'Ondersteuningsassistent', 'EU'],
+  ['Chiron (Vlaamse Overheid)', 'Wettelijke ritregistratie', 'België'],
+];
+
+const GPS_NOTE: Record<LegalLang, string> = {
+  nl: 'Tijdens een actieve rit wordt de positie van de chauffeur continu (elke paar seconden) via GPS vastgelegd. Deze registratie is nodig voor de wettelijk verplichte ritregistratie en stopt zodra de rit wordt afgerond. De app registreert geen locatie buiten actieve ritten.',
+  en: 'During an active trip, the driver\u2019s position is recorded continuously (every few seconds) via GPS. This recording is required for the mandatory trip registration and stops as soon as the trip is completed. The app does not record location outside active trips.',
+  fr: 'Pendant une course active, la position du chauffeur est enregistrée en continu (toutes les quelques secondes) par GPS. Cet enregistrement est nécessaire à l\u2019inscription légale des courses et s\u2019arrête dès que la course est terminée. L\u2019application n\u2019enregistre pas la localisation en dehors des courses actives.',
+};
+
+const DATA_CATEGORIES: string[][] = [
+  ['Bedrijfsgegevens', 'Naam, adres, KBO- en BTW-nummer, contactgegevens', 'Identificatie van de klant, contract, facturatie', 'Uitvoering overeenkomst'],
+  ['Accountgegevens', 'Naam, e-mailadres, rol', 'Toegang tot het platform', 'Uitvoering overeenkomst'],
+  ['Chauffeursgegevens', 'Naam, contactgegevens, bestuurderspasnummer, documenten (rijbewijs, identiteitsbewijs, bestuurderspas)', 'Beheer personeel en wettelijke registratie', 'Wettelijke verplichting / uitvoering overeenkomst'],
+  ['Voertuiggegevens', 'Nummerplaat, merk, model, voertuigdocumenten', 'Vlootbeheer en wettelijke registratie', 'Wettelijke verplichting'],
+  ['Ritgegevens', 'Ritnummer, tijdstippen, adressen, GPS-coördinaten, afstand, prijs, betaalwijze', 'Wettelijk verplichte ritregistratie (Chiron)', 'Wettelijke verplichting'],
+  ['Facturatiegegevens', 'Facturen, betaalstatus, SEPA-machtiging', 'Facturatie', 'Uitvoering overeenkomst / wettelijke verplichting'],
+  ['Technische gegevens', 'IP-adres, sessie-informatie, foutlogboeken', 'Beveiliging en werking van het platform', 'Gerechtvaardigd belang'],
+  ['Ondersteuningschat', 'Berichten in de onboarding-chat', 'Ondersteuning van gebruikers', 'Gerechtvaardigd belang'],
+];
+
+const DATA_HEADS: Record<LegalLang, string[]> = {
+  nl: ['Categorie', 'Gegevens', 'Doel', 'Rechtsgrond'],
+  en: ['Category', 'Data', 'Purpose', 'Legal basis'],
+  fr: ['Catégorie', 'Données', 'Finalité', 'Base légale'],
+};
+
+const RETENTION_HEADS: Record<LegalLang, string[]> = {
+  nl: ['Gegevenstype', 'Bewaartermijn'],
+  en: ['Data type', 'Retention period'],
+  fr: ['Type de données', 'Durée de conservation'],
+};
+
+const RETENTION_ROWS: string[][] = [
+  ['Rit- en Chiron-registratiegegevens', RETENTION_PENDING.en],
+  ['Facturatiegegevens', '7 jaar (fiscale bewaarplicht)'],
+  ['Accountgegevens', RETENTION_PENDING.en],
+  ['Ondersteuningschat', RETENTION_PENDING.en],
+  ['Logbestanden', RETENTION_PENDING.en],
+];
+
+// ---------- PRIVACYBELEID ----------
+
+export const privacyDoc: Record<LegalLang, LegalDoc> = {
+  nl: {
+    title: 'Privacybeleid',
+    sections: [
+      { h: '1. Verwerkingsverantwoordelijke', blocks: [{ kind: 'list', items: CONTROLLER.nl }] },
+      {
+        h: '2. Toepassingsgebied',
+        blocks: [
+          { kind: 'p', text: 'Dit beleid geldt voor het gebruik van APEX Tracker door taxibedrijven en hun medewerkers en chauffeurs. Voor ritten- en chauffeursgegevens treedt Frades BV op als verwerker in opdracht van het taxibedrijf.' },
+        ],
+      },
+      {
+        h: '3. Welke gegevens verzamelen wij',
+        blocks: [
+          { kind: 'p', text: 'Een overzicht per categorie, met doel en rechtsgrond, staat in het verwerkingsregister in de verwerkersovereenkomst. In het kort:' },
+          {
+            kind: 'list',
+            items: [
+              'Bedrijfsgegevens (naam, KBO- en BTW-nummer, contactgegevens)',
+              'Accountgegevens (naam, e-mailadres, rol)',
+              'Chauffeursgegevens (naam, pasnummer, documenten)',
+              'Voertuiggegevens (nummerplaat, documenten)',
+              'Ritgegevens (ritnummer, tijdstippen, adressen, GPS-coördinaten, afstand, prijs)',
+              'Facturatiegegevens en technische gegevens',
+            ],
+          },
+          { kind: 'p', text: GPS_NOTE.nl },
+        ],
+      },
+      {
+        h: '4. Delen van gegevens en subverwerkers',
+        blocks: [
+          { kind: 'table', head: SUBPROCESSORS_HEAD.nl, rows: SUBPROCESSORS },
+          { kind: 'p', text: 'Wij verkopen geen gegevens en gebruiken deze niet voor ongewenste marketing. Bij doorgifte buiten de EER worden passende waarborgen getroffen (standaardcontractbepalingen).' },
+        ],
+      },
+      {
+        h: '5. Bewaartermijnen',
+        blocks: [
+          { kind: 'table', head: RETENTION_HEADS.nl, rows: RETENTION_ROWS.map(r => [r[0] === 'Rit- en Chiron-registratiegegevens' ? r[0] : r[0], r[1]]) },
+        ],
+      },
+      {
+        h: '6. Beveiliging',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Versleuteling in transit (TLS) en in rust (AES-256)',
+              'Toegangscontrole per rol en per bedrijf (scheiding van gegevens tussen bedrijven)',
+              'Automatische sessie-afsluiting',
+              'Versleutelde opslag van API-sleutels',
+              'Monitoring en logging van toegang',
+            ],
+          },
+        ],
+      },
+      {
+        h: '7. Uw rechten',
+        blocks: [
+          { kind: 'p', text: 'Inzage, rectificatie, verwijdering, beperking, overdraagbaarheid en bezwaar. Verzoeken stuurt u naar privacy@apextracker.be. Wij werken uw verzoek binnen 30 dagen af of geven aan waarom en wanneer dat niet kan. U kunt ook een klacht indienen bij de Gegevensbeschermingsautoriteit (www.gegevensbeschermingsautoriteit.be).' },
+        ],
+      },
+      {
+        h: '8. Wijzigingen',
+        blocks: [
+          { kind: 'p', text: 'Versiedatum van dit document: ' + LEGAL_VERSION_DATE + '. Materiële wijzigingen worden minimaal 30 dagen vooraf aangekondigd via e-mail of het platform.' },
+        ],
+      },
+    ],
+  },
+  en: {
+    title: 'Privacy Policy',
+    sections: [
+      { h: '1. Data controller', blocks: [{ kind: 'list', items: CONTROLLER.en }] },
+      {
+        h: '2. Scope',
+        blocks: [
+          { kind: 'p', text: 'This policy applies to the use of APEX Tracker by taxi companies and their staff and drivers. For trip and driver data, Frades BV acts as processor on behalf of the taxi company.' },
+        ],
+      },
+      {
+        h: '3. Data we collect',
+        blocks: [
+          { kind: 'p', text: 'An overview per category, with purpose and legal basis, is in the processing register in the data processing agreement. In short:' },
+          {
+            kind: 'list',
+            items: [
+              'Company data (name, KBO and VAT numbers, contact details)',
+              'Account data (name, email address, role)',
+              'Driver data (name, pass number, documents)',
+              'Vehicle data (licence plate, documents)',
+              'Trip data (trip number, times, addresses, GPS coordinates, distance, price)',
+              'Billing data and technical data',
+            ],
+          },
+          { kind: 'p', text: GPS_NOTE.en },
+        ],
+      },
+      {
+        h: '4. Data sharing and sub-processors',
+        blocks: [
+          { kind: 'table', head: SUBPROCESSORS_HEAD.en, rows: SUBPROCESSORS },
+          { kind: 'p', text: 'We do not sell data and do not use it for unwanted marketing. For transfers outside the EEA, appropriate safeguards apply (standard contractual clauses).' },
+        ],
+      },
+      {
+        h: '5. Retention periods',
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.en, rows: RETENTION_ROWS }],
+      },
+      {
+        h: '6. Security',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Encryption in transit (TLS) and at rest (AES-256)',
+              'Role-based and company-based access control (data separation between companies)',
+              'Automatic session timeout',
+              'Encrypted storage of API keys',
+              'Monitoring and access logging',
+            ],
+          },
+        ],
+      },
+      {
+        h: '7. Your rights',
+        blocks: [
+          { kind: 'p', text: 'Access, rectification, erasure, restriction, portability and objection. Send requests to privacy@apextracker.be. We handle requests within 30 days or explain why and when we cannot. You may also lodge a complaint with the Data Protection Authority (www.gegevensbeschermingsautoriteit.be).' },
+        ],
+      },
+      {
+        h: '8. Changes',
+        blocks: [
+          { kind: 'p', text: 'Version date of this document: ' + LEGAL_VERSION_DATE + '. Material changes are announced at least 30 days in advance by email or in the platform.' },
+        ],
+      },
+    ],
+  },
+  fr: {
+    title: 'Politique de confidentialité',
+    sections: [
+      { h: '1. Responsable du traitement', blocks: [{ kind: 'list', items: CONTROLLER.fr }] },
+      {
+        h: '2. Champ d\u2019application',
+        blocks: [
+          { kind: 'p', text: 'Cette politique s\u2019applique à l\u2019utilisation d\u2019APEX Tracker par les entreprises de taxi et leur personnel et chauffeurs. Pour les données de courses et de chauffeurs, Frades BV agit comme sous-traitant pour le compte de l\u2019entreprise de taxi.' },
+        ],
+      },
+      {
+        h: '3. Données collectées',
+        blocks: [
+          { kind: 'p', text: 'Un aperçu par catégorie, avec finalité et base légale, figure dans le registre des traitements de l\u2019accord de sous-traitance. En bref :' },
+          {
+            kind: 'list',
+            items: [
+              'Données de l\u2019entreprise (nom, numéros KBO et TVA, coordonnées)',
+              'Données de compte (nom, adresse e-mail, rôle)',
+              'Données des chauffeurs (nom, numéro de passe, documents)',
+              'Données des véhicules (plaque d\u2019immatriculation, documents)',
+              'Données de course (numéro, horaires, adresses, coordonnées GPS, distance, prix)',
+              'Données de facturation et données techniques',
+            ],
+          },
+          { kind: 'p', text: GPS_NOTE.fr },
+        ],
+      },
+      {
+        h: '4. Partage des données et sous-traitants',
+        blocks: [
+          { kind: 'table', head: SUBPROCESSORS_HEAD.fr, rows: SUBPROCESSORS },
+          { kind: 'p', text: 'Nous ne vendons pas de données et ne les utilisons pas pour du marketing non sollicité. Tout transfert hors de l\u2019EEE est couvert par des garanties appropriées (clauses contractuelles types).' },
+        ],
+      },
+      {
+        h: '5. Durées de conservation',
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.fr, rows: RETENTION_ROWS }],
+      },
+      {
+        h: '6. Sécurité',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Chiffrement en transit (TLS) et au repos (AES-256)',
+              'Contrôle d\u2019accès par rôle et par entreprise (séparation des données entre entreprises)',
+              'Déconnexion automatique de session',
+              'Stockage chiffré des clés API',
+              'Surveillance et journalisation des accès',
+            ],
+          },
+        ],
+      },
+      {
+        h: '7. Vos droits',
+        blocks: [
+          { kind: 'p', text: 'Accès, rectification, effacement, limitation, portabilité et opposition. Adressez vos demandes à privacy@apextracker.be. Nous y répondons dans les 30 jours ou expliquons pourquoi et quand nous ne le pouvons pas. Vous pouvez également introduire une réclamation auprès de l\u2019Autorité de protection des données (www.gegevensbeschermingsautoriteit.be).' },
+        ],
+      },
+      {
+        h: '8. Modifications',
+        blocks: [
+          { kind: 'p', text: 'Date de version de ce document : ' + LEGAL_VERSION_DATE + '. Les modifications importantes sont annoncées au moins 30 jours à l\u2019avance par e-mail ou dans la plateforme.' },
+        ],
+      },
+    ],
+  },
+};
+
+// ---------- VERWERKERSOVEREENKOMST (DPA) ----------
+
+export const dpaDoc: Record<LegalLang, LegalDoc> = {
+  nl: {
+    title: 'Verwerkersovereenkomst (DPA)',
+    sections: [
+      { h: '1. Partijen', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'verder "APEX Tracker" — en de taxibedrijf dat een abonnement afsluit, verder "de Klant" of verwerkingsverantwoordelijke.' }] },
+      {
+        h: '2. Voorwerp van de verwerking',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker verwerkt persoonsgegevens uitsluitend om de afgesproken diensten te leveren: automatische ritregistratie en synchronisatie met het Chiron-platform, beheer van voertuigen en personeel, en facturatie van het abonnement.' },
+          {
+            kind: 'list',
+            items: [
+              'Betrokkenen: chauffeurs, managers en contactpersonen van de Klant',
+              'Categorieën gegevens: zie het verwerkingsregister hieronder',
+            ],
+          },
+        ],
+      },
+      {
+        h: '3. Verplichtingen van de verwerker',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Verwerking uitsluitend op basis van gedocumenteerde instructies van de Klant',
+              'Passende technische en organisatorische beveiligingsmaatregelen',
+              'Vertrouwelijkheid van medewerkers met toegang',
+              'Geen nieuwe subverwerkers zonder voorafgaande kennisgeving; de Klant kan bezwaar maken',
+              'Bijstand bij verzoeken van betrokkenen en bij gegevensbeschermingseffectbeoordelingen',
+              'Wissen of terugbezorgen van gegevens na beëindiging, naar keuze van de Klant',
+            ],
+          },
+        ],
+      },
+      {
+        h: '4. Subverwerkers',
+        blocks: [
+          { kind: 'table', head: SUBPROCESSORS_HEAD.nl, rows: SUBPROCESSORS },
+          { kind: 'p', text: 'Wijzigingen in deze lijst worden minimaal 30 dagen vooraf aangekondigd.' },
+        ],
+      },
+      {
+        h: '5. Verwerkingsregister',
+        blocks: [
+          { kind: 'table', head: DATA_HEADS.nl, rows: DATA_CATEGORIES },
+          { kind: 'p', text: 'Doorgifte buiten de EER gebeurt alleen met passende waarborgen (standaardcontractbepalingen), zoals bij Mapbox.' },
+        ],
+      },
+      {
+        h: '6. Bewaartermijnen',
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.nl, rows: RETENTION_ROWS }],
+      },
+      {
+        h: '7. Beveiligingsmaatregelen',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Encryptie in transit (TLS) en in rust (AES-256)',
+              'Rol- en bedrijfsgerichte toegangscontrole; strikte scheiding van gegevens tussen bedrijven',
+              'Versleutelde opslag van Chiron-API-sleutels',
+              'Onveranderlijke logboeken van Chiron-verzendingen',
+              'Back-ups en herstelprocedures',
+            ],
+          },
+        ],
+      },
+      {
+        h: '8. Datalekken',
+        blocks: [
+          { kind: 'p', text: 'Bij een datalek informeert APEX Tracker de Klant zonder onredelijke vertraging na ontdekking, met de informatie die nodig is voor een melding aan de toezichthouder.' },
+        ],
+      },
+      { h: '9. Toepasselijk recht', blocks: [{ kind: 'p', text: 'Op deze overeenkomst is Belgisch recht van toepassing. Versiedatum: ' + LEGAL_VERSION_DATE + '.' }] },
+    ],
+  },
+  en: {
+    title: 'Data Processing Agreement (DPA)',
+    sections: [
+      { h: '1. Parties', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'hereinafter "APEX Tracker" — and the taxi company subscribing to the service, hereinafter "the Customer" or controller.' }] },
+      {
+        h: '2. Subject of the processing',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker processes personal data solely to deliver the agreed services: automatic trip registration and synchronisation with the Chiron platform, vehicle and staff management, and subscription billing.' },
+          {
+            kind: 'list',
+            items: [
+              'Data subjects: drivers, managers and contact persons of the Customer',
+              'Categories of data: see the processing register below',
+            ],
+          },
+        ],
+      },
+      {
+        h: '3. Processor obligations',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Processing solely on documented instructions from the Customer',
+              'Appropriate technical and organisational security measures',
+              'Confidentiality of staff with access',
+              'No new sub-processors without prior notice; the Customer may object',
+              'Assistance with data-subject requests and data protection impact assessments',
+              'Deletion or return of data after termination, at the Customer\u2019s choice',
+            ],
+          },
+        ],
+      },
+      {
+        h: '4. Sub-processors',
+        blocks: [
+          { kind: 'table', head: SUBPROCESSORS_HEAD.en, rows: SUBPROCESSORS },
+          { kind: 'p', text: 'Changes to this list are announced at least 30 days in advance.' },
+        ],
+      },
+      {
+        h: '5. Processing register',
+        blocks: [
+          { kind: 'table', head: DATA_HEADS.en, rows: DATA_CATEGORIES },
+          { kind: 'p', text: 'Transfers outside the EEA occur only with appropriate safeguards (standard contractual clauses), such as for Mapbox.' },
+        ],
+      },
+      {
+        h: '6. Retention periods',
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.en, rows: RETENTION_ROWS }],
+      },
+      {
+        h: '7. Security measures',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Encryption in transit (TLS) and at rest (AES-256)',
+              'Role- and company-scoped access control; strict separation of data between companies',
+              'Encrypted storage of Chiron API keys',
+              'Immutable logs of Chiron transmissions',
+              'Backups and recovery procedures',
+            ],
+          },
+        ],
+      },
+      {
+        h: '8. Data breaches',
+        blocks: [
+          { kind: 'p', text: 'In case of a personal data breach, APEX Tracker notifies the Customer without undue delay after discovery, with the information needed to notify the supervisory authority.' },
+        ],
+      },
+      { h: '9. Governing law', blocks: [{ kind: 'p', text: 'This agreement is governed by Belgian law. Version date: ' + LEGAL_VERSION_DATE + '.' }] },
+    ],
+  },
+  fr: {
+    title: 'Accord de sous-traitance (DPA)',
+    sections: [
+      { h: '1. Parties', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'ci-après « APEX Tracker » — et l\u2019entreprise de taxi qui souscrit au service, ci-après « le Client » ou responsable du traitement.' }] },
+      {
+        h: '2. Objet du traitement',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker ne traite les données à caractère personnel que pour fournir les services convenus : enregistrement automatique des courses et synchronisation avec la plateforme Chiron, gestion des véhicules et du personnel, et facturation de l\u2019abonnement.' },
+          {
+            kind: 'list',
+            items: [
+              'Personnes concernées : chauffeurs, gestionnaires et personnes de contact du Client',
+              'Catégories de données : voir le registre des traitements ci-dessous',
+            ],
+          },
+        ],
+      },
+      {
+        h: '3. Obligations du sous-traitant',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Traitement uniquement sur la base d\u2019instructions documentées du Client',
+              'Mesures de sécurité techniques et organisationnelles appropriées',
+              'Confidentialité du personnel ayant accès',
+              'Aucun nouveau sous-traitant sans information préalable ; le Client peut s\u2019y opposer',
+              'Assistance pour les demandes des personnes concernées et les analyses d\u2019impact',
+              'Effacement ou restitution des données après la fin du contrat, au choix du Client',
+            ],
+          },
+        ],
+      },
+      {
+        h: '4. Sous-traitants',
+        blocks: [
+          { kind: 'table', head: SUBPROCESSORS_HEAD.fr, rows: SUBPROCESSORS },
+          { kind: 'p', text: 'Les modifications de cette liste sont annoncées au moins 30 jours à l\u2019avance.' },
+        ],
+      },
+      {
+        h: '5. Registre des traitements',
+        blocks: [
+          { kind: 'table', head: DATA_HEADS.fr, rows: DATA_CATEGORIES },
+          { kind: 'p', text: 'Tout transfert hors de l\u2019EEE n\u2019a lieu qu\u2019avec des garanties appropriées (clauses contractuelles types), comme pour Mapbox.' },
+        ],
+      },
+      {
+        h: '6. Durées de conservation',
+        blocks: [{ kind: 'table', head: RETENTION_HEADS.fr, rows: RETENTION_ROWS }],
+      },
+      {
+        h: '7. Mesures de sécurité',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Chiffrement en transit (TLS) et au repos (AES-256)',
+              'Contrôle d\u2019accès par rôle et par entreprise ; séparation stricte des données entre entreprises',
+              'Stockage chiffré des clés API Chiron',
+              'Journaux immuables des envois Chiron',
+              'Sauvegardes et procédures de restauration',
+            ],
+          },
+        ],
+      },
+      {
+        h: '8. Violations de données',
+        blocks: [
+          { kind: 'p', text: 'En cas de violation de données à caractère personnel, APEX Tracker en informe le Client sans retard injustifié après sa découverte, avec les informations nécessaires à la notification à l\u2019autorité de contrôle.' },
+        ],
+      },
+      { h: '9. Droit applicable', blocks: [{ kind: 'p', text: 'Le présent accord est régi par le droit belge. Date de version : ' + LEGAL_VERSION_DATE + '.' }] },
+    ],
+  },
+};
+
+// ---------- ALGEMENE VOORWAARDEN ----------
+
+export const termsDoc: Record<LegalLang, LegalDoc> = {
+  nl: {
+    title: 'Algemene Voorwaarden',
+    sections: [
+      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + LEGAL_VERSION_DATE + '.' }] },
+      {
+        h: '2. Diensten',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker levert een softwareplatform voor ritregistratie, chiron-compliance, dispatch en documentbeheer voor taxibedrijven. De chauffeursapplicatie is beschikbaar bij alle pakketten. Ondersteuning verloopt uitsluitend via e-mail (taxi@frades.be) en de chat in het platform; er wordt geen telefonische support aangeboden.' },
+        ],
+      },
+      {
+        h: '3. Abonnement en betaling',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Het abonnement wordt per voertuig per maand aangeboden; de prijzen staan op de website en zijn exclusief btw',
+              'Bij jaarlijkse betaling geldt een korting van 10%',
+              'Een nieuwe registratie start met een proefperiode van 7 dagen',
+              'Betaling verloopt via Stripe; facturatie kan via Peppol (Billit)',
+              'Het abonnement kan maandelijks opgezegd worden en loopt door tot het einde van de lopende periode',
+            ],
+          },
+        ],
+      },
+      {
+        h: '4. Verplichtingen van de klant',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Correcte bedrijfs-, voertuig- en chauffeursgegevens aanleveren',
+              'Zelf beschikken over een geldige exploitatievergunning en Chiron-toegang',
+              'Accounts en wachtwoorden geheim houden',
+              'De applicatie niet gebruiken voor onwettige doeleinden',
+            ],
+          },
+        ],
+      },
+      {
+        h: '5. Beschikbaarheid en onderhoud',
+        blocks: [
+          { kind: 'p', text: 'Wij streven een beschikbaarheid van 99,5% na. Gepland onderhoud wordt waar mogelijk vooraf aangekondigd. Bij storingen die door derden (waaronder het Chiron-platform) veroorzaakt worden, kunnen wij geen resultaat garanderen.' },
+        ],
+      },
+      {
+        h: '6. Aansprakelijkheid',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker is niet aansprakelijk voor indirecte gevolgschade, waaronder boetes of gemiste inkomsten. De aansprakelijkheid is per gebeurtenis beperkt tot de bedragen die de Klant in de 12 maanden voorafgaand aan de schade heeft betaald, behalve bij opzet of zware fout.' },
+        ],
+      },
+      {
+        h: '7. Intellectuele rechten en gegevens',
+        blocks: [
+          { kind: 'p', text: 'De klant behoudt alle rechten op zijn eigen gegevens. APEX Tracker mag geaggregeerde, niet-identificerende statistieken gebruiken om de dienst te verbeteren.' },
+        ],
+      },
+      {
+        h: '8. Beëindiging',
+        blocks: [
+          { kind: 'p', text: 'Na beëindiging kan de Klant zijn gegevens opvragen; na 30 dagen worden accountgegevens gewist, behalve wat bewaard moet worden op grond van wettelijke verplichtingen.' },
+        ],
+      },
+      {
+        h: '9. Betwistingen',
+        blocks: [
+          { kind: 'p', text: 'Op deze voorwaarden is Belgisch recht van toepassing. Geschillen worden voorgelegd aan de bevoegde rechtbanken van het arrondissement Gent.' },
+        ],
+      },
+    ],
+  },
+  en: {
+    title: 'Terms and Conditions',
+    sections: [
+      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + LEGAL_VERSION_DATE + '.' }] },
+      {
+        h: '2. Services',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker provides a software platform for trip registration, Chiron compliance, dispatch and document management for taxi companies. The driver app is included in every plan. Support is provided exclusively by email (taxi@frades.be) and the in-platform chat; no telephone support is offered.' },
+        ],
+      },
+      {
+        h: '3. Subscription and payment',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'The subscription is priced per vehicle per month; prices are on the website and exclude VAT',
+              'An annual discount of 10% applies to yearly payment',
+              'New registrations start with a 7-day trial',
+              'Payment is processed via Stripe; invoicing can use Peppol (Billit)',
+              'The subscription can be cancelled monthly and runs until the end of the current period',
+            ],
+          },
+        ],
+      },
+      {
+        h: '4. Customer obligations',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Provide accurate company, vehicle and driver data',
+              'Hold a valid operating licence and Chiron access',
+              'Keep accounts and passwords confidential',
+              'Not use the application for unlawful purposes',
+            ],
+          },
+        ],
+      },
+      {
+        h: '5. Availability and maintenance',
+        blocks: [
+          { kind: 'p', text: 'We aim for 99.5% availability. Planned maintenance is announced in advance where possible. For outages caused by third parties (including the Chiron platform) we cannot guarantee outcomes.' },
+        ],
+      },
+      {
+        h: '6. Liability',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker is not liable for indirect consequential damage, including fines or lost revenue. Liability per event is limited to the amounts paid by the Customer in the 12 months preceding the damage, except in cases of intent or gross negligence.' },
+        ],
+      },
+      {
+        h: '7. Intellectual property and data',
+        blocks: [
+          { kind: 'p', text: 'The Customer retains all rights to its own data. APEX Tracker may use aggregated, non-identifying statistics to improve the service.' },
+        ],
+      },
+      {
+        h: '8. Termination',
+        blocks: [
+          { kind: 'p', text: 'After termination, the Customer may request its data; after 30 days account data is deleted, except what must be retained under legal obligations.' },
+        ],
+      },
+      {
+        h: '9. Disputes',
+        blocks: [
+          { kind: 'p', text: 'These terms are governed by Belgian law. Disputes are brought before the competent courts of the Ghent judicial district.' },
+        ],
+      },
+    ],
+  },
+  fr: {
+    title: 'Conditions générales',
+    sections: [
+      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + LEGAL_VERSION_DATE + '.' }] },
+      {
+        h: '2. Services',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker fournit une plateforme logicielle d\u2019enregistrement des courses, de conformité Chiron, de dispatch et de gestion documentaire pour les entreprises de taxi. L\u2019application chauffeur est incluse dans tous les forfaits. Le support se fait exclusivement par e-mail (taxi@frades.be) et via le chat de la plateforme ; aucun support téléphonique n\u2019est offert.' },
+        ],
+      },
+      {
+        h: '3. Abonnement et paiement',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'L\u2019abonnement est proposé par véhicule et par mois ; les prix figurent sur le site et s\u2019entendent hors TVA',
+              'Une remise annuelle de 10% s\u2019applique au paiement annuel',
+              'Les nouvelles inscriptions démarrent avec une période d\u2019essai de 7 jours',
+              'Le paiement passe par Stripe ; la facturation peut se faire via Peppol (Billit)',
+              'L\u2019abonnement est résiliable mensuellement et court jusqu\u2019à la fin de la période en cours',
+            ],
+          },
+        ],
+      },
+      {
+        h: '4. Obligations du client',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Fournir des données exactes sur l\u2019entreprise, les véhicules et les chauffeurs',
+              'Détenir une licence d\u2019exploitation valide et un accès Chiron',
+              'Garder les comptes et mots de passe secrets',
+              'Ne pas utiliser l\u2019application à des fins illégales',
+            ],
+          },
+        ],
+      },
+      {
+        h: '5. Disponibilité et maintenance',
+        blocks: [
+          { kind: 'p', text: 'Nous visons une disponibilité de 99,5%. La maintenance planifiée est annoncée à l\u2019avance lorsque c\u2019est possible. Pour les interruptions causées par des tiers (y compris la plateforme Chiron), nous ne pouvons garantir de résultat.' },
+        ],
+      },
+      {
+        h: '6. Responsabilité',
+        blocks: [
+          { kind: 'p', text: 'APEX Tracker n\u2019est pas responsable des dommages indirects consécutifs, y compris les amendes ou pertes de revenus. La responsabilité par événement est limitée aux montants payés par le Client au cours des 12 mois précédant le dommage, sauf intention ou faute grave.' },
+        ],
+      },
+      {
+        h: '7. Propriété intellectuelle et données',
+        blocks: [
+          { kind: 'p', text: 'Le Client conserve tous les droits sur ses propres données. APEX Tracker peut utiliser des statistiques agrégées non identifiantes pour améliorer le service.' },
+        ],
+      },
+      {
+        h: '8. Résiliation',
+        blocks: [
+          { kind: 'p', text: 'Après résiliation, le Client peut demander ses données ; après 30 jours, les données de compte sont effacées, sauf ce qui doit être conservé en vertu d\u2019obligations légales.' },
+        ],
+      },
+      {
+        h: '9. Litiges',
+        blocks: [
+          { kind: 'p', text: 'Les présentes conditions sont régies par le droit belge. Les litiges relèvent des tribunaux compétents de l\u2019arrondissement de Gand.' },
+        ],
+      },
+    ],
+  },
+};
