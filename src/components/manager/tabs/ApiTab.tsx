@@ -22,7 +22,8 @@ import {
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
 import { ApiWizardStepper, WizardStep } from './api/ApiWizardStepper';
-import { downloadVervoersbewijs, downloadRittenstaat } from '@/lib/rideDocuments';
+import { downloadVervoersbewijs, downloadRittenstaat, getDienstnummer, getMissingDocumentFields, type CompanyDocumentInfo, type RideForDocument } from '@/lib/rideDocuments';
+import { loadCompanyDocumentInfo, mapArchivedTestRides } from '@/lib/documentData';
 import { RequestApiHelpDialog } from '../dialogs/RequestApiHelpDialog';
 import { useApiSetupRequest } from '@/hooks/useApiSetupRequest';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -70,7 +71,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
-  const [companyInfo, setCompanyInfo] = useState<{ name: string; kbo_number: string; btw_number: string | null; contact_email: string; contact_phone: string | null } | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<CompanyDocumentInfo | null>(null);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
@@ -87,8 +88,8 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   });
 
   // Real ride data for documents
-  const [latestRide, setLatestRide] = useState<any>(null);
-  const [recentRides, setRecentRides] = useState<any[]>([]);
+  const [latestRide, setLatestRide] = useState<RideForDocument | null>(null);
+  const [recentRides, setRecentRides] = useState<RideForDocument[]>([]);
 
   // Determine current phase — prefer production credential if both exist
   const activeChironCreds = credentials.filter(c => c.provider === 'chiron' && c.is_active);
@@ -114,16 +115,12 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
       fetchCredentials();
       // Fetch company info for document generation
       const fetchCompany = async () => {
-        const { data } = await supabase
-          .from('companies')
-          .select('name, kbo_number, btw_number, contact_email, contact_phone')
-          .eq('id', companyId)
-          .single();
+        const data = await loadCompanyDocumentInfo(companyId);
         if (data) setCompanyInfo(data);
       };
       fetchCompany();
     } else {
-      setCompanyInfo({ name: 'Demo Taxi Co', kbo_number: '0123456789', btw_number: 'BE0123456789', contact_email: 'info@demo.taxi', contact_phone: '+32 123 456 789' });
+      setCompanyInfo({ name: 'Demo Taxi Co', kbo_number: '0123456789', btw_number: 'BE0123456789', contact_email: 'info@demo.taxi', contact_phone: '+32 123 456 789', address_line1: 'Voorbeeldstraat 1', postal_code: '1000', city: 'Brussel', exploitatievergunning_nummer: 'DEV-001', vat_rate_passenger: 6, complaint_authority: 'Demo klachtenloket', complaint_phone: '+32 2 000 00 00' });
     }
   }, [companyId, isDevMode]);
 
@@ -161,37 +158,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         return;
       }
 
-      // Look up driver name once (testfase uses a single active driver)
-      const { data: driver } = await supabase
-        .from('drivers')
-        .select('name, bestuurderspasnummer')
-        .eq('company_id', companyId)
-        .eq('status', 'active')
-        .not('bestuurderspasnummer', 'is', null)
-        .limit(1)
-        .maybeSingle();
-
-      const mapped = archive.map((row: any) => {
-        const vp = row.vertrek_payload?.rit ?? {};
-        const ap = row.aankomst_payload?.rit ?? {};
-        const plaat = vp?.voertuig?.nummerplaat ?? ap?.voertuig?.nummerplaat ?? '';
-        const pas = vp?.uitvoerder?.bestuurderspasnummer ?? ap?.uitvoerder?.bestuurderspasnummer ?? '';
-        const startLat = parseFloat(vp?.vertrekpunt?.breedtegraad ?? '') || null;
-        const startLng = parseFloat(vp?.vertrekpunt?.lengtegraad ?? '') || null;
-        const endLat = parseFloat(ap?.aankomstpunt?.breedtegraad ?? '') || null;
-        const endLng = parseFloat(ap?.aankomstpunt?.lengtegraad ?? '') || null;
-        return {
-          ritnummer: row.ritnummer,
-          start_time: row.vertrek_sent_at,
-          end_time: row.aankomst_sent_at,
-          start_lat: startLat,
-          start_lng: startLng,
-          end_lat: endLat,
-          end_lng: endLng,
-          drivers: { name: driver?.name ?? pas, bestuurderspasnummer: pas },
-          vehicles: { nummerplaat: plaat },
-        };
-      });
+      const mapped = await mapArchivedTestRides(archive as any, companyId);
 
       setLatestRide(mapped[mapped.length - 1]);
       setRecentRides(mapped);
@@ -626,22 +593,9 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 disabled={!latestRide}
                 onClick={() => {
                   if (!latestRide) return;
-                  const driverData = latestRide.drivers as any;
-                  const vehicleData = latestRide.vehicles as any;
-                  downloadVervoersbewijs(companyInfo, {
-                    ritnummer: latestRide.ritnummer,
-                    start_time: latestRide.start_time,
-                    end_time: latestRide.end_time,
-                    start_lat: latestRide.start_lat,
-                    start_lng: latestRide.start_lng,
-                    end_lat: latestRide.end_lat,
-                    end_lng: latestRide.end_lng,
-                    driver_name: driverData?.name || 'Onbekend',
-                    vehicle_nummerplaat: vehicleData?.nummerplaat || 'Onbekend',
-                    bestuurderspasnummer: driverData?.bestuurderspasnummer || 'N/A',
-                    afstand_km: latestRide.afstand_km,
-                    price_eur: latestRide.price_eur,
-                  });
+                  const missing = getMissingDocumentFields(companyInfo, 'vervoersbewijs');
+                  if (missing.length) { toast.error(missing.includes('klachteninstantie') ? 'Vul eerst de klachteninstantie in bij Bedrijf-instellingen' : `Vul eerst aan bij Bedrijf-instellingen: ${missing.join(', ')}`); return; }
+                  downloadVervoersbewijs(companyInfo, latestRide);
                   toast.success('Vervoersbewijs gedownload');
                 }}
               >
@@ -659,27 +613,10 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 disabled={recentRides.length === 0}
                 onClick={() => {
                   if (recentRides.length === 0) return;
-                  const firstRide = recentRides[0];
-                  const driverData = firstRide.drivers as any;
-                  const vehicleData = firstRide.vehicles as any;
-                  const driverName = driverData?.name || 'Onbekend';
-                  const nummerplaat = vehicleData?.nummerplaat || 'Onbekend';
-                  
-                  const mappedRides = recentRides.map((r: any) => ({
-                    ritnummer: r.ritnummer,
-                    start_time: r.start_time,
-                    end_time: r.end_time,
-                    start_lat: r.start_lat,
-                    start_lng: r.start_lng,
-                    end_lat: r.end_lat,
-                    end_lng: r.end_lng,
-                    driver_name: (r.drivers as any)?.name || driverName,
-                    vehicle_nummerplaat: (r.vehicles as any)?.nummerplaat || nummerplaat,
-                  }));
-
-                  const endDate = new Date(firstRide.end_time);
-                  const dienstnummer = `E-${endDate.getFullYear()}${String(endDate.getMonth() + 1).padStart(2, '0')}${String(endDate.getDate()).padStart(2, '0')}`;
-                  downloadRittenstaat(companyInfo, mappedRides, dienstnummer, driverName, nummerplaat);
+                  const missing = getMissingDocumentFields(companyInfo, 'rittenstaat');
+                  if (missing.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${missing.join(', ')}`); return; }
+                  const dienstnummer = getDienstnummer(recentRides[0]);
+                  downloadRittenstaat(companyInfo, recentRides, dienstnummer);
                   toast.success('Rittenstaat gedownload');
                 }}
               >

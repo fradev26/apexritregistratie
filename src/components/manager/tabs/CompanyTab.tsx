@@ -28,6 +28,9 @@ interface Company {
   contact_phone: string | null;
   status: string;
   exploitatievergunning_nummer: string | null;
+  vat_rate_passenger: number;
+  complaint_authority: string | null;
+  complaint_phone: string | null;
 }
 
 // Mock company for dev mode
@@ -40,6 +43,9 @@ const MOCK_COMPANY: Company = {
   contact_phone: '+32 123 45 67 89',
   status: 'active',
   exploitatievergunning_nummer: 'EV-2024-001234',
+  vat_rate_passenger: 6,
+  complaint_authority: 'Demo klachtenloket',
+  complaint_phone: '+32 2 000 00 00',
 };
 
 export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: CompanyTabProps) {
@@ -89,6 +95,9 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           contact_email: company.contact_email,
           contact_phone: company.contact_phone,
           exploitatievergunning_nummer: company.exploitatievergunning_nummer,
+          vat_rate_passenger: company.vat_rate_passenger,
+          complaint_authority: company.complaint_authority,
+          complaint_phone: company.complaint_phone,
         })
         .eq('id', companyId);
 
@@ -195,6 +204,18 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
                 value={company.btw_number || ''}
                 onChange={(e) => setCompany({ ...company, btw_number: e.target.value })}
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="passenger-vat">BTW-tarief personenvervoer (%)</Label>
+              <Input id="passenger-vat" type="number" min="0" max="100" step="0.01" value={company.vat_rate_passenger ?? 6} onChange={(e) => setCompany({ ...company, vat_rate_passenger: Number(e.target.value) })} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="complaint-authority">Klachteninstantie</Label>
+              <Input id="complaint-authority" value={company.complaint_authority || ''} onChange={(e) => setCompany({ ...company, complaint_authority: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="complaint-phone">Telefoon klachteninstantie</Label>
+              <Input id="complaint-phone" type="tel" value={company.complaint_phone || ''} onChange={(e) => setCompany({ ...company, complaint_phone: e.target.value })} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">{t('manager.company.contactEmail')}</Label>
