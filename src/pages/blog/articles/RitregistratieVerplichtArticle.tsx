@@ -16,8 +16,8 @@ const RitregistratieVerplichtArticle = () => {
 
   const keyTakeaways = [
     "Ritregistratie is wettelijk verplicht voor alle taxibedrijven in Vlaanderen sinds het Taxidecreet",
-    "Elke rit moet binnen 24 uur gemeld worden via het Chiron-platform van de Vlaamse overheid",
-    "Niet-registratie kan leiden tot boetes van €250-€1.000 per overtreding",
+    "Ritgegevens moeten bij reservatie, start en einde aan de gegevensbank worden bezorgd",
+    "Een inbreuk kan leiden tot de strafsancties uit het Taxidecreet",
     "Automatische software zoals APEX Tracker elimineert het risico op vergeten registraties",
   ];
 
@@ -129,23 +129,11 @@ const RitregistratieVerplichtArticle = () => {
 
       <SectionHeader icon={AlertTriangle} title="Gevolgen van Niet-Registreren" id="gevolgen-niet-registreren" />
 
-      <InfoBox type="warning" title="Sancties bij Non-Compliance">
-        <div className="space-y-2 mt-2">
-          <ul className="list-disc pl-4 space-y-1">
-            <li><strong>Administratieve boete:</strong> €250 tot €500 per niet-geregistreerde rit</li>
-            <li><strong>Herhaalde overtredingen:</strong> €500 tot €1.000 per rit</li>
-            <li><strong>Structurele non-compliance:</strong> schorsing of intrekking exploitatievergunning</li>
-            <li><strong>Onvolledige registratie:</strong> €100 tot €250 per rit met ontbrekende gegevens</li>
-          </ul>
-        </div>
+      <InfoBox type="warning" title="Sancties volgens het Taxidecreet">
+        <p>Een inbreuk op het Taxidecreet of de uitvoeringsbesluiten kan door de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden.</p>
       </InfoBox>
-
-      <p>
-        De <Link to="/chiron-boetes-taxi" className="text-primary hover:underline">boetes zijn cumulatief</Link> — 
-        elke niet-geregistreerde rit telt als een afzonderlijke overtreding. Bij 10 vergeten ritten riskeert u 
-        dus €2.500 tot €5.000 aan boetes. Lees meer in ons artikel over 
-        <Link to="/blog/chiron-boetes-vermijden" className="text-primary hover:underline mx-1">boetes vermijden</Link>.
-      </p>
+      <p>Controleurs en politie kunnen, met instemming van de overtreder, ter plaatse een geldsom innen. De gemeente kan een vergunning schorsen of intrekken als de exploitatievoorwaarden niet worden nageleefd.</p>
+      <p>Bronnen: <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1031682" target="_blank" rel="noreferrer">Taxidecreet</a> en <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1038524" target="_blank" rel="noreferrer">besluit van 9 juni 2023</a>.</p>
 
       <SectionHeader icon={CheckCircle} title="De Oplossing: Automatiseer Uw Ritregistratie" id="oplossing" />
 

@@ -16,8 +16,8 @@ const ChironWetgevingArticle = () => {
   const keyTakeaways = [
     "Chiron-registratie is wettelijk verplicht voor alle Vlaamse taxibedrijven sinds 2020",
     "Real-time registratie vereist: starttijd, locatie, eindtijd, locatie en ritprijs",
-    "Boetes tot €500 per niet-geregistreerde rit, cumulatief bij meerdere overtredingen",
-    "Automatische registratiesoftware elimineert risico's en bespaart tijd",
+    "Het Taxidecreet vermeldt een geldboete van €26 tot €10.000 en/of gevangenisstraf",
+    "Automatische registratiesoftware helpt ontbrekende registraties te beperken",
   ];
 
   return (
@@ -75,9 +75,8 @@ const ChironWetgevingArticle = () => {
         personenvervoer</strong>, goedgekeurd door het Vlaams Parlement op 29 maart 2019.
       </p>
 
-      <InfoBox type="important" title="Artikel 27 van het decreet">
-        "De exploitant registreert voor elke rit minstens de volgende gegevens elektronisch en stuurt 
-        die door naar het door de Vlaamse Regering aangewezen platform..."
+      <InfoBox type="important" title="Artikel 31 §3 van het decreet">
+        De vergunninghouder bezorgt de ritgegevens aan de gegevensbank bij de reservatie, bij de start en bij het einde van de rit.
       </InfoBox>
 
       <h3>Belangrijke Datums</h3>
@@ -136,32 +135,13 @@ const ChironWetgevingArticle = () => {
 
       <SectionHeader icon={AlertTriangle} title="Sancties bij Niet-Naleving" id="sancties" />
 
-      <InfoBox type="warning" title="Boetebedragen">
-        <ul className="list-disc pl-4 mt-2 space-y-1">
-          <li><strong>€250 - €500</strong> per niet-geregistreerde rit</li>
-          <li><strong>€100 - €250</strong> per onvolledige registratie</li>
-          <li>Cumulatieve boetes: elke ontbrekende rit telt als aparte overtreding</li>
-          <li>Verhoogde tarieven bij recidive</li>
-        </ul>
+      <InfoBox type="warning" title="Strafsanctie">
+        Een inbreuk op het Taxidecreet of de uitvoeringsbesluiten kan door de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden.
       </InfoBox>
-      
-      <p>
-        <strong>Rekenvoorbeeld:</strong> Een controle waarbij 15 ritten niet correct zijn geregistreerd 
-        kan resulteren in boetes van €3.750 tot €7.500.
-      </p>
-
-      <h3>Niet-Financiële Sancties</h3>
-      
-      <ul>
-        <li><strong>Tijdelijke schorsing</strong>: u mag tijdelijk geen ritten uitvoeren</li>
-        <li><strong>Intrekking vergunning</strong>: bij ernstige of herhaalde overtredingen</li>
-        <li><strong>Verhoogd toezicht</strong>: meer frequente controles na eerste overtreding</li>
-      </ul>
-      
-      <p>
-        Gedetailleerde informatie vindt u in ons artikel over{" "}
-        <Link to="/blog/chiron-boetes-vermijden" className="text-primary hover:underline">Chiron boetes vermijden</Link>.
-      </p>
+      <h3>Onmiddellijke inning en vergunningmaatregelen</h3>
+      <p>Controleurs en politie kunnen, met instemming van de overtreder, ter plaatse een geldsom innen. De gemeente kan de vergunning schorsen of intrekken als de exploitatievoorwaarden niet worden nageleefd of gevraagde gegevens bij een controle niet worden voorgelegd.</p>
+      <p>Inbreuken worden vastgesteld in een proces-verbaal. Een controleur kan de vergunning inhouden tot de inbreuk ophoudt.</p>
+      <p>Bronnen: <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1031682" target="_blank" rel="noreferrer">Taxidecreet</a> en <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1038524" target="_blank" rel="noreferrer">besluit van 9 juni 2023</a>.</p>
 
       <SectionHeader icon={Shield} title="Praktische Oplossing: Automatische Registratie" id="oplossing" />
       
