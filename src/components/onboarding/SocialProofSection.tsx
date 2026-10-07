@@ -16,13 +16,13 @@ const SocialProofSection = () => {
 
   const liveStats = [
     { 
-      value: stats?.total_rides ? formatNumber(stats.total_rides) : "19.500+", 
+      value: stats?.total_rides ? formatNumber(stats.total_rides) : "—", 
       label: t('socialProof.liveStats.rides'),
-      sublabel: t('socialProof.liveStats.ridesSub'),
+      sublabel: '',
       icon: MapPin
     },
     { 
-      value: stats?.active_vehicles ? `${stats.active_vehicles}+` : "20+", 
+      value: stats?.active_vehicles ? `${stats.active_vehicles}+` : "—", 
       label: t('socialProof.liveStats.vehicles'),
       sublabel: t('socialProof.liveStats.vehiclesSub'),
       icon: Car
@@ -55,9 +55,7 @@ const SocialProofSection = () => {
               <div className="text-sm text-foreground font-medium">
                 {stat.label}
               </div>
-              <div className="text-xs text-muted-foreground">
-                {stat.sublabel}
-              </div>
+              {stat.sublabel && <div className="text-xs text-muted-foreground">{stat.sublabel}</div>}
             </div>
           ))}
         </div>

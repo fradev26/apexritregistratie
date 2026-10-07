@@ -41,9 +41,9 @@ export const LEGAL_DRAFT_LABEL: Record<LegalLang, string> = {
 };
 
 const CONTROLLER: Record<LegalLang, string[]> = {
-  nl: ['Frades BV (APEX Tracker)', 'Gent, België', 'KBO-nummer: wordt aangevuld door Frades BV', 'E-mail: privacy@apextracker.be'],
-  en: ['Frades BV (APEX Tracker)', 'Ghent, Belgium', 'KBO number: to be completed by Frades BV', 'Email: privacy@apextracker.be'],
-  fr: ['Frades BV (APEX Tracker)', 'Gand, Belgique', 'Numéro KBO : à compléter par Frades BV', 'E-mail : privacy@apextracker.be'],
+  nl: ['Frades BV (APEX Tracker)', 'Gent, België', 'KBO-nummer: 1022.876.282', 'E-mail: privacy@apextracker.be'],
+  en: ['Frades BV (APEX Tracker)', 'Ghent, Belgium', 'KBO number: 1022.876.282', 'Email: privacy@apextracker.be'],
+  fr: ['Frades BV (APEX Tracker)', 'Gand, Belgique', 'Numéro KBO : 1022.876.282', 'E-mail : privacy@apextracker.be'],
 };
 
 const RETENTION_PENDING: Record<LegalLang, string> = {

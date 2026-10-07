@@ -50,7 +50,7 @@ const RittenregistratiePage = () => {
     },
     {
       question: "Is rittenregistratie verplicht in België?",
-      answer: "Ja, sinds het Decreet van 29 maart 2019 zijn alle Vlaamse taxibedrijven wettelijk verplicht om elke rit te registreren via het Chiron-systeem. Niet-naleving kan leiden tot boetes van €250-€500 per vergeten rit en zelfs schorsing van uw exploitatievergunning."
+      answer: "Ja, sinds het Decreet van 29 maart 2019 zijn alle Vlaamse taxibedrijven wettelijk verplicht om elke rit te registreren via het Chiron-systeem. Een inbreuk kan via de politierechtbank leiden tot een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden."
     },
     {
       question: "Hoe werkt automatische rittenregistratie?",
@@ -62,7 +62,7 @@ const RittenregistratiePage = () => {
     },
     {
       question: "Kan ik rittenregistratie handmatig doen?",
-      answer: "Ja, handmatige registratie via het Chiron-portaal is toegestaan. Maar dit kost 4+ uur per week, is zeer foutgevoelig (40% foutpercentage), en elke vergeten rit kan een boete opleveren. Automatische software elimineert deze risico's volledig."
+      answer: "Ja, handmatige registratie via het Chiron-portaal is toegestaan. Handmatige invoer vraagt extra opvolging en kan invoerfouten veroorzaken. Automatische software helpt ontbrekende registraties te beperken."
     },
     {
       question: "Welke gegevens worden er geregistreerd per rit?",
@@ -70,7 +70,7 @@ const RittenregistratiePage = () => {
     },
     {
       question: "Hoeveel kost rittenregistratie software?",
-      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Inclusief 7 dagen gratis proefperiode."
+      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
     }
   ];
 
@@ -126,9 +126,9 @@ const RittenregistratiePage = () => {
           </h1>
           
           <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
-            Registreer elke rit automatisch en 100% compliant met de Belgische wetgeving. 
+            Registreer ritgegevens automatisch volgens de Belgische regelgeving. 
             Uw chauffeur tikt START/STOP — APEX Tracker doet de rest. Geen handwerk, 
-            geen fouten, geen boetes.
+            minder handmatige invoer en een duidelijkere opvolging.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -145,7 +145,7 @@ const RittenregistratiePage = () => {
           <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              100% Chiron compliant
+              Chiron-registratie en opvolging
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
@@ -153,7 +153,7 @@ const RittenregistratiePage = () => {
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              0 boetes bij klanten
+              Verzendstatus inzichtelijk
             </span>
           </div>
         </div>
@@ -187,9 +187,7 @@ const RittenregistratiePage = () => {
             </ul>
             
             <p>
-              Handmatige rittenregistratie is toegestaan maar uiterst foutgevoelig. Onderzoek toont dat 40% van 
-              handmatige registraties fouten bevat. Met automatische <strong>rittenregistratie software</strong> 
-              zoals APEX Tracker elimineert u menselijke fouten volledig.
+              Handmatige rittenregistratie is toegestaan maar uiterst foutgevoelig. Handmatige registratie vraagt extra opvolging en kan invoerfouten veroorzaken. Automatische <strong>rittenregistratie software</strong> helpt die risico’s te beperken.
             </p>
           </div>
         </div>
@@ -348,7 +346,7 @@ const RittenregistratiePage = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-destructive mt-1">✗</span>
-                    <span>40% foutpercentage bij invoer</span>
+                    <span>Handmatige invoer en opvolging</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-destructive mt-1">✗</span>
@@ -360,7 +358,7 @@ const RittenregistratiePage = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-destructive mt-1">✗</span>
-                    <span>Boetes tot €500 per rit</span>
+                    <span>Wettelijk risico bij niet-naleving</span>
                   </li>
                 </ul>
               </CardContent>
@@ -381,7 +379,7 @@ const RittenregistratiePage = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">✓</span>
-                    <span>0% fouten, 100% compliant</span>
+                    <span>Automatische validatie en opvolging</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">✓</span>
@@ -393,7 +391,7 @@ const RittenregistratiePage = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">✓</span>
-                    <span>0 boetes bij onze klanten</span>
+                    <span>Verzendstatus per rit inzichtelijk</span>
                   </li>
                 </ul>
               </CardContent>
@@ -434,13 +432,13 @@ const RittenregistratiePage = () => {
             Start met Automatische Rittenregistratie
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis proberen via Stripe. Opzegbaar op elk moment. Setup in 5 minuten.
+            7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
               <Link to="/#register" className="gap-2">
-                Registreer gratis
+                Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

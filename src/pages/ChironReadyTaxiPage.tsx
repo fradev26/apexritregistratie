@@ -291,32 +291,32 @@ const ChironReadyTaxiPage = () => {
             <Card className="border-destructive/30 text-center">
               <CardContent className="pt-6">
                 <XCircle className="w-10 h-10 text-destructive mx-auto mb-4" />
-                <h3 className="font-bold text-2xl text-destructive mb-1">€250-€500</h3>
-                <p className="text-sm text-muted-foreground">per niet-geregistreerde rit</p>
+                <h3 className="font-bold text-lg text-destructive mb-1">Registratieplicht</h3>
+                <p className="text-sm text-muted-foreground">Bij reservatie, start en einde</p>
               </CardContent>
             </Card>
             
             <Card className="border-destructive/30 text-center">
               <CardContent className="pt-6">
                 <XCircle className="w-10 h-10 text-destructive mx-auto mb-4" />
-                <h3 className="font-bold text-2xl text-destructive mb-1">€2.500+</h3>
-                <p className="text-sm text-muted-foreground">bij meerdere overtredingen</p>
+                <h3 className="font-bold text-lg text-destructive mb-1">Strafsanctie</h3>
+                <p className="text-sm text-muted-foreground">€26 tot €10.000 en/of gevangenisstraf</p>
               </CardContent>
             </Card>
             
             <Card className="border-destructive/30 text-center">
               <CardContent className="pt-6">
                 <XCircle className="w-10 h-10 text-destructive mx-auto mb-4" />
-                <h3 className="font-bold text-lg text-destructive mb-1">Schorsing</h3>
-                <p className="text-sm text-muted-foreground">van uw vergunning</p>
+                <h3 className="font-bold text-lg text-destructive mb-1">Onmiddellijke inning</h3>
+                <p className="text-sm text-muted-foreground">Mogelijk met instemming ter plaatse</p>
               </CardContent>
             </Card>
             
             <Card className="border-destructive/30 text-center">
               <CardContent className="pt-6">
                 <XCircle className="w-10 h-10 text-destructive mx-auto mb-4" />
-                <h3 className="font-bold text-lg text-destructive mb-1">Intrekking</h3>
-                <p className="text-sm text-muted-foreground">bij herhaalde overtredingen</p>
+                <h3 className="font-bold text-lg text-destructive mb-1">Vergunningmaatregel</h3>
+                <p className="text-sm text-muted-foreground">Schorsing of intrekking door de gemeente</p>
               </CardContent>
             </Card>
           </div>
@@ -368,12 +368,12 @@ const ChironReadyTaxiPage = () => {
           <div ref={formRef} className="text-center">
             <Button size="lg" asChild className="gap-2">
               <Link to="/">
-                Start nu gratis
+                Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
             <p className="text-sm text-muted-foreground mt-4">
-              7 dagen gratis via Stripe • Opzegbaar op elk moment • Setup in 5 minuten
+              7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
             </p>
           </div>
         </div>

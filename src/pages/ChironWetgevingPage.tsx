@@ -44,9 +44,9 @@ const ChironWetgevingPage = () => {
   }[currentLang] || 'Chiron Wetgeving België | APEX Tracker';
 
   const metaDescription = {
-    nl: 'Alles over de Chiron ritregistratieplicht voor taxibedrijven in Vlaanderen. Wettelijke basis, boetes bij overtreding, en hoe APEX Tracker helpt bij compliance.',
-    en: 'Everything about the Chiron ride registration obligation for taxi companies in Flanders. Legal basis, fines for violations, and how APEX Tracker helps with compliance.',
-    fr: 'Tout sur l\'obligation d\'enregistrement des trajets Chiron pour les entreprises de taxi en Flandre. Base légale, amendes, et comment APEX Tracker aide à la conformité.',
+    nl: 'Alles over de Chiron-registratieplicht en de mogelijke sancties volgens de officiële Vlaamse regelgeving.',
+    en: 'Everything about the Chiron registration obligation and possible sanctions under official Flemish regulations.',
+    fr: 'Tout sur l’obligation d’enregistrement Chiron et les sanctions possibles selon la réglementation flamande officielle.',
   }[currentLang] || 'Alles over de Chiron ritregistratieplicht voor taxibedrijven in Vlaanderen.';
 
   return (
@@ -239,24 +239,10 @@ const ChironWetgevingPage = () => {
             </h2>
           </div>
           
-          <div className="p-6 bg-card rounded-xl border border-destructive/20">
-            <p className="text-muted-foreground mb-6">
-              {t('chiron.consequences.intro')}
-            </p>
-            <div className="grid md:grid-cols-3 gap-4">
-              <div className="p-4 bg-destructive/10 rounded-lg text-center">
-                <p className="text-2xl font-bold text-destructive">€250 - €500</p>
-                <p className="text-sm text-muted-foreground">{t('chiron.consequences.firstOffense')}</p>
-              </div>
-              <div className="p-4 bg-destructive/10 rounded-lg text-center">
-                <p className="text-2xl font-bold text-destructive">€500 - €2.500</p>
-                <p className="text-sm text-muted-foreground">{t('chiron.consequences.repeat')}</p>
-              </div>
-              <div className="p-4 bg-destructive/10 rounded-lg text-center">
-                <p className="text-2xl font-bold text-destructive">{t('chiron.consequences.suspension')}</p>
-                <p className="text-sm text-muted-foreground">{t('chiron.consequences.severe')}</p>
-              </div>
-            </div>
+          <div className="p-6 bg-card rounded-xl border border-destructive/20 space-y-4">
+            <p className="text-muted-foreground">Een inbreuk op het Taxidecreet of de uitvoeringsbesluiten kan door de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden.</p>
+            <p className="text-muted-foreground">Controleurs en politie kunnen, met instemming van de overtreder, ter plaatse een geldsom innen. De gemeente kan de vergunning schorsen of intrekken als de exploitatievoorwaarden niet worden nageleefd.</p>
+            <p className="text-sm text-muted-foreground">Bronnen: <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1031682" target="_blank" rel="noreferrer" className="text-primary hover:underline">Taxidecreet</a> en <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1038524" target="_blank" rel="noreferrer" className="text-primary hover:underline">besluit van 9 juni 2023</a>.</p>
           </div>
         </div>
       </section>

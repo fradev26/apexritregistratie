@@ -66,7 +66,7 @@ const DigitaliseringArticle = () => {
         
         <ul>
           <li>Minder administratieve uren</li>
-          <li>Geen boetes door compliance-fouten</li>
+          <li>Minder risico op ontbrekende registraties</li>
           <li>Betere resource-planning</li>
           <li>Minder papier en fysieke opslag</li>
         </ul>
@@ -83,7 +83,7 @@ const DigitaliseringArticle = () => {
         <h3>De Risico's van Niet-Digitaliseren</h3>
         
         <ul>
-          <li><strong>Compliance-risico</strong>: Boetes tot €500 per rit bij Chiron-overtredingen</li>
+          <li><strong>Compliance-risico</strong>: Wettelijke sancties mogelijk bij niet-naleving</li>
           <li><strong>Kostenstijging</strong>: Handmatige processen worden steeds duurder t.o.v. digitale alternatieven</li>
           <li><strong>Personeelsproblemen</strong>: Jonge chauffeurs verwachten moderne tools</li>
           <li><strong>Concurrentiepositie</strong>: Gedigitaliseerde concurrenten zijn efficiënter</li>
@@ -231,13 +231,10 @@ const DigitaliseringArticle = () => {
             <strong>Administratietijd bespaard</strong>: 76 uur × €15 = <strong>€1.140</strong>
           </li>
           <li>
-            <strong>Vermeden boetes</strong>: Gemiddeld risico €500/maand → <strong>€500</strong>
-          </li>
-          <li>
             <strong>Softwarekosten</strong>: 5 voertuigen × €50 = <strong>-€250</strong>
           </li>
           <li className="font-semibold">
-            <strong>Netto besparing</strong>: <strong>€1.390/maand</strong>
+            <strong>Netto besparing</strong>: <strong>€890/maand</strong>
           </li>
         </ul>
 

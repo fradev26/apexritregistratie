@@ -67,7 +67,7 @@ const GpsTrackingPage = () => {
     <div className="min-h-screen bg-background">
       <PageSEO
         title="GPS Tracking voor Taxi | Realtime Locatieregistratie - APEX Tracker"
-        description="Automatische GPS-tracking voor taxibedrijven. Locatieregistratie bij elke rit, Chiron-compliant, offline modus. Geen extra hardware nodig. Probeer gratis."
+        description="Automatische GPS-tracking voor taxibedrijven. Locatieregistratie bij elke rit, Chiron-compliant, offline modus. Geen extra hardware nodig. Probeer 7 dagen gratis."
         canonical="/gps-tracking"
       />
       <BreadcrumbSchema items={[
@@ -245,7 +245,7 @@ const GpsTrackingPage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to="/">Gratis proefperiode starten <ArrowRight className="w-4 h-4" /></Link>
+              <Link to="/">Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/taxi-software">Meer over APEX Tracker</Link>

@@ -277,7 +277,7 @@ const BestPracticesArticle = () => {
         
         <ul>
           <li>Leg uit waarom registratie belangrijk is (wetgeving, boetes)</li>
-          <li>Deel succesverhalen (geen boetes bij controle!)</li>
+          <li>Deel aantoonbare verbeteringen in het registratieproces</li>
           <li>Maak compliance een teamdoel, niet een straf</li>
         </ul>
 

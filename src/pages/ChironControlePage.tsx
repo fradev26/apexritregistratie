@@ -56,7 +56,7 @@ const ChironControlePage = () => {
   const faqs = [
     {
       question: "Wat gebeurt er als de inspecteur een overtreding constateert?",
-      answer: "De inspecteur maakt een proces-verbaal op. U ontvangt dit per post samen met informatie over de boete en bezwaarmogelijkheden. U heeft 30 dagen om bezwaar aan te tekenen."
+      answer: "Inbreuken worden vastgesteld in een proces-verbaal. Volg voor verdere stappen de procedure en termijn in de ontvangen kennisgeving."
     },
     {
       question: "Mag de inspecteur mijn telefoon doorzoeken?",
@@ -409,8 +409,7 @@ const ChironControlePage = () => {
                   <div>
                     <h3 className="font-semibold text-foreground mb-2">Overtreding Vastgesteld?</h3>
                     <p className="text-muted-foreground mb-4">
-                      U ontvangt per post een officieel PV met de vastgestelde overtreding(en) 
-                      en het boetebedrag. Binnen 30 dagen kunt u bezwaar aantekenen.
+                      Inbreuken worden vastgesteld in een proces-verbaal. Volg voor verdere stappen de procedure en termijn in de ontvangen kennisgeving.
                     </p>
                     <Button variant="outline" size="sm" asChild>
                       <Link to="/chiron-boetes-taxi" className="gap-2">
@@ -458,8 +457,7 @@ const ChironControlePage = () => {
             Altijd Voorbereid met APEX Tracker
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Met automatische Chiron-registratie bent u altijd compliant. 
-            Geen stress bij controles, geen boetes, geen zorgen.
+            Met automatische Chiron-registratie houdt u ritgegevens en verzendstatussen overzichtelijk bij en bent u beter voorbereid op controles.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">

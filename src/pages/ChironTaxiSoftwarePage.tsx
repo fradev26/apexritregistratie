@@ -68,7 +68,7 @@ const ChironTaxiSoftwarePage = () => {
     },
     {
       question: "Kan ik APEX Tracker gratis uitproberen?",
-      answer: "Ja, u krijgt 7 dagen gratis toegang tot alle functies via een Stripe-trial. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment, zonder kosten."
+      answer: "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
     }
   ];
 
@@ -157,8 +157,7 @@ const ChironTaxiSoftwarePage = () => {
             
             <p>
               Handmatige registratie is toegestaan, maar uiterst foutgevoelig. Eén vergeten rit of typfout kan 
-              leiden tot een boete van €250-€500. Met automatische Chiron taxi software zoals APEX Tracker 
-              elimineert u menselijke fouten volledig.
+              leiden tot een proces-verbaal en een wettelijke sanctie. Automatische Chiron-software helpt ontbrekende registraties en invoerfouten te beperken.
             </p>
           </div>
         </div>
@@ -213,16 +212,16 @@ const ChironTaxiSoftwarePage = () => {
               <CardContent>
                 <ul className="space-y-3 text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <span className="text-destructive font-bold">€250-€500</span>
-                    <span>per niet-geregistreerde rit</span>
+                    <span className="text-destructive font-bold">€26–€10.000</span>
+                    <span>mogelijke geldboete via de politierechtbank</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-destructive font-bold">€1.000+</span>
-                    <span>bij herhaalde overtredingen</span>
+                    <span className="text-destructive font-bold">8 dagen–3 maanden</span>
+                    <span>mogelijke gevangenisstraf</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-destructive font-bold">Schorsing</span>
-                    <span>van uw exploitatievergunning</span>
+                    <span className="text-destructive font-bold">Vergunning</span>
+                    <span>kan door de gemeente worden geschorst of ingetrokken</span>
                   </li>
                 </ul>
               </CardContent>
@@ -238,8 +237,8 @@ const ChironTaxiSoftwarePage = () => {
               <CardContent>
                 <ul className="space-y-3 text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <span className="text-primary font-bold">0</span>
-                    <span>sancties bij onze klanten</span>
+                    <span className="text-primary font-bold">Inzicht</span>
+                    <span>in registratie- en verzendstatus</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary font-bold">100%</span>
@@ -253,6 +252,9 @@ const ChironTaxiSoftwarePage = () => {
               </CardContent>
             </Card>
           </div>
+          <p className="mt-6 text-sm text-muted-foreground">
+            Bronnen: <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1031682" target="_blank" rel="noreferrer" className="text-primary hover:underline">Taxidecreet</a> en <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1038524" target="_blank" rel="noreferrer" className="text-primary hover:underline">besluit van 9 juni 2023</a>.
+          </p>
         </div>
       </section>
 
@@ -358,8 +360,8 @@ const ChironTaxiSoftwarePage = () => {
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Foutkans</td>
-                  <td className="py-4 px-4">40% bij controles</td>
-                  <td className="py-4 px-4 text-primary">0% fouten</td>
+                  <td className="py-4 px-4">Handmatige controle nodig</td>
+                  <td className="py-4 px-4 text-primary">Automatische validatie</td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Real-time registratie</td>
@@ -458,9 +460,9 @@ const ChironTaxiSoftwarePage = () => {
                   <CheckCircle2 className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground mb-1">7 Dagen Gratis Testen</h3>
+                  <h3 className="font-semibold text-foreground mb-1">7 dagen gratis proberen</h3>
                   <p className="text-sm text-muted-foreground">
-                    Probeer alle functies 7 dagen gratis via Stripe. Opzegbaar op elk moment. 
+                    7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment 
                     Annuleer wanneer u wilt zonder kosten.
                   </p>
                 </div>
@@ -515,13 +517,13 @@ const ChironTaxiSoftwarePage = () => {
             Start Vandaag met Chiron Taxi Software
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis proberen via Stripe. Eerste afschrijving op dag 8. Opzegbaar op elk moment.
+            7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
               <Link to="/#register" className="gap-2">
-                Registreer gratis
+                Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

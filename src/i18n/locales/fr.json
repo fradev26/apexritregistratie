@@ -62,7 +62,7 @@
   "freeTrial": {
     "badge": "Essai gratuit de 7 jours",
     "title": "Démarrez gratuitement avec APEX Tracker",
-    "subtitle": "Démarrez aujourd'hui un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment."
+    "subtitle": "Commencez par un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ ; le premier prélèvement n’a lieu qu’au jour 8. Annulable à tout moment."
   },
   "nav": {
     "home": "Accueil",
@@ -186,7 +186,7 @@
     "seoHeadlineSub": "pour les entreprises de taxi belges",
     "subtext": "Enregistrement des trajets en temps réel vers le portail Chiron flamand, dispatching pour votre flotte, facturation Peppol automatique et application chauffeur hors ligne — le tout dans un seul système prêt pour l'audit.",
     "seoSubtext": "Enregistrement Chiron temps réel, dispatching, facturation Peppol et application chauffeur hors ligne. Un seul système prêt pour l'audit pour les entreprises de taxi belges.",
-    "ctaPrimary": "Commencez gratuitement — payez une fois en service",
+    "ctaPrimary": "Commencer 7 jours gratuitement",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Chaque trajet envoyé automatiquement à Chiron",
@@ -196,7 +196,7 @@
     },
     "warning": {
       "prefix": "Attention :",
-      "content": "Sans enregistrement correct : 250€-500€ par trajet, suspension possible de votre licence."
+      "content": "Le titulaire de la licence transmet les données de la course à la base de données lors de la réservation, au départ et à la fin de la course."
     }
   },
   "trustBar": {
@@ -348,17 +348,13 @@
         "description": "Chaque trajet non enregistré ou incorrect est noté"
       },
       "fine": {
-        "title": "250€-500€ par infraction",
-        "description": "Amendes administratives par enregistrement manquant"
+        "title": "Amende ou perception immédiate",
+        "description": "Une infraction peut entraîner une amende de 26 € à 10 000 € devant le tribunal de police, ou une perception immédiate sur place."
       },
       "suspension": {
-        "title": "Suspension de licence",
-        "description": "En cas d'infractions répétées : suspension temporaire ou permanente"
+        "title": "Suspension ou retrait",
+        "description": "La commune peut suspendre ou retirer votre licence si vous ne respectez pas les conditions d’exploitation."
       }
-    },
-    "note": {
-      "prefix": "Statistique :",
-      "content": "Avec l'enregistrement manuel, nous constatons des erreurs dans 4 contrôles sur 10. Avec APEX Tracker : 0 sanction pour nos clients."
     }
   },
   "whatHappensWhen": {
@@ -428,8 +424,8 @@
     ],
     "consequencesTitle": "Que se passe-t-il si un trajet n'est pas correctement enregistré ?",
     "consequences": [
-      "Amendes administratives jusqu'à 500€ par infraction",
-      "Suspension possible de votre licence d'exploitation",
+      "Amende de 26 € à 10 000 € et/ou emprisonnement de 8 jours à 3 mois",
+      "La commune peut suspendre ou retirer la licence",
       "Correspondance chronophage avec les autorités",
       "Atteinte à la réputation lors des contrôles"
     ]
@@ -476,7 +472,7 @@
   "billingPeppol": {
     "badge": "Facturation belge",
     "title": "Prêt pour Peppol. Prêt pour votre comptable.",
-    "subtitle": "Lors du choix d'un abonnement (gratuit jusqu'à la mise en service de votre connexion Chiron), nous collectons vos données de facturation. Nous générons des factures conformes avec validation TVA et identifiant Peppol — prêtes pour votre comptable.",
+    "subtitle": "Lors du choix d’un abonnement, nous recueillons vos données de facturation. Nous générons des factures conformes avec validation TVA et identifiant Peppol — prêtes pour votre comptable.",
     "features": {
       "mandatory": "Données de facturation avant le paiement",
       "vat": "Validation TVA par pays (BE / NL / FR / LU…)",
@@ -532,7 +528,7 @@
     "yearly": "Annuel",
     "savePercent": "Économisez 10%",
     "perVehicle": "/véhicule/mois",
-    "startNow": "Commencer",
+    "startNow": "Commencer 7 jours gratuitement",
     "recommended": "Recommandé",
     "vehicleCount": "véhicules",
     "vehicleSingular": "véhicule",
@@ -621,7 +617,7 @@
       },
       {
         "title": "Activer & Payer",
-        "description": "Créez des comptes chauffeurs et activez votre abonnement."
+        "description": "Enregistrez votre moyen de paiement et commencez votre essai gratuit de 7 jours."
       }
     ]
   },
@@ -631,7 +627,7 @@
     "items": [
       {
         "question": "Chiron est-il obligatoire pour toutes les entreprises de taxi en Belgique ?",
-        "answer": "Oui, chaque exploitant de taxi flamand est légalement tenu d'enregistrer les trajets via l'API Chiron. Ceci est stipulé dans le décret flamand relatif au transport individuel rémunéré de personnes. Le non-respect peut entraîner des amendes de 250€-500€ par infraction et même la suspension de votre licence d'exploitation."
+        "answer": "Oui. Le titulaire de la licence doit transmettre les données de la course à la base de données lors de la réservation, au départ et à la fin. Une infraction peut être punie par le tribunal de police d’une amende de 26 € à 10 000 € et/ou d’un emprisonnement de 8 jours à 3 mois."
       },
       {
         "question": "Comment fonctionne l'enregistrement automatique avec APEX Tracker ?",
@@ -639,7 +635,7 @@
       },
       {
         "question": "Quels sont les risques d'un enregistrement Chiron incorrect ?",
-        "answer": "Des enregistrements Chiron incorrects ou manquants peuvent avoir des conséquences graves : amendes administratives de 250€-500€ par infraction, suspension temporaire ou permanente de votre licence d'exploitation, atteinte à la réputation lors des contrôles, et correspondance chronophage avec les autorités. Avec APEX Tracker, vous éliminez complètement ces risques."
+        "answer": "Des enregistrements Chiron incorrects ou manquants peuvent mener à un procès-verbal, une sanction pénale ou une perception immédiate. La commune peut suspendre ou retirer la licence si les conditions d’exploitation ne sont pas respectées. APEX Tracker aide à limiter les enregistrements manquants et les erreurs de saisie."
       },
       {
         "question": "Pourquoi le prix par véhicule est-il plus avantageux que le prix par chauffeur ?",
@@ -647,7 +643,7 @@
       },
       {
         "question": "Puis-je essayer APEX Tracker gratuitement ?",
-        "answer": "Oui ! Vous démarrez avec un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ — le premier prélèvement n'a lieu qu'au jour 8. Annulable à tout moment, sans frais."
+        "answer": "Commencez par un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ ; le premier prélèvement n’a lieu qu’au jour 8. Annulable à tout moment."
       },
       {
         "question": "APEX Tracker fonctionne-t-il hors ligne ?",
@@ -804,8 +800,8 @@
     },
     "cta": {
       "title": "Prêt à commencer ?",
-      "description": "Inscrivez-vous aujourd'hui et accédez aux deux applications. Gratuit jusqu'à la mise en service — aucune carte bancaire requise.",
-      "button": "Commencer Gratuitement"
+      "description": "7 jours gratuits • premier prélèvement au jour 8 • annulable à tout moment",
+      "button": "Commencer 7 jours gratuitement"
     },
     "phonePlaceholder": {
       "title": "Version Mobile",
@@ -838,8 +834,8 @@
       "title": "Prix transparents",
       "subtitle": "Pas de frais cachés, payez par véhicule",
       "perVehicle": "par véhicule/mois",
-      "startTrial": "Commencer gratuitement",
-      "mostPopular": "Le plus populaire"
+      "mostPopular": "Le plus populaire",
+      "startTrial": "Commencer 7 jours gratuitement"
     },
     "faq": {
       "title": "Questions fréquentes",
@@ -1884,7 +1880,37 @@
       "cancelConfirmBody": "Votre abonnement sera annulé immédiatement. Vous pouvez choisir une nouvelle formule à tout moment. Les factures déjà émises restent dues.",
       "confirmCancel": "Oui, annuler",
       "cancelledSuccess": "Votre abonnement a été annulé.",
-      "cancelledDemo": "Abonnement annulé (démo)"
+      "cancelledDemo": "Abonnement annulé (démo)",
+      "pausedTitle": "Abonnement gepauzeerd",
+      "pausedBadge": "Pauze",
+      "pausedDescription": "Je facturatie staat tijdelijk stil en chauffeurs kunnen geen nieuwe ritten registreren. Je gegevens en instellingen blijven volledig bewaard.",
+      "pausedUntil": "Automatisch hervat op",
+      "pausedNoDate": "Er staat geen automatische hervatdatum gepland. Hervat handmatig via onderstaande knop wanneer je weer wil starten.",
+      "resumeNow": "Hervat abonnement nu",
+      "resumeSuccess": "Abonnement hervat.",
+      "resumeFailed": "Hervatten mislukt: {{reason}}",
+      "cancelledTitle": "Abonnement opgezegd",
+      "cancelledDescription": "Je behoudt toegang tot het einde van de lopende facturatieperiode. Daarna stopt de ritregistratie en bewaren we je gegevens 12 maanden voor compliance-doeleinden.",
+      "accessUntil": "Toegang tot",
+      "accessUnknown": "De exacte einddatum van je toegang is niet bekend. Ons team neemt contact op om alles correct af te ronden.",
+      "reactivate": "Opnieuw activeren",
+      "activeManualDescription": "Je abonnement is actief. Facturatie verloopt manueel via ons team — je ontvangt de factuur per e-mail of Peppol.",
+      "billingCycle": "Facturatie",
+      "manualBillingNotice": "Geen online betaling — je activeert direct en wij sturen je manueel een factuur.",
+      "manualBillingTitle": "Manuele facturatie",
+      "manualBillingExplain": "Je start meteen. Onze administratie maakt een factuur op en stuurt die per e-mail of Peppol naar de facturatiegegevens die je hebt opgegeven.",
+      "monthlyTotal": "Maandelijks totaal (incl. BTW)",
+      "yearlyTotal": "Jaarlijks totaal (incl. BTW)",
+      "acceptTerms": "Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens correct zijn. Ik weet dat de factuur manueel verstuurd wordt.",
+      "activateNow": "Activeer abonnement",
+      "noPlanSelected": "Selecteer eerst een plan",
+      "termsRequired": "Je moet akkoord gaan met de voorwaarden",
+      "activatedManual": "Abonnement actief — de factuur wordt manueel verstuurd door ons team.",
+      "noPlanChosen": "Dit bedrijf heeft nog geen plan gekozen.",
+      "cancelBlockedUnpaid": "Je kan niet opzeggen zolang er een openstaande factuur is. Voer eerst de betaling uit.",
+      "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
+      "unpaidInvoiceTitle": "Openstaande factuur",
+      "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen."
     },
     "customers": {
       "title": "Clients",
@@ -2068,6 +2094,66 @@
           "prefixRequired": "Définissez le préfixe avant d'activer le mandat."
         }
       }
+    },
+    "cancelWizard": {
+      "title": "Abonnement annuleren",
+      "stepLabel": "Stap {{current}} van 4",
+      "step4Title": "Definitief annuleren?",
+      "reasonIntro": "We willen graag begrijpen waarom. Je antwoord helpt ons verbeteren.",
+      "reason": {
+        "too_expensive": "Te duur",
+        "too_few_rides": "Te weinig ritten",
+        "technical_issues": "Technische problemen",
+        "missing_feature": "Ontbrekende functie",
+        "switching_competitor": "Overstap naar concurrent",
+        "business_closed": "Bedrijf gestopt",
+        "other": "Andere reden"
+      },
+      "commentLabel": "Wil je iets toelichten? (optioneel)",
+      "commentPlaceholder": "Bijvoorbeeld: welke functie ontbreekt, welk probleem speelt...",
+      "contactConsent": "Ons team mag contact opnemen om te helpen",
+      "offerIntro": "Voor jouw situatie hebben we een mogelijke oplossing — wil je die proberen?",
+      "skipOffer": "Nee bedankt, ga verder met annuleren",
+      "warningTitle": "Wat gebeurt er na annulering",
+      "warning1": "Je behoudt toegang tot het einde van de huidige facturatieperiode.",
+      "warning2": "Daarna stopt de ritregistratie en kunnen chauffeurs geen nieuwe ritten meer aanmaken.",
+      "warning3": "Ritgegevens blijven 12 maanden bewaard voor Chiron-compliance.",
+      "warning4": "Je kan op elk moment terugkomen — je bedrijfsgegevens en instellingen blijven bestaan.",
+      "warning5": "Reeds gefactureerde periodes worden niet terugbetaald.",
+      "recordedReason": "Reden die wordt vastgelegd:",
+      "keepSubscription": "Behoud mijn abonnement",
+      "confirmFinal": "Ja, definitief annuleren",
+      "confirmCountdown": "Ja, definitief annuleren ({{n}})",
+      "offerAcceptedDemo": "Aanbod aanvaard (demo)",
+      "pauseFailed": "Pauzeren mislukt: {{reason}}",
+      "pauseSuccess": "Abonnement gepauzeerd. Hervat automatisch op {{date}}.",
+      "supportRequested": "We nemen binnen 24u contact met je op.",
+      "annualAccepted": "Top! Ons team activeert de korting binnen 1 werkdag.",
+      "downgradeAccepted": "Top! Ons team neemt contact op voor de downgrade.",
+      "offer": {
+        "annual_50": {
+          "title": "Jaarabonnement met 50% korting",
+          "desc": "Eenmalige aanbieding: betaal slechts de helft voor je volgend jaar.",
+          "cta": "Ja, ik wil deze korting"
+        },
+        "downgrade": {
+          "title": "Overstappen naar een kleiner plan",
+          "desc": "Verlaag je maandelijkse kost zonder de dienst te verliezen.",
+          "cta": "Help me bij downgrade"
+        },
+        "pause": {
+          "title": "Abonnement tijdelijk pauzeren",
+          "desc": "Geen kosten tijdens de pauze. Hervat automatisch op de gekozen datum.",
+          "cta": "Ja, pauzeer mijn abonnement",
+          "months": "{{count}} maand",
+          "months_other": "{{count}} maanden"
+        },
+        "support_call": {
+          "title": "Gratis support-gesprek",
+          "desc": "Een expert lost je probleem persoonlijk op binnen 24 uur.",
+          "cta": "Plan mijn gratis call"
+        }
+      }
     }
   },
   "pagination": {
@@ -2166,7 +2252,6 @@
   "socialProof": {
     "liveStats": {
       "rides": "Trajets enregistrés",
-      "ridesSub": "0 sanction pour les clients",
       "vehicles": "Véhicules actifs",
       "vehiclesSub": "en Flandre",
       "companies": "Entreprises nous font confiance"
@@ -2227,31 +2312,6 @@
     "legalNote": "APEX Tracker enregistre les trajets conformément au décret flamand relatif au transport individuel rémunéré de personnes. Consultez nos documents juridiques complets :",
     "viewSla": "Accord de Niveau de Service →",
     "viewDpa": "Accord de Traitement des Données →"
-  },
-  "testimonials": {
-    "title": "Ce que disent nos clients",
-    "subtitle": "Des entreprises de taxi dans toute la Flandre utilisent APEX Tracker",
-    "items": [
-      {
-        "quote": "Depuis que nous utilisons APEX Tracker, je n'ai plus de stress lors des contrôles. Tout est automatiquement enregistré correctement.",
-        "company": "Entreprise de taxi",
-        "location": "Anvers",
-        "role": "Propriétaire"
-      },
-      {
-        "quote": "La configuration a pris moins d'une heure. Mes chauffeurs l'ont trouvé immédiatement clair. Pas de tracas, ça marche.",
-        "company": "Entreprise de taxi",
-        "location": "Gand",
-        "role": "Manager"
-      },
-      {
-        "quote": "Enfin un système qui facture par véhicule. Avec 4 chauffeurs par voiture, j'économise maintenant considérablement.",
-        "company": "Entreprise de taxi",
-        "location": "Bruxelles",
-        "role": "Propriétaire"
-      }
-    ],
-    "privacyNote": "Les noms des clients sont anonymisés sur demande. Références disponibles sur demande."
   },
   "chiron": {
     "backToTop": "Retour en haut",
@@ -2349,12 +2409,12 @@
     },
     "cta": {
       "register": "Commencer l'Inscription",
-      "startNow": "Commencer l'Gratuit Gratuit",
+      "startNow": "Commencer 7 jours gratuitement",
       "learnMore": "En savoir plus sur la législation",
       "contact": "Contactez-Nous",
       "title": "Prêt à commencer ?",
-      "subtitle": "En moins de 5 minutes, votre entreprise est connectée à Chiron. Gratuit jusqu'à votre mise en production — aucune carte requise.",
-      "trial": "Essai gratuit de 7 jours • Annulable à tout moment"
+      "subtitle": "7 jours gratuits • premier prélèvement au jour 8 • annulable à tout moment",
+      "trial": "7 jours gratuits • premier prélèvement au jour 8 • annulable à tout moment"
     },
     "problem": {
       "title": "Pourquoi la connexion manuelle est problématique",
@@ -2560,8 +2620,8 @@
     },
     "cta": {
       "title": "Prêt à Passer au Numérique ?",
-      "subtitle": "Commencez aujourd'hui avec APEX Tracker et découvrez la différence. Gratuit jusqu'à la mise en service de votre connexion Chiron.",
-      "startFree": "Commencer gratuitement",
+      "subtitle": "7 jours gratuits • premier prélèvement au jour 8 • annulable à tout moment",
+      "startFree": "Commencer 7 jours gratuitement",
       "contactUs": "Nous contacter"
     },
     "faqSection": {
@@ -2631,10 +2691,10 @@
     },
     "cta": {
       "title": "Prêt à démarrer l'enregistrement Chiron automatique ?",
-      "subtitle": "Essayez APEX Tracker gratuitement. Vous ne payez qu'une fois votre connexion Chiron mise en service. Sans informations de paiement.",
+      "subtitle": "Commencez par un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ ; le premier prélèvement n’a lieu qu’au jour 8. Annulable à tout moment.",
       "sectionTitle": "Prêt à commencer ?",
       "sectionSubtitle": "Découvrez comment APEX Tracker automatise votre enregistrement et vous rend conforme.",
-      "startFree": "Commencer gratuitement",
+      "startFree": "Commencer 7 jours gratuitement",
       "callUs": "Appelez-nous",
       "learnMore": "En savoir plus",
       "miniText": "Vous voulez en savoir plus sur l'enregistrement Chiron automatique ?",
@@ -2644,7 +2704,7 @@
     "articles": {
       "chironWetgeving": {
         "title": "Législation Chiron 2024 : Tout Ce Que Vous Devez Savoir",
-        "description": "Guide complet sur la législation Chiron flamande. Obligations, sanctions et comment rester conforme.",
+        "description": "La base légale officielle de l’enregistrement Chiron, les moments de transmission et les sanctions possibles pour les exploitants de taxi flamands.",
         "toc": {
           "whatIs": "Qu'est-ce que Chiron ?",
           "legalFramework": "Cadre légal",
@@ -2666,7 +2726,7 @@
       },
       "boetesVermijden": {
         "title": "Éviter les Amendes Chiron : Guide Complet",
-        "description": "Apprenez quelles amendes existent et comment les éviter avec la bonne approche.",
+        "description": "Découvrez ce que la réglementation flamande officielle prévoit concernant l’enregistrement Chiron, les sanctions pénales, la perception immédiate et les mesures sur la licence.",
         "toc": {
           "overview": "Aperçu des amendes",
           "commonViolations": "Infractions courantes",

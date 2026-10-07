@@ -16,7 +16,6 @@ import DispatchSection from "@/components/onboarding/DispatchSection";
 import BillingPeppolSection from "@/components/onboarding/BillingPeppolSection";
 import AuditLogSection from "@/components/onboarding/AuditLogSection";
 import StepsSection from "@/components/onboarding/StepsSection";
-import TestimonialsSection from "@/components/onboarding/TestimonialsSection";
 import WhyApexSection from "@/components/onboarding/WhyApexSection";
 import FAQSection from "@/components/onboarding/FAQSection";
 import PricingSection from "@/components/onboarding/PricingSection";
@@ -34,16 +33,14 @@ import {
   OrganizationSchema, 
   SoftwareApplicationSchema, 
   FAQPageSchema,
-  ReviewsSchema 
+  
 } from "@/components/seo/JsonLd";
-import { useTestimonials } from "@/hooks/useTestimonials";
 
 const OnboardingPage = () => {
   const { t } = useTranslation();
   const formRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const { observe } = useScrollHighlight();
-  const { testimonials } = useTestimonials();
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -63,19 +60,12 @@ const OnboardingPage = () => {
   // Get FAQs for schema
   const faqs = t('faq.items', { returnObjects: true }) as Array<{ question: string; answer: string }>;
 
-  // Map testimonials to reviews schema format (already translated by hook)
-  const reviewsData = testimonials?.map((testimonial) => ({
-    author: testimonial.company,
-    reviewBody: testimonial.quote,
-    reviewRating: testimonial.rating,
-  })) || [];
-
   return (
     <div ref={pageRef} className="min-h-screen bg-background">
       {/* SEO Meta Tags - Optimized for "chiron taxi software" */}
       <PageSEO
         title="Chiron-ready taxiplatform met dispatch en Peppol-facturatie | APEX Tracker"
-        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. Gratis onboarding, u betaalt pas zodra uw Chiron-koppeling live gaat."
+        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. Start met een 7-daagse gratis proefperiode; de eerste afschrijving gebeurt pas op dag 8."
         canonical="/"
         type="website"
       />
@@ -108,30 +98,10 @@ const OnboardingPage = () => {
           price: "14.99",
           priceCurrency: "EUR",
         }}
-        aggregateRating={
-          reviewsData.length > 0
-            ? {
-                ratingValue: reviewsData.reduce((sum, r) => sum + (r.reviewRating || 0), 0) / reviewsData.filter(r => r.reviewRating).length || 5,
-                reviewCount: reviewsData.length,
-              }
-            : undefined
-        }
       />
 
       {/* FAQ Schema */}
       {faqs && faqs.length > 0 && <FAQPageSchema faqs={faqs} />}
-
-      {/* Reviews Schema */}
-      {reviewsData.length > 0 && (
-        <ReviewsSchema
-          reviews={reviewsData}
-          itemReviewed={{
-            name: "APEX Tracker",
-            description: "Automatische Chiron ritregistratie voor taxibedrijven",
-            url: "https://apextracker.be",
-          }}
-        />
-      )}
 
       {/* Fixed Navigation */}
       <Navbar onScrollToSection={scrollToSection} />
@@ -180,9 +150,6 @@ const OnboardingPage = () => {
         {/* 12. How It Works - Process steps */}
         <StepsSection />
         
-        {/* 13. Testimonials - Professional compliance outcomes */}
-        <TestimonialsSection />
-        
         {/* 15. Why APEX - Vergelijkingstabel */}
         <WhyApexSection />
         
@@ -206,7 +173,7 @@ const OnboardingPage = () => {
                 {t('freeTrial.title', 'Start gratis met APEX Tracker')}
               </h2>
               <p className="text-muted-foreground">
-                {t('freeTrial.subtitle', 'Start direct met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.')}
+                {t('freeTrial.subtitle', 'Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.')}
               </p>
             </div>
             

@@ -62,7 +62,7 @@
   "freeTrial": {
     "badge": "7 dagen gratis proberen",
     "title": "Start gratis met APEX Tracker",
-    "subtitle": "Start direct met een 7-daagse gratis trial. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
+    "subtitle": "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
   },
   "nav": {
     "home": "Home",
@@ -186,7 +186,7 @@
     "seoHeadlineSub": "voor Belgische taxibedrijven",
     "subtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, automatische Peppol-facturatie en een offline chauffeur-app — alles in één audit-proof systeem.",
     "seoSubtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, Peppol-conforme facturatie en een offline chauffeur-app. Eén audit-proof systeem voor Belgische taxibedrijven.",
-    "ctaPrimary": "Start gratis — betaal pas zodra u live gaat",
+    "ctaPrimary": "Start 7 dagen gratis",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Elke rit automatisch naar Chiron",
@@ -196,7 +196,7 @@
     },
     "warning": {
       "prefix": "Let op:",
-      "content": "Zonder correcte registratie: €250-€500 per rit, mogelijke schorsing van uw vergunning."
+      "content": "De vergunninghouder bezorgt de ritgegevens aan de gegevensbank bij de reservatie, bij de start en bij het einde van de rit."
     }
   },
   "trustBar": {
@@ -348,17 +348,13 @@
         "description": "Elke niet-geregistreerde of foutieve rit wordt genoteerd"
       },
       "fine": {
-        "title": "€250-€500 per overtreding",
-        "description": "Administratieve boetes per ontbrekende registratie"
+        "title": "Geldboete of onmiddellijke inning",
+        "description": "Een inbreuk kan leiden tot een geldboete van €26 tot €10.000 via de politierechtbank, of tot een onmiddellijke inning ter plaatse."
       },
       "suspension": {
-        "title": "Schorsing vergunning",
-        "description": "Bij herhaalde overtredingen: tijdelijke of permanente schorsing"
+        "title": "Schorsing of intrekking",
+        "description": "De gemeente kan uw vergunning schorsen of intrekken als u de exploitatievoorwaarden niet naleeft."
       }
-    },
-    "note": {
-      "prefix": "Statistiek:",
-      "content": "Bij handmatige registratie zien wij fouten bij 4 op de 10 controles. Met APEX Tracker: 0 sancties bij onze klanten."
     }
   },
   "whatHappensWhen": {
@@ -428,8 +424,8 @@
     ],
     "consequencesTitle": "Wat als een rit niet correct wordt geregistreerd?",
     "consequences": [
-      "Administratieve boetes tot €500 per overtreding",
-      "Mogelijke schorsing van uw exploitatievergunning",
+      "Geldboete van €26 tot €10.000 en/of gevangenisstraf van 8 dagen tot 3 maanden",
+      "De gemeente kan de vergunning schorsen of intrekken",
       "Tijdrovende correspondentie met de overheid",
       "Reputatieschade bij controles"
     ]
@@ -476,7 +472,7 @@
   "billingPeppol": {
     "badge": "Belgische facturatie",
     "title": "Klaar voor Peppol. Klaar voor uw boekhouder.",
-    "subtitle": "Bij het kiezen van een abonnement (gratis tot uw Chiron-koppeling live is) verzamelen we uw facturatiegegevens. Wij genereren conforme facturen met BTW-validatie en Peppol-ID — klaar voor uw boekhouder.",
+    "subtitle": "Bij het kiezen van een abonnement verzamelen we uw facturatiegegevens. Wij genereren conforme facturen met BTW-validatie en Peppol-ID — klaar voor uw boekhouder.",
     "features": {
       "mandatory": "Facturatiegegevens vóór checkout",
       "vat": "BTW-validatie per land (BE / NL / FR / LU…)",
@@ -532,7 +528,7 @@
     "yearly": "Jaarlijks",
     "savePercent": "Bespaar 10%",
     "perVehicle": "/voertuig/maand",
-    "startNow": "Start nu",
+    "startNow": "Start 7 dagen gratis",
     "recommended": "Aanbevolen",
     "vehicleCount": "voertuigen",
     "vehicleSingular": "voertuig",
@@ -621,7 +617,7 @@
       },
       {
         "title": "Activeren & Betalen",
-        "description": "Maak driver accounts aan en activeer uw abonnement."
+        "description": "Registreer uw betaalmethode en start uw 7-daagse gratis proefperiode."
       }
     ]
   },
@@ -631,7 +627,7 @@
     "items": [
       {
         "question": "Is Chiron verplicht voor alle taxibedrijven in België?",
-        "answer": "Ja, elke Vlaamse taxiexploitant is wettelijk verplicht om ritten te registreren via de Chiron API. Dit is vastgelegd in het Vlaams Decreet betreffende het individueel bezoldigd personenvervoer. Niet-naleving kan leiden tot boetes van €250-€500 per overtreding en zelfs schorsing van uw exploitatievergunning."
+        "answer": "Ja. De vergunninghouder moet de ritgegevens bij de reservatie, bij de start en bij het einde van de rit aan de gegevensbank bezorgen. Een inbreuk kan via de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden."
       },
       {
         "question": "Hoe werkt automatische ritregistratie met APEX Tracker?",
@@ -639,7 +635,7 @@
       },
       {
         "question": "Wat zijn de risico's bij foutieve Chiron registratie?",
-        "answer": "Foutieve of ontbrekende Chiron-registraties kunnen ernstige gevolgen hebben: administratieve boetes van €250-€500 per overtreding, tijdelijke of permanente schorsing van uw exploitatievergunning, reputatieschade bij inspecties, en tijdrovende correspondentie met de overheid. Met APEX Tracker elimineert u deze risico's volledig."
+        "answer": "Foutieve of ontbrekende Chiron-registraties kunnen leiden tot een proces-verbaal, een strafsanctie of een onmiddellijke inning. De gemeente kan de vergunning schorsen of intrekken als de exploitatievoorwaarden niet worden nageleefd. APEX Tracker helpt ontbrekende registraties en invoerfouten te beperken."
       },
       {
         "question": "Waarom is prijs per voertuig voordeliger dan prijs per chauffeur?",
@@ -647,7 +643,7 @@
       },
       {
         "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Ja! U start met een 7-daagse gratis trial. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment, zonder kosten."
+        "answer": "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
@@ -804,8 +800,8 @@
     },
     "cta": {
       "title": "Klaar om te starten?",
-      "description": "Registreer vandaag en krijg toegang tot beide applicaties. 7-daagse gratis trial — opzegbaar op elk moment.",
-      "button": "Start Nu Gratis"
+      "description": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment",
+      "button": "Start 7 dagen gratis"
     },
     "phonePlaceholder": {
       "title": "Mobiele Versie",
@@ -838,8 +834,8 @@
       "title": "Transparante prijzen",
       "subtitle": "Geen verborgen kosten, betaal per voertuig",
       "perVehicle": "per voertuig/maand",
-      "startGratis": "Gratis starten",
-      "mostPopular": "Meest populair"
+      "mostPopular": "Meest populair",
+      "startTrial": "Start 7 dagen gratis"
     },
     "faq": {
       "title": "Veelgestelde vragen",
@@ -2256,7 +2252,6 @@
   "socialProof": {
     "liveStats": {
       "rides": "Ritten geregistreerd",
-      "ridesSub": "0 sancties bij klanten",
       "vehicles": "Actieve voertuigen",
       "vehiclesSub": "in Vlaanderen",
       "companies": "Bedrijven vertrouwen ons"
@@ -2317,31 +2312,6 @@
     "legalNote": "APEX Tracker registreert ritten conform het Vlaams Decreet betreffende het individueel bezoldigd personenvervoer. Bekijk onze volledige juridische documenten:",
     "viewSla": "Service Level Agreement →",
     "viewDpa": "Verwerkersovereenkomst →"
-  },
-  "testimonials": {
-    "title": "Wat onze klanten zeggen",
-    "subtitle": "Taxibedrijven in heel Vlaanderen gebruiken APEX Tracker",
-    "items": [
-      {
-        "quote": "Sinds we APEX Tracker gebruiken heb ik geen stress meer bij controles. Alles staat automatisch correct geregistreerd.",
-        "company": "Taxibedrijf",
-        "location": "Antwerpen",
-        "role": "Eigenaar"
-      },
-      {
-        "quote": "De setup duurde nog geen uur. Mijn chauffeurs vonden het meteen duidelijk. Geen gedoe, gewoon werkt.",
-        "company": "Taxibedrijf",
-        "location": "Gent",
-        "role": "Manager"
-      },
-      {
-        "quote": "Eindelijk een systeem dat per voertuig rekent. Met 4 chauffeurs per wagen bespaar ik nu flink.",
-        "company": "Taxibedrijf",
-        "location": "Brussel",
-        "role": "Eigenaar"
-      }
-    ],
-    "privacyNote": "Klantnamen zijn geanonimiseerd op verzoek. Referenties beschikbaar op aanvraag."
   },
   "chiron": {
     "backToTop": "Naar boven",
@@ -2439,12 +2409,12 @@
     },
     "cta": {
       "register": "Start Registratie",
-      "startNow": "Start Gratis Proefperiode",
+      "startNow": "Start 7 dagen gratis",
       "learnMore": "Meer over Wetgeving",
       "contact": "Neem Contact Op",
       "title": "Klaar om te starten?",
-      "subtitle": "In minder dan 5 minuten is je bedrijf gekoppeld aan Chiron. 7 dagen gratis proberen — opzegbaar op elk moment.",
-      "trial": "7 dagen gratis proberen • Opzegbaar op elk moment"
+      "subtitle": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment",
+      "trial": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment"
     },
     "problem": {
       "title": "Waarom handmatig koppelen problematisch is",
@@ -2650,8 +2620,8 @@
     },
     "cta": {
       "title": "Klaar om Over te Stappen naar Digitaal?",
-      "subtitle": "Start vandaag nog met APEX Tracker. 7 dagen gratis proberen — opzegbaar op elk moment.",
-      "startFree": "Gratis starten",
+      "subtitle": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment",
+      "startFree": "Start 7 dagen gratis",
       "contactUs": "Contact opnemen"
     },
     "faqSection": {
@@ -2721,10 +2691,10 @@
     },
     "cta": {
       "title": "Klaar om te starten met automatische Chiron registratie?",
-      "subtitle": "Probeer APEX Tracker 7 dagen gratis. Eerste afschrijving op dag 8. Opzegbaar op elk moment.",
+      "subtitle": "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.",
       "sectionTitle": "Klaar om te starten?",
       "sectionSubtitle": "Ontdek hoe APEX Tracker uw ritregistratie automatiseert en u compliance-vrij maakt.",
-      "startFree": "Gratis starten",
+      "startFree": "Start 7 dagen gratis",
       "callUs": "Bel ons",
       "learnMore": "Meer informatie",
       "miniText": "Wilt u meer weten over automatische Chiron-registratie?",
@@ -2734,7 +2704,7 @@
     "articles": {
       "chironWetgeving": {
         "title": "Chiron Wetgeving 2024: Alles Wat U Moet Weten",
-        "description": "Complete gids over de Vlaamse Chiron-wetgeving voor taxibedrijven. Verplichtingen, sancties en hoe u compliant blijft.",
+        "description": "De officiële wettelijke basis voor Chiron-ritregistratie, de meldmomenten en de mogelijke sancties voor Vlaamse taxiexploitanten.",
         "toc": {
           "whatIs": "Wat is Chiron?",
           "legalFramework": "Wettelijk kader",
@@ -2756,7 +2726,7 @@
       },
       "boetesVermijden": {
         "title": "Chiron Boetes Vermijden: Complete Gids",
-        "description": "Leer welke boetes er bestaan voor Chiron-overtredingen en hoe u ze kunt vermijden met de juiste aanpak.",
+        "description": "Lees wat de officiële Vlaamse regelgeving vermeldt over de Chiron-registratieplicht, strafsancties, onmiddellijke inning en vergunningmaatregelen.",
         "toc": {
           "overview": "Overzicht boetes",
           "commonViolations": "Veelvoorkomende overtredingen",

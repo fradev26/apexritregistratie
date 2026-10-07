@@ -156,13 +156,6 @@ const InspectionTimeline = () => {
           </div>
         )}
 
-        {/* Bottom note */}
-        <div className="mt-8 md:mt-10 p-4 bg-destructive/5 border border-destructive/20 rounded-lg text-center">
-          <p className="text-sm text-foreground">
-            <span className="font-semibold">{t('inspection.note.prefix')}</span>{' '}
-            {t('inspection.note.content')}
-          </p>
-        </div>
       </div>
     </section>
   );
