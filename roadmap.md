@@ -6,7 +6,7 @@
 - [x] Update live and test download flows with validation and caching
 - [x] Make test-batch rides sequential
 - [x] Add and run focused tests; verify PDFs visually
-- [ ] Standardize the public 7-day trial copy in NL/EN/FR
-- [ ] Correct public sanctions copy and official source links
-- [ ] Remove unsupported statistics, testimonials, and review schema
+- [x] Standardize the public 7-day trial copy in NL/EN/FR
+- [x] Correct public sanctions copy and official source links
+- [x] Remove unsupported statistics, testimonials, and review schema
 - [ ] Verify public pages, metadata, translations, and tests
