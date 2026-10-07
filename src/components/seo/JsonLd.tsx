@@ -43,20 +43,6 @@ interface ArticleSchemaProps {
   url: string;
 }
 
-interface ReviewSchemaProps {
-  reviews: {
-    author: string;
-    reviewBody: string;
-    reviewRating: number | null;
-    datePublished?: string;
-  }[];
-  itemReviewed: {
-    name: string;
-    description: string;
-    url: string;
-  };
-}
-
 interface AggregateRatingSchemaProps {
   ratingValue: number;
   reviewCount: number;
@@ -157,54 +143,6 @@ export function ArticleSchema({ headline, description, datePublished, dateModifi
       '@type': 'WebPage',
       '@id': url,
     },
-  };
-
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
-}
-
-export function ReviewsSchema({ reviews, itemReviewed }: ReviewSchemaProps) {
-  // Calculate aggregate rating from reviews with ratings
-  const ratedReviews = reviews.filter((r) => r.reviewRating !== null && r.reviewRating > 0);
-  const avgRating = ratedReviews.length > 0
-    ? ratedReviews.reduce((sum, r) => sum + (r.reviewRating || 0), 0) / ratedReviews.length
-    : null;
-
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: itemReviewed.name,
-    description: itemReviewed.description,
-    url: itemReviewed.url,
-    ...(avgRating && {
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: avgRating.toFixed(1),
-        reviewCount: reviews.length,
-        bestRating: 5,
-        worstRating: 1,
-      },
-    }),
-    review: reviews.map((review) => ({
-      '@type': 'Review',
-      author: {
-        '@type': 'Organization',
-        name: review.author,
-      },
-      reviewBody: review.reviewBody,
-      ...(review.reviewRating && {
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: review.reviewRating,
-          bestRating: 5,
-          worstRating: 1,
-        },
-      }),
-      ...(review.datePublished && { datePublished: review.datePublished }),
-    })),
   };
 
   return (
