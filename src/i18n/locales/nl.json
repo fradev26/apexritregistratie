@@ -834,8 +834,8 @@
       "title": "Transparante prijzen",
       "subtitle": "Geen verborgen kosten, betaal per voertuig",
       "perVehicle": "per voertuig/maand",
-      "startGratis": "Gratis starten",
-      "mostPopular": "Meest populair"
+      "mostPopular": "Meest populair",
+      "startTrial": "Start 7 dagen gratis"
     },
     "faq": {
       "title": "Veelgestelde vragen",
