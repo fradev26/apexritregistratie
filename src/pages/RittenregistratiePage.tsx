@@ -70,7 +70,7 @@ const RittenregistratiePage = () => {
     },
     {
       question: "Hoeveel kost rittenregistratie software?",
-      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Inclusief 7 dagen gratis proefperiode."
+      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
     }
   ];
 
@@ -434,13 +434,13 @@ const RittenregistratiePage = () => {
             Start met Automatische Rittenregistratie
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis proberen via Stripe. Opzegbaar op elk moment. Setup in 5 minuten.
+            7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
               <Link to="/#register" className="gap-2">
-                Registreer gratis
+                Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

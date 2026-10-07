@@ -62,7 +62,7 @@
   "freeTrial": {
     "badge": "7-day free trial",
     "title": "Start free with APEX Tracker",
-    "subtitle": "Start a 7-day free trial today. You register your payment method up front — the first charge only happens on day 8. Cancel anytime."
+    "subtitle": "Start a 7-day free trial. You register your payment method up front; the first charge only happens on day 8. Cancel anytime."
   },
   "nav": {
     "home": "Home",
@@ -186,7 +186,7 @@
     "seoHeadlineSub": "for Belgian taxi companies",
     "subtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, automatic Peppol invoicing and an offline driver app — all in one audit-proof system.",
     "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing and an offline driver app. One audit-proof system for Belgian taxi companies.",
-    "ctaPrimary": "Start free — pay once you go live",
+    "ctaPrimary": "Start 7 days free",
     "ctaSecondary": "0468 35 06 40",
     "benefitBullets": {
       "chiron": "Every trip automatically to Chiron",
@@ -196,7 +196,7 @@
     },
     "warning": {
       "prefix": "Warning:",
-      "content": "Without correct registration: €250-€500 per trip, possible suspension of your license."
+      "content": "The licence holder submits the trip data to the database at booking, at the start and at the end of the trip."
     }
   },
   "trustBar": {
@@ -348,17 +348,13 @@
         "description": "Every unregistered or incorrect trip is noted"
       },
       "fine": {
-        "title": "€250-€500 per violation",
-        "description": "Administrative fines per missing registration"
+        "title": "Fine or immediate payment",
+        "description": "An infringement may lead to a fine of €26 to €10,000 through the police court, or to an immediate payment on site."
       },
       "suspension": {
-        "title": "License suspension",
-        "description": "For repeated violations: temporary or permanent suspension"
+        "title": "Suspension or withdrawal",
+        "description": "The municipality may suspend or withdraw your licence if you do not comply with the operating conditions."
       }
-    },
-    "note": {
-      "prefix": "Statistic:",
-      "content": "With manual registration, we see errors in 4 out of 10 inspections. With APEX Tracker: 0 sanctions for our customers."
     }
   },
   "whatHappensWhen": {
@@ -428,8 +424,8 @@
     ],
     "consequencesTitle": "What if a trip is not correctly registered?",
     "consequences": [
-      "Administrative fines up to €500 per violation",
-      "Possible suspension of your operating license",
+      "Fine of €26 to €10,000 and/or imprisonment from 8 days to 3 months",
+      "The municipality may suspend or withdraw the licence",
       "Time-consuming correspondence with authorities",
       "Reputation damage during inspections"
     ]
@@ -476,7 +472,7 @@
   "billingPeppol": {
     "badge": "Belgian invoicing",
     "title": "Ready for Peppol. Ready for your accountant.",
-    "subtitle": "When choosing a subscription (free until your Chiron connection goes live) we collect your billing details. We generate compliant invoices with VAT validation and Peppol ID — ready for your accountant.",
+    "subtitle": "When choosing a subscription, we collect your billing details. We generate compliant invoices with VAT validation and Peppol ID — ready for your accountant.",
     "features": {
       "mandatory": "Billing details before checkout",
       "vat": "VAT validation per country (BE / NL / FR / LU…)",
@@ -532,7 +528,7 @@
     "yearly": "Yearly",
     "savePercent": "Save 10%",
     "perVehicle": "/vehicle/month",
-    "startNow": "Start now",
+    "startNow": "Start 7 days free",
     "recommended": "Recommended",
     "vehicleCount": "vehicles",
     "vehicleSingular": "vehicle",
@@ -621,7 +617,7 @@
       },
       {
         "title": "Activate & Pay",
-        "description": "Create driver accounts and activate your subscription."
+        "description": "Register your payment method and start your 7-day free trial."
       }
     ]
   },
@@ -631,7 +627,7 @@
     "items": [
       {
         "question": "Is Chiron mandatory for all taxi companies in Belgium?",
-        "answer": "Yes, every Flemish taxi operator is legally required to register trips via the Chiron API. This is stipulated in the Flemish Decree on individual paid passenger transport. Non-compliance can lead to fines of €250-€500 per violation and even suspension of your operating license."
+        "answer": "Yes. The licence holder must submit trip data to the database at booking, at the start and at the end of the trip. An infringement may be punished by the police court with a fine of €26 to €10,000 and/or imprisonment from 8 days to 3 months."
       },
       {
         "question": "How does automatic trip registration work with APEX Tracker?",
@@ -639,7 +635,7 @@
       },
       {
         "question": "What are the risks of incorrect Chiron registration?",
-        "answer": "Incorrect or missing Chiron registrations can have serious consequences: administrative fines of €250-€500 per violation, temporary or permanent suspension of your operating license, reputation damage during inspections, and time-consuming correspondence with authorities. With APEX Tracker, you eliminate these risks completely."
+        "answer": "Incorrect or missing Chiron registrations may lead to an official report, a criminal sanction or an immediate payment. The municipality may suspend or withdraw the licence if the operating conditions are not met. APEX Tracker helps reduce missing registrations and input errors."
       },
       {
         "question": "Why is pricing per vehicle better than per driver?",
@@ -647,7 +643,7 @@
       },
       {
         "question": "Can I try APEX Tracker for free?",
-        "answer": "Yes! You start with a 7-day free trial. You register your payment method up front — the first charge only happens on day 8. Cancel anytime, no fees."
+        "answer": "Start a 7-day free trial. You register your payment method up front; the first charge only happens on day 8. Cancel anytime."
       },
       {
         "question": "Does APEX Tracker work offline?",
@@ -804,7 +800,7 @@
     },
     "cta": {
       "title": "Ready to get started?",
-      "description": "Register today and get access to both applications. 7-day free trial — cancel anytime.",
+      "description": "7 days free • first charge on day 8 • cancel anytime",
       "button": "Start Now Free"
     },
     "phonePlaceholder": {
@@ -2166,7 +2162,7 @@
   "socialProof": {
     "liveStats": {
       "rides": "Trips registered",
-      "ridesSub": "0 sanctions for customers",
+      "ridesSub": "",
       "vehicles": "Active vehicles",
       "vehiclesSub": "in Flanders",
       "companies": "Companies trust us"
@@ -2227,31 +2223,6 @@
     "legalNote": "APEX Tracker registers trips in accordance with the Flemish Decree on individual paid passenger transport. View our complete legal documents:",
     "viewSla": "Service Level Agreement →",
     "viewDpa": "Data Processing Agreement →"
-  },
-  "testimonials": {
-    "title": "What our customers say",
-    "subtitle": "Taxi companies across Flanders use APEX Tracker",
-    "items": [
-      {
-        "quote": "Since we started using APEX Tracker, I no longer stress about inspections. Everything is automatically registered correctly.",
-        "company": "Taxi company",
-        "location": "Antwerp",
-        "role": "Owner"
-      },
-      {
-        "quote": "Setup took less than an hour. My drivers found it immediately clear. No hassle, it just works.",
-        "company": "Taxi company",
-        "location": "Ghent",
-        "role": "Manager"
-      },
-      {
-        "quote": "Finally a system that charges per vehicle. With 4 drivers per car, I'm now saving significantly.",
-        "company": "Taxi company",
-        "location": "Brussels",
-        "role": "Owner"
-      }
-    ],
-    "privacyNote": "Customer names are anonymized upon request. References available on request."
   },
   "chiron": {
     "backToTop": "Back to top",
@@ -2349,12 +2320,12 @@
     },
     "cta": {
       "register": "Start Registration",
-      "startNow": "Start Free Free",
+      "startNow": "Start 7 days free",
       "learnMore": "Learn About Legislation",
       "contact": "Contact Us",
       "title": "Ready to get started?",
-      "subtitle": "In less than 5 minutes your company is connected to Chiron. 7-day free trial — cancel anytime.",
-      "trial": "7-day free trial • Cancel anytime"
+      "subtitle": "7 days free • first charge on day 8 • cancel anytime",
+      "trial": "7 days free • first charge on day 8 • cancel anytime"
     },
     "problem": {
       "title": "Why manual connection is problematic",
@@ -2560,8 +2531,8 @@
     },
     "cta": {
       "title": "Ready to Switch to Digital?",
-      "subtitle": "Start today with APEX Tracker and experience the difference. Free until your Chiron connection goes live.",
-      "startFree": "Get started free",
+      "subtitle": "7 days free • first charge on day 8 • cancel anytime",
+      "startFree": "Start 7 days free",
       "contactUs": "Contact us"
     },
     "faqSection": {
@@ -2631,10 +2602,10 @@
     },
     "cta": {
       "title": "Ready to start with automatic Chiron registration?",
-      "subtitle": "Try APEX Tracker for free. You only pay once your Chiron connection goes live. No payment details required.",
+      "subtitle": "Start a 7-day free trial. You register your payment method up front; the first charge only happens on day 8. Cancel anytime.",
       "sectionTitle": "Ready to get started?",
       "sectionSubtitle": "Discover how APEX Tracker automates your trip registration and makes you compliance-free.",
-      "startFree": "Get started free",
+      "startFree": "Start 7 days free",
       "callUs": "Call us",
       "learnMore": "Learn more",
       "miniText": "Want to learn more about automatic Chiron registration?",

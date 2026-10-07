@@ -68,7 +68,7 @@ const RittenplanningPage = () => {
     <div className="min-h-screen bg-background">
       <PageSEO
         title="Rittenplanning & Rittenbeheer | Slim Plannen - APEX Tracker"
-        description="Rittenplanning en rittenbeheer voor taxibedrijven. Overzicht van alle ritten, chauffeurstoewijzing, rittenhistoriek en rapportage. Chiron-compliant. Probeer gratis."
+        description="Rittenplanning en rittenbeheer voor taxibedrijven. Overzicht van alle ritten, chauffeurstoewijzing, rittenhistoriek en rapportage. Chiron-compliant. Probeer 7 dagen gratis."
         canonical="/rittenplanning"
       />
       <BreadcrumbSchema items={[
@@ -246,7 +246,7 @@ const RittenplanningPage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to="/">Gratis proefperiode starten <ArrowRight className="w-4 h-4" /></Link>
+              <Link to="/">Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/taxi-software">Meer over APEX Tracker</Link>

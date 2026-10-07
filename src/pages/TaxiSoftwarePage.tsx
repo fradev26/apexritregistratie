@@ -59,7 +59,7 @@ const TaxiSoftwarePage = () => {
     },
     {
       question: "Kan ik de software gratis uitproberen?",
-      answer: "Ja, u krijgt 7 dagen gratis toegang tot alle functies via een Stripe-trial. U registreert uw betaalmethode bij aanvang en kunt direct starten met uw voertuigen en chauffeurs. De eerste afschrijving gebeurt pas op dag 8 en u kunt op elk moment opzeggen."
+      answer: "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
     },
     {
       question: "Werkt de taxi software ook offline?",
@@ -468,13 +468,13 @@ const TaxiSoftwarePage = () => {
             Start Vandaag met de Beste Taxi Software
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis proberen via Stripe. Eerste afschrijving op dag 8. Opzegbaar op elk moment.
+            7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
               <Link to="/#register" className="gap-2">
-                Registreer gratis
+                Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

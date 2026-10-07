@@ -75,7 +75,7 @@ const OnboardingPage = () => {
       {/* SEO Meta Tags - Optimized for "chiron taxi software" */}
       <PageSEO
         title="Chiron-ready taxiplatform met dispatch en Peppol-facturatie | APEX Tracker"
-        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. Gratis onboarding, u betaalt pas zodra uw Chiron-koppeling live gaat."
+        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. Start met een 7-daagse gratis proefperiode; de eerste afschrijving gebeurt pas op dag 8."
         canonical="/"
         type="website"
       />
@@ -206,7 +206,7 @@ const OnboardingPage = () => {
                 {t('freeTrial.title', 'Start gratis met APEX Tracker')}
               </h2>
               <p className="text-muted-foreground">
-                {t('freeTrial.subtitle', 'Start direct met een 7-daagse gratis trial via Stripe. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.')}
+                {t('freeTrial.subtitle', 'Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.')}
               </p>
             </div>
             
