@@ -801,7 +801,7 @@
     "cta": {
       "title": "Klaar om te starten?",
       "description": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment",
-      "button": "Start Nu Gratis"
+      "button": "Start 7 dagen gratis"
     },
     "phonePlaceholder": {
       "title": "Mobiele Versie",
@@ -2252,7 +2252,6 @@
   "socialProof": {
     "liveStats": {
       "rides": "Ritten geregistreerd",
-      "ridesSub": "",
       "vehicles": "Actieve voertuigen",
       "vehiclesSub": "in Vlaanderen",
       "companies": "Bedrijven vertrouwen ons"

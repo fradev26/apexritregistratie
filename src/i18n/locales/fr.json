@@ -801,7 +801,7 @@
     "cta": {
       "title": "Prêt à commencer ?",
       "description": "7 jours gratuits • premier prélèvement au jour 8 • annulable à tout moment",
-      "button": "Commencer Gratuitement"
+      "button": "Commencer 7 jours gratuitement"
     },
     "phonePlaceholder": {
       "title": "Version Mobile",
@@ -2162,7 +2162,6 @@
   "socialProof": {
     "liveStats": {
       "rides": "Trajets enregistrés",
-      "ridesSub": "",
       "vehicles": "Véhicules actifs",
       "vehiclesSub": "en Flandre",
       "companies": "Entreprises nous font confiance"

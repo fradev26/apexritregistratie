@@ -801,7 +801,7 @@
     "cta": {
       "title": "Ready to get started?",
       "description": "7 days free • first charge on day 8 • cancel anytime",
-      "button": "Start Now Free"
+      "button": "Start 7 days free"
     },
     "phonePlaceholder": {
       "title": "Mobile Version",
@@ -2162,7 +2162,6 @@
   "socialProof": {
     "liveStats": {
       "rides": "Trips registered",
-      "ridesSub": "",
       "vehicles": "Active vehicles",
       "vehiclesSub": "in Flanders",
       "companies": "Companies trust us"
