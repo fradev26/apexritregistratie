@@ -252,6 +252,9 @@ const ChironTaxiSoftwarePage = () => {
               </CardContent>
             </Card>
           </div>
+          <p className="mt-6 text-sm text-muted-foreground">
+            Bronnen: <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1031682" target="_blank" rel="noreferrer" className="text-primary hover:underline">Taxidecreet</a> en <a href="https://codex.vlaanderen.be/PrintDocument.ashx?id=1038524" target="_blank" rel="noreferrer" className="text-primary hover:underline">besluit van 9 juni 2023</a>.
+          </p>
         </div>
       </section>
 

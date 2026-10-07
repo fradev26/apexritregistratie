@@ -146,7 +146,7 @@ const ChironWetgevingArticle = () => {
       <SectionHeader icon={Shield} title="Praktische Oplossing: Automatische Registratie" id="oplossing" />
       
       <p>
-        Automatische ritregistratiesoftware neemt het handwerk volledig over en elimineert risico's.
+        Automatische ritregistratiesoftware beperkt handmatige invoer en helpt ontbrekende registraties op te volgen.
       </p>
 
       <h3>Hoe Werkt Automatische Registratie?</h3>

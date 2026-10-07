@@ -18,7 +18,7 @@ const RitregistratieVerplichtArticle = () => {
     "Ritregistratie is wettelijk verplicht voor alle taxibedrijven in Vlaanderen sinds het Taxidecreet",
     "Ritgegevens moeten bij reservatie, start en einde aan de gegevensbank worden bezorgd",
     "Een inbreuk kan leiden tot de strafsancties uit het Taxidecreet",
-    "Automatische software zoals APEX Tracker elimineert het risico op vergeten registraties",
+    "Automatische software zoals APEX Tracker helpt vergeten registraties te beperken",
   ];
 
   return (
@@ -138,9 +138,8 @@ const RitregistratieVerplichtArticle = () => {
       <SectionHeader icon={CheckCircle} title="De Oplossing: Automatiseer Uw Ritregistratie" id="oplossing" />
 
       <p>
-        De eenvoudigste manier om altijd compliant te zijn is door uw ritregistratie te automatiseren. 
-        Met <Link to="/taxi-software" className="text-primary hover:underline">APEX Tracker</Link> hoeft u niets 
-        handmatig te doen:
+        Automatische ritregistratie helpt handmatige invoer en ontbrekende meldingen te beperken.
+        Met <Link to="/taxi-software" className="text-primary hover:underline">APEX Tracker</Link> volgt u de verzendstatus per rit op:
       </p>
 
       <ul className="list-disc pl-6 space-y-2">

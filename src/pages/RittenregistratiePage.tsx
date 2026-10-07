@@ -126,7 +126,7 @@ const RittenregistratiePage = () => {
           </h1>
           
           <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
-            Registreer elke rit automatisch en 100% compliant met de Belgische wetgeving. 
+            Registreer ritgegevens automatisch volgens de Belgische regelgeving. 
             Uw chauffeur tikt START/STOP — APEX Tracker doet de rest. Geen handwerk, 
             minder handmatige invoer en een duidelijkere opvolging.
           </p>
@@ -145,7 +145,7 @@ const RittenregistratiePage = () => {
           <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              100% Chiron compliant
+              Chiron-registratie en opvolging
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />

@@ -314,7 +314,7 @@ const TaxiSoftwarePage = () => {
                   <Shield className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground mb-1">100% Chiron Compliant</h3>
+                  <h3 className="font-semibold text-foreground mb-1">Chiron-registratie</h3>
                   <p className="text-sm text-muted-foreground">
                     Automatische registratie volgens alle wettelijke vereisten. 
                     Helpt ontbrekende registraties en invoerfouten te beperken.
@@ -413,12 +413,12 @@ const TaxiSoftwarePage = () => {
                 <tr className="border-b">
                   <td className="py-4 px-4">Chiron compliance</td>
                   <td className="py-4 px-4">Onzeker, foutgevoelig</td>
-                  <td className="py-4 px-4 text-primary">100% gegarandeerd</td>
+                  <td className="py-4 px-4 text-primary">Automatische opvolging</td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Boeterisico</td>
                   <td className="py-4 px-4 text-destructive">Wettelijk risico bij niet-naleving</td>
-                  <td className="py-4 px-4 text-primary">Minimaal</td>
+                  <td className="py-4 px-4 text-primary">Helpt fouten beperken</td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Fleet overzicht</td>
