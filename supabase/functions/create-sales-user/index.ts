@@ -6,100 +6,63 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-function generateTempPassword(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-  let result = "";
-  for (let i = 0; i < 8; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
-}
+const APP_URL = "https://apextracker.be";
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+/**
+ * Maakt een verkopersaccount aan via een uitnodiging naar het eigen adres.
+ * Er wordt geen wachtwoord gekozen, teruggegeven, gemaild of gelogd.
+ */
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
-    // Verify caller is platform_admin — auth REQUIRED
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const token = authHeader.replace("Bearer ", "");
-    const { data: { user } } = await supabaseAdmin.auth.getUser(token);
-    if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const { data: roleData } = await supabaseAdmin
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("role", "platform_admin")
-      .maybeSingle();
-    if (!roleData) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+    const { data: { user } } = await supabaseAdmin.auth.getUser(authHeader.replace("Bearer ", ""));
+    if (!user) return json({ error: "Unauthorized" }, 401);
+
+    const { data: roles } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", user.id);
+    if (!roles?.some((r: { role: string }) => r.role === "platform_admin")) return json({ error: "Forbidden" }, 403);
+
+    const body = await req.json().catch(() => ({}));
+    const name = typeof body.name === "string" ? body.name.trim().slice(0, 200) : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "name and email required" }, 400);
+
+    const { data: found } = await supabaseAdmin.rpc("admin_find_user_by_email", { _email: email });
+    if (Array.isArray(found) ? found.length > 0 : !!found) {
+      return json({ error: "Er bestaat al een account met dit e-mailadres.", code: "email_exists" }, 409);
     }
 
-    const { name, email } = await req.json();
-    if (!name || !email) {
-      return new Response(JSON.stringify({ error: "name and email required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+      redirectTo: `${APP_URL}/crm/login`,
+      data: { name },
+    });
+    if (inviteError || !invited?.user) {
+      console.error("create-sales-user: invite failed");
+      return json({ error: "Uitnodiging kon niet verstuurd worden." }, 400);
     }
 
-    const tempPassword = generateTempPassword();
-
-    // Create auth user
-    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-      email,
-      password: tempPassword,
-      email_confirm: true,
-    });
-
-    if (authError) {
-      return new Response(JSON.stringify({ error: authError.message }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const userId = invited.user.id;
+    const { error: roleErr } = await supabaseAdmin.from("user_roles").insert({ user_id: userId, role: "sales" });
+    const { error: teamErr } = await supabaseAdmin.from("sales_team").insert({ user_id: userId, name, email });
+    if (roleErr || teamErr) {
+      console.error("create-sales-user: linking failed");
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+      return json({ error: "Account kon niet gekoppeld worden." }, 500);
     }
 
-    const userId = authData.user.id;
-
-    // Assign sales role
-    await supabaseAdmin.from("user_roles").insert({
-      user_id: userId,
-      role: "sales",
-    });
-
-    // Add to sales_team
-    await supabaseAdmin.from("sales_team").insert({
-      user_id: userId,
-      name,
-      email,
-    });
-
-    return new Response(JSON.stringify({ success: true, temp_password: tempPassword }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (e) {
-    console.error("create-sales-user error:", e);
-    return new Response(JSON.stringify({ error: e.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ success: true, invited: true });
+  } catch (_e) {
+    console.error("create-sales-user: unexpected error");
+    return json({ error: "Internal server error" }, 500);
   }
 });
