@@ -9,4 +9,4 @@
 - [x] Standardize the public 7-day trial copy in NL/EN/FR
 - [x] Correct public sanctions copy and official source links
 - [x] Remove unsupported statistics, testimonials, and review schema
-- [ ] Verify public pages, metadata, translations, and tests
+- [x] Verify public pages, metadata, translations, and tests
