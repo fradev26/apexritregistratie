@@ -114,7 +114,7 @@ serve(async (req) => {
       userEmail = existing.user.email!;
       userName = (existing.user.user_metadata?.name as string) || userEmail;
     } else {
-      const { data: found } = await admin.rpc(\"admin_find_user_by_email\", { _email: user.email });
+      const { data: found } = await admin.rpc("admin_find_user_by_email", { _email: user.email });
       if (Array.isArray(found) ? found.length > 0 : !!found) {
         return err("email_exists", 409);
       }
