@@ -157,8 +157,7 @@ const ChironTaxiSoftwarePage = () => {
             
             <p>
               Handmatige registratie is toegestaan, maar uiterst foutgevoelig. Eén vergeten rit of typfout kan 
-              leiden tot een boete van €250-€500. Met automatische Chiron taxi software zoals APEX Tracker 
-              elimineert u menselijke fouten volledig.
+              leiden tot een proces-verbaal en een wettelijke sanctie. Automatische Chiron-software helpt ontbrekende registraties en invoerfouten te beperken.
             </p>
           </div>
         </div>
@@ -213,16 +212,16 @@ const ChironTaxiSoftwarePage = () => {
               <CardContent>
                 <ul className="space-y-3 text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <span className="text-destructive font-bold">€250-€500</span>
-                    <span>per niet-geregistreerde rit</span>
+                    <span className="text-destructive font-bold">€26–€10.000</span>
+                    <span>mogelijke geldboete via de politierechtbank</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-destructive font-bold">€1.000+</span>
-                    <span>bij herhaalde overtredingen</span>
+                    <span className="text-destructive font-bold">8 dagen–3 maanden</span>
+                    <span>mogelijke gevangenisstraf</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-destructive font-bold">Schorsing</span>
-                    <span>van uw exploitatievergunning</span>
+                    <span className="text-destructive font-bold">Vergunning</span>
+                    <span>kan door de gemeente worden geschorst of ingetrokken</span>
                   </li>
                 </ul>
               </CardContent>
@@ -238,8 +237,8 @@ const ChironTaxiSoftwarePage = () => {
               <CardContent>
                 <ul className="space-y-3 text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <span className="text-primary font-bold">0</span>
-                    <span>sancties bij onze klanten</span>
+                    <span className="text-primary font-bold">Inzicht</span>
+                    <span>in registratie- en verzendstatus</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary font-bold">100%</span>
@@ -358,8 +357,8 @@ const ChironTaxiSoftwarePage = () => {
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Foutkans</td>
-                  <td className="py-4 px-4">40% bij controles</td>
-                  <td className="py-4 px-4 text-primary">0% fouten</td>
+                  <td className="py-4 px-4">Handmatige controle nodig</td>
+                  <td className="py-4 px-4 text-primary">Automatische validatie</td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Real-time registratie</td>

@@ -46,7 +46,7 @@ const ChironRitregistratiePage = () => {
     },
     {
       question: "Wat gebeurt er als ik een rit vergeet te registreren?",
-      answer: "Bij controle kan elke niet-geregistreerde rit leiden tot een administratieve boete van €250-€500. Bij structurele niet-naleving riskeert u schorsing van uw exploitatievergunning. Met automatische software voorkomt u vergeten registraties."
+      answer: "Een inbreuk op het Taxidecreet of de uitvoeringsbesluiten kan door de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden. De gemeente kan de vergunning schorsen of intrekken als de exploitatievoorwaarden niet worden nageleefd."
     },
     {
       question: "Kan ik ritten achteraf handmatig invoeren?",
@@ -63,7 +63,7 @@ const ChironRitregistratiePage = () => {
       {/* SEO */}
       <PageSEO
         title="Chiron Ritregistratie | Wettelijke Verplichting Taxi's Vlaanderen"
-        description="Alles over Chiron ritregistratie. Hoe werkt het? Wat zijn de vereisten? Vermijd boetes tot €2.500. Lees de complete gids."
+        description="Alles over Chiron-ritregistratie: de wettelijke plicht, vereiste ritgegevens en mogelijke sancties volgens de officiële Vlaamse regelgeving."
         canonical="/chiron-ritregistratie"
         type="article"
       />

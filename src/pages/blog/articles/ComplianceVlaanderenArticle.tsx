@@ -314,7 +314,7 @@ const ComplianceVlaanderenArticle = () => {
         
         <p>
           De meest risicovolle compliance-taak is Chiron-registratie — dit is dagelijks werk 
-          met hoge boetepotentieel. Automatische ritregistratiesoftware elimineert dit risico volledig.
+          met hoge boetepotentieel. Automatische ritregistratiesoftware helpt registratiefouten en opvolgingsrisico’s te beperken.
         </p>
 
         <h3>4. Ken Uw Contactpersonen</h3>

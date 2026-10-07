@@ -51,7 +51,7 @@ const TaxiSoftwarePage = () => {
     },
     {
       question: "Waarom heb ik taxi software nodig in België?",
-      answer: "In België (Vlaanderen) bent u wettelijk verplicht om elke rit te registreren via het Chiron-systeem. Handmatige registratie is foutgevoelig en tijdrovend. Taxi software automatiseert dit proces volledig, voorkomt boetes tot €500 per vergeten rit, en bespaart u uren administratie per week."
+      answer: "In België (Vlaanderen) bent u wettelijk verplicht om elke rit te registreren via het Chiron-systeem. Handmatige registratie is foutgevoelig en tijdrovend. Taxi software automatiseert dit proces volledig, helpt ontbrekende registraties te voorkomen, en bespaart u uren administratie per week."
     },
     {
       question: "Hoeveel kost taxi software voor mijn bedrijf?",
@@ -167,7 +167,7 @@ const TaxiSoftwarePage = () => {
             <p>
               <strong>Taxi software</strong> lost deze problemen op door alles te automatiseren: van ritregistratie 
               tot chauffeursbeheer, van GPS-tracking tot compliance-rapportage. Het resultaat? Minder administratie, 
-              geen boetes, en meer tijd om uw bedrijf te laten groeien.
+              minder opvolgwerk, en meer tijd om uw bedrijf te laten groeien.
             </p>
           </div>
 
@@ -177,7 +177,7 @@ const TaxiSoftwarePage = () => {
               <CardContent className="pt-6 text-center">
                 <AlertTriangle className="w-10 h-10 text-destructive mx-auto mb-3" />
                 <h3 className="font-semibold text-foreground mb-2">Boeterisico</h3>
-                <p className="text-sm text-muted-foreground">€250-€500 per niet-geregistreerde rit bij inspectie</p>
+                <p className="text-sm text-muted-foreground">Geldboete van €26 tot €10.000 en/of gevangenisstraf mogelijk</p>
               </CardContent>
             </Card>
             <Card className="border-destructive/30">
@@ -191,7 +191,7 @@ const TaxiSoftwarePage = () => {
               <CardContent className="pt-6 text-center">
                 <FileCheck className="w-10 h-10 text-destructive mx-auto mb-3" />
                 <h3 className="font-semibold text-foreground mb-2">Fouten</h3>
-                <p className="text-sm text-muted-foreground">40% van handmatige registraties bevat fouten</p>
+                <p className="text-sm text-muted-foreground">Handmatige invoer vraagt extra controle</p>
               </CardContent>
             </Card>
           </div>
@@ -317,7 +317,7 @@ const TaxiSoftwarePage = () => {
                   <h3 className="font-semibold text-foreground mb-1">100% Chiron Compliant</h3>
                   <p className="text-sm text-muted-foreground">
                     Automatische registratie volgens alle wettelijke vereisten. 
-                    0 boetes bij onze klanten sinds de lancering.
+                    Helpt ontbrekende registraties en invoerfouten te beperken.
                   </p>
                 </div>
               </div>
@@ -417,7 +417,7 @@ const TaxiSoftwarePage = () => {
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Boeterisico</td>
-                  <td className="py-4 px-4 text-destructive">Hoog (€250-€500/rit)</td>
+                  <td className="py-4 px-4 text-destructive">Wettelijk risico bij niet-naleving</td>
                   <td className="py-4 px-4 text-primary">Minimaal</td>
                 </tr>
                 <tr className="border-b">
