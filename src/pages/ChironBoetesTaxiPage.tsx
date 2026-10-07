@@ -1,408 +1,115 @@
 import { Link } from "react-router-dom";
+import { AlertTriangle, ArrowRight, Banknote, FileText, Landmark, Scale, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  ArrowRight, 
-  AlertTriangle, 
-  Euro,
-  Shield,
-  Scale,
-  FileWarning,
-  Car,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Info
-} from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";
 import Footer from "@/components/onboarding/Footer";
 import { PageSEO } from "@/components/seo/PageSEO";
 import { BreadcrumbSchema, FAQPageSchema, WebPageSchema } from "@/components/seo/JsonLd";
 
+const TAX_DECREE_URL = "https://codex.vlaanderen.be/PrintDocument.ashx?id=1031682";
+const EXECUTIVE_DECREE_URL = "https://codex.vlaanderen.be/PrintDocument.ashx?id=1038524";
+const CHIRON_URL = "https://www.vlaanderen.be/taxi/rittendatabank-chiron";
+
 const ChironBoetesTaxiPage = () => {
   const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
   };
 
   const faqs = [
     {
-      question: "Hoeveel bedraagt de boete voor een niet-geregistreerde rit?",
-      answer: "Een eerste overtreding resulteert in een boete van €250 tot €500 per niet-geregistreerde rit. Bij herhaalde overtredingen kan dit oplopen tot €2.500 per rit."
+      question: "Welke strafsanctie vermeldt het Taxidecreet?",
+      answer: "Een inbreuk op het Taxidecreet of de uitvoeringsbesluiten kan door de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden."
     },
     {
-      question: "Kan mijn vergunning worden ingetrokken?",
-      answer: "Ja, bij ernstige of herhaalde overtredingen kan de Vlaamse overheid uw exploitatievergunning schorsen of intrekken. Dit betekent dat u tijdelijk of permanent geen taxidiensten meer mag aanbieden."
+      question: "Kan er ter plaatse een bedrag worden geïnd?",
+      answer: "Ja. Controleurs en politie kunnen, met instemming van de overtreder, ter plaatse een geldsom innen. Het toepasselijke bedrag volgt uit de officiële regeling."
     },
     {
-      question: "Hoe vaak worden controles uitgevoerd?",
-      answer: "De Vlaamse Belastingdienst en lokale politie voeren regelmatig onaangekondigde controles uit, zowel op straat als via administratieve audits. De frequentie is toegenomen sinds 2023."
+      question: "Kan mijn vergunning worden geschorst of ingetrokken?",
+      answer: "De gemeente kan de vergunning voor een bepaalde tijd schorsen of intrekken als de exploitatievoorwaarden niet worden nageleefd of gevraagde gegevens bij een controle niet worden voorgelegd."
     },
     {
-      question: "Wat als de Chiron API niet werkt tijdens mijn rit?",
-      answer: "U bent verplicht ritten alsnog te registreren zodra de verbinding hersteld is. Met APEX Tracker worden ritten automatisch in een wachtrij geplaatst en binnen 72 uur alsnog verzonden."
-    },
-    {
-      question: "Kan ik bezwaar maken tegen een Chiron-boete?",
-      answer: "Ja, u kunt bezwaar aantekenen binnen 30 dagen na ontvangst van de boete. U moet dan aantonen dat de rit wel degelijk geregistreerd was of dat er technische overmacht was."
+      question: "Wanneer moeten ritgegevens worden bezorgd?",
+      answer: "De vergunninghouder bezorgt de ritgegevens aan de gegevensbank bij de reservatie, bij de start en bij het einde van de rit."
     }
   ];
 
   return (
     <div className="min-h-screen bg-background">
-      {/* SEO */}
       <PageSEO
-        title="Chiron Boetes Taxi | Sancties bij Niet-Naleving 2025 - APEX Tracker"
-        description="Ontdek welke boetes u riskeert bij niet-naleving van de Chiron ritregistratieplicht. €250-€2.500 per overtreding. Leer hoe u sancties voorkomt."
+        title="Chiron-sancties voor taxi's | Officiële regels - APEX Tracker"
+        description="Lees welke registratieplicht en sancties het Vlaamse Taxidecreet vermeldt, met links naar de officiële bronnen."
         canonical="/chiron-boetes-taxi"
         type="article"
       />
-      
-      <BreadcrumbSchema
-        items={[
-          { name: "Home", url: "https://apextracker.be" },
-          { name: "Chiron Wetgeving", url: "https://apextracker.be/chiron-wetgeving" },
-          { name: "Chiron Boetes Taxi", url: "https://apextracker.be/chiron-boetes-taxi" }
-        ]}
-      />
-      
+      <BreadcrumbSchema items={[
+        { name: "Home", url: "https://apextracker.be" },
+        { name: "Chiron Wetgeving", url: "https://apextracker.be/chiron-wetgeving" },
+        { name: "Chiron-sancties", url: "https://apextracker.be/chiron-boetes-taxi" }
+      ]} />
       <WebPageSchema
-        name="Chiron Boetes Taxi | Sancties bij Niet-Naleving"
-        description="Volledige informatie over boetes en sancties bij niet-naleving van de Chiron ritregistratieplicht voor Belgische taxibedrijven."
+        name="Chiron-sancties volgens de officiële Vlaamse regelgeving"
+        description="Feitelijk overzicht van de registratieplicht, strafsancties, onmiddellijke inning en mogelijke vergunningmaatregelen."
         url="https://apextracker.be/chiron-boetes-taxi"
         datePublished="2025-01-29"
-        dateModified="2025-01-29"
+        dateModified="2026-10-07"
       />
-      
       <FAQPageSchema faqs={faqs} />
-
       <Navbar onScrollToSection={scrollToSection} />
 
-      {/* Hero Section */}
       <section className="pt-24 pb-16 px-4 sm:px-6 bg-destructive/5">
         <div className="max-w-4xl mx-auto text-center">
-          <Badge variant="destructive" className="mb-4">
-            <AlertTriangle className="w-3 h-3 mr-1" />
-            Wettelijke Sancties
-          </Badge>
-          
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
-            Chiron Boetes Taxi: Wat Riskeert U bij Niet-Naleving?
-          </h1>
-          
+          <Badge variant="destructive" className="mb-4"><AlertTriangle className="w-3 h-3 mr-1" />Wettelijke sancties</Badge>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">Chiron-sancties: wat zegt de officiële regelgeving?</h1>
           <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
-            De Vlaamse overheid handhaaft streng op de Chiron-registratieplicht. Boetes variëren van 
-            €250 tot €2.500 per overtreding, en bij ernstige gevallen kan uw vergunning worden ingetrokken.
+            De vergunninghouder moet ritgegevens bij de reservatie, bij de start en bij het einde van de rit aan de gegevensbank bezorgen. Bij een inbreuk gelden de sancties uit het Taxidecreet en de uitvoeringsbesluiten.
           </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" asChild className="gap-2">
-              <Link to="/">
-                Voorkom boetes met APEX Tracker
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link to="/chiron-wetgeving">Lees de wetgeving</Link>
-            </Button>
-          </div>
+          <Button size="lg" asChild><a href={TAX_DECREE_URL} target="_blank" rel="noreferrer">Lees het Taxidecreet<ArrowRight className="w-4 h-4 ml-2" /></a></Button>
         </div>
       </section>
 
-      {/* Fine Overview */}
       <section className="py-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8 text-center">
-            Overzicht Boetebedragen
-          </h2>
-          
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8 text-center">Mogelijke gevolgen van een inbreuk</h2>
           <div className="grid md:grid-cols-3 gap-6">
-            <Card className="border-amber-500/30 bg-amber-500/5">
-              <CardHeader className="text-center">
-                <CardTitle className="flex flex-col items-center gap-2">
-                  <Euro className="w-8 h-8 text-amber-600" />
-                  <span className="text-amber-600">Eerste Overtreding</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-3xl font-bold text-foreground mb-2">€250 - €500</p>
-                <p className="text-sm text-muted-foreground">Per niet-geregistreerde rit</p>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-orange-500/30 bg-orange-500/5">
-              <CardHeader className="text-center">
-                <CardTitle className="flex flex-col items-center gap-2">
-                  <Euro className="w-8 h-8 text-orange-600" />
-                  <span className="text-orange-600">Herhaalde Overtreding</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-3xl font-bold text-foreground mb-2">€500 - €2.500</p>
-                <p className="text-sm text-muted-foreground">Verhoogde boete bij recidive</p>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-destructive/30 bg-destructive/5">
-              <CardHeader className="text-center">
-                <CardTitle className="flex flex-col items-center gap-2">
-                  <FileWarning className="w-8 h-8 text-destructive" />
-                  <span className="text-destructive">Ernstige Gevallen</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-2xl font-bold text-foreground mb-2">Schorsing</p>
-                <p className="text-sm text-muted-foreground">Intrekking exploitatievergunning</p>
-              </CardContent>
-            </Card>
+            <Card><CardHeader><CardTitle className="flex items-center gap-2"><Landmark className="w-6 h-6 text-destructive" />Politierechtbank</CardTitle></CardHeader><CardContent className="text-muted-foreground">Een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden.</CardContent></Card>
+            <Card><CardHeader><CardTitle className="flex items-center gap-2"><Banknote className="w-6 h-6 text-destructive" />Onmiddellijke inning</CardTitle></CardHeader><CardContent className="text-muted-foreground">Controleurs en politie kunnen, met instemming van de overtreder, ter plaatse een geldsom innen.</CardContent></Card>
+            <Card><CardHeader><CardTitle className="flex items-center gap-2"><Shield className="w-6 h-6 text-destructive" />Vergunning</CardTitle></CardHeader><CardContent className="text-muted-foreground">De gemeente kan de vergunning schorsen of intrekken wanneer de exploitatievoorwaarden niet worden nageleefd.</CardContent></Card>
           </div>
         </div>
       </section>
 
-      {/* Types of Violations */}
       <section className="py-16 px-4 sm:px-6 bg-muted/30">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
-            Welke Overtredingen Leiden tot Boetes?
-          </h2>
-          
-          <div className="space-y-6">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-start gap-4">
-                  <XCircle className="w-6 h-6 text-destructive flex-shrink-0 mt-1" />
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-2">Niet-geregistreerde ritten</h3>
-                    <p className="text-muted-foreground">
-                      Elke rit die niet via het Chiron-systeem wordt gemeld is een overtreding. 
-                      Dit geldt ook voor "vergeten" ritten of ritten die later nog moesten worden ingevoerd.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-start gap-4">
-                  <XCircle className="w-6 h-6 text-destructive flex-shrink-0 mt-1" />
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-2">Onvolledige registraties</h3>
-                    <p className="text-muted-foreground">
-                      Registraties met ontbrekende gegevens (geen GPS, verkeerde tijd, ontbrekende prijs) 
-                      worden als ongeldig beschouwd en kunnen tot boetes leiden.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-start gap-4">
-                  <XCircle className="w-6 h-6 text-destructive flex-shrink-0 mt-1" />
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-2">Vervalste gegevens</h3>
-                    <p className="text-muted-foreground">
-                      Het bewust invoeren van onjuiste gegevens (verkeerde locatie, gemanipuleerde afstanden) 
-                      wordt beschouwd als fraude en leidt tot zwaardere sancties.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-start gap-4">
-                  <XCircle className="w-6 h-6 text-destructive flex-shrink-0 mt-1" />
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-2">Te late registraties</h3>
-                    <p className="text-muted-foreground">
-                      Ritten moeten real-time of zo snel mogelijk na afloop worden geregistreerd. 
-                      Structureel te late registraties (dagen later) kunnen als overtreding worden gezien.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Registratieplicht</h2>
+            <p className="text-muted-foreground leading-relaxed">Artikel 31 §3 bepaalt dat de vergunninghouder de ritgegevens aan de gegevensbank bezorgt bij de reservatie, bij de start en bij het einde van de rit.</p>
+          </div>
+          <div>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Proces-verbaal en inhouding</h2>
+            <p className="text-muted-foreground leading-relaxed">Inbreuken worden vastgesteld in een proces-verbaal. Een controleur kan de vergunning inhouden tot de inbreuk ophoudt.</p>
           </div>
         </div>
       </section>
 
-      {/* How Inspections Work */}
       <section className="py-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
-            Hoe Werken Chiron-Controles?
-          </h2>
-          
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Car className="w-5 h-5 text-primary" />
-                  Controle op Straat
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-muted-foreground">
-                <p>Inspecteurs van de Vlaamse Belastingdienst kunnen uw taxi staande houden en:</p>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Uw chauffeurspas controleren</li>
-                  <li>De huidige rit verifiëren in Chiron</li>
-                  <li>Recente registraties opvragen</li>
-                  <li>Uw registratiesoftware inspecteren</li>
-                </ul>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Scale className="w-5 h-5 text-primary" />
-                  Administratieve Audit
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-muted-foreground">
-                <p>De overheid kan ook administratieve controles uitvoeren:</p>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Vergelijking Chiron-data met boekhouding</li>
-                  <li>Analyse van patronen en afwijkingen</li>
-                  <li>Controle op ontbrekende registraties</li>
-                  <li>Verificatie van API-verbindingen</li>
-                </ul>
-              </CardContent>
-            </Card>
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">Officiële bronnen</h2>
+          <div className="space-y-3">
+            <a className="flex items-center gap-3 text-primary hover:underline" href={TAX_DECREE_URL} target="_blank" rel="noreferrer"><Scale className="w-5 h-5" />Taxidecreet van 29 maart 2019</a>
+            <a className="flex items-center gap-3 text-primary hover:underline" href={EXECUTIVE_DECREE_URL} target="_blank" rel="noreferrer"><FileText className="w-5 h-5" />Besluit van de Vlaamse Regering van 9 juni 2023</a>
+            <a className="flex items-center gap-3 text-primary hover:underline" href={CHIRON_URL} target="_blank" rel="noreferrer"><FileText className="w-5 h-5" />Rittendatabank Chiron — Vlaanderen.be</a>
           </div>
-          
-          <Card className="mt-8 border-primary/30">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
-                <Info className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-semibold text-foreground mb-2">
-                    Meer weten over wat te doen bij een controle?
-                  </h3>
-                  <p className="text-muted-foreground mb-4">
-                    Lees onze uitgebreide gids over hoe u zich kunt voorbereiden op een Chiron-inspectie.
-                  </p>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link to="/chiron-controle-wat-te-doen" className="gap-2">
-                      Lees de controlegids
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </section>
 
-      {/* How to Avoid Fines */}
       <section className="py-16 px-4 sm:px-6 bg-primary/5">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4 text-center">
-            Hoe Voorkomt U Chiron-Boetes?
-          </h2>
-          <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Met automatische registratiesoftware elimineert u het risico op menselijke fouten
-          </p>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card>
-              <CardContent className="pt-6">
-                <CheckCircle2 className="w-10 h-10 text-primary mb-4" />
-                <h3 className="font-semibold text-foreground mb-2">Automatische Registratie</h3>
-                <p className="text-sm text-muted-foreground">
-                  APEX Tracker registreert elke rit automatisch bij start en stop. 
-                  Geen handmatige invoer, geen vergeten ritten.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardContent className="pt-6">
-                <Clock className="w-10 h-10 text-primary mb-4" />
-                <h3 className="font-semibold text-foreground mb-2">Real-time Synchronisatie</h3>
-                <p className="text-sm text-muted-foreground">
-                  Gegevens worden direct naar Chiron verzonden. 
-                  Geen vertraging, geen te late registraties.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardContent className="pt-6">
-                <Shield className="w-10 h-10 text-primary mb-4" />
-                <h3 className="font-semibold text-foreground mb-2">Offline Backup</h3>
-                <p className="text-sm text-muted-foreground">
-                  Geen internet? Geen probleem. Ritten worden lokaal opgeslagen 
-                  en automatisch verzonden zodra er verbinding is.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardContent className="pt-6">
-                <Scale className="w-10 h-10 text-primary mb-4" />
-                <h3 className="font-semibold text-foreground mb-2">Audit-Ready Dashboard</h3>
-                <p className="text-sm text-muted-foreground">
-                  Export uw complete rithistorie in één klik. 
-                  Altijd voorbereid op administratieve controles.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-8 text-center">
-            Veelgestelde Vragen over Chiron Boetes
-          </h2>
-          
-          <div className="space-y-4">
-            {faqs.map((faq, index) => (
-              <Card key={index}>
-                <CardHeader>
-                  <CardTitle className="text-lg font-semibold">{faq.question}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{faq.answer}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 px-4 sm:px-6 bg-muted/30">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-            Voorkom Boetes met Automatische Registratie
-          </h2>
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            APEX Tracker zorgt ervoor dat elke rit correct en op tijd wordt geregistreerd. 
-            0 boetes bij onze klanten sinds de lancering.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" asChild className="gap-2">
-              <Link to="/">
-                Start 7 dagen gratis
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link to="/chiron-ready-taxi">Chiron Ready Checklist</Link>
-            </Button>
-          </div>
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Beperk ontbrekende registraties</h2>
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">APEX Tracker helpt ritgegevens vast te leggen en de verzendstatus op te volgen.</p>
+          <Button size="lg" asChild><Link to="/">Start 7 dagen gratis<ArrowRight className="w-4 h-4 ml-2" /></Link></Button>
         </div>
       </section>
 
