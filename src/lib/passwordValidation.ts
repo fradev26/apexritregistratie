@@ -1,6 +1,6 @@
 /**
  * Single source of truth for password rules.
- * MUST match backend regex in edge functions create-manager-user, create-driver-user, update-driver-password.
+ * MUST match backend regex in edge function create-manager-user (other account flows use invite/recovery links).
  */
 
 export type PasswordRuleKey = 'minLength' | 'uppercase' | 'lowercase' | 'digit';
