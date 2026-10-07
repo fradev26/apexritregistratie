@@ -41,21 +41,7 @@ export default function ForgotPasswordPage() {
 
     setIsLoading(true);
     try {
-      // Check for @frades.be domain - special flow
-      if (email.toLowerCase().trim().endsWith('@frades.be')) {
-        const { data, error: fradesError } = await supabase.functions.invoke('reset-frades-password', {
-          body: { email: email.toLowerCase().trim() }
-        });
-        
-        if (fradesError) {
-          console.error('Frades reset error:', fradesError);
-          setError(t('auth.errorOccurred'));
-        } else {
-          setFradesSuccess(true);
-        }
-        return;
-      }
-
+      // Iedereen (ook @frades.be) krijgt een herstellink op het eigen adres.
       // Standard Supabase reset flow for other emails
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,

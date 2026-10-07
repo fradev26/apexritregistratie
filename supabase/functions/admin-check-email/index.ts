@@ -33,13 +33,15 @@ serve(async (req) => {
     if (!parsed.success) return new Response(JSON.stringify({ error: "invalid_input" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     // Look up by email via admin API
-    const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    const target = list?.users.find((u) => u.email?.toLowerCase() === parsed.data.email.toLowerCase());
+    // Opzoeken via RPC (geen gepagineerde listUsers — werkt ook boven 50/200 accounts)
+    const { data: found } = await admin.rpc("admin_find_user_by_email", { _email: parsed.data.email });
+    const foundId = (Array.isArray(found) ? found[0] : found)?.id as string | undefined;
+    const target = foundId ? (await admin.auth.admin.getUserById(foundId)).data.user : null;
 
     let companyName: string | null = null;
     let companyId: string | null = null;
     if (target) {
-      const { data: ur } = await admin.from("user_roles").select("company_id, companies(name)").eq("user_id", target.id).eq("role", "company_manager").maybeSingle();
+      const { data: ur } = await admin.from("user_roles").select("company_id, companies(name)").eq("user_id", target.id).eq("role", "company_manager").limit(1).maybeSingle();
       companyId = (ur as any)?.company_id ?? null;
       companyName = (ur as any)?.companies?.name ?? null;
     }

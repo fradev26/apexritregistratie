@@ -23,7 +23,6 @@ export default function CrmSettingsTab() {
   const [newEmail, setNewEmail] = useState("");
   const [creating, setCreating] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [tempPassword, setTempPassword] = useState("");
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   const [cats, setCats] = useState<LeadCategory[]>([]);
   const [newCatName, setNewCatName] = useState("");
@@ -71,7 +70,6 @@ export default function CrmSettingsTab() {
       });
       if (error) throw error;
       if (data.error) throw new Error(data.error);
-      setTempPassword(data.temp_password);
       setShowWhatsApp(true);
       toast.success("Verkoper aangemaakt");
       loadTeam();
@@ -82,7 +80,8 @@ export default function CrmSettingsTab() {
     }
   };
 
-  const whatsAppMsg = `Hallo ${newName}! Je hebt toegang tot het Sales CRM.\n\nLogin: ${window.location.origin}/crm/login\nE-mail: ${newEmail}\nWachtwoord: ${tempPassword}\n\nWijzig je wachtwoord na eerste login.`;
+  // Geen wachtwoord meer: de verkoper krijgt een uitnodiging op het eigen adres.
+  const whatsAppMsg = `Hallo ${newName}! Je hebt toegang tot het Sales CRM.\n\nJe ontvangt een uitnodiging op ${newEmail} om zelf een wachtwoord in te stellen.\nDaarna log je in via: ${window.location.origin}/crm/login`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(whatsAppMsg);
@@ -101,7 +100,7 @@ export default function CrmSettingsTab() {
             <Users className="h-4 w-4" />
             Sales Team
           </CardTitle>
-          <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) { setShowWhatsApp(false); setNewName(""); setNewEmail(""); setTempPassword(""); } }}>
+          <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) { setShowWhatsApp(false); setNewName(""); setNewEmail(""); } }}>
             <DialogTrigger asChild>
               <Button size="sm"><UserPlus className="h-4 w-4 mr-1" />Toevoegen</Button>
             </DialogTrigger>
@@ -125,7 +124,7 @@ export default function CrmSettingsTab() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground">Account aangemaakt! Deel de inloggegevens via WhatsApp:</p>
+                  <p className="text-sm text-muted-foreground">Account aangemaakt. Er is een uitnodiging verstuurd naar het e-mailadres; de verkoper kiest daar zelf een wachtwoord. Optioneel bericht:</p>
                   <div className="bg-muted p-3 rounded-md text-sm font-mono whitespace-pre-wrap">{whatsAppMsg}</div>
                   <div className="flex gap-2">
                     <Button variant="outline" onClick={copyToClipboard} className="flex-1">

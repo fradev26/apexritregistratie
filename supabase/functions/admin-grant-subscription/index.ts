@@ -67,8 +67,8 @@ serve(async (req) => {
       userName = (existing.user.user_metadata?.name as string) || userEmail;
     } else {
       // Check email uniqueness
-      const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-      if (list?.users.some((u) => u.email?.toLowerCase() === user.email.toLowerCase())) {
+      const { data: found } = await admin.rpc("admin_find_user_by_email", { _email: user.email });
+      if (Array.isArray(found) ? found.length > 0 : !!found) {
         return err("email_exists", 409);
       }
       const { data: created, error: e2 } = await admin.auth.admin.createUser({
