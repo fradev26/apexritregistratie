@@ -156,7 +156,7 @@ serve(async (req: Request): Promise<Response> => {
       if (companyError?.message?.includes("kbo_already_registered")) {
         return new Response(
           JSON.stringify({
-            error: "Dit KBO-nummer is al geregistreerd. Neem contact op met support@apextracker.be als dit uw bedrijf is.",
+            error: "Dit KBO-nummer is al geregistreerd. Neem contact op met ons supportteam als dit uw bedrijf is.",
             code: "kbo_already_registered",
           }),
           { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
