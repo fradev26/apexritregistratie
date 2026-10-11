@@ -8,6 +8,13 @@
       "when": 1791359384192,
       "tag": "0000_registration_pending_and_unique_kbo",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791679523805,
+      "tag": "0001_grant_has_role_anon",
+      "breakpoints": true
     }
   ]
 }
