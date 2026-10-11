@@ -42,3 +42,28 @@ project_id = "sbehsnndszeamowstrya"
 
   [functions.notify-company-event]
     verify_jwt = false
+
+  [functions.sales-assistant]
+    verify_jwt = false
+  [functions.seed-demo-data]
+    verify_jwt = false
+  [functions.send-driver-credentials-email]
+    verify_jwt = false
+  [functions.send-manager-credentials-email]
+    verify_jwt = false
+  [functions.send-onboarding-reminders]
+    verify_jwt = false
+  [functions.preview-transactional-email]
+    verify_jwt = false
+  [functions.handle-email-unsubscribe]
+    verify_jwt = false
+  [functions.handle-email-suppression]
+    verify_jwt = false
+  [functions.stripe-webhook]
+    verify_jwt = false
+  [functions.update-driver-password]
+    verify_jwt = false
+  [functions.verify-pricing-sync]
+    verify_jwt = false
+  [functions.chiron-outbox-worker]
+    verify_jwt = false
