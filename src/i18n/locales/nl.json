@@ -1104,7 +1104,9 @@
       "notSentExplain": "Voor deze rit is nog geen verzending naar Chiron gelogd.",
       "exactPayload": "Verzonden payload (exact)",
       "rawJson": "Ruwe JSON tonen"
-    }
+    },
+    "locationDenied": "Locatie geweigerd. Zonder locatie kunnen kilometers niet geregistreerd worden. Zet locatie op 'Altijd' in de instellingen.",
+    "openSettings": "Instellingen openen"
   },
   "manager": {
     "statusBadge": {
