@@ -24,6 +24,7 @@ import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
 import { useActiveTripTracking } from "@/hooks/useActiveTripTracking";
 import { useKeepAwakeDuringTrip } from "@/hooks/useKeepAwakeDuringTrip";
+import { useDriverPush } from "@/hooks/useDriverPush";
 import { BiometricToggleButton } from "@/components/driver/BiometricToggleButton";
 import type { DriverConfig } from "@/types/driver";
 import { FileText, LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
@@ -95,6 +96,9 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
 
   // Native only: keep the screen on while a ride is started
   useKeepAwakeDuringTrip(!!activeRide);
+
+  // Native only: push "Nieuwe rit toegewezen" → refresh the ride list
+  useDriverPush(config.driverId || null, refetch);
 
   // Get GPS position once on mount; refresh on online toggle
   useEffect(() => {

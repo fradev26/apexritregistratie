@@ -18,7 +18,7 @@ import { useAuthContext } from "@/contexts/AuthContext";
 import { isNative } from "@/lib/native";
 import { hasActiveTripSafe } from "@/lib/activeTrip";
 import {
-  authenticate, biometryUsable, decideLock, consumeAskMarker, getBioPref, isArmed,
+  authenticate, biometryUsable, decideAsk, decideLock, PASSWORD_LOGIN_EVENT, consumeAskMarker, getBioPref, isArmed,
   LOCK_AFTER_BACKGROUND_MS, setBioPref,
 } from "@/lib/biometric";
 
@@ -59,7 +59,7 @@ function NativeBiometricGate({ children }: { children: ReactNode }) {
     (async () => {
       try {
         const ask = await consumeAskMarker(userId);
-        if (ask && (await getBioPref(userId)) === null && (await biometryUsable())) {
+        if (ask && decideAsk({ askMarker: ask, pref: await getBioPref(userId), usable: await biometryUsable() })) {
           if (!cancelled) setAskOpen(true);
         } else if (!ask && (await shouldLock(userId))) {
           // Fresh password login (ask marker) never locks immediately
@@ -70,6 +70,23 @@ function NativeBiometricGate({ children }: { children: ReactNode }) {
     })();
     return () => { cancelled = true; };
   }, [userId, shouldLock, tryUnlock]);
+
+  // Race fix: SIGNED_IN can mount this gate before markPasswordLogin stored its
+  // markers. markPasswordLogin then fires PASSWORD_LOGIN_EVENT → re-run the question check.
+  useEffect(() => {
+    if (!userId) return;
+    const onLogin = async (e: Event) => {
+      const uid = (e as CustomEvent<{ userId?: string }>).detail?.userId;
+      if (uid !== userId) return;
+      try {
+        const ask = await consumeAskMarker(userId);
+        const show = decideAsk({ askMarker: ask, pref: await getBioPref(userId), usable: await biometryUsable() });
+        if (show) setAskOpen(true);
+      } catch { /* ignore */ }
+    };
+    window.addEventListener(PASSWORD_LOGIN_EVENT, onLogin);
+    return () => window.removeEventListener(PASSWORD_LOGIN_EVENT, onLogin);
+  }, [userId]);
 
   // Resume after >5 min in background
   useEffect(() => {

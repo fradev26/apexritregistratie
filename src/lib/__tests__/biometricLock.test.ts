@@ -24,3 +24,30 @@ describe("Face ID lock rule", () => {
     expect(LOCK_AFTER_BACKGROUND_MS).toBe(5 * 60 * 1000);
   });
 });
+
+import { vi } from "vitest";
+import { decideAsk, PASSWORD_LOGIN_EVENT } from "@/lib/biometric";
+
+describe("Face ID question after password login", () => {
+  it("asks once when never answered and device is usable", () => {
+    expect(decideAsk({ askMarker: true, pref: null, usable: true })).toBe(true);
+  });
+  it("does not ask again once answered", () => {
+    expect(decideAsk({ askMarker: true, pref: "off", usable: true })).toBe(false);
+    expect(decideAsk({ askMarker: false, pref: null, usable: true })).toBe(false);
+  });
+  it("markPasswordLogin notifies an already-mounted gate (race fix)", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/native", () => ({ isNative: () => true }));
+    vi.doMock("@capacitor/preferences", () => ({
+      Preferences: { get: async () => ({ value: null }), set: async () => {}, remove: async () => {} },
+    }));
+    const mod = await import("@/lib/biometric");
+    const seen: string[] = [];
+    const h = (e: Event) => seen.push((e as CustomEvent).detail.userId);
+    window.addEventListener(PASSWORD_LOGIN_EVENT, h);
+    await mod.markPasswordLogin("user-1");
+    window.removeEventListener(PASSWORD_LOGIN_EVENT, h);
+    expect(seen).toEqual(["user-1"]);
+  });
+});

@@ -1122,6 +1122,9 @@
       "unavailable": "Face ID is not available. Check your device settings.",
       "toggleOn": "Turn Face ID on",
       "toggleOff": "Turn Face ID off"
+    },
+    "push": {
+      "newRide": "New ride assigned to you"
     }
   },
   "manager": {

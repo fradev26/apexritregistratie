@@ -1122,6 +1122,9 @@
       "unavailable": "Face ID is niet beschikbaar. Controleer de instellingen van je toestel.",
       "toggleOn": "Face ID aanzetten",
       "toggleOff": "Face ID uitzetten"
+    },
+    "push": {
+      "newRide": "Nieuwe rit aan jou toegewezen"
     }
   },
   "manager": {

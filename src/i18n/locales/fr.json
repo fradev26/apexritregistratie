@@ -1122,6 +1122,9 @@
       "unavailable": "Face ID n'est pas disponible. Vérifiez les réglages de votre appareil.",
       "toggleOn": "Activer Face ID",
       "toggleOff": "Désactiver Face ID"
+    },
+    "push": {
+      "newRide": "Nouvelle course qui vous est attribuée"
     }
   },
   "manager": {
