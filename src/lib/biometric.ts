@@ -7,6 +7,8 @@
  */
 import { isNative } from "@/lib/native";
 
+export const PASSWORD_LOGIN_EVENT = "apex:password-login";
+
 export const LOCK_AFTER_BACKGROUND_MS = 5 * 60 * 1000; // fixed 5 min (v1)
 
 const k = (name: string, userId: string) => `apex.bio.${name}.${userId}`;
@@ -53,6 +55,10 @@ export async function markPasswordLogin(userId: string) {
     await set(k("armed", userId), "1");
     await set(k("ask", userId), "1");
   } catch { /* never block login */ }
+  // The gate may already be mounted (SIGNED_IN fired first): tell it to re-check.
+  try {
+    window.dispatchEvent(new CustomEvent(PASSWORD_LOGIN_EVENT, { detail: { userId } }));
+  } catch { /* ignore */ }
 }
 
 /** Call before signOut: keep the preference, disarm the lock. */

@@ -1,5 +1,6 @@
 import { createContext, useContext, ReactNode, useState, useEffect, useCallback, useMemo } from 'react';
 import { markPasswordLogin, disarm } from '@/lib/biometric';
+import { unregisterPushToken } from '@/lib/push';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
 import { setErrorLoggerUserContext } from '@/lib/errorLogger';
@@ -294,6 +295,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Native only: keep the Face ID preference but disarm the lock until next password login
     const { data } = await supabase.auth.getSession();
     if (data.session?.user) await disarm(data.session.user.id);
+    await unregisterPushToken();
     return await supabase.auth.signOut();
   }, []);
 
