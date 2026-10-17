@@ -27,6 +27,11 @@ async function remove(key: string) {
 
 export type BioPref = "on" | "off" | null;
 
+/** Pure lock rule: armed + pref on + device usable + no active ride. */
+export function decideLock(s: { armed: boolean; pref: BioPref; usable: boolean; activeTrip: boolean }) {
+  return s.armed && s.pref === "on" && s.usable && !s.activeTrip;
+}
+
 export async function getBioPref(userId: string): Promise<BioPref> {
   if (!isNative()) return null;
   const v = await get(k("pref", userId));

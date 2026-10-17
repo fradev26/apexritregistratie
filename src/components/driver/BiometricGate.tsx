@@ -18,7 +18,7 @@ import { useAuthContext } from "@/contexts/AuthContext";
 import { isNative } from "@/lib/native";
 import { hasActiveTripSafe } from "@/lib/activeTrip";
 import {
-  authenticate, biometryUsable, consumeAskMarker, getBioPref, isArmed,
+  authenticate, biometryUsable, decideLock, consumeAskMarker, getBioPref, isArmed,
   LOCK_AFTER_BACKGROUND_MS, setBioPref,
 } from "@/lib/biometric";
 
@@ -46,11 +46,10 @@ function NativeBiometricGate({ children }: { children: ReactNode }) {
   }, [t]);
 
   const shouldLock = useCallback(async (uid: string) => {
-    if (!(await isArmed(uid))) return false;
-    if ((await getBioPref(uid)) !== "on") return false;
-    if (!(await biometryUsable())) return false;
-    if (await hasActiveTripSafe(uid)) return false;
-    return true;
+    const armed = await isArmed(uid);
+    const pref = await getBioPref(uid);
+    if (!armed || pref !== "on") return false;
+    return decideLock({ armed, pref, usable: await biometryUsable(), activeTrip: await hasActiveTripSafe(uid) });
   }, []);
 
   // Cold start + one-time question after password login
