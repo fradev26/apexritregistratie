@@ -58,6 +58,11 @@ export interface RoleRow {
   company_id: string | null;
 }
 
+export interface CompanyAccessOk {
+  userId: string;
+  isAdmin: boolean;
+}
+
 /** Pure beslissing — apart zodat ze unit-testbaar is. */
 export function decideCompanyAccess(roles: RoleRow[], companyId: string): { allowed: boolean; isAdmin: boolean } {
   const isAdmin = roles.some((r) => r.role === 'platform_admin');
