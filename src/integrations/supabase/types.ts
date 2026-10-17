@@ -1467,6 +1467,80 @@ export type Database = {
           },
         ]
       }
+      driver_push_queue: {
+        Row: {
+          created_at: string
+          detail: string | null
+          driver_id: string
+          id: string
+          processed_at: string | null
+          ride_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          driver_id: string
+          id?: string
+          processed_at?: string | null
+          ride_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          driver_id?: string
+          id?: string
+          processed_at?: string | null
+          ride_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      driver_push_tokens: {
+        Row: {
+          created_at: string
+          driver_id: string
+          environment: string | null
+          id: string
+          last_seen_at: string
+          locale: string | null
+          platform: string
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          driver_id: string
+          environment?: string | null
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform?: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          environment?: string | null
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_push_tokens_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           bestuurderspasnummer: string | null

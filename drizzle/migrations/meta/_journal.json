@@ -15,6 +15,13 @@
       "when": 1791679523805,
       "tag": "0001_grant_has_role_anon",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792252666161,
+      "tag": "0002_driver_push_tokens",
+      "breakpoints": true
     }
   ]
 }
