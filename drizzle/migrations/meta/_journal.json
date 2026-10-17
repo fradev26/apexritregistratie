@@ -22,6 +22,13 @@
       "when": 1792252666161,
       "tag": "0002_driver_push_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792254379279,
+      "tag": "0003_demo_company_and_push_retry",
+      "breakpoints": true
     }
   ]
 }
