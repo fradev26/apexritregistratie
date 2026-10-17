@@ -1,11 +1,11 @@
 /**
  * One location-watch abstraction for web and native.
- * - Native (iOS): @capacitor-community/background-geolocation, keeps running
+ * - Native (iOS): @capgo/background-geolocation (Capacitor 8), keeps running
  *   with a locked screen or while another (navigation) app is in front.
  * - Web: navigator.geolocation.watchPosition (unchanged behaviour).
  */
-import { registerPlugin } from "@capacitor/core";
-import type { BackgroundGeolocationPlugin } from "@capacitor-community/background-geolocation";
+import { toast } from "sonner";
+import i18n from "@/i18n";
 import { isNative } from "@/lib/native";
 
 export interface LocationFix {
@@ -17,51 +17,74 @@ export interface LocationFix {
 
 export type StopWatch = () => void;
 
-let BackgroundGeolocation: BackgroundGeolocationPlugin | null = null;
-const getBg = () => {
-  if (!BackgroundGeolocation) {
-    BackgroundGeolocation = registerPlugin<BackgroundGeolocationPlugin>("BackgroundGeolocation");
-  }
-  return BackgroundGeolocation;
-};
+let deniedToastShown = false;
+
+/** Clear message + button to the iOS settings when location is refused. */
+function showLocationDenied() {
+  if (deniedToastShown) return;
+  deniedToastShown = true;
+  toast.error(i18n.t("driver.locationDenied"), {
+    duration: Infinity,
+    onDismiss: () => { deniedToastShown = false; },
+    action: {
+      label: i18n.t("driver.openSettings"),
+      onClick: () => {
+        deniedToastShown = false;
+        void import("@capgo/background-geolocation")
+          .then(({ BackgroundGeolocation }) => BackgroundGeolocation.openSettings())
+          .catch(() => {});
+      },
+    },
+  });
+}
 
 export function startLocationWatch(
   onFix: (fix: LocationFix) => void,
   onError?: (code: string | number) => void,
 ): StopWatch {
   if (isNative()) {
-    let watcherId: string | null = null;
     let stopped = false;
-    const bg = getBg();
-    bg.addWatcher(
-      {
-        backgroundTitle: "APEX Driver",
-        backgroundMessage: "Rit actief – kilometers worden geregistreerd.",
-        requestPermissions: true,
-        stale: false,
-        distanceFilter: 10,
-      },
-      (location, error) => {
-        if (error) {
-          onError?.(error.code ?? "UNKNOWN");
-          return;
-        }
-        if (!location) return;
-        onFix({
-          lat: location.latitude,
-          lng: location.longitude,
-          accuracy: location.accuracy ?? null,
-          timestamp: location.time ?? Date.now(),
+    let started = false;
+    import("@capgo/background-geolocation")
+      .then(({ BackgroundGeolocation }) => {
+        if (stopped) return;
+        return BackgroundGeolocation.start(
+          {
+            backgroundTitle: "APEX Driver",
+            backgroundMessage: i18n.t("driver.tripTrackingActive", {
+              defaultValue: "Rit actief – kilometers worden geregistreerd.",
+            }),
+            requestPermissions: true,
+            stale: false,
+            distanceFilter: 10,
+          },
+          (location, error) => {
+            if (error) {
+              if (error.code === "NOT_AUTHORIZED") showLocationDenied();
+              onError?.(error.code ?? "UNKNOWN");
+              return;
+            }
+            if (!location) return;
+            onFix({
+              lat: location.latitude,
+              lng: location.longitude,
+              accuracy: location.accuracy ?? null,
+              timestamp: location.time ?? Date.now(),
+            });
+          },
+        ).then(() => {
+          started = true;
+          if (stopped) void BackgroundGeolocation.stop();
         });
-      },
-    ).then((id) => {
-      if (stopped) void bg.removeWatcher({ id });
-      else watcherId = id;
-    }).catch(() => onError?.("ADD_WATCHER_FAILED"));
+      })
+      .catch(() => onError?.("START_FAILED"));
     return () => {
       stopped = true;
-      if (watcherId) void bg.removeWatcher({ id: watcherId });
-      watcherId = null;
+      if (started) {
+        void import("@capgo/background-geolocation")
+          .then(({ BackgroundGeolocation }) => BackgroundGeolocation.stop())
+          .catch(() => {});
+      }
     };
   }
 
