@@ -97,6 +97,7 @@ export async function authenticate(reason: string, cancelTitle: string): Promise
       if (e instanceof BiometryError) {
         if (
           e.code === BiometryErrorType.userCancel ||
+          e.code === BiometryErrorType.userFallback ||
           e.code === BiometryErrorType.appCancel ||
           e.code === BiometryErrorType.systemCancel ||
           e.code === BiometryErrorType.authenticationFailed ||

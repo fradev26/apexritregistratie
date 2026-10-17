@@ -1,4 +1,5 @@
 import { createContext, useContext, ReactNode, useState, useEffect, useCallback, useMemo } from 'react';
+import { markPasswordLogin, disarm } from '@/lib/biometric';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
 import { setErrorLoggerUserContext } from '@/lib/errorLogger';
@@ -275,7 +276,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     authInfoCache = null;
-    return await supabase.auth.signInWithPassword({ email, password });
+    const res = await supabase.auth.signInWithPassword({ email, password });
+    // Native only: arm the Face ID lock / one-time question after a password login
+    if (!res.error && res.data.user) await markPasswordLogin(res.data.user.id);
+    return res;
   }, []);
 
   const signUp = useCallback(async (email: string, password: string) => {
@@ -287,6 +291,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     authInfoCache = null;
+    // Native only: keep the Face ID preference but disarm the lock until next password login
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user) await disarm(data.session.user.id);
     return await supabase.auth.signOut();
   }, []);
 
