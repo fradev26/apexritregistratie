@@ -112,7 +112,7 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, co
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-safe-dialog overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("driver.completion.title")}</DialogTitle>
           <DialogDescription>{t("driver.completion.description")}</DialogDescription>

@@ -255,7 +255,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && !submitting && onClose()}>
-      <DialogContent className="max-w-md max-h-[92vh] flex flex-col">
+      <DialogContent className="max-w-md max-h-safe-dialog flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Phone className="h-5 w-5" />

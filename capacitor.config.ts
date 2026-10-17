@@ -17,7 +17,9 @@ const config: CapacitorConfig = {
     }
   },
   ios: {
-    contentInset: 'automatic'
+    // Safe areas are handled in CSS (env(safe-area-inset-*) + viewport-fit=cover);
+    // 'never' avoids double padding from the native scroll-view inset.
+    contentInset: 'never'
   }
 };
 
