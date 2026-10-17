@@ -8,8 +8,19 @@ import { isNative } from "@/lib/native";
 
 const TOKEN_KEY = "apex.push.token";
 
-async function prefs() {
-  return (await import("@capacitor/preferences")).Preferences;
+// NB: never return a Capacitor plugin object from an async function or await it:
+// the plugin proxy treats `then` as a native method, so the promise never settles.
+async function prefSet(key: string, value: string) {
+  const { Preferences } = await import("@capacitor/preferences");
+  await Preferences.set({ key, value });
+}
+async function prefGet(key: string) {
+  const { Preferences } = await import("@capacitor/preferences");
+  return (await Preferences.get({ key })).value;
+}
+async function prefRemove(key: string) {
+  const { Preferences } = await import("@capacitor/preferences");
+  await Preferences.remove({ key });
 }
 
 async function saveToken(driverId: string, userId: string, token: string) {
@@ -25,7 +36,7 @@ async function saveToken(driverId: string, userId: string, token: string) {
     await supabase.from("driver_push_tokens")
       .insert({ driver_id: driverId, user_id: userId, token, platform: "ios", locale, last_seen_at: now });
   }
-  await (await prefs()).set({ key: TOKEN_KEY, value: token });
+  await prefSet(TOKEN_KEY, token);
 }
 
 export interface PushHandlers {
@@ -65,9 +76,8 @@ export async function registerPush(
 export async function unregisterPushToken() {
   if (!isNative()) return;
   try {
-    const p = await prefs();
-    const { value } = await p.get({ key: TOKEN_KEY });
+    const value = await prefGet(TOKEN_KEY);
     if (value) await supabase.from("driver_push_tokens").delete().eq("token", value);
-    await p.remove({ key: TOKEN_KEY });
+    await prefRemove(TOKEN_KEY);
   } catch { /* never block logout */ }
 }

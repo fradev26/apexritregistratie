@@ -13,18 +13,19 @@ export const LOCK_AFTER_BACKGROUND_MS = 5 * 60 * 1000; // fixed 5 min (v1)
 
 const k = (name: string, userId: string) => `apex.bio.${name}.${userId}`;
 
-async function prefs() {
-  const { Preferences } = await import("@capacitor/preferences");
-  return Preferences;
-}
+// NB: never return a Capacitor plugin object from an async function or await it:
+// the plugin proxy treats `then` as a native method, so the promise never settles.
 async function get(key: string) {
-  return (await (await prefs()).get({ key })).value;
+  const { Preferences } = await import("@capacitor/preferences");
+  return (await Preferences.get({ key })).value;
 }
 async function set(key: string, value: string) {
-  await (await prefs()).set({ key, value });
+  const { Preferences } = await import("@capacitor/preferences");
+  await Preferences.set({ key, value });
 }
 async function remove(key: string) {
-  await (await prefs()).remove({ key });
+  const { Preferences } = await import("@capacitor/preferences");
+  await Preferences.remove({ key });
 }
 
 export type BioPref = "on" | "off" | null;
