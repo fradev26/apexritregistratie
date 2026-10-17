@@ -1125,6 +1125,11 @@
     },
     "push": {
       "newRide": "Nieuwe rit aan jou toegewezen"
+    },
+    "bottomBar": {
+      "history": "Ritten",
+      "newRide": "Nieuwe rit",
+      "label": "Acties"
     }
   },
   "manager": {

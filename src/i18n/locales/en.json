@@ -1125,6 +1125,11 @@
     },
     "push": {
       "newRide": "New ride assigned to you"
+    },
+    "bottomBar": {
+      "history": "Rides",
+      "newRide": "New ride",
+      "label": "Actions"
     }
   },
   "manager": {

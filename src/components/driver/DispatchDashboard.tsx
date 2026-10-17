@@ -24,6 +24,7 @@ import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
 import { useActiveTripTracking } from "@/hooks/useActiveTripTracking";
 import { useKeepAwakeDuringTrip } from "@/hooks/useKeepAwakeDuringTrip";
+import { PrivacyPolicyLink } from "@/components/shared/PrivacyPolicyLink";
 import { useDriverPush } from "@/hooks/useDriverPush";
 import { BiometricToggleButton } from "@/components/driver/BiometricToggleButton";
 import type { DriverConfig } from "@/types/driver";
@@ -177,7 +178,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         </button>
       </header>
 
-      <main className="flex-1 flex flex-col items-center px-4 pb-24" role="main">
+      <main className="flex-1 flex flex-col items-center px-4 pb-8" role="main">
         {/* Online toggle cirkel */}
         <button
           onClick={handleToggle}
@@ -294,23 +295,38 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         )}
       </main>
 
-      {/* FAB Nieuwe rit */}
-      <button
-        onClick={() => setNewRideOpen(true)}
-        className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-30 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-        aria-label={t("driver.newRide.title")}
-      >
-        <Plus className="h-6 w-6" aria-hidden />
-      </button>
+      {/* Status bar backdrop: content scrolling under the iOS status bar stays hidden */}
+      <div
+        aria-hidden
+        className="fixed inset-x-0 top-0 z-40 bg-background pointer-events-none"
+        style={{ height: "env(safe-area-inset-top)" }}
+      />
 
-      {/* FAB Rittenoverzicht / vrachtbrief (linksonder) */}
-      <button
-        onClick={() => setHistoryOpen(true)}
-        className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-6 z-30 w-14 h-14 rounded-full bg-secondary text-secondary-foreground border border-border shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-        aria-label={t("driver.history.title")}
+      {/* Bottom action bar (replaces the floating buttons so they never cover rides) */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+        aria-label={t("driver.bottomBar.label")}
       >
-        <FileText className="h-6 w-6" aria-hidden />
-      </button>
+        <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
+          <Button
+            variant="secondary"
+            className="h-12 flex-1 gap-2 text-base"
+            onClick={() => setHistoryOpen(true)}
+            aria-label={t("driver.history.title")}
+          >
+            <FileText className="h-5 w-5" aria-hidden />
+            {t("driver.bottomBar.history")}
+          </Button>
+          <Button
+            className="h-12 flex-1 gap-2 text-base"
+            onClick={() => setNewRideOpen(true)}
+            aria-label={t("driver.newRide.title")}
+          >
+            <Plus className="h-5 w-5" aria-hidden />
+            {t("driver.bottomBar.newRide")}
+          </Button>
+        </div>
+      </nav>
 
       <NewRideDialog
         open={newRideOpen}
@@ -325,11 +341,12 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         config={config}
       />
 
-      <footer className="p-4 pb-safe text-center space-y-1">
+      <footer className="px-4 pt-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-center space-y-1">
         <p className="text-sm font-medium text-foreground">
           {config.chauffeurNaam} · {config.nummerplaat}
         </p>
         <p className="text-xs text-muted-foreground">{config.bedrijfsnaam}</p>
+        <p className="pt-2"><PrivacyPolicyLink /></p>
       </footer>
 
       {/* Completion dialog */}

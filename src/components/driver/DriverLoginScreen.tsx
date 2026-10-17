@@ -11,6 +11,7 @@ import { Lock, Mail, AlertCircle, ArrowLeft, Info } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import apexLogo from '@/assets/apex-logo.png';
 import { InstallAppBanner } from '@/components/InstallAppBanner';
+import { PrivacyPolicyLink } from '@/components/shared/PrivacyPolicyLink';
 
 export function DriverLoginScreen() {
   const { t } = useTranslation();
@@ -124,6 +125,10 @@ export function DriverLoginScreen() {
           </Alert>
 
           <InstallAppBanner />
+
+          <div className="text-center">
+            <PrivacyPolicyLink />
+          </div>
         </CardContent>
       </Card>
     </div>
