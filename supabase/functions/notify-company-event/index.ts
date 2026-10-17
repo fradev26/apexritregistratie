@@ -2,6 +2,7 @@
 // vanuit de app (K4). Login als manager van het bedrijf (of platform_admin) verplicht.
 // Enkel een vaste lijst gebeurtenissen; ontvanger en inhoud komen uit de database.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isDemoCompany } from "../_shared/demo.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUser, getRoles } from "../_shared/auth.ts";
 
@@ -32,6 +33,7 @@ serve(async (req) => {
     (r) => r.role === "platform_admin" || (r.role === "company_manager" && r.company_id === companyId),
   );
   if (!allowed) return json(403, { error: "Forbidden" });
+  if (await isDemoCompany(admin, companyId)) return json(200, { success: false, reason: "demo_company" });
 
   const { data: company } = await admin
     .from("companies")

@@ -6,6 +6,7 @@
 // Idempotent on manual_invoices.billit_order_id.
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isDemoCompany } from "../_shared/demo.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import {
   buildBillitOrderManual,
@@ -72,6 +73,7 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
   if (idem.kind === "already_sent") return { ok: true, reason: "already_sent", billit_order_id: idem.billit_order_id };
 
   const companyId = inv.company_id as string;
+  if (await isDemoCompany(admin, companyId)) return { ok: false, reason: "demo_company" };
   const attempts = (inv.billit_attempts ?? 0) + 1;
 
   // SEPA mandate gate: when invoice requires direct debit, validate via single source of truth.

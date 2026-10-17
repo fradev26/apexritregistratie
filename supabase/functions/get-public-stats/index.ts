@@ -61,7 +61,8 @@ Deno.serve(async (req) => {
       .from('companies')
       .select('id')
       .eq('status', 'active')
-      .or('is_internal.is.null,is_internal.eq.false');
+      .or('is_internal.is.null,is_internal.eq.false')
+      .eq('is_demo', false);
 
     if (companiesError) {
       console.error('Error fetching companies:', companiesError);

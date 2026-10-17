@@ -2,6 +2,7 @@
 // Maakt een Stripe Checkout sessie voor B2B met verplichte kaart + 7-daagse trial.
 // Vereist volledige facturatiegegevens (VAT, adres) op companies.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isDemoCompany } from "../_shared/demo.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { PRICING_TIERS, type TierKey } from "../_shared/pricing.ts";
@@ -101,6 +102,9 @@ serve(async (req) => {
       )
       .eq("id", body.company_id)
       .maybeSingle();
+    if (await isDemoCompany(admin, body.company_id)) {
+      return new Response(JSON.stringify({ error: "demo_company" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     if (cErr || !company) {
       return new Response(JSON.stringify({ error: "company_not_found" }), {

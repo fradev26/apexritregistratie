@@ -6,6 +6,7 @@
 // 4. Logs every attempt in billit_api_calls (append-only).
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isDemoCompany } from "../_shared/demo.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import {
@@ -92,6 +93,7 @@ async function processInvoice(stripeInvoiceId: string): Promise<{ ok: boolean; r
   if (!existing.company_id) return { ok: false, reason: "no_company" };
 
   const companyId = existing.company_id as string;
+  if (await isDemoCompany(admin, companyId)) return { ok: false, reason: "demo_company" };
 
   // Load company + billing profile + peppol
   const [{ data: company }, { data: billingRow }, { data: assertion }] = await Promise.all([
