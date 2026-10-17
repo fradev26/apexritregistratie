@@ -1,7 +1,7 @@
 import { ReactNode, useState, useEffect } from 'react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useSessionTimeout } from '@/hooks/useSessionTimeout';
-import { supabase } from '@/integrations/supabase/client';
+import { fetchHasActiveTrip, localActiveTripHint, LOCAL_TRIP_KEY } from '@/lib/activeTrip';
 
 interface SessionTimeoutProviderProps {
   children: ReactNode;
@@ -9,7 +9,6 @@ interface SessionTimeoutProviderProps {
   warningMinutes?: number;
 }
 
-const LOCAL_TRIP_KEY = 'apex_active_trip';
 
 /**
  * Determine whether the current authenticated user has an ACTIVE trip.
@@ -43,34 +42,12 @@ function SessionTimeoutHandler({
 
     const checkDb = async () => {
       try {
-        // Find drivers rows for this user, then check for active rides.
-        const { data: driverRows } = await supabase
-          .from('drivers')
-          .select('id')
-          .eq('user_id', user.id);
-        const driverIds = (driverRows ?? []).map((d) => d.id);
-        if (driverIds.length === 0) {
-          // Not a driver — fall back to localStorage hint only
-          const local = (() => {
-            try { return !!localStorage.getItem(LOCAL_TRIP_KEY); } catch { return false; }
-          })();
-          if (!cancelled) setHasActiveTrip(local);
-          return;
-        }
-        const { data: activeRides } = await supabase
-          .from('rides')
-          .select('id')
-          .in('driver_id', driverIds)
-          .in('ride_status', ['started', 'arrived'])
-          .limit(1);
-        if (!cancelled) setHasActiveTrip((activeRides ?? []).length > 0);
+        const res = await fetchHasActiveTrip(user.id);
+        // Not a driver — fall back to localStorage hint only
+        if (!cancelled) setHasActiveTrip(res ?? localActiveTripHint());
       } catch {
         // On error, err on the safe side: keep session alive if localStorage says so
-        try {
-          if (!cancelled) setHasActiveTrip(!!localStorage.getItem(LOCAL_TRIP_KEY));
-        } catch {
-          if (!cancelled) setHasActiveTrip(false);
-        }
+        if (!cancelled) setHasActiveTrip(localActiveTripHint());
       }
     };
 
