@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "10.0.0",
     "@capacitor-community/keep-awake": "8.0.1",
     "@capacitor/android": "^8.0.1",
     "@capacitor/app": "^8",
@@ -21,6 +22,7 @@
     "@capacitor/core": "^8.0.1",
     "@capacitor/ios": "^8.0.1",
     "@capacitor/network": "^8",
+    "@capacitor/preferences": "8.0.1",
     "@capacitor/splash-screen": "^8",
     "@capacitor/status-bar": "^8",
     "@capgo/background-geolocation": "^8",
