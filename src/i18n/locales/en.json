@@ -1106,7 +1106,23 @@
       "rawJson": "Show raw JSON"
     },
     "locationDenied": "Location denied. Without location, kilometres cannot be recorded. Set location to 'Always' in Settings.",
-    "openSettings": "Open Settings"
+    "openSettings": "Open Settings",
+    "biometric": {
+      "reason": "Unlock APEX Driver",
+      "lockedTitle": "APEX Driver is locked",
+      "lockedBody": "Unlock with Face ID to continue.",
+      "unlock": "Unlock with Face ID",
+      "usePassword": "Log in with password",
+      "askTitle": "Use Face ID?",
+      "askBody": "Do you want to unlock the app with Face ID from now on? You can change this later via the Face ID icon at the top.",
+      "yes": "Yes, use Face ID",
+      "no": "No",
+      "turnedOn": "Face ID is on",
+      "turnedOff": "Face ID is off",
+      "unavailable": "Face ID is not available. Check your device settings.",
+      "toggleOn": "Turn Face ID on",
+      "toggleOff": "Turn Face ID off"
+    }
   },
   "manager": {
     "statusBadge": {

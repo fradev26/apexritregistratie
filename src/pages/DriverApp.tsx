@@ -8,6 +8,7 @@ import { DriverConfig } from '@/types/driver';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
+import { BiometricGate } from '@/components/driver/BiometricGate';
 
 // Development mode - set to false for production
 const DEV_MODE = false;
@@ -193,7 +194,9 @@ const DriverApp = () => {
       requiredRoles={['driver', 'platform_admin']}
       loginComponent={<DriverLoginScreen />}
     >
-      <DriverContent />
+      <BiometricGate>
+        <DriverContent />
+      </BiometricGate>
     </ProtectedRoute>
   );
 };

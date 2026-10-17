@@ -1106,7 +1106,23 @@
       "rawJson": "Afficher le JSON brut"
     },
     "locationDenied": "Localisation refusée. Sans localisation, les kilomètres ne peuvent pas être enregistrés. Réglez la localisation sur « Toujours » dans les Réglages.",
-    "openSettings": "Ouvrir les Réglages"
+    "openSettings": "Ouvrir les Réglages",
+    "biometric": {
+      "reason": "Déverrouiller APEX Driver",
+      "lockedTitle": "APEX Driver est verrouillé",
+      "lockedBody": "Déverrouillez avec Face ID pour continuer.",
+      "unlock": "Déverrouiller avec Face ID",
+      "usePassword": "Se connecter avec le mot de passe",
+      "askTitle": "Utiliser Face ID ?",
+      "askBody": "Voulez-vous désormais déverrouiller l'application avec Face ID ? Vous pouvez modifier ce choix plus tard via l'icône Face ID en haut.",
+      "yes": "Oui, utiliser Face ID",
+      "no": "Non",
+      "turnedOn": "Face ID est activé",
+      "turnedOff": "Face ID est désactivé",
+      "unavailable": "Face ID n'est pas disponible. Vérifiez les réglages de votre appareil.",
+      "toggleOn": "Activer Face ID",
+      "toggleOff": "Désactiver Face ID"
+    }
   },
   "manager": {
     "statusBadge": {
