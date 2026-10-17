@@ -33,6 +33,7 @@ import { SepaMandateBanner } from './SepaMandateBanner';
 import { ActivationSuccessModal } from './ActivationSuccessModal';
 import { LifecycleHealthBanners } from './LifecycleHealthBanners';
 import { LifecycleStatusBadge } from './LifecycleStatusBadge';
+import { useIsDemoCompany } from '@/hooks/useIsDemoCompany';
 
 interface ManagerDashboardLayoutProps {
   companyId: string;
@@ -74,6 +75,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
   const [hasChironProduction, setHasChironProduction] = useState(true);
   const hasShownApiToast = useState(false);
   const { canStartRides, loading: gateLoading, refetch: refetchGate } = useCanStartRides(companyId);
+  const isDemoCompany = useIsDemoCompany(companyId);
 
   useEffect(() => {
     if (companyId && companyId !== 'DEV_MODE') {
@@ -165,6 +167,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           </div>
         );
       case 'api':
+        if (isDemoCompany) return null;
         return (
           <div className="space-y-6">
             <h2 className="text-2xl font-bold">{t('manager.layout.menu.api')}</h2>
@@ -239,6 +242,7 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           onViewChange={setActiveView}
           companyName={companyName}
           onLogout={onLogout}
+          hideApi={isDemoCompany}
         />
         <SidebarInset className={`flex-1 pt-safe ${isAdminPreview ? 'mt-10' : ''}`}>
           {/* Header with iOS safe area support */}

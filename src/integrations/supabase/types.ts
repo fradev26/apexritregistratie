@@ -801,6 +801,7 @@ export type Database = {
           estimated_vehicles: number | null
           exploitatievergunning_nummer: string | null
           id: string
+          is_demo: boolean
           is_internal: boolean | null
           kbo_number: string
           last_api_alert_level: number
@@ -879,6 +880,7 @@ export type Database = {
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null
           id?: string
+          is_demo?: boolean
           is_internal?: boolean | null
           kbo_number: string
           last_api_alert_level?: number
@@ -957,6 +959,7 @@ export type Database = {
           estimated_vehicles?: number | null
           exploitatievergunning_nummer?: string | null
           id?: string
+          is_demo?: boolean
           is_internal?: boolean | null
           kbo_number?: string
           last_api_alert_level?: number
@@ -4125,6 +4128,7 @@ export type Database = {
         Returns: Json
       }
       resume_my_subscription: { Args: { _company_id: string }; Returns: Json }
+      retry_driver_push_jobs: { Args: never; Returns: undefined }
       reveal_driver_pass_number: {
         Args: { _driver_id: string }
         Returns: string

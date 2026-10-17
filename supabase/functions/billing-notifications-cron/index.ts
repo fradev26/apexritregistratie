@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   try {
     const { data: subs, error } = await supabase
       .from('subscriptions')
-      .select('id, company_id, vehicle_count, billing_cycle, started_at, plan_id, pricing_plans(name), companies!inner(id, name, kbo_number, is_internal)')
+      .select('id, company_id, vehicle_count, billing_cycle, started_at, plan_id, pricing_plans(name), companies!inner(id, name, kbo_number, is_internal, is_demo)')
       .is('trial_notification_sent_at', null)
       .eq('status', 'active')
       .lte('started_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
     for (const sub of subs ?? []) {
       const company = (sub as any).companies
-      if (!company || company.is_internal) continue
+      if (!company || company.is_internal || company.is_demo) continue
 
       const planName = (sub as any).pricing_plans?.name
       const { error: sendErr } = await supabase.functions.invoke('send-transactional-email', {
@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
   try {
     const { data: invoices, error } = await supabase
       .from('manual_invoices')
-      .select('id, company_id, invoice_number, plan_name, vehicle_count, period_start, period_end, created_at, status, companies!inner(name, kbo_number, is_internal)')
+      .select('id, company_id, invoice_number, plan_name, vehicle_count, period_start, period_end, created_at, status, companies!inner(name, kbo_number, is_internal, is_demo)')
       .eq('billing_cycle', 'monthly')
       .in('status', ['to_send', 'sent'])
       .is('reminder_sent_at', null)
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
 
     for (const inv of invoices ?? []) {
       const company = (inv as any).companies
-      if (!company || company.is_internal) continue
+      if (!company || company.is_internal || company.is_demo) continue
 
       const { error: sendErr } = await supabase.functions.invoke('send-transactional-email', {
         body: {

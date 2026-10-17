@@ -53,7 +53,7 @@ serve(async (req) => {
     // (Companies-tab does the same — single source of truth).
     const { data: subs, error: subsError } = await supabaseClient
       .from('subscriptions')
-      .select('company_id, vehicle_count, billing_cycle, status, pricing_plans:plan_id(name, price_per_vehicle), companies:company_id(is_internal)')
+      .select('company_id, vehicle_count, billing_cycle, status, pricing_plans:plan_id(name, price_per_vehicle), companies:company_id(is_internal, is_demo)')
       .eq('status', 'active');
     if (subsError) throw subsError;
 
@@ -67,9 +67,9 @@ serve(async (req) => {
       vehicle_count: number;
       billing_cycle: string;
       pricing_plans: { name: string | null; price_per_vehicle: number | string } | null;
-      companies: { is_internal: boolean | null } | null;
+      companies: { is_internal: boolean | null; is_demo?: boolean | null } | null;
     }>) {
-      if (s.companies?.is_internal) continue;
+      if (s.companies?.is_internal || s.companies?.is_demo) continue;
       const price = Number(s.pricing_plans?.price_per_vehicle ?? 0);
       const base = price * s.vehicle_count;
       const monthly = s.billing_cycle === 'yearly' ? base * (1 - YEARLY_DISCOUNT) : base;
@@ -89,7 +89,7 @@ serve(async (req) => {
     // Estimated MRR from companies with selected plan but no active subscription
     const { data: pending } = await supabaseClient
       .from('companies')
-      .select('id, estimated_vehicles, is_internal, pricing_plans:selected_plan_id(price_per_vehicle)')
+      .select('id, estimated_vehicles, is_internal, is_demo, pricing_plans:selected_plan_id(price_per_vehicle)')
       .not('selected_plan_id', 'is', null)
       .is('onboarding_completed_at', null);
 
@@ -102,9 +102,10 @@ serve(async (req) => {
       id: string;
       estimated_vehicles: number | null;
       is_internal: boolean | null;
+      is_demo?: boolean | null;
       pricing_plans: { price_per_vehicle: number | string } | null;
     }>) {
-      if (c.is_internal) continue;
+      if (c.is_internal || c.is_demo) continue;
       if (activeCompanyIds.has(c.id)) continue;
       const vehicles = c.estimated_vehicles ?? 0;
       const price = Number(c.pricing_plans?.price_per_vehicle ?? 0);

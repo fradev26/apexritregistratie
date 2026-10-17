@@ -22,6 +22,7 @@ import {
 import { sendChironMessage, ChironHttpError, type ChironOAuthCredentials } from './chiron-oauth.ts';
 import { CHIRON_HTTP_MESSAGES } from './chiron-error-codes.ts';
 import { safeDecrypt, CredentialDecryptError } from './crypto.ts';
+import { isDemoCompany } from './demo.ts';
 
 export type OutboxState =
   | 'pending' | 'sending' | 'sent' | 'sent_with_warnings'
@@ -163,6 +164,23 @@ async function markRide(db: Db, row: OutboxRow, isError: boolean, note: string |
   await db.from('rides').update({ is_error: isError, manager_note: note }).eq('id', row.ride_id);
 }
 
+/** Demobedrijf: bouw het bericht lokaal (geen netwerk), log als gesimuleerd en markeer verzonden. */
+export async function simulateDemoSend(db: Db, row: OutboxRow, now = new Date()): Promise<ProcessResult> {
+  let body = row.request_body;
+  if (!body) {
+    try { body = serializeChironPayload(await buildOutboxMessage(db, row)); } catch { body = null; }
+  }
+  await audit(db, row, {
+    http_status: 200, request_payload: body ? JSON.parse(body) : null,
+    response_body: { simulated: true, demo: true }, error_codes: null, success: true,
+  });
+  await finish(db, row.id, {
+    state: 'sent', sent_at: now.toISOString(), last_http_status: 200, last_error_codes: [],
+    last_error_message: null, ...(body && !row.request_body ? { request_body: body } : {}),
+  });
+  return { id: row.id, state: 'sent', success: true, httpStatus: 200, errorCodes: [], errors: [], retryable: false, permanent: false };
+}
+
 /** Verwerk één rij die al door claim_chiron_outbox op 'sending' staat. */
 export async function processOutboxRow(db: Db, row: OutboxRow, encryptionKey: string | undefined, now = new Date()): Promise<ProcessResult> {
   const base = { id: row.id, errorCodes: [] as string[], errors: [] as ProcessResult['errors'] };
@@ -175,6 +193,10 @@ export async function processOutboxRow(db: Db, row: OutboxRow, encryptionKey: st
     return { ...base, state: 'expired', success: false, retryable: false, permanent: true, error: 'Bericht verlopen (ouder dan 5 dagen).' };
   }
   const escalate = age > OUTBOX_ESCALATE_MS && !row.escalated_at ? { escalated_at: now.toISOString() } : {};
+
+  // Demobedrijf: NOOIT naar Chiron (ook niet test/OAuth) — gesimuleerd verzonden.
+  if (await isDemoCompany(db, row.company_id)) return simulateDemoSend(db, row, now);
+
 
   // Credentials
   let creds: ChironOAuthCredentials | null;

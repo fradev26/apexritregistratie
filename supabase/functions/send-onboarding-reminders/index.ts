@@ -60,6 +60,7 @@ Deno.serve(async (req) => {
     .from('companies')
     .select('id, name, contact_email, kbo_number, exploitatievergunning_nummer, created_at, onboarding_completed_at, reminder_stage')
     .or('is_internal.is.null,is_internal.eq.false')
+    .eq('is_demo', false)
     .lt('created_at', cutoff)
     .lt('reminder_stage', 3)
     .limit(100)

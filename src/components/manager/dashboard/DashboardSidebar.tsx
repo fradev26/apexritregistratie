@@ -22,9 +22,10 @@ interface DashboardSidebarProps {
   onViewChange: (view: string) => void;
   companyName?: string;
   onLogout: () => void;
+  hideApi?: boolean;
 }
 
-export function DashboardSidebar({ activeView, onViewChange, companyName, onLogout }: DashboardSidebarProps) {
+export function DashboardSidebar({ activeView, onViewChange, companyName, onLogout, hideApi = false }: DashboardSidebarProps) {
   const { t } = useTranslation();
   const { state } = useSidebar();
   const isCollapsed = state === 'collapsed';
@@ -65,7 +66,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
           <SidebarGroupLabel>{t('manager.layout.menuLabel')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {menuItems.filter((item) => !(hideApi && item.id === 'api')).map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton
                     onClick={() => onViewChange(item.id)}

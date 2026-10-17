@@ -36,8 +36,9 @@ Deno.serve(async (req) => {
     // Get total rides count (only completed/aankomst rides, excluding demo rides)
     const { count: totalRides, error: ridesError } = await supabase
       .from('rides')
-      .select('*', { count: 'exact', head: true })
+      .select('id, companies!inner(is_demo)', { count: 'exact', head: true })
       .eq('is_demo', false)
+      .eq('companies.is_demo', false)
       .in('chiron_status', ['aankomst', 'completed']);
 
     if (ridesError) {
@@ -48,8 +49,9 @@ Deno.serve(async (req) => {
     // Get active vehicles count (status = 'active')
     const { count: activeVehicles, error: vehiclesError } = await supabase
       .from('vehicles')
-      .select('*', { count: 'exact', head: true })
-      .eq('status', 'active');
+      .select('id, companies!inner(is_demo)', { count: 'exact', head: true })
+      .eq('status', 'active')
+      .eq('companies.is_demo', false);
 
     if (vehiclesError) {
       console.error('Error fetching vehicles count:', vehiclesError);
@@ -61,7 +63,8 @@ Deno.serve(async (req) => {
       .from('companies')
       .select('id')
       .eq('status', 'active')
-      .or('is_internal.is.null,is_internal.eq.false');
+      .or('is_internal.is.null,is_internal.eq.false')
+      .eq('is_demo', false);
 
     if (companiesError) {
       console.error('Error fetching companies:', companiesError);
