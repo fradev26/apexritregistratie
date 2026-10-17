@@ -23,6 +23,7 @@ import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
 import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
 import { useActiveTripTracking } from "@/hooks/useActiveTripTracking";
+import { useKeepAwakeDuringTrip } from "@/hooks/useKeepAwakeDuringTrip";
 import type { DriverConfig } from "@/types/driver";
 import { FileText, LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -90,6 +91,9 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
       ? { lat: activeRide.last_gps_lat, lng: activeRide.last_gps_lng }
       : null,
   });
+
+  // Native only: keep the screen on while a ride is started
+  useKeepAwakeDuringTrip(!!activeRide);
 
   // Get GPS position once on mount; refresh on online toggle
   useEffect(() => {
