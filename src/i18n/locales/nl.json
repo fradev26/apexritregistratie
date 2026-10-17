@@ -1106,7 +1106,23 @@
       "rawJson": "Ruwe JSON tonen"
     },
     "locationDenied": "Locatie geweigerd. Zonder locatie kunnen kilometers niet geregistreerd worden. Zet locatie op 'Altijd' in de instellingen.",
-    "openSettings": "Instellingen openen"
+    "openSettings": "Instellingen openen",
+    "biometric": {
+      "reason": "Ontgrendel APEX Driver",
+      "lockedTitle": "APEX Driver is vergrendeld",
+      "lockedBody": "Ontgrendel met Face ID om verder te gaan.",
+      "unlock": "Ontgrendel met Face ID",
+      "usePassword": "Inloggen met wachtwoord",
+      "askTitle": "Face ID gebruiken?",
+      "askBody": "Wil je de app voortaan ontgrendelen met Face ID? Je kan dit later wijzigen via het Face ID-icoon bovenaan.",
+      "yes": "Ja, gebruik Face ID",
+      "no": "Nee",
+      "turnedOn": "Face ID staat aan",
+      "turnedOff": "Face ID staat uit",
+      "unavailable": "Face ID is niet beschikbaar. Controleer de instellingen van je toestel.",
+      "toggleOn": "Face ID aanzetten",
+      "toggleOff": "Face ID uitzetten"
+    }
   },
   "manager": {
     "statusBadge": {

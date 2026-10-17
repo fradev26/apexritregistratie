@@ -24,6 +24,7 @@ import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
 import { useActiveTripTracking } from "@/hooks/useActiveTripTracking";
 import { useKeepAwakeDuringTrip } from "@/hooks/useKeepAwakeDuringTrip";
+import { BiometricToggleButton } from "@/components/driver/BiometricToggleButton";
 import type { DriverConfig } from "@/types/driver";
 import { FileText, LogOut, MapPin, Plus, RefreshCw } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -162,6 +163,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         >
           <MapPin className="h-5 w-5" aria-hidden />
         </div>
+        <BiometricToggleButton />
         <button
           onClick={onLogout}
           className="flex items-center justify-center w-10 h-10 rounded-full bg-muted/50 text-muted-foreground hover:bg-muted transition-colors"
