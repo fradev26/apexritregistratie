@@ -22,6 +22,7 @@ import {
 import { sendChironMessage, ChironHttpError, type ChironOAuthCredentials } from './chiron-oauth.ts';
 import { CHIRON_HTTP_MESSAGES } from './chiron-error-codes.ts';
 import { safeDecrypt, CredentialDecryptError } from './crypto.ts';
+import { isDemoCompany } from './demo.ts';
 
 export type OutboxState =
   | 'pending' | 'sending' | 'sent' | 'sent_with_warnings'
@@ -161,6 +162,23 @@ async function audit(db: Db, row: OutboxRow, fields: Record<string, unknown>) {
 async function markRide(db: Db, row: OutboxRow, isError: boolean, note: string | null) {
   if (!row.ride_id) return;
   await db.from('rides').update({ is_error: isError, manager_note: note }).eq('id', row.ride_id);
+}
+
+/** Demobedrijf: bouw het bericht lokaal (geen netwerk), log als gesimuleerd en markeer verzonden. */
+export async function simulateDemoSend(db: Db, row: OutboxRow, now = new Date()): Promise<ProcessResult> {
+  let body = row.request_body;
+  if (!body) {
+    try { body = serializeChironPayload(await buildOutboxMessage(db, row)); } catch { body = null; }
+  }
+  await audit(db, row, {
+    http_status: 200, request_payload: body ? JSON.parse(body) : null,
+    response_body: { simulated: true, demo: true }, error_codes: null, success: true,
+  });
+  await finish(db, row.id, {
+    state: 'sent', sent_at: now.toISOString(), last_http_status: 200, last_error_codes: [],
+    last_error_message: null, ...(body && !row.request_body ? { request_body: body } : {}),
+  });
+  return { id: row.id, state: 'sent', success: true, httpStatus: 200, errorCodes: [], errors: [], retryable: false, permanent: false };
 }
 
 /** Verwerk één rij die al door claim_chiron_outbox op 'sending' staat. */
