@@ -132,7 +132,7 @@ export function InspectionDocument({ open, onClose, ride, config }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-3xl w-[96vw] max-h-[92vh] p-0 gap-0 print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-0">
+      <DialogContent className="max-w-3xl w-[96vw] max-h-safe-dialog p-0 gap-0 print:max-w-none print:w-full print:max-h-none print:shadow-none print:border-0">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-3 print:hidden">
           <h2 className="text-base font-semibold">
             {t("driver.inspection.title")}

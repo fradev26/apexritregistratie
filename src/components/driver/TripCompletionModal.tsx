@@ -146,7 +146,7 @@ export function TripCompletionModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-safe-dialog overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Rit afronden</DialogTitle>
           <DialogDescription>

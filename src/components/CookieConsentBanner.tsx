@@ -1,4 +1,5 @@
 import { useState, useEffect, forwardRef } from "react";
+import { isNative } from "@/lib/native";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Cookie, X } from "lucide-react";
@@ -47,7 +48,7 @@ const CookieConsentBanner = forwardRef<HTMLDivElement, Record<string, never>>((_
     setIsVisible(false);
   };
 
-  if (!isVisible) return null;
+  if (!isVisible || isNative()) return null;
 
   return (
     <div ref={ref} className="fixed bottom-0 left-0 right-0 z-50 p-2 md:p-6">

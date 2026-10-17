@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isNative } from '@/lib/native';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,15 +43,15 @@ export function DriverLoginScreen() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
-      <div className="absolute top-12 mt-safe left-4">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-safe pb-safe bg-background">
+      {!isNative() && <div className="absolute top-12 mt-safe left-4">
         <Button variant="ghost" size="sm" asChild>
           <Link to="/" className="gap-1.5">
             <ArrowLeft className="w-4 h-4" />
             {t('auth.back')}
           </Link>
         </Button>
-      </div>
+      </div>}
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { openExternal } from "@/lib/native";
 import { Plug, LogOut, MessageCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -17,7 +18,7 @@ export function NoApiConnectionScreen({ onLogout, onRetry, companyName }: NoApiC
   const handleWhatsAppClick = () => {
     const message = t('driver.noApiScreen.whatsappMessage');
     const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, "_blank");
+    void openExternal(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`);
   };
 
   return (

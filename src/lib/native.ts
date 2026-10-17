@@ -31,3 +31,40 @@ export async function initNativeShell(): Promise<void> {
     /* plugin unavailable */
   }
 }
+
+/** Open an external website: in-app Safari sheet on native, new tab on web. */
+export async function openExternal(url: string): Promise<void> {
+  if (isNative()) {
+    try {
+      const { Browser } = await import("@capacitor/browser");
+      await Browser.open({ url });
+      return;
+    } catch {
+      /* fall through to window.open */
+    }
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+/**
+ * Native only: call `cb` when the network comes back (connected) or the app resumes.
+ * Returns a cleanup function. No-op on web (web keeps its online/offline events).
+ */
+export function onNativeReconnectOrResume(cb: () => void): () => void {
+  if (!isNative()) return () => undefined;
+  const handles: Array<{ remove: () => Promise<void> }> = [];
+  let disposed = false;
+  (async () => {
+    try {
+      const { Network } = await import("@capacitor/network");
+      const h = await Network.addListener("networkStatusChange", (s) => { if (s.connected) cb(); });
+      if (disposed) h.remove(); else handles.push(h);
+    } catch { /* plugin unavailable */ }
+    try {
+      const { App } = await import("@capacitor/app");
+      const h = await App.addListener("resume", cb);
+      if (disposed) h.remove(); else handles.push(h);
+    } catch { /* plugin unavailable */ }
+  })();
+  return () => { disposed = true; handles.forEach((h) => h.remove()); };
+}

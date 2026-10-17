@@ -57,7 +57,7 @@ export function WaybillDialog({ open, onClose, ride, config }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-md max-h-[92vh] flex flex-col p-0">
+      <DialogContent className="max-w-md max-h-safe-dialog flex flex-col p-0">
         <DialogHeader className="px-6 pt-6 pb-2">
           <DialogTitle>{t("driver.waybill.title")}</DialogTitle>
         </DialogHeader>

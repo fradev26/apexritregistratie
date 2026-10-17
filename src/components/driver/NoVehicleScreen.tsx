@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { openExternal } from "@/lib/native";
 import { Car, LogOut, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -15,7 +16,7 @@ export function NoVehicleScreen({ onLogout }: NoVehicleScreenProps) {
   const handleWhatsAppClick = () => {
     const message = t('driver.noVehicleScreen.whatsappMessage');
     const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, "_blank");
+    void openExternal(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`);
   };
 
   return (

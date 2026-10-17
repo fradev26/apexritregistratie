@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { isNative } from '@/lib/native';
 import { useTranslation } from 'react-i18next';
 import { X, Download } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -75,7 +76,7 @@ export function InstallAppBanner({ variant = 'default' }: InstallAppBannerProps)
     }
   };
 
-  if (platform === 'desktop' || dismissed) return null;
+  if (isNative() || platform === 'desktop' || dismissed) return null;
 
   const stepsContent = platform === 'ios' ? (
     <ol className="list-decimal list-inside space-y-1 text-sm">
