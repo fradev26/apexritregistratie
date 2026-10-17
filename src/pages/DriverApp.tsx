@@ -82,7 +82,7 @@ const DriverContent = () => {
       // Get company info
       const { data: company } = await supabase
         .from('companies')
-        .select('name, kbo_number')
+        .select('name, kbo_number, is_demo')
         .eq('id', companyId)
         .single();
 
@@ -104,7 +104,8 @@ const DriverContent = () => {
       }
 
       // Valid API connection: ONLY active production credentials (real rides never go to test)
-      const hasApiConnection = !!apiCredentials && apiCredentials.environment === 'production';
+      // Demo company (Apple review): Chiron is simulated server-side, so the app is usable.
+      const hasApiConnection = company?.is_demo === true || (!!apiCredentials && apiCredentials.environment === 'production');
 
       if (driver && company) {
         const vehicleData = assignment?.vehicles as { nummerplaat: string } | null;
