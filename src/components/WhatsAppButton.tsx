@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { isNative } from "@/lib/native";
 
 const WHATSAPP_NUMBER = "32468350640";
 const DEFAULT_MESSAGE = "Hallo! Ik heb een vraag over APEX Tracker.";
@@ -19,6 +20,7 @@ const WhatsAppButton = () => {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, "_blank");
   };
 
+  if (isNative()) return null;
   return (
     <div className="fixed bottom-6 right-6 z-50 group">
       {/* Tooltip */}

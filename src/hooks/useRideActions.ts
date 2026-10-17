@@ -4,6 +4,7 @@
  * in één transactie, daarna een realtime verzendpoging (worker neemt over bij falen).
  */
 import { useState, useCallback, useEffect } from "react";
+import { onNativeReconnectOrResume } from "@/lib/native";
 import { supabase } from "@/integrations/supabase/client";
 import {
   type RideStatus,
@@ -164,6 +165,13 @@ export function useRideActions(ctx: ActionContext) {
       if (synced > 0) toast.success(`${synced} offline ritactie(s) gesynchroniseerd`);
     }).catch(() => undefined);
   }, [ctx.isOnline]);
+
+  // Native: ook synchroniseren bij herstel van de verbinding en bij terugkeer naar de app.
+  useEffect(() => onNativeReconnectOrResume(() => {
+    syncPendingTrips().then(({ synced }) => {
+      if (synced > 0) toast.success(`${synced} offline ritactie(s) gesynchroniseerd`);
+    }).catch(() => undefined);
+  }), []);
 
   /** Annuleer (elk niet-eindstate → cancelled). Geen Chiron-call. */
   const cancel = useCallback(
