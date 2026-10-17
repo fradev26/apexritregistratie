@@ -1104,7 +1104,9 @@
       "notSentExplain": "Aucune transmission Chiron n'a été enregistrée pour cette course.",
       "exactPayload": "Payload envoyé (exact)",
       "rawJson": "Afficher le JSON brut"
-    }
+    },
+    "locationDenied": "Localisation refusée. Sans localisation, les kilomètres ne peuvent pas être enregistrés. Réglez la localisation sur « Toujours » dans les Réglages.",
+    "openSettings": "Ouvrir les Réglages"
   },
   "manager": {
     "statusBadge": {

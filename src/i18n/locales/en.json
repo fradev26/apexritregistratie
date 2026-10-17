@@ -1104,7 +1104,9 @@
       "notSentExplain": "No Chiron transmission has been logged for this ride.",
       "exactPayload": "Sent payload (exact)",
       "rawJson": "Show raw JSON"
-    }
+    },
+    "locationDenied": "Location denied. Without location, kilometres cannot be recorded. Set location to 'Always' in Settings.",
+    "openSettings": "Open Settings"
   },
   "manager": {
     "statusBadge": {
