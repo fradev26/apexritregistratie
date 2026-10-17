@@ -1,3 +1,4 @@
+import { isDemoCompany, DEMO_BLOCKED } from '../_shared/demo.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { safeDecrypt } from '../_shared/crypto.ts';
@@ -75,6 +76,9 @@ serve(async (req) => {
 
     const access = await requireCompanyAccess(req, companyId, supabase, corsHeaders);
     if (access instanceof Response) return access;
+    if (await isDemoCompany(supabase, companyId)) {
+      return new Response(JSON.stringify(DEMO_BLOCKED), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
     const { data: company } = await supabase
       .from('companies')

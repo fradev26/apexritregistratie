@@ -1,3 +1,4 @@
+import { isDemoCompany, DEMO_BLOCKED } from '../_shared/demo.ts';
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
@@ -107,6 +108,9 @@ serve(async (req) => {
       );
     }
 
+    if (await isDemoCompany(supabase, companyId)) {
+      return new Response(JSON.stringify(DEMO_BLOCKED), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
     const encryptionKey = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY');
 
     // If direct credentials are provided, validate them directly (for testing new credentials)
