@@ -67,3 +67,5 @@ project_id = "sbehsnndszeamowstrya"
     verify_jwt = false
   [functions.chiron-outbox-worker]
     verify_jwt = false
+  [functions.send-driver-push]
+    verify_jwt = false

@@ -176,6 +176,10 @@ export async function processOutboxRow(db: Db, row: OutboxRow, encryptionKey: st
   }
   const escalate = age > OUTBOX_ESCALATE_MS && !row.escalated_at ? { escalated_at: now.toISOString() } : {};
 
+  // Demobedrijf: NOOIT naar Chiron (ook niet test/OAuth) — gesimuleerd verzonden.
+  if (await isDemoCompany(db, row.company_id)) return simulateDemoSend(db, row, now);
+
+
   // Credentials
   let creds: ChironOAuthCredentials | null;
   try {
