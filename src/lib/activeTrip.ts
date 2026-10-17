@@ -39,6 +39,6 @@ export async function hasActiveTripSafe(userId: string): Promise<boolean> {
     const res = await fetchHasActiveTrip(userId);
     return res ?? localActiveTripHint();
   } catch {
-    return localActiveTripHint() || true; // err on the safe side: never lock/timeout
+    return true; // err on the safe side: never lock during a possible trip
   }
 }
