@@ -94,6 +94,7 @@ interface Company {
   rides_count: number;
   api_status: 'full' | 'partial' | 'none';
   is_internal: boolean;
+  is_demo: boolean;
   has_active_subscription: boolean;
   billing_plan_name: string | null;
   billing_vehicle_count: number | null;
@@ -221,6 +222,7 @@ export function CompaniesTab() {
             admin_verification_status: company.admin_verification_status,
             admin_notes: company.admin_notes,
             is_internal: company.is_internal ?? false,
+            is_demo: company.is_demo ?? false,
             vehicles_count: vehicles.count || 0,
             drivers_count: drivers.count || 0,
             rides_count: ridesCount,
@@ -635,7 +637,7 @@ export function CompaniesTab() {
                     <TableRow key={company.id}>
                       <TableCell>
                         <div>
-                          <p className="font-medium">{company.name}</p>
+                          <p className="font-medium">{company.name}{company.is_demo && <Badge variant="outline" className="ml-2 text-xs">Demo</Badge>}</p>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -704,7 +706,9 @@ export function CompaniesTab() {
                         {company.billing_vehicle_count ?? <span className="text-muted-foreground">—</span>}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
-                        {company.is_internal ? (
+                        {company.is_demo ? (
+                          <span className="text-xs text-muted-foreground font-normal">Demo</span>
+                        ) : company.is_internal ? (
                           <span className="text-xs text-muted-foreground font-normal">Intern</span>
                         ) : company.has_active_subscription && company.billing_mrr !== null ? (
                           <span className="text-foreground">{fmtEur(company.billing_mrr)}<span className="text-xs text-muted-foreground font-normal">/m</span></span>
