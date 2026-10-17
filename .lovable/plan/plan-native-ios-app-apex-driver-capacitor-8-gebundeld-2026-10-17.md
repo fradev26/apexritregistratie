@@ -56,10 +56,12 @@ Uitgangspunt: alle native code achter `isNative()`-guards en dynamische imports.
 - Capabilities: Push Notifications, Background Modes → Location updates; Associated Domains niet nodig.
 - Push: .p8-sleutel aanmaken in Apple Developer → secrets APNS_KEY_ID, APNS_TEAM_ID, APNS_PRIVATE_KEY, APNS_BUNDLE_ID, APNS_ENV.
 
-## Open vragen
-1. Moet een push ook vertrekken als een manager een rit *herwijst* naar een andere chauffeur (ja is mijn aanname), en niet bij claimen uit de pool door de chauffeur zelf?
-2. Demobedrijf: mogen reviewers ook de testbatch/“API koppelen”-schermen zien, of verbergen we die volledig voor is_demo?
-3. Face ID-time-out van 5 minuten: vast, of later instelbaar per bedrijf?
+## Beslissingen eigenaar
+1. Push bij toewijzen en herwijzen door manager (nieuwe chauffeur krijgt melding). Geen push als de wijziging door de toegewezen chauffeur zelf gebeurt (auth.uid() = user_id van die chauffeur): niet bij pool-claim, niet bij zelf aangemaakte rit.
+2. is_demo: API-koppelings- en testbatch-schermen volledig verborgen; in admin-dashboard zichtbaar met label "Demo".
+3. Face ID-time-out vast 5 minuten in v1.
+4. Review-account appreview@apextracker.be; uitnodigings-/herstellink naar dat adres.
+5. Geen bestaand App Store-record met de oude appId.
 
 ## Technische risico's
 - Plugin-compatibiliteit met Capacitor 8 (background-geolocation, keep-awake, biometric) controleer ik bij installatie; zo nodig versie-pinning.
