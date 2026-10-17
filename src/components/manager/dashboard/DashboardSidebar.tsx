@@ -66,7 +66,7 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
           <SidebarGroupLabel>{t('manager.layout.menuLabel')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {menuItems.filter((item) => !(hideApi && item.id === 'api')).map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton
                     onClick={() => onViewChange(item.id)}
