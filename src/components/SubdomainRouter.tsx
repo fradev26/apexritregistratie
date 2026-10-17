@@ -51,12 +51,17 @@ import ExploitatievergunningArticle from '@/pages/blog/articles/Exploitatievergu
 import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
 import UnsubscribePage from '@/pages/UnsubscribePage';
 import PublicBookingPage from '@/pages/PublicBookingPage';
+import { isNative } from '@/lib/native';
 
 type AppType = 'driver' | 'manager' | 'admin' | 'main';
 
 const getAppType = (): AppType => {
+  // 0. Native iOS app (bundled, hostname = localhost): always the driver app
+  if (isNative()) return 'driver';
+
   const hostname = window.location.hostname;
   const urlParams = new URLSearchParams(window.location.search);
+  
   
   // 1. Development/preview: ?subdomain= parameter gebruiken
   if (hostname === 'localhost' || hostname.includes('lovable.app')) {

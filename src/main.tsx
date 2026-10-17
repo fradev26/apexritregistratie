@@ -10,8 +10,13 @@ import "./i18n";
 import { initGlobalErrorLogging } from "@/lib/errorLogger";
 initGlobalErrorLogging();
 
+import { initNativeShell } from "@/lib/native";
+
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
     <App />
   </HelmetProvider>
 );
+
+// Native only (no-op on web): status bar style + hide splash after first render
+void initNativeShell();
