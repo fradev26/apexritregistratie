@@ -43,6 +43,13 @@
       "when": 1793095327853,
       "tag": "0005_isolate_company_signup_attribution",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793095393052,
+      "tag": "0006_restrict_signup_attribution_grants",
+      "breakpoints": true
     }
   ]
 }
