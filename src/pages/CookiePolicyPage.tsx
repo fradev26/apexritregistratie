@@ -87,6 +87,11 @@ const CookiePolicyPage = () => {
                     <td className="px-4 py-2 border-b border-border/50">6 maanden</td>
                   </tr>
                   <tr>
+                    <td className="px-4 py-2 border-b border-border/50">apex_cookie_consent_history (localStorage)</td>
+                    <td className="px-4 py-2 border-b border-border/50">Bewijs van uw toestemmingskeuzes; alleen de laatste 20 keuzes</td>
+                    <td className="px-4 py-2 border-b border-border/50">Zolang u de site gebruikt of tot u de browsergegevens wist</td>
+                  </tr>
+                  <tr>
                     <td className="px-4 py-2 border-b border-border/50">sb-*-auth-token</td>
                     <td className="px-4 py-2 border-b border-border/50">Authenticatie en sessie</td>
                     <td className="px-4 py-2 border-b border-border/50">Sessie</td>
@@ -129,6 +134,7 @@ const CookiePolicyPage = () => {
               <tr><td>_gcl_aw</td><td>First-party; bewaart advertentieklik-ID (gclid)</td><td>90 dagen</td></tr>
               <tr><td>IDE en test_cookie (google.com / doubleclick.net)</td><td>Derde partij; Google-cookies</td><td>Door Google bepaald, tot 13 maanden</td></tr>
               <tr><td>apex_attribution (localStorage)</td><td>Herkomst: gclid en utm-campagnegegevens</td><td>90 dagen</td></tr>
+              <tr><td>apex_conv_* (localStorage)</td><td>Voorkomt dat dezelfde conversie twee keer gemeld wordt; alleen bij marketing-toestemming</td><td>Tot u de browsergegevens wist</td></tr>
             </tbody></table></div>
             <p>Met marketingtoestemming worden herkomstgegevens bij registratie bij uw account opgeslagen, bedoeld om betalingen later als conversie aan Google Ads te kunnen melden. Deze installatie verstuurt geen latere betalingen vanuit uw account, geen e-mailadres en geen telefoonnummer naar Google. Account-herkomstvelden worden bewaard zolang de klantrelatie loopt, of tot intrekking van de toestemming. Voor het verwijderen van al bij een account opgeslagen herkomstgegevens kunt u contact opnemen met privacy@apextracker.be.</p>
           </section>

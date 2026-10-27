@@ -179,16 +179,28 @@ serve(async (req: Request): Promise<Response> => {
       // Persist contact_name on companies (single source of truth) + optional exploitatie nummer
       const companyPatch: Record<string, unknown> = {
         contact_name: contactName,
-        signup_source: data.attribution?.source ?? null,
-        signup_medium: data.attribution?.medium ?? null,
-        signup_campaign: data.attribution?.campaign ?? null,
-        signup_gclid: data.attribution?.gclid ?? null,
-        signup_at: new Date().toISOString(),
       };
       if (data.exploitatieNummer) {
         companyPatch.exploitatievergunning_nummer = data.exploitatieNummer;
       }
       await supabaseAdmin.from("companies").update(companyPatch).eq("id", companyId);
+
+      // Attribution is best-effort and only belongs to public full registration.
+      try {
+        const { error: attributionError } = await supabaseAdmin
+          .from("company_signup_attribution")
+          .insert({
+            company_id: companyId,
+            signup_source: data.attribution?.source ?? null,
+            signup_medium: data.attribution?.medium ?? null,
+            signup_campaign: data.attribution?.campaign ?? null,
+            signup_gclid: data.attribution?.gclid ?? null,
+            signup_at: new Date().toISOString(),
+          });
+        if (attributionError) console.error("Signup attribution insert failed (non-critical)");
+      } catch {
+        console.error("Signup attribution insert failed (non-critical)");
+      }
 
       // Also insert registration record for tracking
       const { error: regError } = await supabaseAdmin

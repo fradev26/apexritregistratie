@@ -155,7 +155,7 @@ export function CompaniesTab() {
     queryFn: async (): Promise<Company[]> => {
       const { data: companiesData, error: companiesError } = await supabase
         .from('companies')
-        .select('id,name,kbo_number,btw_number,contact_email,contact_phone,status,onboarding_step,onboarding_completed_at,selected_plan_id,created_at,admin_verification_status,admin_notes,is_internal,is_demo,billing_plan_name,billing_vehicle_count,billing_mrr,billing_cycle,billing_price_per_unit,billing_activated_at,stripe_subscription_id,subscription_status,lifecycle_state,cancel_at_period_end,current_period_end,last_stripe_sync_at,subscription_source,manual_status')
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (companiesError) throw companiesError;
