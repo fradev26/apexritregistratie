@@ -16,7 +16,10 @@ export function clearAttribution(): void {
 }
 export function getAttributionForSignup(): Attribution | null {
   if (isNative()) return null;
-  if (!hasMarketingConsent()) return null;
+  if (!hasMarketingConsent()) {
+    try { localStorage.removeItem('apex_attribution'); } catch { /* unavailable */ }
+    return null;
+  }
   try {
     const value = JSON.parse(localStorage.getItem('apex_attribution') || 'null');
     if (!value) return null;

@@ -169,7 +169,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
               body: { session_id: sessionId },
             });
             if (!error) verified = (data as typeof verified) ?? null;
-            if (verified?.synced === true && ACTIVE_STATUSES.has(verified.subscription_status ?? '') && verified.subscription_id) {
+            if (!isAdminPreview && verified?.synced === true && ACTIVE_STATUSES.has(verified.subscription_status ?? '') && verified.subscription_id) {
               trackConversion('AW-18011519566/jYB5CIOgnqsdEM70x4xD', { transactionId: verified.subscription_id, dedupeKey: 'trial_' + verified.subscription_id });
             }
             const cleaned = new URL(window.location.href);

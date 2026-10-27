@@ -57,6 +57,7 @@ export function initializeAds(): void {
   const prefs = readConsent();
   if (prefs) { updateConsent(prefs); if (prefs.marketing) loadGoogleTag(); }
   window.addEventListener('storage', event => { if (event.key === 'apex_cookie_consent' || event.key === null) apply(); });
-  window.addEventListener('focus', () => { if (!readConsent()) apply(); });
-  if (prefs) { const expiry = new Date(prefs.timestamp); expiry.setMonth(expiry.getMonth()+6); setTimeout(apply, Math.min(Math.max(expiry.getTime()-Date.now(),0),2147483647)); }
+  window.addEventListener('focus', () => { if (!readConsent()) { removeGoogleCookies(); try { localStorage.removeItem('apex_attribution'); } catch { /* unavailable */ } } });
+  // A regular expiry check avoids the browser's 32-bit timeout limit for six-month waits.
+  setInterval(() => { if (!readConsent()) { removeGoogleCookies(); try { localStorage.removeItem('apex_attribution'); } catch { /* unavailable */ } } }, 60000);
 }
