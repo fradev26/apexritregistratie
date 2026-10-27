@@ -38,7 +38,7 @@ export function LegalBody({ doc }: { doc: Record<LegalLang, LegalDoc> }) {
         {lang === 'nl' && 'Versiedatum: '}
         {lang === 'en' && 'Version date: '}
         {lang === 'fr' && 'Date de version : '}
-        {LEGAL_VERSION_DATE}
+        {content.versionDate ?? LEGAL_VERSION_DATE}
       </p>
 
       {content.sections.map((section) => (

@@ -326,7 +326,7 @@
     "terms": "Algemene Voorwaarden",
     "privacy": "Privacybeleid",
     "cookies": "Cookiebeleid",
-    "cookiePrefs": "Cookie-voorkeuren",
+    "cookiePrefs": "Cookie-instellingen",
     "copyright": "Alle rechten voorbehouden",
     "contact": "Contact",
     "sla": "SLA",
@@ -2904,5 +2904,17 @@
     "snippetLabel": "Snippet",
     "previewTitle": "Voorbeeld",
     "previewDesc": "Zo ziet je boekingsformulier eruit voor klanten."
+  },
+  "cookieConsent": {
+    "title": "Uw cookievoorkeuren",
+    "message": "We gebruiken noodzakelijke cookies om de site te laten werken. Met uw toestemming gebruiken we ook cookies van Google Ads om te meten of onze advertenties tot een aanvraag of registratie leiden. U kunt uw keuze altijd wijzigen via 'Cookie-instellingen' onderaan de pagina.",
+    "more": "Meer info",
+    "essential": "Noodzakelijk en functioneel",
+    "analytics": "Statistiek",
+    "marketing": "Marketing en advertentiemeting",
+    "save": "Voorkeuren opslaan",
+    "accept": "Alles aanvaarden",
+    "reject": "Alleen noodzakelijke",
+    "settings": "Instellingen"
   }
 }

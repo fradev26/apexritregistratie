@@ -199,3 +199,17 @@ h1, h2, h3 {
 /* Sonner toasts clear the notch and home indicator. */
 [data-sonner-toaster][data-y-position="top"] { top: calc(var(--offset, 32px) + env(safe-area-inset-top)) !important; }
 [data-sonner-toaster][data-y-position="bottom"] { bottom: calc(var(--offset, 32px) + env(safe-area-inset-bottom)) !important; }
+
+/* Explicit cookie-consent palette, independent of the active site theme. */
+:root {
+  --cookie-background: #1A1A1A;
+  --cookie-foreground: #FAFAFA;
+  --cookie-accept: #21C45D;
+  --cookie-accept-foreground: #0A0A0A;
+  --cookie-shadow: 0 6px 28px rgb(0 0 0 / 25%);
+}
+.cookie-consent { background: var(--cookie-background); color: var(--cookie-foreground); font-family: Inter, sans-serif; border-radius: 12px; box-shadow: var(--cookie-shadow); }
+.cookie-accept, .cookie-essential { border-radius: 10px; font-weight: 600; }
+.cookie-accept { background: var(--cookie-accept); color: var(--cookie-accept-foreground); }
+.cookie-essential { background: var(--cookie-foreground); color: var(--cookie-background); }
+.cookie-settings { color: var(--cookie-foreground); font-weight: 400; text-decoration: underline; }

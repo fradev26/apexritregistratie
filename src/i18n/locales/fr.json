@@ -326,7 +326,7 @@
     "terms": "Conditions Générales",
     "privacy": "Politique de Confidentialité",
     "cookies": "Politique des Cookies",
-    "cookiePrefs": "Préférences cookies",
+    "cookiePrefs": "Paramètres des cookies",
     "copyright": "Tous droits réservés",
     "contact": "Contact",
     "sla": "SLA",
@@ -2904,5 +2904,17 @@
     "snippetLabel": "Code",
     "previewTitle": "Aperçu",
     "previewDesc": "Voici à quoi ressemble votre formulaire de réservation."
+  },
+  "cookieConsent": {
+    "title": "Vos préférences de cookies",
+    "message": "Nous utilisons des cookies nécessaires au fonctionnement du site. Avec votre consentement, nous utilisons également des cookies Google Ads pour mesurer si nos publicités conduisent à une demande ou une inscription. Vous pouvez modifier votre choix à tout moment via « Paramètres des cookies » en bas de page.",
+    "more": "Plus d’informations",
+    "essential": "Nécessaires et fonctionnels",
+    "analytics": "Statistiques",
+    "marketing": "Marketing et mesure publicitaire",
+    "save": "Enregistrer les préférences",
+    "accept": "Tout accepter",
+    "reject": "Nécessaires uniquement",
+    "settings": "Paramètres"
   }
 }

@@ -29,6 +29,7 @@ export interface LegalSection {
 
 export interface LegalDoc {
   title: string;
+  versionDate?: string;
   sections: LegalSection[];
 }
 
@@ -113,7 +114,9 @@ const retentionRows = (lang: LegalLang): string[][] => {
 export const privacyDoc: Record<LegalLang, LegalDoc> = {
   nl: {
     title: 'Privacybeleid',
+    versionDate: '27 oktober 2026',
     sections: [
+      { h: "Google Ads-conversiemeting", blocks: [{ kind: 'p', text: "Frades BV is verwerkingsverantwoordelijke voor Google Ads-conversiemeting. Alleen na uw toestemming (art. 6.1.a AVG) verwerken wij klik-ID gclid, utm-campagnegegevens, tijdstip van registratie en conversiegebeurtenissen (registratie, gestarte proefperiode en verstuurd contactformulier). Ontvanger is Google Ireland Limited, met mogelijke doorgifte naar de VS onder het EU-US Data Privacy Framework. Geen remarketing, gepersonaliseerde advertenties of doorgifte van e-mail of telefoonnummer. First-party advertentiecookies en lokale herkomstgegevens: 90 dagen; account-herkomstvelden: zolang de klantrelatie loopt, of tot intrekking. U kunt toestemming altijd intrekken via “Cookie-instellingen” onderaan elke pagina. Dan stoppen nieuwe conversies en verwijderen wij Google-cookies en lokale herkomst; vraag verwijdering van reeds opgeslagen account-herkomst via privacy@apextracker.be. Uw toestemmingskeuze, tijdstip, taal en kennisgevingsversie worden lokaal bewaard als bewijs, met behoud van eerdere aanvaarding bij intrekking." }] },
       { h: '1. Verwerkingsverantwoordelijke', blocks: [{ kind: 'list', items: CONTROLLER.nl }] },
       {
         h: '2. Toepassingsgebied',
@@ -176,14 +179,16 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '8. Wijzigingen',
         blocks: [
-          { kind: 'p', text: 'Versiedatum van dit document: ' + LEGAL_VERSION_DATE + '. Materiële wijzigingen worden minimaal 30 dagen vooraf aangekondigd via e-mail of het platform.' },
+          { kind: 'p', text: 'Versiedatum van dit document: ' + '27 oktober 2026' + '. Materiële wijzigingen worden minimaal 30 dagen vooraf aangekondigd via e-mail of het platform.' },
         ],
       },
     ],
   },
   en: {
     title: 'Privacy Policy',
+    versionDate: '27 oktober 2026',
     sections: [
+      { h: "Google Ads conversion measurement", blocks: [{ kind: 'p', text: "Frades BV is the controller for Google Ads conversion measurement. Only with your consent (GDPR article 6(1)(a)), we process gclid click ID, utm campaign data, registration time and conversion events (registration, trial started and contact submission). The recipient is Google Ireland Limited, with possible transfers to the US under the EU-US Data Privacy Framework. No remarketing, personalized advertising or sharing of email addresses or phone numbers. First-party advertising cookies and local attribution: 90 days; account attribution: for the customer relationship or until withdrawal. Withdraw at any time using “Cookie settings” at the bottom of each page. New conversions stop and Google cookies and local attribution are removed; request removal of existing account attribution at privacy@apextracker.be. Your choice, time, language and notice version are stored locally as consent evidence, preserving earlier acceptance after withdrawal." }] },
       { h: '1. Data controller', blocks: [{ kind: 'list', items: CONTROLLER.en }] },
       {
         h: '2. Scope',
@@ -244,14 +249,16 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '8. Changes',
         blocks: [
-          { kind: 'p', text: 'Version date of this document: ' + LEGAL_VERSION_DATE + '. Material changes are announced at least 30 days in advance by email or in the platform.' },
+          { kind: 'p', text: 'Version date of this document: ' + '27 oktober 2026' + '. Material changes are announced at least 30 days in advance by email or in the platform.' },
         ],
       },
     ],
   },
   fr: {
     title: 'Politique de confidentialité',
+    versionDate: '27 oktober 2026',
     sections: [
+      { h: "Mesure des conversions Google Ads", blocks: [{ kind: 'p', text: "Frades BV est responsable de la mesure des conversions Google Ads. Uniquement avec votre consentement (art. 6.1.a RGPD), nous traitons le clic gclid, les données de campagne utm, la date d’inscription et les événements de conversion (inscription, début d’essai et envoi du formulaire de contact). Le destinataire est Google Ireland Limited ; un transfert vers les États-Unis est possible sous le EU-US Data Privacy Framework. Aucun remarketing, publicité personnalisée ni partage d’adresse e-mail ou de téléphone. Cookies publicitaires first-party et attribution locale : 90 jours ; attribution du compte : pendant la relation client ou jusqu’au retrait. Vous pouvez retirer votre consentement via « Paramètres des cookies » en bas de chaque page. Les nouvelles conversions cessent et les cookies Google et l’attribution locale sont supprimés ; demandez la suppression de l’attribution du compte à privacy@apextracker.be. Votre choix, sa date, la langue et la version de la notice sont conservés localement comme preuve, en préservant l’acceptation antérieure après retrait." }] },
       { h: '1. Responsable du traitement', blocks: [{ kind: 'list', items: CONTROLLER.fr }] },
       {
         h: '2. Champ d\u2019application',
@@ -312,7 +319,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '8. Modifications',
         blocks: [
-          { kind: 'p', text: 'Date de version de ce document : ' + LEGAL_VERSION_DATE + '. Les modifications importantes sont annoncées au moins 30 jours à l\u2019avance par e-mail ou dans la plateforme.' },
+          { kind: 'p', text: 'Date de version de ce document : ' + '27 oktober 2026' + '. Les modifications importantes sont annoncées au moins 30 jours à l\u2019avance par e-mail ou dans la plateforme.' },
         ],
       },
     ],

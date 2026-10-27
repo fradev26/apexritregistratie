@@ -1,3 +1,5 @@
+import { CookieSettingsButton } from '@/components/CookieSettingsButton';
+import { trackConversion } from '@/lib/analytics/gtag';
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -73,6 +75,7 @@ const ContactPage = () => {
         return;
       }
 
+      trackConversion('AW-18011519566/fWVyCIagnqsdEM70x4xD');
       setIsSubmitted(true);
       toast.success(t('common.success'));
     } catch (error) {
@@ -377,6 +380,7 @@ const ContactPage = () => {
             </Link>
           </div>
         </div>
+        <div className="flex justify-center mt-4"><CookieSettingsButton /></div>
       </footer>
     </div>
   );
