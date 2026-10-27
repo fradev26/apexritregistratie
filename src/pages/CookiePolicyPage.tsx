@@ -49,7 +49,7 @@ const CookiePolicyPage = () => {
           <h1 className="text-3xl font-bold text-foreground mb-8">Cookiebeleid</h1>
           
           <p className="text-sm text-muted-foreground mb-8">
-            Laatst bijgewerkt: {new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' })}
+            Laatst bijgewerkt: 27 oktober 2026
           </p>
 
           <section className="mb-8">
@@ -82,9 +82,9 @@ const CookiePolicyPage = () => {
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="px-4 py-2 border-b border-border/50">cookie_consent</td>
+                    <td className="px-4 py-2 border-b border-border/50">apex_cookie_consent (localStorage)</td>
                     <td className="px-4 py-2 border-b border-border/50">Onthoudt uw cookievoorkeuren</td>
-                    <td className="px-4 py-2 border-b border-border/50">1 jaar</td>
+                    <td className="px-4 py-2 border-b border-border/50">6 maanden</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 border-b border-border/50">sb-*-auth-token</td>
@@ -122,6 +122,18 @@ const CookiePolicyPage = () => {
           </section>
 
           <section className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">Marketing- en advertentiecookies (alleen met uw toestemming)</h2>
+            <p>Google Ads-conversiemeting door Google Ireland Limited meet of een bezoek via een Google-advertentie leidt tot een registratie, een gestarte proefperiode of een verstuurd contactformulier. Wij gebruiken via deze site geen remarketing of gepersonaliseerde advertenties. De Google-tag laadt pas na uw marketingtoestemming.</p>
+            <div className="overflow-x-auto"><table className="min-w-full border border-border/50"><thead><tr><th>Cookie / opslag</th><th>Type en doel</th><th>Bewaartijd</th></tr></thead><tbody>
+              <tr><td>_gcl_au</td><td>First-party; conversiekoppeling</td><td>90 dagen</td></tr>
+              <tr><td>_gcl_aw</td><td>First-party; bewaart advertentieklik-ID (gclid)</td><td>90 dagen</td></tr>
+              <tr><td>IDE en test_cookie (google.com / doubleclick.net)</td><td>Derde partij; Google-cookies</td><td>Door Google bepaald, tot 13 maanden</td></tr>
+              <tr><td>apex_attribution (localStorage)</td><td>Herkomst: gclid en utm-campagnegegevens</td><td>90 dagen</td></tr>
+            </tbody></table></div>
+            <p>Met marketingtoestemming worden herkomstgegevens bij registratie bij uw account opgeslagen, bedoeld om betalingen later als conversie aan Google Ads te kunnen melden. Deze installatie verstuurt geen latere betalingen vanuit uw account, geen e-mailadres en geen telefoonnummer naar Google. Account-herkomstvelden worden bewaard zolang de klantrelatie loopt, of tot intrekking van de toestemming. Voor het verwijderen van al bij een account opgeslagen herkomstgegevens kunt u contact opnemen met privacy@apextracker.be.</p>
+          </section>
+
+          <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">3. Cookies van derden</h2>
             <p>
               Onze website maakt gebruik van diensten van derden die hun eigen cookies kunnen plaatsen:
@@ -140,16 +152,8 @@ const CookiePolicyPage = () => {
 
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">4. Uw cookievoorkeuren beheren</h2>
-            <p>
-              Bij uw eerste bezoek aan onze website wordt u gevraagd om uw cookievoorkeuren in te stellen 
-              via onze cookie-banner. U kunt uw voorkeuren op elk moment wijzigen door:
-            </p>
-            <ul className="list-disc pl-6 space-y-2 mt-4">
-              <li>De cookies in uw browser te verwijderen</li>
-              <li>De cookie-instellingen van uw browser aan te passen</li>
-              <li>Onze website opnieuw te bezoeken - de cookie-banner verschijnt wanneer er geen 
-                  geldige toestemmingscookie is gevonden</li>
-            </ul>
+            <p>U kunt uw keuze op elk moment wijzigen of intrekken via “Cookie-instellingen” onderaan elke pagina. Deze knop opent uw huidige voorkeuren. Bij intrekking worden de first-party Google-cookies op ons domein en de opgeslagen herkomstgegevens verwijderd. Nieuwe advertentieconversies worden dan niet meer verstuurd. Toestemming verloopt na 6 maanden; oudere keuzes van vóór versie 2 zijn niet geldig voor advertenties.</p>
+            <p>Wij bewaren uw keuze, het tijdstip, de taal en de versie van de getoonde kennisgeving lokaal als bewijs van toestemming; eerdere toestemming blijft als bewijs bewaard wanneer u die intrekt. Google Ads ontvangt alleen gebeurtenissen wanneer u marketing toestaat. Statistiek is een aparte keuze; wij installeren geen Google Analytics.</p>
           </section>
 
           <section className="mb-8">

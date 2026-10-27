@@ -326,7 +326,7 @@
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
     "cookies": "Cookie Policy",
-    "cookiePrefs": "Cookie preferences",
+    "cookiePrefs": "Cookie settings",
     "copyright": "All rights reserved",
     "contact": "Contact",
     "sla": "SLA",
@@ -2904,5 +2904,17 @@
     "snippetLabel": "Snippet",
     "previewTitle": "Preview",
     "previewDesc": "This is how your booking form looks to customers."
+  },
+  "cookieConsent": {
+    "title": "Your cookie preferences",
+    "message": "We use necessary cookies to make the site work. With your consent, we also use Google Ads cookies to measure whether our advertisements lead to an enquiry or registration. You can always change your choice via 'Cookie settings' at the bottom of the page.",
+    "more": "More information",
+    "essential": "Necessary and functional",
+    "analytics": "Statistics",
+    "marketing": "Marketing and advertising measurement",
+    "save": "Save preferences",
+    "accept": "Accept all",
+    "reject": "Necessary only",
+    "settings": "Settings"
   }
 }
