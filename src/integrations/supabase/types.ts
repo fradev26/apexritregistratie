@@ -829,6 +829,11 @@ export type Database = {
           selected_plan_id: string | null
           sepa_mandate_ref_counter: number
           sepa_mandate_ref_prefix: string | null
+          signup_at: string | null
+          signup_campaign: string | null
+          signup_gclid: string | null
+          signup_medium: string | null
+          signup_source: string | null
           status: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
@@ -908,6 +913,11 @@ export type Database = {
           selected_plan_id?: string | null
           sepa_mandate_ref_counter?: number
           sepa_mandate_ref_prefix?: string | null
+          signup_at?: string | null
+          signup_campaign?: string | null
+          signup_gclid?: string | null
+          signup_medium?: string | null
+          signup_source?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -987,6 +997,11 @@ export type Database = {
           selected_plan_id?: string | null
           sepa_mandate_ref_counter?: number
           sepa_mandate_ref_prefix?: string | null
+          signup_at?: string | null
+          signup_campaign?: string | null
+          signup_gclid?: string | null
+          signup_medium?: string | null
+          signup_source?: string | null
           status?: Database["public"]["Enums"]["entity_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -3978,6 +3993,16 @@ export type Database = {
           last_batch_at: string
           message_type: string
           ritnummer: string
+        }[]
+      }
+      get_company_signup_attribution: {
+        Args: { p_company_id: string }
+        Returns: {
+          signup_at: string
+          signup_campaign: string
+          signup_gclid: string
+          signup_medium: string
+          signup_source: string
         }[]
       }
       get_current_user_auth_info: {
