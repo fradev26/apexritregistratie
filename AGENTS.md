@@ -7,4 +7,4 @@
 - Demo companies (`companies.is_demo`) are short-circuited server-side before any Chiron/OAuth, billing or mail call (`_shared/demo.ts`, `simulateDemoSend` in the outbox), so a review account can never reach real external systems.
 
 - Advertising helpers first guard isNative(), use valid advertising consent at send time and never replay blocked conversions; the shared consent module owns storage and the existing banner is the only editor.
-- Signup attribution columns are not directly selectable by shared web roles; manager/admin readers use get_company_signup_attribution so driver access to ordinary company fields remains intact.
+- Signup attribution belongs to company_signup_attribution with manager/admin SELECT policies and service-role-only writes; never change companies SELECT grants for advertising isolation, so existing wildcard readers remain compatible.

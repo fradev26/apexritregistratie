@@ -1336,6 +1336,58 @@ export type Database = {
         }
         Relationships: []
       }
+      company_signup_attribution: {
+        Row: {
+          company_id: string
+          created_at: string | null
+          signup_at: string
+          signup_campaign: string | null
+          signup_gclid: string | null
+          signup_medium: string | null
+          signup_source: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string | null
+          signup_at?: string
+          signup_campaign?: string | null
+          signup_gclid?: string | null
+          signup_medium?: string | null
+          signup_source?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string | null
+          signup_at?: string
+          signup_campaign?: string | null
+          signup_gclid?: string | null
+          signup_medium?: string | null
+          signup_source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_signup_attribution_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_signup_attribution_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_signup_attribution_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+        ]
+      }
       company_stripe_snapshot: {
         Row: {
           company_id: string

@@ -1,5 +1,12 @@
 # Roadmap
 
+- [x] Move signup attribution to an isolated table without changing companies grants
+- [x] Correct registration writes, wildcard reads, Google queue and consent-history limit
+- [x] Verify generated auth-file history and tests; report deployment checks
+- [ ] Remove deprecated companies attribution columns — blocked by destructive-migration permission
+- [ ] Remove historical 0004 grant logic — applied migration history cannot be edited under current migration rules
+- [ ] Restore previous previewAuthStorage — managed generated file cannot be edited directly
+
 - [x] Implement web-only Google Ads basic consent and attribution
 - [x] Extend existing banner, translations, public footers and legal disclosures
 - [x] Connect confirmed registration, checkout and contact conversions; add protected signup fields

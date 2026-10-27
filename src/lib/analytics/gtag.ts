@@ -8,7 +8,8 @@ let loaded = false; let initialized = false;
 function queue(...args: unknown[]): void {
   if (isNative()) return;
   window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function (...values: unknown[]) { window.dataLayer?.push(values); };
+  // eslint-disable-next-line prefer-rest-params
+  window.gtag = window.gtag || function () { window.dataLayer?.push(arguments); };
   window.gtag(...args);
 }
 export function loadGoogleTag(): void {

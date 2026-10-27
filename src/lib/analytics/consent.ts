@@ -16,8 +16,9 @@ export function saveConsent(prefs: ConsentPreferences, language: string): boolea
   if (isNative()) return false;
   try {
     // Preserve acceptance evidence even after withdrawal. Version identifies the notice and recipient/purpose shown.
-    const history = JSON.parse(localStorage.getItem('apex_cookie_consent_history') || '[]');
-    localStorage.setItem('apex_cookie_consent_history', JSON.stringify([...history, { ...prefs, notice: 'google-ads-basic-v2-2026-10-27', language, region: 'consent-required-global' }]));
+    const storedHistory = JSON.parse(localStorage.getItem('apex_cookie_consent_history') || '[]');
+    const history = Array.isArray(storedHistory) ? storedHistory : [];
+    localStorage.setItem('apex_cookie_consent_history', JSON.stringify([...history, { ...prefs, notice: 'google-ads-basic-v2-2026-10-27', language, region: 'consent-required-global' }].slice(-20)));
     localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(prefs)); return true;
   } catch { return false; }
 }
