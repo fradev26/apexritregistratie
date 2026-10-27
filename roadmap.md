@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Move signup attribution to an isolated table without changing companies grants
+- [ ] Correct registration writes, wildcard reads, Google queue and consent-history limit
+- [ ] Verify generated auth-file history, tests and build; report blocked column removal
+
 - [x] Implement web-only Google Ads basic consent and attribution
 - [x] Extend existing banner, translations, public footers and legal disclosures
 - [x] Connect confirmed registration, checkout and contact conversions; add protected signup fields
