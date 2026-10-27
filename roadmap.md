@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Implement web-only Google Ads basic consent and attribution
+- [ ] Extend existing banner, translations, public footers and legal disclosures
+- [ ] Connect confirmed registration, checkout and contact conversions; add protected signup fields
+- [ ] Run consent/native/deduplication tests and browser checks; report deployment limitations
+
 - [x] Extend document data fields and secure address cache
 - [x] Add company, vehicle, and driver inputs
 - [x] Rebuild shared document data preparation and both PDFs
