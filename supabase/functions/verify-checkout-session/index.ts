@@ -144,6 +144,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         synced,
+        subscription_id: typeof sub === 'string' ? sub : sub?.id ?? null,
         company_id: companyId,
         lifecycle_state: company?.lifecycle_state ?? null,
         subscription_status: company?.subscription_status ?? null,

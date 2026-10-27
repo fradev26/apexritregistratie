@@ -1,3 +1,5 @@
+import { trackConversion } from '@/lib/analytics/gtag';
+import { getAttributionForSignup } from '@/lib/analytics/attribution';
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -87,6 +89,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
           contactName: data.contact_name,
           contactEmail: data.contact_email,
           contactPhone: data.contact_phone || null,
+          attribution: getAttributionForSignup(),
         },
       });
 
@@ -98,7 +101,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         return;
       }
 
-      if (!result?.success) {
+      if (result?.success !== true) {
         toast.error(result?.error || t('errors.generic'));
         clearTimeout(timeoutId);
         setIsSubmitting(false);
@@ -123,8 +126,8 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         console.error("Failed to send admin notification:", notificationError);
       }
 
-      console.log('🎉 Registration complete!');
       clearTimeout(timeoutId);
+      trackConversion('AW-18011519566/0QxwCI-anqsdEM70x4xD', { transactionId: result.companyId, dedupeKey: 'signup_' + result.companyId });
       setIsSubmitted(true);
       toast.success(t('common.success'));
     } catch (error) {

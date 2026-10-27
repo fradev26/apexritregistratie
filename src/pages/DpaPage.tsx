@@ -1,3 +1,4 @@
+import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ const DpaPage = () => {
             </Link>
           </div>
         </div>
+        <div className="flex justify-center mt-4"><CookieSettingsButton /></div>
       </footer>
     </div>
   );

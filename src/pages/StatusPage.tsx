@@ -1,3 +1,4 @@
+import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Activity } from "lucide-react";
@@ -269,6 +270,7 @@ const StatusPage = () => {
         <div className="max-w-4xl mx-auto px-6 text-center text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} APEX Tracker. {t('status.autoRefresh')}</p>
         </div>
+        <div className="flex justify-center mt-4"><CookieSettingsButton /></div>
       </footer>
     </div>
   );

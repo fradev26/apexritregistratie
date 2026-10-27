@@ -64,7 +64,7 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
   const fetchData = async () => {
     const { data, error } = await supabase
       .from('companies')
-      .select('*')
+      .select('id,name,btw_number,kbo_number,contact_email,contact_phone,status,exploitatievergunning_nummer,vat_rate_passenger,complaint_authority,complaint_phone')
       .eq('id', companyId)
       .maybeSingle();
 

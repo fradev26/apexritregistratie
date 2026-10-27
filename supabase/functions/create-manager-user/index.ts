@@ -18,6 +18,10 @@ const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 // Schema for full registration (creates company + manager) - now with optional password
 const fullRegistrationSchema = z.object({
+  attribution: z.object({
+    gclid: z.string().max(255).optional(), source: z.string().max(255).optional(),
+    medium: z.string().max(255).optional(), campaign: z.string().max(255).optional(),
+  }).optional().nullable(),
   companyName: z.string().min(1, "Bedrijfsnaam is verplicht"),
   kboNumber: z.string().min(1, "KBO nummer is verplicht"),
   btwNumber: z.string().optional().nullable(),
@@ -173,7 +177,14 @@ serve(async (req: Request): Promise<Response> => {
       companyId = newCompanyId;
 
       // Persist contact_name on companies (single source of truth) + optional exploitatie nummer
-      const companyPatch: Record<string, unknown> = { contact_name: contactName };
+      const companyPatch: Record<string, unknown> = {
+        contact_name: contactName,
+        signup_source: data.attribution?.source ?? null,
+        signup_medium: data.attribution?.medium ?? null,
+        signup_campaign: data.attribution?.campaign ?? null,
+        signup_gclid: data.attribution?.gclid ?? null,
+        signup_at: new Date().toISOString(),
+      };
       if (data.exploitatieNummer) {
         companyPatch.exploitatievergunning_nummer = data.exploitatieNummer;
       }

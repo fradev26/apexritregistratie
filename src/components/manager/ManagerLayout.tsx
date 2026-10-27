@@ -1,3 +1,4 @@
+import { trackConversion } from '@/lib/analytics/gtag';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -131,9 +132,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     const sessionId = searchParams.get('session_id');
     if (paymentStatus === 'success') {
       setActiveTab('subscription');
-      searchParams.delete('payment');
-      searchParams.delete('session_id');
-      setSearchParams(searchParams, { replace: true });
+
 
       const ACTIVE_LIFECYCLES = new Set(['active_paid_subscription']);
       const ACTIVE_STATUSES = new Set(['trialing', 'active']);
@@ -162,13 +161,20 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
             lifecycle_state?: string | null;
             subscription_status?: string | null;
             synced?: boolean;
+            subscription_id?: string | null;
           } | null = null;
 
           if (sessionId) {
-            const { data } = await supabase.functions.invoke('verify-checkout-session', {
+            const { data, error } = await supabase.functions.invoke('verify-checkout-session', {
               body: { session_id: sessionId },
             });
-            verified = (data as typeof verified) ?? null;
+            if (!error) verified = (data as typeof verified) ?? null;
+            if (verified?.synced === true && ACTIVE_STATUSES.has(verified.subscription_status ?? '') && verified.subscription_id) {
+              trackConversion('AW-18011519566/jYB5CIOgnqsdEM70x4xD', { transactionId: verified.subscription_id, dedupeKey: 'trial_' + verified.subscription_id });
+            }
+            const cleaned = new URL(window.location.href);
+            cleaned.searchParams.delete('payment'); cleaned.searchParams.delete('session_id');
+            window.history.replaceState(window.history.state, '', cleaned.pathname + cleaned.search + cleaned.hash);
           }
 
           // Vertrouw verify-response als primaire bron — vermijdt polling-race

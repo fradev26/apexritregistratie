@@ -1,3 +1,4 @@
+import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
@@ -374,6 +375,7 @@ const ChironKoppelingPage = () => {
             </button>
           </div>
         </div>
+        <div className="flex justify-center mt-4"><CookieSettingsButton /></div>
       </footer>
     </div>
   );
