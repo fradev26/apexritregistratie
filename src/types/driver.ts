@@ -63,6 +63,8 @@ export interface ChironResponse {
   offline?: boolean;
   /** Rit-actie geweigerd door de server (gate/validatie) — rit niet gewijzigd. */
   blocked?: boolean;
+  /** Rit was al afgesloten; afwijkende gegevens zijn als voorstel aan de manager doorgegeven. */
+  alreadyCompleted?: boolean;
   permanent?: boolean;
   retryable?: boolean;
   errorCodes?: string[];

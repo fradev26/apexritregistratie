@@ -1053,7 +1053,11 @@
       "paymentMethod": "Betaalmethode",
       "contractNumber": "Contractnummer",
       "contractParty": "Contractant",
-      "distance": "Afstand (km)"
+      "distance": "Afstand (km)",
+      "alreadyCompleted": "Deze rit was al afgesloten. Je gegevens zijn doorgegeven aan je manager.",
+      "quickRideTitle": "Klopt dit?",
+      "quickRideBody": "Deze rit duurde minder dan 2 minuten maar je geeft meer dan 5 km op. Registreer ritten op het moment zelf: vertrek bij het instappen, aankomst bij het uitstappen.",
+      "quickRideConfirm": "Toch afronden"
     },
     "history": {
       "title": "Rittenoverzicht",

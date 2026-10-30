@@ -1053,7 +1053,11 @@
       "paymentMethod": "Payment method",
       "contractNumber": "Contract number",
       "contractParty": "Contract party",
-      "distance": "Distance (km)"
+      "distance": "Distance (km)",
+      "alreadyCompleted": "This ride was already closed. Your details have been passed on to your manager.",
+      "quickRideTitle": "Is this correct?",
+      "quickRideBody": "This ride took less than 2 minutes but you entered more than 5 km. Register rides in real time: departure when the passenger gets in, arrival when they get out.",
+      "quickRideConfirm": "Complete anyway"
     },
     "history": {
       "title": "Ride history",

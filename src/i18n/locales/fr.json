@@ -1053,7 +1053,11 @@
       "paymentMethod": "Moyen de paiement",
       "contractNumber": "Numéro de contrat",
       "contractParty": "Partie contractante",
-      "distance": "Distance (km)"
+      "distance": "Distance (km)",
+      "alreadyCompleted": "Cette course était déjà clôturée. Vos données ont été transmises à votre gestionnaire.",
+      "quickRideTitle": "Est-ce correct ?",
+      "quickRideBody": "Cette course a duré moins de 2 minutes mais vous indiquez plus de 5 km. Enregistrez les courses en temps réel : départ à la montée, arrivée à la descente.",
+      "quickRideConfirm": "Terminer quand même"
     },
     "history": {
       "title": "Historique des courses",
