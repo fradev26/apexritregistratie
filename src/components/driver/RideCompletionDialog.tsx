@@ -29,6 +29,11 @@ import { calculateRidePrice, formatEuro } from "@/lib/pricing";
 import { parsePriceInput } from "@/lib/priceInput";
 import { PriceInput } from "@/components/ui/price-input";
 import { toast } from "sonner";
+import { isSuspiciousQuickRide } from "@/lib/rideSanity";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export interface RideCompletionInput {
   priceEur: number;
@@ -56,6 +61,7 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, co
   const [contractant, setContractant] = useState("");
   const [afstandKm, setAfstandKm] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
+  const [pending, setPending] = useState<RideCompletionInput | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -98,14 +104,23 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, co
       kmNum = parsedKm.value;
       if (parsedKm.formatted !== afstandKm) setAfstandKm(parsedKm.formatted);
     }
-    setSubmitting(true);
-    const ok = await onConfirm({
+    const input: RideCompletionInput = {
       priceEur: parsedPrice.value,
       paymentMethod,
       contractnummer: paymentMethod === "contract" ? contractnummer || undefined : undefined,
       contractant: paymentMethod === "contract" ? contractant || undefined : undefined,
       afstandKm: kmNum,
-    });
+    };
+    if (isSuspiciousQuickRide(startedAt, kmNum)) {
+      setPending(input);
+      return;
+    }
+    await submit(input);
+  };
+
+  const submit = async (input: RideCompletionInput) => {
+    setSubmitting(true);
+    const ok = await onConfirm(input);
     setSubmitting(false);
     if (ok) onClose();
   };
@@ -185,6 +200,26 @@ export function RideCompletionDialog({ open, onClose, onConfirm, estimatedKm, co
           </Button>
         </DialogFooter>
       </DialogContent>
+      <AlertDialog open={!!pending} onOpenChange={(v) => !v && setPending(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("driver.completion.quickRideTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("driver.completion.quickRideBody")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                const input = pending;
+                setPending(null);
+                if (input) void submit(input);
+              }}
+            >
+              {t("driver.completion.quickRideConfirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }
