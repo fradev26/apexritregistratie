@@ -17,6 +17,18 @@ export interface LocationFix {
 
 export type StopWatch = () => void;
 
+/** Max. toegelaten afwijking van een GPS-tijdstip t.o.v. de toestelklok. */
+export const GPS_TIMESTAMP_MAX_SKEW_MS = 5 * 60 * 1000;
+
+/**
+ * GPS-tijdstip dat meer dan 5 minuten afwijkt van Date.now() (bv. Safari op iOS
+ * die vanaf 1 januari 2001 telt in plaats van 1970) wordt vervangen door Date.now().
+ */
+export function sanitizeGpsTimestamp(ts: number | null | undefined, now: number = Date.now()): number {
+  if (typeof ts !== "number" || !Number.isFinite(ts)) return now;
+  return Math.abs(ts - now) > GPS_TIMESTAMP_MAX_SKEW_MS ? now : ts;
+}
+
 let deniedToastShown = false;
 
 /** Clear message + button to the iOS settings when location is refused. */
@@ -69,7 +81,7 @@ export function startLocationWatch(
               lat: location.latitude,
               lng: location.longitude,
               accuracy: location.accuracy ?? null,
-              timestamp: location.time ?? Date.now(),
+              timestamp: sanitizeGpsTimestamp(location.time),
             });
           },
         ).then(() => {
@@ -95,7 +107,7 @@ export function startLocationWatch(
         lat: p.coords.latitude,
         lng: p.coords.longitude,
         accuracy: p.coords.accuracy ?? null,
-        timestamp: p.timestamp,
+        timestamp: sanitizeGpsTimestamp(p.timestamp),
       }),
     (err) => onError?.(err.code),
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 },
