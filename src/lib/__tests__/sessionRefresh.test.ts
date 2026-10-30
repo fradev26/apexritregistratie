@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 
-const refreshSession = vi.fn(async () => ({}));
+const { refreshSession } = vi.hoisted(() => ({ refreshSession: vi.fn(async () => ({})) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { refreshSession, getSession: vi.fn() } } }));
 
 import { withAuthRetry } from "../sessionRefresh";
