@@ -31,7 +31,7 @@ interface IssueRide {
   id: string;
   ritnummer: string;
   start_time: string | null;
-  chiron_open_issue: 'missing_arrival' | 'open_departure_cancelled' | 'offline_action_rejected';
+  chiron_open_issue: 'missing_arrival' | 'open_departure_cancelled' | 'offline_action_rejected' | null;
   chiron_issue_deadline: string | null;
   chiron_issue_detail: string | null;
   price_eur: number | null;
@@ -42,6 +42,17 @@ interface IssueRide {
   last_gps_at: string | null;
   contractnummer: string | null;
   contractant: string | null;
+  driver_late_completion: LateCompletion | null;
+}
+
+interface LateCompletion {
+  tijdstip: string | null;
+  lat: number | null;
+  lng: number | null;
+  afstand_km: number | null;
+  prijs_eur: number | null;
+  betaalwijze: string | null;
+  submitted_at: string;
 }
 
 const toLocalInput = (iso: string) => {
@@ -76,6 +87,8 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
   const [fix, setFix] = useState<Record<string, string>>({});
   const [resolving, setResolving] = useState<IssueRide | null>(null);
   const [note, setNote] = useState('');
+  const [search, setSearch] = useState('');
+  const [found, setFound] = useState<OutboxRow[]>([]);
 
   const load = useCallback(async () => {
     // chiron_outbox staat (nog) niet in de gegenereerde types
@@ -91,8 +104,8 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
     setRows(((data ?? []) as OutboxRow[]).filter((r) => r.state !== 'pending' || r.attempts >= 3));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let iq = (supabase as any).from('rides')
-      .select('id, ritnummer, start_time, chiron_open_issue, chiron_issue_deadline, chiron_issue_detail, price_eur, accumulated_km, afstand_km, last_gps_lat, last_gps_lng, last_gps_at, contractnummer, contractant')
-      .not('chiron_open_issue', 'is', null)
+      .select('id, ritnummer, start_time, chiron_open_issue, chiron_issue_deadline, chiron_issue_detail, price_eur, accumulated_km, afstand_km, last_gps_lat, last_gps_lng, last_gps_at, contractnummer, contractant, driver_late_completion')
+      .or('chiron_open_issue.not.is.null,driver_late_completion.not.is.null')
       .order('start_time', { ascending: false })
       .limit(50);
     if (companyId) iq = iq.eq('company_id', companyId);
@@ -102,7 +115,44 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
 
   useEffect(() => { load(); }, [load]);
 
-  if (rows.length === 0 && issues.length === 0) return null;
+  const isAdminView = !companyId;
+  if (rows.length === 0 && issues.length === 0 && !isAdminView) return null;
+
+  const findSent = async () => {
+    const nr = search.trim();
+    if (!nr) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data } = await (supabase as any).from('chiron_outbox')
+      .select('id, company_id, ritnummer, message_type, state, attempts, broncreatiedatum, last_error_codes, last_error_message, payload')
+      .eq('ritnummer', nr).order('broncreatiedatum', { ascending: true });
+    setFound((data ?? []) as OutboxRow[]);
+    if (!data?.length) toast.error('Geen Chiron-bericht gevonden voor dit ritnummer.');
+  };
+
+  const applyLate = async (r: IssueRide) => {
+    const p = r.driver_late_completion;
+    if (!p) return;
+    setBusy(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: ob } = await (supabase as any).from('chiron_outbox')
+      .select('id').eq('ride_id', r.id).eq('message_type', 'aankomst').maybeSingle();
+    if (!ob?.id) { toast.error('Aankomstbericht niet gevonden.'); setBusy(false); return; }
+    const patch: Record<string, unknown> = {};
+    if (p.tijdstip) patch.tijdstip = p.tijdstip;
+    if (p.lat != null && p.lng != null && !(p.lat === 0 && p.lng === 0)) { patch.lat = p.lat; patch.lng = p.lng; }
+    if (p.afstand_km != null) patch.afstand_km = p.afstand_km;
+    if (p.prijs_eur != null) patch.prijs_eur = p.prijs_eur;
+    if (p.betaalwijze) patch.betaalwijze = p.betaalwijze;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).rpc('correct_and_resend_outbox', { _id: ob.id, _fields: patch });
+    if (error) toast.error(error.message);
+    else {
+      await supabase.functions.invoke('chiron-proxy', { body: { outboxId: ob.id } }).catch(() => undefined);
+      toast.success('Voorstel toegepast en opnieuw aangeboden aan Chiron');
+      load();
+    }
+    setBusy(false);
+  };
 
   const openFix = (r: IssueRide) => {
     setFix({
@@ -155,6 +205,7 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
   const openEdit = (row: OutboxRow) => {
     const p = row.payload ?? {};
     setFields({
+      tijdstip: typeof p.tijdstip === 'string' ? toLocalInput(p.tijdstip) : '',
       prijs_eur: p.prijs_eur != null ? String(p.prijs_eur) : '',
       afstand_km: p.afstand_km != null ? String(p.afstand_km) : '',
       contractnummer: (p.contractnummer as string) ?? '',
@@ -167,6 +218,8 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
     if (!editing) return;
     setBusy(true);
     const patch: Record<string, unknown> = {};
+    const prevTs = typeof editing.payload?.tijdstip === 'string' ? toLocalInput(editing.payload.tijdstip as string) : '';
+    if (fields.tijdstip && fields.tijdstip !== prevTs) patch.tijdstip = new Date(fields.tijdstip).toISOString();
     if (editing.message_type === 'aankomst') {
       if (fields.prijs_eur !== '') patch.prijs_eur = Number(fields.prijs_eur.replace(',', '.'));
       if (fields.afstand_km !== '') patch.afstand_km = Number(fields.afstand_km.replace(',', '.'));
@@ -181,6 +234,7 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
       await supabase.functions.invoke('chiron-proxy', { body: { outboxId: editing.id } }).catch(() => undefined);
       toast.success('Bericht opnieuw aangeboden aan Chiron');
       setEditing(null);
+      setFound([]);
       load();
     }
     setBusy(false);
@@ -203,11 +257,12 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-mono">{r.ritnummer}</span>
-                <Badge variant="destructive">
+                {r.driver_late_completion && <Badge variant="secondary">Correctievoorstel chauffeur</Badge>}
+                {r.chiron_open_issue && <Badge variant="destructive">
                   {r.chiron_open_issue === 'missing_arrival' ? 'Rit zonder aankomst'
                     : r.chiron_open_issue === 'offline_action_rejected' ? 'Offline actie geweigerd'
                     : 'Open vertrek bij Chiron'}
-                </Badge>
+                </Badge>}
                 {r.start_time && (
                   <span className="text-xs text-muted-foreground">vertrek {format(new Date(r.start_time), 'dd MMM HH:mm', { locale: nl })}</span>
                 )}
@@ -218,8 +273,20 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
                   : ''}
                 {r.chiron_issue_detail}
               </p>
+              {r.driver_late_completion && (
+                <p className="text-xs text-muted-foreground break-words">
+                  Chauffeur gaf later door:
+                  {r.driver_late_completion.tijdstip ? ` aankomst ${format(new Date(r.driver_late_completion.tijdstip), 'dd MMM HH:mm', { locale: nl })}` : ''}
+                  {r.driver_late_completion.afstand_km != null ? ` · ${r.driver_late_completion.afstand_km} km` : ''}
+                  {r.driver_late_completion.prijs_eur != null ? ` · € ${r.driver_late_completion.prijs_eur}` : ''}
+                </p>
+              )}
             </div>
-            {r.chiron_open_issue === 'missing_arrival' ? (
+            {r.driver_late_completion ? (
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => applyLate(r)}>
+                <Send className="h-4 w-4 mr-2" /> Voorstel toepassen
+              </Button>
+            ) : r.chiron_open_issue === 'missing_arrival' ? (
               <Button size="sm" variant="outline" onClick={() => openFix(r)}>
                 <Send className="h-4 w-4 mr-2" /> Aankomst aanvullen
               </Button>
@@ -248,6 +315,23 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
             )}
           </div>
         ))}
+        {isAdminView && (
+          <div className="space-y-2 rounded-md border p-3">
+            <Label htmlFor="sent-search">Verzonden bericht corrigeren (ritnummer)</Label>
+            <div className="flex gap-2">
+              <Input id="sent-search" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Button size="sm" variant="outline" onClick={findSent}>Zoeken</Button>
+            </div>
+            {found.map((row) => (
+              <div key={row.id} className="flex items-center justify-between gap-2 text-sm">
+                <span><span className="font-mono">{row.ritnummer}</span> · {row.message_type} · {row.state}</span>
+                {!['sending', 'expired'].includes(row.state) && (
+                  <Button size="sm" variant="ghost" onClick={() => openEdit(row)}>Corrigeren</Button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </CardContent>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
@@ -258,6 +342,10 @@ export function ChironOutboxAttention({ companyId }: { companyId?: string }) {
               {editing?.ritnummer} — {editing?.message_type}. Pas de gegevens aan (bv. nummerplaat of pasnummer in Vloot) en verstuur opnieuw.
             </DialogDescription>
           </DialogHeader>
+          <div className="space-y-1">
+            <Label htmlFor="tijdstip">{editing?.message_type === 'aankomst' ? 'Aankomsttijdstip' : 'Vertrektijdstip'}</Label>
+            <Input id="tijdstip" type="datetime-local" value={fields.tijdstip ?? ''} onChange={(e) => setFields((f) => ({ ...f, tijdstip: e.target.value }))} />
+          </div>
           {editing?.message_type === 'aankomst' && (
             <div className="grid grid-cols-2 gap-3">
               {([
