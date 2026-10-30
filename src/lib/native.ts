@@ -68,3 +68,26 @@ export function onNativeReconnectOrResume(cb: () => void): () => void {
   })();
   return () => { disposed = true; handles.forEach((h) => h.remove()); };
 }
+
+/**
+ * Call `cb` when the user returns to the app: App 'resume' on native,
+ * visibilitychange → visible on the web. Returns a cleanup function.
+ */
+export function onAppReturn(cb: () => void): () => void {
+  if (!isNative()) {
+    if (typeof document === "undefined") return () => undefined;
+    const h = () => { if (document.visibilityState === "visible") cb(); };
+    document.addEventListener("visibilitychange", h);
+    return () => document.removeEventListener("visibilitychange", h);
+  }
+  let handle: { remove: () => Promise<void> } | null = null;
+  let disposed = false;
+  (async () => {
+    try {
+      const { App } = await import("@capacitor/app");
+      const h = await App.addListener("resume", cb);
+      if (disposed) void h.remove(); else handle = h;
+    } catch { /* plugin unavailable */ }
+  })();
+  return () => { disposed = true; void handle?.remove(); };
+}
