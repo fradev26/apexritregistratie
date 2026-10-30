@@ -71,6 +71,13 @@
       "when": 1793393648489,
       "tag": "0009_chiron_correction_path",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793394224910,
+      "tag": "0010_extend_ride_retention_cleanup",
+      "breakpoints": true
     }
   ]
 }
