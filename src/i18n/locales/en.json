@@ -2916,5 +2916,8 @@
     "accept": "Accept all",
     "reject": "Necessary only",
     "settings": "Settings"
+  },
+  "driverWakeLock": {
+    "gpsNotice": "Your screen stays on during the ride. Note: if you lock the screen, GPS stops in the browser. Always complete the ride in the app."
   }
 }

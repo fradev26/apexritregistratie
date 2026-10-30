@@ -54,3 +54,5 @@ Deno.test('geen manager-mail en geen admin-soort → overgeslagen', () => {
   const r = planChironNotifications([c('pending_stale', { contact_email: null })], NOW);
   assertEquals(r.skipped[0].reason, 'no_recipient');
 });
+
+Deno.test('auto-close: rit zonder aankomst (nieuw) → manager', () => assertEquals(to('missing_arrival_open'), ['manager@a.be']));

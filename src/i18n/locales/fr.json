@@ -2916,5 +2916,8 @@
     "accept": "Tout accepter",
     "reject": "Nécessaires uniquement",
     "settings": "Paramètres"
+  },
+  "driverWakeLock": {
+    "gpsNotice": "Votre écran reste allumé pendant la course. Attention : si vous verrouillez l'écran, le GPS s'arrête dans le navigateur. Terminez toujours la course dans l'application."
   }
 }
