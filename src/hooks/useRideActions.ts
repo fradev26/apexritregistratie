@@ -15,6 +15,7 @@ import { performRideAction, syncPendingTrips } from "@/lib/chironApi";
 import type { ChironResponse, DriverConfig } from "@/types/driver";
 import type { DriverRide } from "@/hooks/useDriverRides";
 import { toast } from "sonner";
+import i18n from "i18next";
 
 interface ActionContext {
   config: DriverConfig;
@@ -150,6 +151,10 @@ export function useRideActions(ctx: ActionContext) {
           afstandKm: input.afstandKm, prijsEur: input.priceEur, betaalwijze: input.paymentMethod,
           contractnummer: input.contractnummer ?? null, contractant: input.contractant ?? null,
         }, ctx.isOnline);
+        if (result.alreadyCompleted) {
+          toast.warning(i18n.t("driver.completion.alreadyCompleted"), { duration: 12000 });
+          return true;
+        }
         return report(result, "Rit voltooid");
       } finally {
         setBusyRideId(null);

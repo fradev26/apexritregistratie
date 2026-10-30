@@ -9,7 +9,7 @@ export const BUNDLE_WINDOW_MS = 15 * 60 * 1000;
 
 export type NotifyKind =
   | 'pending_stale' | 'needs_correction' | 'rejected' | 'failed_config'
-  | 'escalated' | 'expired' | 'missing_arrival_due' | 'missing_arrival_open' | 'offline_action_rejected';
+  | 'escalated' | 'expired' | 'missing_arrival_due' | 'missing_arrival_open' | 'offline_action_rejected' | 'driver_late_completion';
 
 /** Welke soorten gaan ook naar de admin (support). */
 export const ADMIN_KINDS: ReadonlySet<NotifyKind> = new Set(['failed_config', 'escalated', 'expired']);
@@ -23,6 +23,7 @@ export const KIND_LABELS: Record<NotifyKind, string> = {
   expired: 'Verlopen: na 5 dagen niet meer te verzenden',
   missing_arrival_open: 'Rit zonder aankomst — chauffeur heeft de rit niet afgerond; vul prijs en eindpunt aan',
   missing_arrival_due: 'Rit zonder aankomst — termijn verloopt binnen 24 uur',
+  driver_late_completion: 'Chauffeur rondde de rit later af met andere gegevens — bekijk het voorstel bij de rit',
   offline_action_rejected: 'Offline ritactie geweigerd — rit moet manueel gecorrigeerd worden',
 };
 

@@ -2424,6 +2424,7 @@ export type Database = {
           created_by_role: string | null
           customer_id: string | null
           driver_id: string | null
+          driver_late_completion: Json | null
           dropoff_address: string | null
           dropoff_lat: number | null
           dropoff_lng: number | null
@@ -2477,6 +2478,7 @@ export type Database = {
           created_by_role?: string | null
           customer_id?: string | null
           driver_id?: string | null
+          driver_late_completion?: Json | null
           dropoff_address?: string | null
           dropoff_lat?: number | null
           dropoff_lng?: number | null
@@ -2530,6 +2532,7 @@ export type Database = {
           created_by_role?: string | null
           customer_id?: string | null
           driver_id?: string | null
+          driver_late_completion?: Json | null
           dropoff_address?: string | null
           dropoff_lat?: number | null
           dropoff_lng?: number | null

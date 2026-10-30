@@ -94,7 +94,7 @@ async function sendOutboxNow(outboxId: string): Promise<ChironResponse> {
   }
 }
 
-async function callRpc(action: RideActionInput, offline = false): Promise<{ outboxId?: string; error?: { code?: string; message: string }; network?: boolean }> {
+async function callRpc(action: RideActionInput, offline = false): Promise<{ outboxId?: string; alreadyCompleted?: boolean; error?: { code?: string; message: string }; network?: boolean }> {
   try {
     const { data, error } = action.kind === 'start'
       ? await supabase.rpc('start_ride', { _ride_id: action.rideId, _ts: action.ts, _lat: action.lat, _lng: action.lng, _offline: offline })
@@ -108,7 +108,9 @@ async function callRpc(action: RideActionInput, offline = false): Promise<{ outb
       if (isNetworkError(error)) return { network: true };
       return { error: parseRpcError(error.message) };
     }
-    return { outboxId: (data as { outbox_id?: string } | null)?.outbox_id };
+    const d = data as { outbox_id?: string; duplicate?: boolean; already_completed?: boolean } | null;
+    if (d?.already_completed) return { alreadyCompleted: true };
+    return { outboxId: d?.outbox_id };
   } catch (e) {
     if (isNetworkError(e)) return { network: true };
     return { error: { message: e instanceof Error ? e.message : 'Onbekende fout' } };
@@ -132,6 +134,7 @@ export async function performRideAction(action: RideActionInput, isOnline: boole
   const res = await callRpc(action);
   if (res.network) return queueOffline(action);
   if (res.error) return { success: false, code: res.error.code, error: res.error.message, blocked: true };
+  if (res.alreadyCompleted) return { success: true, alreadyCompleted: true };
   if (!res.outboxId) return { success: true, state: 'pending', queued: true };
   return sendOutboxNow(res.outboxId);
 }
