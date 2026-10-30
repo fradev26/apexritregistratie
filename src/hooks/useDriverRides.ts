@@ -8,6 +8,8 @@
  */
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { ensureFreshSession, withAuthRetry } from "@/lib/sessionRefresh";
+import { onAppReturn } from "@/lib/native";
 import type { RideStatus, PaymentMethod } from "@/lib/rideStateMachine";
 
 export interface DriverRide {
@@ -60,20 +62,20 @@ export function useDriverRides({ driverId, companyId, enabled = true }: Options)
       "id,ritnummer,ride_status,driver_id,vehicle_id,customer_id,pickup_address,dropoff_address,pickup_time,price_eur,payment_method,contractnummer,contractant,assigned_at,start_time,arrived_at,completed_at,created_at,chiron_status,accumulated_km,last_gps_lat,last_gps_lng,last_gps_at,customers(name,phone)";
 
     const [{ data: mine }, { data: pool }] = await Promise.all([
-      supabase
+      withAuthRetry(() => supabase
         .from("rides")
         .select(baseSelect)
         .eq("driver_id", driverId)
         .in("ride_status", ACTIVE_STATES)
         .order("pickup_time", { ascending: true, nullsFirst: false })
-        .order("created_at", { ascending: false }),
-      supabase
+        .order("created_at", { ascending: false })),
+      withAuthRetry(() => supabase
         .from("rides")
         .select(baseSelect)
         .eq("company_id", companyId)
         .is("driver_id", null)
         .eq("ride_status", "assigned")
-        .order("pickup_time", { ascending: true, nullsFirst: false }),
+        .order("pickup_time", { ascending: true, nullsFirst: false })),
     ]);
 
     setMyRides((mine ?? []) as unknown as DriverRide[]);
@@ -84,6 +86,14 @@ export function useDriverRides({ driverId, companyId, enabled = true }: Options)
   useEffect(() => {
     if (!enabled) return;
     fetchRides();
+  }, [enabled, fetchRides]);
+
+  // Back from the background: refresh the session first, then refetch.
+  useEffect(() => {
+    if (!enabled) return;
+    return onAppReturn(() => {
+      void ensureFreshSession().then(() => fetchRides());
+    });
   }, [enabled, fetchRides]);
 
   // Realtime: refetch on any rides change in this company

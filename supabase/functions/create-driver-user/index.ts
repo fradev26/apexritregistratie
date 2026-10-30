@@ -126,7 +126,7 @@ serve(async (req) => {
 
     // ============= COMPANY AUTHORIZATION CHECK =============
     // Managers can only create credentials for drivers in their company
-    if (isManager && driver.company_id !== roleRows.find((r) => r.role === 'company_manager')?.company_id) {
+    if (isManager && !roleRows.some((r) => r.role === 'company_manager' && r.company_id === driver.company_id)) {
       return new Response(
         JSON.stringify({ error: 'Access denied. Driver does not belong to your company.' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

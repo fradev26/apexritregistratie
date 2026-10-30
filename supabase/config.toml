@@ -45,8 +45,6 @@ project_id = "sbehsnndszeamowstrya"
 
   [functions.sales-assistant]
     verify_jwt = false
-  [functions.seed-demo-data]
-    verify_jwt = false
   [functions.send-driver-credentials-email]
     verify_jwt = false
   [functions.send-manager-credentials-email]
