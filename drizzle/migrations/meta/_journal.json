@@ -64,6 +64,13 @@
       "when": 1793393352016,
       "tag": "0008_lock_down_definer_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793393648489,
+      "tag": "0009_chiron_correction_path",
+      "breakpoints": true
     }
   ]
 }
