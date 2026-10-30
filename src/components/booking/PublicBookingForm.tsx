@@ -17,7 +17,6 @@ import { calculateRidePrice, formatEuro, type PricingConfig } from "@/lib/pricin
 import { createPublicMapsTransport, type Place } from "@/lib/mapsClient";
 
 export interface BookingConfig {
-  company_id: string;
   company_name: string;
   enabled: boolean;
   /** @deprecated gebruik branding.logo_url */
