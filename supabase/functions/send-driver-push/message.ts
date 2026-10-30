@@ -49,3 +49,16 @@ export function classify(status: number, reason: string | null):
   if (status === 400 && reason === 'BadDeviceToken') return 'try-other-env';
   return 'error';
 }
+
+export type PushKind = 'ride_assigned' | 'ride_open';
+
+const OPEN_TEXT: Record<Locale, { title: string; body: string }> = {
+  nl: { title: 'Je rit loopt nog', body: 'Je rit loopt nog – rond hem af in APEX Driver.' },
+  en: { title: 'Your ride is still running', body: 'Your ride is still running – complete it in APEX Driver.' },
+  fr: { title: 'Votre course est toujours en cours', body: 'Votre course est toujours en cours – terminez-la dans APEX Driver.' },
+};
+
+/** "Ride still open" reminder — no ride or customer data. */
+export function buildOpenRideMessage(locale: Locale): { title: string; body: string } {
+  return OPEN_TEXT[locale];
+}
