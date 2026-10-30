@@ -67,7 +67,14 @@ const SUBPROCESSORS: string[][] = [
   ['Mapbox', 'Adreszoeking en routeberekening', 'VS — passende waarborgen'],
   ['Lovable AI Gateway', 'Ondersteuningsassistent', 'EU'],
   ['Chiron (Vlaamse Overheid)', 'Wettelijke ritregistratie', 'België'],
+  ['Apple Push Notification service (Apple Distribution International)', 'Pushmeldingen naar de iOS-app', 'EU (Ierland)'],
 ];
+
+const IOS_NOTE: Record<LegalLang, string> = {
+  nl: 'iOS-app APEX Driver: de app gebruikt de locatie, ook op de achtergrond, uitsluitend tijdens een lopende rit. Voor pushmeldingen bewaren wij een push-token en een apparaat-ID, gekoppeld aan de chauffeur. Face ID wordt volledig op het toestel afgehandeld; APEX ontvangt geen biometrische gegevens.',
+  en: 'iOS app APEX Driver: the app uses location, including in the background, only during an ongoing trip. For push notifications we store a push token and a device ID linked to the driver. Face ID is handled entirely on the device; APEX receives no biometric data.',
+  fr: 'Application iOS APEX Driver : l\u2019application utilise la localisation, y compris en arrière-plan, uniquement pendant une course en cours. Pour les notifications push, nous conservons un jeton push et un identifiant d\u2019appareil liés au chauffeur. Face ID est entièrement géré sur l\u2019appareil ; APEX ne reçoit aucune donnée biométrique.',
+};
 
 const GPS_NOTE: Record<LegalLang, string> = {
   nl: 'Tijdens een actieve rit wordt de positie van de chauffeur continu (elke paar seconden) via GPS vastgelegd. Deze registratie is nodig voor de wettelijk verplichte ritregistratie en stopt zodra de rit wordt afgerond. De app registreert geen locatie buiten actieve ritten.',
@@ -140,6 +147,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
             ],
           },
           { kind: 'p', text: GPS_NOTE.nl },
+          { kind: 'p', text: IOS_NOTE.nl },
         ],
       },
       {
@@ -186,7 +194,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
   },
   en: {
     title: 'Privacy Policy',
-    versionDate: '27 oktober 2026',
+    versionDate: '27 October 2026',
     sections: [
       { h: "Google Ads conversion measurement", blocks: [{ kind: 'p', text: "Frades BV is the controller for Google Ads conversion measurement. Only with your consent (GDPR article 6(1)(a)), we process gclid click ID, utm campaign data, registration time and conversion events (registration, trial started and contact submission). The recipient is Google Ireland Limited, with possible transfers to the US under the EU-US Data Privacy Framework. No remarketing, personalized advertising or sharing of email addresses or phone numbers. First-party advertising cookies and local attribution: 90 days; account attribution: for the customer relationship or until withdrawal. Withdraw at any time using “Cookie settings” at the bottom of each page. New conversions stop and Google cookies and local attribution are removed; request removal of existing account attribution at privacy@apextracker.be. Your choice, time, language and notice version are stored locally as consent evidence, preserving earlier acceptance after withdrawal." }] },
       { h: '1. Data controller', blocks: [{ kind: 'list', items: CONTROLLER.en }] },
@@ -212,6 +220,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
             ],
           },
           { kind: 'p', text: GPS_NOTE.en },
+          { kind: 'p', text: IOS_NOTE.en },
         ],
       },
       {
@@ -249,14 +258,14 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '8. Changes',
         blocks: [
-          { kind: 'p', text: 'Version date of this document: ' + '27 oktober 2026' + '. Material changes are announced at least 30 days in advance by email or in the platform.' },
+          { kind: 'p', text: 'Version date of this document: ' + '27 October 2026' + '. Material changes are announced at least 30 days in advance by email or in the platform.' },
         ],
       },
     ],
   },
   fr: {
     title: 'Politique de confidentialité',
-    versionDate: '27 oktober 2026',
+    versionDate: '27 octobre 2026',
     sections: [
       { h: "Mesure des conversions Google Ads", blocks: [{ kind: 'p', text: "Frades BV est responsable de la mesure des conversions Google Ads. Uniquement avec votre consentement (art. 6.1.a RGPD), nous traitons le clic gclid, les données de campagne utm, la date d’inscription et les événements de conversion (inscription, début d’essai et envoi du formulaire de contact). Le destinataire est Google Ireland Limited ; un transfert vers les États-Unis est possible sous le EU-US Data Privacy Framework. Aucun remarketing, publicité personnalisée ni partage d’adresse e-mail ou de téléphone. Cookies publicitaires first-party et attribution locale : 90 jours ; attribution du compte : pendant la relation client ou jusqu’au retrait. Vous pouvez retirer votre consentement via « Paramètres des cookies » en bas de chaque page. Les nouvelles conversions cessent et les cookies Google et l’attribution locale sont supprimés ; demandez la suppression de l’attribution du compte à privacy@apextracker.be. Votre choix, sa date, la langue et la version de la notice sont conservés localement comme preuve, en préservant l’acceptation antérieure après retrait." }] },
       { h: '1. Responsable du traitement', blocks: [{ kind: 'list', items: CONTROLLER.fr }] },
@@ -282,6 +291,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
             ],
           },
           { kind: 'p', text: GPS_NOTE.fr },
+          { kind: 'p', text: IOS_NOTE.fr },
         ],
       },
       {
@@ -319,7 +329,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '8. Modifications',
         blocks: [
-          { kind: 'p', text: 'Date de version de ce document : ' + '27 oktober 2026' + '. Les modifications importantes sont annoncées au moins 30 jours à l\u2019avance par e-mail ou dans la plateforme.' },
+          { kind: 'p', text: 'Date de version de ce document : ' + '27 octobre 2026' + '. Les modifications importantes sont annoncées au moins 30 jours à l\u2019avance par e-mail ou dans la plateforme.' },
         ],
       },
     ],
