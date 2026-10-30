@@ -1543,6 +1543,7 @@ export type Database = {
           detail: string | null
           driver_id: string
           id: string
+          kind: string
           processed_at: string | null
           ride_id: string
           status: string
@@ -1552,6 +1553,7 @@ export type Database = {
           detail?: string | null
           driver_id: string
           id?: string
+          kind?: string
           processed_at?: string | null
           ride_id: string
           status?: string
@@ -1561,6 +1563,7 @@ export type Database = {
           detail?: string | null
           driver_id?: string
           id?: string
+          kind?: string
           processed_at?: string | null
           ride_id?: string
           status?: string
