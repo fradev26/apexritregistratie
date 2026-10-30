@@ -24,6 +24,7 @@ import { useDriverOnline } from "@/hooks/useDriverOnline";
 import { useRideActions } from "@/hooks/useRideActions";
 import { useActiveTripTracking } from "@/hooks/useActiveTripTracking";
 import { useKeepAwakeDuringTrip } from "@/hooks/useKeepAwakeDuringTrip";
+import { useWebWakeLockDuringTrip } from "@/hooks/useWebWakeLockDuringTrip";
 import { PrivacyPolicyLink } from "@/components/shared/PrivacyPolicyLink";
 import { useDriverPush } from "@/hooks/useDriverPush";
 import { BiometricToggleButton } from "@/components/driver/BiometricToggleButton";
@@ -97,6 +98,8 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
 
   // Native only: keep the screen on while a ride is started
   useKeepAwakeDuringTrip(!!activeRide);
+  // Web only: Screen Wake Lock + notice that browser GPS stops on a locked screen
+  useWebWakeLockDuringTrip(activeRide?.id ?? null);
 
   // Native only: push "Nieuwe rit toegewezen" → refresh the ride list
   useDriverPush(config.driverId || null, refetch);
