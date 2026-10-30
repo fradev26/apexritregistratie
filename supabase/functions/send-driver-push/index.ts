@@ -1,5 +1,5 @@
 /**
- * send-driver-push — APNs push "Nieuwe rit toegewezen" (token-based .p8 auth, no Firebase).
+ * send-driver-push — APNs push "Nieuwe rit toegewezen" (ride_assigned) of "Rit loopt nog" (ride_open) (token-based .p8 auth, no Firebase).
  *
  * Called by the DB trigger notify_driver_assignment_push with only { job_id }.
  * Access: service role, OR a still-pending job id from driver_push_queue (< 15 min).
@@ -9,7 +9,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { isServiceRole } from '../_shared/auth.ts';
-import { buildMessage, classify, envOrder, normalizeLocale, type ApnsEnv } from './message.ts';
+import { buildMessage, buildOpenRideMessage, classify, type PushKind, envOrder, normalizeLocale, type ApnsEnv } from './message.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     .update({ status: 'failed', detail: 'processing', processed_at: new Date().toISOString() })
     .eq('id', jobId).eq('status', 'pending');
   if (!isServiceRole(req)) claim = claim.gte('created_at', since);
-  const { data: job } = await claim.select('id, ride_id, driver_id').maybeSingle();
+  const { data: job } = await claim.select('id, ride_id, driver_id, kind').maybeSingle();
   if (!job) return json({ error: 'Forbidden' }, 403);
 
   const finish = (status: 'sent' | 'skipped' | 'failed', detail: string) =>
@@ -76,7 +76,9 @@ Deno.serve(async (req) => {
   const { data: ride } = await admin.from('rides')
     .select('id, driver_id, ride_status, pickup_time, pickup_address')
     .eq('id', job.ride_id).maybeSingle();
-  if (!ride || ride.driver_id !== job.driver_id || ride.ride_status !== 'assigned') {
+  const kind: PushKind = job.kind === 'ride_open' ? 'ride_open' : 'ride_assigned';
+  const expectedStatus = kind === 'ride_open' ? ['started', 'arrived'] : ['assigned'];
+  if (!ride || ride.driver_id !== job.driver_id || !expectedStatus.includes(ride.ride_status)) {
     await finish('skipped', 'ride_changed');
     return json({ success: true, skipped: 'ride_changed' });
   }
@@ -100,10 +102,12 @@ Deno.serve(async (req) => {
   const defaultEnv = Deno.env.get('APNS_ENV') === 'sandbox' ? 'sandbox' : null;
   let sent = 0;
   for (const tk of tokens) {
-    const msg = buildMessage(normalizeLocale(tk.locale), ride.pickup_time, ride.pickup_address);
+    const msg = kind === 'ride_open'
+      ? buildOpenRideMessage(normalizeLocale(tk.locale))
+      : buildMessage(normalizeLocale(tk.locale), ride.pickup_time, ride.pickup_address);
     const payload = JSON.stringify({
       aps: { alert: { title: msg.title, body: msg.body }, sound: 'default' },
-      type: 'ride_assigned',
+      type: kind,
       ride_id: ride.id,
     });
     for (const env of envOrder(tk.environment ?? defaultEnv) as ApnsEnv[]) {

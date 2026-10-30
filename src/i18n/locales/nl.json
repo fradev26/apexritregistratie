@@ -2916,5 +2916,8 @@
     "accept": "Alles aanvaarden",
     "reject": "Alleen noodzakelijke",
     "settings": "Instellingen"
+  },
+  "driverWakeLock": {
+    "gpsNotice": "Uw scherm blijft aan tijdens de rit. Let op: als u het scherm vergrendelt, stopt de GPS in de browser. Rond de rit altijd af in de app."
   }
 }

@@ -23,3 +23,9 @@ Deno.test('410 removes token, BadDeviceToken tries other env', () => {
   assertEquals(classify(400, 'BadDeviceToken'), 'try-other-env');
   assertEquals(classify(200, null), 'ok');
 });
+
+import { buildOpenRideMessage } from './message.ts';
+Deno.test('ride_open push: vaste tekst zonder ritgegevens', () => {
+  const m = buildOpenRideMessage('nl');
+  if (m.body !== 'Je rit loopt nog – rond hem af in APEX Driver.') throw new Error(m.body);
+});

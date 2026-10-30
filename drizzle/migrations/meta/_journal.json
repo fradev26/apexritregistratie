@@ -50,6 +50,13 @@
       "when": 1793095393052,
       "tag": "0006_restrict_signup_attribution_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793392928025,
+      "tag": "0007_auto_close_task_only",
+      "breakpoints": true
     }
   ]
 }

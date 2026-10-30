@@ -1,13 +1,10 @@
 // Auto-close stale rides — cron endpoint (x-cron-secret).
-// Fase 4: verstuurt NIET meer rechtstreeks naar Chiron. Per kandidaat roept het de
-// RPC auto_complete_ride aan (service role):
-//   - prijs, afstand en eindpunt bekend → rit afgerond + aankomst in chiron_outbox
-//     (zelfde pad als complete_ride), daarna één realtime verzendpoging.
-//   - iets ontbreekt → rit blijft open, manager krijgt de taak "rit zonder aankomst"
-//     met deadline vertrektijdstip + 5 dagen. Nooit fictieve prijs of 0,0-coördinaten.
+// Verstuurt NOOIT een aankomst naar Chiron. Per kandidaat zet de RPC auto_complete_ride
+// enkel een taak "rit zonder aankomst" (deadline vertrek + 5 dagen); de rit blijft open
+// zodat de chauffeur of manager hem met echte gegevens afrondt. De manager krijgt een
+// mail via monitor-api-health (chiron-notify), de chauffeur een push 'ride_open'.
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { requireCronSecret } from "../_shared/auth.ts";
-import { claimAndProcess } from "../_shared/chiron-outbox.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,7 +24,7 @@ Deno.serve(async (req) => {
   const denied = await requireCronSecret(req, db as any, corsHeaders);
   if (denied) return denied;
 
-  const summary = { processed: 0, queued: 0, manager_tasks: 0, skipped: 0 };
+  const summary = { processed: 0, manager_tasks: 0, skipped: 0 };
   try {
     const { data, error } = await db.from("rides")
       .select("id, ritnummer, company_id, start_time, last_gps_at, last_gps_lat, last_gps_lng, accumulated_km")
@@ -51,19 +48,16 @@ Deno.serve(async (req) => {
       if (out?.result === "skipped") { summary.skipped++; continue; }
       summary.processed++;
 
-      let chironSuccess = false;
-      let chironError: string | null = null;
-      if (out?.result === "queued") {
-        summary.queued++;
-        if (out.outbox_id && !out.duplicate) {
-          const [p] = await claimAndProcess(db, Deno.env.get("CREDENTIALS_ENCRYPTION_KEY"), { id: out.outbox_id, limit: 1 })
-            .catch(() => []);
-          chironSuccess = !!p?.success;
-          chironError = p && !p.success ? p.error ?? p.state : null;
-        }
-      } else {
-        summary.manager_tasks++;
-        chironError = `Taak voor manager: ${(out?.missing ?? []).join(", ")}`;
+      // Nooit een aankomst naar Chiron: enkel een taak voor de manager.
+      summary.manager_tasks++;
+      const chironSuccess = false;
+      const chironError = "Taak voor manager: rit zonder aankomst";
+      if (out?.push_job_id) {
+        await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-driver-push`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
+          body: JSON.stringify({ job_id: out.push_job_id }),
+        }).then((r) => r.body?.cancel()).catch(() => {});
       }
 
       const { error: auditErr } = await db.from("ride_auto_close_audit").insert({
