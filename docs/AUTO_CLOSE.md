@@ -1,6 +1,6 @@
 # Auto-close stale rides
 
-Server-side cronjob die ritten automatisch afsluit die onbedoeld actief blijven.
+Server-side cronjob die ritten detecteert die onbedoeld actief blijven en er een **taak voor de manager** van maakt. Er wordt **nooit** een aankomst naar Chiron gestuurd: GPS-data van een vergrendeld scherm (webapp) is onbetrouwbaar, dus tijd, afstand en eindpunt worden niet geraden.
 De **database is de bron van waarheid** — geen enkele client-sessie is vereist.
 
 ## Componenten
@@ -16,46 +16,40 @@ De **database is de bron van waarheid** — geen enkele client-sessie is vereist
 
 - **`auto_completed_timeout`** — `ride_status ∈ {started, arrived}` én `start_time < now() - 24u`.
 - **`auto_completed_abandoned`** — `ride_status ∈ {started, arrived}` én `COALESCE(last_gps_at, start_time) < now() - AUTO_CLOSE_ABANDONED_HOURS` (default 2u) én rit minstens 30 min actief.
-- Ritten met `auto_close_reason IS NOT NULL` worden overgeslagen, behalve retries binnen `chiron_retry_until` (max 6u) waar Chiron eerder faalde.
+- Ritten met `auto_close_reason IS NOT NULL` worden overgeslagen (elke rit krijgt maximaal één taak).
 
-Instelbare env-vars op de function:
+Instel## Flow per rit
 
-- `AUTO_CLOSE_TIMEOUT_HOURS` (default 24)
-- `AUTO_CLOSE_ABANDONED_HOURS` (default 2)
-- `AUTO_CLOSE_MIN_ACTIVE_MIN` (default 30)
-
-## Flow per rit
-
-1. **Claim** via conditional UPDATE — enkel als `auto_close_reason IS NULL` én
-   `ride_status ∈ {started, arrived}`. 0 rijen = concurrent manuele STOP wint → skip.
-2. **Chiron aankomst** met `_shared/chiron-payload.ts` + `_shared/chiron-oauth.ts` (dezelfde helpers als `chiron-proxy`). Eindlocatie = `last_gps_*` indien beschikbaar, anders `start_*`. Afstand = `accumulated_km` (fallback `afstand_km`).
-3. **Idempotentie**: bestaande success-hit in `chiron_api_calls (company_id, ritnummer, direction=aankomst)` zorgt dat we nooit dubbel POSTen naar MOW.
-4. **State transition**: bij succes → `ride_status='completed'`, `chiron_status='aankomst'`, `end_time`, `completed_at`, `end_lat/lng`, `afstand_km`, `manager_note` met `[auto-close: timeout|abandoned]`. Bij Chiron-fout → `is_error=true`, `auto_close_reason` blijft geset, retry binnen `chiron_retry_until`.
-5. **Audit** in `ride_auto_close_audit` (UNIQUE `(ride_id, reason)` blokkeert duplicaten).
+1. RPC `auto_complete_ride(_ride_id, _reason)` (service role, `FOR UPDATE`). Rit niet meer `started`/`arrived` of al gemarkeerd → `{"result":"skipped"}`.
+2. Voor **elke** kandidaat (timeout én abandoned) zet de RPC enkel: `auto_close_reason`, `auto_closed_at`, `chiron_open_issue='missing_arrival'`, `chiron_issue_deadline = start_time + 5 dagen`, `is_error=true` en `manager_note` "Rit zonder aankomst — vul prijs en eindpunt aan vóór …". De rit blijft `started`/`arrived`, zonder `end_time`/`completed_at`. **Geen rij in `chiron_outbox`.** Antwoord altijd `{"result":"task"}` (+ eventueel `push_job_id`).
+3. Audit in `ride_auto_close_audit` met `chiron_success=false`, `chiron_error='Taak voor manager: rit zonder aankomst'`.
+4. Meldingen:
+   - Manager: `monitor-api-health` (elk kwartier) bundelt via `get_chiron_notification_candidates` → soort `missing_arrival_open` → mail `chiron-outbox-alert`. 24u vóór de deadline volgt nog `missing_arrival_due`.
+   - Chauffeur: job `kind='ride_open'` in `driver_push_queue`; `send-driver-push` laadt de rit uit de database en stuurt "Je rit loopt nog – rond hem af in APEX Driver" (alleen als de rit nog `started`/`arrived` is).
+5. Afronden: de chauffeursapp toont de rit nog als lopend met de knop Afronden. `complete_ride` rondt hem normaal af (aankomst via outbox met echte gegevens), wist de open taak en zet `is_error=false`. De manager kan ook via de taak afronden.
 
 ## Testscenario's
 
 | # | Scenario | Verwacht |
 | --- | --- | --- |
-| 1 | Rit >24u actief | `auto_completed_timeout`, `ride_status=completed`, Chiron aankomst, audit-rij |
-| 2 | Rit zonder GPS-update >2u | `auto_completed_abandoned`, idem |
-| 3 | Handmatige STOP net vóór cron | Claim-UPDATE match 0 rijen → skip, geen dubbele afsluiting |
-| 4 | Cron draait 2× kort na elkaar | 2e run: geen kandidaten (`auto_close_reason` niet null), Chiron-cache hit blokkeert dubbele MOW-call |
-| 5 | Chiron 5xx | `fetchWithRetry` (2×). Aanhoudende fout → `is_error=true`, audit `chiron_success=false`, next cron retry-t binnen `chiron_retry_until` (6u) |
-| 6 | Audit-inspectie | `SELECT * FROM ride_auto_close_audit ORDER BY closed_at DESC` toont reason, tijd, GPS, km |
+| 1 | Rit >24u actief | taak `missing_arrival`, rit blijft open, geen outbox-rij, audit-rij |
+| 2 | Rit zonder GPS-update >2u | idem |
+| 3 | Handmatige STOP net vóór cron | RPC ziet `completed` → skipped |
+| 4 | Cron draait 2× | 2e run: `auto_close_reason` gezet → geen kandidaat |
+| 5 | Chauffeur rondt daarna af | `complete_ride` → completed, aankomst in outbox, taak gewist |
 
 ## Beveiliging
 
-- Edge function: `verify_jwt=false` (cron kan geen user-JWT tonen). Vereist de publieke apikey header — pg_cron levert deze automatisch mee.
-- Endpoint is idempotent en heeft geen effect op ritten die al `completed` of manueel afgesloten zijn — zelfs een misbruikte call kan geen schade aanrichten.
-- Alle Chiron-credentials worden via AES-256-GCM ontsleuteld (bestaande `CREDENTIALS_ENCRYPTION_KEY`).
+- Edge function: `verify_jwt=false`, maar elke aanroep vereist header `x-cron-secret` (gecontroleerd via `requireCronSecret`); zonder geldig geheim → 401/403.
+- De functie kan geen Chiron-bericht versturen; misbruik kan hoogstens een taak aanmaken voor een rit die echt al uren open staat.
+- Audit-log is append-only via triggers `prevent_ride_auto_close_audit_mutation`.
+
+worden via AES-256-GCM ontsleuteld (bestaande `CREDENTIALS_ENCRYPTION_KEY`).
 - Audit-log is append-only via triggers `prevent_ride_auto_close_audit_mutation`.
 
 ## Handmatig testen
 
 ```bash
-curl -X POST \
-  -H "Content-Type: application/json" \
-  -H "apikey: <SUPABASE_ANON_KEY>" \
+curl -X POST -H "Content-Type: application/json" -H "x-cron-secret: <CRON_SECRET>" \
   https://<project>.supabase.co/functions/v1/auto-close-stale-rides
 ```
