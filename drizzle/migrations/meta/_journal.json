@@ -113,6 +113,13 @@
       "when": 1793441476477,
       "tag": "0015_billing_notice_minimum_grace",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793442852251,
+      "tag": "0016_automatic_billing_grace",
+      "breakpoints": true
     }
   ]
 }
