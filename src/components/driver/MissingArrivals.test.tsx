@@ -11,7 +11,11 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   },
 } }));
 vi.mock('@/lib/native', () => ({ onAppReturn: (cb: () => void) => { mocks.returnCallback = cb; return mocks.removed; } }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'nl' } }) }));
+vi.mock('react-i18next', () => {
+  const t = (key: string) => key;
+  const i18n = { language: 'nl' };
+  return { useTranslation: () => ({ t, i18n }) };
+});
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/ui/address-autocomplete', () => ({ AddressAutocomplete: ({ onChange }: { onChange: (p: unknown) => void }) =>
   <button onClick={() => onChange({ address: 'Gent', lat: 51.05, lng: 3.72 })}>Select address</button> }));
