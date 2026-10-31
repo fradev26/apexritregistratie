@@ -4,3 +4,6 @@ export function checkoutOptions(withoutTrial: boolean) {
 export function liveCustomerId(id: string | null): string | null {
   return id?.startsWith('cus_test') ? null : id;
 }
+export function verifiedRemediation(sub: { id: string; livemode: boolean; status: string; metadata?: Record<string, string> | null }): boolean {
+  return sub.livemode && sub.metadata?.billing_remediation === 'true' && !sub.id.startsWith('sub_test') && ['active', 'trialing', 'past_due'].includes(sub.status);
+}
