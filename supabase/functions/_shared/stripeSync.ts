@@ -3,6 +3,7 @@
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { PRODUCT_TO_TIER } from "./pricing.ts";
+import { periodEnd } from './stripeReconciliation.ts';
 
 export function getAdmin(): SupabaseClient {
   return createClient(
@@ -32,7 +33,6 @@ export async function syncSubscription(
   const companyId = (sub.metadata?.company_id as string | undefined)
     ?? (await findCompanyByCustomer(admin, customerId));
   if (!companyId) {
-    console.log(`[stripeSync] sub_no_company sub=${sub.id} cust=${customerId}`);
     return { companyId: null };
   }
 
@@ -48,8 +48,8 @@ export async function syncSubscription(
     stripe_subscription_id: sub.id,
     stripe_customer_id: customerId,
     cancel_at_period_end: sub.cancel_at_period_end,
-    current_period_end: sub.current_period_end
-      ? new Date(sub.current_period_end * 1000).toISOString()
+    current_period_end: periodEnd(sub)
+      ? new Date(Number(periodEnd(sub)) * 1000).toISOString()
       : null,
     billing_plan_name: planName,
     billing_vehicle_count: item?.quantity ?? null,
@@ -65,22 +65,23 @@ export async function syncSubscription(
     last_stripe_sync_at: new Date().toISOString(),
   };
 
-  await admin.rpc("apply_stripe_subscription", {
+  const { error } = await admin.rpc("apply_stripe_subscription", {
     _company_id: companyId,
     _patch: patch,
   });
+  if (error) throw new Error(`Subscription sync failed: ${error.code}`);
 
   if (sub.trial_end) {
-    await admin
+    const { error: trialError } = await admin
       .from("companies")
       .update({
         trial_ends_at: new Date(sub.trial_end * 1000).toISOString(),
         updated_at: new Date().toISOString(),
       })
       .eq("id", companyId);
+    if (trialError) throw new Error(`Trial sync failed: ${trialError.code}`);
   }
 
-  console.log(`[stripeSync] subscription_synced sub=${sub.id} status=${sub.status} company=${companyId}`);
   return { companyId };
 }
 
