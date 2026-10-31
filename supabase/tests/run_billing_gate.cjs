@@ -18,11 +18,12 @@ const definitions = process.argv[3];
     create table chiron_outbox(id uuid,company_id uuid,ride_id uuid,ritnummer text,message_type text,payload jsonb,broncreatiedatum timestamptz);
     create table company_api_credentials(company_id uuid,provider text,is_active boolean,environment text);
   `);
-  for (const file of ['gate.sql', 'ride_gate.sql', 'chiron_gate.sql', 'start.sql', 'confirm.sql']) await db.exec(fs.readFileSync(`${definitions}/${file}`, 'utf8'));
+  for (const file of ['gate.sql', 'admin_set.sql', 'ride_gate.sql', 'chiron_gate.sql', 'start.sql', 'confirm.sql']) await db.exec(fs.readFileSync(`${definitions}/${file}`, 'utf8'));
   await db.exec(fs.readFileSync(`${__dirname}/billing_gate.sql`, 'utf8'));
-  console.log('12 billing eligibility/deadline rules passed');
+  await db.exec(fs.readFileSync(`${__dirname}/billing_admin_deadline.sql`, 'utf8'));
+  console.log('Billing eligibility and reminder/minimum-deadline rules passed');
   await db.exec(`
-    insert into companies(id,subscription_source,lifecycle_state,requires_payment_method,billing_block_after) values ('00000000-0000-4000-8000-000000000001','manual','cancelled',false,now());
+    insert into companies(id,subscription_source,lifecycle_state,requires_payment_method,billing_notice_sent_at,billing_block_after) values ('00000000-0000-4000-8000-000000000001','manual','cancelled',false,now()-interval '14 days',now());
     insert into drivers(id,user_id,company_id) values ('00000000-0000-4000-8000-000000000020','00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000001');
     insert into rides(id,company_id,ride_status,driver_id) values ('00000000-0000-4000-8000-000000000030','00000000-0000-4000-8000-000000000001','assigned','00000000-0000-4000-8000-000000000020');
     create trigger enforce_ride_billing_gate before insert or update of ride_status on rides for each row execute function enforce_ride_billing_gate();
