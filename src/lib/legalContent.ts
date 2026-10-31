@@ -592,6 +592,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '3. Abonnement en betaling',
         blocks: [
+          { kind: 'p', text: "Bij niet-betaling, of wanneer geen geldige betaalmethode is ingesteld, kan APEX Tracker na een schriftelijke herinnering met een termijn van 14 dagen de toegang tot het platform, inclusief de chauffeursapplicatie, opschorten tot de betaling geregeld is. Ritten die op dat moment lopen, kunnen nog worden afgerond. De opschorting laat de verplichtingen van de klant onverlet." },
           {
             kind: 'list',
             items: [
@@ -663,6 +664,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '3. Subscription and payment',
         blocks: [
+          { kind: 'p', text: "In the event of non-payment, or when no valid payment method has been set up, APEX Tracker may suspend access to the platform, including the driver application, after a written reminder allowing 14 days, until payment is arranged. Trips in progress at that time can still be completed. Suspension does not affect the customer’s obligations." },
           {
             kind: 'list',
             items: [
@@ -734,6 +736,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '3. Abonnement et paiement',
         blocks: [
+          { kind: 'p', text: "En cas de non-paiement, ou lorsqu’aucun moyen de paiement valide n’est configuré, APEX Tracker peut, après un rappel écrit accordant un délai de 14 jours, suspendre l’accès à la plateforme, y compris à l’application chauffeur, jusqu’à régularisation du paiement. Les courses en cours à ce moment peuvent encore être terminées. La suspension ne porte pas atteinte aux obligations du client." },
           {
             kind: 'list',
             items: [
