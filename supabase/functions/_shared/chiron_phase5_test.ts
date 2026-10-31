@@ -5,7 +5,7 @@ const NOW = new Date('2026-10-01T10:07:00Z');
 const c = (kind: NotifyKind, extra: Partial<NotifyCandidate> = {}): NotifyCandidate => ({
   company_id: 'co1', company_name: 'Taxi A', contact_email: 'manager@a.be', kind,
   item_key: `${kind}-${extra.ritnummer ?? 'R1'}`, ritnummer: 'R1', message_type: 'aankomst',
-  error_codes: null, error_message: null, deadline: null, last_batch_at: null, ...extra,
+  error_codes: null, error_message: null, deadline: new Date(NOW.getTime() + 3600_000).toISOString(), last_batch_at: null, ...extra,
 });
 const to = (kind: NotifyKind) => planChironNotifications([c(kind)], NOW).mails[0].recipients.map((r) => r.email);
 
