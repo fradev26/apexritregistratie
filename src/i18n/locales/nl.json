@@ -854,6 +854,7 @@
   "driver": {
     "title": "Chauffeur App",
     "missingArrival": {
+      "deadline": "Nog in te vullen tot {{deadline}}", "expired": "Termijn verstreken",
       "title": "Ritten zonder aankomst",
       "explanation": "Deze ritten werden automatisch afgesloten zonder juiste aankomst. Vul het echte aankomstuur, de plaats en de kilometers in, dan corrigeren we de registratie bij Chiron.",
       "time": "Aankomstdatum en -uur", "address": "Aankomstadres", "km": "Afgelegde kilometers",
@@ -861,6 +862,7 @@
       "received": "Chauffeur heeft gegevens doorgegeven", "awaiting": "Wacht op gegevens chauffeur",
       "results": { "completed": "Rit afgerond; aankomst aangeboden aan Chiron.", "corrected": "Aankomst gecorrigeerd en opnieuw aangeboden aan Chiron.", "stored_for_manager": "Gegevens bewaard voor uw manager; deze aankomst is te oud om opnieuw naar Chiron te sturen." },
       "errors": {
+        "DEADLINE_PASSED": "De termijn om deze rit te corrigeren is verstreken.",
         "INVALID_TIME": "Kies een aankomst na vertrek en niet in de toekomst.", "INVALID_DISTANCE": "Vul een afstand van minstens 0 km in.", "INVALID_LOCATION": "Selecteer een geldig aankomstadres.",
         "PRICE_MISSING": "De ritprijs ontbreekt. Vul de prijs in om door te gaan.", "FORBIDDEN": "U kunt alleen uw eigen ritten aanvullen.", "INVALID_STATE": "Deze rit is al verwerkt. Open de app opnieuw om te verversen.",
         "MESSAGE_BUSY": "Het bericht wordt verwerkt. Probeer het straks opnieuw.", "ARRIVAL_MESSAGE_NOT_FOUND": "Het aankomstbericht ontbreekt. Neem contact op met uw manager.",
