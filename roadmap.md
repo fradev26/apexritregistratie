@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Automatic billing grace: schema/gate, one-time start for affected companies, sync/daily start and reset, extension-only admin controls
+- [ ] Remove billing reminder send paths; localized driver banner and manager deadline, platform-notification terms
+- [ ] Run SQL/app/function tests; report actual start/deadline for eleven companies; no mails, Stripe writes, iOS edits or publishing
+
 - [x] Phase B corrections: require sent notice before deadline/blocking, enforce fourteen-day minimum in gate, admin controls and reminder email; SQL, app and function tests pass
 - [x] Re-read live Stripe webhook subscriptions: all four checkout/subscription events enabled and all eighteen prior events retained; no Stripe writes
 
