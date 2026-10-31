@@ -92,6 +92,13 @@
       "when": 1793438328158,
       "tag": "0012_driver_arrival_deadlines",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793440076891,
+      "tag": "0013_manual_subscription_expiry_lifecycle",
+      "breakpoints": true
     }
   ]
 }
