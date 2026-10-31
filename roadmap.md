@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Enforce arrival deadlines in one authenticated RPC and submission, without clearing expired markers
-- [ ] Refresh driver dialog/banner at expiry, localize Belgian deadline and manager expiry status
-- [ ] Recheck push and manager notifications at sending and run regression tests
+- [x] Enforce arrival deadlines in one authenticated RPC and submission, without clearing expired markers
+- [x] Refresh driver dialog/banner at expiry, localize Belgian deadline and manager expiry status
+- [x] Recheck push and manager notifications at sending and run regression tests
 
 - [x] Add protected driver arrival request/submission and flag historic auto-closed rides (9 requests)
 - [x] Add non-blocking driver arrival dialog, return checks and manager status
