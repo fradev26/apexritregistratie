@@ -1,6 +1,7 @@
 import { useBillingGate } from '@/hooks/useBillingGate';
 import { BillingSetupScreen } from './BillingSetupScreen';
 import { useAuthContext } from '@/contexts/AuthContext';
+import { billingDismissalKey } from '@/lib/billingSession';
 import { trackVerifiedTrialCheckout } from '@/lib/analytics/checkoutConversion';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,10 +44,14 @@ const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
 export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: ManagerLayoutProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuthContext();
+  const { user, session } = useAuthContext();
   const billing = useBillingGate(companyId);
   const [billingDismissed, setBillingDismissed] = useState(false);
-  useEffect(() => { setBillingDismissed(false); }, [companyId, user?.id]);
+  const dismissalKey = user && session ? billingDismissalKey(companyId, user.id, session.access_token) : null;
+  useEffect(() => {
+    try { setBillingDismissed(!!dismissalKey && sessionStorage.getItem(dismissalKey) === '1'); }
+    catch { setBillingDismissed(false); }
+  }, [dismissalKey]);
   useEffect(() => {
     if (searchParams.get('billing_setup') !== 'success') return;
     const sessionId = searchParams.get('session_id');
@@ -364,7 +369,10 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     return <div className="min-h-screen flex flex-col items-center justify-center gap-4"><LoadingSpinner text={t('common.loading')} /><Button onClick={billing.refresh}>{t('common.retry')}</Button><Button variant="ghost" onClick={onLogout}>{t('common.logout')}</Button></div>;
   }
   if (!isAdminPreview && billing.gate && (billing.gate.state === 'blocked' || (billing.gate.state === 'grace' && !billingDismissed))) {
-    return <BillingSetupScreen companyId={companyId} gate={billing.gate} onLater={() => setBillingDismissed(true)} onLogout={onLogout} />;
+    return <BillingSetupScreen companyId={companyId} gate={billing.gate} onLater={() => {
+      setBillingDismissed(true);
+      try { if (dismissalKey) sessionStorage.setItem(dismissalKey, '1'); } catch { /* in-memory dismissal remains */ }
+    }} onLogout={onLogout} />;
   }
 
   // Show loading state while checking onboarding status

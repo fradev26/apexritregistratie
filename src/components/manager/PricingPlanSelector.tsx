@@ -142,7 +142,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected, billingRemediat
           <CardTitle>{t('manager.pricing.title')}</CardTitle>
         </div>
         <CardDescription>
-          {t('manager.pricing.description')}
+          {t(billingRemediation ? 'billingGate.noTrial' : 'manager.pricing.description')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -175,7 +175,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected, billingRemediat
                 {isSelected && (
                   <Badge className="absolute -top-2 -right-2 bg-primary">
                     <Check className="h-3 w-3 mr-1" />
-                    {t('manager.pricing.active')}
+                    {t(billingRemediation ? 'common.selected' : 'manager.pricing.active', '✓')}
                   </Badge>
                 )}
                 <h4 className="font-semibold text-sm">{plan.name}</h4>
