@@ -1,5 +1,9 @@
 import { sendLovableEmail } from 'npm:@lovable.dev/email-js'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import * as React from 'npm:react@18.3.1'
+import { renderAsync } from 'npm:@react-email/components@0.0.22'
+import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import { hasArrivalTimeLeft } from '../_shared/arrival-deadline.ts'
 
 const MAX_RETRIES = 5
 const DEFAULT_BATCH_SIZE = 10
@@ -249,6 +253,32 @@ Deno.serve(async (req) => {
       }
 
       try {
+        if (payload.label === 'chiron-outbox-alert') {
+          const alert = payload.chiron_alert;
+          // Old pre-rendered bundles lack reliable deadlines: fail closed rather than send stale requests.
+          if (!alert?.companyId || !Array.isArray(alert.items)) {
+            await supabase.rpc('delete_email', { queue_name: queue, message_id: msg.msg_id });
+            continue;
+          }
+          const items = [];
+          for (const item of alert.items) {
+            if (item.kind === 'missing_arrival_open' || item.kind === 'missing_arrival_due') {
+              const { data: ride, error } = await supabase.from('rides').select('start_time, chiron_open_issue')
+                .eq('company_id', alert.companyId).eq('ritnummer', item.ritnummer).maybeSingle();
+              if (error) throw new Error('Arrival deadline lookup failed');
+              if (!ride || ride.chiron_open_issue !== 'missing_arrival' || !hasArrivalTimeLeft(ride.start_time)) continue;
+            }
+            items.push(item);
+          }
+          if (!items.length) {
+            await supabase.rpc('delete_email', { queue_name: queue, message_id: msg.msg_id });
+            continue;
+          }
+          const template = TEMPLATES['chiron-outbox-alert'];
+          const data = { ...alert, items };
+          payload.html = await renderAsync(React.createElement(template.component, data));
+          payload.text = await renderAsync(React.createElement(template.component, data), { plainText: true });
+        }
         await sendLovableEmail(
           {
             run_id: payload.run_id,

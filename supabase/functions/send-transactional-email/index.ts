@@ -327,6 +327,8 @@ Deno.serve(async (req) => {
       idempotency_key: idempotencyKey,
       unsubscribe_token: unsubscribeToken,
       queued_at: new Date().toISOString(),
+      // Keep structured alerts so the dispatcher can drop expired arrivals at actual send time.
+      ...(templateName === 'chiron-outbox-alert' ? { chiron_alert: templateData } : {}),
     },
   })
 

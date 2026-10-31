@@ -3,6 +3,7 @@
  * Bron: RPC get_chiron_notification_candidates (enkel nog niet gemelde items).
  */
 import { getChironErrorInfo } from './chiron-error-codes.ts';
+import { notificationWithinDeadline } from './arrival-deadline.ts';
 
 export const SUPPORT_EMAIL = 'support@frades.be';
 export const BUNDLE_WINDOW_MS = 15 * 60 * 1000;
@@ -81,6 +82,7 @@ export function bucketKey(now: Date): number {
 export function planChironNotifications(candidates: NotifyCandidate[], now: Date): PlanResult {
   const byCompany = new Map<string, NotifyCandidate[]>();
   for (const c of candidates) {
+    if (!notificationWithinDeadline(c.kind, c.deadline, now.getTime())) continue;
     const list = byCompany.get(c.company_id) ?? [];
     list.push(c);
     byCompany.set(c.company_id, list);
