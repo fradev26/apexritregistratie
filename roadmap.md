@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Phase B corrections: require sent notice before deadline/blocking, enforce fourteen-day minimum in gate and admin controls, run SQL/regression tests
+- [ ] Re-read live Stripe webhook event subscriptions without changing Stripe
+
 - [x] Phase B: authoritative billing gate and protected admin controls; eleven affected companies
 - [x] Phase B: no-trial Checkout and verified source switch, manual localized notice and terms
 - [x] Phase B: manager/driver gate, replace conflicting lifecycle blocks, preserve completions
