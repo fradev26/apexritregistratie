@@ -71,6 +71,11 @@ export async function syncSubscription(
   });
   if (error) throw new Error(`Subscription sync failed: ${error.code}`);
 
+  if (sub.livemode && sub.metadata?.billing_remediation === "true" && !sub.id.startsWith("sub_test") && ["active", "trialing", "past_due"].includes(sub.status)) {
+    const { error: confirmError } = await admin.rpc("confirm_billing_remediation", { _company_id: companyId, _subscription_id: sub.id });
+    if (confirmError) throw new Error(`Remediation sync failed: ${confirmError.code}`);
+  }
+
   if (sub.trial_end) {
     const { error: trialError } = await admin
       .from("companies")

@@ -5,6 +5,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isDemoCompany } from "../_shared/demo.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { z } from "npm:zod@3.25.76";
+import { checkoutOptions, liveCustomerId } from "../_shared/billingRemediation.ts";
 import { PRICING_TIERS, type TierKey } from "../_shared/pricing.ts";
 
 const corsHeaders = {
@@ -13,28 +15,18 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const log = (s: string, d?: unknown) =>
-  console.log(`[CREATE-TRIAL-CHECKOUT] ${s}${d ? " - " + JSON.stringify(d) : ""}`);
+const log = (_s: string, _d?: unknown) => {};
 
-interface Body {
-  company_id: string;
-  tier: TierKey;
-  vehicle_count: number;
-  billing_cycle: "monthly" | "yearly";
-}
+const BodySchema = z.object({
+  company_id: z.string().uuid(), tier: z.enum(["starter", "team", "professional", "enterprise"]),
+  vehicle_count: z.number().int().min(1).max(999), billing_cycle: z.enum(["monthly", "yearly"]),
+  without_trial: z.boolean().optional().default(false),
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { isBillitActive } = await import("../_shared/billingProvider.ts");
-    if (await isBillitActive()) {
-      return new Response(
-        JSON.stringify({ error: "billing_provider_billit", message: "Stripe checkout is uitgeschakeld omdat Billit als facturatieprovider actief is." }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY missing");
 
@@ -62,13 +54,11 @@ serve(async (req) => {
     const userId = claimsData.claims.sub as string;
     const userEmail = (claimsData.claims.email as string | undefined) ?? null;
 
-    const body: Body = await req.json();
-    if (!body?.company_id || !body?.tier || !body?.vehicle_count || !body?.billing_cycle) {
-      return new Response(JSON.stringify({ error: "invalid_body" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ error: "invalid_body" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const body = parsed.data;
+    const { isBillitActive } = await import("../_shared/billingProvider.ts");
+    if (!body.without_trial && await isBillitActive()) return new Response(JSON.stringify({ error: "billing_provider_billit" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     // Admin client voor server-side reads/writes na auth-check
     const admin = createClient(
@@ -168,7 +158,7 @@ serve(async (req) => {
 
     // Valideer een eventueel reeds opgeslagen subscription tegen Stripe.
     // Alleen blokkeren als de subscription écht bestaat én actief is in dit Stripe-account.
-    if (company.stripe_subscription_id) {
+    if (company.stripe_subscription_id && !company.stripe_subscription_id.startsWith("sub_test")) {
       try {
         const sub = await stripe.subscriptions.retrieve(company.stripe_subscription_id);
         if (["active", "trialing", "past_due"].includes(sub.status)) {
@@ -190,9 +180,11 @@ serve(async (req) => {
     }
 
     // Customer reuse of aanmaken
-    const billingEmail = billing?.billing_email ?? company.contact_email ?? userEmail!;
-    const companyName = billing?.company_name ?? company.name!;
-    let customerId = company.stripe_customer_id ?? null;
+    const billingEmail = billing?.billing_email ?? company.contact_email ?? userEmail;
+    const companyName = billing?.company_name ?? company.name;
+    if (!billing || !billingEmail) throw new Error("missing_billing_details");
+    const hadTestCustomer = company.stripe_customer_id?.startsWith("cus_test") === true;
+    let customerId = liveCustomerId(company.stripe_customer_id);
 
     // Verifieer bestaande customer; bij resource_missing/deleted: behandel als geen ID.
     if (customerId) {
@@ -215,26 +207,26 @@ serve(async (req) => {
 
     if (!customerId) {
       // Probeer eerst bestaande klant te vinden op email
-      const existing = await stripe.customers.list({ email: billingEmail, limit: 1 });
-      if (existing.data.length > 0) {
-        customerId = existing.data[0].id;
+      const existing = hadTestCustomer ? { data: [] } : await stripe.customers.list({ email: billingEmail, limit: 100 });
+      if (!hadTestCustomer && existing.data.some(c => c.livemode && c.metadata.company_id === company.id)) {
+        customerId = existing.data.find(c => c.livemode && c.metadata.company_id === company.id)?.id ?? null;
       } else {
         const created = await stripe.customers.create({
           email: billingEmail,
           name: companyName,
           address: {
-            line1: billing!.address_line1!,
-            line2: billing!.address_line2 ?? undefined,
-            postal_code: billing!.postal_code!,
-            city: billing!.city!,
-            country: billing!.country!,
+            line1: billing.address_line1 ?? undefined,
+            line2: billing.address_line2 ?? undefined,
+            postal_code: billing.postal_code ?? undefined,
+            city: billing.city ?? undefined,
+            country: billing.country ?? undefined,
           },
           metadata: {
             company_id: company.id,
-            peppol_participant_id: billing!.peppol_id ?? "",
+            peppol_participant_id: billing.peppol_id ?? "",
           },
-          tax_id_data: billing!.vat_number
-            ? [{ type: "eu_vat", value: billing!.vat_number }]
+          tax_id_data: billing.vat_number
+            ? [{ type: "eu_vat", value: billing.vat_number }]
             : undefined,
         });
         customerId = created.id;
@@ -252,17 +244,13 @@ serve(async (req) => {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,
-      // payment_method_types weggelaten → Stripe toont automatisch de methodes die in
-      // het dashboard geactiveerd zijn. Bancontact in subscription-mode vereist dat
-      // sepa_debit ook actief is; zonder die activatie weigert Stripe de sessie.
+      ...(body.without_trial ? { payment_method_types: ["card", "sepa_debit"] as Stripe.Checkout.SessionCreateParams.PaymentMethodType[] } : {}),
       payment_method_collection: "always",
       line_items: [{ price: priceId, quantity: body.vehicle_count }],
       subscription_data: {
-        trial_period_days: 7,
-        trial_settings: {
-          end_behavior: { missing_payment_method: "cancel" },
-        },
+        ...checkoutOptions(body.without_trial),
         metadata: {
+          billing_remediation: body.without_trial ? "true" : "false",
           company_id: company.id,
           tier: body.tier,
           vehicle_count: String(body.vehicle_count),
@@ -276,9 +264,10 @@ serve(async (req) => {
       // consent_collection.terms_of_service requires a ToS URL configured in Stripe Dashboard
       // → Settings → Public details. Re-enable once the URL is set.
       locale: "nl",
-      success_url: `${origin}/manager?payment=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/manager?payment=canceled`,
+      success_url: `${origin}/manager?${body.without_trial ? "billing_setup=success" : "payment=success"}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/manager?${body.without_trial ? "billing_setup=canceled" : "payment=canceled"}`,
       metadata: {
+        billing_remediation: body.without_trial ? "true" : "false",
         company_id: company.id,
         tier: body.tier,
         vehicle_count: String(body.vehicle_count),
@@ -294,8 +283,8 @@ serve(async (req) => {
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    log("ERROR", { msg });
-    return new Response(JSON.stringify({ error: msg }), {
+    console.error("Checkout failed", { code: (err as { code?: string }).code ?? "checkout_failed" });
+    return new Response(JSON.stringify({ error: "checkout_failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
