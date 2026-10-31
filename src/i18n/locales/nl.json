@@ -3,7 +3,7 @@
     "title": "Facturatie in orde brengen",
     "explanation": "We stappen over op automatische facturatie via Stripe. Kies uw pakket en aantal voertuigen en stel SEPA-domiciliëring of kaartbetaling in. Het abonnement start meteen. Lopende ritten kunnen altijd worden afgerond.",
     "deadline": "Stel uw facturatie in vóór {{deadline}} (Belgische tijd).",
-    "noDeadline": "Er is nog geen herinnering verstuurd. Er geldt momenteel geen deadline.",
+    "noDeadline": "Er geldt momenteel geen deadline.",
     "blocked": "Uw toegang is opgeschort totdat Stripe uw abonnement bevestigt.",
     "later": "Later",
     "contact": "Contact",
@@ -13,6 +13,7 @@
     "checkoutError": "Checkout openen mislukt. Controleer eerst uw facturatiegegevens en probeer opnieuw.",
     "pending": "Stripe heeft het abonnement nog niet bevestigd. Probeer later opnieuw.",
     "vehicleCount": "Aantal voertuigen",
+    "driverGrace": "Je bedrijf moet de facturatie van APEX Tracker in orde brengen vóór {{deadline}}. Vraag je manager om in te loggen.",
     "driverBlocked": "Het abonnement van je bedrijf is niet in orde. Neem contact op met je manager."
 },
   "common": {

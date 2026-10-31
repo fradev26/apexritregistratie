@@ -57,7 +57,7 @@ interface Props {
 }
 
 export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isNetworkOnline = useOnlineStatus();
   const billing = useBillingGate(config.companyId);
   const billingBlocked = !billing.gate || billing.error || billing.gate.state === "blocked";
@@ -159,6 +159,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
     <div className="min-h-screen bg-background flex flex-col">
       <OfflineIndicator />
       <div className="px-4 pt-2 space-y-2">
+        {billing.gate?.state === "grace" && billing.gate.deadline && <p role="status" className="border border-border bg-muted rounded-md px-3 py-2 text-sm text-foreground">{t("billingGate.driverGrace", { deadline: new Date(billing.gate.deadline).toLocaleString(i18n.language, { timeZone: "Europe/Brussels", dateStyle: "long", timeStyle: "short" }) })}</p>}
         <MissingArrivals driverId={config.driverId} companyId={config.companyId} onUpdated={refetch} />
         <OfflineFailuresBanner />
         {billing.gate?.state === "blocked" && <p role="alert" className="border border-destructive rounded-md p-3 text-destructive">{t("billingGate.driverBlocked")}</p>}
