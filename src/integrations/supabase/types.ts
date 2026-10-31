@@ -773,12 +773,15 @@ export type Database = {
           billing_activated_at: string | null
           billing_address_line1: string | null
           billing_address_line2: string | null
+          billing_block_after: string | null
           billing_blocker_reason: string | null
           billing_city: string | null
           billing_country: string | null
           billing_cycle: string | null
           billing_email: string | null
+          billing_exempt: boolean
           billing_mrr: number | null
+          billing_notice_sent_at: string | null
           billing_plan_name: string | null
           billing_postal_code: string | null
           billing_price_per_unit: number | null
@@ -857,12 +860,15 @@ export type Database = {
           billing_activated_at?: string | null
           billing_address_line1?: string | null
           billing_address_line2?: string | null
+          billing_block_after?: string | null
           billing_blocker_reason?: string | null
           billing_city?: string | null
           billing_country?: string | null
           billing_cycle?: string | null
           billing_email?: string | null
+          billing_exempt?: boolean
           billing_mrr?: number | null
+          billing_notice_sent_at?: string | null
           billing_plan_name?: string | null
           billing_postal_code?: string | null
           billing_price_per_unit?: number | null
@@ -941,12 +947,15 @@ export type Database = {
           billing_activated_at?: string | null
           billing_address_line1?: string | null
           billing_address_line2?: string | null
+          billing_block_after?: string | null
           billing_blocker_reason?: string | null
           billing_city?: string | null
           billing_country?: string | null
           billing_cycle?: string | null
           billing_email?: string | null
+          billing_exempt?: boolean
           billing_mrr?: number | null
+          billing_notice_sent_at?: string | null
           billing_plan_name?: string | null
           billing_postal_code?: string | null
           billing_price_per_unit?: number | null
@@ -3773,6 +3782,7 @@ export type Database = {
         Args: { _company_id: string; _source?: string; _triggered_by?: string }
         Returns: Json
       }
+      admin_billing_gate_list: { Args: never; Returns: Json }
       admin_cancel_manual_subscription: {
         Args: { _company_id: string; _reason?: string }
         Returns: Json
@@ -3839,6 +3849,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_set_billing_gate: {
+        Args: { _block_after: string; _company_id: string; _exempt: boolean }
+        Returns: Json
+      }
       admin_set_credential_active: {
         Args: { _active: boolean; _id: string }
         Returns: Json
@@ -3869,6 +3883,7 @@ export type Database = {
         Returns: Json
       }
       auto_resume_expired_pauses: { Args: never; Returns: Json }
+      billing_gate_status: { Args: { _company_id: string }; Returns: Json }
       cache_chiron_test_ride_addresses: {
         Args: {
           _archive_id: string
@@ -3935,6 +3950,10 @@ export type Database = {
           _ts: string
         }
         Returns: Json
+      }
+      confirm_billing_remediation: {
+        Args: { _company_id: string; _subscription_id: string }
+        Returns: undefined
       }
       correct_and_resend_outbox: {
         Args: { _fields: Json; _id: string }

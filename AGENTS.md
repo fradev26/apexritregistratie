@@ -1,5 +1,7 @@
 # Architecture rules
 
+- `billing_gate_status` alone decides billing grace/blocking; ride INSERT/start enforce it, never completion or outbox, and only verified remediation Stripe metadata can switch a manual source to Stripe.
+
 - Daily Stripe reconciliation uses GET/list only, preserves manual source selection, shares webhook mapping, and records every run; duplicate subscriptions are reported, never cancelled.
 
 - Driver arrival requests are protected database fields; get_my_pending_arrivals owns eligible driver selection and deadlines, driver_submit_arrival enforces expiry before any write, and onAppReturn plus deadline timers drive non-blocking prompts.
