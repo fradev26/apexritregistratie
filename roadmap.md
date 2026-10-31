@@ -1,5 +1,11 @@
 # Roadmap
 
+- [ ] Inspect Stripe webhook event configuration without modifying Stripe
+- [ ] Repair invoice fallback and subscription event synchronization
+- [ ] Run and schedule read-only-Stripe daily reconciliation; report every customer
+- [ ] Verify, run and schedule manual subscription expiry; report Miqdad
+- [ ] Run regression tests and verify deployed access and data
+
 - [x] Enforce arrival deadlines in one authenticated RPC and submission, without clearing expired markers
 - [x] Refresh driver dialog/banner at expiry, localize Belgian deadline and manager expiry status
 - [x] Recheck push and manager notifications at sending and run regression tests
