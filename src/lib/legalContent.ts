@@ -47,12 +47,6 @@ const CONTROLLER: Record<LegalLang, string[]> = {
   fr: ['Frades BV (APEX Tracker)', 'Gand, Belgique', 'Numéro KBO : 1022.876.282', 'E-mail : privacy@apextracker.be'],
 };
 
-const RETENTION_PENDING: Record<LegalLang, string> = {
-  nl: 'Nog te bepalen na juridisch advies.',
-  en: 'To be determined after legal advice.',
-  fr: 'À déterminer après avis juridique.',
-};
-
 const SUBPROCESSORS_HEAD: Record<LegalLang, string[]> = {
   nl: ['Subverwerker', 'Dienst', 'Regio'],
   en: ['Sub-processor', 'Service', 'Region'],
@@ -106,14 +100,30 @@ const RETENTION_HEADS: Record<LegalLang, string[]> = {
 };
 
 const retentionRows = (lang: LegalLang): string[][] => {
-  const pending = RETENTION_PENDING[lang];
-  return [
-    ['Rit- en Chiron-registratiegegevens', pending],
-    ['Facturatiegegevens', '7 jaar (fiscale bewaarplicht)'],
-    ['Accountgegevens', pending],
-    ['Ondersteuningschat', pending],
-    ['Logbestanden', pending],
-  ];
+  const rows: Record<LegalLang, string[][]> = {
+    nl: [
+      ['Rit- en Chiron-registratiegegevens', '7 jaar (GPS-coördinaten en adressen: 1 jaar)'],
+      ['Facturatiegegevens', '7 jaar (fiscale bewaarplicht)'],
+      ['Accountgegevens', 'Tot 30 dagen na beëindiging van de overeenkomst; gegevens met een wettelijke bewaarplicht 7 jaar'],
+      ['Ondersteuningschat', '7 jaar'],
+      ['Logbestanden', '7 jaar'],
+    ],
+    en: [
+      ['Trip and Chiron registration data', '7 years (GPS coordinates and addresses: 1 year)'],
+      ['Billing data', '7 years (statutory tax retention)'],
+      ['Account data', 'Until 30 days after termination of the agreement; data subject to statutory retention requirements: 7 years'],
+      ['Support chat', '7 years'],
+      ['Log files', '7 years'],
+    ],
+    fr: [
+      ['Données de courses et d’enregistrement Chiron', '7 ans (coordonnées GPS et adresses : 1 an)'],
+      ['Données de facturation', '7 ans (obligation fiscale de conservation)'],
+      ['Données de compte', 'Jusqu’à 30 jours après la fin du contrat ; données soumises à une obligation légale de conservation : 7 ans'],
+      ['Chat d’assistance', '7 ans'],
+      ['Fichiers journaux', '7 ans'],
+    ],
+  };
+  return rows[lang];
 };
 
 // ---------- PRIVACYBELEID ----------

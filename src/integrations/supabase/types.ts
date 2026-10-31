@@ -2424,6 +2424,8 @@ export type Database = {
           created_by_role: string | null
           customer_id: string | null
           driver_id: string | null
+          driver_input_received_at: string | null
+          driver_input_requested_at: string | null
           driver_late_completion: Json | null
           dropoff_address: string | null
           dropoff_lat: number | null
@@ -2478,6 +2480,8 @@ export type Database = {
           created_by_role?: string | null
           customer_id?: string | null
           driver_id?: string | null
+          driver_input_received_at?: string | null
+          driver_input_requested_at?: string | null
           driver_late_completion?: Json | null
           dropoff_address?: string | null
           dropoff_lat?: number | null
@@ -2532,6 +2536,8 @@ export type Database = {
           created_by_role?: string | null
           customer_id?: string | null
           driver_id?: string | null
+          driver_input_received_at?: string | null
+          driver_input_requested_at?: string | null
           driver_late_completion?: Json | null
           dropoff_address?: string | null
           dropoff_lat?: number | null
@@ -3988,6 +3994,28 @@ export type Database = {
           trigger_type: string
         }[]
       }
+      driver_submit_arrival:
+        | {
+            Args: {
+              _afstand_km: number
+              _lat: number
+              _lng: number
+              _ride_id: string
+              _ts: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _afstand_km: number
+              _lat: number
+              _lng: number
+              _prijs_eur: number
+              _ride_id: string
+              _ts: string
+            }
+            Returns: Json
+          }
       email_queue_dispatch: { Args: never; Returns: undefined }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
