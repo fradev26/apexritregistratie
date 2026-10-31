@@ -36,6 +36,8 @@ interface Ride {
   end_lat: number | null;
   end_lng: number | null;
   manager_note: string | null;
+  driver_input_requested_at?: string | null;
+  driver_input_received_at?: string | null;
   is_error: boolean;
   afstand_km: number | null;
   price_eur: number | null;
@@ -54,7 +56,7 @@ const MOCK_RIDES: Ride[] = [
   { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', ride_status: 'completed', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', assigned_at: '2025-01-14T08:20:00Z', start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, pickup_address: 'Korenmarkt 1, 9000 Gent', dropoff_address: 'Veldstraat 1, 9000 Gent', payment_method: 'cash', customers: { name: 'Demo Klant' }, drivers: { name: 'Jan Janssen', first_name: 'Jan', last_name: 'Janssen', internal_number: '1', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123', brand: 'Toyota', model: 'Prius', internal_number: '1' }, manager_note: null, is_error: false, afstand_km: 12.4, price_eur: 18.50 },
 ];
 
-const RIDE_SELECT = `id, ritnummer, chiron_status, ride_status, assigned_at, start_time, end_time, start_lat, start_lng, end_lat, end_lng, pickup_address, dropoff_address, payment_method, manager_note, is_error, afstand_km, price_eur, customers(name), drivers(name, first_name, last_name, internal_number, bestuurderspasnummer), vehicles(nummerplaat, brand, model, internal_number)`;
+const RIDE_SELECT = `id, ritnummer, chiron_status, ride_status, assigned_at, start_time, end_time, start_lat, start_lng, end_lat, end_lng, pickup_address, dropoff_address, payment_method, manager_note, is_error, afstand_km, price_eur, driver_input_requested_at, driver_input_received_at, customers(name), drivers(name, first_name, last_name, internal_number, bestuurderspasnummer), vehicles(nummerplaat, brand, model, internal_number)`;
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -613,6 +615,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
                       </TableCell>
                       <TableCell>
                         {getChironStatusBadge(ride.chiron_status, ride.is_error, ride)}
+                        {ride.driver_input_requested_at && <Badge variant="secondary" className="mt-1 whitespace-normal">{t(ride.driver_input_received_at ? 'driver.missingArrival.received' : 'driver.missingArrival.awaiting')}</Badge>}
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-1">

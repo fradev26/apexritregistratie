@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { OfflineFailuresBanner } from "@/components/driver/OfflineFailuresBanner";
+import { MissingArrivals } from "@/components/driver/MissingArrivals";
 import { NoVehicleScreen } from "@/components/driver/NoVehicleScreen";
 import { NoApiConnectionScreen } from "@/components/driver/NoApiConnectionScreen";
 import { RideCard } from "@/components/driver/RideCard";
@@ -154,6 +155,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
     <div className="min-h-screen bg-background flex flex-col">
       <OfflineIndicator />
       <div className="px-4 pt-2 space-y-2">
+        <MissingArrivals driverId={config.driverId} companyId={config.companyId} onUpdated={refetch} />
         <OfflineFailuresBanner />
         <InstallAppBanner />
         {!gateLoading && !canStartRides && (
