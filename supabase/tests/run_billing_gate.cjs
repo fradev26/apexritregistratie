@@ -35,6 +35,8 @@ const definitions = process.argv[3];
   await blocked("select start_ride('00000000-0000-4000-8000-000000000030',now()-interval '1 minute',51,3,true)");
   await db.exec("select _chiron_ride_gate(r,false,false) from rides r; update rides set ride_status='arrived'; update rides set ride_status='completed';");
   console.log('INSERT and online/offline start blocked; completion authorization and arrived/completed updates allowed');
+  await db.exec("update companies set billing_grace_started_at=now(),billing_block_after=null; insert into rides(id,company_id,ride_status,driver_id) values ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000001','assigned','00000000-0000-4000-8000-000000000020'); select start_ride('00000000-0000-4000-8000-000000000031',now(),51,3,false); update rides set ride_status='arrived' where id='00000000-0000-4000-8000-000000000031'; update rides set ride_status='completed' where id='00000000-0000-4000-8000-000000000031';");
+  console.log('During grace with deadline: ride INSERT, start, arrival and completion allowed');
   const snapshot = `${definitions}/companies.json`;
   if (fs.existsSync(snapshot)) {
     await db.exec('drop trigger enforce_ride_billing_gate on rides; delete from companies;');
