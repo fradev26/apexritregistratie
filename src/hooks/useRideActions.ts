@@ -19,6 +19,7 @@ import i18n from "i18next";
 
 interface ActionContext {
   config: DriverConfig;
+  billingBlocked?: boolean;
   isOnline: boolean; // network online (geolocation), not driver-status
   position?: { latitude: number; longitude: number };
 }
@@ -109,6 +110,7 @@ export function useRideActions(ctx: ActionContext) {
   /** Start (assigned → started). Rit + Chiron 'vertrek' in één transactie (outbox). */
   const start = useCallback(
     async (ride: DriverRide) => {
+      if (ctx.billingBlocked) { toast.warning(i18n.t("billingGate.driverBlocked")); return false; }
       if (!ctx.position) {
         toast.error("GPS positie niet beschikbaar");
         return false;

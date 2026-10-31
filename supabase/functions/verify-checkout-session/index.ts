@@ -20,14 +20,6 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { isBillitActive } = await import("../_shared/billingProvider.ts");
-    if (await isBillitActive()) {
-      return new Response(
-        JSON.stringify({ error: "billing_provider_billit" }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY missing");
 
@@ -106,6 +98,10 @@ serve(async (req) => {
       );
     }
 
+    if (session.metadata?.billing_remediation === "true" && (!session.livemode || session.status !== "complete")) {
+      return new Response(JSON.stringify({ synced: false }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     // Koppel customer alvast (mocht subscription.created later komen)
     const customerId = typeof session.customer === "string"
       ? session.customer
@@ -148,6 +144,7 @@ serve(async (req) => {
         company_id: companyId,
         lifecycle_state: company?.lifecycle_state ?? null,
         subscription_status: company?.subscription_status ?? null,
+        billing_remediation: session.metadata?.billing_remediation === "true",
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );

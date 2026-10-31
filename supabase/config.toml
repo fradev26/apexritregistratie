@@ -42,6 +42,10 @@ project_id = "sbehsnndszeamowstrya"
 
   [functions.notify-company-event]
     verify_jwt = false
+  [functions.create-trial-checkout]
+    verify_jwt = false
+  [functions.verify-checkout-session]
+    verify_jwt = false
 
   [functions.sales-assistant]
     verify_jwt = false

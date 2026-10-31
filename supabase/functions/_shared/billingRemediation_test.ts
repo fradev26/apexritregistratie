@@ -1,0 +1,10 @@
+import { assertEquals } from 'https://deno.land/std@0.190.0/testing/asserts.ts';
+import { checkoutOptions, liveCustomerId, verifiedRemediation } from './billingRemediation.ts';
+Deno.test('remediation has no trial', () => assertEquals(checkoutOptions(true), {}));
+Deno.test('regular signup retains seven day trial', () => assertEquals(checkoutOptions(false).trial_period_days, 7));
+Deno.test('test customer is never reused', () => assertEquals(liveCustomerId('cus_test_daybreak'), null));
+Deno.test('live customer is retained', () => assertEquals(liveCustomerId('cus_live123'), 'cus_live123'));
+Deno.test('remediation source switches only after valid live subscription', () => assertEquals(verifiedRemediation({ id: 'sub_live', livemode: true, status: 'active', metadata: { billing_remediation: 'true' } }), true));
+Deno.test('incomplete subscription never unlocks', () => assertEquals(verifiedRemediation({ id: 'sub_live', livemode: true, status: 'incomplete', metadata: { billing_remediation: 'true' } }), false));
+Deno.test('test subscription never unlocks', () => assertEquals(verifiedRemediation({ id: 'sub_test_123', livemode: false, status: 'active', metadata: { billing_remediation: 'true' } }), false));
+Deno.test('regular reconciliation does not switch manual source', () => assertEquals(verifiedRemediation({ id: 'sub_live', livemode: true, status: 'active', metadata: {} }), false));

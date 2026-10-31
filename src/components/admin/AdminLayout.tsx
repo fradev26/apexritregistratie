@@ -24,6 +24,7 @@ import { InvoicesTab } from './tabs/InvoicesTab';
 import { VoiceOfCustomerTab } from './tabs/VoiceOfCustomerTab';
 import { ProactiveHelpTab } from './tabs/ProactiveHelpTab';
 import { StripeMonitoringTab } from './tabs/StripeMonitoringTab';
+import { BillingSetupTab } from './tabs/BillingSetupTab';
 import { BillingProviderTab } from './tabs/BillingProviderTab';
 import apexLogo from '@/assets/apex-logo.png';
 
@@ -35,7 +36,8 @@ function FinancialTab() {
   const [tab, setTab] = useState('stripe');
   return (
     <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-      <TabsList>
+      <TabsList className="flex flex-wrap h-auto">
+        <TabsTrigger value="setup">Facturatie in orde brengen</TabsTrigger>
         <TabsTrigger value="stripe" className="flex items-center gap-2">
           <CreditCard className="h-4 w-4" /> Stripe &amp; Peppol
         </TabsTrigger>
@@ -46,6 +48,7 @@ function FinancialTab() {
           <Settings className="h-4 w-4" /> Provider
         </TabsTrigger>
       </TabsList>
+      <TabsContent value="setup"><BillingSetupTab /></TabsContent>
       <TabsContent value="stripe"><StripeMonitoringTab /></TabsContent>
       <TabsContent value="invoices"><InvoicesTab /></TabsContent>
       <TabsContent value="provider"><BillingProviderTab /></TabsContent>

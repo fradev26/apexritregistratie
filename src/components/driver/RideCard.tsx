@@ -13,13 +13,14 @@ interface Props {
   ride: DriverRide;
   variant: "mine" | "pool";
   busy: boolean;
+  startDisabled?: boolean;
   onStart?: (r: DriverRide) => void;
   onComplete?: (r: DriverRide) => void;
   onCancel?: (r: DriverRide) => void;
   onClaim?: (r: DriverRide) => void;
 }
 
-export function RideCard({ ride, variant, busy, onStart, onComplete, onCancel, onClaim }: Props) {
+export function RideCard({ ride, variant, busy, startDisabled = false, onStart, onComplete, onCancel, onClaim }: Props) {
   const { t } = useTranslation();
   const status = ride.ride_status as RideStatus;
 
@@ -80,7 +81,7 @@ export function RideCard({ ride, variant, busy, onStart, onComplete, onCancel, o
           )}
           {variant === "mine" && status === "assigned" && (
             <>
-              <Button size="sm" disabled={busy} onClick={() => onStart?.(ride)} className="flex-1">
+              <Button size="sm" disabled={busy || startDisabled} onClick={() => onStart?.(ride)} className="flex-1">
                 <Play className="h-4 w-4 mr-1" /> {t("driver.actions.start")}
               </Button>
               <Button size="sm" variant="outline" disabled={busy} onClick={() => onCancel?.(ride)}>

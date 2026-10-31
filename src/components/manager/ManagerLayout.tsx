@@ -1,3 +1,7 @@
+import { useBillingGate } from '@/hooks/useBillingGate';
+import { BillingSetupScreen } from './BillingSetupScreen';
+import { useAuthContext } from '@/contexts/AuthContext';
+import { billingDismissalKey } from '@/lib/billingSession';
 import { trackVerifiedTrialCheckout } from '@/lib/analytics/checkoutConversion';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +44,28 @@ const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
 export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: ManagerLayoutProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user, session } = useAuthContext();
+  const billing = useBillingGate(companyId);
+  const [billingDismissed, setBillingDismissed] = useState(false);
+  const dismissalKey = user && session ? billingDismissalKey(companyId, user.id, session.access_token) : null;
+  useEffect(() => {
+    try { setBillingDismissed(!!dismissalKey && sessionStorage.getItem(dismissalKey) === '1'); }
+    catch { setBillingDismissed(false); }
+  }, [dismissalKey]);
+  useEffect(() => {
+    if (searchParams.get('billing_setup') !== 'success') return;
+    const sessionId = searchParams.get('session_id');
+    if (!sessionId) return;
+    let cancelled = false;
+    void (async () => {
+      const { data, error } = await supabase.functions.invoke('verify-checkout-session', { body: { session_id: sessionId } });
+      if (cancelled) return;
+      await billing.refresh();
+      if (error || !data?.synced || !['active','trialing','past_due'].includes(data.subscription_status)) toast.info(t('billingGate.pending'));
+      const next = new URLSearchParams(searchParams); next.delete('billing_setup'); next.delete('session_id'); setSearchParams(next, { replace: true });
+    })();
+    return () => { cancelled = true; };
+  }, [searchParams, billing.refresh, setSearchParams, t]);
   const isDevMode = companyId === 'DEV_MODE';
   const [activeTab, setActiveTab] = useState('company');
   const [hasSelectedPlan, setHasSelectedPlan] = useState(isDevMode ? false : false);
@@ -339,6 +365,16 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     return step?.isComplete ?? false;
   };
 
+  if (!isDevMode && !isAdminPreview && (!billing.gate || billing.error)) {
+    return <div className="min-h-screen flex flex-col items-center justify-center gap-4"><LoadingSpinner text={t('common.loading')} /><Button onClick={billing.refresh}>{t('common.retry')}</Button><Button variant="ghost" onClick={onLogout}>{t('common.logout')}</Button></div>;
+  }
+  if (!isAdminPreview && billing.gate && (billing.gate.state === 'blocked' || (billing.gate.state === 'grace' && !billingDismissed))) {
+    return <BillingSetupScreen companyId={companyId} gate={billing.gate} onLater={() => {
+      setBillingDismissed(true);
+      try { if (dismissalKey) sessionStorage.setItem(dismissalKey, '1'); } catch { /* in-memory dismissal remains */ }
+    }} onLogout={onLogout} />;
+  }
+
   // Show loading state while checking onboarding status
   if (isCheckingOnboarding) {
     return (
@@ -351,8 +387,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   // Routing: onboarding wizard → API gate → dashboard
   // Internal companies skip the API gate entirely.
   const isApiComplete = apiComplete;
-  if (onboardingCompletedAt && !isDevMode) {
-    if (!isApiComplete && !isInternal) {
+  if ((onboardingCompletedAt || billing.gate?.state === 'grace') && !isDevMode) {
+    if (!isApiComplete && !isInternal && billing.gate?.state !== 'grace') {
       return (
         <div className="animate-fade-in">
           <ApiGateScreen

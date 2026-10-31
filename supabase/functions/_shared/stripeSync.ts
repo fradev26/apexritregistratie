@@ -4,6 +4,7 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { PRODUCT_TO_TIER } from "./pricing.ts";
 import { periodEnd } from './stripeReconciliation.ts';
+import { verifiedRemediation } from './billingRemediation.ts';
 
 export function getAdmin(): SupabaseClient {
   return createClient(
@@ -70,6 +71,11 @@ export async function syncSubscription(
     _patch: patch,
   });
   if (error) throw new Error(`Subscription sync failed: ${error.code}`);
+
+  if (verifiedRemediation(sub)) {
+    const { error: confirmError } = await admin.rpc("confirm_billing_remediation", { _company_id: companyId, _subscription_id: sub.id });
+    if (confirmError) throw new Error(`Remediation sync failed: ${confirmError.code}`);
+  }
 
   if (sub.trial_end) {
     const { error: trialError } = await admin

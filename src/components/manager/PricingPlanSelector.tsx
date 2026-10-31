@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 interface PricingPlanSelectorProps {
   companyId: string;
   onPlanSelected: () => void;
+  billingRemediation?: boolean;
 }
 
 interface PricingPlan {
@@ -34,7 +35,7 @@ const MOCK_PRICING_PLANS: PricingPlan[] = TIER_LIST.map((t, idx) => ({
 
 const BTW_RATE = 0.21;
 
-export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSelectorProps) {
+export function PricingPlanSelector({ companyId, onPlanSelected, billingRemediation = false }: PricingPlanSelectorProps) {
   const { t } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
@@ -60,6 +61,17 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
       toast.error(t('manager.pricing.loadError'));
     } else {
       setPlans(data || []);
+      if (billingRemediation) {
+        const [{ data: company }, { count }] = await Promise.all([
+          supabase.from('companies').select('selected_plan_id, manual_plan_id, billing_plan_name').eq('id', companyId).maybeSingle(),
+          supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('status', 'active'),
+        ]);
+        const quantity = Math.max(1, count ?? 0);
+        const current = (data || []).find(p => p.id === company?.selected_plan_id || p.id === company?.manual_plan_id || p.name === company?.billing_plan_name);
+        const fallback = (data || []).find(p => quantity >= p.min_vehicles && (p.max_vehicles == null || quantity <= p.max_vehicles));
+        setSelectedPlanId(current?.id ?? fallback?.id ?? data?.[0]?.id ?? null);
+        setVehicleCount(quantity);
+      }
     }
     setIsLoading(false);
   };
@@ -81,8 +93,14 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
     }
 
     setIsProcessing(true);
-    
     try {
+      if (billingRemediation) {
+        const tier = selectedPlan.name.toLowerCase().replace(/^apex\s+/, '');
+        const { data, error } = await supabase.functions.invoke('create-trial-checkout', { body: { company_id: companyId, tier, vehicle_count: vehicleCount, billing_cycle: 'monthly', without_trial: true } });
+        if (error || !data?.url) { toast.error(t('billingGate.checkoutError')); return; }
+        window.location.assign(data.url);
+        return;
+      }
       // Save plan selection to database (no Stripe checkout yet)
       // Beschermd veld: enkel via de servercontrole (select_plan)
       const { error } = await (supabase.rpc as any)('select_plan', {
@@ -124,7 +142,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
           <CardTitle>{t('manager.pricing.title')}</CardTitle>
         </div>
         <CardDescription>
-          {t('manager.pricing.description')}
+          {t(billingRemediation ? 'billingGate.noTrial' : 'manager.pricing.description')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -139,15 +157,16 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
               : t('manager.pricing.vehiclesPlus', { min: plan.min_vehicles });
 
             return (
-              <button
+              <Button
                 type="button"
                 key={plan.id}
                 onClick={() => {
                   setSelectedPlanId(plan.id);
                   setVehicleCount(plan.min_vehicles);
                 }}
+                variant="outline"
                 className={cn(
-                  "relative rounded-lg border-2 p-4 transition-all text-left cursor-pointer hover:border-primary/60",
+                  "relative h-auto block rounded-lg border-2 p-4 transition-all text-left cursor-pointer hover:border-primary/60",
                   isSelected
                     ? "border-primary bg-primary/10 shadow-lg"
                     : "border-border bg-card opacity-70 hover:opacity-100"
@@ -156,7 +175,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
                 {isSelected && (
                   <Badge className="absolute -top-2 -right-2 bg-primary">
                     <Check className="h-3 w-3 mr-1" />
-                    {t('manager.pricing.active')}
+                    {t(billingRemediation ? 'common.selected' : 'manager.pricing.active', '✓')}
                   </Badge>
                 )}
                 <h4 className="font-semibold text-sm">{plan.name}</h4>
@@ -165,11 +184,13 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
                   €{plan.price_per_vehicle.toFixed(2)}
                   <span className="text-xs font-normal text-muted-foreground">/{t('manager.pricing.perVehicle')}</span>
                 </p>
-              </button>
+              </Button>
             );
           })}
         </div>
 
+
+        {billingRemediation && <Input type="number" min={1} max={999} value={vehicleCount} aria-label={t('billingGate.vehicleCount')} onChange={event => setVehicleCount(Math.max(1, Math.min(999, Number(event.target.value) || 1)))} />}
 
         {/* Cost Calculation */}
         {selectedPlan && (
@@ -197,7 +218,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
         <div className="flex items-start gap-2 text-sm text-muted-foreground bg-muted/30 rounded-lg p-3">
           <Users className="h-4 w-4 mt-0.5 shrink-0" />
           <p>
-            <strong>{t('manager.pricing.tipLabel')}</strong> {t('manager.pricing.tipText')}
+            {billingRemediation ? t('billingGate.noTrial') : <><strong>{t('manager.pricing.tipLabel')}</strong> {t('manager.pricing.tipText')}</>}
           </p>
         </div>
 
@@ -216,7 +237,7 @@ export function PricingPlanSelector({ companyId, onPlanSelected }: PricingPlanSe
           ) : (
             <>
               <Check className="h-4 w-4 mr-2" />
-              {t('manager.pricing.selectPlan')}
+              {t(billingRemediation ? 'billingGate.checkout' : 'manager.pricing.selectPlan')}
             </>
           )}
         </Button>

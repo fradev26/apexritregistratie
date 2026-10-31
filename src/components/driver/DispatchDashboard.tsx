@@ -36,6 +36,7 @@ import { InstallAppBanner } from "@/components/InstallAppBanner";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { MissingExploitatieBanner } from "@/components/shared/MissingExploitatieBanner";
+import { useBillingGate } from "@/hooks/useBillingGate";
 import { useCanStartRides } from "@/hooks/useCanStartRides";
 import { toast } from "sonner";
 import {
@@ -58,6 +59,8 @@ interface Props {
 export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   const { t } = useTranslation();
   const isNetworkOnline = useOnlineStatus();
+  const billing = useBillingGate(config.companyId);
+  const billingBlocked = !billing.gate || billing.error || billing.gate.state === "blocked";
   const { getCurrentPosition, error: geoError } = useGeolocation();
   const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
 
@@ -75,6 +78,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
     config,
     isOnline: isNetworkOnline,
     position: position ?? undefined,
+    billingBlocked,
   });
 
   const [completingRide, setCompletingRide] = useState<DriverRide | null>(null);
@@ -122,10 +126,10 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
     });
   }, [activeRide, t]);
 
-  if (!config.hasApiConnection) {
+  if (!config.hasApiConnection && !myRides.some(r => r.ride_status === "started" || r.ride_status === "arrived")) {
     return <NoApiConnectionScreen onLogout={onLogout} onRetry={onRetry} companyName={config.bedrijfsnaam} />;
   }
-  if (!config.hasVehicleAssignment) {
+  if (!config.hasVehicleAssignment && !myRides.some(r => r.ride_status === "started" || r.ride_status === "arrived")) {
     return <NoVehicleScreen onLogout={onLogout} />;
   }
 
@@ -157,6 +161,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
       <div className="px-4 pt-2 space-y-2">
         <MissingArrivals driverId={config.driverId} companyId={config.companyId} onUpdated={refetch} />
         <OfflineFailuresBanner />
+        {billing.gate?.state === "blocked" && <p role="alert" className="border border-destructive rounded-md p-3 text-destructive">{t("billingGate.driverBlocked")}</p>}
         <InstallAppBanner />
         {!gateLoading && !canStartRides && (
           <MissingExploitatieBanner variant="driver" />
@@ -268,6 +273,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
                   ride={ride}
                   variant="mine"
                   busy={actions.busyRideId === ride.id}
+                  startDisabled={billingBlocked}
                   onStart={(r) => actions.start(r)}
                   onComplete={(r) => setCompletingRide(r)}
                   onCancel={(r) => setCancellingRide(r)}
@@ -326,6 +332,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
             className="h-12 flex-1 gap-2 text-base"
             onClick={() => setNewRideOpen(true)}
             aria-label={t("driver.newRide.title")}
+            disabled={billingBlocked}
           >
             <Plus className="h-5 w-5" aria-hidden />
             {t("driver.bottomBar.newRide")}
