@@ -8,25 +8,33 @@ DECLARE test_id uuid := '00000000-0000-4000-8000-000000000001'; gate jsonb;
 BEGIN
   BEGIN
     PERFORM public.admin_set_billing_gate(test_id,false,now()+interval '30 days');
-    RAISE EXCEPTION 'deadline without reminder was accepted';
+    RAISE EXCEPTION 'deadline without start was accepted';
   EXCEPTION WHEN invalid_parameter_value THEN
-    IF SQLERRM <> 'BILLING_NOTICE_REQUIRED' THEN RAISE; END IF;
+    IF SQLERRM <> 'BILLING_GRACE_START_REQUIRED' THEN RAISE; END IF;
   END;
   PERFORM public.admin_set_billing_gate(test_id,true,NULL);
-  IF NOT (SELECT billing_exempt FROM companies WHERE id=test_id) THEN RAISE EXCEPTION 'exemption must remain editable without notice'; END IF;
-  UPDATE companies SET billing_notice_sent_at=now() WHERE id=test_id;
+  IF NOT (SELECT billing_exempt FROM companies WHERE id=test_id) THEN RAISE EXCEPTION 'exemption must remain editable without start'; END IF;
+  UPDATE companies SET billing_grace_started_at=now() WHERE id=test_id;
   BEGIN
     PERFORM public.admin_set_billing_gate(test_id,false,now()+interval '14 days'-interval '1 second');
     RAISE EXCEPTION 'deadline under fourteen days was accepted';
   EXCEPTION WHEN invalid_parameter_value THEN
     IF SQLERRM <> 'BILLING_DEADLINE_TOO_EARLY' THEN RAISE; END IF;
   END;
-  gate := public.admin_set_billing_gate(test_id,false,now()+interval '14 days');
-  IF (gate->>'deadline')::timestamptz IS DISTINCT FROM now()+interval '14 days' THEN RAISE EXCEPTION 'exact fourteen-day minimum must be accepted'; END IF;
+  gate := public.admin_set_billing_gate(test_id,false,now()+interval '14 days'+interval '1 second');
+  IF (gate->>'deadline')::timestamptz IS DISTINCT FROM now()+interval '14 days'+interval '1 second' THEN RAISE EXCEPTION 'extension after fourteen days must be accepted'; END IF;
   PERFORM public.admin_set_billing_gate(test_id,false,now()+interval '30 days');
-  gate := public.admin_set_billing_gate(test_id,false,now()+interval '20 days');
-  IF (gate->>'deadline')::timestamptz IS DISTINCT FROM now()+interval '20 days' THEN RAISE EXCEPTION 'admin can shorten an extension above minimum'; END IF;
-  gate := public.admin_set_billing_gate(test_id,false,NULL);
-  IF (gate->>'deadline')::timestamptz IS DISTINCT FROM now()+interval '14 days' THEN RAISE EXCEPTION 'clearing override restores fourteen-day minimum'; END IF;
+  BEGIN
+    PERFORM public.admin_set_billing_gate(test_id,false,now()+interval '20 days');
+    RAISE EXCEPTION 'shortening existing extension was accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN
+    IF SQLERRM <> 'BILLING_DEADLINE_TOO_EARLY' THEN RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.admin_set_billing_gate(test_id,false,NULL);
+    RAISE EXCEPTION 'clearing extension was accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN
+    IF SQLERRM <> 'BILLING_DEADLINE_TOO_EARLY' THEN RAISE; END IF;
+  END;
 END $$;
 ROLLBACK;
