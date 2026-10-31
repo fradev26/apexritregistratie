@@ -1,6 +1,7 @@
 # Architecture rules
 
 - `billing_gate_status` alone decides billing grace/blocking; ride INSERT/start enforce it, never completion or outbox, and only verified remediation Stripe metadata can switch a manual source to Stripe.
+- Admin deadline RPCs validate notice prerequisites server-side; reminder mail uses a tested deadline helper matching the gate minimum so written and enforced deadlines cannot disagree.
 
 - Daily Stripe reconciliation uses GET/list only, preserves manual source selection, shares webhook mapping, and records every run; duplicate subscriptions are reported, never cancelled.
 

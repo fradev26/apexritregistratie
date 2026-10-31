@@ -5,6 +5,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isDemoCompany } from "../_shared/demo.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUser, getRoles } from "../_shared/auth.ts";
+import { noticeDeadline } from './deadline.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,7 +44,7 @@ serve(async (req) => {
     const recipient = billing?.billing_email || c.contact_email;
     if (!recipient) return json(422, { error: 'no_recipient' });
     const sentAt = c.billing_notice_sent_at ?? new Date().toISOString();
-    const deadline = c.billing_block_after ?? new Date(new Date(sentAt).getTime() + 14 * 86400000).toISOString();
+    const deadline = noticeDeadline(sentAt, c.billing_block_after);
     const lang = c.language === 'en' || c.language === 'fr' ? c.language : 'nl';
     const { data: sent, error: sendError } = await admin.functions.invoke('send-transactional-email', {
       body: { templateName: event, recipientEmail: recipient, idempotencyKey: `billing-setup-${companyId}-${sentAt}-${deadline}`, templateData: { companyName: c.name, language: lang, deadline: new Date(deadline).toLocaleString(`${lang}-BE`, { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' }), managerUrl: 'https://apextracker.be/manager' } },
