@@ -14,7 +14,7 @@ const corsHeaders = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-const EVENTS = new Set(["api-broken-alert", "activation-receipt"]);
+const EVENTS = new Set(["api-broken-alert", "activation-receipt", "billing-setup-required"]);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -33,6 +33,26 @@ serve(async (req) => {
     (r) => r.role === "platform_admin" || (r.role === "company_manager" && r.company_id === companyId),
   );
   if (!allowed) return json(403, { error: "Forbidden" });
+  if (event === 'billing-setup-required') {
+    if (!roles.some(r => r.role === 'platform_admin')) return json(403, { error: 'Forbidden' });
+    const { data: gate, error: gateError } = await admin.rpc('billing_gate_status', { _company_id: companyId });
+    if (gateError || !gate || gate.state === 'ok') return json(409, { error: 'billing_setup_not_required' });
+    const { data: c, error: companyError } = await admin.from('companies').select('*').eq('id', companyId).maybeSingle();
+    if (companyError || !c || c.is_demo || c.is_internal) return json(409, { error: 'invalid_company' });
+    const { data: billing } = await admin.from('v_company_billing').select('billing_email').eq('company_id', companyId).maybeSingle();
+    const recipient = billing?.billing_email || c.contact_email;
+    if (!recipient) return json(422, { error: 'no_recipient' });
+    const sentAt = c.billing_notice_sent_at ?? new Date().toISOString();
+    const deadline = c.billing_block_after ?? new Date(new Date(sentAt).getTime() + 14 * 86400000).toISOString();
+    const lang = c.language === 'en' || c.language === 'fr' ? c.language : 'nl';
+    const { data: sent, error: sendError } = await admin.functions.invoke('send-transactional-email', {
+      body: { templateName: event, recipientEmail: recipient, idempotencyKey: `billing-setup-${companyId}-${sentAt}-${deadline}`, templateData: { companyName: c.name, language: lang, deadline: new Date(deadline).toLocaleString(`${lang}-BE`, { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' }), managerUrl: 'https://apextracker.be/manager' } },
+    });
+    if (sendError || !sent?.success) return json(500, { error: 'notice_not_sent' });
+    const { error: noticeError } = await admin.from('companies').update({ billing_notice_sent_at: sentAt }).eq('id', companyId).is('billing_notice_sent_at', null);
+    if (noticeError) return json(500, { error: 'notice_record_failed' });
+    return json(200, { success: true, queued: true, deadline });
+  }
   if (await isDemoCompany(admin, companyId)) return json(200, { success: false, reason: "demo_company" });
 
   const { data: company } = await admin
