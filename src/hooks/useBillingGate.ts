@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { onAppReturn } from '@/lib/native';
 
-export interface BillingGate { state: 'ok' | 'grace' | 'blocked'; deadline: string | null; notice_sent_at: string | null; exempt: boolean }
+export interface BillingGate { state: 'ok' | 'grace' | 'blocked'; deadline: string | null; grace_started_at: string | null; notice_sent_at: string | null; exempt: boolean }
 export function useBillingGate(companyId: string) {
   const [gate, setGate] = useState<BillingGate | null>(null);
   const [error, setError] = useState(false);
   const refresh = useCallback(async () => {
-    if (companyId === 'DEV_MODE' || companyId === 'admin-preview-company') { setGate({ state: 'ok', deadline: null, notice_sent_at: null, exempt: false }); return; }
+    if (companyId === 'DEV_MODE' || companyId === 'admin-preview-company') { setGate({ state: 'ok', deadline: null, grace_started_at: null, notice_sent_at: null, exempt: false }); return; }
     const { data, error } = await supabase.rpc('billing_gate_status', { _company_id: companyId });
     setError(!!error);
     if (!error && data) setGate(data as unknown as BillingGate);

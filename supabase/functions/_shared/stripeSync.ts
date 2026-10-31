@@ -88,6 +88,8 @@ export async function syncSubscription(
     if (trialError) throw new Error(`Trial sync failed: ${trialError.code}`);
   }
 
+  const { error: graceError } = await admin.rpc('refresh_billing_grace', { _company_id: companyId });
+  if (graceError) throw new Error(`Billing grace sync failed: ${graceError.code}`);
   return { companyId };
 }
 
