@@ -1,6 +1,6 @@
 # Architecture rules
 
-- Driver arrival requests are protected database fields; only driver_submit_arrival accepts assigned-driver input and atomically completes/corrects or stores an expired correction, while onAppReturn drives non-blocking prompts.
+- Driver arrival requests are protected database fields; get_my_pending_arrivals owns eligible driver selection and deadlines, driver_submit_arrival enforces expiry before any write, and onAppReturn plus deadline timers drive non-blocking prompts.
 
 - Document generation receives normalized company/ride DTOs; database lookups and one-time geocoding stay in `documentData.ts` so PDF layout remains deterministic and testable.- Mail-sending edge functions accept only service-role calls; the app triggers mails via `notify-company-event`, which loads recipient and content from the database, so no endpoint can act as an open mail relay.
 - Managers write `companies` only through column-granted fields; subscription, billing, status and admin fields change only via SECURITY DEFINER RPCs or service role, enforced by `guard_company_protected_fields`.

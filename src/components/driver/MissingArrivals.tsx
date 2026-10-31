@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { onAppReturn } from '@/lib/native';
-import { validateArrival, type ArrivalResult } from '@/lib/driverArrival';
+import { formatArrivalDeadline, validateArrival, type ArrivalResult } from '@/lib/driverArrival';
 import type { Place } from '@/lib/mapsClient';
 import { AddressAutocomplete } from '@/components/ui/address-autocomplete';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ interface MissingRide {
   start_time: string | null;
   pickup_address: string | null;
   price_eur: number | null;
+  deadline: string;
 }
 
 function ArrivalForm({ ride, onSubmitted }: { ride: MissingRide; onSubmitted: () => void }) {
@@ -50,6 +51,11 @@ function ArrivalForm({ ride, onSubmitted }: { ride: MissingRide; onSubmitted: ()
         ...(suppliedPrice === undefined ? {} : { _prijs_eur: suppliedPrice }),
       });
       if (error) {
+        if (error.message.includes('DEADLINE_PASSED')) {
+          toast.error(t('driver.missingArrival.errors.DEADLINE_PASSED'));
+          onSubmitted();
+          return;
+        }
         const code = ['INVALID_TIME', 'INVALID_DISTANCE', 'INVALID_LOCATION', 'FORBIDDEN', 'INVALID_STATE', 'MESSAGE_BUSY', 'ARRIVAL_MESSAGE_NOT_FOUND'].find(c => error.message.includes(c));
         setErrorMessage(t(`driver.missingArrival.errors.${code ?? 'GENERAL'}`));
         return;
@@ -70,6 +76,7 @@ function ArrivalForm({ ride, onSubmitted }: { ride: MissingRide; onSubmitted: ()
   return <section className="space-y-3 border-b border-border pb-6 last:border-b-0">
     <h3 className="font-semibold">{ride.start_time ? new Date(ride.start_time).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '–'}</h3>
     <p className="text-sm text-muted-foreground break-words">{ride.pickup_address ?? '–'} · {ride.price_eur == null ? '–' : new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' }).format(ride.price_eur)}</p>
+    <p className="text-sm font-medium">{t('driver.missingArrival.deadline', { deadline: formatArrivalDeadline(ride.deadline, i18n.language) })}</p>
     <div className="space-y-2">
       <Label htmlFor={`arrival-${ride.id}`}>{t('driver.missingArrival.time')}</Label>
       <Input id={`arrival-${ride.id}`} type="datetime-local" value={arrival} onChange={e => setArrival(e.target.value)} disabled={busy} />
@@ -98,11 +105,7 @@ export function MissingArrivals({ driverId, companyId, onUpdated }: { driverId: 
   const generation = useRef(0);
   const load = useCallback(async (show: boolean) => {
     const request = ++generation.current;
-    const { data, error } = await supabase.from('rides')
-      .select('id, start_time, pickup_address, price_eur')
-      .eq('driver_id', driverId).eq('company_id', companyId)
-      .not('driver_input_requested_at', 'is', null).is('driver_input_received_at', null)
-      .order('start_time', { ascending: true });
+    const { data, error } = await supabase.rpc('get_my_pending_arrivals');
     if (request !== generation.current) return;
     if (error) { toast.error(t('driver.missingArrival.errors.LOAD')); return; }
     setRides(data ?? []);
@@ -114,6 +117,13 @@ export function MissingArrivals({ driverId, companyId, onUpdated }: { driverId: 
     const remove = onAppReturn(() => { void load(true); });
     return () => { generation.current++; remove(); };
   }, [load]);
+  useEffect(() => {
+    if (!rides.length) return;
+    const nearest = Math.min(...rides.map(ride => Date.parse(ride.deadline)));
+    // Also update the banner after Later; expiry never clears stored request markers.
+    const timer = window.setTimeout(() => { void load(false); }, Math.max(0, nearest - Date.now()) + 50);
+    return () => window.clearTimeout(timer);
+  }, [rides, load]);
   if (!rides.length) return null;
   return <>
     <div role="status" className="flex flex-wrap items-center justify-between gap-2 border border-border bg-muted p-3 text-sm">
