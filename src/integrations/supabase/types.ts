@@ -4120,6 +4120,16 @@ export type Database = {
         Returns: Json
       }
       get_lifecycle_state: { Args: { p_company_id: string }; Returns: Json }
+      get_my_pending_arrivals: {
+        Args: never
+        Returns: {
+          deadline: string
+          id: string
+          pickup_address: string
+          price_eur: number
+          start_time: string
+        }[]
+      }
       get_onboarding_status: { Args: { p_company_id: string }; Returns: Json }
       get_public_booking_config: { Args: { _slug: string }; Returns: Json }
       get_rides_stats: { Args: { p_company_id: string }; Returns: Json }

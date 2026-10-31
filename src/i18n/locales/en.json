@@ -854,6 +854,7 @@
   "driver": {
     "title": "Driver App",
     "missingArrival": {
+      "deadline": "Can still be completed until {{deadline}}", "expired": "Deadline passed",
       "title": "Trips without arrival",
       "explanation": "These trips were automatically closed without a correct arrival. Enter the actual arrival time, location and kilometres so we can correct the Chiron registration.",
       "time": "Arrival date and time", "address": "Arrival address", "km": "Kilometres travelled",
@@ -861,6 +862,7 @@
       "received": "Driver has submitted details", "awaiting": "Awaiting driver details",
       "results": { "completed": "Trip completed; arrival queued for Chiron.", "corrected": "Arrival corrected and queued for Chiron again.", "stored_for_manager": "Details saved for your manager; this arrival is too old to resend to Chiron." },
       "errors": {
+        "DEADLINE_PASSED": "The deadline to correct this trip has passed.",
         "INVALID_TIME": "Choose an arrival after departure and not in the future.", "INVALID_DISTANCE": "Enter a distance of at least 0 km.", "INVALID_LOCATION": "Select a valid arrival address.",
         "PRICE_MISSING": "The trip price is missing. Enter it to continue.", "FORBIDDEN": "You can only complete your own trips.", "INVALID_STATE": "This trip has already been processed. Reopen the app to refresh.",
         "MESSAGE_BUSY": "The message is being processed. Please try again shortly.", "ARRIVAL_MESSAGE_NOT_FOUND": "The arrival message is missing. Contact your manager.",

@@ -5,6 +5,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.2'
 import { requireCronSecret } from '../_shared/auth.ts'
 import { planChironNotifications, type NotifyCandidate } from '../_shared/chiron-notify.ts'
+import { notificationWithinDeadline } from '../_shared/arrival-deadline.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -149,6 +150,8 @@ async function sendChironNotifications(supabase: any) {
   for (const mail of plan.mails) {
     try {
       for (const r of mail.recipients) {
+        const items = mail.items.filter(i => notificationWithinDeadline(i.kind, i.deadline));
+        if (!items.length) continue;
         const { error: e } = await supabase.functions.invoke('send-transactional-email', {
           body: {
             templateName: 'chiron-outbox-alert',
@@ -156,8 +159,9 @@ async function sendChironNotifications(supabase: any) {
             idempotencyKey: r.idempotencyKey,
             templateData: {
               companyName: mail.companyName,
+              companyId: mail.companyId,
               isAdminCopy: r.isAdmin,
-              items: mail.items.map((i) => ({ ...i, deadline: fmtDeadline(i.deadline) })),
+              items: items.map((i) => ({ ...i, deadlineIso: i.deadline, deadline: fmtDeadline(i.deadline) })),
             },
           },
         })

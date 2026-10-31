@@ -20,6 +20,7 @@ import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
 import { downloadVervoersbewijs, downloadRittenstaat, getDienstnummer, getMissingDocumentFields, type CompanyDocumentInfo, type RideForDocument } from '@/lib/rideDocuments';
 import { enrichLiveRideAddresses, loadCompanyDocumentInfo } from '@/lib/documentData';
 import { ChironOutboxAttention } from '@/components/shared/ChironOutboxAttention';
+import { arrivalDeadlinePassed } from '@/lib/driverArrival';
 
 interface RidesTabProps {
   companyId: string;
@@ -615,7 +616,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
                       </TableCell>
                       <TableCell>
                         {getChironStatusBadge(ride.chiron_status, ride.is_error, ride)}
-                        {ride.driver_input_requested_at && <Badge variant="secondary" className="mt-1 whitespace-normal">{t(ride.driver_input_received_at ? 'driver.missingArrival.received' : 'driver.missingArrival.awaiting')}</Badge>}
+                        {ride.driver_input_requested_at && <Badge variant="secondary" className="mt-1 whitespace-normal">{t(ride.driver_input_received_at ? 'driver.missingArrival.received' : arrivalDeadlinePassed(ride.start_time) ? 'driver.missingArrival.expired' : 'driver.missingArrival.awaiting')}</Badge>}
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-1">

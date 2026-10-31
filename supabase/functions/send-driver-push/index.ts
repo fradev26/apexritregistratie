@@ -9,6 +9,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { isServiceRole } from '../_shared/auth.ts';
+import { hasArrivalTimeLeft } from '../_shared/arrival-deadline.ts';
 import { buildMessage, buildOpenRideMessage, classify, type PushKind, envOrder, normalizeLocale, type ApnsEnv } from './message.ts';
 
 const json = (body: unknown, status = 200) =>
@@ -62,25 +63,28 @@ Deno.serve(async (req) => {
   const finish = (status: 'sent' | 'skipped' | 'failed', detail: string) =>
     admin.from('driver_push_queue').update({ status, detail, processed_at: new Date().toISOString() }).eq('id', job.id);
 
-  const keyId = Deno.env.get('APNS_KEY_ID');
-  const teamId = Deno.env.get('APNS_TEAM_ID');
-  const pem = Deno.env.get('APNS_PRIVATE_KEY');
-  const bundleId = Deno.env.get('APNS_BUNDLE_ID') ?? 'be.apextracker.driver';
-  if (!keyId || !teamId || !pem) {
-    console.warn('[send-driver-push] APNS secrets missing; push skipped');
-    await finish('skipped', 'apns_not_configured');
-    return json({ success: true, skipped: 'apns_not_configured' });
-  }
-
   // Ride must still be assigned to this driver
   const { data: ride } = await admin.from('rides')
-    .select('id, driver_id, ride_status, pickup_time, pickup_address')
+    .select('id, driver_id, ride_status, pickup_time, pickup_address, start_time')
     .eq('id', job.ride_id).maybeSingle();
   const kind: PushKind = job.kind === 'ride_open' ? 'ride_open' : 'ride_assigned';
   const expectedStatus = kind === 'ride_open' ? ['started', 'arrived'] : ['assigned'];
   if (!ride || ride.driver_id !== job.driver_id || !expectedStatus.includes(ride.ride_status)) {
     await finish('skipped', 'ride_changed');
     return json({ success: true, skipped: 'ride_changed' });
+  }
+  if (kind === 'ride_open' && !hasArrivalTimeLeft(ride.start_time)) {
+    await finish('skipped', 'expired');
+    return json({ success: true, skipped: 'expired' });
+  }
+
+  const keyId = Deno.env.get('APNS_KEY_ID');
+  const teamId = Deno.env.get('APNS_TEAM_ID');
+  const pem = Deno.env.get('APNS_PRIVATE_KEY');
+  const bundleId = Deno.env.get('APNS_BUNDLE_ID') ?? 'be.apextracker.driver';
+  if (!keyId || !teamId || !pem) {
+    await finish('skipped', 'apns_not_configured');
+    return json({ success: true, skipped: 'apns_not_configured' });
   }
 
   const { data: tokens } = await admin.from('driver_push_tokens')
@@ -113,6 +117,10 @@ Deno.serve(async (req) => {
     for (const env of envOrder(tk.environment ?? defaultEnv) as ApnsEnv[]) {
       const host = env === 'sandbox' ? 'api.sandbox.push.apple.com' : 'api.push.apple.com';
       try {
+        if (kind === 'ride_open' && !hasArrivalTimeLeft(ride.start_time)) {
+          await finish('skipped', 'expired');
+          return json({ success: true, skipped: 'expired' });
+        }
         const res = await fetch(`https://${host}/3/device/${tk.token}`, {
           method: 'POST',
           headers: {

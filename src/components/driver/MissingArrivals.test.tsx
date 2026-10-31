@@ -19,12 +19,12 @@ vi.mock('react-i18next', () => {
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/ui/address-autocomplete', () => ({ AddressAutocomplete: ({ onChange }: { onChange: (p: unknown) => void }) =>
   <button onClick={() => onChange({ address: 'Gent', lat: 51.05, lng: 3.72 })}>Select address</button> }));
-const ride = { id: 'ride-1', start_time: '2026-10-01T10:00:00Z', pickup_address: 'Gent', price_eur: 20 };
+const ride = { id: 'ride-1', start_time: '2026-10-01T10:00:00Z', pickup_address: 'Gent', price_eur: 20, deadline: new Date(Date.now() + 60_000).toISOString() };
 
 beforeEach(() => {
   cleanup(); vi.clearAllMocks();
   mocks.load.mockResolvedValue({ data: [ride], error: null });
-  mocks.rpc.mockResolvedValue({ data: { result: 'stored_for_manager' }, error: null });
+  mocks.rpc.mockImplementation((name: string) => name === 'get_my_pending_arrivals' ? mocks.load() : Promise.resolve({ data: { result: 'corrected' }, error: null }));
 });
 
 describe('missing arrival requests', () => {
@@ -34,7 +34,8 @@ describe('missing arrival requests', () => {
     fireEvent.click(screen.getByRole('button', { name: 'driver.missingArrival.later' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('status')).toBeTruthy();
-    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalledWith('driver_submit_arrival', expect.anything());
+    expect(mocks.rpc).toHaveBeenCalledWith('get_my_pending_arrivals');
     mocks.returnCallback?.();
     await screen.findByRole('dialog');
     expect(mocks.load).toHaveBeenCalledTimes(2);
@@ -55,7 +56,8 @@ describe('missing arrival requests', () => {
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   });
   it('asks a missing price and only passes it when the driver provides it', async () => {
-    mocks.rpc.mockResolvedValueOnce({ data: { error: 'PRICE_MISSING' }, error: null });
+    let submissions = 0;
+    mocks.rpc.mockImplementation((name: string) => name === 'get_my_pending_arrivals' ? mocks.load() : Promise.resolve(submissions++ === 0 ? { data: { error: 'PRICE_MISSING' }, error: null } : { data: { result: 'completed' }, error: null }));
     render(<MissingArrivals driverId="driver-1" companyId="company-1" onUpdated={vi.fn()} />);
     await screen.findByRole('dialog');
     fireEvent.change(screen.getByLabelText('driver.missingArrival.time'), { target: { value: '2026-10-01T12:00' } });
@@ -65,6 +67,28 @@ describe('missing arrival requests', () => {
     await screen.findByLabelText('driver.newRide.ridePrice');
     fireEvent.change(screen.getByLabelText('driver.newRide.ridePrice'), { target: { value: '25' } });
     fireEvent.click(screen.getByRole('button', { name: 'driver.missingArrival.submit' }));
-    await waitFor(() => expect(mocks.rpc).toHaveBeenLastCalledWith('driver_submit_arrival', expect.objectContaining({ _prijs_eur: 25 })));
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledWith('driver_submit_arrival', expect.objectContaining({ _prijs_eur: 25 })));
   });
+  it('refreshes requests after DEADLINE_PASSED without completing a trip', async () => {
+    const onUpdated = vi.fn();
+    mocks.rpc.mockImplementation((name: string) => name === 'get_my_pending_arrivals' ? mocks.load() : Promise.resolve({ data: null, error: { message: 'DEADLINE_PASSED' } }));
+    render(<MissingArrivals driverId="driver-1" companyId="company-1" onUpdated={onUpdated} />);
+    await screen.findByRole('dialog');
+    fireEvent.change(screen.getByLabelText('driver.missingArrival.time'), { target: { value: '2026-10-01T12:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Select address' }));
+    fireEvent.change(screen.getByLabelText('driver.missingArrival.km'), { target: { value: '10' } });
+    mocks.load.mockResolvedValue({ data: [], error: null });
+    fireEvent.click(screen.getByRole('button', { name: 'driver.missingArrival.submit' }));
+    await waitFor(() => expect(mocks.load).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  });
+  it('reloads from the authoritative RPC when a deadline expires with the dialog open', async () => {
+    mocks.load.mockResolvedValueOnce({ data: [{ ...ride, deadline: new Date(Date.now() + 300).toISOString() }], error: null })
+      .mockResolvedValue({ data: [], error: null });
+    render(<MissingArrivals driverId="driver-1" companyId="company-1" onUpdated={vi.fn()} />);
+    await screen.findByRole('dialog');
+    await waitFor(() => expect(mocks.load).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  });
+
 });
