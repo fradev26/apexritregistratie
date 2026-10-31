@@ -17,6 +17,8 @@ const definitions = process.argv[3];
     create table rides(id uuid,company_id uuid,ride_status text,driver_id uuid,vehicle_id uuid,ritnummer text,start_time timestamptz,start_lat float8,start_lng float8,chiron_status text);
     create table chiron_outbox(id uuid,company_id uuid,ride_id uuid,ritnummer text,message_type text,payload jsonb,broncreatiedatum timestamptz);
     create table company_api_credentials(company_id uuid,provider text,is_active boolean,environment text);
+    create table vehicles(id uuid,nummerplaat text);
+    create table assignments(driver_id uuid,vehicle_id uuid,is_active boolean);
   `);
   for (const file of ['gate.sql', 'refresh.sql', 'admin_set.sql', 'ride_gate.sql', 'chiron_gate.sql', 'start.sql', 'confirm.sql']) await db.exec(fs.readFileSync(`${definitions}/${file}`, 'utf8'));
   await db.exec(fs.readFileSync(`${__dirname}/billing_gate.sql`, 'utf8'));
@@ -35,7 +37,7 @@ const definitions = process.argv[3];
   await blocked("select start_ride('00000000-0000-4000-8000-000000000030',now()-interval '1 minute',51,3,true)");
   await db.exec("select _chiron_ride_gate(r,false,false) from rides r; update rides set ride_status='arrived'; update rides set ride_status='completed';");
   console.log('INSERT and online/offline start blocked; completion authorization and arrived/completed updates allowed');
-  await db.exec("update companies set billing_grace_started_at=now(),billing_block_after=null,exploitatievergunning_nummer='TEST-PERMIT'; insert into rides(id,company_id,ride_status,driver_id) values ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000001','assigned','00000000-0000-4000-8000-000000000020'); select start_ride('00000000-0000-4000-8000-000000000031',now(),51,3,false); update rides set ride_status='arrived' where id='00000000-0000-4000-8000-000000000031'; update rides set ride_status='completed' where id='00000000-0000-4000-8000-000000000031';");
+  await db.exec("insert into company_api_credentials values ('00000000-0000-4000-8000-000000000001','chiron',true,'production'); update drivers set bestuurderspasnummer='TESTPASS'; insert into vehicles values ('00000000-0000-4000-8000-000000000040','1TEST123'); insert into assignments values ('00000000-0000-4000-8000-000000000020','00000000-0000-4000-8000-000000000040',true); update companies set billing_grace_started_at=now(),billing_block_after=null,exploitatievergunning_nummer='TEST-PERMIT'; insert into rides(id,company_id,ride_status,driver_id) values ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000001','assigned','00000000-0000-4000-8000-000000000020'); select start_ride('00000000-0000-4000-8000-000000000031',now(),51,3,false); update rides set ride_status='arrived' where id='00000000-0000-4000-8000-000000000031'; update rides set ride_status='completed' where id='00000000-0000-4000-8000-000000000031';");
   console.log('During grace with deadline: ride INSERT, start, arrival and completion allowed');
   const snapshot = `${definitions}/companies.json`;
   if (fs.existsSync(snapshot)) {
