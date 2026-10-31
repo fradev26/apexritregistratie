@@ -94,6 +94,13 @@ Deno.serve(async (req) => {
   }
 
   // 1. Look up template from registry (early — needed to resolve recipient)
+  // Retained for previews only: owner replaced reminder emails with platform notices.
+  if (templateName === 'billing-setup-required') {
+    return new Response(JSON.stringify({ error: 'template_sending_disabled' }), {
+      status: 409,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
   const template = TEMPLATES[templateName]
 
   if (!template) {

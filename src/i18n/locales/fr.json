@@ -3,7 +3,7 @@
     "title": "Configurer la facturation",
     "explanation": "Nous passons à la facturation automatique via Stripe. Choisissez votre forfait et le nombre de véhicules et configurez la domiciliation SEPA ou le paiement par carte. L’abonnement commence immédiatement. Les courses en cours peuvent toujours être terminées.",
     "deadline": "Configurez la facturation avant le {{deadline}} (heure belge).",
-    "noDeadline": "Aucun rappel n’a encore été envoyé. Aucune échéance ne s’applique actuellement.",
+    "noDeadline": "Aucune échéance ne s’applique actuellement.",
     "blocked": "Votre accès est suspendu jusqu’à confirmation de votre abonnement par Stripe.",
     "later": "Plus tard",
     "contact": "Contact",
@@ -13,6 +13,7 @@
     "checkoutError": "Impossible d’ouvrir le paiement. Vérifiez vos coordonnées de facturation puis réessayez.",
     "pending": "Stripe n’a pas encore confirmé l’abonnement. Réessayez plus tard.",
     "vehicleCount": "Nombre de véhicules",
+    "driverGrace": "Votre entreprise doit configurer la facturation d’APEX Tracker avant le {{deadline}}. Demandez à votre gestionnaire de se connecter.",
     "driverBlocked": "L’abonnement de votre entreprise n’est pas en ordre. Contactez votre gestionnaire."
 },
   "common": {

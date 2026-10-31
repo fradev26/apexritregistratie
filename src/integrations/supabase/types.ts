@@ -780,6 +780,7 @@ export type Database = {
           billing_cycle: string | null
           billing_email: string | null
           billing_exempt: boolean
+          billing_grace_started_at: string | null
           billing_mrr: number | null
           billing_notice_sent_at: string | null
           billing_plan_name: string | null
@@ -867,6 +868,7 @@ export type Database = {
           billing_cycle?: string | null
           billing_email?: string | null
           billing_exempt?: boolean
+          billing_grace_started_at?: string | null
           billing_mrr?: number | null
           billing_notice_sent_at?: string | null
           billing_plan_name?: string | null
@@ -954,6 +956,7 @@ export type Database = {
           billing_cycle?: string | null
           billing_email?: string | null
           billing_exempt?: boolean
+          billing_grace_started_at?: string | null
           billing_mrr?: number | null
           billing_notice_sent_at?: string | null
           billing_plan_name?: string | null
@@ -4245,6 +4248,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      refresh_billing_grace: {
+        Args: { _company_id?: string }
+        Returns: undefined
       }
       report_offline_action_failure: {
         Args: {

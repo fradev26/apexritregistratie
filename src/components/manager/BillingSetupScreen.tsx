@@ -17,7 +17,7 @@ export function BillingSetupScreen({ companyId, gate, onLater, onLogout }: { com
       <CreditCard className="h-8 w-8 text-primary" />
       <h1 className="text-2xl font-semibold">{t('billingGate.title')}</h1>
       <p className="text-muted-foreground">{t('billingGate.explanation')}</p>
-      <p className={gate.state === 'blocked' ? 'text-destructive font-medium' : 'font-medium'}>{deadline ? t('billingGate.deadline', { deadline }) : t('billingGate.noDeadline')}</p>
+      <p className={gate.state === 'blocked' ? 'text-destructive text-lg font-semibold' : 'text-lg font-semibold'}>{deadline ? t('billingGate.deadline', { deadline }) : t('billingGate.noDeadline')}</p>
       {gate.state === 'blocked' && <p role="alert">{t('billingGate.blocked')}</p>}
       <PricingPlanSelector companyId={companyId} onPlanSelected={() => {}} billingRemediation />
       <Button variant="outline" onClick={() => setAddressOpen(v => !v)}>{t('billingGate.billingDetails')}</Button>

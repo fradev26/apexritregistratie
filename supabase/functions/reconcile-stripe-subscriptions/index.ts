@@ -70,6 +70,9 @@ Deno.serve(async req => {
   } catch {
     errors.push({ code: 'run_failed' });
   }
+  // Include manual customers, missing Stripe IDs and failed Stripe lookups as well.
+  const { error: graceError } = await admin.rpc('refresh_billing_grace');
+  if (graceError) errors.push({ code: 'billing_grace_refresh_failed' });
   const { error: finishError } = await admin.from('stripe_sync_runs').update({ finished_at: new Date().toISOString(), companies_checked: checked, companies_updated: updated, errors }).eq('id', run.id);
   if (finishError) return reply({ error: 'run_finalization_failed', run_id: run.id }, 500);
   return reply({ ok: errors.length === 0, run_id: run.id, checked, updated, errors, reports });

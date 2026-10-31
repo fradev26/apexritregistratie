@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Automatic billing grace: schema/gate, one-time start for eleven companies, sync/daily start and reset, extension-only admin controls
+- [x] Remove billing reminder send paths; localized driver banner and manager deadline, platform-notification terms
+- [x] SQL tests, 175 app tests and 144 function tests pass; eleven starts 2026-10-31 10:35:01.78418 UTC and deadlines 2026-11-14 10:35:01.78418 UTC; no mails, Stripe writes, iOS edits or publishing
+
 - [x] Phase B corrections: require sent notice before deadline/blocking, enforce fourteen-day minimum in gate, admin controls and reminder email; SQL, app and function tests pass
 - [x] Re-read live Stripe webhook subscriptions: all four checkout/subscription events enabled and all eighteen prior events retained; no Stripe writes
 
@@ -7,7 +11,7 @@
 - [x] Phase B: no-trial Checkout and verified source switch, manual localized notice and terms
 - [x] Phase B: manager/driver gate, replace conflicting lifecycle blocks, preserve completions
 - [x] Phase B: isolated SQL tests, regression tests, deployment and unauthorized HTTP checks; no publishing
-- [ ] Phase B: authenticated real customer checkout/admin notice/driver completion verification — requesting user has no app auth account; preview sign-in required, no live Stripe or email sent during implementation
+- [ ] Phase B: authenticated real customer checkout/admin controls/driver completion verification — requesting user has no matching app auth account; preview sign-in required; billing notice sending retired by owner
 
 - [x] Inspect Stripe webhook event configuration without modifying Stripe
 - [x] Repair invoice fallback and subscription event synchronization

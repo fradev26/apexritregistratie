@@ -3,7 +3,7 @@
     "title": "Set up billing",
     "explanation": "We are moving to automatic billing via Stripe. Choose your plan and vehicle count and set up SEPA Direct Debit or card payment. Your subscription starts immediately. Ongoing trips can always be completed.",
     "deadline": "Set up billing before {{deadline}} (Belgian time).",
-    "noDeadline": "No reminder has been sent yet. There is currently no deadline.",
+    "noDeadline": "There is currently no deadline.",
     "blocked": "Your access is suspended until Stripe confirms your subscription.",
     "later": "Later",
     "contact": "Contact",
@@ -13,6 +13,7 @@
     "checkoutError": "Unable to open checkout. Check your billing details first and try again.",
     "pending": "Stripe has not confirmed the subscription yet. Please try again later.",
     "vehicleCount": "Number of vehicles",
+    "driverGrace": "Your company must set up APEX Tracker billing before {{deadline}}. Ask your manager to log in.",
     "driverBlocked": "Your company’s subscription is not in order. Please contact your manager."
 },
   "common": {
