@@ -853,6 +853,20 @@
   },
   "driver": {
     "title": "Application Chauffeur",
+    "missingArrival": {
+      "title": "Courses sans arrivée",
+      "explanation": "Ces courses ont été clôturées automatiquement sans arrivée correcte. Indiquez l’heure réelle d’arrivée, le lieu et les kilomètres afin de corriger l’enregistrement Chiron.",
+      "time": "Date et heure d’arrivée", "address": "Adresse d’arrivée", "km": "Kilomètres parcourus",
+      "submit": "Transmettre", "later": "Plus tard", "pending": "{{count}} courses attendent les données d’arrivée", "open": "Saisir les données",
+      "received": "Le chauffeur a transmis les données", "awaiting": "En attente des données du chauffeur",
+      "results": { "completed": "Course terminée ; arrivée mise en attente pour Chiron.", "corrected": "Arrivée corrigée et remise en attente pour Chiron.", "stored_for_manager": "Données conservées pour votre gestionnaire ; cette arrivée est trop ancienne pour être renvoyée à Chiron." },
+      "errors": {
+        "INVALID_TIME": "Choisissez une arrivée après le départ et pas dans le futur.", "INVALID_DISTANCE": "Indiquez une distance d’au moins 0 km.", "INVALID_LOCATION": "Sélectionnez une adresse d’arrivée valide.",
+        "PRICE_MISSING": "Le prix de la course manque. Indiquez-le pour continuer.", "FORBIDDEN": "Vous ne pouvez compléter que vos propres courses.", "INVALID_STATE": "Cette course est déjà traitée. Rouvrez l’application pour actualiser.",
+        "MESSAGE_BUSY": "Le message est en cours de traitement. Réessayez plus tard.", "ARRIVAL_MESSAGE_NOT_FOUND": "Le message d’arrivée manque. Contactez votre gestionnaire.",
+        "GENERAL": "Échec de transmission. Vérifiez votre connexion et réessayez.", "LOAD": "Les arrivées en attente n’ont pas pu être chargées. Réessayez au prochain retour dans l’application."
+      }
+    },
     "startTrip": "Démarrer trajet",
     "endTrip": "Terminer trajet",
     "tripActive": "Trajet actif",
