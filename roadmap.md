@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Phase B: authoritative billing gate and protected admin controls; list affected companies
+- [ ] Phase B: no-trial Checkout and verified source switch, manual localized notice and terms
+- [ ] Phase B: manager/driver gate, replace conflicting lifecycle blocks, preserve completions
+- [ ] Phase B: tests, deployment and authenticated verification; no publishing
+
 - [x] Inspect Stripe webhook event configuration without modifying Stripe
 - [x] Repair invoice fallback and subscription event synchronization
 - [x] Run and schedule read-only-Stripe daily reconciliation; report every customer
