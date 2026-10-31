@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Daily Stripe reconciliation uses GET/list only, preserves manual source selection, shares webhook mapping, and records every run; duplicate subscriptions are reported, never cancelled.
+
 - Driver arrival requests are protected database fields; get_my_pending_arrivals owns eligible driver selection and deadlines, driver_submit_arrival enforces expiry before any write, and onAppReturn plus deadline timers drive non-blocking prompts.
 
 - Document generation receives normalized company/ride DTOs; database lookups and one-time geocoding stay in `documentData.ts` so PDF layout remains deterministic and testable.- Mail-sending edge functions accept only service-role calls; the app triggers mails via `notify-company-event`, which loads recipient and content from the database, so no endpoint can act as an open mail relay.

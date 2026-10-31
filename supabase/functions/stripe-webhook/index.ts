@@ -13,6 +13,7 @@ import {
   findCompanyByCustomer,
   syncSubscription as sharedSyncSubscription,
 } from "../_shared/stripeSync.ts";
+import { invoiceSubscriptionId } from '../_shared/stripeReconciliation.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,9 +34,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
   const customerId = typeof invoice.customer === "string"
     ? invoice.customer
     : invoice.customer?.id ?? null;
-  const subscriptionId = typeof invoice.subscription === "string"
-    ? invoice.subscription
-    : invoice.subscription?.id ?? null;
+  const subscriptionId = invoiceSubscriptionId(invoice);
 
   // Prefer metadata.company_id (used by test simulator + future-proof)
   const metaCompanyId = (invoice.metadata?.company_id as string | undefined) ?? null;
@@ -45,31 +44,6 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
     log("invoice_no_company", { invoiceId: invoice.id, customerId });
     return { companyId: null, subscriptionId, customerId };
   }
-
-  // Fallback: als het abonnement nog niet gesynct is (checkout.session.completed
-  // of customer.subscription.created gemist), doe het nu alsnog vanuit deze invoice.
-  if (subscriptionId) {
-    const { data: companyRow } = await admin
-      .from("companies")
-      .select("stripe_subscription_id, subscription_status, lifecycle_state")
-      .eq("id", companyId)
-      .maybeSingle();
-    const needsSync = !companyRow
-      || companyRow.stripe_subscription_id !== subscriptionId
-      || !companyRow.subscription_status
-      || companyRow.lifecycle_state === "onboarding_free"
-      || companyRow.lifecycle_state === "onboarding_in_progress";
-    if (needsSync) {
-      try {
-        const sub = await stripe.subscriptions.retrieve(subscriptionId);
-        await sharedSyncSubscription(admin, sub);
-        log("invoice_triggered_subscription_sync", { subscriptionId, companyId });
-      } catch (err) {
-        log("invoice_subscription_sync_failed", { subscriptionId, err: String(err) });
-      }
-    }
-  }
-
 
   const status = invoice.status ?? "unknown";
   const paidAt = invoice.status === "paid"
@@ -88,9 +62,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
     {
       company_id: companyId,
       stripe_invoice_id: invoice.id,
-      stripe_subscription_id: typeof invoice.subscription === "string"
-        ? invoice.subscription
-        : invoice.subscription?.id ?? null,
+      stripe_subscription_id: subscriptionId,
       stripe_customer_id: customerId,
       invoice_number: invoice.number ?? null,
       amount_total: (invoice.total ?? 0) / 100,
@@ -201,7 +173,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
 }
 
 async function syncSubscription(sub: Stripe.Subscription) {
-  await sharedSyncSubscription(admin, sub);
+  return await sharedSyncSubscription(admin, sub);
 }
 
 serve(async (req) => {
@@ -250,6 +222,16 @@ serve(async (req) => {
   let dbUpdateOk = true;
 
   try {
+    // Every invoice event refreshes Stripe state, even when cached state looks valid.
+    // Failure returns 500 and is not recorded as processed, allowing Stripe retries.
+    if (event.type.startsWith('invoice.')) {
+      const subscriptionId = invoiceSubscriptionId(event.data.object as Stripe.Invoice);
+      if (subscriptionId) {
+        const result = await syncSubscription(await stripe.subscriptions.retrieve(subscriptionId));
+        resolvedCompanyId = result.companyId;
+        resolvedSubscriptionId = subscriptionId;
+      }
+    }
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
@@ -272,8 +254,10 @@ serve(async (req) => {
             })
             .eq("id", companyId);
         }
-        // Subscription wordt apart gesynct via subscription.created;
-        // fallback via invoice.* dekt gemiste subscription-events.
+        if (resolvedSubscriptionId) {
+          const result = await syncSubscription(await stripe.subscriptions.retrieve(resolvedSubscriptionId));
+          resolvedCompanyId = result.companyId;
+        }
         break;
       }
       case "customer.subscription.created":
@@ -293,16 +277,7 @@ serve(async (req) => {
         resolvedCustomerId = customerId;
         const companyId = await findCompanyByCustomer(admin, customerId);
         resolvedCompanyId = companyId;
-        if (companyId) {
-          await admin
-            .from("companies")
-            .update({
-              subscription_status: "canceled",
-              cancel_at_period_end: false,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", companyId);
-        }
+        await syncSubscription(sub);
         break;
       }
       case "customer.subscription.trial_will_end": {
