@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add protected driver arrival request/submission and flag historic auto-closed rides
+- [ ] Add non-blocking driver arrival dialog, return checks and manager status
+- [ ] Set privacy/DPA retention periods in NL/EN/FR and verify tests and ride creation
+
 - [x] Move signup attribution to an isolated table without changing companies grants
 - [x] Correct registration writes, wildcard reads, Google queue and consent-history limit
 - [x] Verify generated auth-file history and tests; report deployment checks
