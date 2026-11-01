@@ -8,12 +8,18 @@ export function useBillingGate(companyId: string) {
   const [error, setError] = useState(false);
   const refresh = useCallback(async () => {
     if (companyId === 'DEV_MODE' || companyId === 'admin-preview-company') { setGate({ state: 'ok', deadline: null, grace_started_at: null, notice_sent_at: null, exempt: false }); return; }
-    const { data, error } = await supabase.rpc('billing_gate_status', { _company_id: companyId });
-    setError(!!error);
-    if (!error && data) setGate(data as unknown as BillingGate);
+    try {
+      const { data, error } = await supabase.rpc('billing_gate_status', { _company_id: companyId });
+      setError(!!error);
+      // Keep the last server decision during connectivity failures.
+      if (!error && data) setGate(data as unknown as BillingGate);
+    } catch {
+      setError(true);
+    }
   }, [companyId]);
   useEffect(() => {
     setGate(null);
+    setError(false);
     void refresh();
     const timer = setInterval(() => void refresh(), 60000);
     const stop = onAppReturn(refresh);
@@ -23,7 +29,13 @@ export function useBillingGate(companyId: string) {
   useEffect(() => {
     if (!gate?.deadline || gate.state !== 'grace') return;
     const delay = new Date(gate.deadline).getTime() - Date.now();
-    const timer = setTimeout(() => void refresh(), Math.min(Math.max(delay + 50, 0), 2147483647));
+    const timer = setTimeout(() => {
+      // A previously confirmed deadline also expires offline, without a new login.
+      if (Date.now() >= new Date(gate.deadline ?? '').getTime()) {
+        setGate(current => current === gate ? { ...current, state: 'blocked' } : current);
+      }
+      void refresh();
+    }, Math.min(Math.max(delay + 50, 0), 2147483647));
     return () => clearTimeout(timer);
   }, [gate, refresh]);
   return { gate, error, refresh };
