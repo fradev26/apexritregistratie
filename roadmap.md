@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Monitoring: restore offline driver billing behavior without bypassing confirmed blocks; regression tests
+- [ ] Monitoring: append company SELECT restoration migration preserving RLS and attribution isolation; verify replay and live grants
+
 - [x] Automatic billing grace: schema/gate, one-time start for eleven companies, sync/daily start and reset, extension-only admin controls
 - [x] Remove billing reminder send paths; localized driver banner and manager deadline, platform-notification terms
 - [x] SQL tests, 175 app tests and 144 function tests pass; eleven starts 2026-10-31 10:35:01.78418 UTC and deadlines 2026-11-14 10:35:01.78418 UTC; no mails, Stripe writes, iOS edits or publishing
