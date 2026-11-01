@@ -53,6 +53,6 @@ describe('billing gate and offline ride actions', () => {
     await act(async () => { await result.current.start(ride); });
     rpc.mockImplementation(async (name: string) => name === 'start_ride' ? { data: null, error: { message: 'BILLING_BLOCKED' } } : { data: {}, error: null });
     expect((await syncPendingTrips()).failed).toBe(1);
-    expect([...store.values()][0]).toMatchObject({ status: 'failed', errorCode: 'BILLING_BLOCKED' });
+    expect([...store.values()][0]).toMatchObject({ status: 'failed', errorMessage: 'BILLING_BLOCKED' });
   });
 });
