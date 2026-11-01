@@ -60,7 +60,8 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   const { t, i18n } = useTranslation();
   const isNetworkOnline = useOnlineStatus();
   const billing = useBillingGate(config.companyId);
-  const billingBlocked = !billing.gate || billing.error || billing.gate.state === "blocked";
+  // Only a confirmed billing block disables trips; connectivity errors are not billing decisions.
+  const billingBlocked = billing.gate?.state === "blocked";
   const { getCurrentPosition, error: geoError } = useGeolocation();
   const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
 
