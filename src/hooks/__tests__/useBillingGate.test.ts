@@ -35,7 +35,7 @@ describe('driver billing connectivity', () => {
   });
 
   it('retains a confirmed block when the connection fails', async () => {
-    rpc.mockResolvedValueOnce({ data: { ...ok, state: 'blocked' }, error: null }).mockRejectedValue(new TypeError('Failed to fetch'));
+    rpc.mockResolvedValueOnce({ data: { ...ok, state: 'blocked' }, error: null }).mockResolvedValue(failure);
     const { result } = renderHook(() => useBillingGate('company-a'));
     await waitFor(() => expect(result.current.gate?.state).toBe('blocked'));
     await act(async () => { await result.current.refresh(); });
