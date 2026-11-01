@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Monitoring: restore offline driver billing behavior without bypassing confirmed blocks; regression tests
-- [ ] Monitoring: append company SELECT restoration migration preserving RLS and attribution isolation; verify replay and live grants
+- [x] Monitoring: restore offline driver billing behavior without bypassing confirmed blocks; 183 app tests pass, build OK; authenticated screen verification requires preview sign-in
+- [x] Monitoring: append 0017 company SELECT restoration migration preserving RLS and attribution isolation; isolated migration replay and live grants verified
 
 - [x] Automatic billing grace: schema/gate, one-time start for eleven companies, sync/daily start and reset, extension-only admin controls
 - [x] Remove billing reminder send paths; localized driver banner and manager deadline, platform-notification terms
@@ -36,7 +36,7 @@
 - [x] Correct registration writes, wildcard reads, Google queue and consent-history limit
 - [x] Verify generated auth-file history and tests; report deployment checks
 - [ ] Remove deprecated companies attribution columns — blocked by destructive-migration permission
-- [ ] Remove historical 0004 grant logic — applied migration history cannot be edited under current migration rules
+- [x] Neutralize historical 0004 grant logic with additive migration 0017; applied history remains unchanged
 - [ ] Restore previous previewAuthStorage — managed generated file cannot be edited directly
 
 - [x] Implement web-only Google Ads basic consent and attribution
