@@ -37,7 +37,7 @@ export function updateConsent(prefs: ConsentPreferences | null): void {
   queue('consent','update', { ad_storage: marketing ? 'granted':'denied', ad_user_data: marketing ? 'granted':'denied', ad_personalization: marketing ? 'granted':'denied', analytics_storage: analytics ? 'granted':'denied', functionality_storage: 'granted', security_storage: 'granted' });
   if (marketing) persistAttribution(); else { removeGoogleCookies(); clearAttribution(); }
 }
-export function trackConversion(sendTo: string, opts?: { transactionId?: string; dedupeKey?: string }): void {
+export function trackConversion(sendTo: string, opts?: { transactionId?: string; dedupeKey?: string; value?: number; currency?: string }): void {
   if (isNative()) return;
   if (!hasMarketingConsent()) return;
   if (opts?.dedupeKey) {
@@ -47,7 +47,8 @@ export function trackConversion(sendTo: string, opts?: { transactionId?: string;
       localStorage.setItem(key, '1');
     } catch { return; } // Fail closed if persistent deduplication cannot be guaranteed.
   }
-  queue('event','conversion', { send_to: sendTo, ...(opts?.transactionId ? { transaction_id: opts.transactionId } : {}) });
+  const hasValue = typeof opts?.value === 'number' && Number.isFinite(opts.value) && !!opts.currency;
+  queue('event','conversion', { send_to: sendTo, ...(opts?.transactionId ? { transaction_id: opts.transactionId } : {}), ...(hasValue ? { value: opts!.value, currency: opts!.currency } : {}) });
 }
 export function initializeAds(): void {
   if (isNative()) return;

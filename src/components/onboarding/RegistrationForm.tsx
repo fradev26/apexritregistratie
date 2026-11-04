@@ -1,4 +1,4 @@
-import { trackConversion } from '@/lib/analytics/gtag';
+import { trackRegistrationCompleted } from '@/lib/analytics/conversions';
 import { getAttributionForSignup } from '@/lib/analytics/attribution';
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -127,7 +127,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       }
 
       clearTimeout(timeoutId);
-      trackConversion('AW-18011519566/0QxwCI-anqsdEM70x4xD', { transactionId: result.companyId, dedupeKey: 'signup_' + result.companyId });
+      trackRegistrationCompleted(result, null);
       setIsSubmitted(true);
       toast.success(t('common.success'));
     } catch (error) {

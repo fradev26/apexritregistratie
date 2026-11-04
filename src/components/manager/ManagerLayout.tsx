@@ -2,7 +2,8 @@ import { useBillingGate } from '@/hooks/useBillingGate';
 import { BillingSetupScreen } from './BillingSetupScreen';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { billingDismissalKey } from '@/lib/billingSession';
-import { trackVerifiedTrialCheckout } from '@/lib/analytics/checkoutConversion';
+import { trackVerifiedTrialCheckout, trackPaidSubscription } from '@/lib/analytics/conversions';
+import { useIsPlatformAdmin } from '@/hooks/useIsPlatformAdmin';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -67,6 +68,16 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
     return () => { cancelled = true; };
   }, [searchParams, billing.refresh, setSearchParams, t]);
   const isDevMode = companyId === 'DEV_MODE';
+  const isPlatformAdmin = useIsPlatformAdmin();
+  const billingState = billing.gate?.state;
+  useEffect(() => {
+    // Paid start: read the server-synced status (Stripe webhook/reconcile), never a click.
+    if (isDevMode || isAdminPreview || isPlatformAdmin) return;
+    let cancelled = false;
+    supabase.from('companies').select('subscription_status, stripe_subscription_id, billing_mrr, is_demo').eq('id', companyId).maybeSingle()
+      .then(({ data, error }) => { if (!cancelled) trackPaidSubscription(data, error, { isAdminPreview, isPlatformAdmin }); });
+    return () => { cancelled = true; };
+  }, [companyId, isDevMode, isAdminPreview, isPlatformAdmin, billingState]);
   const [activeTab, setActiveTab] = useState('company');
   const [hasSelectedPlan, setHasSelectedPlan] = useState(isDevMode ? false : false);
   const [isLoadingPlan, setIsLoadingPlan] = useState(!isDevMode);

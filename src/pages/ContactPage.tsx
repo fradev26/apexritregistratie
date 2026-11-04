@@ -1,5 +1,5 @@
 import { CookieSettingsButton } from '@/components/CookieSettingsButton';
-import { trackConversion } from '@/lib/analytics/gtag';
+import { trackPublicContactSubmitted } from '@/lib/analytics/conversions';
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -58,7 +58,7 @@ const ContactPage = () => {
   const onSubmit = async (data: ContactFormValues) => {
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.functions.invoke("send-contact-email", {
+      const { data: result, error } = await supabase.functions.invoke("send-contact-email", {
         body: {
           name: data.name,
           email: data.email,
@@ -75,7 +75,8 @@ const ContactPage = () => {
         return;
       }
 
-      trackConversion('AW-18011519566/fWVyCIagnqsdEM70x4xD');
+      if ((result as { success?: boolean } | null)?.success !== true) { toast.error(t('errors.generic')); return; }
+      trackPublicContactSubmitted(result as { success?: boolean }, null, data.subject === t('contact.subjects.demo'));
       setIsSubmitted(true);
       toast.success(t('common.success'));
     } catch (error) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getAttributionForSignup } from '@/lib/analytics/attribution';
-import { trackConversion } from '@/lib/analytics/gtag';
+import { trackRegistrationCompleted } from '@/lib/analytics/conversions';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -119,7 +119,7 @@ export function ManagerLoginScreen() {
         setRegError(t('auth.errorOccurred'));
         return;
       }
-      trackConversion('AW-18011519566/0QxwCI-anqsdEM70x4xD', { transactionId: data.companyId, dedupeKey: 'signup_' + data.companyId });
+      trackRegistrationCompleted(data, null);
 
       // Succes — het e-mailadres moet eerst bevestigd worden via de mail
       // die naar het adres zelf vertrekt. Daarna kan de manager inloggen.
