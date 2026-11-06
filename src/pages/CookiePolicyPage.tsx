@@ -49,7 +49,7 @@ const CookiePolicyPage = () => {
           <h1 className="text-3xl font-bold text-foreground mb-8">Cookiebeleid</h1>
           
           <p className="text-sm text-muted-foreground mb-8">
-            Laatst bijgewerkt: 27 oktober 2026
+            Laatst bijgewerkt: 6 november 2026
           </p>
 
           <section className="mb-8">
