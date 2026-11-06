@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Switch } from '@/components/ui/switch';
 import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_SHOW_EVENT, readConsent, saveConsent, type ConsentPreferences } from '@/lib/analytics/consent';
-import { updateConsent, loadGoogleTag } from '@/lib/analytics/gtag';
+import { updateConsent } from '@/lib/analytics/gtag';
 export { COOKIE_CONSENT_KEY, COOKIE_CONSENT_SHOW_EVENT };
 const CookieConsentBanner = forwardRef<HTMLDivElement, Record<string, never>>((_, ref) => {
   const { t, i18n } = useTranslation();
@@ -31,7 +31,6 @@ const CookieConsentBanner = forwardRef<HTMLDivElement, Record<string, never>>((_
     if (isNative()) return;
     const prefs: ConsentPreferences = { version: 2, essential: true, functional, analytics, marketing, timestamp: new Date().toISOString() };
     saveConsent(prefs, i18n.language); updateConsent(prefs);
-    if (readConsent()?.marketing) loadGoogleTag();
     setIsVisible(false); setSettings(false);
   };
   if (isNative() || !isVisible) return null;

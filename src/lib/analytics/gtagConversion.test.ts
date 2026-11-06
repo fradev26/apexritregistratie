@@ -7,11 +7,12 @@ import { trackConversion } from './gtag';
 const events = () => (window.dataLayer ?? []).map(a => Array.from(a as ArrayLike<unknown>)).filter(a => a[1] === 'conversion');
 beforeEach(() => { window.dataLayer = []; localStorage.clear(); consent.value = true; });
 
-it('sends nothing without marketing consent', () => {
+it('sends without marketing consent but keeps dedupe only in memory', () => {
   consent.value = false;
-  trackConversion('AW-1/x', { dedupeKey: 'paid_sub_1' });
-  expect(events()).toHaveLength(0);
-  expect(localStorage.getItem('apex_conv_paid_sub_1')).toBeNull();
+  trackConversion('AW-1/x', { dedupeKey: 'paid_sub_0' });
+  trackConversion('AW-1/x', { dedupeKey: 'paid_sub_0' });
+  expect(events()).toHaveLength(1);
+  expect(localStorage.getItem('apex_conv_paid_sub_0')).toBeNull();
 });
 it('dedupes by key and includes value + currency', () => {
   trackConversion('AW-1/x', { transactionId: 'sub_1', dedupeKey: 'paid_sub_1', value: 59.95, currency: 'EUR' });

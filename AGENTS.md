@@ -14,5 +14,5 @@
 - Account flows never choose, return, mail or log passwords; new users get an invite and resets go via a recovery link to the user's own address, so no credential ever passes through staff, logs or mailboxes of others.
 - Demo companies (`companies.is_demo`) are short-circuited server-side before any Chiron/OAuth, billing or mail call (`_shared/demo.ts`, `simulateDemoSend` in the outbox), so a review account can never reach real external systems.
 
-- Advertising helpers first guard isNative(), use valid advertising consent at send time and never replay blocked conversions; the shared consent module owns storage and the existing banner is the only editor.
+- Advertising uses Google Consent Mode v2 (advanced): on web the tag always loads once after the stored consent update, conversions always send and consent only gates cookies, persistent dedupe and attribution; isNative() guards everything and nothing is ever replayed; the shared consent module owns storage and the existing banner is the only editor.
 - Signup attribution belongs to company_signup_attribution with manager/admin SELECT policies and service-role-only writes; never change companies SELECT grants for advertising isolation, so existing wildcard readers remain compatible.

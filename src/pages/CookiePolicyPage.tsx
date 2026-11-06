@@ -128,7 +128,7 @@ const CookiePolicyPage = () => {
 
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">Marketing- en advertentiecookies (alleen met uw toestemming)</h2>
-            <p>Google Ads-conversiemeting door Google Ireland Limited meet of een bezoek via een Google-advertentie leidt tot een registratie, een gestarte proefperiode of een verstuurd contactformulier. Wij gebruiken via deze site geen remarketing of gepersonaliseerde advertenties. De Google-tag laadt pas na uw marketingtoestemming.</p>
+            <p>Google Ads-conversiemeting door Google Ireland Limited meet of een bezoek via een Google-advertentie leidt tot een registratie, een gestarte proefperiode of een verstuurd contactformulier. Wij gebruiken via deze site geen remarketing of gepersonaliseerde advertenties. De Google Ads-tag laadt altijd (Google Consent Mode v2). Zonder uw toestemming plaatst die geen advertentiecookies en ontvangt Google alleen cookieloze signalen (o.a. tijdstempel, user agent, toestemmingsstatus en het conversie-event), die Google gebruikt voor geaggregeerde en gemodelleerde conversiemeting. Volledige meting met de cookies hieronder gebeurt pas na uw marketingtoestemming.</p>
             <div className="overflow-x-auto"><table className="min-w-full border border-border/50"><thead><tr><th>Cookie / opslag</th><th>Type en doel</th><th>Bewaartijd</th></tr></thead><tbody>
               <tr><td>_gcl_au</td><td>First-party; conversiekoppeling</td><td>90 dagen</td></tr>
               <tr><td>_gcl_aw</td><td>First-party; bewaart advertentieklik-ID (gclid)</td><td>90 dagen</td></tr>
@@ -158,8 +158,8 @@ const CookiePolicyPage = () => {
 
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">4. Uw cookievoorkeuren beheren</h2>
-            <p>U kunt uw keuze op elk moment wijzigen of intrekken via “Cookie-instellingen” onderaan elke pagina. Deze knop opent uw huidige voorkeuren. Bij intrekking worden de first-party Google-cookies op ons domein en de opgeslagen herkomstgegevens verwijderd. Nieuwe advertentieconversies worden dan niet meer verstuurd. Toestemming verloopt na 6 maanden; oudere keuzes van vóór versie 2 zijn niet geldig voor advertenties.</p>
-            <p>Wij bewaren uw keuze, het tijdstip, de taal en de versie van de getoonde kennisgeving lokaal als bewijs van toestemming; eerdere toestemming blijft als bewijs bewaard wanneer u die intrekt. Google Ads ontvangt alleen gebeurtenissen wanneer u marketing toestaat. Statistiek is een aparte keuze; wij installeren geen Google Analytics.</p>
+            <p>U kunt uw keuze op elk moment wijzigen of intrekken via “Cookie-instellingen” onderaan elke pagina. Deze knop opent uw huidige voorkeuren. Bij intrekking worden de first-party Google-cookies op ons domein en de opgeslagen herkomstgegevens verwijderd. Google ontvangt daarna alleen nog cookieloze signalen. Toestemming verloopt na 6 maanden; oudere keuzes van vóór versie 2 zijn niet geldig voor advertenties.</p>
+            <p>Wij bewaren uw keuze, het tijdstip, de taal en de versie van de getoonde kennisgeving lokaal als bewijs van toestemming; eerdere toestemming blijft als bewijs bewaard wanneer u die intrekt. Zonder marketingtoestemming ontvangt Google Ads alleen cookieloze signalen. Statistiek is een aparte keuze; wij installeren geen Google Analytics.</p>
           </section>
 
           <section className="mb-8">

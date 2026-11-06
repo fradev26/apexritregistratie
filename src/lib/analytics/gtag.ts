@@ -5,6 +5,7 @@ export const GOOGLE_TAG_ID = 'AW-18011519566';
 const SRC = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`;
 declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
 let loaded = false; let initialized = false;
+const sentThisSession = new Set<string>();
 function queue(...args: unknown[]): void {
   if (isNative()) return;
   window.dataLayer = window.dataLayer || [];
@@ -12,9 +13,9 @@ function queue(...args: unknown[]): void {
   window.gtag = window.gtag || function () { window.dataLayer?.push(arguments); };
   window.gtag(...args);
 }
+/** Consent Mode v2 (advanced): the tag always loads on web, exactly once; consent state decides what Google may store/send. */
 export function loadGoogleTag(): void {
-  if (isNative()) return;
-  if (!hasMarketingConsent() || loaded) return;
+  if (isNative() || loaded) return;
   loaded = true;
   if (!document.querySelector(`script[src="${SRC}"]`)) {
     const script = document.createElement('script'); script.async = true; script.src = SRC; document.head.appendChild(script);
@@ -39,13 +40,14 @@ export function updateConsent(prefs: ConsentPreferences | null): void {
 }
 export function trackConversion(sendTo: string, opts?: { transactionId?: string; dedupeKey?: string; value?: number; currency?: string }): void {
   if (isNative()) return;
-  if (!hasMarketingConsent()) return;
   if (opts?.dedupeKey) {
-    try {
-      const key = `apex_conv_${opts.dedupeKey}`;
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, '1');
-    } catch { return; } // Fail closed if persistent deduplication cannot be guaranteed.
+    const key = `apex_conv_${opts.dedupeKey}`;
+    if (sentThisSession.has(key)) return;
+    sentThisSession.add(key);
+    // Persistent dedupe storage only with marketing consent; otherwise the in-memory set covers this session.
+    if (hasMarketingConsent()) {
+      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { /* memory fallback */ }
+    }
   }
   const hasValue = typeof opts?.value === 'number' && Number.isFinite(opts.value) && !!opts.currency;
   queue('event','conversion', { send_to: sendTo, ...(opts?.transactionId ? { transaction_id: opts.transactionId } : {}), ...(hasValue ? { value: opts!.value, currency: opts!.currency } : {}) });
@@ -54,10 +56,12 @@ export function initializeAds(): void {
   if (isNative()) return;
   if (initialized) return; initialized = true;
   captureLandingAttribution();
-  const apply = () => { const prefs = readConsent(); updateConsent(prefs); if (prefs?.marketing) loadGoogleTag(); };
+  const apply = () => updateConsent(readConsent());
+  // Order: index.html defaults -> stored consent update (if any) -> js -> config.
   // Do not discard pending landing attribution before the initial visitor has chosen.
   const prefs = readConsent();
-  if (prefs) { updateConsent(prefs); if (prefs.marketing) loadGoogleTag(); }
+  if (prefs) updateConsent(prefs);
+  loadGoogleTag();
   window.addEventListener('storage', event => { if (event.key === 'apex_cookie_consent' || event.key === null) apply(); });
   window.addEventListener('focus', () => { if (!readConsent()) { removeGoogleCookies(); try { localStorage.removeItem('apex_attribution'); } catch { /* unavailable */ } } });
   // A regular expiry check avoids the browser's 32-bit timeout limit for six-month waits.
