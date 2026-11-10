@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { PasswordRequirements } from "@/components/ui/password-requirements";
+import { isPasswordValid } from "@/lib/passwordValidation";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,7 @@ type RegistrationFormValues = {
   contact_name: string;
   contact_email: string;
   contact_phone: string;
+  password: string;
   acceptTerms: boolean;
 };
 
@@ -33,6 +36,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const navigate = useNavigate();
 
   // Create schema with translations
   const registrationSchema = z.object({
@@ -50,6 +54,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       .min(9, t('registration.validation.phoneMin'))
       .optional()
       .or(z.literal("")),
+    password: z.string().refine(isPasswordValid, t('registration.validation.passwordWeak')),
     acceptTerms: z.boolean().refine(val => val === true, {
       message: t('registration.validation.acceptTermsRequired')
     }),
@@ -64,6 +69,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
       contact_name: "",
       contact_email: "",
       contact_phone: "",
+      password: "",
       acceptTerms: false,
     },
   });
@@ -89,6 +95,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
           contactName: data.contact_name,
           contactEmail: data.contact_email,
           contactPhone: data.contact_phone || null,
+          password: data.password,
           attribution: getAttributionForSignup(),
         },
       });
@@ -108,7 +115,6 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         return;
       }
 
-      // De uitnodiging (wachtwoord instellen) wordt server-side per mail naar het adres zelf gestuurd.
 
       // Send admin notification (non-blocking)
       try {
@@ -128,8 +134,17 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
       clearTimeout(timeoutId);
       trackRegistrationCompleted(result, null);
-      setIsSubmitted(true);
+      // Account is meteen actief: inloggen en naar de onboarding-wizard.
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: data.contact_email,
+        password: data.password,
+      });
+      if (signInError) {
+        setIsSubmitted(true);
+        return;
+      }
       toast.success(t('common.success'));
+      navigate('/manager');
     } catch (error) {
       console.error("❌ Unexpected error during registration:", error);
       toast.error(t('errors.generic'));
@@ -265,6 +280,21 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
                     )}
                   />
                 </div>
+
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('common.password')} *</FormLabel>
+                      <FormControl>
+                        <Input type="password" autoComplete="new-password" {...field} />
+                      </FormControl>
+                      <PasswordRequirements password={field.value} className="mt-2" />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <FormField
                   control={form.control}

@@ -15,7 +15,7 @@
     "vehicleCount": "Nombre de véhicules",
     "driverGrace": "Votre entreprise doit configurer la facturation d’APEX Tracker avant le {{deadline}}. Demandez à votre gestionnaire de se connecter.",
     "driverBlocked": "L’abonnement de votre entreprise n’est pas en ordre. Contactez votre gestionnaire."
-},
+  },
   "common": {
     "save": "Enregistrer",
     "missingExploitatie": {
@@ -723,15 +723,16 @@
       "contactNameMin": "Le nom de contact doit contenir au moins 2 caractères",
       "emailInvalid": "Adresse e-mail invalide",
       "phoneMin": "Le numéro de téléphone doit contenir au moins 9 chiffres",
-      "acceptTermsRequired": "Vous devez accepter les conditions"
+      "acceptTermsRequired": "Vous devez accepter les conditions",
+      "passwordWeak": "Le mot de passe ne répond pas aux exigences"
     },
     "submit": "Créer mon compte",
     "submitting": "Création du compte...",
     "securityNote": "Vos données sont sécurisées et ne sont pas partagées",
     "success": {
       "title": "Votre compte a été créé !",
-      "checkEmail": "Vérifiez votre e-mail pour les prochaines étapes",
-      "emailSent": "Nous vous avons envoyé un e-mail avec un lien pour définir votre mot de passe. Ensuite, vous pourrez commencer immédiatement avec votre tableau de bord.",
+      "checkEmail": "Connectez-vous avec votre e-mail et mot de passe",
+      "emailSent": "Rendez-vous sur apextracker.be/manager et connectez-vous avec l’e-mail et le mot de passe que vous venez de choisir.",
       "noEmail": "Vous n'avez pas reçu d'e-mail ? Vérifiez votre dossier spam ou contactez-nous."
     }
   },
@@ -871,19 +872,36 @@
   "driver": {
     "title": "Application Chauffeur",
     "missingArrival": {
-      "deadline": "À compléter avant le {{deadline}}", "expired": "Délai expiré",
+      "deadline": "À compléter avant le {{deadline}}",
+      "expired": "Délai expiré",
       "title": "Courses sans arrivée",
       "explanation": "Ces courses ont été clôturées automatiquement sans arrivée correcte. Indiquez l’heure réelle d’arrivée, le lieu et les kilomètres afin de corriger l’enregistrement Chiron.",
-      "time": "Date et heure d’arrivée", "address": "Adresse d’arrivée", "km": "Kilomètres parcourus",
-      "submit": "Transmettre", "later": "Plus tard", "pending": "{{count}} courses attendent les données d’arrivée", "open": "Saisir les données",
-      "received": "Le chauffeur a transmis les données", "awaiting": "En attente des données du chauffeur",
-      "results": { "completed": "Course terminée ; arrivée mise en attente pour Chiron.", "corrected": "Arrivée corrigée et remise en attente pour Chiron.", "stored_for_manager": "Données conservées pour votre gestionnaire ; cette arrivée est trop ancienne pour être renvoyée à Chiron." },
+      "time": "Date et heure d’arrivée",
+      "address": "Adresse d’arrivée",
+      "km": "Kilomètres parcourus",
+      "submit": "Transmettre",
+      "later": "Plus tard",
+      "pending": "{{count}} courses attendent les données d’arrivée",
+      "open": "Saisir les données",
+      "received": "Le chauffeur a transmis les données",
+      "awaiting": "En attente des données du chauffeur",
+      "results": {
+        "completed": "Course terminée ; arrivée mise en attente pour Chiron.",
+        "corrected": "Arrivée corrigée et remise en attente pour Chiron.",
+        "stored_for_manager": "Données conservées pour votre gestionnaire ; cette arrivée est trop ancienne pour être renvoyée à Chiron."
+      },
       "errors": {
         "DEADLINE_PASSED": "Le délai pour corriger cette course est expiré.",
-        "INVALID_TIME": "Choisissez une arrivée après le départ et pas dans le futur.", "INVALID_DISTANCE": "Indiquez une distance d’au moins 0 km.", "INVALID_LOCATION": "Sélectionnez une adresse d’arrivée valide.",
-        "PRICE_MISSING": "Le prix de la course manque. Indiquez-le pour continuer.", "FORBIDDEN": "Vous ne pouvez compléter que vos propres courses.", "INVALID_STATE": "Cette course est déjà traitée. Rouvrez l’application pour actualiser.",
-        "MESSAGE_BUSY": "Le message est en cours de traitement. Réessayez plus tard.", "ARRIVAL_MESSAGE_NOT_FOUND": "Le message d’arrivée manque. Contactez votre gestionnaire.",
-        "GENERAL": "Échec de transmission. Vérifiez votre connexion et réessayez.", "LOAD": "Les arrivées en attente n’ont pas pu être chargées. Réessayez au prochain retour dans l’application."
+        "INVALID_TIME": "Choisissez une arrivée après le départ et pas dans le futur.",
+        "INVALID_DISTANCE": "Indiquez une distance d’au moins 0 km.",
+        "INVALID_LOCATION": "Sélectionnez une adresse d’arrivée valide.",
+        "PRICE_MISSING": "Le prix de la course manque. Indiquez-le pour continuer.",
+        "FORBIDDEN": "Vous ne pouvez compléter que vos propres courses.",
+        "INVALID_STATE": "Cette course est déjà traitée. Rouvrez l’application pour actualiser.",
+        "MESSAGE_BUSY": "Le message est en cours de traitement. Réessayez plus tard.",
+        "ARRIVAL_MESSAGE_NOT_FOUND": "Le message d’arrivée manque. Contactez votre gestionnaire.",
+        "GENERAL": "Échec de transmission. Vérifiez votre connexion et réessayez.",
+        "LOAD": "Les arrivées en attente n’ont pas pu être chargées. Réessayez au prochain retour dans l’application."
       }
     },
     "startTrip": "Démarrer trajet",

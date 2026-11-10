@@ -127,6 +127,13 @@
       "when": 1793523601292,
       "tag": "0017_restore_company_select_access",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794342703169,
+      "tag": "0018_registration_verified_by_default",
+      "breakpoints": true
     }
   ]
 }

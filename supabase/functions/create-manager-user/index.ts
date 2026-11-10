@@ -29,7 +29,7 @@ const fullRegistrationSchema = z.object({
   contactName: z.string().min(1, "Naam is verplicht"),
   contactEmail: z.string().email("Ongeldig e-mailadres"),
   contactPhone: z.string().optional().nullable(),
-  password: z.string().regex(passwordRegex, "Wachtwoord moet minimaal 8 tekens bevatten met hoofdletter, kleine letter en cijfer").optional(),
+  password: z.string().regex(passwordRegex, "Wachtwoord moet minimaal 8 tekens bevatten met hoofdletter, kleine letter en cijfer"),
 });
 
 // Legacy schema for backwards compatibility (when companyId is provided)
@@ -61,6 +61,7 @@ serve(async (req: Request): Promise<Response> => {
     let contactName: string;
     let companyName: string;
     let password: string | undefined;
+    let companyKbo = "";
 
     // Check if this is a full registration (no companyId) or legacy call (with companyId)
     if (body.companyId) {
@@ -144,6 +145,7 @@ serve(async (req: Request): Promise<Response> => {
 
       // Clean KBO number
       const cleanKbo = data.kboNumber.replace(/\./g, "");
+      companyKbo = cleanKbo;
 
       // Create company using SECURITY DEFINER function
       const { data: newCompanyId, error: companyError } = await supabaseAdmin.rpc(
@@ -248,41 +250,33 @@ serve(async (req: Request): Promise<Response> => {
       // Legacy-modus: gebruiker bestaat, rol wordt toegevoegd (geen wachtwoordwijziging)
       userId = existingUser.id;
     } else {
-      // Nieuwe gebruiker — K1: e-mailadres moet bevestigd worden vóór toegang,
-      // geen email_confirm: true, geen link in het antwoord.
-      let createdUserId: string | null = null;
-      if (password) {
-        // signUp met anon key: supabase verstuurt de bevestigingsmail zelf naar het adres.
-        const anon = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-        const { data: signUpData, error: signUpError } = await anon.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: contactName, company_name: companyName } },
-        });
-        if (signUpError || !signUpData?.user) {
-          console.error("Auth signup failed");
-          return new Response(
-            // Neutraal: geen detail over bestaande accounts
-            JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
-        }
-        createdUserId = signUpData.user.id;
-      } else {
-        // Uitnodiging per mail naar het adres zelf (geen link in het HTTP-antwoord).
-        const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-          data: { full_name: contactName, company_name: companyName },
-          redirectTo: `${APP_URL}/manager`,
-        });
-        if (inviteError || !invited?.user) {
-          console.error("Invite failed");
-          return new Response(
-            JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
-        }
-        createdUserId = invited.user.id;
+      // Nieuwe gebruiker — publieke registratie: account meteen bevestigd zodat de
+      // klant onmiddellijk kan inloggen (eigenaarsbeslissing). Bestaande e-mailadressen
+      // werden hierboven al neutraal geweigerd; geen link of wachtwoord in het antwoord.
+      if (!password) {
+        return new Response(
+          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
       }
+      const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { full_name: contactName, company_name: companyName },
+      });
+      if (createError || !created?.user) {
+        console.error("Auth user creation failed");
+        // Bedrijf terugdraaien zodat het KBO-nummer niet vergrendeld blijft
+        await supabaseAdmin.from("company_registrations").delete().eq("contact_email", email).eq("kbo_number", companyKbo);
+        await supabaseAdmin.from("company_signup_attribution").delete().eq("company_id", companyId);
+        await supabaseAdmin.from("companies").delete().eq("id", companyId);
+        return new Response(
+          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const createdUserId: string = created.user.id;
       userId = createdUserId;
     }
 

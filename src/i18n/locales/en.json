@@ -15,7 +15,7 @@
     "vehicleCount": "Number of vehicles",
     "driverGrace": "Your company must set up APEX Tracker billing before {{deadline}}. Ask your manager to log in.",
     "driverBlocked": "Your company’s subscription is not in order. Please contact your manager."
-},
+  },
   "common": {
     "save": "Save",
     "missingExploitatie": {
@@ -723,15 +723,16 @@
       "contactNameMin": "Contact person must be at least 2 characters",
       "emailInvalid": "Invalid email address",
       "phoneMin": "Phone number must contain at least 9 digits",
-      "acceptTermsRequired": "You must agree to the terms"
+      "acceptTermsRequired": "You must agree to the terms",
+      "passwordWeak": "Password does not meet the requirements"
     },
     "submit": "Create my account",
     "submitting": "Creating account...",
     "securityNote": "Your data is secure and will not be shared",
     "success": {
       "title": "Your account has been created!",
-      "checkEmail": "Check your email for the next steps",
-      "emailSent": "We've sent you an email with a link to set your password. After that, you can start using your dashboard right away.",
+      "checkEmail": "Log in with your email and password",
+      "emailSent": "Go to apextracker.be/manager and log in with the email and password you just chose.",
       "noEmail": "Didn't receive an email? Check your spam folder or contact us."
     }
   },
@@ -871,19 +872,36 @@
   "driver": {
     "title": "Driver App",
     "missingArrival": {
-      "deadline": "Can still be completed until {{deadline}}", "expired": "Deadline passed",
+      "deadline": "Can still be completed until {{deadline}}",
+      "expired": "Deadline passed",
       "title": "Trips without arrival",
       "explanation": "These trips were automatically closed without a correct arrival. Enter the actual arrival time, location and kilometres so we can correct the Chiron registration.",
-      "time": "Arrival date and time", "address": "Arrival address", "km": "Kilometres travelled",
-      "submit": "Submit", "later": "Later", "pending": "{{count}} trips await arrival details", "open": "Enter details",
-      "received": "Driver has submitted details", "awaiting": "Awaiting driver details",
-      "results": { "completed": "Trip completed; arrival queued for Chiron.", "corrected": "Arrival corrected and queued for Chiron again.", "stored_for_manager": "Details saved for your manager; this arrival is too old to resend to Chiron." },
+      "time": "Arrival date and time",
+      "address": "Arrival address",
+      "km": "Kilometres travelled",
+      "submit": "Submit",
+      "later": "Later",
+      "pending": "{{count}} trips await arrival details",
+      "open": "Enter details",
+      "received": "Driver has submitted details",
+      "awaiting": "Awaiting driver details",
+      "results": {
+        "completed": "Trip completed; arrival queued for Chiron.",
+        "corrected": "Arrival corrected and queued for Chiron again.",
+        "stored_for_manager": "Details saved for your manager; this arrival is too old to resend to Chiron."
+      },
       "errors": {
         "DEADLINE_PASSED": "The deadline to correct this trip has passed.",
-        "INVALID_TIME": "Choose an arrival after departure and not in the future.", "INVALID_DISTANCE": "Enter a distance of at least 0 km.", "INVALID_LOCATION": "Select a valid arrival address.",
-        "PRICE_MISSING": "The trip price is missing. Enter it to continue.", "FORBIDDEN": "You can only complete your own trips.", "INVALID_STATE": "This trip has already been processed. Reopen the app to refresh.",
-        "MESSAGE_BUSY": "The message is being processed. Please try again shortly.", "ARRIVAL_MESSAGE_NOT_FOUND": "The arrival message is missing. Contact your manager.",
-        "GENERAL": "Submission failed. Check your connection and try again.", "LOAD": "Pending arrivals could not be loaded. Please try again when returning to the app."
+        "INVALID_TIME": "Choose an arrival after departure and not in the future.",
+        "INVALID_DISTANCE": "Enter a distance of at least 0 km.",
+        "INVALID_LOCATION": "Select a valid arrival address.",
+        "PRICE_MISSING": "The trip price is missing. Enter it to continue.",
+        "FORBIDDEN": "You can only complete your own trips.",
+        "INVALID_STATE": "This trip has already been processed. Reopen the app to refresh.",
+        "MESSAGE_BUSY": "The message is being processed. Please try again shortly.",
+        "ARRIVAL_MESSAGE_NOT_FOUND": "The arrival message is missing. Contact your manager.",
+        "GENERAL": "Submission failed. Check your connection and try again.",
+        "LOAD": "Pending arrivals could not be loaded. Please try again when returning to the app."
       }
     },
     "startTrip": "Start trip",

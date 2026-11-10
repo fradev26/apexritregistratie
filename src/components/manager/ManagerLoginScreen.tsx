@@ -121,18 +121,13 @@ export function ManagerLoginScreen() {
       }
       trackRegistrationCompleted(data, null);
 
-      // Succes — het e-mailadres moet eerst bevestigd worden via de mail
-      // die naar het adres zelf vertrekt. Daarna kan de manager inloggen.
-      setEmail(regData.contactEmail);
-      setActiveTab('login');
-      toast({
-        title: t('auth.manager.registrationSuccess'),
-        description: t(
-          'auth.manager.confirmEmailFirst',
-          'Bevestig eerst je e-mailadres via de link in de mail die we je stuurden. Daarna kan je inloggen.'
-        ),
-        duration: 10000,
-      });
+      // Account is meteen actief: onmiddellijk inloggen → onboarding-wizard.
+      const { error: autoSignInError } = await signIn(regData.contactEmail, regData.password);
+      if (autoSignInError) {
+        setEmail(regData.contactEmail);
+        setActiveTab('login');
+        toast({ title: t('auth.manager.registrationSuccess'), description: t('auth.manager.registrationSuccessDesc') });
+      }
     } catch (err) {
       console.error('Registration error:', err);
       setRegError(t('auth.errorOccurred'));
