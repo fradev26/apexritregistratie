@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add Dutch taxi-business startup guide using only supplied facts, packages and FAQ/schema
+- [x] Prefill localized startup-assistance contact subject; preserve contact conversion; success/failure tests pass without sending mail
+- [x] Add footer/blog links and sitemap priority 0.9; existing lastmod sources unknown, preserved and new date omitted; 225 tests pass, build OK; desktop/mobile and NL/EN/FR prefill verified; not published
+
 - [x] Public site: genuine health checks, remove simulated uptime and probe error logs; public endpoint 200 and browser operational
 - [x] Preserve seven-day signup trial/no-trial remediation; carry public plan and billing selection into onboarding checkout using existing company fields
 - [x] Localize Flemish FAQ, seven-year retention, branded favicon/404 and one-business-day activation terms

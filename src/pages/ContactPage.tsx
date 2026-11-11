@@ -1,10 +1,10 @@
 import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { trackPublicContactSubmitted } from '@/lib/analytics/conversions';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Send, Mail, MapPin, Clock, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ type ContactFormValues = {
 
 const ContactPage = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -50,10 +51,16 @@ const ContactPage = () => {
       email: "",
       company: "",
       phone: "",
-      subject: "",
+      subject: searchParams.get('onderwerp') === 'opstartbegeleiding' ? t('contact.subjects.startup') : "",
       message: "",
     },
   });
+
+  useEffect(() => {
+    if (searchParams.get('onderwerp') === 'opstartbegeleiding') {
+      form.setValue('subject', t('contact.subjects.startup'));
+    }
+  }, [searchParams, t, form]);
 
   const onSubmit = async (data: ContactFormValues) => {
     setIsSubmitting(true);
@@ -93,6 +100,7 @@ const ContactPage = () => {
     { value: t('contact.subjects.technical'), label: t('contact.subjects.technical') },
     { value: t('contact.subjects.demo'), label: t('contact.subjects.demo') },
     { value: t('contact.subjects.billing'), label: t('contact.subjects.billing') },
+    { value: t('contact.subjects.startup'), label: t('contact.subjects.startup') },
     { value: t('contact.subjects.other'), label: t('contact.subjects.other') },
   ];
 
@@ -301,7 +309,7 @@ const ContactPage = () => {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>{t('contact.labels.subject')} *</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                   <SelectTrigger>
                                     <SelectValue placeholder={t('contact.placeholders.subject')} />

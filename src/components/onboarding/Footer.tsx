@@ -175,6 +175,9 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             >
               Exploitatievergunning
             </Link>
+            <Link to="/taxibedrijf-starten" className="text-muted-foreground hover:text-primary transition-colors">
+              Taxibedrijf starten
+            </Link>
             <Link 
               to="/blog/taxi-boetes-belgie" 
               className="text-muted-foreground hover:text-primary transition-colors"

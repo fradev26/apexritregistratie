@@ -47,6 +47,10 @@
   <!-- SECTOR PAGE (p=0.9)                        -->
   <!-- ═══════════════════════════════════════════ -->
   <url>
+    <loc>https://apextracker.be/taxibedrijf-starten</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://apextracker.be/taxibedrijven</loc>
     <lastmod>2026-03-24</lastmod>
     <changefreq>monthly</changefreq>

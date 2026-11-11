@@ -16,6 +16,7 @@ import SlaPage from '@/pages/SlaPage';
 import DpaPage from '@/pages/DpaPage';
 import StatusPage from '@/pages/StatusPage';
 import ChironWetgevingPage from '@/pages/ChironWetgevingPage';
+import TaxiBedrijfStartenPage from '@/pages/TaxiBedrijfStartenPage';
 import ChironKoppelingPage from '@/pages/ChironKoppelingPage';
 import ChironTaxiSoftwarePage from '@/pages/ChironTaxiSoftwarePage';
 import ChironRitregistratiePage from '@/pages/ChironRitregistratiePage';
@@ -138,6 +139,7 @@ export const SubdomainRouter = () => {
       <Route path="/status" element={<StatusPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/chiron-wetgeving" element={<ChironWetgevingPage />} />
+      <Route path="/taxibedrijf-starten" element={<TaxiBedrijfStartenPage />} />
       <Route path="/chiron-koppeling" element={<ChironKoppelingPage />} />
       <Route path="/chiron-taxi-software" element={<ChironTaxiSoftwarePage />} />
       <Route path="/chiron-ritregistratie" element={<ChironRitregistratiePage />} />
