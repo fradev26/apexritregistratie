@@ -209,7 +209,8 @@
       "chiron": "Every trip automatically to Chiron",
       "peppol": "Peppol invoicing",
       "offline": "Works offline, syncs automatically",
-      "audit": "Audit log per trip — inspection-ready"
+      "audit": "Audit log per trip — inspection-ready",
+      "activation": "Chiron operational within 1 business day*"
     },
     "warning": {
       "prefix": "Warning:",
@@ -618,7 +619,7 @@
       },
       {
         "title": "Connect API",
-        "description": "Enter your Chiron API credentials. We're happy to help."
+        "description": "Enter your Chiron API credentials. We ensure your Chiron connection works within 1 business day.*"
       },
       {
         "title": "Choose Plan",
@@ -643,8 +644,8 @@
     "subtitle": "Everything you need to know about APEX Tracker",
     "items": [
       {
-        "question": "Is Chiron mandatory for all taxi companies in Belgium?",
-        "answer": "Yes. The licence holder must submit trip data to the database at booking, at the start and at the end of the trip. An infringement may be punished by the police court with a fine of €26 to €10,000 and/or imprisonment from 8 days to 3 months."
+        "question": "Is Chiron mandatory for taxi companies in Flanders?",
+        "answer": "Yes. Every licence holder in the Flemish Region must submit trip data to the Chiron trip database at booking, at the start and at the end of the trip. An infringement may be punished by the police court with a fine of €26 to €10,000 and/or imprisonment from 8 days to 3 months."
       },
       {
         "question": "How does automatic trip registration work with APEX Tracker?",
@@ -660,7 +661,7 @@
       },
       {
         "question": "Can I try APEX Tracker for free?",
-        "answer": "Start a 7-day free trial. You register your payment method up front; the first charge only happens on day 8. Cancel anytime."
+        "answer": "Every new subscription includes a 7-day free trial. Register your payment method (SEPA or card) at the start; the first charge is on day 8. Cancel anytime. Existing customers required to set up Stripe billing receive no trial and are billed immediately."
       },
       {
         "question": "Does APEX Tracker work offline?",
@@ -672,7 +673,7 @@
       },
       {
         "question": "Does it take a long time to set up APEX Tracker?",
-        "answer": "Setup is simple and takes about 15 minutes on average. You register, enter your Chiron API credentials, add your vehicles and drivers, and you're ready. We guide you through each step and are available for support via phone or email."
+        "answer": "Your account is ready within minutes. Once we have all required details, your Chiron connection will be operational within 1 business day.* We guide you at every step by email and the in-platform chat. See Terms and Conditions."
       },
       {
         "question": "Is my data secure?",
@@ -688,7 +689,7 @@
       },
       {
         "question": "How long is my data retained?",
-        "answer": "Trip data is retained for 5 years in accordance with the legal retention period. Fiscal data is retained for 7 years. After this period, data is automatically and securely deleted. All details can be found in our Data Processing Agreement (DPA)."
+        "answer": "Trip data and Chiron logs are retained for 7 years, then automatically and securely deleted. GPS coordinates and addresses have a separate 1-year retention period. See our Data Processing Agreement (DPA) and Privacy Policy for details."
       }
     ]
   },
@@ -724,7 +725,8 @@
       "emailInvalid": "Invalid email address",
       "phoneMin": "Phone number must contain at least 9 digits",
       "acceptTermsRequired": "You must agree to the terms",
-      "passwordWeak": "Password does not meet the requirements"
+      "passwordWeak": "Password does not meet the requirements",
+      "required": "{{field}} is required"
     },
     "submit": "Create my account",
     "submitting": "Creating account...",
@@ -734,7 +736,11 @@
       "checkEmail": "Log in with your email and password",
       "emailSent": "Go to apextracker.be/manager and log in with the email and password you just chose.",
       "noEmail": "Didn't receive an email? Check your spam folder or contact us."
-    }
+    },
+    "planChoice": "Choose your plan",
+    "changePlan": "Change plan",
+    "trialSummary": "7 days free, first charge on day 8",
+    "annualPrice": "€{{amount}} per vehicle annually, excluding VAT, after the trial."
   },
   "contact": {
     "title": "Contact us",
@@ -1991,7 +1997,8 @@
       "cancelBlockedUnpaid": "Je kan niet opzeggen zolang er een openstaande factuur is. Voer eerst de betaling uit.",
       "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
       "unpaidInvoiceTitle": "Openstaande factuur",
-      "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen."
+      "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
+      "stripeTrialExplain": "Register SEPA or card through a secure payment page. The first 7 days are free; the first charge is on day 8, according to your chosen monthly or yearly period. Cancel anytime."
     },
     "customers": {
       "title": "Customers",
@@ -2277,13 +2284,14 @@
     "overall": {
       "operational": "All systems operational",
       "degraded": "Degraded performance",
-      "outage": "Outage detected"
+      "outage": "Outage detected",
+      "unknown": "Status check unavailable"
     },
     "lastUpdated": "Last updated",
     "refresh": "Refresh",
     "uptime30d": "Uptime (30 days)",
     "responseTime": "Response Time",
-    "avgResponseTime": "Average API response time",
+    "avgResponseTime": "Latest measured API response time",
     "slaCompliant": "✓ Meeting SLA guarantee (99.5%)",
     "slaBelowTarget": "⚠ Below SLA target",
     "components": "Components",
@@ -2296,7 +2304,8 @@
     "componentStatus": {
       "operational": "Operational",
       "degraded": "Degraded",
-      "outage": "Unavailable"
+      "outage": "Unavailable",
+      "unknown": "Status check unavailable"
     },
     "slaInfo": "SLA Guarantees",
     "slaDescription": "APEX Tracker guarantees high availability in accordance with our Service Level Agreement. You can claim service credit for underperformance.",
@@ -2304,7 +2313,8 @@
     "criticalResponse": "Critical issue response",
     "monitoring": "Monitoring",
     "viewFullSla": "View full SLA",
-    "autoRefresh": "Status page refreshes automatically every 30 seconds."
+    "autoRefresh": "Status page refreshes automatically every 30 seconds.",
+    "uptimeUnavailable": "No measured 30-day history available"
   },
   "companyInfo": {
     "name": "Frades BV",
@@ -2474,7 +2484,7 @@
       },
       "q4": {
         "question": "How long is my trip data stored?",
-        "answer": "According to Flemish legislation, trip data must be stored for at least 5 years. For tax purposes, a retention period of 7 years applies. APEX Tracker complies with both requirements."
+        "answer": "Trip data and Chiron logs are retained for 7 years, then automatically and securely deleted. GPS coordinates and addresses have a separate 1-year retention period. See our Data Processing Agreement (DPA) and Privacy Policy for details."
       },
       "q5": {
         "question": "Can I connect my existing dispatch system to APEX Tracker?",
@@ -2974,5 +2984,16 @@
   },
   "driverWakeLock": {
     "gpsNotice": "Your screen stays on during the ride. Note: if you lock the screen, GPS stops in the browser. Always complete the ride in the app."
+  },
+  "notFound": {
+    "pageTitle": "Page not found | APEX Tracker",
+    "title": "This page no longer exists",
+    "description": "The link may be outdated or mistyped.",
+    "home": "Go to homepage",
+    "pricing": "View pricing",
+    "contact": "Contact"
+  },
+  "activation": {
+    "footnote": "Provided all required registration details have been supplied completely and correctly. See Terms and Conditions."
   }
 }

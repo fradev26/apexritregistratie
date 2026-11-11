@@ -209,7 +209,8 @@
       "chiron": "Elke rit automatisch naar Chiron",
       "peppol": "Peppol-facturatie",
       "offline": "Werkt offline, synct automatisch",
-      "audit": "Audit log per rit — inspectie-klaar"
+      "audit": "Audit log per rit — inspectie-klaar",
+      "activation": "Chiron binnen 1 werkdag operationeel*"
     },
     "warning": {
       "prefix": "Let op:",
@@ -618,7 +619,7 @@
       },
       {
         "title": "API Koppelen",
-        "description": "Voer uw Chiron API credentials in. Wij helpen u graag."
+        "description": "Voer uw Chiron API-credentials in. Wij zorgen dat uw Chiron-koppeling binnen 1 werkdag werkt.*"
       },
       {
         "title": "Plan Kiezen",
@@ -643,8 +644,8 @@
     "subtitle": "Alles wat u moet weten over APEX Tracker",
     "items": [
       {
-        "question": "Is Chiron verplicht voor alle taxibedrijven in België?",
-        "answer": "Ja. De vergunninghouder moet de ritgegevens bij de reservatie, bij de start en bij het einde van de rit aan de gegevensbank bezorgen. Een inbreuk kan via de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden."
+        "question": "Is Chiron verplicht voor taxibedrijven in Vlaanderen?",
+        "answer": "Ja. Elke vergunninghouder in het Vlaamse Gewest moet de ritgegevens bij de reservatie, bij de start en bij het einde van de rit aan de Chiron-rittendatabank bezorgen. Een inbreuk kan via de politierechtbank worden bestraft met een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden."
       },
       {
         "question": "Hoe werkt automatische ritregistratie met APEX Tracker?",
@@ -660,7 +661,7 @@
       },
       {
         "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
+        "answer": "Elk nieuw abonnement krijgt 7 dagen gratis proef. U registreert bij de start uw betaalmethode (SEPA of kaart); de eerste afschrijving gebeurt op dag 8. Opzegbaar op elk moment. Bestaande klanten die verplicht hun facturatie via Stripe in orde brengen, krijgen geen proefperiode en worden onmiddellijk gefactureerd."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
@@ -672,7 +673,7 @@
       },
       {
         "question": "Kost het veel tijd om APEX Tracker op te zetten?",
-        "answer": "De setup is eenvoudig en duurt gemiddeld 15 minuten. U registreert, voert uw Chiron API-credentials in, voegt uw voertuigen en chauffeurs toe, en u bent klaar. Wij begeleiden u bij elke stap en staan paraat voor ondersteuning via telefoon of e-mail."
+        "answer": "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel.* Wij begeleiden u bij elke stap via e-mail en de chat in het platform. Zie Algemene Voorwaarden."
       },
       {
         "question": "Is mijn data veilig?",
@@ -688,7 +689,7 @@
       },
       {
         "question": "Hoe lang worden mijn gegevens bewaard?",
-        "answer": "Ritgegevens worden 5 jaar bewaard conform de wettelijke bewaartermijn. Fiscale gegevens worden 7 jaar bewaard. Na deze periode worden gegevens automatisch en veilig verwijderd. Alle details vindt u in onze Verwerkersovereenkomst (DPA)."
+        "answer": "Ritgegevens en Chiron-logs worden 7 jaar bewaard; daarna automatisch en veilig verwijderd. Voor GPS-coördinaten en adressen geldt een aparte bewaartermijn van 1 jaar. Alle details vindt u in onze Verwerkersovereenkomst (DPA) en ons Privacybeleid."
       }
     ]
   },
@@ -724,7 +725,8 @@
       "emailInvalid": "Ongeldig e-mailadres",
       "phoneMin": "Telefoonnummer moet minimaal 9 cijfers bevatten",
       "acceptTermsRequired": "U moet akkoord gaan met de voorwaarden",
-      "passwordWeak": "Wachtwoord voldoet niet aan de vereisten"
+      "passwordWeak": "Wachtwoord voldoet niet aan de vereisten",
+      "required": "{{field}} is verplicht"
     },
     "submit": "Mijn account aanmaken",
     "submitting": "Account aanmaken...",
@@ -734,7 +736,11 @@
       "checkEmail": "Log in met uw e-mail en wachtwoord",
       "emailSent": "Ga naar apextracker.be/manager en log in met het e-mailadres en wachtwoord dat u net koos.",
       "noEmail": "Geen email ontvangen? Check uw spam folder of neem contact met ons op."
-    }
+    },
+    "planChoice": "Kies uw plan",
+    "changePlan": "Wijzig plan",
+    "trialSummary": "7 dagen gratis, eerste afschrijving op dag 8",
+    "annualPrice": "Jaarlijks €{{amount}} per voertuig excl. btw, na de proefperiode."
   },
   "contact": {
     "title": "Neem contact met ons op",
@@ -1991,7 +1997,8 @@
       "cancelBlockedUnpaid": "Je kan niet opzeggen zolang er een openstaande factuur is. Voer eerst de betaling uit.",
       "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
       "unpaidInvoiceTitle": "Openstaande factuur",
-      "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen."
+      "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
+      "stripeTrialExplain": "U registreert SEPA of kaart via een beveiligde betaalpagina. De eerste 7 dagen zijn gratis; de eerste afschrijving gebeurt op dag 8, volgens uw gekozen maandelijkse of jaarlijkse periode. Opzegbaar op elk moment."
     },
     "cancelWizard": {
       "title": "Abonnement annuleren",
@@ -2277,13 +2284,14 @@
     "overall": {
       "operational": "Alle systemen operationeel",
       "degraded": "Beperkte prestaties",
-      "outage": "Storing gedetecteerd"
+      "outage": "Storing gedetecteerd",
+      "unknown": "Statuscheck niet beschikbaar"
     },
     "lastUpdated": "Laatst bijgewerkt",
     "refresh": "Vernieuwen",
     "uptime30d": "Uptime (30 dagen)",
     "responseTime": "Responstijd",
-    "avgResponseTime": "Gemiddelde API responstijd",
+    "avgResponseTime": "Laatste gemeten API-responstijd",
     "slaCompliant": "✓ Voldoet aan SLA garantie (99.5%)",
     "slaBelowTarget": "⚠ Onder SLA doelstelling",
     "components": "Componenten",
@@ -2296,7 +2304,8 @@
     "componentStatus": {
       "operational": "Operationeel",
       "degraded": "Vertraagd",
-      "outage": "Niet beschikbaar"
+      "outage": "Niet beschikbaar",
+      "unknown": "Statuscheck niet beschikbaar"
     },
     "slaInfo": "SLA Garanties",
     "slaDescription": "APEX Tracker garandeert een hoge beschikbaarheid conform onze Service Level Agreement. Bij onderprestatie kunt u servicekrediet claimen.",
@@ -2304,7 +2313,8 @@
     "criticalResponse": "Kritieke issues respons",
     "monitoring": "Monitoring",
     "viewFullSla": "Bekijk volledige SLA",
-    "autoRefresh": "Statuspagina ververst automatisch elke 30 seconden."
+    "autoRefresh": "Statuspagina ververst automatisch elke 30 seconden.",
+    "uptimeUnavailable": "Geen gemeten 30-dagenhistoriek beschikbaar"
   },
   "companyInfo": {
     "name": "Frades BV",
@@ -2474,7 +2484,7 @@
       },
       "q4": {
         "question": "Hoelang worden mijn ritgegevens bewaard?",
-        "answer": "Volgens de Vlaamse wetgeving moeten ritgegevens minimaal 5 jaar bewaard worden. Voor fiscale doeleinden geldt een bewaartermijn van 7 jaar. APEX Tracker houdt zich aan beide vereisten."
+        "answer": "Ritgegevens en Chiron-logs worden 7 jaar bewaard; daarna automatisch en veilig verwijderd. Voor GPS-coördinaten en adressen geldt een aparte bewaartermijn van 1 jaar. Alle details vindt u in onze Verwerkersovereenkomst (DPA) en ons Privacybeleid."
       },
       "q5": {
         "question": "Kan ik mijn bestaande dispatch-systeem koppelen aan APEX Tracker?",
@@ -2974,5 +2984,16 @@
   },
   "driverWakeLock": {
     "gpsNotice": "Uw scherm blijft aan tijdens de rit. Let op: als u het scherm vergrendelt, stopt de GPS in de browser. Rond de rit altijd af in de app."
+  },
+  "notFound": {
+    "pageTitle": "Pagina niet gevonden | APEX Tracker",
+    "title": "Deze pagina bestaat niet (meer)",
+    "description": "De link is mogelijk verouderd of verkeerd getypt.",
+    "home": "Naar de homepage",
+    "pricing": "Bekijk prijzen",
+    "contact": "Contact"
+  },
+  "activation": {
+    "footnote": "Op voorwaarde dat alle voor de registratie vereiste gegevens volledig en correct zijn aangeleverd. Zie Algemene Voorwaarden."
   }
 }

@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { useSystemStatus, ComponentStatus } from "@/hooks/useSystemStatus";
+
+import { useSystemStatus } from "@/hooks/useSystemStatus";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import apexLogo from "@/assets/apex-logo.png";
 import { PageSEO } from "@/components/seo/PageSEO";
@@ -13,40 +13,23 @@ import { BreadcrumbSchema, WebPageSchema } from "@/components/seo/JsonLd";
 
 const StatusPage = () => {
   const { t } = useTranslation();
-  const { overall, components, uptime30d, lastUpdated, isLoading, refresh } = useSystemStatus();
+  const { overall, components, lastUpdated, isLoading, refresh } = useSystemStatus();
 
-  const getStatusIcon = (status: 'operational' | 'degraded' | 'outage') => {
+  const getStatusIcon = (status: 'operational' | 'degraded' | 'outage' | 'unknown') => {
     switch (status) {
+      case 'unknown':
+        return <Activity className="h-5 w-5 text-muted-foreground" />;
       case 'operational':
-        return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+        return <CheckCircle2 className="h-5 w-5 text-primary" />;
       case 'degraded':
-        return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
+        return <AlertTriangle className="h-5 w-5 text-muted-foreground" />;
       case 'outage':
-        return <XCircle className="h-5 w-5 text-red-500" />;
+        return <XCircle className="h-5 w-5 text-destructive" />;
     }
   };
 
-  const getStatusColor = (status: 'operational' | 'degraded' | 'outage') => {
-    switch (status) {
-      case 'operational':
-        return 'bg-green-500';
-      case 'degraded':
-        return 'bg-yellow-500';
-      case 'outage':
-        return 'bg-red-500';
-    }
-  };
-
-  const getStatusBgColor = (status: 'operational' | 'degraded' | 'outage') => {
-    switch (status) {
-      case 'operational':
-        return 'bg-green-500/10 border-green-500/20';
-      case 'degraded':
-        return 'bg-yellow-500/10 border-yellow-500/20';
-      case 'outage':
-        return 'bg-red-500/10 border-red-500/20';
-    }
-  };
+  const getStatusColor = (state: string) => state === 'operational' ? 'bg-primary' : state === 'outage' ? 'bg-destructive' : 'bg-muted-foreground';
+  const getStatusBgColor = (state: string) => state === 'outage' ? 'bg-destructive/10 border-destructive/20' : 'bg-card border-border';
 
   const formatLatency = (latency?: number) => {
     if (latency === undefined) return '-';
@@ -61,18 +44,12 @@ const StatusPage = () => {
     });
   };
 
-  const getUptimeColor = (uptime: number) => {
-    if (uptime >= 99.5) return 'text-green-500';
-    if (uptime >= 99.0) return 'text-yellow-500';
-    return 'text-red-500';
-  };
-
   return (
     <div className="min-h-screen bg-background">
       {/* SEO */}
       <PageSEO
         title="Systeemstatus | APEX Tracker Uptime & Performance"
-        description="Bekijk de actuele systeemstatus van APEX Tracker. Real-time monitoring van uptime, responstijden en service availability. 99.5% uptime garantie."
+        description="Bekijk de actuele systeemstatus van APEX Tracker. Real-time monitoring van uptime, responstijden en service availability. Actuele gemeten status."
         canonical="/status"
         type="website"
       />
@@ -151,23 +128,7 @@ const StatusPage = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-baseline gap-2">
-                <span className={`text-4xl font-bold ${getUptimeColor(uptime30d)}`}>
-                  {uptime30d.toFixed(2)}%
-                </span>
-                <span className="text-muted-foreground text-sm">
-                  / 99.50% SLA
-                </span>
-              </div>
-              <Progress 
-                value={uptime30d} 
-                className="mt-3 h-2"
-              />
-              <p className="text-xs text-muted-foreground mt-2">
-                {uptime30d >= 99.5 
-                  ? t('status.slaCompliant') 
-                  : t('status.slaBelowTarget')}
-              </p>
+              <p className="text-lg font-medium text-muted-foreground">{t('status.uptimeUnavailable')}</p>
             </CardContent>
           </Card>
 

@@ -13,10 +13,14 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
-const fill = (password: string) => {
+const fill = (password: string, kbo = '0123456789') => {
   const inputs = document.querySelectorAll('input');
-  const set = (name: string, v: string) => fireEvent.change(document.querySelector(`input[name="${name}"]`)!, { target: { value: v } });
-  set('company_name', 'Rolstoel BV'); set('kbo_number', '0123456789'); set('contact_name', 'An Peeters');
+  const set = (name: string, v: string) => {
+    const input = document.querySelector(`input[name="${name}"]`);
+    if (!input) throw new Error(`Missing input: ${name}`);
+    fireEvent.change(input, { target: { value: v } });
+  };
+  set('company_name', 'Rolstoel BV'); set('kbo_number', kbo); set('contact_name', 'An Peeters');
   set('contact_email', 'an@example.be'); set('password', password);
   fireEvent.click(screen.getByRole('checkbox'));
   expect(inputs.length).toBeGreaterThan(0);
@@ -26,6 +30,30 @@ const fill = (password: string) => {
 beforeEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('landing page registration', () => {
+  it('carries Professional yearly and normalizes a Belgian prefixed KBO to the server', async () => {
+    m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
+    m.signIn.mockResolvedValue({ error: null });
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} selection={{ plan: 'professional', billing: 'yearly' }} hasChosenPlan /></MemoryRouter>);
+    fill('Sterk1234ab', 'BE 1022.876.282');
+    await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
+    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'professional', billingCycle: 'yearly', kboNumber: '1022876282' });
+  });
+
+  it('defaults a hero registration to Team monthly', async () => {
+    m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
+    m.signIn.mockResolvedValue({ error: null });
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    fill('Sterk1234ab');
+    await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
+    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'team', billingCycle: 'monthly' });
+  });
+
+  it('never sends empty required fields to the server', async () => {
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'registration.submit' }));
+    await waitFor(() => expect(screen.getAllByText('registration.validation.required').length).toBe(5));
+    expect(m.invoke).not.toHaveBeenCalled();
+  });
   it('sends the chosen password, signs in immediately and opens the manager onboarding', async () => {
     m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
     m.signIn.mockResolvedValue({ error: null });

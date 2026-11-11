@@ -1,3 +1,6 @@
+import { formatPrice, normalizeKbo, type SignupPlan } from '@/lib/signupPlan';
+import { PRICING_TIERS, TIER_LIST, getYearlyMonthlyEquivalent } from '@/config/pricing';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trackRegistrationCompleted } from '@/lib/analytics/conversions';
 import { getAttributionForSignup } from '@/lib/analytics/attribution';
 import { useState } from "react";
@@ -30,31 +33,44 @@ type RegistrationFormValues = {
 
 interface RegistrationFormProps {
   formRef: React.RefObject<HTMLDivElement>;
+  selection?: SignupPlan;
+  hasChosenPlan?: boolean;
+  onSelectionChange?: (selection: SignupPlan) => void;
 }
 
-const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
-  const { t } = useTranslation();
+const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'monthly' }, hasChosenPlan = false, onSelectionChange }: RegistrationFormProps) => {
+  const { t, i18n } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigate = useNavigate();
 
+  const required = (field: string) => t('registration.validation.required', { field });
+  const chosenTier = PRICING_TIERS[selection.plan];
+
   // Create schema with translations
   const registrationSchema = z.object({
-    company_name: z.string().min(2, t('registration.validation.companyNameMin')),
-    kbo_number: z.string()
-      .regex(/^\d{10}$/, t('registration.validation.kboFormat'))
-      .or(z.string().regex(/^\d{4}\.\d{3}\.\d{3}$/, t('registration.validation.kboFormatAlt'))),
+    company_name: z.string().trim().min(1, required(t('registration.labels.companyName'))).min(2, t('registration.validation.companyNameMin')),
+    kbo_number: z.string().transform(normalizeKbo).superRefine((value, ctx) => {
+      if (!value) ctx.addIssue({ code: 'custom', message: required(t('registration.labels.kboNumber')) });
+      else if (!/^\d{10}$/.test(value)) ctx.addIssue({ code: 'custom', message: t('registration.validation.kboFormat') });
+    }),
     btw_number: z.string()
       .regex(/^BE\d{10}$/, t('registration.validation.btwFormat'))
       .optional()
       .or(z.literal("")),
-    contact_name: z.string().min(2, t('registration.validation.contactNameMin')),
-    contact_email: z.string().email(t('registration.validation.emailInvalid')),
+    contact_name: z.string().trim().min(1, required(t('registration.labels.contactName'))).min(2, t('registration.validation.contactNameMin')),
+    contact_email: z.string().trim().superRefine((value, ctx) => {
+      if (!value) ctx.addIssue({ code: 'custom', message: required(t('registration.labels.contactEmail')) });
+      else if (!z.string().email().safeParse(value).success) ctx.addIssue({ code: 'custom', message: t('registration.validation.emailInvalid') });
+    }),
     contact_phone: z.string()
       .min(9, t('registration.validation.phoneMin'))
       .optional()
       .or(z.literal("")),
-    password: z.string().refine(isPasswordValid, t('registration.validation.passwordWeak')),
+    password: z.string().superRefine((value, ctx) => {
+      if (!value) ctx.addIssue({ code: 'custom', message: required(t('common.password')) });
+      else if (!isPasswordValid(value)) ctx.addIssue({ code: 'custom', message: t('registration.validation.passwordWeak') });
+    }),
     acceptTerms: z.boolean().refine(val => val === true, {
       message: t('registration.validation.acceptTermsRequired')
     }),
@@ -85,7 +101,7 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
 
     try {
       // Clean KBO number (remove dots if present)
-      const cleanKbo = data.kbo_number.replace(/\./g, "");
+      const cleanKbo = normalizeKbo(data.kbo_number);
       
       const { data: result, error: createError } = await supabase.functions.invoke('create-manager-user', {
         body: {
@@ -97,6 +113,8 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
           contactPhone: data.contact_phone || null,
           password: data.password,
           attribution: getAttributionForSignup(),
+          plan: selection.plan,
+          billingCycle: selection.billing,
         },
       });
 
@@ -191,6 +209,23 @@ const RegistrationForm = ({ formRef }: RegistrationFormProps) => {
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 md:p-8">
+        <div className="mb-6 pb-6 border-b border-border space-y-3">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Select value={selection.plan} onValueChange={(plan) => onSelectionChange?.({ ...selection, plan: plan as SignupPlan['plan'] })}>
+              <SelectTrigger aria-label={t('registration.planChoice')}><SelectValue /></SelectTrigger>
+              <SelectContent>{TIER_LIST.map(tier => <SelectItem key={tier.key} value={tier.key}>{t(`pricing.plans.${tier.key}.name`)}</SelectItem>)}</SelectContent>
+            </Select>
+            <Select value={selection.billing} onValueChange={(billing) => onSelectionChange?.({ ...selection, billing: billing as SignupPlan['billing'] })}>
+              <SelectTrigger aria-label={t('manager.subscription.billingCycle')}><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="monthly">{t('pricing.monthly')}</SelectItem><SelectItem value="yearly">{t('pricing.yearly')}</SelectItem></SelectContent>
+            </Select>
+          </div>
+          <h3 className="text-lg font-semibold">{t(`pricing.plans.${selection.plan}.name`)} · {t(`pricing.plans.${selection.plan}.vehicles`)} {t('pricing.vehicleCount')}</h3>
+          <p className="text-muted-foreground text-sm">€{formatPrice(selection.billing === 'yearly' ? getYearlyMonthlyEquivalent(chosenTier.monthly) : chosenTier.monthly, i18n.language)} {t('pricing.perVehicle')} · {t('manager.pricing.exclVat')} · {t(`pricing.${selection.billing}`)}</p>
+          {selection.billing === 'yearly' && <p className="text-sm text-muted-foreground">{t('registration.annualPrice', { amount: formatPrice(chosenTier.monthly * 12 * 0.9, i18n.language) })}</p>}
+          <p className="text-sm text-primary">{t('registration.trialSummary')}</p>
+          <Button type="button" variant="link" className="p-0 h-auto" onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>{t('registration.changePlan')}</Button>
+        </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <FormField

@@ -40,13 +40,15 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
 
         {/* Benefit bullets */}
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3 max-w-2xl mx-auto text-left pt-2">
-          {(['chiron', 'peppol', 'offline', 'audit'] as const).map((key) => (
+          {(['chiron', 'peppol', 'offline', 'audit', 'activation'] as const).map((key) => (
             <li key={key} className="flex items-start gap-2 text-sm md:text-base text-muted-foreground">
               <span className="text-primary mt-0.5">✓</span>
               <span>{t(`hero.benefitBullets.${key}`)}</span>
             </li>
           ))}
         </ul>
+
+        <p className="text-xs text-muted-foreground max-w-2xl mx-auto">* {t('activation.footnote')} <a href="/algemene-voorwaarden" className="underline">{t('registration.labels.termsLink')}</a></p>
 
         {/* Primary CTA */}
         <div className="flex justify-center pt-2 md:pt-4">

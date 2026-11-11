@@ -102,25 +102,25 @@ const RETENTION_HEADS: Record<LegalLang, string[]> = {
 const retentionRows = (lang: LegalLang): string[][] => {
   const rows: Record<LegalLang, string[][]> = {
     nl: [
-      ['Rit- en Chiron-registratiegegevens', '7 jaar (GPS-coördinaten en adressen: 1 jaar)'],
+      ['Rit- en Chiron-registratiegegevens', '7 jaar; daarna automatisch en veilig verwijderd (GPS-coördinaten en adressen: 1 jaar)'],
       ['Facturatiegegevens', '7 jaar (fiscale bewaarplicht)'],
       ['Accountgegevens', 'Tot 30 dagen na beëindiging van de overeenkomst; gegevens met een wettelijke bewaarplicht 7 jaar'],
       ['Ondersteuningschat', '7 jaar'],
-      ['Logbestanden', '7 jaar'],
+      ['Logbestanden', '7 jaar; daarna automatisch en veilig verwijderd'],
     ],
     en: [
-      ['Trip and Chiron registration data', '7 years (GPS coordinates and addresses: 1 year)'],
+      ['Trip and Chiron registration data', '7 years; then automatically and securely deleted (GPS coordinates and addresses: 1 year)'],
       ['Billing data', '7 years (statutory tax retention)'],
       ['Account data', 'Until 30 days after termination of the agreement; data subject to statutory retention requirements: 7 years'],
       ['Support chat', '7 years'],
-      ['Log files', '7 years'],
+      ['Log files', '7 years; then automatically and securely deleted'],
     ],
     fr: [
-      ['Données de courses et d’enregistrement Chiron', '7 ans (coordonnées GPS et adresses : 1 an)'],
+      ['Données de courses et d’enregistrement Chiron', '7 ans ; puis suppression automatique et sécurisée (coordonnées GPS et adresses : 1 an)'],
       ['Données de facturation', '7 ans (obligation fiscale de conservation)'],
       ['Données de compte', 'Jusqu’à 30 jours après la fin du contrat ; données soumises à une obligation légale de conservation : 7 ans'],
       ['Chat d’assistance', '7 ans'],
-      ['Fichiers journaux', '7 ans'],
+      ['Fichiers journaux', '7 ans ; puis suppression automatique et sécurisée'],
     ],
   };
   return rows[lang];
@@ -581,8 +581,9 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
 export const termsDoc: Record<LegalLang, LegalDoc> = {
   nl: {
     title: 'Algemene Voorwaarden',
+    versionDate: '11 november 2026',
     sections: [
-      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + LEGAL_VERSION_DATE + '.' }] },
+      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '11 november 2026' + '.' }] },
       {
         h: '2. Diensten',
         blocks: [
@@ -598,9 +599,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'Het abonnement wordt per voertuig per maand aangeboden; de prijzen staan op de website en zijn exclusief btw',
               'Bij jaarlijkse betaling geldt een korting van 10%',
-              'Een nieuwe registratie start met een proefperiode van 7 dagen',
+              "Elk nieuw abonnement krijgt 7 dagen gratis proef. De betaalmethode (SEPA of kaart) wordt bij de start geregistreerd; de eerste afschrijving gebeurt op dag 8. Opzegbaar op elk moment. Bestaande klanten die verplicht hun facturatie via Stripe in orde brengen, krijgen geen proefperiode en worden onmiddellijk gefactureerd; de bestaande 14-dagen-respijttermijn en admin-vrijstelling blijven ongewijzigd.",
               'Betaling verloopt via Stripe; facturatie kan via Peppol (Billit)',
-              'Het abonnement kan maandelijks opgezegd worden en loopt door tot het einde van de lopende periode',
+              "Het abonnement is opzegbaar op elk moment en loopt door tot het einde van de lopende periode",
             ],
           },
         ],
@@ -619,32 +620,33 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           },
         ],
       },
+      { h: "5. Activering van de Chiron-koppeling", blocks: [{ kind: 'list', items: ["APEX Tracker streeft ernaar de Chiron-koppeling operationeel te maken binnen één (1) werkdag.", "Deze termijn gaat pas in op de werkdag nadat de klant alle voor de registratie vereiste informatie volledig en correct heeft aangeleverd, waaronder minstens: volledige bedrijfsgegevens en KBO-nummer, een geldige exploitatievergunning, de Chiron-toegangsgegevens of de gegevens die nodig zijn om de registratie bij Chiron te doen, en de gegevens van de voertuigen en chauffeurs.", "Werkdagen zijn maandag tot vrijdag, met uitzondering van wettelijke feestdagen in België.", "De termijn geldt niet bij onvolledige of foutieve gegevens, bij vertraging of onbeschikbaarheid van Chiron of andere diensten van de Vlaamse overheid, of bij overmacht. Het niet halen van deze termijn geeft geen recht op schadevergoeding; het is een inspanningsverbintenis."] }] },
       {
-        h: '5. Beschikbaarheid en onderhoud',
+        h: '6. Beschikbaarheid en onderhoud',
         blocks: [
           { kind: 'p', text: 'Wij streven een beschikbaarheid van 99,5% na. Gepland onderhoud wordt waar mogelijk vooraf aangekondigd. Bij storingen die door derden (waaronder het Chiron-platform) veroorzaakt worden, kunnen wij geen resultaat garanderen.' },
         ],
       },
       {
-        h: '6. Aansprakelijkheid',
+        h: '7. Aansprakelijkheid',
         blocks: [
           { kind: 'p', text: 'APEX Tracker is niet aansprakelijk voor indirecte gevolgschade, waaronder boetes of gemiste inkomsten. De aansprakelijkheid is per gebeurtenis beperkt tot de bedragen die de Klant in de 12 maanden voorafgaand aan de schade heeft betaald, behalve bij opzet of zware fout.' },
         ],
       },
       {
-        h: '7. Intellectuele rechten en gegevens',
+        h: '8. Intellectuele rechten en gegevens',
         blocks: [
           { kind: 'p', text: 'De klant behoudt alle rechten op zijn eigen gegevens. APEX Tracker mag geaggregeerde, niet-identificerende statistieken gebruiken om de dienst te verbeteren.' },
         ],
       },
       {
-        h: '8. Beëindiging',
+        h: '9. Beëindiging',
         blocks: [
           { kind: 'p', text: 'Na beëindiging kan de Klant zijn gegevens opvragen; na 30 dagen worden accountgegevens gewist, behalve wat bewaard moet worden op grond van wettelijke verplichtingen.' },
         ],
       },
       {
-        h: '9. Betwistingen',
+        h: '10. Betwistingen',
         blocks: [
           { kind: 'p', text: 'Op deze voorwaarden is Belgisch recht van toepassing. Geschillen worden voorgelegd aan de bevoegde rechtbanken van het arrondissement Gent.' },
         ],
@@ -653,8 +655,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   en: {
     title: 'Terms and Conditions',
+    versionDate: '11 November 2026',
     sections: [
-      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + LEGAL_VERSION_DATE + '.' }] },
+      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '11 November 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -670,9 +673,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'The subscription is priced per vehicle per month; prices are on the website and exclude VAT',
               'An annual discount of 10% applies to yearly payment',
-              'New registrations start with a 7-day trial',
+              "Every new subscription includes 7 free trial days. The payment method (SEPA or card) is registered at the start; the first charge is on day 8. Cancel anytime. Existing customers required to arrange their Stripe billing receive no trial and are billed immediately; the existing 14-day grace period and administrator exemption remain unchanged.",
               'Payment is processed via Stripe; invoicing can use Peppol (Billit)',
-              'The subscription can be cancelled monthly and runs until the end of the current period',
+              "The subscription can be cancelled at any time and runs until the end of the current period",
             ],
           },
         ],
@@ -691,32 +694,33 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           },
         ],
       },
+      { h: "5. Activation of the Chiron connection", blocks: [{ kind: 'list', items: ["APEX Tracker aims to make the Chiron connection operational within one (1) business day.", "This period only starts on the business day after the customer has supplied all required registration information completely and correctly, including at least: full company details and KBO number, a valid operating licence, Chiron access credentials or the information required to register with Chiron, and vehicle and driver details.", "Business days are Monday to Friday, excluding statutory public holidays in Belgium.", "The period does not apply to incomplete or incorrect information, delays or unavailability of Chiron or other Flemish government services, or force majeure. Failure to meet this period gives no right to damages; this is a best-efforts obligation."] }] },
       {
-        h: '5. Availability and maintenance',
+        h: '6. Availability and maintenance',
         blocks: [
           { kind: 'p', text: 'We aim for 99.5% availability. Planned maintenance is announced in advance where possible. For outages caused by third parties (including the Chiron platform) we cannot guarantee outcomes.' },
         ],
       },
       {
-        h: '6. Liability',
+        h: '7. Liability',
         blocks: [
           { kind: 'p', text: 'APEX Tracker is not liable for indirect consequential damage, including fines or lost revenue. Liability per event is limited to the amounts paid by the Customer in the 12 months preceding the damage, except in cases of intent or gross negligence.' },
         ],
       },
       {
-        h: '7. Intellectual property and data',
+        h: '8. Intellectual property and data',
         blocks: [
           { kind: 'p', text: 'The Customer retains all rights to its own data. APEX Tracker may use aggregated, non-identifying statistics to improve the service.' },
         ],
       },
       {
-        h: '8. Termination',
+        h: '9. Termination',
         blocks: [
           { kind: 'p', text: 'After termination, the Customer may request its data; after 30 days account data is deleted, except what must be retained under legal obligations.' },
         ],
       },
       {
-        h: '9. Disputes',
+        h: '10. Disputes',
         blocks: [
           { kind: 'p', text: 'These terms are governed by Belgian law. Disputes are brought before the competent courts of the Ghent judicial district.' },
         ],
@@ -725,8 +729,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   fr: {
     title: 'Conditions générales',
+    versionDate: '11 novembre 2026',
     sections: [
-      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + LEGAL_VERSION_DATE + '.' }] },
+      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '11 novembre 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -742,9 +747,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'L\u2019abonnement est proposé par véhicule et par mois ; les prix figurent sur le site et s\u2019entendent hors TVA',
               'Une remise annuelle de 10% s\u2019applique au paiement annuel',
-              'Les nouvelles inscriptions démarrent avec une période d\u2019essai de 7 jours',
+              "Chaque nouvel abonnement comprend 7 jours d’essai gratuit. Le moyen de paiement (SEPA ou carte) est enregistré dès le départ ; le premier prélèvement a lieu au jour 8. Résiliable à tout moment. Les clients existants tenus de régulariser leur facturation Stripe ne bénéficient pas d’un essai et sont facturés immédiatement ; le délai de grâce existant de 14 jours et l’exemption administrative restent inchangés.",
               'Le paiement passe par Stripe ; la facturation peut se faire via Peppol (Billit)',
-              'L\u2019abonnement est résiliable mensuellement et court jusqu\u2019à la fin de la période en cours',
+              "L’abonnement est résiliable à tout moment et court jusqu’à la fin de la période en cours",
             ],
           },
         ],
@@ -763,32 +768,33 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           },
         ],
       },
+      { h: "5. Activation de la connexion Chiron", blocks: [{ kind: 'list', items: ["APEX Tracker s’efforce de rendre la connexion Chiron opérationnelle sous un (1) jour ouvrable.", "Ce délai ne commence que le jour ouvrable suivant la remise par le client de toutes les informations requises pour l’inscription, complètes et correctes, notamment au minimum : les coordonnées complètes de l’entreprise et le numéro KBO, une licence d’exploitation valide, les identifiants Chiron ou les informations nécessaires à l’inscription auprès de Chiron, ainsi que les données des véhicules et des chauffeurs.", "Les jours ouvrables sont du lundi au vendredi, à l’exception des jours fériés légaux en Belgique.", "Le délai ne s’applique pas en cas d’informations incomplètes ou incorrectes, de retard ou d’indisponibilité de Chiron ou d’autres services du gouvernement flamand, ou de force majeure. Le non-respect du délai ne donne droit à aucune indemnisation ; il s’agit d’une obligation de moyens."] }] },
       {
-        h: '5. Disponibilité et maintenance',
+        h: '6. Disponibilité et maintenance',
         blocks: [
           { kind: 'p', text: 'Nous visons une disponibilité de 99,5%. La maintenance planifiée est annoncée à l\u2019avance lorsque c\u2019est possible. Pour les interruptions causées par des tiers (y compris la plateforme Chiron), nous ne pouvons garantir de résultat.' },
         ],
       },
       {
-        h: '6. Responsabilité',
+        h: '7. Responsabilité',
         blocks: [
           { kind: 'p', text: 'APEX Tracker n\u2019est pas responsable des dommages indirects consécutifs, y compris les amendes ou pertes de revenus. La responsabilité par événement est limitée aux montants payés par le Client au cours des 12 mois précédant le dommage, sauf intention ou faute grave.' },
         ],
       },
       {
-        h: '7. Propriété intellectuelle et données',
+        h: '8. Propriété intellectuelle et données',
         blocks: [
           { kind: 'p', text: 'Le Client conserve tous les droits sur ses propres données. APEX Tracker peut utiliser des statistiques agrégées non identifiantes pour améliorer le service.' },
         ],
       },
       {
-        h: '8. Résiliation',
+        h: '9. Résiliation',
         blocks: [
           { kind: 'p', text: 'Après résiliation, le Client peut demander ses données ; après 30 jours, les données de compte sont effacées, sauf ce qui doit être conservé en vertu d\u2019obligations légales.' },
         ],
       },
       {
-        h: '9. Litiges',
+        h: '10. Litiges',
         blocks: [
           { kind: 'p', text: 'Les présentes conditions sont régies par le droit belge. Les litiges relèvent des tribunaux compétents de l\u2019arrondissement de Gand.' },
         ],

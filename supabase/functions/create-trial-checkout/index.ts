@@ -244,7 +244,7 @@ serve(async (req) => {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,
-      ...(body.without_trial ? { payment_method_types: ["card", "sepa_debit"] as Stripe.Checkout.SessionCreateParams.PaymentMethodType[] } : {}),
+      payment_method_types: ["card", "sepa_debit"],
       payment_method_collection: "always",
       line_items: [{ price: priceId, quantity: body.vehicle_count }],
       subscription_data: {

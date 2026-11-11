@@ -1,3 +1,4 @@
+import { formatPrice } from '@/lib/signupPlan';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -88,7 +89,7 @@ export function SubscriptionTab({
   step,
   isAdminPreview = false,
 }: SubscriptionTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isDevMode = companyId === 'DEV_MODE';
   const [plans, setPlans] = useState<PricingPlan[]>(isDevMode ? MOCK_PRICING_PLANS : []);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
@@ -158,12 +159,17 @@ export function SubscriptionTab({
     // Load requires_payment_method to decide between Stripe vs manual flow
     void supabase
       .from('companies')
-      .select('requires_payment_method')
+      .select('requires_payment_method, selected_plan_id, estimated_vehicles, billing_cycle')
       .eq('id', companyId)
       .maybeSingle()
       .then(({ data }) => {
         const v = (data as { requires_payment_method?: boolean } | null)?.requires_payment_method;
         if (typeof v === 'boolean') setRequiresPaymentMethod(v);
+        if (data?.selected_plan_id) {
+          setSelectedPlanId(data.selected_plan_id);
+          setVehicleCount(Math.max(1, data.estimated_vehicles ?? 1));
+          if (data.billing_cycle === 'monthly' || data.billing_cycle === 'yearly') setBillingCycle(data.billing_cycle);
+        }
       });
   }, [isDevMode, companyId]);
 
@@ -212,7 +218,7 @@ export function SubscriptionTab({
 
     // Nieuwe klanten (requires_payment_method=true) → Stripe Checkout met 7-day trial
     if (requiresPaymentMethod) {
-      const tierKey = selectedPlan.name.toLowerCase() as
+      const tierKey = selectedPlan.name.toLowerCase().replace(/^apex\s+/, '') as
         | 'starter'
         | 'team'
         | 'professional'
@@ -668,7 +674,7 @@ export function SubscriptionTab({
                     <h4 className="font-semibold text-sm">{plan.name}</h4>
                     <p className="text-xs text-muted-foreground mt-1">{tierLabel}</p>
                     <p className="text-lg font-bold mt-2">
-                      €{plan.price_per_vehicle.toFixed(2)}
+                      €{formatPrice(plan.price_per_vehicle, i18n.language)}
                       <span className="text-xs font-normal text-muted-foreground">
                         /{t('manager.pricing.perVehicle')}
                       </span>
@@ -690,8 +696,8 @@ export function SubscriptionTab({
                   <span className="text-2xl font-bold">
                     €
                     {billingCycle === 'yearly'
-                      ? yearlyTotalWithBTW.toFixed(2)
-                      : monthlyTotalWithBTW.toFixed(2)}
+                      ? formatPrice(yearlyTotalWithBTW, i18n.language)
+                      : formatPrice(monthlyTotalWithBTW, i18n.language)}
                   </span>
                 </div>
               </div>

@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { isHealthProbe } from '@/lib/healthStatus';
 
 interface ErrorLogEntry {
   error_message: string;
@@ -70,7 +71,7 @@ function initNetworkErrorLogging() {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
 
     // Only intercept Supabase calls
-    if (!url.startsWith(supabaseUrl)) {
+    if (!url.startsWith(supabaseUrl) || isHealthProbe(url, supabaseUrl)) {
       return originalFetch.apply(window, args);
     }
 

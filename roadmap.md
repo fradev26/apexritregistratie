@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Public site: genuine health checks, remove simulated uptime and probe error logs; public endpoint 200 and browser operational
+- [x] Preserve seven-day signup trial/no-trial remediation; carry public plan and billing selection into onboarding checkout using existing company fields
+- [x] Localize Flemish FAQ, seven-year retention, branded favicon/404 and one-business-day activation terms
+- [x] Run regression tests and public desktop/mobile flows; 217 app tests and eight trial tests pass, build OK
+- [ ] Real signup-to-Stripe verification — creates a real account and payment session; not executed; test existing selection flow and server mapping instead
+
 - [x] Monitoring: restore offline driver billing behavior without bypassing confirmed blocks; 183 app tests pass, build OK; authenticated screen verification requires preview sign-in
 - [x] Monitoring: append 0017 company SELECT restoration migration preserving RLS and attribution isolation; isolated migration replay and live grants verified
 

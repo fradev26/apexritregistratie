@@ -1,3 +1,6 @@
+import { useSearchParams, useLocation } from 'react-router-dom';
+import { readSignupPlan, type SignupPlan } from '@/lib/signupPlan';
+import { type TierKey } from '@/config/pricing';
 import { useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Navbar from "@/components/onboarding/Navbar";
@@ -38,11 +41,18 @@ import {
 
 const OnboardingPage = () => {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const selection = readSignupPlan(searchParams);
   const formRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const { observe } = useScrollHighlight();
 
-  const scrollToForm = () => {
+  const scrollToForm = (plan?: TierKey, billing: SignupPlan['billing'] = 'monthly') => {
+    const next = new URLSearchParams(searchParams);
+    if (plan) { next.set('plan', plan); next.set('billing', billing); }
+    else { next.delete('plan'); next.delete('billing'); }
+    setSearchParams(next, { replace: true, state: plan ? { plan, billing } : null });
     formRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -56,6 +66,11 @@ const OnboardingPage = () => {
   useEffect(() => {
     observe(pageRef.current);
   }, [observe]);
+
+  useEffect(() => {
+    if (location.hash === '#pricing') document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+    else if (searchParams.has('plan')) formRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [location.hash, searchParams]);
 
   // Get FAQs for schema
   const faqs = t('faq.items', { returnObjects: true }) as Array<{ question: string; answer: string }>;
@@ -154,7 +169,7 @@ const OnboardingPage = () => {
         <WhyApexSection />
         
         {/* 16. Pricing - Met differentiatie */}
-        <PricingSection onScrollToForm={scrollToForm} />
+        <PricingSection onScrollToForm={scrollToForm} initialBilling={selection.billing} />
         
         {/* 17. FAQ - Uitgebreid met compliance */}
         <section id="faq">
@@ -177,7 +192,7 @@ const OnboardingPage = () => {
               </p>
             </div>
             
-            <RegistrationForm formRef={formRef} />
+            <RegistrationForm formRef={formRef} selection={selection} hasChosenPlan={searchParams.has('plan')} onSelectionChange={(value) => scrollToForm(value.plan, value.billing)} />
           </div>
         </section>
       </div>

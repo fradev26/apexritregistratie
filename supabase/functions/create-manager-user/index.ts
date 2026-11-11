@@ -22,8 +22,10 @@ const fullRegistrationSchema = z.object({
     gclid: z.string().max(255).optional(), source: z.string().max(255).optional(),
     medium: z.string().max(255).optional(), campaign: z.string().max(255).optional(),
   }).optional().nullable(),
+  plan: z.enum(['starter', 'team', 'professional', 'enterprise']).optional(),
+  billingCycle: z.enum(['monthly', 'yearly']).optional(),
   companyName: z.string().min(1, "Bedrijfsnaam is verplicht"),
-  kboNumber: z.string().min(1, "KBO nummer is verplicht"),
+  kboNumber: z.string().transform(value => value.trim().replace(/^BE\s*/i, "").replace(/[.\s]/g, "")).pipe(z.string().regex(/^\d{10}$/, "KBO nummer moet 10 cijfers bevatten")),
   btwNumber: z.string().optional().nullable(),
   exploitatieNummer: z.string().optional().nullable(),
   contactName: z.string().min(1, "Naam is verplicht"),
@@ -144,7 +146,7 @@ serve(async (req: Request): Promise<Response> => {
       }
 
       // Clean KBO number
-      const cleanKbo = data.kboNumber.replace(/\./g, "");
+      const cleanKbo = data.kboNumber;
       companyKbo = cleanKbo;
 
       // Create company using SECURITY DEFINER function
@@ -185,7 +187,22 @@ serve(async (req: Request): Promise<Response> => {
       if (data.exploitatieNummer) {
         companyPatch.exploitatievergunning_nummer = data.exploitatieNummer;
       }
-      await supabaseAdmin.from("companies").update(companyPatch).eq("id", companyId);
+      if (data.plan) {
+        const { data: plans, error: plansError } = await supabaseAdmin.from('pricing_plans').select('id, name, min_vehicles').eq('is_active', true);
+        const selected = plans?.find(p => p.name.toLowerCase().replace(/^apex\s+/, '') === data.plan);
+        if (plansError || !selected) {
+          await supabaseAdmin.from('companies').delete().eq('id', companyId);
+          return new Response(JSON.stringify({ error: 'plan_unavailable' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        }
+        companyPatch.selected_plan_id = selected.id;
+        companyPatch.estimated_vehicles = selected.min_vehicles;
+        companyPatch.billing_cycle = data.billingCycle ?? 'monthly';
+      }
+      const { error: patchError } = await supabaseAdmin.from("companies").update(companyPatch).eq("id", companyId);
+      if (patchError) {
+        await supabaseAdmin.from('companies').delete().eq('id', companyId);
+        return new Response(JSON.stringify({ error: 'registration_failed' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
 
       // Attribution is best-effort and only belongs to public full registration.
       try {

@@ -7,10 +7,13 @@ import { Check, Sparkles, ArrowRight, Users, ShieldCheck, ChevronLeft, ChevronRi
 import { useTranslation } from "react-i18next";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { TIER_LIST, YEARLY_DISCOUNT } from "@/config/pricing";
+import { TIER_LIST, YEARLY_DISCOUNT, type TierKey } from "@/config/pricing";
+
+import { formatPrice } from '@/lib/signupPlan';
 
 interface PricingSectionProps {
-  onScrollToForm: () => void;
+  onScrollToForm: (plan?: TierKey, billing?: 'monthly' | 'yearly') => void;
+  initialBilling?: 'monthly' | 'yearly';
 }
 
 const planKeys = TIER_LIST.map(t => t.key);
@@ -19,7 +22,7 @@ const planRecommended = TIER_LIST.map(t => t.key === 'team');
 
 // USP Highlight Banner Component
 const USPHighlightBanner = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   
   return (
     <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 md:p-6 mb-6 md:mb-8">
@@ -46,7 +49,7 @@ const USPHighlightBanner = () => {
 
 // Comparison Block Component - hidden on mobile
 const ComparisonBlock = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
   
   if (isMobile) return null;
@@ -101,11 +104,11 @@ const ComparisonBlock = () => {
   );
 };
 
-const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
-  const { t } = useTranslation();
+const PricingSection = ({ onScrollToForm, initialBilling = 'monthly' }: PricingSectionProps) => {
+  const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
-  const [isYearly, setIsYearly] = useState(false);
+  const [isYearly, setIsYearly] = useState(initialBilling === 'yearly');
   const [activePlanIndex, setActivePlanIndex] = useState(1); // Team plan (recommended)
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -231,13 +234,13 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
               <CardContent className="text-center">
                 <div className="mb-6">
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-3xl font-bold">€{getPrice(plans[activePlanIndex].monthlyPrice).toFixed(2)}</span>
+                    <span className="text-3xl font-bold">€{formatPrice(getPrice(plans[activePlanIndex].monthlyPrice), i18n.language)}</span>
                     <span className="text-muted-foreground text-sm">{t('pricing.perVehicle')}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">excl. BTW</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t('manager.pricing.exclVat')}</p>
                   {isYearly && (
                     <p className="text-sm text-primary mt-1">
-                      {t('pricing.savePerYear', { amount: (plans[activePlanIndex].monthlyPrice * 12 * yearlyDiscount).toFixed(2) })}
+                      {t('pricing.savePerYear', { amount: formatPrice(plans[activePlanIndex].monthlyPrice * 12 * yearlyDiscount, i18n.language) })}
                     </p>
                   )}
                 </div>
@@ -252,7 +255,7 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
                 </ul>
                 
                 <Button
-                  onClick={onScrollToForm}
+                  onClick={() => onScrollToForm(planKeys[activePlanIndex], isYearly ? 'yearly' : 'monthly')}
                   variant={plans[activePlanIndex].recommended ? "default" : "outline"}
                   className="w-full"
                 >
@@ -296,13 +299,13 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
                 <CardContent className="text-center">
                   <div className="mb-6">
                     <div className="flex items-baseline justify-center gap-1">
-                      <span className="text-3xl font-bold">€{getPrice(plan.monthlyPrice).toFixed(2)}</span>
+                      <span className="text-3xl font-bold">€{formatPrice(getPrice(plan.monthlyPrice), i18n.language)}</span>
                       <span className="text-muted-foreground text-sm">{t('pricing.perVehicle')}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">excl. BTW</p>
+                    <p className="text-xs text-muted-foreground mt-1">{t('manager.pricing.exclVat')}</p>
                     {isYearly && (
                       <p className="text-sm text-primary mt-1">
-                        {t('pricing.savePerYear', { amount: (plan.monthlyPrice * 12 * yearlyDiscount).toFixed(2) })}
+                        {t('pricing.savePerYear', { amount: formatPrice(plan.monthlyPrice * 12 * yearlyDiscount, i18n.language) })}
                       </p>
                     )}
                   </div>
@@ -317,7 +320,7 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
                   </ul>
                   
                   <Button
-                    onClick={onScrollToForm}
+                    onClick={() => onScrollToForm(planKeys[index], isYearly ? 'yearly' : 'monthly')}
                     variant={plan.recommended ? "default" : "outline"}
                     className="w-full"
                   >
@@ -339,7 +342,7 @@ const PricingSection = ({ onScrollToForm }: PricingSectionProps) => {
               <p className="text-sm text-muted-foreground mb-4">
                 {t('pricing.uspHighlight.feature')}
               </p>
-              <Button onClick={onScrollToForm} size="lg" className="w-full gap-2">
+              <Button onClick={() => onScrollToForm(planKeys[activePlanIndex], isYearly ? 'yearly' : 'monthly')} size="lg" className="w-full gap-2">
                 {t('pricing.startNow')}
                 <ArrowRight className="w-4 h-4" />
               </Button>

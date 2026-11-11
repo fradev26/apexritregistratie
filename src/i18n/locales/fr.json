@@ -209,7 +209,8 @@
       "chiron": "Chaque trajet envoyé automatiquement à Chiron",
       "peppol": "Facturation Peppol",
       "offline": "Fonctionne hors ligne, synchronisation automatique",
-      "audit": "Journal d'audit par trajet — prêt pour le contrôle"
+      "audit": "Journal d'audit par trajet — prêt pour le contrôle",
+      "activation": "Chiron opérationnel sous 1 jour ouvrable*"
     },
     "warning": {
       "prefix": "Attention :",
@@ -618,7 +619,7 @@
       },
       {
         "title": "Connecter l'API",
-        "description": "Entrez vos identifiants API Chiron. Nous sommes là pour vous aider."
+        "description": "Saisissez vos identifiants API Chiron. Nous veillons à ce que votre connexion Chiron fonctionne sous 1 jour ouvrable.*"
       },
       {
         "title": "Choisir un plan",
@@ -643,8 +644,8 @@
     "subtitle": "Tout ce que vous devez savoir sur APEX Tracker",
     "items": [
       {
-        "question": "Chiron est-il obligatoire pour toutes les entreprises de taxi en Belgique ?",
-        "answer": "Oui. Le titulaire de la licence doit transmettre les données de la course à la base de données lors de la réservation, au départ et à la fin. Une infraction peut être punie par le tribunal de police d’une amende de 26 € à 10 000 € et/ou d’un emprisonnement de 8 jours à 3 mois."
+        "question": "Chiron est-il obligatoire pour les entreprises de taxi en Flandre ?",
+        "answer": "Oui. Chaque titulaire d’une licence en Région flamande doit transmettre les données de la course à la base de données Chiron lors de la réservation, au départ et à la fin de la course. Une infraction peut être punie par le tribunal de police d’une amende de 26 € à 10 000 € et/ou d’un emprisonnement de 8 jours à 3 mois."
       },
       {
         "question": "Comment fonctionne l'enregistrement automatique avec APEX Tracker ?",
@@ -660,7 +661,7 @@
       },
       {
         "question": "Puis-je essayer APEX Tracker gratuitement ?",
-        "answer": "Commencez par un essai gratuit de 7 jours. Vous enregistrez votre moyen de paiement dès le départ ; le premier prélèvement n’a lieu qu’au jour 8. Annulable à tout moment."
+        "answer": "Chaque nouvel abonnement comprend 7 jours d’essai gratuit. Enregistrez votre moyen de paiement (SEPA ou carte) dès le départ ; le premier prélèvement a lieu au jour 8. Résiliable à tout moment. Les clients existants tenus de configurer leur facturation Stripe ne bénéficient pas d’un essai et sont facturés immédiatement."
       },
       {
         "question": "APEX Tracker fonctionne-t-il hors ligne ?",
@@ -672,7 +673,7 @@
       },
       {
         "question": "La mise en place d'APEX Tracker prend-elle beaucoup de temps ?",
-        "answer": "La configuration est simple et prend environ 15 minutes en moyenne. Vous vous inscrivez, entrez vos identifiants API Chiron, ajoutez vos véhicules et chauffeurs, et vous êtes prêt. Nous vous guidons à chaque étape et sommes disponibles pour le support par téléphone ou e-mail."
+        "answer": "Votre compte est prêt en quelques minutes. Dès que nous disposons de toutes les informations nécessaires, votre connexion Chiron est opérationnelle sous 1 jour ouvrable.* Nous vous accompagnons par e-mail et via le chat de la plateforme. Voir les Conditions générales."
       },
       {
         "question": "Mes données sont-elles sécurisées ?",
@@ -688,7 +689,7 @@
       },
       {
         "question": "Combien de temps mes données sont-elles conservées ?",
-        "answer": "Les données de trajet sont conservées pendant 5 ans conformément à la période de conservation légale. Les données fiscales sont conservées pendant 7 ans. Après cette période, les données sont automatiquement et en toute sécurité supprimées. Tous les détails se trouvent dans notre Accord de Traitement des Données (DPA)."
+        "answer": "Les données de course et les journaux Chiron sont conservés pendant 7 ans, puis supprimés automatiquement et en toute sécurité. Les coordonnées GPS et les adresses ont une durée de conservation distincte de 1 an. Consultez notre Accord de sous-traitance (DPA) et notre Politique de confidentialité."
       }
     ]
   },
@@ -724,7 +725,8 @@
       "emailInvalid": "Adresse e-mail invalide",
       "phoneMin": "Le numéro de téléphone doit contenir au moins 9 chiffres",
       "acceptTermsRequired": "Vous devez accepter les conditions",
-      "passwordWeak": "Le mot de passe ne répond pas aux exigences"
+      "passwordWeak": "Le mot de passe ne répond pas aux exigences",
+      "required": "{{field}} est obligatoire"
     },
     "submit": "Créer mon compte",
     "submitting": "Création du compte...",
@@ -734,7 +736,11 @@
       "checkEmail": "Connectez-vous avec votre e-mail et mot de passe",
       "emailSent": "Rendez-vous sur apextracker.be/manager et connectez-vous avec l’e-mail et le mot de passe que vous venez de choisir.",
       "noEmail": "Vous n'avez pas reçu d'e-mail ? Vérifiez votre dossier spam ou contactez-nous."
-    }
+    },
+    "planChoice": "Choisissez votre forfait",
+    "changePlan": "Modifier le forfait",
+    "trialSummary": "7 jours gratuits, premier prélèvement au jour 8",
+    "annualPrice": "{{amount}} € par véhicule et par an, hors TVA, après l’essai."
   },
   "contact": {
     "title": "Contactez-nous",
@@ -1991,7 +1997,8 @@
       "cancelBlockedUnpaid": "Je kan niet opzeggen zolang er een openstaande factuur is. Voer eerst de betaling uit.",
       "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
       "unpaidInvoiceTitle": "Openstaande factuur",
-      "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen."
+      "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
+      "stripeTrialExplain": "Enregistrez SEPA ou carte sur une page de paiement sécurisée. Les 7 premiers jours sont gratuits ; le premier prélèvement a lieu au jour 8, selon la période mensuelle ou annuelle choisie. Résiliable à tout moment."
     },
     "customers": {
       "title": "Clients",
@@ -2277,13 +2284,14 @@
     "overall": {
       "operational": "Tous les systèmes opérationnels",
       "degraded": "Performances dégradées",
-      "outage": "Panne détectée"
+      "outage": "Panne détectée",
+      "unknown": "Vérification de statut indisponible"
     },
     "lastUpdated": "Dernière mise à jour",
     "refresh": "Actualiser",
     "uptime30d": "Disponibilité (30 jours)",
     "responseTime": "Temps de Réponse",
-    "avgResponseTime": "Temps de réponse API moyen",
+    "avgResponseTime": "Dernier temps de réponse API mesuré",
     "slaCompliant": "✓ Conforme à la garantie SLA (99.5%)",
     "slaBelowTarget": "⚠ En dessous de l'objectif SLA",
     "components": "Composants",
@@ -2296,7 +2304,8 @@
     "componentStatus": {
       "operational": "Opérationnel",
       "degraded": "Dégradé",
-      "outage": "Indisponible"
+      "outage": "Indisponible",
+      "unknown": "Vérification de statut indisponible"
     },
     "slaInfo": "Garanties SLA",
     "slaDescription": "APEX Tracker garantit une haute disponibilité conformément à notre Accord de Niveau de Service. Vous pouvez réclamer un crédit de service en cas de sous-performance.",
@@ -2304,7 +2313,8 @@
     "criticalResponse": "Réponse aux problèmes critiques",
     "monitoring": "Surveillance",
     "viewFullSla": "Voir le SLA complet",
-    "autoRefresh": "La page de statut s'actualise automatiquement toutes les 30 secondes."
+    "autoRefresh": "La page de statut s'actualise automatiquement toutes les 30 secondes.",
+    "uptimeUnavailable": "Aucun historique mesuré sur 30 jours disponible"
   },
   "companyInfo": {
     "name": "Frades BV",
@@ -2474,7 +2484,7 @@
       },
       "q4": {
         "question": "Combien de temps mes données de trajet sont-elles conservées ?",
-        "answer": "Selon la législation flamande, les données de trajet doivent être conservées pendant au moins 5 ans. À des fins fiscales, une période de conservation de 7 ans s'applique. APEX Tracker se conforme aux deux exigences."
+        "answer": "Les données de course et les journaux Chiron sont conservés pendant 7 ans, puis supprimés automatiquement et en toute sécurité. Les coordonnées GPS et les adresses ont une durée de conservation distincte de 1 an. Consultez notre Accord de sous-traitance (DPA) et notre Politique de confidentialité."
       },
       "q5": {
         "question": "Puis-je connecter mon système de dispatch existant à APEX Tracker ?",
@@ -2974,5 +2984,16 @@
   },
   "driverWakeLock": {
     "gpsNotice": "Votre écran reste allumé pendant la course. Attention : si vous verrouillez l'écran, le GPS s'arrête dans le navigateur. Terminez toujours la course dans l'application."
+  },
+  "notFound": {
+    "pageTitle": "Page introuvable | APEX Tracker",
+    "title": "Cette page n’existe plus",
+    "description": "Le lien est peut-être obsolète ou mal saisi.",
+    "home": "Vers la page d’accueil",
+    "pricing": "Voir les tarifs",
+    "contact": "Contact"
+  },
+  "activation": {
+    "footnote": "À condition que toutes les informations requises pour l’inscription aient été fournies de manière complète et correcte. Voir les Conditions générales."
   }
 }
