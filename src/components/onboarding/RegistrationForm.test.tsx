@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import RegistrationForm from './RegistrationForm';
+import { FunctionsHttpError } from '@supabase/supabase-js';
+import { toast } from 'sonner';
 
 const m = vi.hoisted(() => ({ invoke: vi.fn(), signIn: vi.fn(), navigate: vi.fn(), track: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: m.invoke }, auth: { signInWithPassword: m.signIn } } }));
@@ -70,6 +72,18 @@ describe('landing page registration', () => {
     render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
     fill('Sterk1234ab');
     await waitFor(() => expect(m.invoke).toHaveBeenCalled());
+    expect(m.signIn).not.toHaveBeenCalled();
+    expect(m.track).not.toHaveBeenCalled();
+  });
+
+  it('shows the server KBO message on a 409 instead of the technical non-2xx text', async () => {
+    const msg = 'Dit KBO-nummer is al geregistreerd. Neem contact op met ons supportteam als dit uw bedrijf is.';
+    const err = new FunctionsHttpError(new Response(JSON.stringify({ error: msg, code: 'kbo_already_registered' }), { status: 409, headers: { 'Content-Type': 'application/json' } }));
+    m.invoke.mockResolvedValue({ data: null, error: err });
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    fill('Sterk1234ab');
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(msg));
+    expect(JSON.stringify(vi.mocked(toast.error).mock.calls)).not.toContain('non-2xx');
     expect(m.signIn).not.toHaveBeenCalled();
     expect(m.track).not.toHaveBeenCalled();
   });

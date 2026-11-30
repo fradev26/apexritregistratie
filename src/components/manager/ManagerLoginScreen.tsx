@@ -14,6 +14,7 @@ import { useAuthContext } from '@/contexts/AuthContext';
 import { PasswordRequirements } from '@/components/ui/password-requirements';
 import { validatePassword, isPasswordValid, mapAuthErrorToKey } from '@/lib/passwordValidation';
 import { supabase } from '@/integrations/supabase/client';
+import { readEdgeFunctionError, registrationErrorText } from '@/lib/edgeFunctionError';
 import { toast } from '@/hooks/use-toast';
 import apexLogo from '@/assets/apex-logo.png';
 
@@ -103,9 +104,14 @@ export function ManagerLoginScreen() {
       });
 
       if (error) {
-        console.error('Registration error:', error);
-        const key = mapAuthErrorToKey(error);
-        setRegError(t(`auth.resetPasswordPage.validation.${key}`));
+        console.error('Registration error');
+        const info = await readEdgeFunctionError(error);
+        if (info.message || info.code) {
+          setRegError(registrationErrorText(info, t));
+        } else {
+          const key = mapAuthErrorToKey(error);
+          setRegError(t(`auth.resetPasswordPage.validation.${key}`));
+        }
         return;
       }
 

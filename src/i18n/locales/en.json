@@ -2258,6 +2258,9 @@
     "previous": "Previous page"
   },
   "errors": {
+    "registration": {
+      "planUnavailable": "The selected plan is temporarily unavailable. Choose another plan or try again later."
+    },
     "generic": "Something went wrong",
     "networkError": "Network error. Check your connection.",
     "notFound": "Not found",

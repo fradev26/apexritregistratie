@@ -2258,6 +2258,9 @@
     "previous": "Vorige pagina"
   },
   "errors": {
+    "registration": {
+      "planUnavailable": "Het gekozen pakket is tijdelijk niet beschikbaar. Kies een ander pakket of probeer het later opnieuw."
+    },
     "generic": "Er is iets misgegaan",
     "networkError": "Netwerkfout. Controleer uw verbinding.",
     "notFound": "Niet gevonden",

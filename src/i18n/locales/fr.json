@@ -2258,6 +2258,9 @@
     "previous": "Page précédente"
   },
   "errors": {
+    "registration": {
+      "planUnavailable": "La formule choisie est temporairement indisponible. Choisissez une autre formule ou réessayez plus tard."
+    },
     "generic": "Une erreur s'est produite",
     "networkError": "Erreur réseau. Vérifiez votre connexion.",
     "notFound": "Non trouvé",

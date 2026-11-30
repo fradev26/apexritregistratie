@@ -18,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { readEdgeFunctionError, registrationErrorText } from "@/lib/edgeFunctionError";
 import { CheckCircle2, Loader2, Building2, Mail } from "lucide-react";
 
 type RegistrationFormValues = {
@@ -119,8 +120,8 @@ const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'month
       });
 
       if (createError) {
-        const errorMessage = result?.error || createError.message || t('errors.generic');
-        toast.error(errorMessage);
+        const info = await readEdgeFunctionError(createError);
+        toast.error(registrationErrorText(info, t));
         clearTimeout(timeoutId);
         setIsSubmitting(false);
         return;
