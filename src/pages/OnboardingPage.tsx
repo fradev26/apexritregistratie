@@ -1,6 +1,6 @@
 import { useSearchParams, useLocation } from 'react-router-dom';
 import { readSignupPlan, type SignupPlan } from '@/lib/signupPlan';
-import { type TierKey } from '@/config/pricing';
+import { PRICING_TIERS, type TierKey } from '@/config/pricing';
 import { useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Navbar from "@/components/onboarding/Navbar";
@@ -49,10 +49,13 @@ const OnboardingPage = () => {
   const { observe } = useScrollHighlight();
 
   const scrollToForm = (plan?: TierKey, billing: SignupPlan['billing'] = 'monthly') => {
+    const validPlan: TierKey | undefined =
+      typeof plan === 'string' && Object.prototype.hasOwnProperty.call(PRICING_TIERS, plan) ? plan : undefined;
+    const validBilling: SignupPlan['billing'] = billing === 'yearly' ? 'yearly' : 'monthly';
     const next = new URLSearchParams(searchParams);
-    if (plan) { next.set('plan', plan); next.set('billing', billing); }
+    if (validPlan) { next.set('plan', validPlan); next.set('billing', validBilling); }
     else { next.delete('plan'); next.delete('billing'); }
-    setSearchParams(next, { replace: true, state: plan ? { plan, billing } : null });
+    setSearchParams(next, { replace: true, state: validPlan ? { plan: validPlan, billing: validBilling } : null });
     formRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 

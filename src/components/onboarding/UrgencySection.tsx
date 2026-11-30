@@ -30,7 +30,7 @@ const UrgencySection = ({ onScrollToForm }: UrgencySectionProps) => {
 
           <Button 
             size="lg" 
-            onClick={onScrollToForm}
+            onClick={() => onScrollToForm()}
             className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 gap-2"
           >
             {t('urgency.button')}

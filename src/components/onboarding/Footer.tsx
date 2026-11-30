@@ -24,7 +24,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
               {t('footer.ctaTitle')}
             </h3>
             <div className="flex flex-wrap justify-center gap-4">
-              <Button size="lg" onClick={onScrollToForm} className="gap-2">
+              <Button size="lg" onClick={() => onScrollToForm()} className="gap-2">
                 {t('footer.registerNow')}
                 <ArrowRight className="w-4 h-4" />
               </Button>

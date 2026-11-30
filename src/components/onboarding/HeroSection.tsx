@@ -54,7 +54,7 @@ const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
         <div className="flex justify-center pt-2 md:pt-4">
           <Button
             size="lg"
-            onClick={onScrollToForm}
+            onClick={() => onScrollToForm()}
             className="w-full sm:w-auto text-base md:text-lg px-6 md:px-8 py-5 md:py-6 gap-2"
           >
             {t('hero.ctaPrimary')}
