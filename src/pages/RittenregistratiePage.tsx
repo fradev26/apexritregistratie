@@ -70,7 +70,7 @@ const RittenregistratiePage = () => {
     },
     {
       question: "Hoeveel kost rittenregistratie software?",
-      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
+      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
     }
   ];
 

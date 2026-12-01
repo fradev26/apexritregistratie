@@ -11,6 +11,6 @@ export const COMPANY = {
   addressCountry: 'BE',
   kbo: '1022.876.282',
   vatId: 'BE1022876282',
-  telephone: '+32468350640',
+  telephone: '+32468355064',
   email: 'info@apextracker.be',
 } as const;

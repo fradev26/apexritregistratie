@@ -40,11 +40,11 @@ const CompanyInfoSection = () => {
               info@apextracker.be
             </a>
             <a 
-              href="tel:+32468350640" 
+              href="tel:+32468355064" 
               className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
             >
               <Phone className="w-4 h-4" />
-              0468 35 06 40
+              0468 35 50 64
             </a>
           </div>
 

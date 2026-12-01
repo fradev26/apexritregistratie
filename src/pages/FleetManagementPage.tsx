@@ -56,7 +56,7 @@ const FleetManagementPage = () => {
     },
     {
       question: "Wat kost fleet management software?",
-      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand (excl. BTW). U betaalt enkel per voertuig — niet per chauffeur. Een wagen met 3 chauffeurs kost evenveel als een wagen met 1 chauffeur. Hoe meer voertuigen, hoe lager de prijs per voertuig."
+      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). U betaalt enkel per voertuig — niet per chauffeur. Een wagen met 3 chauffeurs kost evenveel als een wagen met 1 chauffeur. Hoe meer voertuigen, hoe lager de prijs per voertuig."
     },
     {
       question: "Kan ik chauffeurs toewijzen aan specifieke voertuigen?",
@@ -76,7 +76,7 @@ const FleetManagementPage = () => {
     <div className="min-h-screen bg-background">
       <PageSEO
         title="Fleet Management Software België | Wagenparkbeheer Taxi - APEX Tracker"
-        description="Fleet management software voor Belgische taxibedrijven. Beheer uw wagenpark, chauffeurs en ritten vanuit één dashboard. GPS-tracking, Chiron-compliant. Vanaf €14,99/voertuig."
+        description="Fleet management software voor Belgische taxibedrijven. Beheer uw wagenpark, chauffeurs en ritten vanuit één dashboard. GPS-tracking, Chiron-compliant. €39,95–€69,95/voertuig/maand."
         canonical="/fleet-management"
         type="website"
       />

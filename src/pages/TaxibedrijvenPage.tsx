@@ -49,7 +49,7 @@ const TaxibedrijvenPage = () => {
     },
     {
       question: "Hoeveel kost APEX Tracker voor taxibedrijven?",
-      answer: "Vanaf €14,99 per voertuig per maand (excl. BTW). Hoe meer voertuigen, hoe lager de prijs per voertuig. Eén wagen met meerdere chauffeurs kost evenveel als één chauffeur — u betaalt per voertuig."
+      answer: "€69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Hoe meer voertuigen, hoe lager de prijs per voertuig. Eén wagen met meerdere chauffeurs kost evenveel als één chauffeur — u betaalt per voertuig."
     },
     {
       question: "Moeten mijn chauffeurs technisch onderlegd zijn?",
@@ -88,7 +88,7 @@ const TaxibedrijvenPage = () => {
     <div className="min-h-screen bg-background">
       <PageSEO
         title="Software voor Taxibedrijven België | Taxi Administratie - APEX Tracker"
-        description="Dé software voor Belgische taxibedrijven. Ritregistratie, chauffeursbeheer, wagenparkbeheer en Chiron-compliance in één platform. Van 1 tot 100+ voertuigen. Vanaf €14,99/voertuig."
+        description="Dé software voor Belgische taxibedrijven. Ritregistratie, chauffeursbeheer, wagenparkbeheer en Chiron-compliance in één platform. Van 1 tot 100+ voertuigen. €39,95–€69,95/voertuig/maand."
         canonical="/taxibedrijven"
       />
       <BreadcrumbSchema items={[
@@ -229,7 +229,7 @@ const TaxibedrijvenPage = () => {
               { title: "Gebouwd voor België", desc: "Niet een buitenlands product dat 'ook in België werkt'. APEX Tracker is vanaf dag één ontworpen voor de Belgische taximarkt, met Chiron-integratie als kernfunctie." },
               { title: "Eenvoudig voor Chauffeurs", desc: "Uw chauffeurs hoeven niets te leren. De app heeft twee knoppen. Start. Stop. Klaar. Geen complexe menu's of handleidingen." },
               { title: "Alles-in-Één", desc: "Geen 5 verschillende tools meer. Ritten, chauffeurs, voertuigen, compliance en rapportage — alles in één platform met één login." },
-              { title: "Betaalbaar & Transparant", desc: "Vanaf €14,99/voertuig/maand. Geen verborgen kosten, geen contracten. Betaal per voertuig, niet per chauffeur. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment." }
+              { title: "Betaalbaar & Transparant", desc: "€39,95–€69,95/voertuig/maand, afhankelijk van uw aantal voertuigen. Geen verborgen kosten, geen contracten. Betaal per voertuig, niet per chauffeur. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment." }
             ].map(({ title, desc }) => (
               <Card key={title}>
                 <CardContent className="pt-6">

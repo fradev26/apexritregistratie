@@ -64,7 +64,7 @@ const VoertuigbeheerPage = () => {
     },
     {
       question: "Wat kost voertuigbeheer met APEX Tracker?",
-      answer: "Voertuigbeheer is inbegrepen in uw APEX Tracker abonnement, vanaf €14,99 per voertuig per maand (excl. BTW). Er zijn geen extra kosten voor voertuigbeheer — het is standaard onderdeel van het platform."
+      answer: "Voertuigbeheer is inbegrepen in uw APEX Tracker-abonnement: €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Er zijn geen extra kosten voor voertuigbeheer — het is standaard onderdeel van het platform."
     },
     {
       question: "Kan ik voertuiggegevens exporteren voor een inspectie?",
@@ -76,7 +76,7 @@ const VoertuigbeheerPage = () => {
     <div className="min-h-screen bg-background">
       <PageSEO
         title="Voertuigbeheer Software | Wagenpark Beheer Taxi - APEX Tracker"
-        description="Voertuigbeheer software voor taxibedrijven. Beheer uw wagenpark digitaal: nummerplaten, documenten, chauffeurstoewijzingen. Chiron-compliant. Vanaf €14,99/voertuig."
+        description="Voertuigbeheer software voor taxibedrijven. Beheer uw wagenpark digitaal: nummerplaten, documenten, chauffeurstoewijzingen. Chiron-compliant. €39,95–€69,95/voertuig/maand."
         canonical="/voertuigbeheer"
         type="website"
       />
@@ -318,7 +318,7 @@ const VoertuigbeheerPage = () => {
                   Ideaal voor eenmanszaken en kleine bedrijven. 
                   Registreer uw wagens, koppel chauffeurs en start met automatische ritregistratie.
                 </p>
-                <p className="text-sm font-medium text-primary mt-3">Vanaf €14,99/voertuig/maand</p>
+                <p className="text-sm font-medium text-primary mt-3">€39,95–€69,95/voertuig/maand</p>
               </CardContent>
             </Card>
             

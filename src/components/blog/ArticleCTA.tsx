@@ -42,7 +42,7 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
               </Link>
             </Button>
             <Button variant="outline" asChild>
-              <a href="tel:+32468350640" className="gap-2">
+              <a href="tel:+32468355064" className="gap-2">
                 <Phone className="w-4 h-4" />
                 {t('blog.cta.callUs', 'Bel ons')}
               </a>
