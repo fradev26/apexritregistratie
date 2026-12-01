@@ -6,7 +6,9 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import { initializeAds } from "@/lib/analytics/gtag";
+import { installPhoneClickTracking } from "@/lib/analytics/conversions";
 initializeAds();
+installPhoneClickTracking();
 
 // Initialize i18n
 import "./i18n";
