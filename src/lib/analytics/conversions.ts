@@ -8,11 +8,41 @@ export const CONVERSIONS = {
   demoRequested: 'AW-18011519566/do2UCICgnqsdEM70x4xD',
   contactSubmitted: 'AW-18011519566/fWVyCIagnqsdEM70x4xD',
   paidSubscriptionStarted: 'AW-18011519566/ZhELCMnZsYccEM70x4xD',
+  phoneClick: 'AW-18011519566/QYJ9COHmyMIdEM70x4xD',
 } as const;
 
 /** Sessions that must never count as advertising conversions. */
 export interface ConversionContext { isAdminPreview?: boolean; isPlatformAdmin?: boolean; isDemoCompany?: boolean }
 const suppressed = (ctx?: ConversionContext) => isNative() || !!ctx?.isAdminPreview || !!ctx?.isPlatformAdmin || !!ctx?.isDemoCompany;
+
+/** App surfaces (see SubdomainRouter) contain customer/driver phone numbers and are never advertising context. */
+const APP_SUBDOMAINS = ['driver', 'manager', 'admin'];
+const APP_PATH_PREFIXES = ['/manager', '/admin', '/driver', '/crm', '/book', '/forgot-password', '/reset-password', '/unsubscribe'];
+export function isPublicMarketingLocation(loc: Pick<Location, 'hostname' | 'pathname' | 'search'> = window.location): boolean {
+  if (APP_SUBDOMAINS.some((s) => loc.hostname.toLowerCase().startsWith(s + '.'))) return false;
+  const forced = new URLSearchParams(loc.search).get('subdomain');
+  if (forced && APP_SUBDOMAINS.includes(forced)) return false;
+  const path = loc.pathname.toLowerCase();
+  return !APP_PATH_PREFIXES.some((p) => path === p || path.startsWith(p + '/'));
+}
+
+/** Click on a public tel: link — at most once per day (Europe/Brussels) via the shared gtag dedupe. */
+export function trackPhoneClick(loc: Pick<Location, 'hostname' | 'pathname' | 'search'> = window.location): void {
+  if (suppressed() || !isPublicMarketingLocation(loc)) return;
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
+  trackConversion(CONVERSIONS.phoneClick, { dedupeKey: 'phone_' + day, value: 1, currency: 'EUR' });
+}
+
+let phoneListenerInstalled = false;
+/** One delegated, passive, capture-phase listener: never blocks or delays the dialer. */
+export function installPhoneClickTracking(): void {
+  if (isNative() || phoneListenerInstalled || typeof document === 'undefined') return;
+  phoneListenerInstalled = true;
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href^="tel:" i]') : null;
+    if (link) trackPhoneClick();
+  }, { capture: true, passive: true });
+}
 
 /** Fires only after the server confirmed the company registration. */
 export function trackRegistrationCompleted(result: { success?: boolean; companyId?: string | null } | null, error: unknown, ctx?: ConversionContext): void {

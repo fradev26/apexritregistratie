@@ -52,6 +52,11 @@ export function trackConversion(sendTo: string, opts?: { transactionId?: string;
   const hasValue = typeof opts?.value === 'number' && Number.isFinite(opts.value) && !!opts.currency;
   queue('event','conversion', { send_to: sendTo, ...(opts?.transactionId ? { transaction_id: opts.transactionId } : {}), ...(hasValue ? { value: opts!.value, currency: opts!.currency } : {}) });
 }
+/** SPA navigation: the config call only sends the initial page_view, so client-side route changes report their own. */
+export function trackPageView(loc: Pick<Location, 'pathname' | 'search' | 'href'> = window.location): void {
+  if (isNative()) return;
+  queue('event', 'page_view', { page_location: loc.href, page_path: loc.pathname + loc.search, page_title: document.title, send_to: GOOGLE_TAG_ID });
+}
 export function initializeAds(): void {
   if (isNative()) return;
   if (initialized) return; initialized = true;
