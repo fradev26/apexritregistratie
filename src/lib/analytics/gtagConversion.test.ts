@@ -20,3 +20,10 @@ it('dedupes by key and includes value + currency', () => {
   expect(events()).toHaveLength(1);
   expect(events()[0][2]).toEqual({ send_to: 'AW-1/x', transaction_id: 'sub_1', value: 59.95, currency: 'EUR' });
 });
+it('trackPageView queues a page_view for the Ads tag with the current path', async () => {
+  const { trackPageView } = await import('./gtag');
+  trackPageView({ pathname: '/contact', search: '?a=1', href: 'https://apextracker.be/contact?a=1' } as Location);
+  const pv = (window.dataLayer ?? []).map(a => Array.from(a as ArrayLike<unknown>)).filter(a => a[1] === 'page_view');
+  expect(pv).toHaveLength(1);
+  expect(pv[0][2]).toMatchObject({ page_path: '/contact?a=1', page_location: 'https://apextracker.be/contact?a=1', send_to: 'AW-18011519566' });
+});
