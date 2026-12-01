@@ -46,7 +46,7 @@ it('never fires in the native app', () => {
 it('delegated listener catches tel: links (also nested icons), ignores other links and never blocks the dialer', () => {
   installPhoneClickTracking();
   installPhoneClickTracking(); // idempotent
-  document.body.innerHTML = '<a id="tel" href="tel:+32468350640"><span id="icon">x</span>Bel ons</a><a id="other" href="/contact">Contact</a>';
+  document.body.innerHTML = '<a id="tel" href="tel:+32468355064"><span id="icon">x</span>Bel ons</a><a id="other" href="/contact">Contact</a>';
   const ev = click(document.getElementById('icon')!);
   expect(ev.defaultPrevented).toBe(false);
   expect(trackConversion).toHaveBeenCalledTimes(1);

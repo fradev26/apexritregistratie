@@ -29,7 +29,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
                 <ArrowRight className="w-4 h-4" />
               </Button>
               <Button variant="outline" size="lg" className="gap-2" asChild>
-                <a href="tel:+32468350640">
+                <a href="tel:+32468355064">
                   <Phone className="w-4 h-4" />
                   {t('footer.callUs')}
                 </a>
