@@ -169,7 +169,7 @@ const ApiIntegratiePage = () => {
             {[
               { icon: Link2, title: "Directe Koppeling", desc: "APEX Tracker communiceert rechtstreeks met de Chiron API. Geen tussenpersonen of extra systemen." },
               { icon: RefreshCw, title: "Real-time Sync", desc: "Elke afgeronde rit wordt direct naar Chiron gestuurd. Geen vertraging, geen batches." },
-              { icon: Shield, title: "Retry Mechanisme", desc: "Als Chiron niet bereikbaar is, worden ritten automatisch opnieuw aangeboden. Geen data gaat verloren." },
+              { icon: Shield, title: "Retry Mechanisme", desc: "Als Chiron niet bereikbaar is, worden ritten automatisch opnieuw aangeboden tot ze aanvaard zijn." },
               { icon: Lock, title: "Versleutelde Opslag", desc: "Uw API-credentials worden versleuteld opgeslagen. Maximale beveiliging van uw gegevens." },
               { icon: CheckCheck, title: "Status Monitoring", desc: "Zie per rit of de Chiron-melding is geslaagd, in afwachting of mislukt." },
               { icon: Settings, title: "Eenvoudige Setup", desc: "Voer uw credentials in, doorloop de testfase en ga live. Stap-voor-stap begeleid." }

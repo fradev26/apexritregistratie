@@ -136,7 +136,7 @@ const CookiePolicyPage = () => {
               <tr><td>apex_attribution (localStorage)</td><td>Herkomst: gclid en utm-campagnegegevens</td><td>90 dagen</td></tr>
               <tr><td>apex_conv_* (localStorage)</td><td>Voorkomt dat dezelfde conversie twee keer gemeld wordt; alleen bij marketing-toestemming</td><td>Tot u de browsergegevens wist</td></tr>
             </tbody></table></div>
-            <p>Met marketingtoestemming worden herkomstgegevens bij registratie bij uw account opgeslagen, bedoeld om betalingen later als conversie aan Google Ads te kunnen melden. Deze installatie verstuurt geen latere betalingen vanuit uw account, geen e-mailadres en geen telefoonnummer naar Google. Account-herkomstvelden worden bewaard zolang de klantrelatie loopt, of tot intrekking van de toestemming. Voor het verwijderen van al bij een account opgeslagen herkomstgegevens kunt u contact opnemen met privacy@apextracker.be.</p>
+            <p>Met marketingtoestemming worden herkomstgegevens bij registratie bij uw account opgeslagen, bedoeld om betalingen later als conversie aan Google Ads te kunnen melden. Deze installatie verstuurt geen latere betalingen vanuit uw account, geen e-mailadres en geen telefoonnummer naar Google. Account-herkomstvelden worden bewaard zolang de klantrelatie loopt, of tot intrekking van de toestemming. Voor het verwijderen van al bij een account opgeslagen herkomstgegevens kunt u contact opnemen met info@apextracker.be.</p>
           </section>
 
           <section className="mb-8">
@@ -212,7 +212,7 @@ const CookiePolicyPage = () => {
               Heeft u vragen over ons gebruik van cookies? Neem contact met ons op via:
             </p>
             <ul className="list-none pl-0 mt-4 space-y-1">
-              <li><strong>E-mail:</strong> privacy@apextracker.be</li>
+              <li><strong>E-mail:</strong> info@apextracker.be</li>
               <li><strong>Website:</strong> www.apextracker.be</li>
             </ul>
           </section>

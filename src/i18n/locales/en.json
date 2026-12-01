@@ -297,10 +297,9 @@
   },
   "whyApex": {
     "title": "Why APEX Tracker?",
-    "subtitle": "Compare and discover the difference",
+    "subtitle": "What you get with one subscription",
     "tableHeader": {
-      "feature": "Feature",
-      "others": "Other systems"
+      "feature": "Feature"
     },
     "features": {
       "pricing": "Pricing model",
@@ -312,20 +311,13 @@
       "billing": "Belgian invoicing"
     },
     "comparison": {
-      "perDriver": "Per driver",
       "perVehicle": "Per vehicle",
-      "registrationOnly": "Registration only",
       "fullDashboard": "Dispatch + CRM + compliance",
-      "basicSupport": "Basic support",
       "belgianSupport": "Belgian support",
-      "noOffline": "Not available",
       "fullOffline": "Full offline",
-      "complex": "Complex",
       "simple": "Online toggle + trip list",
-      "noBilling": "Not supported",
       "peppolNative": "Compliant e-invoicing (native)"
-    },
-    "note": "* Comparison with common alternatives in the Flemish market"
+    }
   },
   "navbar": {
     "howItWorks": "How it works",
@@ -382,7 +374,7 @@
     "subtitle": "Transparency about every scenario — so you know what to expect",
     "offline": {
       "question": "What if there's no internet?",
-      "answer": "Trips are stored locally on the device and automatically synchronized when connection is restored. No data is lost."
+      "answer": "Trips are stored locally on the device and automatically synchronized when connection is restored."
     },
     "apiDown": {
       "question": "What if the Chiron API is unavailable?",
@@ -399,13 +391,13 @@
   },
   "responsibility": {
     "title": "Clear responsibilities",
-    "subtitle": "Transparent about what we guarantee and what your role is",
+    "subtitle": "Transparent about what we do and what your role is",
     "weGuarantee": {
-      "title": "We guarantee",
+      "title": "What we do",
       "items": [
         "Validated data before submission",
         "Automatic retry for API failures",
-        "99.5% uptime with service credit",
+        "Availability target of 99.5%",
         "72-hour queue for outages",
         "24/7 system monitoring"
       ]
@@ -531,19 +523,6 @@
       "description": "With APEX Tracker you pay per vehicle — not per driver. One vehicle, multiple drivers? No extra costs.",
       "feature": "Unlimited drivers per vehicle included"
     },
-    "comparison": {
-      "title": "Compare your savings",
-      "scenario": "Scenario: 1 vehicle + {{drivers}} drivers",
-      "perDriver": "Price per driver",
-      "perDriverSubtitle": "(other systems)",
-      "perVehicleTitle": "Price per vehicle",
-      "perVehicleSubtitle": "(APEX Tracker)",
-      "calculation": "{{count}} × €40 = €{{total}}/mo",
-      "ourPrice": "1 × €69.95/mo",
-      "savings": "Save €{{amount}}+/month",
-      "with3Drivers": "With 3 drivers: save €50+/month",
-      "with4Drivers": "With 4 drivers: save €90+/month"
-    },
     "monthly": "Monthly",
     "yearly": "Yearly",
     "savePercent": "Save 10%",
@@ -570,7 +549,7 @@
           "Full dashboard",
           "Driver app",
           "No hidden costs",
-          "Email support"
+          "Support via WhatsApp"
         ]
       },
       "team": {
@@ -582,7 +561,7 @@
           "Full dashboard",
           "Driver app",
           "No hidden costs",
-          "Priority support"
+          "Support via WhatsApp"
         ]
       },
       "professional": {
@@ -594,7 +573,7 @@
           "Advanced dashboard",
           "Driver app",
           "No hidden costs",
-          "Phone support"
+          "Support via WhatsApp"
         ]
       },
       "enterprise": {
@@ -606,10 +585,11 @@
           "Full dashboard with API",
           "Driver app",
           "No hidden costs",
-          "Dedicated support"
+          "Support via WhatsApp"
         ]
       }
-    }
+    },
+    "yearlyCancellationNote": "With yearly billing you pay upfront for 12 months. You can cancel at any time; cancellation takes effect at the end of the paid year, without refund."
   },
   "steps": {
     "title": "How it works",
@@ -651,7 +631,7 @@
       },
       {
         "question": "How does automatic trip registration work with APEX Tracker?",
-        "answer": "APEX Tracker fully automates your legal Chiron registration. Drivers only tap START and STOP — we do the rest. Every trip is sent to the Chiron API in real-time with all required data: timestamps, GPS coordinates, vehicle and driver details. No manual entry, no errors."
+        "answer": "APEX Tracker fully automates your legal Chiron registration. Drivers only tap START and STOP — we do the rest. Every trip is sent to the Chiron API in real-time with all required data: timestamps, GPS coordinates, vehicle and driver details. No manual entry, so far less room for errors."
       },
       {
         "question": "What are the risks of incorrect Chiron registration?",
@@ -663,11 +643,11 @@
       },
       {
         "question": "Can I try APEX Tracker for free?",
-        "answer": "Every new subscription includes a 7-day free trial. Register your payment method (SEPA or card) at the start; the first charge is on day 8. Cancel anytime. Existing customers required to set up Stripe billing receive no trial and are billed immediately."
+        "answer": "Every new subscription includes a 7-day free trial. Register your payment method (SEPA or card) at the start; the first charge is on day 8. You can cancel at any time; cancellation takes effect at the end of the paid period (month or year)."
       },
       {
         "question": "Does APEX Tracker work offline?",
-        "answer": "Yes, the APEX Tracker driver app works fully offline. Trips are stored locally on the device with timestamp and GPS coordinates. As soon as there's a connection again, all pending trips are automatically sent to Chiron in the correct order. No data is lost, even in tunnels or parking garages."
+        "answer": "Yes, the APEX Tracker driver app works fully offline. Trips are stored locally on the device with timestamp and GPS coordinates. As soon as there's a connection again, all pending trips are automatically sent to Chiron in the correct order. Even in tunnels or parking garages, trips stay stored on the device until they have been sent."
       },
       {
         "question": "How much does Chiron software cost per month?",
@@ -675,11 +655,11 @@
       },
       {
         "question": "Does it take a long time to set up APEX Tracker?",
-        "answer": "Your account is ready within minutes. Once we have all required details, your Chiron connection will be operational within 1 business day.* We guide you at every step by email and the in-platform chat. See Terms and Conditions."
+        "answer": "Your account is ready within minutes. Once we have all required details, your Chiron connection will be operational within 1 business day.* We guide you at every step via WhatsApp and the in-platform chat. See Terms and Conditions."
       },
       {
         "question": "Is my data secure?",
-        "answer": "Absolutely. We use bank-grade encryption (AES-256) and comply with all GDPR requirements. Your data is stored in secure European data centers. We never share your data with third parties without your consent."
+        "answer": "We use bank-grade encryption (AES-256) and work in line with the GDPR. Your data is stored in secure European data centers. We only share your data with the service providers needed to run the platform (such as hosting and payments) and with Chiron for the legal trip registration. The full list is in our privacy policy."
       },
       {
         "question": "What happens if the Chiron API is unavailable?",
@@ -687,7 +667,7 @@
       },
       {
         "question": "Who is liable for a registration error?",
-        "answer": "APEX Tracker validates all trip data before sending to Chiron. We offer a 99.5% uptime SLA with service credit for underperformance. You are responsible for correct API credentials and training of your drivers. Our full liability terms can be found in our Terms and Conditions and SLA."
+        "answer": "APEX Tracker validates all trip data before sending to Chiron. We aim for 99.5% availability (see our SLA). You are responsible for correct API credentials and training of your drivers. Our full liability terms can be found in our Terms and Conditions and SLA."
       },
       {
         "question": "How long is my data retained?",
@@ -824,7 +804,7 @@
     "driver": {
       "badge": "Driver App",
       "title": "Simple for Your Drivers",
-      "description": "Your drivers only need to start and stop. The app automatically registers GPS location, driving time and synchronizes everything with Chiron. No hassle, no errors.",
+      "description": "Your drivers only need to start and stop. The app automatically registers GPS location, driving time and synchronizes everything with Chiron. No hassle, fewer errors.",
       "button": "Open Driver App",
       "features": {
         "startStop": "Start/Stop trips",
@@ -879,7 +859,7 @@
       "q2": "What does it cost?",
       "a2": "We use a transparent pricing model per vehicle per month. No setup fees.",
       "q3": "How long does installation take?",
-      "a3": "You can be operational within 24 hours. Our support helps you every step of the way."
+      "a3": "Your account is ready within minutes. Once we have all required details, your Chiron connection is operational within 1 business day. We help you via WhatsApp every step of the way."
     },
     "cta": {
       "ready": "Ready to get started?",
@@ -2306,7 +2286,7 @@
     "uptime30d": "Uptime (30 days)",
     "responseTime": "Response Time",
     "avgResponseTime": "Latest measured API response time",
-    "slaCompliant": "✓ Meeting SLA guarantee (99.5%)",
+    "slaCompliant": "✓ Meeting SLA target (99.5%)",
     "slaBelowTarget": "⚠ Below SLA target",
     "components": "Components",
     "componentNames": {
@@ -2321,9 +2301,9 @@
       "outage": "Unavailable",
       "unknown": "Status check unavailable"
     },
-    "slaInfo": "SLA Guarantees",
-    "slaDescription": "APEX Tracker guarantees high availability in accordance with our Service Level Agreement. You can claim service credit for underperformance.",
-    "uptimeGuarantee": "Uptime guarantee",
+    "slaInfo": "SLA target",
+    "slaDescription": "APEX Tracker aims for 99.5% availability under our Service Level Agreement. This is a target, not a guarantee.",
+    "uptimeGuarantee": "Availability target",
     "criticalResponse": "Critical issue response",
     "monitoring": "Monitoring",
     "viewFullSla": "View full SLA",
@@ -2346,7 +2326,7 @@
     "encryption": "AES-256 Encryption",
     "encryptionDesc": "Bank-grade encryption for all your data",
     "uptime": "99.5% Uptime SLA",
-    "uptimeDesc": "Guaranteed availability with service credit",
+    "uptimeDesc": "Availability target under our SLA",
     "chiron": "Chiron real-time",
     "chironDesc": "Certified integration with the Flemish Chiron API",
     "peppol": "Peppol-ready",
@@ -2494,7 +2474,7 @@
       },
       "q3": {
         "question": "Who is liable if a trip is not registered correctly?",
-        "answer": "As an operator, you remain ultimately responsible for correct registration. APEX Tracker offers a 99.5% uptime SLA and complete audit logs so you can demonstrate that you do everything possible to be compliant."
+        "answer": "As an operator, you remain ultimately responsible for correct registration. APEX Tracker aims for 99.5% availability (SLA) and complete audit logs so you can demonstrate that you do everything possible to be compliant."
       },
       "q4": {
         "question": "How long is my trip data stored?",
@@ -2580,8 +2560,8 @@
         "desc": "Trips are sent to Chiron in real-time. Also stored locally when offline and synchronized later."
       },
       "speed": {
-        "title": "Immediately operational",
-        "desc": "No waiting weeks for IT development. Your entire fleet is operational within an hour."
+        "title": "Up and running fast",
+        "desc": "No waiting weeks for IT development. Your account is ready within minutes; once we have all required details, your Chiron connection is operational within 1 business day."
       }
     },
     "compare": {
@@ -2598,7 +2578,7 @@
         "item1": "Operational in 5 minutes",
         "item2": "From €69.95/month",
         "item3": "We maintain the connection",
-        "item4": "99.5% uptime guarantee"
+        "item4": "Availability target 99.5%"
       },
       "digitalVsPhysicalLink": "Compare digital software with physical devices →"
     }
@@ -2681,7 +2661,7 @@
       "title": "Advantages of Digital Solutions",
       "noCapitalInvestment": {
         "title": "No Capital Investment",
-        "description": "Start from €39.95/month. No large one-time expense, predictable monthly costs."
+        "description": "From €39.95 per vehicle per month (from 11 vehicles; €69.95 for 1 vehicle). No large one-time expense, predictable monthly costs."
       },
       "existingSmartphones": {
         "title": "Works on Existing Smartphones",
@@ -2735,7 +2715,7 @@
     "faq": {
       "q1": {
         "question": "Is a digital Chiron connection as reliable as a physical device?",
-        "answer": "Yes, both are legally permitted and meet the same Chiron requirements. Digital solutions even have advantages: automatic updates, better offline mode, and faster bug fixes. At APEX Tracker, we guarantee 99.5% uptime."
+        "answer": "Yes, both are legally permitted and meet the same Chiron requirements. Digital solutions even have advantages: automatic updates, better offline mode, and faster bug fixes. APEX Tracker aims for 99.5% availability."
       },
       "q2": {
         "question": "What if my smartphone breaks?",
@@ -2751,7 +2731,7 @@
       },
       "q5": {
         "question": "What are the monthly costs of a digital solution?",
-        "answer": "APEX Tracker starts from €39.95 per vehicle per month (with annual billing). This includes unlimited drivers, the manager dashboard, automatic updates and support."
+        "answer": "APEX Tracker costs €69.95 per vehicle per month for 1 vehicle; from 2 vehicles €59.95, from 6 €49.95 and from 11 €39.95 (excl. VAT). Annual billing gives a 10% discount. This includes unlimited drivers, the manager dashboard, automatic updates and support."
       }
     },
     "relatedLinks": {

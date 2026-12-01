@@ -297,10 +297,9 @@
   },
   "whyApex": {
     "title": "Waarom APEX Tracker?",
-    "subtitle": "Vergelijk en ontdek het verschil",
+    "subtitle": "Wat u krijgt met één abonnement",
     "tableHeader": {
-      "feature": "Functie",
-      "others": "Andere systemen"
+      "feature": "Functie"
     },
     "features": {
       "pricing": "Prijsmodel",
@@ -312,20 +311,13 @@
       "billing": "Belgische facturatie"
     },
     "comparison": {
-      "perDriver": "Per chauffeur",
       "perVehicle": "Per voertuig",
-      "registrationOnly": "Alleen registratie",
       "fullDashboard": "Dispatch + CRM + compliance",
-      "basicSupport": "Basis support",
       "belgianSupport": "Belgische support",
-      "noOffline": "Niet beschikbaar",
       "fullOffline": "Volledige offline",
-      "complex": "Complex",
       "simple": "Online-toggle + ritlijst",
-      "noBilling": "Niet ondersteund",
       "peppolNative": "Peppol (native)"
-    },
-    "note": "* Vergelijking met gangbare alternatieven in de Vlaamse markt"
+    }
   },
   "navbar": {
     "howItWorks": "Hoe het werkt",
@@ -382,7 +374,7 @@
     "subtitle": "Transparantie over elk scenario — zodat u weet wat u kunt verwachten",
     "offline": {
       "question": "Wat als er geen internet is?",
-      "answer": "Ritten worden lokaal opgeslagen op het toestel en automatisch gesynchroniseerd zodra er weer verbinding is. Geen data gaat verloren."
+      "answer": "Ritten worden lokaal opgeslagen op het toestel en automatisch gesynchroniseerd zodra er weer verbinding is."
     },
     "apiDown": {
       "question": "Wat als de Chiron API onbereikbaar is?",
@@ -399,13 +391,13 @@
   },
   "responsibility": {
     "title": "Duidelijke verantwoordelijkheden",
-    "subtitle": "Transparant over wat wij garanderen en wat uw rol is",
+    "subtitle": "Transparant over wat wij doen en wat uw rol is",
     "weGuarantee": {
-      "title": "Wij garanderen",
+      "title": "Wat wij doen",
       "items": [
         "Gevalideerde data vóór verzending",
         "Automatische retry bij API-storingen",
-        "99,5% uptime met servicekrediet",
+        "Beschikbaarheidsdoel van 99,5%",
         "72-uur wachtrij bij storingen",
         "24/7 monitoring van systemen"
       ]
@@ -531,19 +523,6 @@
       "description": "Bij APEX Tracker betaalt u per voertuig — niet per chauffeur. Eén wagen, meerdere chauffeurs? Geen extra kosten.",
       "feature": "Onbeperkt chauffeurs per voertuig inbegrepen"
     },
-    "comparison": {
-      "title": "Vergelijk uw besparing",
-      "scenario": "Scenario: 1 voertuig + {{drivers}} chauffeurs",
-      "perDriver": "Prijs per chauffeur",
-      "perDriverSubtitle": "(andere systemen)",
-      "perVehicleTitle": "Prijs per voertuig",
-      "perVehicleSubtitle": "(APEX Tracker)",
-      "calculation": "{{count}} × €40 = €{{total}}/mnd",
-      "ourPrice": "1 × €69,95/mnd",
-      "savings": "Bespaar €{{amount}}+/maand",
-      "with3Drivers": "Met 3 chauffeurs: bespaar €50+/maand",
-      "with4Drivers": "Met 4 chauffeurs: bespaar €90+/maand"
-    },
     "monthly": "Maandelijks",
     "yearly": "Jaarlijks",
     "savePercent": "Bespaar 10%",
@@ -570,7 +549,7 @@
           "Volledig dashboard",
           "Chauffeur app",
           "Geen verborgen kosten",
-          "Email support"
+          "Support via WhatsApp"
         ]
       },
       "team": {
@@ -582,7 +561,7 @@
           "Volledig dashboard",
           "Chauffeur app",
           "Geen verborgen kosten",
-          "Prioriteit support"
+          "Support via WhatsApp"
         ]
       },
       "professional": {
@@ -594,7 +573,7 @@
           "Geavanceerd dashboard",
           "Chauffeur app",
           "Geen verborgen kosten",
-          "Telefoon support"
+          "Support via WhatsApp"
         ]
       },
       "enterprise": {
@@ -606,10 +585,11 @@
           "Volledig dashboard met API",
           "Chauffeur app",
           "Geen verborgen kosten",
-          "Dedicated support"
+          "Support via WhatsApp"
         ]
       }
-    }
+    },
+    "yearlyCancellationNote": "Jaarlijks betaalt u vooraf voor 12 maanden. Opzeggen kan op elk moment; de opzegging gaat in op het einde van het betaalde jaar, zonder terugbetaling."
   },
   "steps": {
     "title": "Zo werkt het",
@@ -651,7 +631,7 @@
       },
       {
         "question": "Hoe werkt automatische ritregistratie met APEX Tracker?",
-        "answer": "APEX Tracker automatiseert uw wettelijke Chiron-registratie volledig. Chauffeurs tappen alleen START en STOP — wij doen de rest. Elke rit wordt in real-time naar de Chiron API verzonden met alle vereiste gegevens: tijdstempels, GPS-coördinaten, voertuig- en chauffeursgegevens. Geen handmatige invoer, geen fouten."
+        "answer": "APEX Tracker automatiseert uw wettelijke Chiron-registratie volledig. Chauffeurs tappen alleen START en STOP — wij doen de rest. Elke rit wordt in real-time naar de Chiron API verzonden met alle vereiste gegevens: tijdstempels, GPS-coördinaten, voertuig- en chauffeursgegevens. Geen handmatige invoer, dus veel minder kans op fouten."
       },
       {
         "question": "Wat zijn de risico's bij foutieve Chiron registratie?",
@@ -663,11 +643,11 @@
       },
       {
         "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Elk nieuw abonnement krijgt 7 dagen gratis proef. U registreert bij de start uw betaalmethode (SEPA of kaart); de eerste afschrijving gebeurt op dag 8. Opzegbaar op elk moment. Bestaande klanten die verplicht hun facturatie via Stripe in orde brengen, krijgen geen proefperiode en worden onmiddellijk gefactureerd."
+        "answer": "Elk nieuw abonnement krijgt 7 dagen gratis proef. U registreert bij de start uw betaalmethode (SEPA of kaart); de eerste afschrijving gebeurt op dag 8. Opzeggen kan op elk moment; de opzegging gaat in op het einde van de betaalde periode (maand of jaar)."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
-        "answer": "Ja, de APEX Tracker chauffeur app werkt volledig offline. Ritten worden lokaal opgeslagen op het toestel met tijdstempel en GPS-coördinaten. Zodra er weer verbinding is, worden alle wachtende ritten automatisch en in de juiste volgorde naar Chiron verzonden. Geen data gaat verloren, ook niet in tunnels of parkeergarages."
+        "answer": "Ja, de APEX Tracker chauffeur app werkt volledig offline. Ritten worden lokaal opgeslagen op het toestel met tijdstempel en GPS-coördinaten. Zodra er weer verbinding is, worden alle wachtende ritten automatisch en in de juiste volgorde naar Chiron verzonden. Ook in tunnels of parkeergarages blijven ritten op het toestel bewaard tot ze verzonden zijn."
       },
       {
         "question": "Hoeveel kost Chiron software per maand?",
@@ -675,11 +655,11 @@
       },
       {
         "question": "Kost het veel tijd om APEX Tracker op te zetten?",
-        "answer": "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel.* Wij begeleiden u bij elke stap via e-mail en de chat in het platform. Zie Algemene Voorwaarden."
+        "answer": "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel.* Wij begeleiden u bij elke stap via WhatsApp en de chat in het platform. Zie Algemene Voorwaarden."
       },
       {
         "question": "Is mijn data veilig?",
-        "answer": "Absoluut. Wij gebruiken bankwaardige encryptie (AES-256) en voldoen aan alle GDPR-vereisten. Uw data wordt opgeslagen in beveiligde Europese datacenters. Wij delen uw gegevens nooit met derden zonder uw toestemming."
+        "answer": "Wij gebruiken bankwaardige encryptie (AES-256) en werken volgens de GDPR. Uw data wordt opgeslagen in beveiligde Europese datacenters. Wij delen uw gegevens alleen met de dienstverleners die nodig zijn om het platform te laten werken (zoals hosting en betalingen) en met Chiron voor de wettelijke ritregistratie. De volledige lijst staat in ons privacybeleid."
       },
       {
         "question": "Wat gebeurt er als de Chiron-API onbereikbaar is?",
@@ -687,7 +667,7 @@
       },
       {
         "question": "Wie is aansprakelijk bij een registratiefout?",
-        "answer": "APEX Tracker valideert alle ritgegevens vóór verzending naar Chiron. Wij bieden een 99,5% uptime SLA met servicekrediet bij onderprestatie. U bent verantwoordelijk voor correcte API-credentials en training van uw chauffeurs. Onze volledige aansprakelijkheidsvoorwaarden vindt u in onze Algemene Voorwaarden en SLA."
+        "answer": "APEX Tracker valideert alle ritgegevens vóór verzending naar Chiron. Wij streven naar 99,5% beschikbaarheid (zie onze SLA). U bent verantwoordelijk voor correcte API-credentials en training van uw chauffeurs. Onze volledige aansprakelijkheidsvoorwaarden vindt u in onze Algemene Voorwaarden en SLA."
       },
       {
         "question": "Hoe lang worden mijn gegevens bewaard?",
@@ -824,7 +804,7 @@
     "driver": {
       "badge": "Driver App",
       "title": "Eenvoudig voor Uw Chauffeurs",
-      "description": "Uw chauffeurs hoeven alleen te starten en stoppen. De app registreert automatisch GPS-locatie, rijtijd en synchroniseert alles met Chiron. Geen gedoe, geen fouten.",
+      "description": "Uw chauffeurs hoeven alleen te starten en stoppen. De app registreert automatisch GPS-locatie, rijtijd en synchroniseert alles met Chiron. Geen gedoe, minder fouten.",
       "button": "Open Driver App",
       "features": {
         "startStop": "Start/Stop ritten",
@@ -879,7 +859,7 @@
       "q2": "Wat kost het?",
       "a2": "We hanteren een transparant prijsmodel per voertuig per maand. Geen opstartkosten.",
       "q3": "Hoe lang duurt de installatie?",
-      "a3": "U kunt binnen 24 uur operationeel zijn. Onze support helpt u bij elke stap."
+      "a3": "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel. Wij helpen u via WhatsApp bij elke stap."
     },
     "cta": {
       "ready": "Klaar om te starten?",
@@ -2306,7 +2286,7 @@
     "uptime30d": "Uptime (30 dagen)",
     "responseTime": "Responstijd",
     "avgResponseTime": "Laatste gemeten API-responstijd",
-    "slaCompliant": "✓ Voldoet aan SLA garantie (99.5%)",
+    "slaCompliant": "✓ Haalt het SLA-doel (99,5%)",
     "slaBelowTarget": "⚠ Onder SLA doelstelling",
     "components": "Componenten",
     "componentNames": {
@@ -2321,9 +2301,9 @@
       "outage": "Niet beschikbaar",
       "unknown": "Statuscheck niet beschikbaar"
     },
-    "slaInfo": "SLA Garanties",
-    "slaDescription": "APEX Tracker garandeert een hoge beschikbaarheid conform onze Service Level Agreement. Bij onderprestatie kunt u servicekrediet claimen.",
-    "uptimeGuarantee": "Uptime garantie",
+    "slaInfo": "SLA-doel",
+    "slaDescription": "APEX Tracker streeft naar 99,5% beschikbaarheid volgens onze Service Level Agreement. Dit is een streefdoel, geen garantie.",
+    "uptimeGuarantee": "Beschikbaarheidsdoel",
     "criticalResponse": "Kritieke issues respons",
     "monitoring": "Monitoring",
     "viewFullSla": "Bekijk volledige SLA",
@@ -2346,7 +2326,7 @@
     "encryption": "AES-256 Encryptie",
     "encryptionDesc": "Bankwaardige encryptie voor al uw gegevens",
     "uptime": "99,5% Uptime SLA",
-    "uptimeDesc": "Gegarandeerde beschikbaarheid met servicekrediet",
+    "uptimeDesc": "Beschikbaarheidsdoel volgens onze SLA",
     "chiron": "Chiron real-time",
     "chironDesc": "Gecertificeerde integratie met de Vlaamse Chiron API",
     "peppol": "Peppol-ready",
@@ -2494,7 +2474,7 @@
       },
       "q3": {
         "question": "Wie is aansprakelijk als een rit niet correct wordt geregistreerd?",
-        "answer": "Als exploitant blijft u eindverantwoordelijk voor correcte registratie. APEX Tracker biedt een 99,5% uptime SLA en volledige audit logs zodat u kunt aantonen dat u alles in het werk stelt om compliant te zijn."
+        "answer": "Als exploitant blijft u eindverantwoordelijk voor correcte registratie. APEX Tracker streeft naar 99,5% beschikbaarheid (SLA) en volledige audit logs zodat u kunt aantonen dat u alles in het werk stelt om compliant te zijn."
       },
       "q4": {
         "question": "Hoelang worden mijn ritgegevens bewaard?",
@@ -2580,8 +2560,8 @@
         "desc": "Ritten worden realtime naar Chiron verstuurd. Bij offline ook lokaal opgeslagen en later gesynchroniseerd."
       },
       "speed": {
-        "title": "Direct operationeel",
-        "desc": "Geen weken wachten op IT-ontwikkeling. Binnen een uur is uw volledige vloot operationeel."
+        "title": "Snel operationeel",
+        "desc": "Geen weken wachten op IT-ontwikkeling. Uw account staat binnen enkele minuten klaar; zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel."
       }
     },
     "compare": {
@@ -2598,7 +2578,7 @@
         "item1": "Operationeel in 5 minuten",
         "item2": "Vanaf €69,95/maand",
         "item3": "Wij onderhouden de koppeling",
-        "item4": "99,5% uptime garantie"
+        "item4": "Beschikbaarheidsdoel 99,5%"
       },
       "digitalVsPhysicalLink": "Vergelijk digitale software met fysieke toestellen →"
     }
@@ -2681,7 +2661,7 @@
       "title": "Voordelen van Digitale Oplossingen",
       "noCapitalInvestment": {
         "title": "Geen Kapitaalsinvestering",
-        "description": "Start vanaf €39,95/maand. Geen grote eenmalige uitgave, voorspelbare maandelijkse kosten."
+        "description": "Vanaf €39,95 per voertuig per maand (vanaf 11 voertuigen; €69,95 bij 1 voertuig). Geen grote eenmalige uitgave, voorspelbare maandelijkse kosten."
       },
       "existingSmartphones": {
         "title": "Werkt op Bestaande Smartphones",
@@ -2735,7 +2715,7 @@
     "faq": {
       "q1": {
         "question": "Is een digitale Chiron-koppeling even betrouwbaar als een fysiek toestel?",
-        "answer": "Ja, beide zijn wettelijk toegestaan en voldoen aan dezelfde Chiron-vereisten. Digitale oplossingen hebben zelfs voordelen: automatische updates, betere offline-modus, en snellere bugfixes. Bij APEX Tracker garanderen we 99,5% uptime."
+        "answer": "Ja, beide zijn wettelijk toegestaan en voldoen aan dezelfde Chiron-vereisten. Digitale oplossingen hebben zelfs voordelen: automatische updates, betere offline-modus, en snellere bugfixes. APEX Tracker streeft naar 99,5% beschikbaarheid."
       },
       "q2": {
         "question": "Wat als mijn smartphone kapot gaat?",
@@ -2751,7 +2731,7 @@
       },
       "q5": {
         "question": "Wat zijn de maandelijkse kosten van een digitale oplossing?",
-        "answer": "APEX Tracker start vanaf €39,95 per voertuig per maand (bij jaarlijkse betaling). Dit is inclusief onbeperkt chauffeurs, het manager dashboard, automatische updates en support."
+        "answer": "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Bij jaarlijkse betaling krijgt u 10% korting. Dit is inclusief onbeperkt chauffeurs, het manager dashboard, automatische updates en support."
       }
     },
     "relatedLinks": {

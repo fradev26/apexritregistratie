@@ -49,6 +49,16 @@ describe('OnboardingPage scrollToForm', () => {
     expect(search).not.toContain('object');
   });
 
+  it('blog CTA anchor /#registration scrolls to the form', () => {
+    renderPage('/#registration');
+    expect(scroll).toHaveBeenCalled();
+  });
+
+  it('plain homepage visit does not scroll', () => {
+    renderPage('/');
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
   it('pricing card still sets plan and billing', () => {
     renderPage();
     fireEvent.click(screen.getByText('pick-team'));

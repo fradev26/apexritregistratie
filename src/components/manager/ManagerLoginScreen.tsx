@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getAttributionForSignup } from '@/lib/analytics/attribution';
 import { trackRegistrationCompleted } from '@/lib/analytics/conversions';
 import { Link } from 'react-router-dom';
+import { COMPANY } from '@/config/company';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -353,13 +354,13 @@ export function ManagerLoginScreen() {
                   />
                   <label htmlFor="reg-terms" className="text-sm text-muted-foreground leading-tight">
                     {t('registration.labels.acceptTerms')}{' '}
-                    <Link to="/terms" className="text-primary hover:underline" target="_blank">
+                    <a href={`${COMPANY.url}/algemene-voorwaarden`} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
                       {t('registration.labels.termsLink')}
-                    </Link>{' '}
+                    </a>{' '}
                     {t('registration.labels.and')}{' '}
-                    <Link to="/privacy" className="text-primary hover:underline" target="_blank">
+                    <a href={`${COMPANY.url}/privacybeleid`} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
                       {t('registration.labels.privacyLink')}
-                    </Link>
+                    </a>
                   </label>
                 </div>
 

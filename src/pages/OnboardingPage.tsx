@@ -72,7 +72,7 @@ const OnboardingPage = () => {
 
   useEffect(() => {
     if (location.hash === '#pricing') document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
-    else if (searchParams.has('plan')) formRef.current?.scrollIntoView({ behavior: 'smooth' });
+    else if (location.hash === '#registration' || searchParams.has('plan')) formRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [location.hash, searchParams]);
 
   // Get FAQs for schema

@@ -54,15 +54,15 @@ const ChironTaxiSoftwarePage = () => {
     },
     {
       question: "Hoeveel kost Chiron taxi software?",
-      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Andere systemen rekenen €40+ per chauffeur."
+      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig."
     },
     {
       question: "Hoe snel kan ik starten met Chiron software?",
-      answer: "U kunt binnen 5 minuten starten. Registreer, voer uw Chiron API credentials in, voeg voertuigen toe en uw chauffeurs kunnen direct beginnen. Geen technische kennis vereist. Wij begeleiden u bij de setup."
+      answer: "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel. Registreer, voer uw Chiron API-gegevens in en voeg voertuigen en chauffeurs toe. Geen technische kennis vereist; wij begeleiden u via WhatsApp bij de setup."
     },
     {
       question: "Werkt de software ook zonder internet?",
-      answer: "Ja, APEX Tracker werkt volledig offline. Ritgegevens worden lokaal opgeslagen en automatisch gesynchroniseerd zodra er weer verbinding is. Geen data gaat verloren, ook niet in tunnels of gebieden met slecht bereik."
+      answer: "Ja, APEX Tracker werkt volledig offline. Ritgegevens worden lokaal opgeslagen en automatisch gesynchroniseerd zodra er weer verbinding is. Ook in tunnels of gebieden met slecht bereik blijven ritten op het toestel bewaard tot ze verzonden zijn."
     },
     {
       question: "Wat als de Chiron API storing heeft?",
@@ -115,7 +115,7 @@ const ChironTaxiSoftwarePage = () => {
           
           <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
             Chiron taxi software automatiseert uw wettelijk verplichte ritregistratie. Elke rit wordt real-time 
-            doorgestuurd naar het Vlaamse overheidsportaal. Geen handwerk, geen fouten, geen stress bij controles.
+            doorgestuurd naar het Vlaamse overheidsportaal. Geen handwerk, minder fouten, geen stress bij controles.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -247,7 +247,7 @@ const ChironTaxiSoftwarePage = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary font-bold">99,5%</span>
-                    <span>uptime garantie (SLA)</span>
+                    <span>beschikbaarheidsdoel (SLA)</span>
                   </li>
                 </ul>
               </CardContent>
@@ -410,7 +410,7 @@ const ChironTaxiSoftwarePage = () => {
                   <h3 className="font-semibold text-foreground mb-1">Per Voertuig, Niet Per Chauffeur</h3>
                   <p className="text-sm text-muted-foreground">
                     U betaalt per voertuig, ongeacht hoeveel chauffeurs erop rijden. Eén wagen met 3 chauffeurs? 
-                    U betaalt voor 1 voertuig. Bespaar tot €90/maand ten opzichte van per-chauffeur prijsmodellen.
+                    U betaalt voor 1 voertuig.
                   </p>
                 </div>
               </div>
@@ -433,9 +433,9 @@ const ChironTaxiSoftwarePage = () => {
                   <Shield className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground mb-1">99,5% Uptime SLA</h3>
+                  <h3 className="font-semibold text-foreground mb-1">99,5% beschikbaarheidsdoel</h3>
                   <p className="text-sm text-muted-foreground">
-                    Wij garanderen 99,5% beschikbaarheid. Bij downtime ontvangt u servicekrediet. 
+                    Wij streven naar 99,5% beschikbaarheid (streefdoel, geen garantie). 
                     24/7 monitoring zorgt voor proactieve probleemdetectie.
                   </p>
                 </div>

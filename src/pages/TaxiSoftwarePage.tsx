@@ -57,7 +57,7 @@ const TaxiSoftwarePage = () => {
     },
     {
       question: "Hoeveel kost taxi software voor mijn bedrijf?",
-      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Dit kan tot 70% goedkoper zijn dan concurrerende oplossingen die per chauffeur factureren."
+      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig."
     },
     {
       question: "Kan ik de software gratis uitproberen?",
@@ -369,9 +369,9 @@ const TaxiSoftwarePage = () => {
                   <Wifi className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground mb-1">99,5% Uptime SLA</h3>
+                  <h3 className="font-semibold text-foreground mb-1">99,5% beschikbaarheidsdoel</h3>
                   <p className="text-sm text-muted-foreground">
-                    Wij garanderen beschikbaarheid. Bij downtime ontvangt u servicekrediet. 
+                    Wij streven naar 99,5% beschikbaarheid (streefdoel, geen garantie). 
                     24/7 monitoring voor proactieve probleemdetectie.
                   </p>
                 </div>
