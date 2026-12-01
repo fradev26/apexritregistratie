@@ -15,7 +15,7 @@ describe('contact page (WhatsApp only)', () => {
   it('offers WhatsApp as the contact channel and has no contact form', () => {
     renderAt('/contact');
     const link = screen.getByTestId('contact-whatsapp');
-    expect(link.getAttribute('href')).toBe('https://wa.me/32468355064?text=whatsapp.messages.question');
+    expect(link.getAttribute('href')).toBe('https://wa.me/32495816007?text=whatsapp.messages.question');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(document.querySelector('form')).toBeNull();
     expect(document.querySelector('textarea')).toBeNull();
@@ -23,7 +23,7 @@ describe('contact page (WhatsApp only)', () => {
 
   it('legacy startup-assistance links prefill the startup message', () => {
     renderAt('/contact?onderwerp=opstartbegeleiding');
-    expect(screen.getByTestId('contact-whatsapp').getAttribute('href')).toBe('https://wa.me/32468355064?text=whatsapp.messages.startup');
+    expect(screen.getByTestId('contact-whatsapp').getAttribute('href')).toBe('https://wa.me/32495816007?text=whatsapp.messages.startup');
   });
 
   it('keeps the legally required company details visible', () => {

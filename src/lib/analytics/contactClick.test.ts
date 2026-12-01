@@ -46,7 +46,7 @@ it('never fires in the native app', () => {
 it('delegated listener catches WhatsApp and tel: links (also nested icons), ignores other links and never blocks the dialer', () => {
   installContactClickTracking();
   installContactClickTracking(); // idempotent
-  document.body.innerHTML = '<a id="wa" href="https://wa.me/32468355064?text=Hallo"><span id="icon">x</span>WhatsApp ons</a><a id="tel" href="tel:+32468355064">Bel</a><a id="other" href="/contact">Contact</a>';
+  document.body.innerHTML = '<a id="wa" href="https://wa.me/32495816007?text=Hallo"><span id="icon">x</span>WhatsApp ons</a><a id="tel" href="tel:+32495816007">Bel</a><a id="other" href="/contact">Contact</a>';
   const ev = click(document.getElementById('icon')!);
   expect(ev.defaultPrevented).toBe(false);
   expect(trackConversion).toHaveBeenCalledTimes(1);

@@ -11,9 +11,9 @@ export const COMPANY = {
   addressCountry: 'BE',
   kbo: '1022.876.282',
   vatId: 'BE1022876282',
-  telephone: '+32468355064',
+  telephone: '+32495816007',
   /** WhatsApp is the single customer contact channel (wa.me format: country code, no +). */
-  whatsapp: '32468355064',
+  whatsapp: '32495816007',
   email: 'info@apextracker.be',
 } as const;
 

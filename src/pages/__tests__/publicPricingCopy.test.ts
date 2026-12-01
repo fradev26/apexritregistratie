@@ -22,7 +22,7 @@ describe('public pricing copy', () => {
     for (const file of pages) {
       const src = readFileSync(join(pagesDir, file), 'utf8');
       expect(src, file).not.toMatch(/14[,.]99/);
-      expect(src, file).not.toMatch(/468\s?35\s?06\s?40|468350640/);
+      expect(src, file).not.toMatch(/468\s?35\s?(06\s?40|50\s?64)|46835(0640|5064)/);
     }
   });
 });

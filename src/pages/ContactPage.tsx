@@ -24,7 +24,7 @@ const ContactPage = () => {
       {/* SEO */}
       <PageSEO
         title="Contact | APEX Tracker - Neem Contact Op"
-        description="Vragen over APEX Tracker, Chiron-compliance of prijzen? Stuur ons een WhatsApp op 0468 35 50 64 — de snelste manier om antwoord te krijgen."
+        description="Vragen over APEX Tracker, Chiron-compliance of prijzen? Stuur ons een WhatsApp op 0495 81 60 07 — de snelste manier om antwoord te krijgen."
         canonical="/contact"
         type="website"
       />

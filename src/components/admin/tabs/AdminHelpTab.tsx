@@ -285,7 +285,7 @@ KENNISGEBIEDEN:
 5. Documenten & Compliance (exploitatievergunning, keuringsbewijs, bestuurderspas, etc.)
 6. Troubleshooting (credentials, verbinding, Chiron-status, driver app problemen)
 7. Abonnement & Betaling (Starter €69,95 — Enterprise €39,95 per voertuig/maand)
-8. Contactgegevens (0468 35 50 64, taxi@frades.be)
+8. Contactgegevens (0495 81 60 07, taxi@frades.be)
 
 STIJL:
 - Antwoord altijd in het Nederlands
