@@ -1,3 +1,5 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -266,9 +268,9 @@ const ChironReadyTaxiPage = () => {
                     U mist nog {totalItems - checkedCount} punt(en). Vink alle items af om Chiron Ready te zijn.
                   </p>
                   <Button variant="outline" asChild>
-                    <Link to="/contact">
-                      Hulp nodig? Neem contact op
-                    </Link>
+                    <WhatsAppLink topic="question" className="gap-2">
+                      <WhatsAppIcon className="w-4 h-4 shrink-0" />Hulp nodig? Stuur ons een WhatsApp
+                    </WhatsAppLink>
                   </Button>
                 </div>
               )}

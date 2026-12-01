@@ -1,22 +1,10 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  ArrowRight, 
-  Shield,
-  ClipboardCheck,
-  FileText,
-  Car,
-  User,
-  Smartphone,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  MapPin,
-  HelpCircle,
-  Phone
-} from "lucide-react";
+import { ArrowRight, Shield, ClipboardCheck, FileText, Car, User, Smartphone, CheckCircle2, AlertTriangle, Clock, MapPin, HelpCircle } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";
 import Footer from "@/components/onboarding/Footer";
 import { PageSEO } from "@/components/seo/PageSEO";
@@ -467,10 +455,10 @@ const ChironControlePage = () => {
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/contact" className="gap-2">
-                <Phone className="w-4 h-4" />
+              <WhatsAppLink topic="question" className="gap-2">
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 Neem contact op
-              </Link>
+              </WhatsAppLink>
             </Button>
           </div>
         </div>

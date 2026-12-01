@@ -1,7 +1,8 @@
 # Architecture rules
 
 - The Dutch startup guide shares its FAQ and package data between the page and JSON-LD, deriving recurring software pricing from central pricing config — visible and structured answers cannot drift.
-- Contact startup-assistance links prefill the existing localized subject without changing conversion classification — assistance is contact, never demo.
+- Customer contact runs only via WhatsApp (`WhatsAppLink` / `whatsappUrl` from `src/config/company.ts`, real `wa.me` anchors, prefilled i18n message per topic); there is no public contact form. Startup-assistance links use the `startup` topic. The e-mail address stays visible only as legally required company info.
+- Public WhatsApp/tel: clicks count once per day as the secondary Ads conversion `contactClick` via one delegated listener; app routes and subdomains never count.
 
 - Public status probes use only the anonymous read-only health endpoint, bypass probe error logging, and never simulate historical uptime — authentication failures are unknown, not outages.
 - Public signup persists validated tier/cycle in existing company plan fields server-side; onboarding preselects those fields and Checkout keeps trial/no-trial options separate — shared links survive refresh without exposing protected writes.

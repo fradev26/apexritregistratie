@@ -1,6 +1,8 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Car, LayoutDashboard, ArrowRight, Cookie, Phone } from "lucide-react";
+import { Car, LayoutDashboard, ArrowRight, Cookie } from "lucide-react";
 import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
@@ -29,10 +31,10 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
                 <ArrowRight className="w-4 h-4" />
               </Button>
               <Button variant="outline" size="lg" className="gap-2" asChild>
-                <a href="tel:+32468350640">
-                  <Phone className="w-4 h-4" />
-                  {t('footer.callUs')}
-                </a>
+                <WhatsAppLink topic="question">
+                  <WhatsAppIcon className="w-4 h-4" />
+                  {t('footer.whatsappUs')}
+                </WhatsAppLink>
               </Button>
             </div>
           </div>

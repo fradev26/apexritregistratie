@@ -1,3 +1,5 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -52,7 +54,7 @@ const ChironTaxiSoftwarePage = () => {
     },
     {
       question: "Hoeveel kost Chiron taxi software?",
-      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand. Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Andere systemen rekenen €40+ per chauffeur."
+      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Andere systemen rekenen €40+ per chauffeur."
     },
     {
       question: "Hoe snel kan ik starten met Chiron software?",
@@ -527,7 +529,7 @@ const ChironTaxiSoftwarePage = () => {
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/contact">Stel een vraag</Link>
+              <WhatsAppLink topic="question" className="gap-2"><WhatsAppIcon className="w-4 h-4 shrink-0" />Stel een vraag via WhatsApp</WhatsAppLink>
             </Button>
           </div>
           

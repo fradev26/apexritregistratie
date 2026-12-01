@@ -204,7 +204,7 @@
     "subtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, automatische Peppol-facturatie en een offline chauffeur-app — alles in één audit-proof systeem.",
     "seoSubtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, Peppol-conforme facturatie en een offline chauffeur-app. Eén audit-proof systeem voor Belgische taxibedrijven.",
     "ctaPrimary": "Start 7 dagen gratis",
-    "ctaSecondary": "0468 35 06 40",
+    "ctaSecondary": "0495 81 60 07",
     "benefitBullets": {
       "chiron": "Elke rit automatisch naar Chiron",
       "peppol": "Peppol-facturatie",
@@ -352,7 +352,8 @@
     "dpa": "Verwerkersovereenkomst",
     "status": "Systeemstatus",
     "belgianCompany": "Belgisch bedrijf",
-    "chiron": "Chiron Wetgeving"
+    "chiron": "Chiron Wetgeving",
+    "whatsappUs": "WhatsApp ons"
   },
   "inspection": {
     "title": "Wat gebeurt er bij een controle?",
@@ -793,7 +794,15 @@
       "address": "Adres",
       "hours": "Ma-Vr: 9:00 - 17:00",
       "location": "Brussel, België"
-    }
+    },
+    "whatsapp": {
+      "title": "Stuur ons een WhatsApp",
+      "description": "Via WhatsApp krijgt u het snelst antwoord. Stel uw vraag over APEX Tracker, Chiron, prijzen of opstartbegeleiding.",
+      "button": "Open WhatsApp",
+      "number": "0495 81 60 07"
+    },
+    "companyDetails": "Bedrijfsgegevens",
+    "whatsappSubtitle": "Heeft u een vraag over APEX Tracker? Stuur ons een bericht via WhatsApp, dan helpen we u zo snel mogelijk verder."
   },
   "featuresPreview": {
     "title": "Bekijk Onze Applicaties",
@@ -2795,7 +2804,8 @@
       "learnMore": "Meer informatie",
       "miniText": "Wilt u meer weten over automatische Chiron-registratie?",
       "boxTitle": "Automatische Chiron-registratie nodig?",
-      "boxSubtitle": "APEX Tracker automatiseert uw wettelijke ritregistratie volledig."
+      "boxSubtitle": "APEX Tracker automatiseert uw wettelijke ritregistratie volledig.",
+      "whatsapp": "WhatsApp ons"
     },
     "articles": {
       "chironWetgeving": {
@@ -3000,5 +3010,15 @@
   },
   "activation": {
     "footnote": "Op voorwaarde dat alle voor de registratie vereiste gegevens volledig en correct zijn aangeleverd. Zie Algemene Voorwaarden."
+  },
+  "whatsapp": {
+    "tooltip": "Vraag? Stuur ons een WhatsApp",
+    "ariaLabel": "Stuur ons een bericht via WhatsApp",
+    "messages": {
+      "default": "Hallo! Ik heb een vraag over APEX Tracker.",
+      "question": "Hallo! Ik heb een vraag over APEX Tracker voor mijn taxibedrijf.",
+      "startup": "Hallo! Ik start een taxibedrijf en heb interesse in opstartbegeleiding.",
+      "billing": "Hallo! Ik heb een vraag over de facturatie van mijn APEX Tracker-abonnement."
+    }
   }
 }

@@ -1,3 +1,5 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -55,7 +57,7 @@ const TaxiSoftwarePage = () => {
     },
     {
       question: "Hoeveel kost taxi software voor mijn bedrijf?",
-      answer: "APEX Tracker kost vanaf €14,99 per voertuig per maand (excl. BTW). Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Dit kan tot 70% goedkoper zijn dan concurrerende oplossingen die per chauffeur factureren."
+      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). Uniek: u betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Dit kan tot 70% goedkoper zijn dan concurrerende oplossingen die per chauffeur factureren."
     },
     {
       question: "Kan ik de software gratis uitproberen?",
@@ -80,7 +82,7 @@ const TaxiSoftwarePage = () => {
       {/* SEO */}
       <PageSEO
         title="Taxi Software België | Ritregistratie & Fleet Management - APEX Tracker"
-        description="Taxi software voor Belgische taxibedrijven. Automatische ritregistratie, Chiron-compliant, fleet management en chauffeursbeheer. Vanaf €14,99/voertuig. 7 dagen gratis."
+        description="Taxi software voor Belgische taxibedrijven. Automatische ritregistratie, Chiron-compliant, fleet management en chauffeursbeheer. €39,95–€69,95/voertuig/maand. 7 dagen gratis."
         canonical="/taxi-software"
         type="website"
       />
@@ -478,7 +480,7 @@ const TaxiSoftwarePage = () => {
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/contact">Stel een vraag</Link>
+              <WhatsAppLink topic="question" className="gap-2"><WhatsAppIcon className="w-4 h-4 shrink-0" />Stel een vraag via WhatsApp</WhatsAppLink>
             </Button>
           </div>
           

@@ -8,7 +8,8 @@ export const CONVERSIONS = {
   demoRequested: 'AW-18011519566/do2UCICgnqsdEM70x4xD',
   contactSubmitted: 'AW-18011519566/fWVyCIagnqsdEM70x4xD',
   paidSubscriptionStarted: 'AW-18011519566/ZhELCMnZsYccEM70x4xD',
-  phoneClick: 'AW-18011519566/QYJ9COHmyMIdEM70x4xD',
+  /** Google Ads action "Klik op WhatsApp" (created as "Klik op telefoonnummer"; WhatsApp is the only contact channel). */
+  contactClick: 'AW-18011519566/QYJ9COHmyMIdEM70x4xD',
 } as const;
 
 /** Sessions that must never count as advertising conversions. */
@@ -26,21 +27,22 @@ export function isPublicMarketingLocation(loc: Pick<Location, 'hostname' | 'path
   return !APP_PATH_PREFIXES.some((p) => path === p || path.startsWith(p + '/'));
 }
 
-/** Click on a public tel: link — at most once per day (Europe/Brussels) via the shared gtag dedupe. */
-export function trackPhoneClick(loc: Pick<Location, 'hostname' | 'pathname' | 'search'> = window.location): void {
+/** Click on a public WhatsApp (or tel:) contact link — at most once per day (Europe/Brussels) via the shared gtag dedupe. */
+export function trackContactClick(loc: Pick<Location, 'hostname' | 'pathname' | 'search'> = window.location): void {
   if (suppressed() || !isPublicMarketingLocation(loc)) return;
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
-  trackConversion(CONVERSIONS.phoneClick, { dedupeKey: 'phone_' + day, value: 1, currency: 'EUR' });
+  trackConversion(CONVERSIONS.contactClick, { dedupeKey: 'contact_' + day, value: 1, currency: 'EUR' });
 }
 
-let phoneListenerInstalled = false;
+const CONTACT_LINK_SELECTOR = 'a[href^="tel:" i], a[href^="https://wa.me/" i], a[href^="https://api.whatsapp.com/" i]';
+let contactListenerInstalled = false;
 /** One delegated, passive, capture-phase listener: never blocks or delays the dialer. */
-export function installPhoneClickTracking(): void {
-  if (isNative() || phoneListenerInstalled || typeof document === 'undefined') return;
-  phoneListenerInstalled = true;
+export function installContactClickTracking(): void {
+  if (isNative() || contactListenerInstalled || typeof document === 'undefined') return;
+  contactListenerInstalled = true;
   document.addEventListener('click', (event) => {
-    const link = event.target instanceof Element ? event.target.closest('a[href^="tel:" i]') : null;
-    if (link) trackPhoneClick();
+    const link = event.target instanceof Element ? event.target.closest(CONTACT_LINK_SELECTOR) : null;
+    if (link) trackContactClick();
   }, { capture: true, passive: true });
 }
 

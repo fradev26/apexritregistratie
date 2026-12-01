@@ -1,3 +1,4 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -209,8 +210,8 @@ const SlaPage = () => {
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">7. Supportkanalen</h2>
             <ul className="list-disc pl-6 space-y-2">
+              <li><strong>WhatsApp (snelste kanaal):</strong> 0495 81 60 07, ook via de WhatsApp-knop op de website (kantooruren)</li>
               <li><strong>E-mail:</strong> support@apextracker.be</li>
-              <li><strong>WhatsApp:</strong> Via de chatknop op de website (kantooruren)</li>
               <li><strong>Dashboard:</strong> Meldingen en statusupdates via het Manager Dashboard</li>
             </ul>
           </section>
@@ -248,9 +249,9 @@ const SlaPage = () => {
           <section className="mt-8 p-6 bg-muted/30 rounded-lg">
             <h2 className="text-lg font-semibold text-foreground mb-2">Vragen?</h2>
             <p className="text-muted-foreground">
-              Heeft u vragen over deze Service Level Agreement? Neem contact met ons op via{" "}
-              <Link to="/contact" className="text-primary hover:underline">het contactformulier</Link>{" "}
-              of stuur een e-mail naar support@apextracker.be.
+              Heeft u vragen over deze Service Level Agreement? Stuur ons een bericht via{" "}
+              <WhatsAppLink topic="question" className="text-primary hover:underline">WhatsApp (0495 81 60 07)</WhatsAppLink>{" "}
+              of een e-mail naar support@apextracker.be.
             </p>
           </section>
         </article>

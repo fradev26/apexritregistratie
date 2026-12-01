@@ -12,5 +12,5 @@ it('derives the structured-data price range from the central pricing config', ()
 });
 
 it('uses the public company details shown on the website', () => {
-  expect(COMPANY).toMatchObject({ legalName: 'Frades BV', vatId: 'BE1022876282', telephone: '+32468350640', addressLocality: 'Gent', addressCountry: 'BE' });
+  expect(COMPANY).toMatchObject({ legalName: 'Frades BV', vatId: 'BE1022876282', telephone: '+32495816007', addressLocality: 'Gent', addressCountry: 'BE' });
 });

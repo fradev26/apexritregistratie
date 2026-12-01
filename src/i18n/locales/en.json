@@ -204,7 +204,7 @@
     "subtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, automatic Peppol invoicing and an offline driver app — all in one audit-proof system.",
     "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing and an offline driver app. One audit-proof system for Belgian taxi companies.",
     "ctaPrimary": "Start 7 days free",
-    "ctaSecondary": "0468 35 06 40",
+    "ctaSecondary": "0495 81 60 07",
     "benefitBullets": {
       "chiron": "Every trip automatically to Chiron",
       "peppol": "Peppol invoicing",
@@ -352,7 +352,8 @@
     "dpa": "Data Processing Agreement",
     "status": "System Status",
     "belgianCompany": "Belgian company",
-    "chiron": "Chiron Legislation"
+    "chiron": "Chiron Legislation",
+    "whatsappUs": "WhatsApp us"
   },
   "inspection": {
     "title": "What happens during an inspection?",
@@ -793,7 +794,15 @@
       "address": "Address",
       "hours": "Mon-Fri: 9:00 AM - 5:00 PM",
       "location": "Brussels, Belgium"
-    }
+    },
+    "whatsapp": {
+      "title": "Message us on WhatsApp",
+      "description": "WhatsApp is the fastest way to get an answer. Ask us about APEX Tracker, Chiron, pricing or startup assistance.",
+      "button": "Open WhatsApp",
+      "number": "+32 495 81 60 07"
+    },
+    "companyDetails": "Company details",
+    "whatsappSubtitle": "Have a question about APEX Tracker? Send us a WhatsApp message and we will help you as soon as possible."
   },
   "featuresPreview": {
     "title": "View Our Applications",
@@ -2795,7 +2804,8 @@
       "learnMore": "Learn more",
       "miniText": "Want to learn more about automatic Chiron registration?",
       "boxTitle": "Need automatic Chiron registration?",
-      "boxSubtitle": "APEX Tracker fully automates your legal trip registration."
+      "boxSubtitle": "APEX Tracker fully automates your legal trip registration.",
+      "whatsapp": "WhatsApp us"
     },
     "articles": {
       "chironWetgeving": {
@@ -3000,5 +3010,15 @@
   },
   "activation": {
     "footnote": "Provided all required registration details have been supplied completely and correctly. See Terms and Conditions."
+  },
+  "whatsapp": {
+    "tooltip": "Question? Message us on WhatsApp",
+    "ariaLabel": "Message us on WhatsApp",
+    "messages": {
+      "default": "Hello! I have a question about APEX Tracker.",
+      "question": "Hello! I have a question about APEX Tracker for my taxi company.",
+      "startup": "Hello! I'm starting a taxi company and I'm interested in startup assistance.",
+      "billing": "Hello! I have a question about billing for my APEX Tracker subscription."
+    }
   }
 }
