@@ -93,7 +93,6 @@ const VoertuigbeheerPage = () => {
         description="Digitaal voertuigbeheer voor Belgische taxibedrijven. Wagenpark registratie, documentbeheer, chauffeurstoewijzingen en Chiron-compliance."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       
       <FAQPageSchema faqs={faqs} />

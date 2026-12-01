@@ -1,0 +1,16 @@
+/**
+ * Public company details as shown on the website (footer, hero, contact page).
+ * Single source for structured data (JSON-LD); keep in sync with the visible pages.
+ */
+export const COMPANY = {
+  brand: 'APEX Tracker',
+  legalName: 'Frades BV',
+  url: 'https://apextracker.be',
+  logo: 'https://apextracker.be/apex-logo.png',
+  addressLocality: 'Gent',
+  addressCountry: 'BE',
+  kbo: '1022.876.282',
+  vatId: 'BE1022876282',
+  telephone: '+32468350640',
+  email: 'info@apextracker.be',
+} as const;

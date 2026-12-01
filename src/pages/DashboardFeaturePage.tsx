@@ -78,7 +78,6 @@ const DashboardFeaturePage = () => {
         description="Real-time dashboard voor taxibedrijven. Rittenoverzicht, chauffeursprestaties en compliance-monitoring in één overzichtelijk scherm."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       <FAQPageSchema faqs={faqs} />
 

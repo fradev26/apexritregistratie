@@ -97,7 +97,6 @@ const TaxiSoftwarePage = () => {
         description="Complete taxi software voor Belgische taxibedrijven. Automatische Chiron ritregistratie, fleet management, chauffeursbeheer en offline modus."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       
       <FAQPageSchema faqs={faqs} />

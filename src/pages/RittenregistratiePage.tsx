@@ -96,7 +96,6 @@ const RittenregistratiePage = () => {
         description="Automatische rittenregistratie app voor Belgische taxibedrijven. 100% Chiron-compliant, GPS tracking, offline modus."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
 
       <HowToSchema

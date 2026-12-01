@@ -93,7 +93,6 @@ const FleetManagementPage = () => {
         description="Complete fleet management software voor Belgische taxibedrijven. Wagenparkbeheer, chauffeurstoewijzingen, GPS-tracking en Chiron-compliance in één platform."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       
       <FAQPageSchema faqs={faqs} />
