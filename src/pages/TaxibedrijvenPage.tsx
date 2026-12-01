@@ -100,7 +100,6 @@ const TaxibedrijvenPage = () => {
         description="Complete software voor Belgische taxibedrijven. Ritregistratie, chauffeursbeheer, wagenparkbeheer en automatische Chiron-compliance."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       <FAQPageSchema faqs={faqs} />
 

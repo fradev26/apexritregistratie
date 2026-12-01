@@ -94,7 +94,6 @@ const ChironTaxiSoftwarePage = () => {
         description="Automatische Chiron ritregistratie software voor Belgische taxibedrijven. 100% compliant met Vlaamse wetgeving."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       
       <FAQPageSchema faqs={faqs} />

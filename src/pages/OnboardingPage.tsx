@@ -32,6 +32,7 @@ import { Gift } from "lucide-react";
 
 // SEO Components
 import { PageSEO } from "@/components/seo/PageSEO";
+import { COMPANY } from "@/config/company";
 import { 
   OrganizationSchema, 
   SoftwareApplicationSchema, 
@@ -90,18 +91,18 @@ const OnboardingPage = () => {
 
       {/* Organization Schema */}
       <OrganizationSchema
-        name="APEX Tracker"
-        url="https://apextracker.be"
-        logo="https://apextracker.be/apex-logo.png"
+        name={COMPANY.brand}
+        legalName={COMPANY.legalName}
+        vatID={COMPANY.vatId}
+        url={COMPANY.url}
+        logo={COMPANY.logo}
         address={{
-          streetAddress: "België",
-          addressLocality: "Brussel",
-          postalCode: "1000",
-          addressCountry: "BE",
+          addressLocality: COMPANY.addressLocality,
+          addressCountry: COMPANY.addressCountry,
         }}
         contactPoint={{
-          telephone: "+32 (0)2 123 45 67",
-          email: "support@apextracker.be",
+          telephone: COMPANY.telephone,
+          email: COMPANY.email,
           contactType: "customer service",
         }}
       />
@@ -112,10 +113,6 @@ const OnboardingPage = () => {
         description="Automatische ritregistratie en Chiron-compliance software voor Vlaamse taxibedrijven"
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{
-          price: "14.99",
-          priceCurrency: "EUR",
-        }}
       />
 
       {/* FAQ Schema */}

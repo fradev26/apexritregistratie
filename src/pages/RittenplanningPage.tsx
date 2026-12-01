@@ -80,7 +80,6 @@ const RittenplanningPage = () => {
         description="Rittenplanning en rittenbeheer voor taxibedrijven. Volledig overzicht, chauffeurstoewijzing en Chiron-compliant rapportage."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       <FAQPageSchema faqs={faqs} />
 

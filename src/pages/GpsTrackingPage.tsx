@@ -79,7 +79,6 @@ const GpsTrackingPage = () => {
         description="Automatische GPS-tracking voor taxibedrijven. Locatieregistratie bij elke rit, Chiron-compliant en met offline modus."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
-        offers={{ price: "14.99", priceCurrency: "EUR" }}
       />
       <FAQPageSchema faqs={faqs} />
 

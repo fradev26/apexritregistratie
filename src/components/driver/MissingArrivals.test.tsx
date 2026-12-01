@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => {
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/ui/address-autocomplete', () => ({ AddressAutocomplete: ({ onChange }: { onChange: (p: unknown) => void }) =>
   <button onClick={() => onChange({ address: 'Gent', lat: 51.05, lng: 3.72 })}>Select address</button> }));
-const ride = { id: 'ride-1', start_time: '2026-10-01T10:00:00Z', pickup_address: 'Gent', price_eur: 20, deadline: new Date(Date.now() + 60_000).toISOString() };
+const ride = { id: 'ride-1', start_time: '2026-09-30T10:00:00Z', pickup_address: 'Gent', price_eur: 20, deadline: new Date(Date.now() + 60_000).toISOString() };
 
 beforeEach(() => {
   cleanup(); vi.clearAllMocks();

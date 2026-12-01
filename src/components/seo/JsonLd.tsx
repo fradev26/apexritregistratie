@@ -1,13 +1,16 @@
 import { Helmet } from 'react-helmet-async';
+import { TIER_LIST } from '@/config/pricing';
 
 interface OrganizationSchemaProps {
   name: string;
+  legalName?: string;
+  vatID?: string;
   url: string;
   logo: string;
   address: {
-    streetAddress: string;
+    streetAddress?: string;
     addressLocality: string;
-    postalCode: string;
+    postalCode?: string;
     addressCountry: string;
   };
   contactPoint?: {
@@ -60,21 +63,19 @@ interface SoftwareApplicationSchemaProps {
   description: string;
   applicationCategory: string;
   operatingSystem: string;
-  offers: {
-    price: string;
-    priceCurrency: string;
-  };
   aggregateRating?: {
     ratingValue: number;
     reviewCount: number;
   };
 }
 
-export function OrganizationSchema({ name, url, logo, address, contactPoint }: OrganizationSchemaProps) {
+export function OrganizationSchema({ name, legalName, vatID, url, logo, address, contactPoint }: OrganizationSchemaProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name,
+    ...(legalName && { legalName }),
+    ...(vatID && { vatID }),
     url,
     logo,
     address: {
@@ -152,7 +153,19 @@ export function ArticleSchema({ headline, description, datePublished, dateModifi
   );
 }
 
-export function SoftwareApplicationSchema({ name, description, applicationCategory, operatingSystem, offers, aggregateRating }: SoftwareApplicationSchemaProps) {
+/** Monthly price per vehicle (excl. VAT), derived from the central pricing config so structured data cannot drift. */
+export function softwareOffers() {
+  const prices = TIER_LIST.map((tier) => tier.monthly);
+  return {
+    '@type': 'AggregateOffer',
+    lowPrice: Math.min(...prices).toFixed(2),
+    highPrice: Math.max(...prices).toFixed(2),
+    priceCurrency: 'EUR',
+    offerCount: TIER_LIST.length,
+  };
+}
+
+export function SoftwareApplicationSchema({ name, description, applicationCategory, operatingSystem, aggregateRating }: SoftwareApplicationSchemaProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -160,11 +173,7 @@ export function SoftwareApplicationSchema({ name, description, applicationCatego
     description,
     applicationCategory,
     operatingSystem,
-    offers: {
-      '@type': 'Offer',
-      price: offers.price,
-      priceCurrency: offers.priceCurrency,
-    },
+    offers: softwareOffers(),
     ...(aggregateRating && {
       aggregateRating: {
         '@type': 'AggregateRating',
