@@ -1,3 +1,5 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -257,7 +259,7 @@ const TaxibedrijvenPage = () => {
               <Link to="/">Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/contact">Neem contact op</Link>
+              <WhatsAppLink topic="question" className="gap-2"><WhatsAppIcon className="w-4 h-4 shrink-0" />Neem contact op via WhatsApp</WhatsAppLink>
             </Button>
           </div>
         </div>

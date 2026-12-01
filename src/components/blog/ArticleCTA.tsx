@@ -1,6 +1,8 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Phone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface ArticleCTAProps {
@@ -42,10 +44,10 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
               </Link>
             </Button>
             <Button variant="outline" asChild>
-              <a href="tel:+32468355064" className="gap-2">
-                <Phone className="w-4 h-4" />
-                {t('blog.cta.callUs', 'Bel ons')}
-              </a>
+              <WhatsAppLink topic="question" className="gap-2">
+                <WhatsAppIcon className="w-4 h-4" />
+                {t('blog.cta.whatsapp', 'WhatsApp ons')}
+              </WhatsAppLink>
             </Button>
           </div>
         </div>

@@ -352,7 +352,8 @@
     "dpa": "Accord de Traitement des Données",
     "status": "État du Système",
     "belgianCompany": "Entreprise belge",
-    "chiron": "Législation Chiron"
+    "chiron": "Législation Chiron",
+    "whatsappUs": "Écrivez-nous sur WhatsApp"
   },
   "inspection": {
     "title": "Que se passe-t-il lors d'un contrôle ?",
@@ -793,7 +794,15 @@
       "address": "Adresse",
       "hours": "Lun-Ven : 9h00 - 17h00",
       "location": "Bruxelles, Belgique"
-    }
+    },
+    "whatsapp": {
+      "title": "Écrivez-nous sur WhatsApp",
+      "description": "WhatsApp est le moyen le plus rapide d’obtenir une réponse. Posez-nous vos questions sur APEX Tracker, Chiron, les prix ou l’accompagnement au démarrage.",
+      "button": "Ouvrir WhatsApp",
+      "number": "+32 468 35 50 64"
+    },
+    "companyDetails": "Coordonnées de l'entreprise",
+    "whatsappSubtitle": "Une question sur APEX Tracker ? Envoyez-nous un message WhatsApp, nous vous aiderons le plus vite possible."
   },
   "featuresPreview": {
     "title": "Découvrez Nos Applications",
@@ -2795,7 +2804,8 @@
       "learnMore": "En savoir plus",
       "miniText": "Vous voulez en savoir plus sur l'enregistrement Chiron automatique ?",
       "boxTitle": "Besoin d'un enregistrement Chiron automatique ?",
-      "boxSubtitle": "APEX Tracker automatise entièrement votre enregistrement légal."
+      "boxSubtitle": "APEX Tracker automatise entièrement votre enregistrement légal.",
+      "whatsapp": "Écrivez-nous sur WhatsApp"
     },
     "articles": {
       "chironWetgeving": {
@@ -3000,5 +3010,15 @@
   },
   "activation": {
     "footnote": "À condition que toutes les informations requises pour l’inscription aient été fournies de manière complète et correcte. Voir les Conditions générales."
+  },
+  "whatsapp": {
+    "tooltip": "Une question ? Écrivez-nous sur WhatsApp",
+    "ariaLabel": "Écrivez-nous sur WhatsApp",
+    "messages": {
+      "default": "Bonjour ! J'ai une question sur APEX Tracker.",
+      "question": "Bonjour ! J'ai une question sur APEX Tracker pour ma société de taxi.",
+      "startup": "Bonjour ! Je lance une société de taxi et l'accompagnement au démarrage m'intéresse.",
+      "billing": "Bonjour ! J'ai une question sur la facturation de mon abonnement APEX Tracker."
+    }
   }
 }

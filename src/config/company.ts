@@ -12,5 +12,13 @@ export const COMPANY = {
   kbo: '1022.876.282',
   vatId: 'BE1022876282',
   telephone: '+32468355064',
+  /** WhatsApp is the single customer contact channel (wa.me format: country code, no +). */
+  whatsapp: '32468355064',
   email: 'info@apextracker.be',
 } as const;
+
+/** wa.me link with an optional prefilled message. */
+export function whatsappUrl(message?: string): string {
+  const base = `https://wa.me/${COMPANY.whatsapp}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}

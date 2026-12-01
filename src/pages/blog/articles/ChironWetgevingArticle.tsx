@@ -1,3 +1,4 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { Link } from "react-router-dom";
 import { Scale, FileText, AlertTriangle, Shield, CheckCircle } from "lucide-react";
 import ArticleLayout from "@/components/blog/ArticleLayout";
@@ -177,8 +178,8 @@ const ChironWetgevingArticle = () => {
       
       <p>
         Vragen over de wetgeving?{" "}
-        <Link to="/contact" className="text-primary hover:underline">Neem contact op</Link>{" "}
-        met ons team voor persoonlijk advies.
+        <WhatsAppLink topic="question" className="text-primary hover:underline">Stuur ons een WhatsApp</WhatsAppLink>{" "}
+        voor persoonlijk advies.
       </p>
     </ArticleLayout>
   );

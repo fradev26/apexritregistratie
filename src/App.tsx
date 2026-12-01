@@ -10,6 +10,7 @@ import { SubdomainRouter } from "./components/SubdomainRouter";
 import CookieConsentBanner from "./components/CookieConsentBanner";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AdsPageViewTracker } from "./components/AdsPageViewTracker";
+import WhatsAppButton from "./components/WhatsAppButton";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
               <SessionTimeoutProvider timeoutMinutes={30} warningMinutes={5}>
                 <SubdomainRouter />
                 <CookieConsentBanner />
+                <WhatsAppButton />
               </SessionTimeoutProvider>
             </AuthProvider>
           </BrowserRouter>

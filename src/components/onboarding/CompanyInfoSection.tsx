@@ -40,7 +40,7 @@ const CompanyInfoSection = () => {
               info@apextracker.be
             </a>
             <a 
-              href="tel:+32468355064" 
+              href="https://wa.me/32468355064" 
               className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
             >
               <Phone className="w-4 h-4" />

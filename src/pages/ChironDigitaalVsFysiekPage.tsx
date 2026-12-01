@@ -1,3 +1,5 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -13,25 +15,7 @@ import {
   TableRow
 } from "@/components/ui/table";
 import { Slider } from "@/components/ui/slider";
-import { 
-  CheckCircle2, 
-  XCircle,
-  ArrowRight, 
-  Smartphone,
-  Wrench,
-  RefreshCw,
-  Zap,
-  Car,
-  AlertTriangle,
-  Phone,
-  HelpCircle,
-  Euro,
-  Clock,
-  Wifi,
-  WifiOff,
-  Shield,
-  Users
-} from "lucide-react";
+import { CheckCircle2, XCircle, ArrowRight, Smartphone, Wrench, RefreshCw, Zap, Car, AlertTriangle, HelpCircle, Euro, Clock, Wifi, WifiOff, Shield, Users } from "lucide-react";
 import Navbar from "@/components/onboarding/Navbar";
 import Footer from "@/components/onboarding/Footer";
 import { PageSEO } from "@/components/seo/PageSEO";
@@ -172,7 +156,7 @@ const ChironDigitaalVsFysiekPage = () => {
               <ArrowRight className="w-4 h-4" />
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/contact">{t("chironDigitalVsPhysical.hero.ctaSecondary")}</Link>
+              <WhatsAppLink topic="question" className="gap-2"><WhatsAppIcon className="w-4 h-4 shrink-0" />{t("chironDigitalVsPhysical.hero.ctaSecondary")}</WhatsAppLink>
             </Button>
           </div>
         </div>
@@ -536,10 +520,10 @@ const ChironDigitaalVsFysiekPage = () => {
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild className="gap-2">
-              <Link to="/contact">
-                <Phone className="w-4 h-4" />
+              <WhatsAppLink topic="question" className="gap-2">
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 {t("chironDigitalVsPhysical.cta.contactUs")}
-              </Link>
+              </WhatsAppLink>
             </Button>
           </div>
         </div>

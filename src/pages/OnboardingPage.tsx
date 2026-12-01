@@ -24,7 +24,6 @@ import FAQSection from "@/components/onboarding/FAQSection";
 import PricingSection from "@/components/onboarding/PricingSection";
 import RegistrationForm from "@/components/onboarding/RegistrationForm";
 import Footer from "@/components/onboarding/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
 
 import { useScrollHighlight } from "@/hooks/useScrollHighlight";
 import { Badge } from "@/components/ui/badge";
@@ -201,7 +200,6 @@ const OnboardingPage = () => {
       <Footer onScrollToForm={scrollToForm} />
       
       
-      <WhatsAppButton />
     </div>
   );
 };

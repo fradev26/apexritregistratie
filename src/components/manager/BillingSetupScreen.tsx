@@ -1,7 +1,9 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { CreditCard, LogOut, Mail } from 'lucide-react';
+import { CreditCard, LogOut } from 'lucide-react';
 import { PricingPlanSelector } from './PricingPlanSelector';
 import { BillingAddressTab } from './tabs/BillingAddressTab';
 import type { BillingGate } from '@/hooks/useBillingGate';
@@ -24,7 +26,7 @@ export function BillingSetupScreen({ companyId, gate, onLater, onLogout }: { com
       {addressOpen && <BillingAddressTab companyId={companyId} showOnboardingCard={false} onStepComplete={() => setAddressOpen(false)} />}
       <div className="flex flex-wrap gap-3 items-center">
         {gate.state === 'grace' && onLater && <Button variant="secondary" onClick={onLater}>{t('billingGate.later')}</Button>}
-        <Button variant="ghost" asChild><a href="mailto:taxi@frades.be"><Mail className="h-4 w-4 mr-2" />{t('billingGate.contact')}</a></Button>
+        <Button variant="ghost" asChild><WhatsAppLink topic="billing"><WhatsAppIcon className="h-4 w-4 mr-2" />{t('billingGate.contact')}</WhatsAppLink></Button>
       </div>
     </main>
   </div>;

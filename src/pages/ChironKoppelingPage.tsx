@@ -1,3 +1,5 @@
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -342,7 +344,7 @@ const ChironKoppelingPage = () => {
               </Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
-              <Link to="/contact">{t('chironConnect.cta.contact')}</Link>
+              <WhatsAppLink topic="question" className="gap-2"><WhatsAppIcon className="w-4 h-4 shrink-0" />{t('chironConnect.cta.contact')}</WhatsAppLink>
             </Button>
           </div>
           <p className="text-sm text-muted-foreground mt-4">

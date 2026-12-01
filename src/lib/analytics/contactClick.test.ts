@@ -3,7 +3,7 @@ const native = vi.hoisted(() => ({ value: false }));
 vi.mock('@/lib/native', () => ({ isNative: () => native.value }));
 vi.mock('./gtag', () => ({ trackConversion: vi.fn() }));
 import { trackConversion } from './gtag';
-import { CONVERSIONS, installPhoneClickTracking, isPublicMarketingLocation, trackPhoneClick } from './conversions';
+import { CONVERSIONS, installContactClickTracking, isPublicMarketingLocation, trackContactClick } from './conversions';
 
 const loc = (pathname: string, hostname = 'apextracker.be', search = '') => ({ pathname, hostname, search });
 const setPath = (path: string) => window.history.replaceState({}, '', path);
@@ -16,7 +16,7 @@ const click = (el: Element) => {
 beforeEach(() => { vi.clearAllMocks(); native.value = false; document.body.innerHTML = ''; setPath('/'); });
 
 it('uses the exact Google Ads label for phone clicks', () => {
-  expect(CONVERSIONS.phoneClick).toBe('AW-18011519566/QYJ9COHmyMIdEM70x4xD');
+  expect(CONVERSIONS.contactClick).toBe('AW-18011519566/QYJ9COHmyMIdEM70x4xD');
 });
 
 it('treats marketing pages as public and app surfaces as private', () => {
@@ -27,32 +27,34 @@ it('treats marketing pages as public and app surfaces as private', () => {
 });
 
 it('fires once per day with EUR value on public pages only', () => {
-  trackPhoneClick(loc('/manager'));
+  trackContactClick(loc('/manager'));
   expect(trackConversion).not.toHaveBeenCalled();
-  trackPhoneClick(loc('/blog/x'));
+  trackContactClick(loc('/blog/x'));
   expect(trackConversion).toHaveBeenCalledTimes(1);
   const [label, opts] = vi.mocked(trackConversion).mock.calls[0];
-  expect(label).toBe(CONVERSIONS.phoneClick);
+  expect(label).toBe(CONVERSIONS.contactClick);
   expect(opts).toMatchObject({ value: 1, currency: 'EUR' });
-  expect(opts?.dedupeKey).toMatch(/^phone_\d{4}-\d{2}-\d{2}$/);
+  expect(opts?.dedupeKey).toMatch(/^contact_\d{4}-\d{2}-\d{2}$/);
 });
 
 it('never fires in the native app', () => {
   native.value = true;
-  trackPhoneClick(loc('/'));
+  trackContactClick(loc('/'));
   expect(trackConversion).not.toHaveBeenCalled();
 });
 
-it('delegated listener catches tel: links (also nested icons), ignores other links and never blocks the dialer', () => {
-  installPhoneClickTracking();
-  installPhoneClickTracking(); // idempotent
-  document.body.innerHTML = '<a id="tel" href="tel:+32468355064"><span id="icon">x</span>Bel ons</a><a id="other" href="/contact">Contact</a>';
+it('delegated listener catches WhatsApp and tel: links (also nested icons), ignores other links and never blocks the dialer', () => {
+  installContactClickTracking();
+  installContactClickTracking(); // idempotent
+  document.body.innerHTML = '<a id="wa" href="https://wa.me/32468355064?text=Hallo"><span id="icon">x</span>WhatsApp ons</a><a id="tel" href="tel:+32468355064">Bel</a><a id="other" href="/contact">Contact</a>';
   const ev = click(document.getElementById('icon')!);
   expect(ev.defaultPrevented).toBe(false);
   expect(trackConversion).toHaveBeenCalledTimes(1);
   click(document.getElementById('other')!);
   expect(trackConversion).toHaveBeenCalledTimes(1);
-  setPath('/manager');
   click(document.getElementById('tel')!);
-  expect(trackConversion).toHaveBeenCalledTimes(1);
+  expect(trackConversion).toHaveBeenCalledTimes(2);
+  setPath('/manager');
+  click(document.getElementById('wa')!);
+  expect(trackConversion).toHaveBeenCalledTimes(2);
 });
