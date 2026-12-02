@@ -1,5 +1,5 @@
 // Chiron outbox worker — via pg_cron elke minuut, beveiligd met x-cron-secret.
-import { createClient } from 'npm:@supabase/supabase-js@2.57.2';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 import { requireCronSecret } from '../_shared/auth.ts';
 import { claimAndProcess } from '../_shared/chiron-outbox.ts';
 

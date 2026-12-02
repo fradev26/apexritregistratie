@@ -2,7 +2,7 @@
 // Draait via pg_cron (elke 15 min) en stuurt api-broken-alert (level 1) of
 // api-broken-escalation (level 2) zonder dat de manager hoeft in te loggen.
 
-import { createClient } from 'npm:@supabase/supabase-js@2.57.2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { requireCronSecret } from '../_shared/auth.ts'
 import { planChironNotifications, type NotifyCandidate } from '../_shared/chiron-notify.ts'
 import { notificationWithinDeadline } from '../_shared/arrival-deadline.ts'

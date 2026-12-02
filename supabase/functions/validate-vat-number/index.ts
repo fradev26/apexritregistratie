@@ -1,7 +1,7 @@
 // validate-vat-number — VIES SOAP-call om EU BTW-nummer te valideren.
 // Returns { valid: boolean, name?: string, address?: string }
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

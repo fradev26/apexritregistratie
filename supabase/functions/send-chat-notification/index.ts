@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { requireServiceRole } from "../_shared/auth.ts";
@@ -43,7 +43,7 @@ function escapeHtml(s: string): string {
 }
 
 async function logEmail(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   status: "sent" | "failed" | "rate_limited",
   recipient: string,
   metadata: Record<string, unknown>,
@@ -177,7 +177,7 @@ serve(async (req: Request): Promise<Response> => {
           to: [recipient],
           subject,
           html,
-          replyTo: data.userEmail,
+          reply_to: data.userEmail,
         });
 
         if (res.error) {

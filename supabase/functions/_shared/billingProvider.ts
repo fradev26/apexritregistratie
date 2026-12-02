@@ -1,6 +1,6 @@
 // Reads the global billing_provider setting from site_settings.
 // Defaults to "stripe" on any error so Billit dispatch stays off by default.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 export type BillingProvider = "stripe" | "billit";
 

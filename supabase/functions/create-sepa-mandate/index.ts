@@ -5,7 +5,7 @@
 // Idempotent: if an active mandate already exists for the company, it's returned untouched.
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { billitFetch, fetchWithRetry } from "../_shared/billit.ts";
 import { generateMandateReference, isValidMandateReference } from "../_shared/sepa.ts";

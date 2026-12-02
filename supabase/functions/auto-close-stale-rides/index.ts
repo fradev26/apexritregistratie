@@ -3,7 +3,7 @@
 // enkel een taak "rit zonder aankomst" (deadline vertrek + 5 dagen); de rit blijft open
 // zodat de chauffeur of manager hem met echte gegevens afrondt. De manager krijgt een
 // mail via monitor-api-health (chiron-notify), de chauffeur een push 'ride_open'.
-import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireCronSecret } from "../_shared/auth.ts";
 
 const corsHeaders = {

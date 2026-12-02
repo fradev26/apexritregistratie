@@ -2,7 +2,7 @@
 // Single source of truth: any external SEPA call MUST go through requireActiveMandate
 // so that an invalid or missing mandate fails uniformly with SEPA_MANDATE_MISSING_OR_NOT_SYNCED.
 
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 export const SEPA_MISSING_CODE = "SEPA_MANDATE_MISSING_OR_NOT_SYNCED";
 export const SEPA_MISSING_MESSAGE = "SEPA mandate missing or not synced";

@@ -1,5 +1,5 @@
 // Fase 6.1 — dagelijkse AVG-maskering van oude Chiron-payloads (pg_cron, x-cron-secret).
-import { createClient } from 'npm:@supabase/supabase-js@2.57.2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { requireCronSecret } from '../_shared/auth.ts'
 
 const corsHeaders = {

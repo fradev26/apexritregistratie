@@ -1,7 +1,7 @@
 // Shared Stripe subscription sync logic.
 // Used by stripe-webhook (event-driven) and verify-checkout-session (redirect fallback).
 import Stripe from "https://esm.sh/stripe@18.5.0";
-import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PRODUCT_TO_TIER } from "./pricing.ts";
 import { periodEnd } from './stripeReconciliation.ts';
 import { verifiedRemediation } from './billingRemediation.ts';

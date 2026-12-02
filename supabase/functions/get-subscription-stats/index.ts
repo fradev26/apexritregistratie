@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,7 +62,7 @@ serve(async (req) => {
     let activeSubscriptions = 0;
     const tierBreakdown: Record<string, { count: number; vehicles: number; revenue: number }> = {};
 
-    for (const s of (subs ?? []) as Array<{
+    for (const s of (subs ?? []) as unknown as Array<{
       company_id: string;
       vehicle_count: number;
       billing_cycle: string;
@@ -98,7 +98,7 @@ serve(async (req) => {
     let pendingCompanies = 0;
     let pendingVehicles = 0;
 
-    for (const c of (pending ?? []) as Array<{
+    for (const c of (pending ?? []) as unknown as Array<{
       id: string;
       estimated_vehicles: number | null;
       is_internal: boolean | null;

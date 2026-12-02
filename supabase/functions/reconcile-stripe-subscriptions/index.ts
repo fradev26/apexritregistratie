@@ -1,8 +1,12 @@
 import Stripe from 'https://esm.sh/stripe@18.5.0';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { getAdmin, syncSubscription } from '../_shared/stripeSync.ts';
 import { requireCronSecret, requireUser } from '../_shared/auth.ts';
 import { periodEnd, selectSubscription } from '../_shared/stripeReconciliation.ts';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 const headers = { ...corsHeaders, 'Access-Control-Allow-Headers': `${corsHeaders['Access-Control-Allow-Headers']}, x-cron-secret`, 'Content-Type': 'application/json' };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
@@ -42,7 +46,7 @@ Deno.serve(async req => {
         if (company.is_demo) { reports.push({ company: company.name, result: 'demo_skipped' }); continue; }
         try {
           // Stripe calls here are exclusively GET/list; never cancel duplicates.
-          const subscriptions = await stripe.subscriptions.list({ customer: company.stripe_customer_id, status: 'all', limit: 100 }).autoPagingToArray({ limit: 10000 });
+          const subscriptions = (await stripe.subscriptions.list({ customer: company.stripe_customer_id, status: 'all', limit: 100 }).autoPagingToArray({ limit: 10000 })) as unknown as Stripe.Subscription[];
           const primary = selectSubscription(subscriptions);
           const invoices = await stripe.invoices.list({ customer: company.stripe_customer_id, limit: 1 });
           const latest = invoices.data[0];

@@ -4,7 +4,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isDemoCompany } from "../_shared/demo.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "npm:zod@3.25.76";
 import { checkoutOptions, liveCustomerId } from "../_shared/billingRemediation.ts";
 import { PRICING_TIERS, type TierKey } from "../_shared/pricing.ts";
@@ -207,7 +207,9 @@ serve(async (req) => {
 
     if (!customerId) {
       // Probeer eerst bestaande klant te vinden op email
-      const existing = hadTestCustomer ? { data: [] } : await stripe.customers.list({ email: billingEmail, limit: 100 });
+      const existing: { data: Stripe.Customer[] } = hadTestCustomer
+        ? { data: [] }
+        : await stripe.customers.list({ email: billingEmail, limit: 100 });
       if (!hadTestCustomer && existing.data.some(c => c.livemode && c.metadata.company_id === company.id)) {
         customerId = existing.data.find(c => c.livemode && c.metadata.company_id === company.id)?.id ?? null;
       } else {

@@ -2,7 +2,7 @@
 // De rij wordt via claim_chiron_outbox geclaimd (SKIP LOCKED), dus een gelijktijdige worker
 // of tweede oproep verstuurt nooit hetzelfde bericht. Lukt het niet, dan neemt de worker over.
 // Altijd HTTP 200 met {success, state, errorCodes, errors[]} bij Chiron-uitkomsten.
-import { createClient } from 'npm:@supabase/supabase-js@2.57.2';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 import { claimAndProcess } from '../_shared/chiron-outbox.ts';
 
