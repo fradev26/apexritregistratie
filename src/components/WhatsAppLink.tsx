@@ -11,12 +11,13 @@ interface WhatsAppLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>
 
 /**
  * The single way customers contact APEX Tracker: a real <a href="https://wa.me/..."> link,
- * so it works without JavaScript, opens WhatsApp directly and is measurable by the delegated click tracker.
+ * so it works without JavaScript, opens WhatsApp directly and is measurable by the delegated click tracker
+ * (data-whatsapp-topic="startup" counts as the separate startup-request conversion).
  */
 export const WhatsAppLink = forwardRef<HTMLAnchorElement, WhatsAppLinkProps>(({ topic = 'default', children, ...rest }, ref) => {
   const { t } = useTranslation();
   return (
-    <a ref={ref} href={whatsappUrl(t(`whatsapp.messages.${topic}`))} target="_blank" rel="noopener noreferrer" {...rest}>
+    <a ref={ref} href={whatsappUrl(t(`whatsapp.messages.${topic}`))} target="_blank" rel="noopener noreferrer" data-whatsapp-topic={topic} {...rest}>
       {children}
     </a>
   );

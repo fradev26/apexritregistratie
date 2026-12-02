@@ -24,6 +24,7 @@ describe('contact page (WhatsApp only)', () => {
   it('legacy startup-assistance links prefill the startup message', () => {
     renderAt('/contact?onderwerp=opstartbegeleiding');
     expect(screen.getByTestId('contact-whatsapp').getAttribute('href')).toBe('https://wa.me/32495816007?text=whatsapp.messages.startup');
+    expect(screen.getByTestId('contact-whatsapp').getAttribute('data-whatsapp-topic')).toBe('startup');
   });
 
   it('keeps the legally required company details visible', () => {
