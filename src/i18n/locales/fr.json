@@ -722,7 +722,9 @@
     "planChoice": "Choisissez votre forfait",
     "changePlan": "Modifier le forfait",
     "trialSummary": "7 jours gratuits, premier prélèvement au jour 8",
-    "annualPrice": "{{amount}} € par véhicule et par an, hors TVA, après l’essai."
+    "annualPrice": "{{amount}} € par véhicule et par an, hors TVA, après l’essai.",
+    "btwDerived": "Nous remplissons automatiquement votre numéro de TVA (BE + numéro d’entreprise).",
+    "nextStepNote": "Après la création du compte, vous choisissez votre moyen de paiement (SEPA ou carte). Vous ne payez rien aujourd’hui."
   },
   "contact": {
     "title": "Contactez-nous",
@@ -1990,6 +1992,7 @@
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
       "stripeTrialExplain": "Enregistrez SEPA ou carte sur une page de paiement sécurisée. Les 7 premiers jours sont gratuits ; le premier prélèvement a lieu au jour 8, selon la période mensuelle ou annuelle choisie. Résiliable à tout moment.",
+      "todayZero": "Vous payez 0 € aujourd’hui. Le premier prélèvement suit le {{date}}. Résiliable à tout moment via Abonnement.",
       "activeStripeDescription": "Votre abonnement est actif. Vous payez automatiquement avec votre moyen de paiement enregistré et recevez chaque facture par e-mail.",
       "cancelScheduledTitle": "Résilié",
       "cancelScheduledText": "Votre abonnement court jusqu’au {{date}}. Plus rien n’est prélevé ensuite."

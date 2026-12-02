@@ -722,7 +722,9 @@
     "planChoice": "Kies uw plan",
     "changePlan": "Wijzig plan",
     "trialSummary": "7 dagen gratis, eerste afschrijving op dag 8",
-    "annualPrice": "Jaarlijks €{{amount}} per voertuig excl. btw, na de proefperiode."
+    "annualPrice": "Jaarlijks €{{amount}} per voertuig excl. btw, na de proefperiode.",
+    "btwDerived": "Uw btw-nummer (BE + ondernemingsnummer) vullen wij automatisch in.",
+    "nextStepNote": "Na het aanmaken kiest u uw betaalmethode (SEPA of kaart). Vandaag betaalt u niets."
   },
   "contact": {
     "title": "Neem contact met ons op",
@@ -1990,6 +1992,7 @@
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
       "stripeTrialExplain": "U registreert SEPA of kaart via een beveiligde betaalpagina. De eerste 7 dagen zijn gratis; de eerste afschrijving gebeurt op dag 8, volgens uw gekozen maandelijkse of jaarlijkse periode. Opzegbaar op elk moment.",
+      "todayZero": "Vandaag betaalt u €0. De eerste afschrijving volgt op {{date}}. Opzeggen kan altijd via Abonnement.",
       "activeStripeDescription": "Uw abonnement is actief. U betaalt automatisch via uw geregistreerde betaalmethode en ontvangt elke factuur per e-mail.",
       "cancelScheduledTitle": "Opgezegd",
       "cancelScheduledText": "Uw abonnement loopt tot {{date}}. Daarna wordt niets meer afgeschreven."

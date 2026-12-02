@@ -722,7 +722,9 @@
     "planChoice": "Choose your plan",
     "changePlan": "Change plan",
     "trialSummary": "7 days free, first charge on day 8",
-    "annualPrice": "€{{amount}} per vehicle annually, excluding VAT, after the trial."
+    "annualPrice": "€{{amount}} per vehicle annually, excluding VAT, after the trial.",
+    "btwDerived": "We fill in your VAT number (BE + enterprise number) automatically.",
+    "nextStepNote": "After creating your account you choose your payment method (SEPA or card). You pay nothing today."
   },
   "contact": {
     "title": "Contact us",
@@ -1990,6 +1992,7 @@
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
       "stripeTrialExplain": "Register SEPA or card through a secure payment page. The first 7 days are free; the first charge is on day 8, according to your chosen monthly or yearly period. Cancel anytime.",
+      "todayZero": "You pay €0 today. The first charge follows on {{date}}. You can cancel at any time under Subscription.",
       "activeStripeDescription": "Your subscription is active. You pay automatically with your registered payment method and receive every invoice by e-mail.",
       "cancelScheduledTitle": "Cancelled",
       "cancelScheduledText": "Your subscription runs until {{date}}. Nothing is charged after that."
