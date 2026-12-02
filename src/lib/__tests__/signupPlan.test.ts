@@ -12,8 +12,9 @@ describe('signup rules', () => {
   it.each(['starter', 'team', 'professional', 'enterprise'])('preserves the %s yearly share link', plan => {
     expect(readSignupPlan(new URLSearchParams(`plan=${plan}&billing=yearly`))).toEqual({ plan, billing: 'yearly' });
   });
-  it('defaults to Team and monthly without a chosen plan', () => {
-    expect(readSignupPlan(new URLSearchParams())).toEqual({ plan: 'team', billing: 'monthly' });
+  it('defaults to Starter and monthly without a chosen plan', () => {
+    expect(readSignupPlan(new URLSearchParams())).toEqual({ plan: 'starter', billing: 'monthly' });
+    expect(readSignupPlan(new URLSearchParams('plan=onbekend')).plan).toBe('starter');
   });
   it('selected tiers initialize the correct minimum quantity', () => {
     expect(['starter', 'team', 'professional', 'enterprise'].map(plan => signupVehicleCount(plan as 'starter' | 'team' | 'professional' | 'enterprise'))).toEqual([1, 2, 6, 11]);

@@ -4,7 +4,7 @@ export interface SignupPlan { plan: TierKey; billing: 'monthly' | 'yearly' }
 
 export function readSignupPlan(params: URLSearchParams): SignupPlan {
   const candidate = params.get('plan');
-  const plan: TierKey = candidate === 'starter' || candidate === 'professional' || candidate === 'enterprise' ? candidate : 'team';
+  const plan: TierKey = candidate === 'team' || candidate === 'professional' || candidate === 'enterprise' ? candidate : 'starter';
   return { plan, billing: params.get('billing') === 'yearly' || params.get('billing') === 'annual' ? 'yearly' : 'monthly' };
 }
 

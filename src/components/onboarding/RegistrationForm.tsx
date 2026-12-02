@@ -38,7 +38,7 @@ interface RegistrationFormProps {
   onSelectionChange?: (selection: SignupPlan) => void;
 }
 
-const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'monthly' }, hasChosenPlan = false, onSelectionChange }: RegistrationFormProps) => {
+const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'monthly' }, hasChosenPlan = false, onSelectionChange }: RegistrationFormProps) => {
   const { t, i18n } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);

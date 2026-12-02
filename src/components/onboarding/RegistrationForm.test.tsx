@@ -41,13 +41,13 @@ describe('landing page registration', () => {
     expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'professional', billingCycle: 'yearly', kboNumber: '1022876282', btwNumber: 'BE1022876282' });
   });
 
-  it('defaults a hero registration to Team monthly', async () => {
+  it('defaults a hero registration to Starter monthly', async () => {
     m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
     m.signIn.mockResolvedValue({ error: null });
     render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
     fill('Sterk1234ab');
     await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
-    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'team', billingCycle: 'monthly' });
+    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'starter', billingCycle: 'monthly' });
   });
 
   it('never sends empty required fields to the server', async () => {
