@@ -1,4 +1,4 @@
-import { formatPrice } from '@/lib/signupPlan';
+import { firstChargeDate, formatPrice } from '@/lib/signupPlan';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -754,6 +754,11 @@ export function SubscriptionTab({
                 </>
               )}
             </Button>
+            {requiresPaymentMethod && !billitMode && (
+              <p className="text-center text-sm text-muted-foreground" data-testid="trial-reassurance">
+                {t('manager.subscription.todayZero', { date: firstChargeDate(i18n.language) })}
+              </p>
+            )}
           </CardContent>
         </Card>
       )}

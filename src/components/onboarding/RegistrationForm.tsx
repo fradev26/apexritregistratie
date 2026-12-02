@@ -1,4 +1,4 @@
-import { formatPrice, normalizeKbo, type SignupPlan } from '@/lib/signupPlan';
+import { btwFromKbo, formatPrice, normalizeKbo, type SignupPlan } from '@/lib/signupPlan';
 import { PRICING_TIERS, TIER_LIST, getYearlyMonthlyEquivalent } from '@/config/pricing';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trackRegistrationCompleted } from '@/lib/analytics/conversions';
@@ -24,7 +24,6 @@ import { CheckCircle2, Loader2, Building2, Mail } from "lucide-react";
 type RegistrationFormValues = {
   company_name: string;
   kbo_number: string;
-  btw_number: string;
   contact_name: string;
   contact_email: string;
   contact_phone: string;
@@ -55,10 +54,6 @@ const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'month
       if (!value) ctx.addIssue({ code: 'custom', message: required(t('registration.labels.kboNumber')) });
       else if (!/^\d{10}$/.test(value)) ctx.addIssue({ code: 'custom', message: t('registration.validation.kboFormat') });
     }),
-    btw_number: z.string()
-      .regex(/^BE\d{10}$/, t('registration.validation.btwFormat'))
-      .optional()
-      .or(z.literal("")),
     contact_name: z.string().trim().min(1, required(t('registration.labels.contactName'))).min(2, t('registration.validation.contactNameMin')),
     contact_email: z.string().trim().superRefine((value, ctx) => {
       if (!value) ctx.addIssue({ code: 'custom', message: required(t('registration.labels.contactEmail')) });
@@ -82,7 +77,6 @@ const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'month
     defaultValues: {
       company_name: "",
       kbo_number: "",
-      btw_number: "",
       contact_name: "",
       contact_email: "",
       contact_phone: "",
@@ -103,12 +97,14 @@ const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'month
     try {
       // Clean KBO number (remove dots if present)
       const cleanKbo = normalizeKbo(data.kbo_number);
+      // Belgian VAT number = BE + enterprise (KBO) number; derived so the customer types it once.
+      const btwNumber = btwFromKbo(cleanKbo);
       
       const { data: result, error: createError } = await supabase.functions.invoke('create-manager-user', {
         body: {
           companyName: data.company_name,
           kboNumber: cleanKbo,
-          btwNumber: data.btw_number || null,
+          btwNumber,
           contactName: data.contact_name,
           contactEmail: data.contact_email,
           contactPhone: data.contact_phone || null,
@@ -141,7 +137,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'month
           body: {
             companyName: data.company_name,
             kboNumber: cleanKbo,
-            btwNumber: data.btw_number || null,
+            btwNumber,
             contactName: data.contact_name,
             contactEmail: data.contact_email,
             contactPhone: data.contact_phone || null,
@@ -253,24 +249,12 @@ const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'month
                         <FormControl>
                           <Input placeholder={t('registration.placeholders.kboNumber')} {...field} />
                         </FormControl>
+                        <p className="text-xs text-muted-foreground" data-testid="btw-derived-note">{t('registration.btwDerived')}</p>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="btw_number"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('registration.labels.btwNumber')}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t('registration.placeholders.btwNumber')} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                 </div>
 
                 <FormField
@@ -383,6 +367,8 @@ const RegistrationForm = ({ formRef, selection = { plan: 'team', billing: 'month
                     t('registration.submit')
                   )}
                 </Button>
+
+                <p className="text-center text-sm text-muted-foreground" data-testid="next-step-note">{t('registration.nextStepNote')}</p>
 
                 <p className="text-center text-sm text-muted-foreground flex items-center justify-center gap-2">
                   <span className="inline-block w-4 h-4">🔒</span>

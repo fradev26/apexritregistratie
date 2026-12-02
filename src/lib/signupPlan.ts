@@ -14,6 +14,20 @@ export function normalizeKbo(input: string): string {
   return input.trim().replace(/^BE\s*/i, '').replace(/[.\s]/g, '');
 }
 
+/** Belgian VAT number for a company: BE + its 10-digit enterprise (KBO) number; null when the KBO number is invalid. */
+export function btwFromKbo(kbo: string): string | null {
+  const digits = normalizeKbo(kbo);
+  return /^\d{10}$/.test(digits) ? `BE${digits}` : null;
+}
+
 export function formatPrice(value: number, language: string): string {
   return value.toLocaleString(language.startsWith('en') ? 'en-GB' : language.startsWith('fr') ? 'fr-BE' : 'nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+/** Trial length used by create-trial-checkout (_shared/billingRemediation.ts: trial_period_days). */
+export const TRIAL_DAYS = 7;
+
+/** Date of the first charge when a trial starts now: TRIAL_DAYS later, as a Brussels calendar date. */
+export function firstChargeDate(language: string, now: Date = new Date()): string {
+  const locale = language.startsWith('fr') ? 'fr-BE' : language.startsWith('en') ? 'en-GB' : 'nl-BE';
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' }).format(new Date(now.getTime() + TRIAL_DAYS * 86400000));
 }
