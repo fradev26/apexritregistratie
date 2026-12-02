@@ -10,6 +10,8 @@ export const CONVERSIONS = {
   paidSubscriptionStarted: 'AW-18011519566/ZhELCMnZsYccEM70x4xD',
   /** Google Ads action "Klik op WhatsApp" (created as "Klik op telefoonnummer"; WhatsApp is the only contact channel). */
   contactClick: 'AW-18011519566/QYJ9COHmyMIdEM70x4xD',
+  /** Google Ads action "Aanvraag opstartbegeleiding" (category Offerte aanvragen, secondary). */
+  startupRequest: 'AW-18011519566/odnLCK_Fx8MdEM70x4xD',
 } as const;
 
 /** Sessions that must never count as advertising conversions. */
@@ -27,11 +29,27 @@ export function isPublicMarketingLocation(loc: Pick<Location, 'hostname' | 'path
   return !APP_PATH_PREFIXES.some((p) => path === p || path.startsWith(p + '/'));
 }
 
+const brusselsDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
+
 /** Click on a public WhatsApp (or tel:) contact link — at most once per day (Europe/Brussels) via the shared gtag dedupe. */
 export function trackContactClick(loc: Pick<Location, 'hostname' | 'pathname' | 'search'> = window.location): void {
   if (suppressed() || !isPublicMarketingLocation(loc)) return;
-  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
-  trackConversion(CONVERSIONS.contactClick, { dedupeKey: 'contact_' + day, value: 1, currency: 'EUR' });
+  trackConversion(CONVERSIONS.contactClick, { dedupeKey: 'contact_' + brusselsDay(), value: 1, currency: 'EUR' });
+}
+
+/** WhatsApp request for startup assistance (licence dossier) — its own action, at most once per day; never also counted as contactClick. */
+export function trackStartupRequest(loc: Pick<Location, 'hostname' | 'pathname' | 'search'> = window.location): void {
+  if (suppressed() || !isPublicMarketingLocation(loc)) return;
+  trackConversion(CONVERSIONS.startupRequest, { dedupeKey: 'startup_' + brusselsDay(), value: 1, currency: 'EUR' });
+}
+
+/** The startup-assistance landing page: every WhatsApp click there is a startup request. */
+const STARTUP_PATHS = ['/taxibedrijf-starten'];
+export function isStartupRequestLink(link: Element, loc: Pick<Location, 'pathname'> = window.location): boolean {
+  if (/^tel:/i.test(link.getAttribute('href') ?? '')) return false;
+  if (link.getAttribute('data-whatsapp-topic') === 'startup') return true;
+  const path = loc.pathname.toLowerCase().replace(/\/+$/, '');
+  return STARTUP_PATHS.includes(path);
 }
 
 const CONTACT_LINK_SELECTOR = 'a[href^="tel:" i], a[href^="https://wa.me/" i], a[href^="https://api.whatsapp.com/" i]';
@@ -42,7 +60,9 @@ export function installContactClickTracking(): void {
   contactListenerInstalled = true;
   document.addEventListener('click', (event) => {
     const link = event.target instanceof Element ? event.target.closest(CONTACT_LINK_SELECTOR) : null;
-    if (link) trackContactClick();
+    if (!link) return;
+    if (isStartupRequestLink(link)) trackStartupRequest();
+    else trackContactClick();
   }, { capture: true, passive: true });
 }
 
