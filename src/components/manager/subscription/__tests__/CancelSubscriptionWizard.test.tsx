@@ -377,4 +377,18 @@ describe('CancelSubscriptionWizard', () => {
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Abonnement annuleren')).toBeInTheDocument();
   });
+  describe('layout guard (step 4)', () => {
+    it('never scrolls horizontally and lets the button row wrap', () => {
+      renderWizard();
+      goToStep(4);
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.className).toContain('overflow-x-hidden');
+      expect(dialog.className).toContain('[&>*]:min-w-0');
+      const confirm = btn(/definitief annuleren/i);
+      expect(confirm.className).toContain('whitespace-normal');
+      const footer = confirm.parentElement!.parentElement!;
+      expect(footer.className).toContain('flex-col-reverse');
+      expect(footer.className).toContain('sm:flex-wrap');
+    });
+  });
 });

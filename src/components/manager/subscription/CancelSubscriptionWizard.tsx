@@ -43,6 +43,8 @@ interface Props {
 
 type CancelResult = { ok?: boolean; ends_at?: string | null; reason?: string };
 
+const BTN = 'w-full sm:w-auto whitespace-normal h-auto min-h-10 text-center';
+
 export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCancelled, isDevMode, mode = 'subscription' }: Props) {
   const { t, i18n } = useTranslation();
   const isTrial = mode === 'trial';
@@ -149,7 +151,7 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden [&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle>
             {step === 4
@@ -247,7 +249,7 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
 
         {step === 4 && (
           <div className="space-y-3">
-            <div className="rounded-md border border-destructive/40 bg-destructive/5 p-4 space-y-2">
+            <div className="min-w-0 break-words rounded-md border border-destructive/40 bg-destructive/5 p-4 space-y-2">
               <div className="flex items-center gap-2 text-destructive font-semibold">
                 <AlertTriangle className="h-5 w-5" />
                 {t('manager.cancelWizard.warningTitle', 'Wat gebeurt er na annulering')}
@@ -277,11 +279,12 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
           </div>
         )}
 
-        <DialogFooter className="flex-row gap-2 sm:justify-between">
-          <div>
+        <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-between sm:space-x-0">
+          <div className="flex sm:block">
             {step > 1 && (
               <Button
                 variant="ghost"
+                className={BTN}
                 onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
                 disabled={submitting}
               >
@@ -290,12 +293,13 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
               </Button>
             )}
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+            <Button variant="outline" className={BTN} onClick={() => onOpenChange(false)} disabled={submitting}>
               {t('manager.cancelWizard.keepSubscription', 'Behoud mijn abonnement')}
             </Button>
             {step < 4 && (
               <Button
+                className={BTN}
                 onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3 | 4)}
                 disabled={step === 1 && !canProceedFrom1}
               >
@@ -306,6 +310,7 @@ export function CancelSubscriptionWizard({ open, onOpenChange, companyId, onCanc
             {step === 4 && (
               <Button
                 variant="destructive"
+                className={BTN}
                 onClick={() => void handleFinalCancel()}
                 disabled={submitting || confirmCountdown > 0}
               >
