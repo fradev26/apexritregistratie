@@ -3,6 +3,7 @@ import { BillingSetupScreen } from './BillingSetupScreen';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { billingDismissalKey } from '@/lib/billingSession';
 import { trackVerifiedTrialCheckout, trackPaidSubscription } from '@/lib/analytics/conversions';
+import { checkoutReturnMessage, formatBelgianDate } from '@/lib/subscriptionDisplay';
 import { useIsPlatformAdmin } from '@/hooks/useIsPlatformAdmin';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,7 +44,7 @@ const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
 };
 
 export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: ManagerLayoutProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, session } = useAuthContext();
   const billing = useBillingGate(companyId);
@@ -178,9 +179,24 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         (!!lifecycle && ACTIVE_LIFECYCLES.has(lifecycle)) ||
         (!!status && ACTIVE_STATUSES.has(status));
 
-      const advanceToFleet = () => {
+      const advanceToFleet = async () => {
+        // During a trial nothing has been paid yet: say so instead of "payment received".
+        const { data: sub } = await supabase
+          .from('companies')
+          .select('subscription_status, trial_ends_at')
+          .eq('id', companyId)
+          .maybeSingle();
+        const msg = checkoutReturnMessage(
+          sub?.subscription_status as string | null | undefined,
+          sub?.trial_ends_at as string | null | undefined,
+          (iso) => formatBelgianDate(iso, i18n.language),
+        );
         toast.success(
-          t('manager.subscription.paymentSuccess', 'Betaling ontvangen! Uw abonnement is geactiveerd.'),
+          msg.key === 'manager.subscription.paymentMethodRegistered'
+            ? t(msg.key, 'Betaalmethode geregistreerd. Uw gratis proef loopt tot {{date}}; vandaag betaalt u niets.', { date: msg.date })
+            : msg.key === 'manager.subscription.paymentMethodRegisteredNoDate'
+              ? t(msg.key, 'Betaalmethode geregistreerd. Uw gratis proef loopt; vandaag betaalt u niets.')
+              : t(msg.key, 'Betaling ontvangen! Uw abonnement is geactiveerd.'),
           { duration: 8000 },
         );
         setHasSelectedPlan(true);
@@ -219,7 +235,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
             (isActivated(verified.lifecycle_state, verified.subscription_status) || verified.synced === true)
           ) {
             toast.dismiss(loadingToast);
-            advanceToFleet();
+            await advanceToFleet();
             return;
           }
 
@@ -248,7 +264,7 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
 
           toast.dismiss(loadingToast);
           if (activated || verified?.synced) {
-            advanceToFleet();
+            await advanceToFleet();
           } else {
             toast.info(
               t(
@@ -377,7 +393,18 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
   };
 
   if (!isDevMode && !isAdminPreview && (!billing.gate || billing.error)) {
-    return <div className="min-h-screen flex flex-col items-center justify-center gap-4"><LoadingSpinner text={t('common.loading')} /><Button onClick={billing.refresh}>{t('common.retry')}</Button><Button variant="ghost" onClick={onLogout}>{t('common.logout')}</Button></div>;
+    // Plain loading shows only the spinner; retry/logout appear only after a real billing-check error.
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+        <LoadingSpinner text={t('common.loading')} />
+        {billing.error && (
+          <>
+            <Button onClick={billing.refresh}>{t('common.retry', 'Opnieuw proberen')}</Button>
+            <Button variant="ghost" onClick={onLogout}>{t('common.logout')}</Button>
+          </>
+        )}
+      </div>
+    );
   }
   if (!isAdminPreview && billing.gate && (billing.gate.state === 'blocked' || (billing.gate.state === 'grace' && !billingDismissed))) {
     return <BillingSetupScreen companyId={companyId} gate={billing.gate} onLater={() => {

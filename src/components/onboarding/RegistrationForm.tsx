@@ -217,7 +217,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
               <SelectContent><SelectItem value="monthly">{t('pricing.monthly')}</SelectItem><SelectItem value="yearly">{t('pricing.yearly')}</SelectItem></SelectContent>
             </Select>
           </div>
-          <h3 className="text-lg font-semibold">{t(`pricing.plans.${selection.plan}.name`)} · {t(`pricing.plans.${selection.plan}.vehicles`)} {t('pricing.vehicleCount')}</h3>
+          <h3 className="text-lg font-semibold">{t(`pricing.plans.${selection.plan}.name`)} · {t(`pricing.plans.${selection.plan}.vehicles`)} {t('pricing.vehicleLabel', { count: selection.plan === 'starter' ? 1 : 2 })}</h3>
           <p className="text-muted-foreground text-sm">€{formatPrice(selection.billing === 'yearly' ? getYearlyMonthlyEquivalent(chosenTier.monthly) : chosenTier.monthly, i18n.language)} {t('pricing.perVehicle')} · {t('manager.pricing.exclVat')} · {t(`pricing.${selection.billing}`)}</p>
           {selection.billing === 'yearly' && <p className="text-sm text-muted-foreground">{t('registration.annualPrice', { amount: formatPrice(chosenTier.monthly * 12 * 0.9, i18n.language) })}</p>}
           <p className="text-sm text-primary">{t('registration.trialSummary')}</p>
