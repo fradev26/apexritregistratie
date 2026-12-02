@@ -1989,7 +1989,10 @@
       "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
-      "stripeTrialExplain": "U registreert SEPA of kaart via een beveiligde betaalpagina. De eerste 7 dagen zijn gratis; de eerste afschrijving gebeurt op dag 8, volgens uw gekozen maandelijkse of jaarlijkse periode. Opzegbaar op elk moment."
+      "stripeTrialExplain": "U registreert SEPA of kaart via een beveiligde betaalpagina. De eerste 7 dagen zijn gratis; de eerste afschrijving gebeurt op dag 8, volgens uw gekozen maandelijkse of jaarlijkse periode. Opzegbaar op elk moment.",
+      "activeStripeDescription": "Uw abonnement is actief. U betaalt automatisch via uw geregistreerde betaalmethode en ontvangt elke factuur per e-mail.",
+      "cancelScheduledTitle": "Opgezegd",
+      "cancelScheduledText": "Uw abonnement loopt tot {{date}}. Daarna wordt niets meer afgeschreven."
     },
     "cancelWizard": {
       "title": "Abonnement annuleren",
@@ -2008,7 +2011,6 @@
       "commentLabel": "Wil je iets toelichten? (optioneel)",
       "commentPlaceholder": "Bijvoorbeeld: welke functie ontbreekt, welk probleem speelt...",
       "contactConsent": "Ons team mag contact opnemen om te helpen",
-      "offerIntro": "Voor jouw situatie hebben we een mogelijke oplossing — wil je die proberen?",
       "skipOffer": "Nee bedankt, ga verder met annuleren",
       "warningTitle": "Wat gebeurt er na annulering",
       "warning1": "Je behoudt toegang tot het einde van de huidige facturatieperiode.",
@@ -2020,36 +2022,14 @@
       "keepSubscription": "Behoud mijn abonnement",
       "confirmFinal": "Ja, definitief annuleren",
       "confirmCountdown": "Ja, definitief annuleren ({{n}})",
-      "offerAcceptedDemo": "Aanbod aanvaard (demo)",
-      "pauseFailed": "Pauzeren mislukt: {{reason}}",
-      "pauseSuccess": "Abonnement gepauzeerd. Hervat automatisch op {{date}}.",
-      "supportRequested": "We nemen binnen 24u contact met je op.",
-      "annualAccepted": "Top! Ons team activeert de korting binnen 1 werkdag.",
-      "downgradeAccepted": "Top! Ons team neemt contact op voor de downgrade.",
-      "offer": {
-        "annual_50": {
-          "title": "Jaarabonnement met 50% korting",
-          "desc": "Eenmalige aanbieding: betaal slechts de helft voor je volgend jaar.",
-          "cta": "Ja, ik wil deze korting"
-        },
-        "downgrade": {
-          "title": "Overstappen naar een kleiner plan",
-          "desc": "Verlaag je maandelijkse kost zonder de dienst te verliezen.",
-          "cta": "Help me bij downgrade"
-        },
-        "pause": {
-          "title": "Abonnement tijdelijk pauzeren",
-          "desc": "Geen kosten tijdens de pauze. Hervat automatisch op de gekozen datum.",
-          "cta": "Ja, pauzeer mijn abonnement",
-          "months": "{{count}} maand",
-          "months_other": "{{count}} maanden"
-        },
-        "support_call": {
-          "title": "Gratis support-gesprek",
-          "desc": "Een expert lost je probleem persoonlijk op binnen 24 uur.",
-          "cta": "Plan mijn gratis call"
-        }
-      }
+      "errorUnpaid": "Opzeggen kan pas nadat de openstaande factuur betaald is.",
+      "errorGeneric": "Opzeggen is niet gelukt. Er is niets gewijzigd. Stuur ons een WhatsApp-bericht, dan helpen we meteen.",
+      "trialStopped": "Uw proef stopt op {{date}}. Er wordt niets afgeschreven.",
+      "cancelledUntil": "Opgezegd. Uw abonnement loopt tot {{date}}; daarna wordt niets meer afgeschreven.",
+      "helpIntro": "Kunnen we het eerst samen oplossen? Stuur ons een WhatsApp-bericht; u krijgt zo snel mogelijk antwoord.",
+      "helpCta": "Stuur ons een WhatsApp-bericht",
+      "trialWarning1": "Uw proef stopt op de einddatum van de proefperiode. Er wordt niets afgeschreven.",
+      "trialTitle": "Proef stoppen"
     },
     "customers": {
       "title": "Klanten",
@@ -2233,6 +2213,10 @@
           "prefixRequired": "Stel eerst de mandaatreferentie-prefix in voordat je het mandaat activeert."
         }
       }
+    },
+    "trial": {
+      "stopScheduled": "U heeft de proef gestopt. Ze eindigt op {{date}}; er wordt niets afgeschreven.",
+      "stop": "Proef stoppen"
     }
   },
   "pagination": {

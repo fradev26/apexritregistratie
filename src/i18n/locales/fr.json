@@ -1989,7 +1989,10 @@
       "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
-      "stripeTrialExplain": "Enregistrez SEPA ou carte sur une page de paiement sécurisée. Les 7 premiers jours sont gratuits ; le premier prélèvement a lieu au jour 8, selon la période mensuelle ou annuelle choisie. Résiliable à tout moment."
+      "stripeTrialExplain": "Enregistrez SEPA ou carte sur une page de paiement sécurisée. Les 7 premiers jours sont gratuits ; le premier prélèvement a lieu au jour 8, selon la période mensuelle ou annuelle choisie. Résiliable à tout moment.",
+      "activeStripeDescription": "Votre abonnement est actif. Vous payez automatiquement avec votre moyen de paiement enregistré et recevez chaque facture par e-mail.",
+      "cancelScheduledTitle": "Résilié",
+      "cancelScheduledText": "Votre abonnement court jusqu’au {{date}}. Plus rien n’est prélevé ensuite."
     },
     "customers": {
       "title": "Clients",
@@ -2191,7 +2194,6 @@
       "commentLabel": "Wil je iets toelichten? (optioneel)",
       "commentPlaceholder": "Bijvoorbeeld: welke functie ontbreekt, welk probleem speelt...",
       "contactConsent": "Ons team mag contact opnemen om te helpen",
-      "offerIntro": "Voor jouw situatie hebben we een mogelijke oplossing — wil je die proberen?",
       "skipOffer": "Nee bedankt, ga verder met annuleren",
       "warningTitle": "Wat gebeurt er na annulering",
       "warning1": "Je behoudt toegang tot het einde van de huidige facturatieperiode.",
@@ -2203,36 +2205,18 @@
       "keepSubscription": "Behoud mijn abonnement",
       "confirmFinal": "Ja, definitief annuleren",
       "confirmCountdown": "Ja, definitief annuleren ({{n}})",
-      "offerAcceptedDemo": "Aanbod aanvaard (demo)",
-      "pauseFailed": "Pauzeren mislukt: {{reason}}",
-      "pauseSuccess": "Abonnement gepauzeerd. Hervat automatisch op {{date}}.",
-      "supportRequested": "We nemen binnen 24u contact met je op.",
-      "annualAccepted": "Top! Ons team activeert de korting binnen 1 werkdag.",
-      "downgradeAccepted": "Top! Ons team neemt contact op voor de downgrade.",
-      "offer": {
-        "annual_50": {
-          "title": "Jaarabonnement met 50% korting",
-          "desc": "Eenmalige aanbieding: betaal slechts de helft voor je volgend jaar.",
-          "cta": "Ja, ik wil deze korting"
-        },
-        "downgrade": {
-          "title": "Overstappen naar een kleiner plan",
-          "desc": "Verlaag je maandelijkse kost zonder de dienst te verliezen.",
-          "cta": "Help me bij downgrade"
-        },
-        "pause": {
-          "title": "Abonnement tijdelijk pauzeren",
-          "desc": "Geen kosten tijdens de pauze. Hervat automatisch op de gekozen datum.",
-          "cta": "Ja, pauzeer mijn abonnement",
-          "months": "{{count}} maand",
-          "months_other": "{{count}} maanden"
-        },
-        "support_call": {
-          "title": "Gratis support-gesprek",
-          "desc": "Een expert lost je probleem persoonlijk op binnen 24 uur.",
-          "cta": "Plan mijn gratis call"
-        }
-      }
+      "errorUnpaid": "La résiliation est possible une fois la facture ouverte payée.",
+      "errorGeneric": "La résiliation n’a pas abouti. Rien n’a été modifié. Envoyez-nous un message WhatsApp, nous vous aidons tout de suite.",
+      "trialStopped": "Votre essai se termine le {{date}}. Rien ne sera prélevé.",
+      "cancelledUntil": "Résilié. Votre abonnement court jusqu’au {{date}} ; plus rien n’est prélevé ensuite.",
+      "helpIntro": "Pouvons-nous d’abord résoudre cela ensemble ? Envoyez-nous un message WhatsApp ; vous recevrez une réponse au plus vite.",
+      "helpCta": "Envoyez-nous un message WhatsApp",
+      "trialWarning1": "Votre essai s’arrête à la date de fin de la période d’essai. Rien ne sera prélevé.",
+      "trialTitle": "Arrêter l’essai"
+    },
+    "trial": {
+      "stopScheduled": "Vous avez arrêté l’essai. Il se termine le {{date}} ; rien ne sera prélevé.",
+      "stop": "Arrêter l’essai"
     }
   },
   "pagination": {
