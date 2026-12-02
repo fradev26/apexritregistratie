@@ -711,7 +711,8 @@
       "phoneMin": "Le numéro de téléphone doit contenir au moins 9 chiffres",
       "acceptTermsRequired": "Vous devez accepter les conditions",
       "passwordWeak": "Le mot de passe ne répond pas aux exigences",
-      "required": "{{field}} est obligatoire"
+      "required": "{{field}} est obligatoire",
+      "kboChecksum": "Ce numéro d'entreprise (BCE) n'est pas valide (chiffres de contrôle). Vérifiez-le sur votre attestation d'entreprise."
     },
     "submit": "Créer mon compte",
     "submitting": "Création du compte...",
@@ -727,7 +728,13 @@
     "trialSummary": "7 jours gratuits, premier prélèvement au jour 8",
     "annualPrice": "{{amount}} € par véhicule et par an, hors TVA, après l’essai.",
     "btwDerived": "Nous remplissons automatiquement votre numéro de TVA (BE + numéro d’entreprise).",
-    "nextStepNote": "Après la création du compte, vous choisissez votre moyen de paiement (SEPA ou carte). Vous ne payez rien aujourd’hui."
+    "nextStepNote": "Après la création du compte, vous choisissez votre moyen de paiement (SEPA ou carte). Vous ne payez rien aujourd’hui.",
+    "errorHelp": {
+      "intro": "Vous avez déjà un compte ? Connectez-vous ou demandez un nouveau mot de passe.",
+      "login": "Se connecter",
+      "forgot": "Mot de passe oublié",
+      "whatsapp": "Toujours bloqué ? Envoyez-nous un message WhatsApp."
+    }
   },
   "contact": {
     "title": "Contactez-nous",
@@ -2250,7 +2257,9 @@
   },
   "errors": {
     "registration": {
-      "planUnavailable": "La formule choisie est temporairement indisponible. Choisissez une autre formule ou réessayez plus tard."
+      "planUnavailable": "La formule choisie est temporairement indisponible. Choisissez une autre formule ou réessayez plus tard.",
+      "weakPassword": "Choisissez un autre mot de passe : celui-ci figure dans une fuite de données connue ou est trop facile à deviner.",
+      "blocked": "L'inscription n'a pas pu être finalisée. Si cette adresse e-mail a déjà un compte, connectez-vous ou demandez un nouveau mot de passe."
     },
     "generic": "Une erreur s'est produite",
     "networkError": "Erreur réseau. Vérifiez votre connexion.",

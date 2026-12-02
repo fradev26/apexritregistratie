@@ -711,7 +711,8 @@
       "phoneMin": "Phone number must contain at least 9 digits",
       "acceptTermsRequired": "You must agree to the terms",
       "passwordWeak": "Password does not meet the requirements",
-      "required": "{{field}} is required"
+      "required": "{{field}} is required",
+      "kboChecksum": "This enterprise (KBO) number is not valid (check digits). Please check it on your company certificate."
     },
     "submit": "Create my account",
     "submitting": "Creating account...",
@@ -727,7 +728,13 @@
     "trialSummary": "7 days free, first charge on day 8",
     "annualPrice": "€{{amount}} per vehicle annually, excluding VAT, after the trial.",
     "btwDerived": "We fill in your VAT number (BE + enterprise number) automatically.",
-    "nextStepNote": "After creating your account you choose your payment method (SEPA or card). You pay nothing today."
+    "nextStepNote": "After creating your account you choose your payment method (SEPA or card). You pay nothing today.",
+    "errorHelp": {
+      "intro": "Already have an account? Log in or request a new password.",
+      "login": "Log in",
+      "forgot": "Forgot password",
+      "whatsapp": "Still stuck? Send us a WhatsApp message."
+    }
   },
   "contact": {
     "title": "Contact us",
@@ -2250,7 +2257,9 @@
   },
   "errors": {
     "registration": {
-      "planUnavailable": "The selected plan is temporarily unavailable. Choose another plan or try again later."
+      "planUnavailable": "The selected plan is temporarily unavailable. Choose another plan or try again later.",
+      "weakPassword": "Please choose another password: this one appears in a known data breach or is too easy to guess.",
+      "blocked": "Registration could not be completed. If this e-mail address already has an account, log in or request a new password."
     },
     "generic": "Something went wrong",
     "networkError": "Network error. Check your connection.",

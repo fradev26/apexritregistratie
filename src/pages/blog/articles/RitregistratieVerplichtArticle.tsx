@@ -1,3 +1,4 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { Link } from "react-router-dom";
 import { Scale, FileCheck, AlertTriangle, Shield, CheckCircle, ClipboardList } from "lucide-react";
 import ArticleLayout from "@/components/blog/ArticleLayout";
@@ -153,7 +154,7 @@ const RitregistratieVerplichtArticle = () => {
       <InfoBox type="tip" title="Start Vandaag">
         <p className="mt-2">
           Wacht niet tot de volgende controle. 
-          <Link to="/" className="text-primary hover:underline ml-1">Registreer u voor APEX Tracker</Link> en 
+          <Link to={REGISTRATION_PATH} className="text-primary hover:underline ml-1">Registreer u voor APEX Tracker</Link> en 
           zorg dat elke rit automatisch en correct wordt gemeld. Geen administratie, geen risico.
         </p>
       </InfoBox>

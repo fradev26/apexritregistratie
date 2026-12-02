@@ -1,3 +1,4 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { CookieSettingsButton } from '@/components/CookieSettingsButton';
@@ -109,7 +110,7 @@ const ChironKoppelingPage = () => {
             <LanguageSwitcher variant="ghost" />
             <ThemeToggle />
             <Button asChild>
-              <Link to="/">{t('chironConnect.cta.register')}</Link>
+              <Link to={REGISTRATION_PATH}>{t('chironConnect.cta.register')}</Link>
             </Button>
           </div>
         </div>
@@ -132,7 +133,7 @@ const ChironKoppelingPage = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button size="lg" asChild>
-              <Link to="/" className="gap-2">
+              <Link to={REGISTRATION_PATH} className="gap-2">
                 {t('chironConnect.cta.startNow')}
                 <ArrowRight className="w-4 h-4" />
               </Link>
@@ -338,7 +339,7 @@ const ChironKoppelingPage = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button size="lg" asChild>
-              <Link to="/" className="gap-2">
+              <Link to={REGISTRATION_PATH} className="gap-2">
                 {t('chironConnect.cta.startNow')}
                 <ArrowRight className="w-4 h-4" />
               </Link>
