@@ -12,8 +12,8 @@ const SlaPage = () => {
     <div className="min-h-screen bg-background">
       {/* SEO */}
       <PageSEO
-        title="Service Level Agreement | APEX Tracker - 99.5% Uptime"
-        description="De SLA van APEX Tracker. 99.5% uptime garantie, responstijden support en compensatieregeling. Betrouwbare dienstverlening gegarandeerd."
+        title="Service Level Agreement | APEX Tracker"
+        description="De SLA van APEX Tracker: beschikbaarheidsdoel van 99,5%, streeftijden voor support via WhatsApp en gepland onderhoud."
         canonical="/sla"
         type="article"
       />
@@ -25,7 +25,7 @@ const SlaPage = () => {
       />
       <WebPageSchema
         name="Service Level Agreement APEX Tracker"
-        description="SLA met 99.5% uptime garantie, responstijden en compensatieregeling"
+        description="SLA met beschikbaarheidsdoel van 99,5%, streeftijden voor support en onderhoud"
         url="https://apextracker.be/sla"
       />
       {/* Header */}
@@ -56,16 +56,16 @@ const SlaPage = () => {
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">1. Inleiding</h2>
             <p>
-              Deze Service Level Agreement (SLA) beschrijft de serviceniveaus die APEX Tracker garandeert aan haar klanten 
-              met een actief abonnement. Deze SLA maakt integraal deel uit van de Algemene Voorwaarden.
+              Deze Service Level Agreement (SLA) beschrijft de serviceniveaus die APEX Tracker nastreeft voor klanten 
+              met een actief abonnement. Het gaat om streefdoelen (inspanningsverbintenis), niet om garanties. Deze SLA maakt integraal deel uit van de Algemene Voorwaarden.
             </p>
           </section>
 
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">2. Beschikbaarheid</h2>
             
-            <h3 className="text-lg font-medium text-foreground mb-3">2.1 Uptime Garantie</h3>
-            <p>APEX Tracker garandeert een maandelijkse beschikbaarheid van minimaal <strong>99,5%</strong> voor de kernfunctionaliteiten:</p>
+            <h3 className="text-lg font-medium text-foreground mb-3">2.1 Beschikbaarheidsdoel</h3>
+            <p>APEX Tracker streeft naar een maandelijkse beschikbaarheid van <strong>99,5%</strong> voor de kernfunctionaliteiten:</p>
             <ul className="list-disc pl-6 space-y-2">
               <li>Manager Dashboard (manager.apextracker.be)</li>
               <li>Driver App (driver.apextracker.be)</li>
@@ -94,7 +94,7 @@ const SlaPage = () => {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-xl font-semibold text-foreground mb-4">3. Responstijden Support</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-4">3. Responstijden support (streeftijden)</h2>
             
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
@@ -102,7 +102,7 @@ const SlaPage = () => {
                   <tr className="border-b border-border">
                     <th className="text-left p-3 text-foreground">Prioriteit</th>
                     <th className="text-left p-3 text-foreground">Beschrijving</th>
-                    <th className="text-left p-3 text-foreground">Eerste respons</th>
+                    <th className="text-left p-3 text-foreground">Eerste respons (doel)</th>
                     <th className="text-left p-3 text-foreground">Oplostijd (doel)</th>
                   </tr>
                 </thead>
@@ -136,8 +136,8 @@ const SlaPage = () => {
             </div>
 
             <p className="mt-4 text-sm">
-              <strong>Let op:</strong> Responstijden gelden tijdens kantooruren (ma-vr 9:00-17:00 CET), 
-              tenzij anders overeengekomen in het abonnement.
+              <strong>Let op:</strong> dit zijn streeftijden, geen gegarandeerde termijnen. Ze gelden tijdens kantooruren 
+              (ma-vr 9:00-17:00), voor alle pakketten op dezelfde manier.
             </p>
           </section>
 
@@ -170,40 +170,10 @@ const SlaPage = () => {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-xl font-semibold text-foreground mb-4">6. Compensatie bij SLA-schending</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-4">6. Geen servicekredieten</h2>
             <p>
-              Bij niet-naleving van de uptime garantie (minder dan 99,5% per maand) heeft de klant recht op 
-              service credits volgens onderstaande tabel:
-            </p>
-            
-            <div className="overflow-x-auto mt-4">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left p-3 text-foreground">Maandelijkse beschikbaarheid</th>
-                    <th className="text-left p-3 text-foreground">Service Credit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-border/50">
-                    <td className="p-3">99,0% - 99,4%</td>
-                    <td className="p-3">10% van maandelijks abonnement</td>
-                  </tr>
-                  <tr className="border-b border-border/50">
-                    <td className="p-3">95,0% - 98,9%</td>
-                    <td className="p-3">25% van maandelijks abonnement</td>
-                  </tr>
-                  <tr>
-                    <td className="p-3">&lt; 95,0%</td>
-                    <td className="p-3">50% van maandelijks abonnement</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <p className="mt-4 text-sm">
-              Service credits worden verrekend met de volgende factuur en moeten binnen 30 dagen 
-              na de betreffende maand worden aangevraagd.
+              Beschikbaarheid en responstijden zijn streefdoelen. Het niet halen ervan geeft geen recht op 
+              servicekredieten of schadevergoeding. De aansprakelijkheid is geregeld in artikel 7 van de Algemene Voorwaarden.
             </p>
           </section>
 
@@ -211,7 +181,7 @@ const SlaPage = () => {
             <h2 className="text-xl font-semibold text-foreground mb-4">7. Supportkanalen</h2>
             <ul className="list-disc pl-6 space-y-2">
               <li><strong>WhatsApp (snelste kanaal):</strong> 0495 81 60 07, ook via de WhatsApp-knop op de website (kantooruren)</li>
-              <li><strong>E-mail:</strong> support@apextracker.be</li>
+              <li><strong>E-mail (schriftelijke kennisgevingen):</strong> info@apextracker.be</li>
               <li><strong>Dashboard:</strong> Meldingen en statusupdates via het Manager Dashboard</li>
             </ul>
           </section>
@@ -251,7 +221,7 @@ const SlaPage = () => {
             <p className="text-muted-foreground">
               Heeft u vragen over deze Service Level Agreement? Stuur ons een bericht via{" "}
               <WhatsAppLink topic="question" className="text-primary hover:underline">WhatsApp (0495 81 60 07)</WhatsAppLink>{" "}
-              of een e-mail naar support@apextracker.be.
+              of een e-mail naar info@apextracker.be.
             </p>
           </section>
         </article>

@@ -231,23 +231,23 @@ const DigitaliseringArticle = () => {
             <strong>Administratietijd bespaard</strong>: 76 uur × €15 = <strong>€1.140</strong>
           </li>
           <li>
-            <strong>Softwarekosten</strong>: 5 voertuigen × €50 = <strong>-€250</strong>
+            <strong>Softwarekosten</strong>: 5 voertuigen × €59,95 = <strong>-€299,75</strong> (excl. btw)
           </li>
           <li className="font-semibold">
-            <strong>Netto besparing</strong>: <strong>€890/maand</strong>
+            <strong>Netto besparing</strong>: <strong>± €840/maand</strong>
           </li>
         </ul>
 
         <h3>Return on Investment</h3>
         
         <p>
-          Met een implementatiekost van circa €500 (setup, training) en maandelijkse 
-          kosten van €250, is de ROI:
+          Er zijn geen setup- of implementatiekosten. Met maandelijkse kosten van 
+          €299,75 voor 5 voertuigen is de ROI:
         </p>
         
         <ul>
           <li>Break-even: &lt;1 maand</li>
-          <li>ROI na 12 maanden: &gt;500%</li>
+          <li>ROI na 12 maanden: ± 280% (± €10.080 netto besparing op ± €3.600 softwarekosten)</li>
         </ul>
       </section>
 

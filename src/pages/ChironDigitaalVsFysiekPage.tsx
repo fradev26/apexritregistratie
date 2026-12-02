@@ -1,6 +1,7 @@
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useRef, useState } from "react";
+import { getTierByVehicleCount } from "@/config/pricing";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,8 @@ const ChironDigitaalVsFysiekPage = () => {
 
   // TCO Calculation
   const physicalCostPerVehicle = 1200;
-  const digitalMonthlyPerVehicle = 49.95;
+  // Tarief volgt de centrale prijsconfiguratie (staffel op basis van het aantal voertuigen).
+  const digitalMonthlyPerVehicle = getTierByVehicleCount(vehicleCount).monthly;
   const months = 36;
   
   const physicalTotal = vehicleCount * physicalCostPerVehicle;
@@ -73,7 +75,7 @@ const ChironDigitaalVsFysiekPage = () => {
     {
       aspect: t("chironDigitalVsPhysical.comparison.purchaseCost"),
       physical: "€800-1500+",
-      digital: t("chironDigitalVsPhysical.comparison.from") + " €39,95/mnd",
+      digital: "€39,95–€69,95/mnd",
       physicalBad: true
     },
     {
@@ -428,7 +430,7 @@ const ChironDigitaalVsFysiekPage = () => {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground mb-2">
-                      {vehicleCount} × €{physicalCostPerVehicle} = <span className="font-bold text-foreground">€{physicalTotal.toLocaleString()}</span>
+                      {vehicleCount} × €{physicalCostPerVehicle} = <span className="font-bold text-foreground">€{physicalTotal.toLocaleString("nl-BE")}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {t("chironDigitalVsPhysical.tco.excludingMaintenance")}
@@ -444,7 +446,7 @@ const ChironDigitaalVsFysiekPage = () => {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground mb-2">
-                      {vehicleCount} × €{digitalMonthlyPerVehicle} × {months} = <span className="font-bold text-foreground">€{digitalTotal.toLocaleString()}</span>
+                      {vehicleCount} × €{digitalMonthlyPerVehicle.toLocaleString("nl-BE", { minimumFractionDigits: 2 })} × {months} = <span className="font-bold text-foreground">€{Math.round(digitalTotal).toLocaleString("nl-BE")}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {t("chironDigitalVsPhysical.tco.includingEverything")}

@@ -121,7 +121,7 @@ const UnsubscribePage = () => {
               <p className="text-muted-foreground">
                 {status === "invalid"
                   ? "Deze uitschrijflink is ongeldig of verlopen."
-                  : "Probeer het later opnieuw of neem contact op met support@frades.be."}
+                  : "Probeer het later opnieuw of neem contact op met info@apextracker.be."}
               </p>
             </>
           )}

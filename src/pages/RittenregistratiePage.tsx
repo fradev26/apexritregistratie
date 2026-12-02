@@ -56,11 +56,11 @@ const RittenregistratiePage = () => {
     },
     {
       question: "Hoe werkt automatische rittenregistratie?",
-      answer: "Met APEX Tracker tikt de chauffeur op START bij het begin van een rit en op STOP bij aankomst. De app registreert automatisch de GPS-coördinaten, tijdstippen en overige gegevens, en stuurt alles direct door naar het Chiron-systeem. Geen handwerk, geen fouten."
+      answer: "Met APEX Tracker tikt de chauffeur op START bij het begin van een rit en op STOP bij aankomst. De app registreert automatisch de GPS-coördinaten, tijdstippen en overige gegevens, en stuurt alles direct door naar het Chiron-systeem. Geen handwerk, dus veel minder kans op fouten."
     },
     {
       question: "Wat als ik geen internetverbinding heb tijdens een rit?",
-      answer: "APEX Tracker werkt volledig offline. Alle ritgegevens worden lokaal opgeslagen op het toestel en automatisch gesynchroniseerd zodra er weer verbinding is. Geen data gaat verloren, ook niet in tunnels of gebieden met slecht bereik."
+      answer: "APEX Tracker werkt volledig offline. Alle ritgegevens worden lokaal opgeslagen op het toestel en automatisch gesynchroniseerd zodra er weer verbinding is. Ook in tunnels of gebieden met slecht bereik blijven ritten op het toestel bewaard tot ze verzonden zijn."
     },
     {
       question: "Kan ik rittenregistratie handmatig doen?",

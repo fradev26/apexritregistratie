@@ -297,10 +297,9 @@
   },
   "whyApex": {
     "title": "Pourquoi APEX Tracker ?",
-    "subtitle": "Comparez et découvrez la différence",
+    "subtitle": "Ce que vous obtenez avec un seul abonnement",
     "tableHeader": {
-      "feature": "Fonctionnalité",
-      "others": "Autres systèmes"
+      "feature": "Fonctionnalité"
     },
     "features": {
       "pricing": "Modèle tarifaire",
@@ -312,20 +311,13 @@
       "billing": "Facturation belge"
     },
     "comparison": {
-      "perDriver": "Par chauffeur",
       "perVehicle": "Par véhicule",
-      "registrationOnly": "Enregistrement seul",
       "fullDashboard": "Dispatch + CRM + conformité",
-      "basicSupport": "Support basique",
       "belgianSupport": "Support belge",
-      "noOffline": "Non disponible",
       "fullOffline": "Hors ligne complet",
-      "complex": "Complexe",
       "simple": "Interrupteur en ligne + liste",
-      "noBilling": "Non supporté",
       "peppolNative": "E-facturation conforme (natif)"
-    },
-    "note": "* Comparaison avec les alternatives courantes sur le marché flamand"
+    }
   },
   "navbar": {
     "howItWorks": "Comment ça marche",
@@ -382,7 +374,7 @@
     "subtitle": "Transparence sur chaque scénario — pour que vous sachiez à quoi vous attendre",
     "offline": {
       "question": "Et s'il n'y a pas d'internet ?",
-      "answer": "Les trajets sont stockés localement sur l'appareil et synchronisés automatiquement lorsque la connexion est rétablie. Aucune donnée n'est perdue."
+      "answer": "Les trajets sont stockés localement sur l'appareil et synchronisés automatiquement lorsque la connexion est rétablie."
     },
     "apiDown": {
       "question": "Et si l'API Chiron est indisponible ?",
@@ -399,13 +391,13 @@
   },
   "responsibility": {
     "title": "Responsabilités claires",
-    "subtitle": "Transparent sur ce que nous garantissons et quel est votre rôle",
+    "subtitle": "Transparent sur ce que nous faisons et quel est votre rôle",
     "weGuarantee": {
-      "title": "Nous garantissons",
+      "title": "Ce que nous faisons",
       "items": [
         "Données validées avant envoi",
         "Réessai automatique en cas d'échec API",
-        "99,5% de disponibilité avec crédit de service",
+        "Objectif de disponibilité de 99,5%",
         "File d'attente de 72 heures en cas de panne",
         "Surveillance 24/7 des systèmes"
       ]
@@ -531,19 +523,6 @@
       "description": "Avec APEX Tracker, vous payez par véhicule — pas par chauffeur. Un véhicule, plusieurs chauffeurs ? Pas de frais supplémentaires.",
       "feature": "Chauffeurs illimités par véhicule inclus"
     },
-    "comparison": {
-      "title": "Comparez vos économies",
-      "scenario": "Scénario : 1 véhicule + {{drivers}} chauffeurs",
-      "perDriver": "Prix par chauffeur",
-      "perDriverSubtitle": "(autres systèmes)",
-      "perVehicleTitle": "Prix par véhicule",
-      "perVehicleSubtitle": "(APEX Tracker)",
-      "calculation": "{{count}} × 40€ = {{total}}€/mois",
-      "ourPrice": "1 × 69,95€/mois",
-      "savings": "Économisez {{amount}}€+/mois",
-      "with3Drivers": "Avec 3 chauffeurs : économisez 50€+/mois",
-      "with4Drivers": "Avec 4 chauffeurs : économisez 90€+/mois"
-    },
     "monthly": "Mensuel",
     "yearly": "Annuel",
     "savePercent": "Économisez 10%",
@@ -570,7 +549,7 @@
           "Tableau de bord complet",
           "Application chauffeur",
           "Pas de frais cachés",
-          "Support par e-mail"
+          "Support via WhatsApp"
         ]
       },
       "team": {
@@ -582,7 +561,7 @@
           "Tableau de bord complet",
           "Application chauffeur",
           "Pas de frais cachés",
-          "Support prioritaire"
+          "Support via WhatsApp"
         ]
       },
       "professional": {
@@ -594,7 +573,7 @@
           "Tableau de bord avancé",
           "Application chauffeur",
           "Pas de frais cachés",
-          "Support téléphonique"
+          "Support via WhatsApp"
         ]
       },
       "enterprise": {
@@ -606,10 +585,11 @@
           "Tableau de bord complet avec API",
           "Application chauffeur",
           "Pas de frais cachés",
-          "Support dédié"
+          "Support via WhatsApp"
         ]
       }
-    }
+    },
+    "yearlyCancellationNote": "En paiement annuel, vous payez 12 mois à l’avance. Vous pouvez résilier à tout moment ; la résiliation prend effet à la fin de l’année payée, sans remboursement."
   },
   "steps": {
     "title": "Comment ça marche",
@@ -651,7 +631,7 @@
       },
       {
         "question": "Comment fonctionne l'enregistrement automatique avec APEX Tracker ?",
-        "answer": "APEX Tracker automatise entièrement votre enregistrement Chiron légal. Les chauffeurs appuient uniquement sur START et STOP — nous faisons le reste. Chaque trajet est envoyé à l'API Chiron en temps réel avec toutes les données requises : horodatages, coordonnées GPS, détails du véhicule et du chauffeur. Pas de saisie manuelle, pas d'erreurs."
+        "answer": "APEX Tracker automatise entièrement votre enregistrement Chiron légal. Les chauffeurs appuient uniquement sur START et STOP — nous faisons le reste. Chaque trajet est envoyé à l'API Chiron en temps réel avec toutes les données requises : horodatages, coordonnées GPS, détails du véhicule et du chauffeur. Pas de saisie manuelle, donc beaucoup moins de risques d'erreurs."
       },
       {
         "question": "Quels sont les risques d'un enregistrement Chiron incorrect ?",
@@ -663,11 +643,11 @@
       },
       {
         "question": "Puis-je essayer APEX Tracker gratuitement ?",
-        "answer": "Chaque nouvel abonnement comprend 7 jours d’essai gratuit. Enregistrez votre moyen de paiement (SEPA ou carte) dès le départ ; le premier prélèvement a lieu au jour 8. Résiliable à tout moment. Les clients existants tenus de configurer leur facturation Stripe ne bénéficient pas d’un essai et sont facturés immédiatement."
+        "answer": "Chaque nouvel abonnement comprend 7 jours d’essai gratuit. Enregistrez votre moyen de paiement (SEPA ou carte) dès le départ ; le premier prélèvement a lieu au jour 8. Résiliable à tout moment ; la résiliation prend effet à la fin de la période payée (mois ou année)."
       },
       {
         "question": "APEX Tracker fonctionne-t-il hors ligne ?",
-        "answer": "Oui, l'application chauffeur APEX Tracker fonctionne entièrement hors ligne. Les trajets sont stockés localement sur l'appareil avec horodatage et coordonnées GPS. Dès qu'il y a une connexion, tous les trajets en attente sont automatiquement envoyés à Chiron dans le bon ordre. Aucune donnée n'est perdue, même dans les tunnels ou les parkings."
+        "answer": "Oui, l'application chauffeur APEX Tracker fonctionne entièrement hors ligne. Les trajets sont stockés localement sur l'appareil avec horodatage et coordonnées GPS. Dès qu'il y a une connexion, tous les trajets en attente sont automatiquement envoyés à Chiron dans le bon ordre. Même dans les tunnels ou les parkings, les trajets restent stockés sur l’appareil jusqu’à leur envoi."
       },
       {
         "question": "Combien coûte le logiciel Chiron par mois ?",
@@ -675,11 +655,11 @@
       },
       {
         "question": "La mise en place d'APEX Tracker prend-elle beaucoup de temps ?",
-        "answer": "Votre compte est prêt en quelques minutes. Dès que nous disposons de toutes les informations nécessaires, votre connexion Chiron est opérationnelle sous 1 jour ouvrable.* Nous vous accompagnons par e-mail et via le chat de la plateforme. Voir les Conditions générales."
+        "answer": "Votre compte est prêt en quelques minutes. Dès que nous disposons de toutes les informations nécessaires, votre connexion Chiron est opérationnelle sous 1 jour ouvrable.* Nous vous accompagnons via WhatsApp et le chat de la plateforme. Voir les Conditions générales."
       },
       {
         "question": "Mes données sont-elles sécurisées ?",
-        "answer": "Absolument. Nous utilisons un chiffrement de niveau bancaire (AES-256) et respectons toutes les exigences RGPD. Vos données sont stockées dans des centres de données européens sécurisés. Nous ne partageons jamais vos données avec des tiers sans votre consentement."
+        "answer": "Nous utilisons un chiffrement de niveau bancaire (AES-256) et travaillons conformément au RGPD. Vos données sont stockées dans des centres de données européens sécurisés. Nous ne partageons vos données qu’avec les prestataires nécessaires au fonctionnement de la plateforme (comme l’hébergement et les paiements) et avec Chiron pour l’enregistrement légal des courses. La liste complète figure dans notre politique de confidentialité."
       },
       {
         "question": "Que se passe-t-il si l'API Chiron est indisponible ?",
@@ -687,7 +667,7 @@
       },
       {
         "question": "Qui est responsable en cas d'erreur d'enregistrement ?",
-        "answer": "APEX Tracker valide toutes les données de trajet avant de les envoyer à Chiron. Nous offrons un SLA de disponibilité de 99,5% avec crédit de service en cas de sous-performance. Vous êtes responsable des identifiants API corrects et de la formation de vos chauffeurs. Nos conditions de responsabilité complètes se trouvent dans nos Conditions Générales et notre SLA."
+        "answer": "APEX Tracker valide toutes les données de trajet avant de les envoyer à Chiron. Nous visons une disponibilité de 99,5% (voir notre SLA). Vous êtes responsable des identifiants API corrects et de la formation de vos chauffeurs. Nos conditions de responsabilité complètes se trouvent dans nos Conditions Générales et notre SLA."
       },
       {
         "question": "Combien de temps mes données sont-elles conservées ?",
@@ -824,7 +804,7 @@
     "driver": {
       "badge": "Application Chauffeur",
       "title": "Simple pour Vos Chauffeurs",
-      "description": "Vos chauffeurs n'ont qu'à démarrer et arrêter. L'application enregistre automatiquement la position GPS, le temps de conduite et synchronise tout avec Chiron. Pas de tracas, pas d'erreurs.",
+      "description": "Vos chauffeurs n'ont qu'à démarrer et arrêter. L'application enregistre automatiquement la position GPS, le temps de conduite et synchronise tout avec Chiron. Pas de tracas, moins d'erreurs.",
       "button": "Ouvrir l'Application Chauffeur",
       "features": {
         "startStop": "Démarrer/Arrêter trajets",
@@ -879,7 +859,7 @@
       "q2": "Quel est le coût ?",
       "a2": "Nous utilisons un modèle de prix transparent par véhicule par mois. Pas de frais de démarrage.",
       "q3": "Combien de temps dure l'installation ?",
-      "a3": "Vous pouvez être opérationnel en 24 heures. Notre support vous aide à chaque étape."
+      "a3": "Votre compte est prêt en quelques minutes. Dès que nous disposons de toutes les informations nécessaires, votre connexion Chiron est opérationnelle sous 1 jour ouvrable. Nous vous aidons via WhatsApp à chaque étape."
     },
     "cta": {
       "ready": "Prêt à commencer ?",
@@ -2306,7 +2286,7 @@
     "uptime30d": "Disponibilité (30 jours)",
     "responseTime": "Temps de Réponse",
     "avgResponseTime": "Dernier temps de réponse API mesuré",
-    "slaCompliant": "✓ Conforme à la garantie SLA (99.5%)",
+    "slaCompliant": "✓ Objectif SLA atteint (99,5%)",
     "slaBelowTarget": "⚠ En dessous de l'objectif SLA",
     "components": "Composants",
     "componentNames": {
@@ -2321,9 +2301,9 @@
       "outage": "Indisponible",
       "unknown": "Vérification de statut indisponible"
     },
-    "slaInfo": "Garanties SLA",
-    "slaDescription": "APEX Tracker garantit une haute disponibilité conformément à notre Accord de Niveau de Service. Vous pouvez réclamer un crédit de service en cas de sous-performance.",
-    "uptimeGuarantee": "Garantie de disponibilité",
+    "slaInfo": "Objectif SLA",
+    "slaDescription": "APEX Tracker vise une disponibilité de 99,5% selon notre Accord de Niveau de Service. Il s’agit d’un objectif, pas d’une garantie.",
+    "uptimeGuarantee": "Objectif de disponibilité",
     "criticalResponse": "Réponse aux problèmes critiques",
     "monitoring": "Surveillance",
     "viewFullSla": "Voir le SLA complet",
@@ -2346,7 +2326,7 @@
     "encryption": "Chiffrement AES-256",
     "encryptionDesc": "Chiffrement de niveau bancaire pour toutes vos données",
     "uptime": "SLA 99,5% Disponibilité",
-    "uptimeDesc": "Disponibilité garantie avec crédit de service",
+    "uptimeDesc": "Objectif de disponibilité selon notre SLA",
     "chiron": "Chiron temps réel",
     "chironDesc": "Intégration certifiée avec l'API Chiron flamande",
     "peppol": "Prêt pour Peppol",
@@ -2494,7 +2474,7 @@
       },
       "q3": {
         "question": "Qui est responsable si un trajet n'est pas enregistré correctement ?",
-        "answer": "En tant qu'exploitant, vous restez ultimement responsable de l'enregistrement correct. APEX Tracker offre un SLA de disponibilité de 99,5% et des journaux d'audit complets afin que vous puissiez démontrer que vous faites tout le possible pour être conforme."
+        "answer": "En tant qu'exploitant, vous restez ultimement responsable de l'enregistrement correct. APEX Tracker vise une disponibilité de 99,5% (SLA) et des journaux d'audit complets afin que vous puissiez démontrer que vous faites tout le possible pour être conforme."
       },
       "q4": {
         "question": "Combien de temps mes données de trajet sont-elles conservées ?",
@@ -2580,8 +2560,8 @@
         "desc": "Les trajets sont envoyés à Chiron en temps réel. Également stockés localement hors ligne et synchronisés plus tard."
       },
       "speed": {
-        "title": "Immédiatement opérationnel",
-        "desc": "Pas d'attente de semaines pour le développement IT. Toute votre flotte est opérationnelle en une heure."
+        "title": "Rapidement opérationnel",
+        "desc": "Pas d’attente de plusieurs semaines pour le développement IT. Votre compte est prêt en quelques minutes ; dès que nous disposons de toutes les informations nécessaires, votre connexion Chiron est opérationnelle sous 1 jour ouvrable."
       }
     },
     "compare": {
@@ -2598,7 +2578,7 @@
         "item1": "Opérationnel en 5 minutes",
         "item2": "À partir de 69,95 €/mois",
         "item3": "Nous maintenons la connexion",
-        "item4": "Garantie de disponibilité 99,5%"
+        "item4": "Objectif de disponibilité 99,5%"
       },
       "digitalVsPhysicalLink": "Comparez le logiciel numérique avec les appareils physiques →"
     }
@@ -2681,7 +2661,7 @@
       "title": "Avantages des Solutions Numériques",
       "noCapitalInvestment": {
         "title": "Pas d'Investissement en Capital",
-        "description": "Démarrez à partir de 39,95€/mois. Pas de grande dépense unique, coûts mensuels prévisibles."
+        "description": "À partir de 39,95 € par véhicule par mois (dès 11 véhicules ; 69,95 € pour 1 véhicule). Pas de grande dépense unique, coûts mensuels prévisibles."
       },
       "existingSmartphones": {
         "title": "Fonctionne sur les Smartphones Existants",
@@ -2735,7 +2715,7 @@
     "faq": {
       "q1": {
         "question": "Une connexion Chiron numérique est-elle aussi fiable qu'un appareil physique ?",
-        "answer": "Oui, les deux sont légalement autorisés et répondent aux mêmes exigences Chiron. Les solutions numériques ont même des avantages : mises à jour automatiques, meilleur mode hors ligne et corrections de bugs plus rapides. Chez APEX Tracker, nous garantissons 99,5% de disponibilité."
+        "answer": "Oui, les deux sont légalement autorisés et répondent aux mêmes exigences Chiron. Les solutions numériques ont même des avantages : mises à jour automatiques, meilleur mode hors ligne et corrections de bugs plus rapides. APEX Tracker vise une disponibilité de 99,5%."
       },
       "q2": {
         "question": "Et si mon smartphone tombe en panne ?",
@@ -2751,7 +2731,7 @@
       },
       "q5": {
         "question": "Quels sont les coûts mensuels d'une solution numérique ?",
-        "answer": "APEX Tracker démarre à partir de 39,95€ par véhicule par mois (avec facturation annuelle). Cela inclut des chauffeurs illimités, le tableau de bord manager, les mises à jour automatiques et le support."
+        "answer": "APEX Tracker coûte 69,95 € par véhicule par mois pour 1 véhicule ; dès 2 véhicules 59,95 €, dès 6 49,95 € et dès 11 39,95 € (hors TVA). Le paiement annuel donne 10 % de réduction. Cela inclut des chauffeurs illimités, le tableau de bord manager, les mises à jour automatiques et le support."
       }
     },
     "relatedLinks": {

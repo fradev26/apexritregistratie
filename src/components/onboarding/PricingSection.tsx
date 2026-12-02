@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Check, Sparkles, ArrowRight, Users, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, Sparkles, ArrowRight, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -42,63 +42,6 @@ const USPHighlightBanner = () => {
             <span>{t('pricing.uspHighlight.feature')}</span>
           </div>
         </div>
-      </div>
-    </div>
-  );
-};
-
-// Comparison Block Component - hidden on mobile
-const ComparisonBlock = () => {
-  const { t, i18n } = useTranslation();
-  const isMobile = useIsMobile();
-  
-  if (isMobile) return null;
-  
-  return (
-    <div className="bg-muted/50 border border-border rounded-xl p-6 mb-8">
-      <div className="flex items-center gap-2 mb-4">
-        <ShieldCheck className="w-5 h-5 text-primary" />
-        <h3 className="text-lg font-bold">{t('pricing.comparison.title')}</h3>
-      </div>
-      
-      <p className="text-sm text-muted-foreground mb-4">
-        {t('pricing.comparison.scenario', { drivers: 2 })}
-      </p>
-      
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <div className="bg-background border border-border rounded-lg p-4 text-center">
-          <p className="text-sm font-medium text-muted-foreground mb-1">
-            {t('pricing.comparison.perDriver')}
-          </p>
-          <p className="text-xs text-muted-foreground mb-2">
-            {t('pricing.comparison.perDriverSubtitle')}
-          </p>
-          <p className="text-xl font-bold text-foreground">
-            {t('pricing.comparison.calculation', { count: 2, total: 80 })}
-          </p>
-        </div>
-        
-        <div className="bg-primary/10 border-2 border-primary rounded-lg p-4 text-center relative">
-          <div className="absolute -top-2 left-1/2 -translate-x-1/2">
-            <Badge className="bg-primary text-primary-foreground text-xs">
-              ✓ {t('pricing.comparison.savings', { amount: 10 })}
-            </Badge>
-          </div>
-          <p className="text-sm font-medium text-primary mb-1 mt-2">
-            {t('pricing.comparison.perVehicleTitle')}
-          </p>
-          <p className="text-xs text-muted-foreground mb-2">
-            {t('pricing.comparison.perVehicleSubtitle')}
-          </p>
-          <p className="text-xl font-bold text-primary">
-            {t('pricing.comparison.ourPrice')}
-          </p>
-        </div>
-      </div>
-      
-      <div className="text-sm text-muted-foreground space-y-1">
-        <p>• {t('pricing.comparison.with3Drivers')}</p>
-        <p>• {t('pricing.comparison.with4Drivers')}</p>
       </div>
     </div>
   );
@@ -174,6 +117,11 @@ const PricingSection = ({ onScrollToForm, initialBilling = 'monthly' }: PricingS
             </Badge>
           )}
         </div>
+        {isYearly && (
+          <p className="-mt-3 mb-6 md:-mt-5 md:mb-8 text-center text-xs text-muted-foreground" data-testid="yearly-cancellation-note">
+            {t('pricing.yearlyCancellationNote')}
+          </p>
+        )}
 
         {/* Pricing cards */}
         {isMobile ? (
@@ -332,10 +280,7 @@ const PricingSection = ({ onScrollToForm, initialBilling = 'monthly' }: PricingS
           </div>
         )}
 
-        {/* Comparison Block - hidden on mobile */}
-        <ComparisonBlock />
-
-        {/* Simple CTA on mobile instead of calculator */}
+        {/* Simple CTA on mobile */}
         {isMobile ? (
           <Card className="max-w-md mx-auto">
             <CardContent className="p-6 text-center">

@@ -1,5 +1,4 @@
 // Juridische documenten — NL/EN/FR.
-// LET OP: dit zijn ontwerpteksten die nog juridisch nagekeken moeten worden.
 // Bewaartermijnen waar juridisch advies nodig is, staan expliciet als zodanig gemarkeerd.
 
 export type LegalLang = 'nl' | 'en' | 'fr';
@@ -35,16 +34,10 @@ export interface LegalDoc {
 
 export const LEGAL_VERSION_DATE = '1 oktober 2026';
 
-export const LEGAL_DRAFT_LABEL: Record<LegalLang, string> = {
-  nl: 'Ontwerp — deze teksten moeten nog juridisch nagekeken worden voordat ze bindend gebruikt worden.',
-  en: 'Draft — these texts must still be legally reviewed before being used as binding.',
-  fr: 'Projet — ces textes doivent encore être vérifiés juridiquement avant toute utilisation contraignante.',
-};
-
 const CONTROLLER: Record<LegalLang, string[]> = {
-  nl: ['Frades BV (APEX Tracker)', 'Gent, België', 'KBO-nummer: 1022.876.282', 'E-mail: privacy@apextracker.be'],
-  en: ['Frades BV (APEX Tracker)', 'Ghent, Belgium', 'KBO number: 1022.876.282', 'Email: privacy@apextracker.be'],
-  fr: ['Frades BV (APEX Tracker)', 'Gand, Belgique', 'Numéro KBO : 1022.876.282', 'E-mail : privacy@apextracker.be'],
+  nl: ['Frades BV (APEX Tracker)', 'Gent, België', 'KBO-nummer: 1022.876.282', 'E-mail: info@apextracker.be'],
+  en: ['Frades BV (APEX Tracker)', 'Ghent, Belgium', 'KBO number: 1022.876.282', 'Email: info@apextracker.be'],
+  fr: ['Frades BV (APEX Tracker)', 'Gand, Belgique', 'Numéro KBO : 1022.876.282', 'E-mail : info@apextracker.be'],
 };
 
 const SUBPROCESSORS_HEAD: Record<LegalLang, string[]> = {
@@ -131,9 +124,10 @@ const retentionRows = (lang: LegalLang): string[][] => {
 export const privacyDoc: Record<LegalLang, LegalDoc> = {
   nl: {
     title: 'Privacybeleid',
-    versionDate: '6 november 2026',
+    versionDate: '1 december 2026',
     sections: [
-      { h: "Google Ads-conversiemeting", blocks: [{ kind: 'p', text: "Frades BV is verwerkingsverantwoordelijke voor Google Ads-conversiemeting. De Google Ads-tag laadt altijd op onze website (Google Consent Mode v2). Zonder uw toestemming worden geen advertentiecookies geplaatst en ontvangt Google alleen cookieloze signalen (o.a. tijdstempel, user agent, uw toestemmingsstatus en het conversie-event), die Google gebruikt voor geaggregeerde en gemodelleerde conversiemeting. Volledige meting met cookies gebeurt pas na uw toestemming (art. 6.1.a AVG); dan verwerken wij ook klik-ID gclid, utm-campagnegegevens, tijdstip van registratie en conversiegebeurtenissen (registratie, gestarte proefperiode, demo-aanvraag, verstuurd contactformulier en start van een betaald abonnement, met abonnements-ID en maandbedrag). Ontvanger is Google Ireland Limited, met mogelijke doorgifte naar de VS onder het EU-US Data Privacy Framework. Geen remarketing, gepersonaliseerde advertenties of doorgifte van e-mail of telefoonnummer. First-party advertentiecookies en lokale herkomstgegevens: 90 dagen; account-herkomstvelden: zolang de klantrelatie loopt, of tot intrekking. U kunt toestemming altijd intrekken via “Cookie-instellingen” onderaan elke pagina. Daarna ontvangt Google alleen nog cookieloze signalen en verwijderen wij Google-cookies en lokale herkomst; vraag verwijdering van reeds opgeslagen account-herkomst via privacy@apextracker.be. Uw toestemmingskeuze, tijdstip, taal en kennisgevingsversie worden lokaal bewaard als bewijs, met behoud van eerdere aanvaarding bij intrekking." }] },
+      { h: "Google Ads-conversiemeting", blocks: [{ kind: 'p', text: "Frades BV is verwerkingsverantwoordelijke voor Google Ads-conversiemeting. De Google Ads-tag laadt altijd op onze website (Google Consent Mode v2). Zonder uw toestemming worden geen advertentiecookies geplaatst en ontvangt Google alleen cookieloze signalen (o.a. tijdstempel, user agent, uw toestemmingsstatus en het conversie-event), die Google gebruikt voor geaggregeerde en gemodelleerde conversiemeting. Volledige meting met cookies gebeurt pas na uw toestemming (art. 6.1.a AVG); dan verwerken wij ook klik-ID gclid, utm-campagnegegevens, tijdstip van registratie en conversiegebeurtenissen (registratie, gestarte proefperiode, demo-aanvraag, verstuurd contactformulier en start van een betaald abonnement, met abonnements-ID en maandbedrag). Ontvanger is Google Ireland Limited, met mogelijke doorgifte naar de VS onder het EU-US Data Privacy Framework. Geen remarketing, gepersonaliseerde advertenties of doorgifte van e-mail of telefoonnummer. First-party advertentiecookies en lokale herkomstgegevens: 90 dagen; account-herkomstvelden: zolang de klantrelatie loopt, of tot intrekking. U kunt toestemming altijd intrekken via “Cookie-instellingen” onderaan elke pagina. Daarna ontvangt Google alleen nog cookieloze signalen en verwijderen wij Google-cookies en lokale herkomst; vraag verwijdering van reeds opgeslagen account-herkomst via info@apextracker.be. Uw toestemmingskeuze, tijdstip, taal en kennisgevingsversie worden lokaal bewaard als bewijs, met behoud van eerdere aanvaarding bij intrekking." }] },
+      { h: 'Contact via WhatsApp', blocks: [{ kind: 'p', text: 'Klantcontact verloopt via WhatsApp (+32 495 81 60 07). Wanneer u ons een WhatsApp-bericht stuurt, verwerken wij uw telefoonnummer, uw profielnaam en de inhoud van het gesprek om uw vraag te beantwoorden (rechtsgrond: precontractuele maatregelen of uitvoering van de overeenkomst). WhatsApp wordt aangeboden door WhatsApp Ireland Limited (Meta); voor de verwerking door WhatsApp zelf geldt ook het privacybeleid van WhatsApp. Gesprekken die niet tot een klantrelatie leiden, verwijderen wij uiterlijk 12 maanden na het laatste bericht. Wilt u WhatsApp niet gebruiken, dan kunt u ons schrijven op info@apextracker.be.' }] },
       { h: '1. Verwerkingsverantwoordelijke', blocks: [{ kind: 'list', items: CONTROLLER.nl }] },
       {
         h: '2. Toepassingsgebied',
@@ -191,7 +185,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '7. Uw rechten',
         blocks: [
-          { kind: 'p', text: 'Inzage, rectificatie, verwijdering, beperking, overdraagbaarheid en bezwaar. Verzoeken stuurt u naar privacy@apextracker.be. Wij werken uw verzoek binnen 30 dagen af of geven aan waarom en wanneer dat niet kan. U kunt ook een klacht indienen bij de Gegevensbeschermingsautoriteit (www.gegevensbeschermingsautoriteit.be).' },
+          { kind: 'p', text: 'Inzage, rectificatie, verwijdering, beperking, overdraagbaarheid en bezwaar. Verzoeken stuurt u naar info@apextracker.be. Wij werken uw verzoek binnen 30 dagen af of geven aan waarom en wanneer dat niet kan. U kunt ook een klacht indienen bij de Gegevensbeschermingsautoriteit (www.gegevensbeschermingsautoriteit.be).' },
         ],
       },
       {
@@ -204,9 +198,10 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
   },
   en: {
     title: 'Privacy Policy',
-    versionDate: '6 November 2026',
+    versionDate: '1 December 2026',
     sections: [
-      { h: "Google Ads conversion measurement", blocks: [{ kind: 'p', text: "Frades BV is the controller for Google Ads conversion measurement. The Google Ads tag always loads on our website (Google Consent Mode v2). Without your consent no advertising cookies are set and Google only receives cookieless signals (including timestamp, user agent, your consent status and the conversion event), which Google uses for aggregated and modelled conversion measurement. Full measurement with cookies only happens after your consent (GDPR article 6(1)(a)); we then also process gclid click ID, utm campaign data, registration time and conversion events (registration, trial started, demo request, contact submission and start of a paid subscription, with subscription ID and monthly amount). The recipient is Google Ireland Limited, with possible transfers to the US under the EU-US Data Privacy Framework. No remarketing, personalized advertising or sharing of email addresses or phone numbers. First-party advertising cookies and local attribution: 90 days; account attribution: for the customer relationship or until withdrawal. Withdraw at any time using “Cookie settings” at the bottom of each page. Google then only receives cookieless signals, and Google cookies and local attribution are removed; request removal of existing account attribution at privacy@apextracker.be. Your choice, time, language and notice version are stored locally as consent evidence, preserving earlier acceptance after withdrawal." }] },
+      { h: "Google Ads conversion measurement", blocks: [{ kind: 'p', text: "Frades BV is the controller for Google Ads conversion measurement. The Google Ads tag always loads on our website (Google Consent Mode v2). Without your consent no advertising cookies are set and Google only receives cookieless signals (including timestamp, user agent, your consent status and the conversion event), which Google uses for aggregated and modelled conversion measurement. Full measurement with cookies only happens after your consent (GDPR article 6(1)(a)); we then also process gclid click ID, utm campaign data, registration time and conversion events (registration, trial started, demo request, contact submission and start of a paid subscription, with subscription ID and monthly amount). The recipient is Google Ireland Limited, with possible transfers to the US under the EU-US Data Privacy Framework. No remarketing, personalized advertising or sharing of email addresses or phone numbers. First-party advertising cookies and local attribution: 90 days; account attribution: for the customer relationship or until withdrawal. Withdraw at any time using “Cookie settings” at the bottom of each page. Google then only receives cookieless signals, and Google cookies and local attribution are removed; request removal of existing account attribution at info@apextracker.be. Your choice, time, language and notice version are stored locally as consent evidence, preserving earlier acceptance after withdrawal." }] },
+      { h: 'Contact via WhatsApp', blocks: [{ kind: 'p', text: 'Customer contact runs via WhatsApp (+32 495 81 60 07). When you send us a WhatsApp message, we process your phone number, your profile name and the content of the conversation to answer your question (legal basis: pre-contractual measures or performance of the contract). WhatsApp is provided by WhatsApp Ireland Limited (Meta); WhatsApp\u2019s own privacy policy also applies to its processing. Conversations that do not lead to a customer relationship are deleted no later than 12 months after the last message. If you prefer not to use WhatsApp, you can write to info@apextracker.be.' }] },
       { h: '1. Data controller', blocks: [{ kind: 'list', items: CONTROLLER.en }] },
       {
         h: '2. Scope',
@@ -262,7 +257,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '7. Your rights',
         blocks: [
-          { kind: 'p', text: 'Access, rectification, erasure, restriction, portability and objection. Send requests to privacy@apextracker.be. We handle requests within 30 days or explain why and when we cannot. You may also lodge a complaint with the Data Protection Authority (www.gegevensbeschermingsautoriteit.be).' },
+          { kind: 'p', text: 'Access, rectification, erasure, restriction, portability and objection. Send requests to info@apextracker.be. We handle requests within 30 days or explain why and when we cannot. You may also lodge a complaint with the Data Protection Authority (www.gegevensbeschermingsautoriteit.be).' },
         ],
       },
       {
@@ -275,9 +270,10 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
   },
   fr: {
     title: 'Politique de confidentialité',
-    versionDate: '6 novembre 2026',
+    versionDate: '1 décembre 2026',
     sections: [
-      { h: "Mesure des conversions Google Ads", blocks: [{ kind: 'p', text: "Frades BV est responsable de la mesure des conversions Google Ads. La balise Google Ads se charge toujours sur notre site (Google Consent Mode v2). Sans votre consentement, aucun cookie publicitaire n’est déposé et Google ne reçoit que des signaux sans cookies (notamment horodatage, user agent, votre statut de consentement et l’événement de conversion), que Google utilise pour une mesure des conversions agrégée et modélisée. La mesure complète avec cookies n’a lieu qu’après votre consentement (art. 6.1.a RGPD) ; nous traitons alors aussi le clic gclid, les données de campagne utm, la date d’inscription et les événements de conversion (inscription, début d’essai, demande de démo, envoi du formulaire de contact et début d’un abonnement payant, avec l’ID d’abonnement et le montant mensuel). Le destinataire est Google Ireland Limited ; un transfert vers les États-Unis est possible sous le EU-US Data Privacy Framework. Aucun remarketing, publicité personnalisée ni partage d’adresse e-mail ou de téléphone. Cookies publicitaires first-party et attribution locale : 90 jours ; attribution du compte : pendant la relation client ou jusqu’au retrait. Vous pouvez retirer votre consentement via « Paramètres des cookies » en bas de chaque page. Google ne reçoit alors plus que des signaux sans cookies, et les cookies Google et l’attribution locale sont supprimés ; demandez la suppression de l’attribution du compte à privacy@apextracker.be. Votre choix, sa date, la langue et la version de la notice sont conservés localement comme preuve, en préservant l’acceptation antérieure après retrait." }] },
+      { h: "Mesure des conversions Google Ads", blocks: [{ kind: 'p', text: "Frades BV est responsable de la mesure des conversions Google Ads. La balise Google Ads se charge toujours sur notre site (Google Consent Mode v2). Sans votre consentement, aucun cookie publicitaire n’est déposé et Google ne reçoit que des signaux sans cookies (notamment horodatage, user agent, votre statut de consentement et l’événement de conversion), que Google utilise pour une mesure des conversions agrégée et modélisée. La mesure complète avec cookies n’a lieu qu’après votre consentement (art. 6.1.a RGPD) ; nous traitons alors aussi le clic gclid, les données de campagne utm, la date d’inscription et les événements de conversion (inscription, début d’essai, demande de démo, envoi du formulaire de contact et début d’un abonnement payant, avec l’ID d’abonnement et le montant mensuel). Le destinataire est Google Ireland Limited ; un transfert vers les États-Unis est possible sous le EU-US Data Privacy Framework. Aucun remarketing, publicité personnalisée ni partage d’adresse e-mail ou de téléphone. Cookies publicitaires first-party et attribution locale : 90 jours ; attribution du compte : pendant la relation client ou jusqu’au retrait. Vous pouvez retirer votre consentement via « Paramètres des cookies » en bas de chaque page. Google ne reçoit alors plus que des signaux sans cookies, et les cookies Google et l’attribution locale sont supprimés ; demandez la suppression de l’attribution du compte à info@apextracker.be. Votre choix, sa date, la langue et la version de la notice sont conservés localement comme preuve, en préservant l’acceptation antérieure après retrait." }] },
+      { h: 'Contact via WhatsApp', blocks: [{ kind: 'p', text: 'Le contact client se fait via WhatsApp (+32 495 81 60 07). Lorsque vous nous envoyez un message WhatsApp, nous traitons votre numéro de téléphone, votre nom de profil et le contenu de la conversation afin de répondre à votre question (base légale : mesures précontractuelles ou exécution du contrat). WhatsApp est fourni par WhatsApp Ireland Limited (Meta) ; la politique de confidentialité de WhatsApp s\u2019applique également à son propre traitement. Les conversations qui ne débouchent pas sur une relation client sont supprimées au plus tard 12 mois après le dernier message. Si vous préférez ne pas utiliser WhatsApp, vous pouvez nous écrire à info@apextracker.be.' }] },
       { h: '1. Responsable du traitement', blocks: [{ kind: 'list', items: CONTROLLER.fr }] },
       {
         h: '2. Champ d\u2019application',
@@ -333,7 +329,7 @@ export const privacyDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '7. Vos droits',
         blocks: [
-          { kind: 'p', text: 'Accès, rectification, effacement, limitation, portabilité et opposition. Adressez vos demandes à privacy@apextracker.be. Nous y répondons dans les 30 jours ou expliquons pourquoi et quand nous ne le pouvons pas. Vous pouvez également introduire une réclamation auprès de l\u2019Autorité de protection des données (www.gegevensbeschermingsautoriteit.be).' },
+          { kind: 'p', text: 'Accès, rectification, effacement, limitation, portabilité et opposition. Adressez vos demandes à info@apextracker.be. Nous y répondons dans les 30 jours ou expliquons pourquoi et quand nous ne le pouvons pas. Vous pouvez également introduire une réclamation auprès de l\u2019Autorité de protection des données (www.gegevensbeschermingsautoriteit.be).' },
         ],
       },
       {
@@ -581,13 +577,13 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
 export const termsDoc: Record<LegalLang, LegalDoc> = {
   nl: {
     title: 'Algemene Voorwaarden',
-    versionDate: '11 november 2026',
+    versionDate: '1 december 2026',
     sections: [
-      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '11 november 2026' + '.' }] },
+      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '1 december 2026' + '.' }] },
       {
         h: '2. Diensten',
         blocks: [
-          { kind: 'p', text: 'APEX Tracker levert een softwareplatform voor ritregistratie, chiron-compliance, dispatch en documentbeheer voor taxibedrijven. De chauffeursapplicatie is beschikbaar bij alle pakketten. Ondersteuning verloopt uitsluitend via e-mail (taxi@frades.be) en de chat in het platform; er wordt geen telefonische support aangeboden.' },
+          { kind: 'p', text: 'APEX Tracker levert een softwareplatform voor ritregistratie, chiron-compliance, dispatch en documentbeheer voor taxibedrijven. De chauffeursapplicatie is beschikbaar bij alle pakketten. Ondersteuning verloopt via WhatsApp (+32 495 81 60 07) en de chatassistent in het platform, voor alle pakketten op dezelfde manier. Er is geen telefonische helpdesk. Schriftelijke kennisgevingen kunnen naar info@apextracker.be.' },
         ],
       },
       {
@@ -599,9 +595,10 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'Het abonnement wordt per voertuig per maand aangeboden; de prijzen staan op de website en zijn exclusief btw',
               'Bij jaarlijkse betaling geldt een korting van 10%',
-              "Elk nieuw abonnement krijgt 7 dagen gratis proef. De betaalmethode (SEPA of kaart) wordt bij de start geregistreerd; de eerste afschrijving gebeurt op dag 8. Opzegbaar op elk moment. Bestaande klanten die verplicht hun facturatie via Stripe in orde brengen, krijgen geen proefperiode en worden onmiddellijk gefactureerd; de bestaande 14-dagen-respijttermijn en admin-vrijstelling blijven ongewijzigd.",
+              "Elk nieuw abonnement krijgt 7 dagen gratis proef. De betaalmethode (SEPA of kaart) wordt bij de start geregistreerd; de eerste afschrijving gebeurt op dag 8. Opzegbaar op elk moment.",
+              "Klanten die al een account hadden vóór de invoering van online betaling via Stripe, krijgen bij het instellen van hun betaalmethode geen proefperiode en worden vanaf dan gefactureerd.",
               'Betaling verloopt via Stripe; facturatie kan via Peppol (Billit)',
-              "Het abonnement is opzegbaar op elk moment en loopt door tot het einde van de lopende periode",
+              "Het abonnement is op elk moment opzegbaar. De opzegging gaat in op het einde van de lopende betaalde periode: bij maandelijkse betaling het einde van de maand, bij jaarlijkse betaling het einde van het betaalde jaar. Reeds betaalde periodes worden niet terugbetaald.",
             ],
           },
         ],
@@ -624,7 +621,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '6. Beschikbaarheid en onderhoud',
         blocks: [
-          { kind: 'p', text: 'Wij streven een beschikbaarheid van 99,5% na. Gepland onderhoud wordt waar mogelijk vooraf aangekondigd. Bij storingen die door derden (waaronder het Chiron-platform) veroorzaakt worden, kunnen wij geen resultaat garanderen.' },
+          { kind: 'p', text: 'Wij streven een beschikbaarheid van 99,5% na. Gepland onderhoud wordt waar mogelijk vooraf aangekondigd. Dit is een inspanningsverbintenis: wij garanderen geen beschikbaarheidspercentage en kennen geen servicekredieten toe. Bij storingen die door derden (waaronder het Chiron-platform) veroorzaakt worden, kunnen wij geen resultaat garanderen.' },
         ],
       },
       {
@@ -655,13 +652,13 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   en: {
     title: 'Terms and Conditions',
-    versionDate: '11 November 2026',
+    versionDate: '1 December 2026',
     sections: [
-      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '11 November 2026' + '.' }] },
+      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '1 December 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
-          { kind: 'p', text: 'APEX Tracker provides a software platform for trip registration, Chiron compliance, dispatch and document management for taxi companies. The driver app is included in every plan. Support is provided exclusively by email (taxi@frades.be) and the in-platform chat; no telephone support is offered.' },
+          { kind: 'p', text: 'APEX Tracker provides a software platform for trip registration, Chiron compliance, dispatch and document management for taxi companies. The driver app is included in every plan. Support is provided via WhatsApp (+32 495 81 60 07) and the in-platform chat assistant, in the same way for every plan. There is no telephone helpdesk. Written notices can be sent to info@apextracker.be.' },
         ],
       },
       {
@@ -673,9 +670,10 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'The subscription is priced per vehicle per month; prices are on the website and exclude VAT',
               'An annual discount of 10% applies to yearly payment',
-              "Every new subscription includes 7 free trial days. The payment method (SEPA or card) is registered at the start; the first charge is on day 8. Cancel anytime. Existing customers required to arrange their Stripe billing receive no trial and are billed immediately; the existing 14-day grace period and administrator exemption remain unchanged.",
+              "Every new subscription includes 7 free trial days. The payment method (SEPA or card) is registered at the start; the first charge is on day 8. Cancel anytime.",
+              "Customers who already had an account before online payment via Stripe was introduced receive no trial when they set up their payment method and are billed from then on.",
               'Payment is processed via Stripe; invoicing can use Peppol (Billit)',
-              "The subscription can be cancelled at any time and runs until the end of the current period",
+              "The subscription can be cancelled at any time. Cancellation takes effect at the end of the current paid period: the end of the month for monthly billing, the end of the paid year for yearly billing. Periods already paid are not refunded.",
             ],
           },
         ],
@@ -698,7 +696,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '6. Availability and maintenance',
         blocks: [
-          { kind: 'p', text: 'We aim for 99.5% availability. Planned maintenance is announced in advance where possible. For outages caused by third parties (including the Chiron platform) we cannot guarantee outcomes.' },
+          { kind: 'p', text: 'We aim for 99.5% availability. Planned maintenance is announced in advance where possible. This is a best-efforts obligation: we do not guarantee an availability percentage and do not grant service credits. For outages caused by third parties (including the Chiron platform) we cannot guarantee outcomes.' },
         ],
       },
       {
@@ -729,13 +727,13 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   fr: {
     title: 'Conditions générales',
-    versionDate: '11 novembre 2026',
+    versionDate: '1 décembre 2026',
     sections: [
-      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '11 novembre 2026' + '.' }] },
+      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '1 décembre 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
-          { kind: 'p', text: 'APEX Tracker fournit une plateforme logicielle d\u2019enregistrement des courses, de conformité Chiron, de dispatch et de gestion documentaire pour les entreprises de taxi. L\u2019application chauffeur est incluse dans tous les forfaits. Le support se fait exclusivement par e-mail (taxi@frades.be) et via le chat de la plateforme ; aucun support téléphonique n\u2019est offert.' },
+          { kind: 'p', text: 'APEX Tracker fournit une plateforme logicielle d\u2019enregistrement des courses, de conformité Chiron, de dispatch et de gestion documentaire pour les entreprises de taxi. L\u2019application chauffeur est incluse dans tous les forfaits. Le support se fait via WhatsApp (+32 495 81 60 07) et l\u2019assistant de chat de la plateforme, de la même manière pour tous les forfaits. Il n\u2019y a pas de helpdesk téléphonique. Les notifications écrites peuvent être envoyées à info@apextracker.be.' },
         ],
       },
       {
@@ -747,9 +745,10 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'L\u2019abonnement est proposé par véhicule et par mois ; les prix figurent sur le site et s\u2019entendent hors TVA',
               'Une remise annuelle de 10% s\u2019applique au paiement annuel',
-              "Chaque nouvel abonnement comprend 7 jours d’essai gratuit. Le moyen de paiement (SEPA ou carte) est enregistré dès le départ ; le premier prélèvement a lieu au jour 8. Résiliable à tout moment. Les clients existants tenus de régulariser leur facturation Stripe ne bénéficient pas d’un essai et sont facturés immédiatement ; le délai de grâce existant de 14 jours et l’exemption administrative restent inchangés.",
+              "Chaque nouvel abonnement comprend 7 jours d’essai gratuit. Le moyen de paiement (SEPA ou carte) est enregistré dès le départ ; le premier prélèvement a lieu au jour 8. Résiliable à tout moment.",
+              "Les clients qui avaient déjà un compte avant l’introduction du paiement en ligne via Stripe ne bénéficient pas d’un essai lors de l’enregistrement de leur moyen de paiement et sont facturés à partir de ce moment.",
               'Le paiement passe par Stripe ; la facturation peut se faire via Peppol (Billit)',
-              "L’abonnement est résiliable à tout moment et court jusqu’à la fin de la période en cours",
+              "L’abonnement est résiliable à tout moment. La résiliation prend effet à la fin de la période payée en cours : fin du mois en paiement mensuel, fin de l’année payée en paiement annuel. Les périodes déjà payées ne sont pas remboursées.",
             ],
           },
         ],
@@ -772,7 +771,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '6. Disponibilité et maintenance',
         blocks: [
-          { kind: 'p', text: 'Nous visons une disponibilité de 99,5%. La maintenance planifiée est annoncée à l\u2019avance lorsque c\u2019est possible. Pour les interruptions causées par des tiers (y compris la plateforme Chiron), nous ne pouvons garantir de résultat.' },
+          { kind: 'p', text: 'Nous visons une disponibilité de 99,5%. La maintenance planifiée est annoncée à l\u2019avance lorsque c\u2019est possible. Pour les interruptions causées par des tiers (y compris la plateforme Chiron), nous ne pouvons garantir de résultat. Il s\u2019agit d\u2019une obligation de moyens : nous ne garantissons aucun pourcentage de disponibilité et n\u2019accordons pas de crédits de service.' },
         ],
       },
       {

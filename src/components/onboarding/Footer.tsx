@@ -259,7 +259,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
           </p>
         </div>
 
-        {/* Frades Digital Credit */}
+        {/* Frades BV credit */}
         <div className="mt-6 pt-6 border-t border-border/30 text-center">
           <a 
             href="https://digital.frades.be" 
@@ -268,7 +268,7 @@ const Footer = ({ onScrollToForm }: FooterProps) => {
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
           >
             <span>Made with ❤️ by</span>
-            <img src={fradesLogo} alt="Frades Digital" className="h-4 brightness-0 invert" />
+            <img src={fradesLogo} alt="Frades BV" className="h-4 brightness-0 invert" />
           </a>
         </div>
       </div>

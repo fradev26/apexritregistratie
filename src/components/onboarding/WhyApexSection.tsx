@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useBillingProvider } from "@/hooks/useBillingProvider";
@@ -14,39 +14,27 @@ const WhyApexSection = () => {
   const comparisonItems = [
     {
       feature: t('whyApex.features.pricing'),
-      others: t('whyApex.comparison.perDriver'),
       apex: t('whyApex.comparison.perVehicle'),
-      apexBetter: true
     },
     {
       feature: t('whyApex.features.dashboard'),
-      others: t('whyApex.comparison.registrationOnly'),
       apex: t('whyApex.comparison.fullDashboard'),
-      apexBetter: true
     },
     {
       feature: t('whyApex.features.billing'),
-      others: t('whyApex.comparison.noBilling'),
       apex: peppolApex,
-      apexBetter: true
     },
     {
       feature: t('whyApex.features.support'),
-      others: t('whyApex.comparison.basicSupport'),
       apex: t('whyApex.comparison.belgianSupport'),
-      apexBetter: true
     },
     {
       feature: t('whyApex.features.offline'),
-      others: t('whyApex.comparison.noOffline'),
       apex: t('whyApex.comparison.fullOffline'),
-      apexBetter: true
     },
     {
       feature: t('whyApex.features.driverApp'),
-      others: t('whyApex.comparison.complex'),
       apex: t('whyApex.comparison.simple'),
-      apexBetter: true
     },
   ];
 
@@ -59,18 +47,15 @@ const WhyApexSection = () => {
             {t('whyApex.title', 'Waarom APEX Tracker?')}
           </h2>
           <p className="text-muted-foreground">
-            {t('whyApex.subtitle', 'Vergelijk en ontdek het verschil')}
+            {t('whyApex.subtitle', 'Wat u krijgt met één abonnement')}
           </p>
         </div>
 
         {/* Comparison Table */}
         <Card className="overflow-hidden">
-          <CardHeader className="grid grid-cols-3 gap-4 bg-muted/50 border-b border-border py-4">
+          <CardHeader className="grid grid-cols-2 gap-4 bg-muted/50 border-b border-border py-4">
             <div className="text-sm font-medium text-muted-foreground">
               {t('whyApex.tableHeader.feature', 'Functie')}
-            </div>
-            <div className="text-sm font-medium text-muted-foreground text-center">
-              {t('whyApex.tableHeader.others', 'Andere systemen')}
             </div>
             <div className="text-sm font-medium text-primary text-center">
               APEX Tracker
@@ -80,16 +65,12 @@ const WhyApexSection = () => {
             {comparisonItems.map((item, index) => (
               <div 
                 key={index}
-                className={`grid grid-cols-3 gap-4 px-4 md:px-6 py-4 ${
+                className={`grid grid-cols-2 gap-4 px-4 md:px-6 py-4 ${
                   index !== comparisonItems.length - 1 ? 'border-b border-border/50' : ''
                 }`}
               >
                 <div className="text-sm font-medium text-foreground">
                   {item.feature}
-                </div>
-                <div className="text-sm text-muted-foreground text-center flex items-center justify-center gap-1">
-                  <X className="w-4 h-4 text-red-400 hidden sm:block" />
-                  <span className="truncate">{item.others}</span>
                 </div>
                 <div className="text-sm text-primary text-center flex items-center justify-center gap-1 font-medium">
                   <Check className="w-4 h-4 text-green-500 hidden sm:block" />
@@ -99,11 +80,6 @@ const WhyApexSection = () => {
             ))}
           </CardContent>
         </Card>
-
-        {/* Bottom Note */}
-        <p className="text-center text-sm text-muted-foreground mt-6">
-          {t('whyApex.note', '* Vergelijking met gangbare alternatieven in de Vlaamse markt')}
-        </p>
       </div>
     </section>
   );

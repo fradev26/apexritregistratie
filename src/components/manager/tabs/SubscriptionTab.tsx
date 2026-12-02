@@ -586,7 +586,7 @@ export function SubscriptionTab({
                 : requiresPaymentMethod
                 ? t(
                     'manager.subscription.stripeTrialNotice',
-                    '7 dagen gratis proberen. Voeg uw betaalmethode toe (Bancontact of kaart). Automatische afschrijving op dag 8.',
+                    '7 dagen gratis proberen. Voeg uw betaalmethode toe (SEPA-domiciliëring of kaart). Automatische afschrijving op dag 8.',
                   )
                 : t(
                     'manager.subscription.manualBillingNotice',
@@ -613,7 +613,7 @@ export function SubscriptionTab({
                   : requiresPaymentMethod
                   ? t(
                       'manager.subscription.stripeTrialExplain',
-                      'U registreert Bancontact of kredietkaart via een beveiligde betaalpagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een factuur per e-mail (PDF).',
+                      'U registreert een SEPA-domiciliëring of kredietkaart via een beveiligde betaalpagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een factuur per e-mail (PDF).',
                     )
                   : t(
                       'manager.subscription.manualBillingExplain',

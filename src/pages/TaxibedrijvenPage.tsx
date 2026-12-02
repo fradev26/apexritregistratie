@@ -59,7 +59,7 @@ const TaxibedrijvenPage = () => {
     },
     {
       question: "Hoe snel kan ik starten met APEX Tracker?",
-      answer: "U kunt dezelfde dag nog starten. Registreer, voeg uw voertuigen en chauffeurs toe, configureer uw Chiron-credentials en uw eerste rit kan direct worden geregistreerd."
+      answer: "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel. Registreer, voeg uw voertuigen en chauffeurs toe en vul uw Chiron-gegevens in; daarna worden uw ritten automatisch geregistreerd."
     }
   ];
 

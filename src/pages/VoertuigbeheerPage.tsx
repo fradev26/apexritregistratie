@@ -341,8 +341,8 @@ const VoertuigbeheerPage = () => {
                 <div className="text-3xl font-bold text-primary mb-2">20+</div>
                 <h3 className="font-semibold text-foreground mb-2">Enterprise</h3>
                 <p className="text-sm text-muted-foreground">
-                  Voor grote vloten. Volledig fleet management, 
-                  geavanceerde analytics en dedicated support.
+                  Voor grote vloten. Volledig fleet management 
+                  en geavanceerde analytics.
                 </p>
                 <p className="text-sm font-medium text-primary mt-3">Beste prijs per voertuig</p>
               </CardContent>

@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import {
   type LegalDoc,
   type LegalLang,
-  LEGAL_DRAFT_LABEL,
   LEGAL_VERSION_DATE,
 } from '@/lib/legalContent';
 
@@ -14,7 +13,6 @@ const langToLocale: Record<LegalLang, string> = {
 
 /**
  * Gemeenschappelijke renderer voor de juridische pagina's.
- * Toont een duidelijk "ontwerp"-label zolang de teksten niet juridisch nagekeken zijn.
  */
 export function LegalBody({ doc }: { doc: Record<LegalLang, LegalDoc> }) {
   const { i18n } = useTranslation();
@@ -25,13 +23,6 @@ export function LegalBody({ doc }: { doc: Record<LegalLang, LegalDoc> }) {
 
   return (
     <article className="max-w-4xl mx-auto prose prose-invert prose-headings:text-foreground prose-p:text-muted-foreground prose-li:text-muted-foreground prose-strong:text-foreground">
-      <div
-        role="note"
-        className="not-prose mb-8 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground"
-      >
-        {LEGAL_DRAFT_LABEL[lang]}
-      </div>
-
       <h1 className="text-3xl font-bold text-foreground mb-4">{content.title}</h1>
 
       <p className="text-sm text-muted-foreground mb-8">
@@ -101,7 +92,7 @@ export function LegalBody({ doc }: { doc: Record<LegalLang, LegalDoc> }) {
           {lang === 'nl' && 'Neem contact op via '}
           {lang === 'en' && 'Contact us via '}
           {lang === 'fr' && 'Contactez-nous via '}
-          privacy@apextracker.be.
+          info@apextracker.be.
         </p>
       </section>
     </article>
