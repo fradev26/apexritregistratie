@@ -1,5 +1,5 @@
 import { firstChargeDate, formatPrice } from '@/lib/signupPlan';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   CreditCard,
@@ -101,6 +101,33 @@ export function SubscriptionTab({
   const [billingDialogOpen, setBillingDialogOpen] = useState(false);
   const [isEditingPlan, setIsEditingPlan] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [trialCancelOpen, setTrialCancelOpen] = useState(false);
+  // Stripe cancellation scheduled at period end (set by cancel-subscription via the Stripe sync).
+  const [scheduledEnd, setScheduledEnd] = useState<string | null>(null);
+  const [isStripeBilled, setIsStripeBilled] = useState(false);
+  const loadCancellationState = useCallback(async () => {
+    if (!companyId || companyId === 'DEV_MODE') return;
+    const { data } = await supabase
+      .from('companies')
+      .select('cancel_at_period_end, current_period_end, trial_ends_at, subscription_status, stripe_subscription_id')
+      .eq('id', companyId)
+      .maybeSingle();
+    setIsStripeBilled(Boolean(data?.stripe_subscription_id));
+    if (data?.cancel_at_period_end) {
+      setScheduledEnd(
+        (data.subscription_status === 'trialing' ? (data.trial_ends_at as string | null) : (data.current_period_end as string | null)) ?? null,
+      );
+    } else {
+      setScheduledEnd(null);
+    }
+  }, [companyId]);
+  useEffect(() => {
+    void loadCancellationState();
+  }, [loadCancellationState]);
+  const formatEndDate = (iso: string) =>
+    new Intl.DateTimeFormat(i18n.language?.startsWith('fr') ? 'fr-BE' : i18n.language?.startsWith('en') ? 'en-GB' : 'nl-BE', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels',
+    }).format(new Date(iso));
   const [requiresPaymentMethod, setRequiresPaymentMethod] = useState<boolean>(true);
 
   const { data: billingDetails } = useBillingDetails(isDevMode ? null : companyId);
@@ -342,7 +369,9 @@ export function SubscriptionTab({
       </div>
 
       {!isDevMode && <PaymentOverdueBanner companyId={companyId} />}
-      {!isDevMode && <TrialBanner companyId={companyId} />}
+      {!isDevMode && (
+        <TrialBanner companyId={companyId} onStopTrial={() => setTrialCancelOpen(true)} cancelScheduledFor={scheduledEnd} />
+      )}
 
 
       {isInternal ? (
@@ -452,10 +481,15 @@ export function SubscriptionTab({
               {tierName && <Badge className="ml-2 bg-green-500">{tierName}</Badge>}
             </CardTitle>
             <CardDescription>
-              {t(
-                'manager.subscription.activeManualDescription',
-                'Uw abonnement is actief. Facturatie verloopt manueel via ons team — u ontvangt de factuur per e-mail.',
-              )}
+              {isStripeBilled
+                ? t(
+                    'manager.subscription.activeStripeDescription',
+                    'Uw abonnement is actief. U betaalt automatisch via uw geregistreerde betaalmethode en ontvangt elke factuur per e-mail.',
+                  )
+                : t(
+                    'manager.subscription.activeManualDescription',
+                    'Uw abonnement is actief. Facturatie verloopt manueel via ons team — u ontvangt de factuur per e-mail.',
+                  )}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -490,7 +524,16 @@ export function SubscriptionTab({
                 </div>
               </div>
             </div>
-            {!isAdminPreview && (
+            {scheduledEnd && (
+              <Alert data-testid="cancel-scheduled">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>{t('manager.subscription.cancelScheduledTitle', 'Opgezegd')}</AlertTitle>
+                <AlertDescription>
+                  {t('manager.subscription.cancelScheduledText', 'Uw abonnement loopt tot {{date}}. Daarna wordt niets meer afgeschreven.', { date: formatEndDate(scheduledEnd) })}
+                </AlertDescription>
+              </Alert>
+            )}
+            {!isAdminPreview && !scheduledEnd && (
               <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t">
                 <Button
                   variant="outline"
@@ -785,8 +828,18 @@ export function SubscriptionTab({
         isDevMode={isDevMode}
         onCancelled={() => {
           setIsEditingPlan(false);
-          setSelectedPlanId(null);
-          setTermsAccepted(false);
+          void loadCancellationState();
+          void checkSubscription();
+        }}
+      />
+      <CancelSubscriptionWizard
+        open={trialCancelOpen}
+        onOpenChange={setTrialCancelOpen}
+        companyId={companyId}
+        isDevMode={isDevMode}
+        mode="trial"
+        onCancelled={() => {
+          void loadCancellationState();
           void checkSubscription();
         }}
       />

@@ -10,13 +10,17 @@ import { useBillingProvider } from '@/hooks/useBillingProvider';
 
 interface TrialBannerProps {
   companyId: string;
+  /** Opens the stop-trial wizard (Stripe trials only). */
+  onStopTrial?: () => void;
+  /** ISO date when a stop is already scheduled; then no charge follows. */
+  cancelScheduledFor?: string | null;
 }
 
 /**
  * Toont een trial-countdown wanneer companies.trial_ends_at in de toekomst ligt.
  * In Stripe-modus gebeurt de auto-charge door Stripe; in Billit-modus volgt manueel een Billit-Peppol-factuur.
  */
-export function TrialBanner({ companyId }: TrialBannerProps) {
+export function TrialBanner({ companyId, onStopTrial, cancelScheduledFor }: TrialBannerProps) {
   const { t } = useTranslation();
   const { provider } = useBillingProvider();
   const billitMode = provider === 'billit';
@@ -97,15 +101,23 @@ export function TrialBanner({ companyId }: TrialBannerProps) {
                     'Na {{date}} ontvangt u uw eerste factuur via Billit-Peppol op uw facturatieadres.',
                     { date: dateStr },
                   )
-                : t(
-                    'manager.trial.description',
-                    'Automatische afschrijving op {{date}} via uw geregistreerde betaalmethode.',
-                    { date: dateStr },
-                  )}
+                : cancelScheduledFor
+                  ? t('manager.trial.stopScheduled', 'U heeft de proef gestopt. Ze eindigt op {{date}}; er wordt niets afgeschreven.', { date: dateStr })
+                  : t(
+                      'manager.trial.description',
+                      'Automatische afschrijving op {{date}} via uw geregistreerde betaalmethode.',
+                      { date: dateStr },
+                    )}
             </p>
           </div>
         </div>
         {!billitMode && (
+          <div className="flex flex-wrap gap-2">
+          {onStopTrial && !cancelScheduledFor && (
+            <Button size="sm" variant="ghost" onClick={onStopTrial} data-testid="stop-trial">
+              {t('manager.trial.stop', 'Proef stoppen')}
+            </Button>
+          )}
           <Button size="sm" variant="outline" onClick={openPortal} disabled={opening}>
             {opening ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -114,6 +126,7 @@ export function TrialBanner({ companyId }: TrialBannerProps) {
             )}
             {t('manager.trial.managePayment', 'Betaalmethode beheren')}
           </Button>
+          </div>
         )}
       </CardContent>
     </Card>

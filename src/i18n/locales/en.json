@@ -1992,7 +1992,10 @@
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
       "stripeTrialExplain": "Register SEPA or card through a secure payment page. The first 7 days are free; the first charge is on day 8, according to your chosen monthly or yearly period. Cancel anytime.",
-      "todayZero": "You pay €0 today. The first charge follows on {{date}}. You can cancel at any time under Subscription."
+      "todayZero": "You pay €0 today. The first charge follows on {{date}}. You can cancel at any time under Subscription.",
+      "activeStripeDescription": "Your subscription is active. You pay automatically with your registered payment method and receive every invoice by e-mail.",
+      "cancelScheduledTitle": "Cancelled",
+      "cancelScheduledText": "Your subscription runs until {{date}}. Nothing is charged after that."
     },
     "customers": {
       "title": "Customers",
@@ -2194,7 +2197,6 @@
       "commentLabel": "Wil je iets toelichten? (optioneel)",
       "commentPlaceholder": "Bijvoorbeeld: welke functie ontbreekt, welk probleem speelt...",
       "contactConsent": "Ons team mag contact opnemen om te helpen",
-      "offerIntro": "Voor jouw situatie hebben we een mogelijke oplossing — wil je die proberen?",
       "skipOffer": "Nee bedankt, ga verder met annuleren",
       "warningTitle": "Wat gebeurt er na annulering",
       "warning1": "Je behoudt toegang tot het einde van de huidige facturatieperiode.",
@@ -2206,36 +2208,18 @@
       "keepSubscription": "Behoud mijn abonnement",
       "confirmFinal": "Ja, definitief annuleren",
       "confirmCountdown": "Ja, definitief annuleren ({{n}})",
-      "offerAcceptedDemo": "Aanbod aanvaard (demo)",
-      "pauseFailed": "Pauzeren mislukt: {{reason}}",
-      "pauseSuccess": "Abonnement gepauzeerd. Hervat automatisch op {{date}}.",
-      "supportRequested": "We nemen binnen 24u contact met je op.",
-      "annualAccepted": "Top! Ons team activeert de korting binnen 1 werkdag.",
-      "downgradeAccepted": "Top! Ons team neemt contact op voor de downgrade.",
-      "offer": {
-        "annual_50": {
-          "title": "Jaarabonnement met 50% korting",
-          "desc": "Eenmalige aanbieding: betaal slechts de helft voor je volgend jaar.",
-          "cta": "Ja, ik wil deze korting"
-        },
-        "downgrade": {
-          "title": "Overstappen naar een kleiner plan",
-          "desc": "Verlaag je maandelijkse kost zonder de dienst te verliezen.",
-          "cta": "Help me bij downgrade"
-        },
-        "pause": {
-          "title": "Abonnement tijdelijk pauzeren",
-          "desc": "Geen kosten tijdens de pauze. Hervat automatisch op de gekozen datum.",
-          "cta": "Ja, pauzeer mijn abonnement",
-          "months": "{{count}} maand",
-          "months_other": "{{count}} maanden"
-        },
-        "support_call": {
-          "title": "Gratis support-gesprek",
-          "desc": "Een expert lost je probleem persoonlijk op binnen 24 uur.",
-          "cta": "Plan mijn gratis call"
-        }
-      }
+      "errorUnpaid": "You can cancel once the open invoice has been paid.",
+      "errorGeneric": "Cancelling did not work. Nothing has changed. Send us a WhatsApp message and we will help right away.",
+      "trialStopped": "Your trial ends on {{date}}. Nothing will be charged.",
+      "cancelledUntil": "Cancelled. Your subscription runs until {{date}}; nothing is charged after that.",
+      "helpIntro": "Can we solve it together first? Send us a WhatsApp message; you will get an answer as soon as possible.",
+      "helpCta": "Send us a WhatsApp message",
+      "trialWarning1": "Your trial stops at the end date of the trial period. Nothing will be charged.",
+      "trialTitle": "Stop trial"
+    },
+    "trial": {
+      "stopScheduled": "You stopped the trial. It ends on {{date}}; nothing will be charged.",
+      "stop": "Stop trial"
     }
   },
   "pagination": {

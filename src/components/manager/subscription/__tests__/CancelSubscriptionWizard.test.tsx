@@ -27,11 +27,13 @@ vi.mock('react-i18next', () => ({
 }));
 
 const rpcMock = vi.fn();
+const invokeMock = vi.fn();
 const insertMock = vi.fn().mockResolvedValue({ data: null, error: null });
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     rpc: (...args: unknown[]) => rpcMock(...args),
+    functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
     from: () => ({ insert: insertMock }),
   },
 }));
@@ -51,8 +53,9 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   companyId: string;
-  onCancelled: () => void;
+  onCancelled: (endsAt?: string | null) => void;
   isDevMode?: boolean;
+  mode?: 'subscription' | 'trial';
 }
 
 const renderWizard = (overrides: Partial<Props> = {}) =>
@@ -86,7 +89,17 @@ const goToStep = (target: 2 | 3 | 4, reason = 'Te duur') => {
 beforeEach(() => {
   vi.clearAllMocks();
   rpcMock.mockResolvedValue({ data: null, error: null });
+  invokeMock.mockResolvedValue({ data: { ok: true, ends_at: '2026-12-31T10:00:00Z' }, error: null });
 });
+
+const confirmFinal = async () => {
+  act(() => {
+    vi.advanceTimersByTime(3000);
+  });
+  await act(async () => {
+    click(btn(/^Ja, definitief annuleren$/));
+  });
+};
 
 // --- Tests ---------------------------------------------------------------
 
@@ -196,52 +209,15 @@ describe('CancelSubscriptionWizard', () => {
     });
   });
 
-  describe('retention offers (step 3)', () => {
-    it('shows the pause offer for "Te weinig ritten"', () => {
-      renderWizard();
-      goToStep(3, 'Te weinig ritten');
-      expect(screen.getByText(/Abonnement tijdelijk pauzeren/)).toBeInTheDocument();
-      expect(btn(/Ja, pauzeer mijn abonnement/)).toBeInTheDocument();
-    });
-
-    it('shows the 50% annual offer + downgrade for "Te duur"', () => {
+  describe('help instead of retention offers (step 3)', () => {
+    it('offers WhatsApp help for every reason and no discounts, pauses or phone calls', () => {
       renderWizard();
       goToStep(3, 'Te duur');
-      expect(screen.getByText(/Jaarabonnement met 50% korting/)).toBeInTheDocument();
-      expect(screen.getByText(/Overstappen naar een kleiner plan/)).toBeInTheDocument();
-    });
-
-    it('shows only the support_call offer for "Technische problemen"', () => {
-      renderWizard();
-      goToStep(3, 'Technische problemen');
-      expect(screen.getByText(/Gratis support-gesprek/)).toBeInTheDocument();
-      expect(screen.queryByText(/Jaarabonnement met 50% korting/)).not.toBeInTheDocument();
-      expect(screen.queryByText(/Abonnement tijdelijk pauzeren/)).not.toBeInTheDocument();
-    });
-
-    it('calls pause_my_subscription RPC when accepting the pause offer', async () => {
-      rpcMock.mockResolvedValueOnce({
-        data: { ok: true, resume_at: '2026-09-17T00:00:00Z' },
-        error: null,
-      });
-      rpcMock.mockResolvedValueOnce({ data: null, error: null }); // apply_retention_offer
-
-      const onCancelled = vi.fn();
-      const onOpenChange = vi.fn();
-      renderWizard({ onCancelled, onOpenChange });
-
-      goToStep(3, 'Te weinig ritten');
-      await act(async () => {
-        click(btn(/Ja, pauzeer mijn abonnement/));
-      });
-
-      expect(rpcMock).toHaveBeenCalledWith('pause_my_subscription', {
-        _company_id: 'company-1',
-        _months: 1,
-        _reason: 'too_few_rides',
-      });
-      expect(onCancelled).toHaveBeenCalled();
-      expect(onOpenChange).toHaveBeenCalledWith(false);
+      const link = screen.getByText('Stuur ons een WhatsApp-bericht').closest('a');
+      expect(link?.getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
+      expect(screen.queryByText(/50% korting/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/pauzeren/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/support-gesprek/)).not.toBeInTheDocument();
     });
   });
 
@@ -259,6 +235,7 @@ describe('CancelSubscriptionWizard', () => {
         click(btn(/^Ja, definitief annuleren$/));
 
         expect(rpcMock).not.toHaveBeenCalled();
+        expect(invokeMock).not.toHaveBeenCalled();
         expect(insertMock).not.toHaveBeenCalled();
         expect(onCancelled).toHaveBeenCalled();
       } finally {
@@ -279,148 +256,119 @@ describe('CancelSubscriptionWizard', () => {
     });
   });
 
-  describe('RPC failure handling', () => {
-    it('shows the returned reason and keeps the dialog open when pause RPC returns ok:false', async () => {
-      rpcMock.mockResolvedValueOnce({
-        data: { ok: false, reason: 'unpaid_invoice' },
-        error: null,
-      });
-
-      const onCancelled = vi.fn();
-      const onOpenChange = vi.fn();
-      renderWizard({ onCancelled, onOpenChange });
-
-      goToStep(3, 'Te weinig ritten');
-      await act(async () => {
-        click(btn(/Ja, pauzeer mijn abonnement/));
-      });
-
-      expect(toastError).toHaveBeenCalledWith(
-        expect.stringContaining('unpaid_invoice'),
-      );
-      expect(onCancelled).not.toHaveBeenCalled();
-      expect(onOpenChange).not.toHaveBeenCalled();
-      // Dialog still in DOM, offer still visible → user can retry
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(btn(/Ja, pauzeer mijn abonnement/)).toBeEnabled();
-      // apply_retention_offer must NOT be logged on failure
-      expect(rpcMock).toHaveBeenCalledTimes(1);
-    });
-
-    it('toasts the thrown error when pause RPC throws and lets the user retry', async () => {
-      rpcMock.mockRejectedValueOnce(new Error('network down'));
-
-      renderWizard();
-      goToStep(3, 'Bedrijf gestopt');
-      await act(async () => {
-        click(btn(/Ja, pauzeer mijn abonnement/));
-      });
-
-      expect(toastError).toHaveBeenCalledWith('network down');
-      // Button is re-enabled (submitting cleared in finally)
-      expect(btn(/Ja, pauzeer mijn abonnement/)).toBeEnabled();
-    });
-
-    it('shows an error and keeps the dialog open when final cancel RPC errors', async () => {
+  describe('cancelling through the server (Stripe)', () => {
+    it('calls cancel-subscription, never the local-only RPC, and confirms the end date', async () => {
       vi.useFakeTimers();
       try {
-        rpcMock.mockResolvedValueOnce({
-          data: null,
-          error: { message: 'cancel_blocked_unpaid_invoice' },
-        });
-
         const onCancelled = vi.fn();
         const onOpenChange = vi.fn();
         renderWizard({ onCancelled, onOpenChange });
+        goToStep(4, 'Te duur');
+        await confirmFinal();
 
-        goToStep(4, 'Andere reden');
-        act(() => {
-          vi.advanceTimersByTime(3000);
+        expect(invokeMock).toHaveBeenCalledWith('cancel-subscription', {
+          body: { company_id: 'company-1', reason: 'too_expensive' },
         });
-
-        await act(async () => {
-          click(btn(/^Ja, definitief annuleren$/));
-        });
-
-        expect(toastError).toHaveBeenCalledWith('cancel_blocked_unpaid_invoice');
-        expect(onCancelled).not.toHaveBeenCalled();
-        expect(onOpenChange).not.toHaveBeenCalled();
-        // Confirm button must be re-enabled so the user can retry
-        expect(btn(/^Ja, definitief annuleren$/)).toBeEnabled();
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(rpcMock).not.toHaveBeenCalled();
+        expect(toastSuccess).toHaveBeenCalledWith(expect.stringContaining('31 december 2026'));
+        expect(toastError).not.toHaveBeenCalled();
+        expect(onCancelled).toHaveBeenCalledWith('2026-12-31T10:00:00Z');
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+        expect(insertMock).toHaveBeenCalledTimes(1);
       } finally {
         vi.useRealTimers();
       }
     });
 
-    it('disables the confirm button while the cancel RPC is in-flight (loader visible)', async () => {
+    it('never claims success when the server refuses (ok:false)', async () => {
       vi.useFakeTimers();
       try {
-        let resolveRpc: (v: { data: null; error: null }) => void = () => {};
-        const pending = new Promise<{ data: null; error: null }>((resolve) => {
-          resolveRpc = resolve;
-        });
-        rpcMock.mockReturnValueOnce(pending);
+        invokeMock.mockResolvedValueOnce({ data: { ok: false, reason: 'not_cancellable' }, error: null });
+        const onCancelled = vi.fn();
+        const onOpenChange = vi.fn();
+        renderWizard({ onCancelled, onOpenChange });
+        goToStep(4, 'Andere reden');
+        await confirmFinal();
 
+        expect(toastSuccess).not.toHaveBeenCalled();
+        expect(toastError).toHaveBeenCalledWith(expect.stringContaining('niet gelukt'));
+        expect(onCancelled).not.toHaveBeenCalled();
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(insertMock).not.toHaveBeenCalled();
+        expect(btn(/^Ja, definitief annuleren$/)).toBeEnabled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('explains an unpaid invoice when the function answers with an HTTP error body', async () => {
+      vi.useFakeTimers();
+      try {
+        invokeMock.mockResolvedValueOnce({
+          data: null,
+          error: { context: { body: JSON.stringify({ ok: false, reason: 'unpaid_invoice' }) } },
+        });
+        renderWizard();
+        goToStep(4, 'Andere reden');
+        await confirmFinal();
+        expect(toastError).toHaveBeenCalledWith(expect.stringContaining('openstaande factuur'));
+        expect(toastSuccess).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('shows an error when the request throws, and lets the user retry', async () => {
+      vi.useFakeTimers();
+      try {
+        invokeMock.mockRejectedValueOnce(new Error('network down'));
+        renderWizard();
+        goToStep(4, 'Andere reden');
+        await confirmFinal();
+        expect(toastError).toHaveBeenCalledWith(expect.stringContaining('niet gelukt'));
+        expect(btn(/^Ja, definitief annuleren$/)).toBeEnabled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('disables the confirm button while the request is in flight', async () => {
+      vi.useFakeTimers();
+      try {
+        let resolve: (v: unknown) => void = () => {};
+        invokeMock.mockReturnValueOnce(new Promise((r) => { resolve = r; }));
         renderWizard();
         goToStep(4, 'Andere reden');
         act(() => {
           vi.advanceTimersByTime(3000);
         });
-
-        const confirm = btn(/^Ja, definitief annuleren$/);
-        expect(confirm).toBeEnabled();
-
-        // Fire click, but DON'T await — RPC is still pending
-        fireEvent.click(confirm);
-
+        fireEvent.click(btn(/^Ja, definitief annuleren$/));
         const inFlight = btn(/^Ja, definitief annuleren$/);
         expect(inFlight).toBeDisabled();
-        // Loader spinner should be rendered next to label
         expect(inFlight.querySelector('svg.animate-spin')).not.toBeNull();
-
-        // Resolve the RPC and let promises settle
         await act(async () => {
-          resolveRpc({ data: null, error: null });
+          resolve({ data: { ok: true, ends_at: null }, error: null });
           await Promise.resolve();
         });
-
         expect(toastSuccess).toHaveBeenCalled();
       } finally {
         vi.useRealTimers();
       }
     });
 
-    it('retries successfully after a first failing pause attempt', async () => {
-      rpcMock
-        .mockResolvedValueOnce({ data: { ok: false, reason: 'temporary_error' }, error: null })
-        .mockResolvedValueOnce({
-          data: { ok: true, resume_at: '2026-09-17T00:00:00Z' },
-          error: null,
-        })
-        .mockResolvedValueOnce({ data: null, error: null }); // apply_retention_offer
-
-      const onCancelled = vi.fn();
-      const onOpenChange = vi.fn();
-      renderWizard({ onCancelled, onOpenChange });
-
-      goToStep(3, 'Te weinig ritten');
-
-      await act(async () => {
-        click(btn(/Ja, pauzeer mijn abonnement/));
-      });
-      expect(toastError).toHaveBeenCalledTimes(1);
-      expect(onCancelled).not.toHaveBeenCalled();
-
-      // Retry
-      await act(async () => {
-        click(btn(/Ja, pauzeer mijn abonnement/));
-      });
-
-      expect(toastSuccess).toHaveBeenCalled();
-      expect(onCancelled).toHaveBeenCalledTimes(1);
-      expect(onOpenChange).toHaveBeenCalledWith(false);
-      expect(rpcMock).toHaveBeenCalledTimes(3);
+    it('trial mode: titled "Proef stoppen" and promises no charge', async () => {
+      vi.useFakeTimers();
+      try {
+        invokeMock.mockResolvedValueOnce({ data: { ok: true, ends_at: '2026-12-09T13:40:00Z' }, error: null });
+        renderWizard({ mode: 'trial' });
+        expect(screen.getByRole('heading', { name: 'Proef stoppen' })).toBeInTheDocument();
+        goToStep(4, 'Andere reden');
+        expect(screen.getByText(/Er wordt niets afgeschreven/)).toBeInTheDocument();
+        await confirmFinal();
+        expect(toastSuccess).toHaveBeenCalledWith('Uw proef stopt op 9 december 2026. Er wordt niets afgeschreven.');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 

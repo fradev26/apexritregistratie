@@ -12,6 +12,7 @@
 - Driver billing refresh failures retain the last server decision, never become a block by themselves; confirmed deadlines expire locally while offline, and queued starts still pass the server gate on replay.
 - `refresh_billing_grace` initializes/resets grace using the authoritative gate in subscription sync, daily reconciliation and exemption changes; admin RPCs allow only deadline extensions, and the transactional sender rejects the retired billing-reminder template.
 
+- Customer cancellation runs only through the `cancel-subscription` edge function: Stripe subscriptions get `cancel_at_period_end` (trial: stops at trial end, no charge) and sync via `syncSubscription`; manual billing falls back to `cancel_my_subscription`. The UI shows success only on `{ ok: true }` and never cancels locally while Stripe keeps charging; no retention offer may promise discounts, pauses or calls that are not real.
 - Daily Stripe reconciliation uses GET/list only, preserves manual source selection, shares webhook mapping, and records every run; duplicate subscriptions are reported, never cancelled.
 
 - Driver arrival requests are protected database fields; get_my_pending_arrivals owns eligible driver selection and deadlines, driver_submit_arrival enforces expiry before any write, and onAppReturn plus deadline timers drive non-blocking prompts.
