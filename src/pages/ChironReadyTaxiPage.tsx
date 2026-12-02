@@ -1,7 +1,8 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -36,9 +37,9 @@ const ChironReadyTaxiPage = () => {
   const formRef = useRef<HTMLDivElement>(null);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
 
-  const scrollToForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const navigate = useNavigate();
+  // Landing pages have no form of their own: go straight to the registration form.
+  const scrollToForm = () => navigate(REGISTRATION_PATH);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -369,7 +370,7 @@ const ChironReadyTaxiPage = () => {
           
           <div ref={formRef} className="text-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to="/">
+              <Link to={REGISTRATION_PATH}>
                 Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>

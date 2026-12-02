@@ -1,7 +1,8 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -36,9 +37,9 @@ import {
 const VoertuigbeheerPage = () => {
   const formRef = useRef<HTMLDivElement>(null);
 
-  const scrollToForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const navigate = useNavigate();
+  // Landing pages have no form of their own: go straight to the registration form.
+  const scrollToForm = () => navigate(REGISTRATION_PATH);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -382,7 +383,7 @@ const VoertuigbeheerPage = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
-              <Link to="/#register" className="gap-2">
+              <Link to={REGISTRATION_PATH} className="gap-2">
                 Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>

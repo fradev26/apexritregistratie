@@ -13,6 +13,40 @@ const APP_URL = "https://apextracker.be";
 const NEUTRAL_REGISTRATION_ERROR =
   "Registratie kon niet worden voltooid. Als dit e-mailadres al een account heeft, probeer dan in te loggen of neem contact op met support.";
 
+const WEAK_PASSWORD_ERROR =
+  "Kies een ander wachtwoord: dit wachtwoord komt voor in een gekend datalek of is te makkelijk te raden.";
+
+/**
+ * Tells APEX (admin mailbox) that a public registration failed, so a hot lead can be
+ * called back. Internal service-role call; never includes the password. The mail
+ * function de-duplicates per e-mail address per hour.
+ */
+async function notifyFailedRegistration(
+  reason: string,
+  d: { companyName?: unknown; email?: unknown; phone?: unknown; kbo?: unknown },
+): Promise<void> {
+  try {
+    const str = (v: unknown) => (typeof v === "string" ? v.slice(0, 200) : "");
+    await fetch(`${Deno.env.get("SUPABASE_URL") ?? ""}/functions/v1/send-registration-notification`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""}`,
+      },
+      body: JSON.stringify({
+        failed: true,
+        reason,
+        companyName: str(d.companyName),
+        contactEmail: str(d.email),
+        contactPhone: str(d.phone) || null,
+        kboNumber: str(d.kbo),
+      }),
+    });
+  } catch {
+    console.warn("Failed-registration notice not sent (non-critical)");
+  }
+}
+
 // Password validation regex
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
@@ -121,6 +155,9 @@ serve(async (req: Request): Promise<Response> => {
       const validationResult = fullRegistrationSchema.safeParse(body);
       if (!validationResult.success) {
         const errors = validationResult.error.errors.map(e => e.message).join(", ");
+        await notifyFailedRegistration("validation", {
+          companyName: body?.companyName, email: body?.contactEmail, phone: body?.contactPhone, kbo: body?.kboNumber,
+        });
         return new Response(
           JSON.stringify({ error: `Validatiefout: ${errors}` }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -139,8 +176,11 @@ serve(async (req: Request): Promise<Response> => {
       const existingUser = Array.isArray(existing) ? existing[0] : existing;
       if (existingUser?.id) {
         console.log("Registration blocked: email already registered (no details returned)");
+        await notifyFailedRegistration("email_exists", {
+          companyName: data.companyName, email, phone: data.contactPhone, kbo: data.kboNumber,
+        });
         return new Response(
-          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR, code: "registration_blocked" }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
@@ -162,6 +202,9 @@ serve(async (req: Request): Promise<Response> => {
       );
 
       if (companyError?.message?.includes("kbo_already_registered")) {
+        await notifyFailedRegistration("kbo_already_registered", {
+          companyName: data.companyName, email, phone: data.contactPhone, kbo: cleanKbo,
+        });
         return new Response(
           JSON.stringify({
             error: "Dit KBO-nummer is al geregistreerd. Neem contact op met ons supportteam als dit uw bedrijf is.",
@@ -272,7 +315,7 @@ serve(async (req: Request): Promise<Response> => {
       // werden hierboven al neutraal geweigerd; geen link of wachtwoord in het antwoord.
       if (!password) {
         return new Response(
-          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR, code: "registration_blocked" }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
@@ -283,13 +326,23 @@ serve(async (req: Request): Promise<Response> => {
         user_metadata: { full_name: contactName, company_name: companyName },
       });
       if (createError || !created?.user) {
-        console.error("Auth user creation failed");
+        // Only the error code is logged and mailed — never the password.
+        const authCode = (createError as { code?: string } | null)?.code ?? "unknown";
+        const isWeak = authCode === "weak_password" || /weak|pwned|breach/i.test(createError?.message ?? "");
+        console.error(`Auth user creation failed: ${authCode}`);
         // Bedrijf terugdraaien zodat het KBO-nummer niet vergrendeld blijft
         await supabaseAdmin.from("company_registrations").delete().eq("contact_email", email).eq("kbo_number", companyKbo);
         await supabaseAdmin.from("company_signup_attribution").delete().eq("company_id", companyId);
         await supabaseAdmin.from("companies").delete().eq("id", companyId);
+        await notifyFailedRegistration(`auth_create_failed:${authCode}`, {
+          companyName, email, phone: body?.contactPhone, kbo: companyKbo,
+        });
         return new Response(
-          JSON.stringify({ error: NEUTRAL_REGISTRATION_ERROR }),
+          JSON.stringify(
+            isWeak
+              ? { error: WEAK_PASSWORD_ERROR, code: "weak_password" }
+              : { error: NEUTRAL_REGISTRATION_ERROR, code: "registration_blocked" },
+          ),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }

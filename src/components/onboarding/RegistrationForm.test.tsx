@@ -15,7 +15,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
-const fill = (password: string, kbo = '0123456789') => {
+const fill = (password: string, kbo = '0987654493') => {
   const inputs = document.querySelectorAll('input');
   const set = (name: string, v: string) => {
     const input = document.querySelector(`input[name="${name}"]`);
@@ -100,5 +100,34 @@ describe('landing page registration', () => {
     expect(document.querySelector('input[name="btw_number"]')).toBeNull();
     expect(screen.getByTestId('btw-derived-note')).toBeTruthy();
     expect(screen.getByTestId('next-step-note')).toBeTruthy();
+  });
+  it('catches a KBO typo (check digits) before calling the server', async () => {
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    fill('Sterk1234ab', '0987654494');
+    await waitFor(() => expect(screen.getByText('registration.validation.kboChecksum')).toBeTruthy());
+    expect(m.invoke).not.toHaveBeenCalled();
+  });
+
+  it('after a blocked registration shows a way forward: log in, reset password or WhatsApp', async () => {
+    const err = new FunctionsHttpError(new Response(JSON.stringify({ error: 'neutral', code: 'registration_blocked' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+    m.invoke.mockResolvedValue({ data: null, error: err });
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    fill('Sterk1234ab');
+    const panel = await screen.findByTestId('registration-error');
+    expect(panel.textContent).toContain('errors.registration.blocked');
+    expect(screen.getByRole('link', { name: 'registration.errorHelp.login' }).getAttribute('href')).toBe('/manager');
+    expect(screen.getByRole('link', { name: 'registration.errorHelp.forgot' }).getAttribute('href')).toBe('/forgot-password?return=/manager');
+    expect(screen.getByRole('link', { name: 'registration.errorHelp.whatsapp' }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
+    expect(m.signIn).not.toHaveBeenCalled();
+  });
+
+  it('asks for another password when the server rejects it as breached, without login hints', async () => {
+    const err = new FunctionsHttpError(new Response(JSON.stringify({ error: 'x', code: 'weak_password' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+    m.invoke.mockResolvedValue({ data: null, error: err });
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    fill('Sterk1234ab');
+    const panel = await screen.findByTestId('registration-error');
+    expect(panel.textContent).toContain('errors.registration.weakPassword');
+    expect(screen.queryByRole('link', { name: 'registration.errorHelp.login' })).toBeNull();
   });
 });

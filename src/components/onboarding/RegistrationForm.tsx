@@ -1,4 +1,4 @@
-import { btwFromKbo, formatPrice, normalizeKbo, type SignupPlan } from '@/lib/signupPlan';
+import { btwFromKbo, formatPrice, isValidKbo, normalizeKbo, type SignupPlan } from '@/lib/signupPlan';
 import { PRICING_TIERS, TIER_LIST, getYearlyMonthlyEquivalent } from '@/config/pricing';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trackRegistrationCompleted } from '@/lib/analytics/conversions';
@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { readEdgeFunctionError, registrationErrorText } from "@/lib/edgeFunctionError";
 import { CheckCircle2, Loader2, Building2, Mail } from "lucide-react";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 
 type RegistrationFormValues = {
   company_name: string;
@@ -42,6 +43,8 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
   const { t, i18n } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  // Shown under the form after a failed registration, with a way forward (log in / reset password).
+  const [submitError, setSubmitError] = useState<{ text: string; code?: string } | null>(null);
   const navigate = useNavigate();
 
   const required = (field: string) => t('registration.validation.required', { field });
@@ -53,6 +56,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
     kbo_number: z.string().transform(normalizeKbo).superRefine((value, ctx) => {
       if (!value) ctx.addIssue({ code: 'custom', message: required(t('registration.labels.kboNumber')) });
       else if (!/^\d{10}$/.test(value)) ctx.addIssue({ code: 'custom', message: t('registration.validation.kboFormat') });
+      else if (!isValidKbo(value)) ctx.addIssue({ code: 'custom', message: t('registration.validation.kboChecksum') });
     }),
     contact_name: z.string().trim().min(1, required(t('registration.labels.contactName'))).min(2, t('registration.validation.contactNameMin')),
     contact_email: z.string().trim().superRefine((value, ctx) => {
@@ -87,6 +91,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
 
   const onSubmit = async (data: RegistrationFormValues) => {
     setIsSubmitting(true);
+    setSubmitError(null);
 
     // Timeout na 30 seconden
     const timeoutId = setTimeout(() => {
@@ -117,7 +122,9 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
 
       if (createError) {
         const info = await readEdgeFunctionError(createError);
-        toast.error(registrationErrorText(info, t));
+        const text = registrationErrorText(info, t);
+        toast.error(text);
+        setSubmitError({ text, code: info.code });
         clearTimeout(timeoutId);
         setIsSubmitting(false);
         return;
@@ -125,6 +132,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
 
       if (result?.success !== true) {
         toast.error(result?.error || t('errors.generic'));
+        setSubmitError({ text: result?.error || t('errors.generic') });
         clearTimeout(timeoutId);
         setIsSubmitting(false);
         return;
@@ -367,6 +375,28 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
                     t('registration.submit')
                   )}
                 </Button>
+
+                {submitError && (
+                  <div role="alert" data-testid="registration-error" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 space-y-3 text-sm">
+                    <p className="text-destructive font-medium">{submitError.text}</p>
+                    {submitError.code !== 'weak_password' && (
+                      <>
+                        <p className="text-muted-foreground">{t('registration.errorHelp.intro')}</p>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <Button asChild variant="outline" size="sm" className="flex-1">
+                            <Link to="/manager">{t('registration.errorHelp.login')}</Link>
+                          </Button>
+                          <Button asChild variant="outline" size="sm" className="flex-1">
+                            <Link to="/forgot-password?return=/manager">{t('registration.errorHelp.forgot')}</Link>
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                    <WhatsAppLink topic="question" className="inline-flex text-primary underline">
+                      {t('registration.errorHelp.whatsapp')}
+                    </WhatsAppLink>
+                  </div>
+                )}
 
                 <p className="text-center text-sm text-muted-foreground" data-testid="next-step-note">{t('registration.nextStepNote')}</p>
 

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { requireServiceRole, escapeHtml } from "../_shared/auth.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const adminEmail = Deno.env.get("ADMIN_NOTIFICATION_EMAIL");
@@ -11,6 +12,8 @@ const corsHeaders = {
 };
 
 interface RegistrationNotificationRequest {
+  failed?: boolean;
+  reason?: string;
   companyName: string;
   kboNumber: string;
   btwNumber?: string;
@@ -37,6 +40,40 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const data: RegistrationNotificationRequest = await req.json();
+
+    // Failed public registration: internal (service-role) calls only, at most one mail
+    // per e-mail address per hour (Resend idempotency key), all fields HTML-escaped.
+    if (data.failed === true) {
+      const denied = requireServiceRole(req, corsHeaders);
+      if (denied) return denied;
+      const hour = new Date().toISOString().slice(0, 13);
+      const who = (data.contactEmail || "onbekend").toLowerCase();
+      const row = (label: string, value?: string | null) =>
+        value ? `<tr><td style="padding:6px 12px 6px 0;color:#71717a">${label}</td><td style="padding:6px 0">${escapeHtml(value)}</td></tr>` : "";
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY") ?? ""}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": `registration-failed/${who}/${hour}`.slice(0, 256),
+        },
+        body: JSON.stringify({
+          from: "APEX Tracker <noreply@apextracker.be>",
+          to: [adminEmail],
+          subject: `⚠️ Mislukte registratie: ${(data.companyName || who).slice(0, 80)}`,
+          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px">
+<h2 style="color:#b91c1c">Een registratie op apextracker.be is mislukt</h2>
+<p>De klant kreeg een foutmelding en zit mogelijk vast. Neem binnen het uur contact op.</p>
+<table>${row("Bedrijfsnaam", data.companyName)}${row("KBO-nummer", data.kboNumber)}${row("E-mailadres", data.contactEmail)}${row("Telefoon", data.contactPhone)}${row("Reden", data.reason)}${row("Uur (UTC)", hour + ":00")}</table>
+<p style="color:#71717a;font-size:12px">Maximaal één melding per e-mailadres per uur. Het wachtwoord wordt nooit meegestuurd.</p></div>`,
+        }),
+      });
+      // 409 = same key within 24 h (already notified this hour): not an error for the caller.
+      return new Response(JSON.stringify({ success: res.ok || res.status === 409 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
 
     const emailResponse = await resend.emails.send({
       from: "APEX Tracker <noreply@apextracker.be>",

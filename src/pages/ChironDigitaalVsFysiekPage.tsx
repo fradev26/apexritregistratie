@@ -1,8 +1,9 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useRef, useState } from "react";
 import { getTierByVehicleCount } from "@/config/pricing";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,9 +28,9 @@ const ChironDigitaalVsFysiekPage = () => {
   const formRef = useRef<HTMLDivElement>(null);
   const [vehicleCount, setVehicleCount] = useState(3);
 
-  const scrollToForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const navigate = useNavigate();
+  // Landing pages have no form of their own: go straight to the registration form.
+  const scrollToForm = () => navigate(REGISTRATION_PATH);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -516,7 +517,7 @@ const ChironDigitaalVsFysiekPage = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to="/">
+              <Link to={REGISTRATION_PATH}>
                 {t("chironDigitalVsPhysical.cta.startFree")}
                 <ArrowRight className="w-4 h-4" />
               </Link>

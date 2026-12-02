@@ -1,3 +1,4 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Link } from "react-router-dom";
@@ -449,7 +450,7 @@ const ChironControlePage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to="/">
+              <Link to={REGISTRATION_PATH}>
                 Start 7 dagen gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>

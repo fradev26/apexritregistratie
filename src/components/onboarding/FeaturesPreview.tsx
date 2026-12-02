@@ -241,7 +241,7 @@ const FeaturesPreview = () => {
               {t('featuresPreview.cta.description')}
             </p>
             <Button asChild size="lg" className="bg-primary hover:bg-primary/90">
-              <a href="#register">{t('featuresPreview.cta.button')}</a>
+              <a href="/#registration">{t('featuresPreview.cta.button')}</a>
             </Button>
           </CardContent>
         </Card>

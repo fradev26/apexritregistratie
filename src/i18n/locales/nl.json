@@ -711,7 +711,8 @@
       "phoneMin": "Telefoonnummer moet minimaal 9 cijfers bevatten",
       "acceptTermsRequired": "U moet akkoord gaan met de voorwaarden",
       "passwordWeak": "Wachtwoord voldoet niet aan de vereisten",
-      "required": "{{field}} is verplicht"
+      "required": "{{field}} is verplicht",
+      "kboChecksum": "Dit KBO-nummer klopt niet (controlecijfer). Kijk het na op uw ondernemingsattest."
     },
     "submit": "Mijn account aanmaken",
     "submitting": "Account aanmaken...",
@@ -727,7 +728,13 @@
     "trialSummary": "7 dagen gratis, eerste afschrijving op dag 8",
     "annualPrice": "Jaarlijks €{{amount}} per voertuig excl. btw, na de proefperiode.",
     "btwDerived": "Uw btw-nummer (BE + ondernemingsnummer) vullen wij automatisch in.",
-    "nextStepNote": "Na het aanmaken kiest u uw betaalmethode (SEPA of kaart). Vandaag betaalt u niets."
+    "nextStepNote": "Na het aanmaken kiest u uw betaalmethode (SEPA of kaart). Vandaag betaalt u niets.",
+    "errorHelp": {
+      "intro": "Heeft u al een account? Log dan in of vraag een nieuw wachtwoord aan.",
+      "login": "Inloggen",
+      "forgot": "Wachtwoord vergeten",
+      "whatsapp": "Lukt het niet? Stuur ons een WhatsApp-bericht."
+    }
   },
   "contact": {
     "title": "Neem contact met ons op",
@@ -2250,7 +2257,9 @@
   },
   "errors": {
     "registration": {
-      "planUnavailable": "Het gekozen pakket is tijdelijk niet beschikbaar. Kies een ander pakket of probeer het later opnieuw."
+      "planUnavailable": "Het gekozen pakket is tijdelijk niet beschikbaar. Kies een ander pakket of probeer het later opnieuw.",
+      "weakPassword": "Kies een ander wachtwoord: dit wachtwoord komt voor in een gekend datalek of is te makkelijk te raden.",
+      "blocked": "Registratie kon niet worden voltooid. Als dit e-mailadres al een account heeft, log dan in of vraag een nieuw wachtwoord aan."
     },
     "generic": "Er is iets misgegaan",
     "networkError": "Netwerkfout. Controleer uw verbinding.",

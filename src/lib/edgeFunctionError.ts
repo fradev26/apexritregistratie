@@ -33,6 +33,8 @@ export async function readEdgeFunctionError(error: unknown): Promise<EdgeFunctio
 /** Customer-facing registration error text, falling back to the translated generic message. */
 export function registrationErrorText(info: EdgeFunctionErrorInfo, t: (k: string) => string): string {
   if (info.code === "plan_unavailable") return t("errors.registration.planUnavailable");
+  if (info.code === "weak_password") return t("errors.registration.weakPassword");
+  if (info.code === "registration_blocked") return t("errors.registration.blocked");
   if (info.message) return info.message;
   return t("errors.generic");
 }

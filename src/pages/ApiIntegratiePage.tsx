@@ -1,5 +1,6 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,9 +30,9 @@ import { BreadcrumbSchema, FAQPageSchema, SoftwareApplicationSchema } from "@/co
 const ApiIntegratiePage = () => {
   const formRef = useRef<HTMLDivElement>(null);
 
-  const scrollToForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const navigate = useNavigate();
+  // Landing pages have no form of their own: go straight to the registration form.
+  const scrollToForm = () => navigate(REGISTRATION_PATH);
 
   const scrollToSection = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
@@ -247,7 +248,7 @@ const ApiIntegratiePage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to="/">Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
+              <Link to={REGISTRATION_PATH}>Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/chiron-api-uitleg">API documentatie lezen</Link>
