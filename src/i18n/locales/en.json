@@ -74,7 +74,8 @@
     "of": "of",
     "all": "All",
     "validationError": "Please check the entered data",
-    "somethingWentWrong": "Something went wrong"
+    "somethingWentWrong": "Something went wrong",
+    "retry": "Try again"
   },
   "freeTrial": {
     "badge": "7-day free trial",
@@ -589,7 +590,9 @@
         ]
       }
     },
-    "yearlyCancellationNote": "With yearly billing you pay upfront for 12 months. You can cancel at any time; cancellation takes effect at the end of the paid year, without refund."
+    "yearlyCancellationNote": "With yearly billing you pay upfront for 12 months. You can cancel at any time; cancellation takes effect at the end of the paid year, without refund.",
+    "vehicleLabel_one": "vehicle",
+    "vehicleLabel_other": "vehicles"
   },
   "steps": {
     "title": "How it works",
@@ -1902,7 +1905,8 @@
       "howManyVehicles": "How many vehicles do you have?",
       "vehicleCount_one": "{{count}} vehicle",
       "vehicleCount_other": "{{count}} vehicles",
-      "vehiclesSingular": "{{count}} vehicle",
+      "vehiclesSingular_one": "{{count}} vehicle",
+      "vehiclesSingular_other": "{{count}} vehicles",
       "vehiclesRange": "{{min}}-{{max}} vehicles",
       "vehiclesPlus": "{{min}}+ vehicles",
       "active": "Active",
@@ -1995,7 +1999,17 @@
       "todayZero": "You pay €0 today. The first charge follows on {{date}}. You can cancel at any time under Subscription.",
       "activeStripeDescription": "Your subscription is active. You pay automatically with your registered payment method and receive every invoice by e-mail.",
       "cancelScheduledTitle": "Cancelled",
-      "cancelScheduledText": "Your subscription runs until {{date}}. Nothing is charged after that."
+      "cancelScheduledText": "Your subscription runs until {{date}}. Nothing is charged after that.",
+      "termsRequiredHint": "Please accept the terms first.",
+      "paymentMethodRegistered": "Payment method registered. Your free trial runs until {{date}}; you pay nothing today.",
+      "paymentMethodRegisteredNoDate": "Payment method registered. Your free trial is running; you pay nothing today.",
+      "trialSubscriptionTitle": "Trial subscription",
+      "trialSubscriptionText": "Your free trial runs until {{date}}. The first charge follows on that day via your registered payment method.",
+      "trialSubscriptionTextNoDate": "Your free trial is running. After the trial, the first charge follows via your registered payment method.",
+      "trialStoppedTitle": "Trial stopped",
+      "trialStoppedText": "Your trial ends on {{date}}. Nothing will be charged.",
+      "cancellingDescription": "You have cancelled. No further charges will follow.",
+      "paymentVerifying": "One moment — your subscription is being activated…"
     },
     "customers": {
       "title": "Customers",

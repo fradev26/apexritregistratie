@@ -74,7 +74,8 @@
     "of": "van",
     "all": "Alle",
     "validationError": "Controleer de ingevulde gegevens",
-    "somethingWentWrong": "Er ging iets mis"
+    "somethingWentWrong": "Er ging iets mis",
+    "retry": "Opnieuw proberen"
   },
   "freeTrial": {
     "badge": "7 dagen gratis proberen",
@@ -589,7 +590,9 @@
         ]
       }
     },
-    "yearlyCancellationNote": "Jaarlijks betaalt u vooraf voor 12 maanden. Opzeggen kan op elk moment; de opzegging gaat in op het einde van het betaalde jaar, zonder terugbetaling."
+    "yearlyCancellationNote": "Jaarlijks betaalt u vooraf voor 12 maanden. Opzeggen kan op elk moment; de opzegging gaat in op het einde van het betaalde jaar, zonder terugbetaling.",
+    "vehicleLabel_one": "voertuig",
+    "vehicleLabel_other": "voertuigen"
   },
   "steps": {
     "title": "Zo werkt het",
@@ -1902,7 +1905,8 @@
       "howManyVehicles": "Hoeveel voertuigen heeft u?",
       "vehicleCount_one": "{{count}} voertuig",
       "vehicleCount_other": "{{count}} voertuigen",
-      "vehiclesSingular": "{{count}} voertuig",
+      "vehiclesSingular_one": "{{count}} voertuig",
+      "vehiclesSingular_other": "{{count}} voertuigen",
       "vehiclesRange": "{{min}}-{{max}} voertuigen",
       "vehiclesPlus": "{{min}}+ voertuigen",
       "active": "Actief",
@@ -1995,7 +1999,17 @@
       "todayZero": "Vandaag betaalt u €0. De eerste afschrijving volgt op {{date}}. Opzeggen kan altijd via Abonnement.",
       "activeStripeDescription": "Uw abonnement is actief. U betaalt automatisch via uw geregistreerde betaalmethode en ontvangt elke factuur per e-mail.",
       "cancelScheduledTitle": "Opgezegd",
-      "cancelScheduledText": "Uw abonnement loopt tot {{date}}. Daarna wordt niets meer afgeschreven."
+      "cancelScheduledText": "Uw abonnement loopt tot {{date}}. Daarna wordt niets meer afgeschreven.",
+      "termsRequiredHint": "Vink eerst de voorwaarden aan.",
+      "paymentMethodRegistered": "Betaalmethode geregistreerd. Uw gratis proef loopt tot {{date}}; vandaag betaalt u niets.",
+      "paymentMethodRegisteredNoDate": "Betaalmethode geregistreerd. Uw gratis proef loopt; vandaag betaalt u niets.",
+      "trialSubscriptionTitle": "Proefabonnement",
+      "trialSubscriptionText": "Uw gratis proef loopt tot {{date}}. Op die dag volgt de eerste afschrijving via uw geregistreerde betaalmethode.",
+      "trialSubscriptionTextNoDate": "Uw gratis proef loopt. Na de proef volgt de eerste afschrijving via uw geregistreerde betaalmethode.",
+      "trialStoppedTitle": "Proef gestopt",
+      "trialStoppedText": "Uw proef eindigt op {{date}}. Er wordt niets afgeschreven.",
+      "cancellingDescription": "U heeft opgezegd. Er volgt geen nieuwe afschrijving meer.",
+      "paymentVerifying": "Even geduld — uw abonnement wordt geactiveerd…"
     },
     "cancelWizard": {
       "title": "Abonnement annuleren",

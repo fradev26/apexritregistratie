@@ -1,5 +1,6 @@
 import { firstChargeDate, formatPrice } from '@/lib/signupPlan';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { subscriptionCardState, formatBelgianDate } from '@/lib/subscriptionDisplay';
 import { useTranslation } from 'react-i18next';
 import {
   CreditCard,
@@ -15,6 +16,7 @@ import {
   PauseCircle,
   Play,
   AlertTriangle,
+  Clock,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -105,6 +107,10 @@ export function SubscriptionTab({
   // Stripe cancellation scheduled at period end (set by cancel-subscription via the Stripe sync).
   const [scheduledEnd, setScheduledEnd] = useState<string | null>(null);
   const [isStripeBilled, setIsStripeBilled] = useState(false);
+  const [subStatus, setSubStatus] = useState<string | null>(null);
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
+  const [termsError, setTermsError] = useState(false);
+  const termsRef = useRef<HTMLButtonElement>(null);
   const loadCancellationState = useCallback(async () => {
     if (!companyId || companyId === 'DEV_MODE') return;
     const { data } = await supabase
@@ -113,6 +119,8 @@ export function SubscriptionTab({
       .eq('id', companyId)
       .maybeSingle();
     setIsStripeBilled(Boolean(data?.stripe_subscription_id));
+    setSubStatus((data?.subscription_status as string | null | undefined) ?? null);
+    setTrialEndsAt((data?.trial_ends_at as string | null | undefined) ?? null);
     if (data?.cancel_at_period_end) {
       setScheduledEnd(
         (data.subscription_status === 'trialing' ? (data.trial_ends_at as string | null) : (data.current_period_end as string | null)) ?? null,
@@ -124,10 +132,13 @@ export function SubscriptionTab({
   useEffect(() => {
     void loadCancellationState();
   }, [loadCancellationState]);
-  const formatEndDate = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language?.startsWith('fr') ? 'fr-BE' : i18n.language?.startsWith('en') ? 'en-GB' : 'nl-BE', {
-      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels',
-    }).format(new Date(iso));
+  const formatEndDate = (iso: string) => formatBelgianDate(iso, i18n.language);
+  const cardState = subscriptionCardState({
+    status: subStatus,
+    cancelAtPeriodEnd: Boolean(scheduledEnd),
+    isStripeBilled,
+  });
+  const isTrialCard = cardState === 'trial' || cardState === 'trialStopped';
   const [requiresPaymentMethod, setRequiresPaymentMethod] = useState<boolean>(true);
 
   const { data: billingDetails } = useBillingDetails(isDevMode ? null : companyId);
@@ -219,7 +230,8 @@ export function SubscriptionTab({
       return;
     }
     if (!termsAccepted) {
-      toast.error(t('manager.subscription.termsRequired', 'U moet akkoord gaan met de voorwaarden'));
+      setTermsError(true);
+      termsRef.current?.focus();
       return;
     }
 
@@ -369,7 +381,7 @@ export function SubscriptionTab({
       </div>
 
       {!isDevMode && <PaymentOverdueBanner companyId={companyId} />}
-      {!isDevMode && (
+      {!isDevMode && cardState !== 'trialStopped' && (
         <TrialBanner companyId={companyId} onStopTrial={() => setTrialCancelOpen(true)} cancelScheduledFor={scheduledEnd} />
       )}
 
@@ -473,15 +485,27 @@ export function SubscriptionTab({
           </CardContent>
         </Card>
       ) : subscribed && !isEditingPlan ? (
-        <Card className="border-green-500/30 bg-green-500/5">
+        <Card className={isTrialCard ? 'border-amber-500/40 bg-amber-500/5' : 'border-green-500/30 bg-green-500/5'} data-testid="subscription-card" data-state={cardState}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-green-500" />
-              {t('manager.subscription.subscriptionActive')}
-              {tierName && <Badge className="ml-2 bg-green-500">{tierName}</Badge>}
+              {isTrialCard ? <Clock className="h-5 w-5 text-amber-600" /> : <CheckCircle2 className="h-5 w-5 text-green-500" />}
+              {cardState === 'trial'
+                ? t('manager.subscription.trialSubscriptionTitle', 'Proefabonnement')
+                : cardState === 'trialStopped'
+                  ? t('manager.subscription.trialStoppedTitle', 'Proef gestopt')
+                  : t('manager.subscription.subscriptionActive')}
+              {tierName && <Badge className={`ml-2 ${isTrialCard ? 'bg-amber-500' : 'bg-green-500'}`}>{tierName}</Badge>}
             </CardTitle>
             <CardDescription>
-              {isStripeBilled
+              {cardState === 'trial'
+                ? trialEndsAt
+                  ? t('manager.subscription.trialSubscriptionText', 'Uw gratis proef loopt tot {{date}}. Op die dag volgt de eerste afschrijving via uw geregistreerde betaalmethode.', { date: formatEndDate(trialEndsAt) })
+                  : t('manager.subscription.trialSubscriptionTextNoDate', 'Uw gratis proef loopt. Na de proef volgt de eerste afschrijving via uw geregistreerde betaalmethode.')
+                : cardState === 'trialStopped'
+                  ? t('manager.subscription.trialStoppedText', 'Uw proef eindigt op {{date}}. Er wordt niets afgeschreven.', { date: formatEndDate(scheduledEnd as string) })
+                  : cardState === 'activeCancelling'
+                    ? t('manager.subscription.cancellingDescription', 'U heeft opgezegd. Er volgt geen nieuwe afschrijving meer.')
+                    : isStripeBilled
                 ? t(
                     'manager.subscription.activeStripeDescription',
                     'Uw abonnement is actief. U betaalt automatisch via uw geregistreerde betaalmethode en ontvangt elke factuur per e-mail.',
@@ -524,7 +548,7 @@ export function SubscriptionTab({
                 </div>
               </div>
             </div>
-            {scheduledEnd && (
+            {scheduledEnd && cardState !== 'trialStopped' && (
               <Alert data-testid="cancel-scheduled">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>{t('manager.subscription.cancelScheduledTitle', 'Opgezegd')}</AlertTitle>
@@ -746,11 +770,17 @@ export function SubscriptionTab({
               </div>
             )}
 
-            <div className="flex items-start gap-3 p-4 rounded-lg border bg-card">
+            <div className={`flex items-start gap-3 p-4 rounded-lg border bg-card ${termsError ? 'border-destructive' : ''}`}>
               <Checkbox
                 id="terms"
+                ref={termsRef}
                 checked={termsAccepted}
-                onCheckedChange={(c) => setTermsAccepted(c === true)}
+                aria-invalid={termsError || undefined}
+                aria-describedby={termsError ? 'terms-error' : undefined}
+                onCheckedChange={(c) => {
+                  setTermsAccepted(c === true);
+                  if (c === true) setTermsError(false);
+                }}
               />
               <label htmlFor="terms" className="text-sm cursor-pointer">
                 {requiresPaymentMethod
@@ -764,6 +794,11 @@ export function SubscriptionTab({
                     )}
               </label>
             </div>
+            {termsError && (
+              <p id="terms-error" role="alert" className="-mt-2 text-sm text-destructive" data-testid="terms-error">
+                {t('manager.subscription.termsRequiredHint', 'Vink eerst de voorwaarden aan.')}
+              </p>
+            )}
 
             {billitMode && !subscribed && (
               <Alert variant="destructive" className="mb-2">
@@ -777,7 +812,7 @@ export function SubscriptionTab({
 
             <Button
               onClick={handleActivate}
-              disabled={!selectedPlan || !termsAccepted || isProcessing || (billitMode && !subscribed)}
+              disabled={!selectedPlan || isProcessing || (billitMode && !subscribed)}
               className="w-full"
               size="lg"
             >

@@ -74,7 +74,8 @@
     "of": "sur",
     "all": "Tous",
     "validationError": "Veuillez vérifier les données saisies",
-    "somethingWentWrong": "Une erreur est survenue"
+    "somethingWentWrong": "Une erreur est survenue",
+    "retry": "Réessayer"
   },
   "freeTrial": {
     "badge": "Essai gratuit de 7 jours",
@@ -589,7 +590,9 @@
         ]
       }
     },
-    "yearlyCancellationNote": "En paiement annuel, vous payez 12 mois à l’avance. Vous pouvez résilier à tout moment ; la résiliation prend effet à la fin de l’année payée, sans remboursement."
+    "yearlyCancellationNote": "En paiement annuel, vous payez 12 mois à l’avance. Vous pouvez résilier à tout moment ; la résiliation prend effet à la fin de l’année payée, sans remboursement.",
+    "vehicleLabel_one": "véhicule",
+    "vehicleLabel_other": "véhicules"
   },
   "steps": {
     "title": "Comment ça marche",
@@ -1902,7 +1905,8 @@
       "howManyVehicles": "Combien de véhicules avez-vous ?",
       "vehicleCount_one": "{{count}} véhicule",
       "vehicleCount_other": "{{count}} véhicules",
-      "vehiclesSingular": "{{count}} véhicule",
+      "vehiclesSingular_one": "{{count}} véhicule",
+      "vehiclesSingular_other": "{{count}} véhicules",
       "vehiclesRange": "{{min}}-{{max}} véhicules",
       "vehiclesPlus": "{{min}}+ véhicules",
       "active": "Actif",
@@ -1995,7 +1999,17 @@
       "todayZero": "Vous payez 0 € aujourd’hui. Le premier prélèvement suit le {{date}}. Résiliable à tout moment via Abonnement.",
       "activeStripeDescription": "Votre abonnement est actif. Vous payez automatiquement avec votre moyen de paiement enregistré et recevez chaque facture par e-mail.",
       "cancelScheduledTitle": "Résilié",
-      "cancelScheduledText": "Votre abonnement court jusqu’au {{date}}. Plus rien n’est prélevé ensuite."
+      "cancelScheduledText": "Votre abonnement court jusqu’au {{date}}. Plus rien n’est prélevé ensuite.",
+      "termsRequiredHint": "Veuillez d'abord accepter les conditions.",
+      "paymentMethodRegistered": "Moyen de paiement enregistré. Votre essai gratuit dure jusqu'au {{date}} ; vous ne payez rien aujourd'hui.",
+      "paymentMethodRegisteredNoDate": "Moyen de paiement enregistré. Votre essai gratuit est en cours ; vous ne payez rien aujourd'hui.",
+      "trialSubscriptionTitle": "Abonnement d'essai",
+      "trialSubscriptionText": "Votre essai gratuit dure jusqu'au {{date}}. Le premier prélèvement suit ce jour-là via votre moyen de paiement enregistré.",
+      "trialSubscriptionTextNoDate": "Votre essai gratuit est en cours. Après l'essai, le premier prélèvement suit via votre moyen de paiement enregistré.",
+      "trialStoppedTitle": "Essai arrêté",
+      "trialStoppedText": "Votre essai se termine le {{date}}. Rien ne sera prélevé.",
+      "cancellingDescription": "Vous avez résilié. Aucun nouveau prélèvement ne suivra.",
+      "paymentVerifying": "Un instant — votre abonnement est en cours d'activation…"
     },
     "customers": {
       "title": "Clients",

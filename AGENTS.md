@@ -25,3 +25,5 @@
 
 - Advertising uses Google Consent Mode v2 (advanced): on web the tag always loads once after the stored consent update, conversions always send and consent only gates cookies, persistent dedupe and attribution; isNative() guards everything and nothing is ever replayed; the shared consent module owns storage and the existing banner is the only editor.
 - Signup attribution belongs to company_signup_attribution with manager/admin SELECT policies and service-role-only writes; never change companies SELECT grants for advertising isolation, so existing wildcard readers remain compatible.
+- The manager sees one subscription state from `subscriptionCardState` (`src/lib/subscriptionDisplay.ts`): a trial never reads as "active, you pay automatically", a stopped trial or cancellation never mentions automatic payment, and the post-Checkout toast during a trial says no payment was taken.
+- A new or changed edge function merged via GitHub is not deployed by a Lovable site deploy; deploy it explicitly and verify it answers before relying on it.
