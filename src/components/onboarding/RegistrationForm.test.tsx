@@ -38,16 +38,16 @@ describe('landing page registration', () => {
     render(<MemoryRouter><RegistrationForm formRef={{ current: null }} selection={{ plan: 'professional', billing: 'yearly' }} hasChosenPlan /></MemoryRouter>);
     fill('Sterk1234ab', 'BE 1022.876.282');
     await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
-    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'professional', billingCycle: 'yearly', kboNumber: '1022876282' });
+    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'professional', billingCycle: 'yearly', kboNumber: '1022876282', btwNumber: 'BE1022876282' });
   });
 
-  it('defaults a hero registration to Team monthly', async () => {
+  it('defaults a hero registration to Starter monthly', async () => {
     m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
     m.signIn.mockResolvedValue({ error: null });
     render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
     fill('Sterk1234ab');
     await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
-    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'team', billingCycle: 'monthly' });
+    expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'starter', billingCycle: 'monthly' });
   });
 
   it('never sends empty required fields to the server', async () => {
@@ -93,5 +93,12 @@ describe('landing page registration', () => {
     fill('zwak');
     await waitFor(() => expect(screen.getByText('registration.validation.passwordWeak')).toBeTruthy());
     expect(m.invoke).not.toHaveBeenCalled();
+  });
+
+  it('has no separate VAT field and tells the visitor the payment step comes next', () => {
+    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    expect(document.querySelector('input[name="btw_number"]')).toBeNull();
+    expect(screen.getByTestId('btw-derived-note')).toBeTruthy();
+    expect(screen.getByTestId('next-step-note')).toBeTruthy();
   });
 });
