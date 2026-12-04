@@ -1,3 +1,8 @@
+-- AL TOEGEPAST op de productiedatabase op 4 december 2026 (rechtstreeks via SQL).
+-- Bewust GEEN migratie: dit project registreert schemawijzigingen als Drizzle-migraties
+-- (drizzle/migrations). Niet opnieuw als migratie toevoegen. Het script is idempotent.
+-- Volgende schemawijzigingen via de Lovable-agent laten maken.
+
 -- Dienststaat (art. 34 Besluit exploitatievoorwaarden IBP): kilometerstand bij begin en einde van de dienst.
 -- Vervoerbewijs (art. 35, §1, 12°): "klachten" met tussenpersoon, vergunningverlenende gemeente en klachtenorgaan.
 
