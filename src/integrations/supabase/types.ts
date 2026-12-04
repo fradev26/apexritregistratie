@@ -809,10 +809,8 @@ export type Database = {
           btw_number: string | null
           cancel_at_period_end: boolean
           complaint_authority: string | null
-          complaint_phone: string | null
           complaint_intermediary: string | null
-          licensing_municipality: string | null
-          licensing_municipality_phone: string | null
+          complaint_phone: string | null
           contact_email: string
           contact_name: string | null
           contact_phone: string | null
@@ -829,6 +827,8 @@ export type Database = {
           last_api_alert_level: number
           last_api_alert_sent_at: string | null
           last_stripe_sync_at: string | null
+          licensing_municipality: string | null
+          licensing_municipality_phone: string | null
           lifecycle_state: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at: string | null
           manual_granted_by: string | null
@@ -901,10 +901,8 @@ export type Database = {
           btw_number?: string | null
           cancel_at_period_end?: boolean
           complaint_authority?: string | null
-          complaint_phone?: string | null
           complaint_intermediary?: string | null
-          licensing_municipality?: string | null
-          licensing_municipality_phone?: string | null
+          complaint_phone?: string | null
           contact_email: string
           contact_name?: string | null
           contact_phone?: string | null
@@ -921,6 +919,8 @@ export type Database = {
           last_api_alert_level?: number
           last_api_alert_sent_at?: string | null
           last_stripe_sync_at?: string | null
+          licensing_municipality?: string | null
+          licensing_municipality_phone?: string | null
           lifecycle_state?: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at?: string | null
           manual_granted_by?: string | null
@@ -992,10 +992,8 @@ export type Database = {
           btw_number?: string | null
           cancel_at_period_end?: boolean
           complaint_authority?: string | null
-          complaint_phone?: string | null
           complaint_intermediary?: string | null
-          licensing_municipality?: string | null
-          licensing_municipality_phone?: string | null
+          complaint_phone?: string | null
           contact_email?: string
           contact_name?: string | null
           contact_phone?: string | null
@@ -1012,6 +1010,8 @@ export type Database = {
           last_api_alert_level?: number
           last_api_alert_sent_at?: string | null
           last_stripe_sync_at?: string | null
+          licensing_municipality?: string | null
+          licensing_municipality_phone?: string | null
           lifecycle_state?: Database["public"]["Enums"]["company_lifecycle_state"]
           manual_ends_at?: string | null
           manual_granted_by?: string | null
@@ -1617,6 +1617,51 @@ export type Database = {
         }
         Relationships: []
       }
+      driver_push_tokens: {
+        Row: {
+          created_at: string
+          driver_id: string
+          environment: string | null
+          id: string
+          last_seen_at: string
+          locale: string | null
+          platform: string
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          driver_id: string
+          environment?: string | null
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform?: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          environment?: string | null
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_push_tokens_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       driver_shifts: {
         Row: {
           company_id: string
@@ -1664,49 +1709,40 @@ export type Database = {
           started_at?: string
           vehicle_id?: string | null
         }
-        Relationships: []
-      }
-      driver_push_tokens: {
-        Row: {
-          created_at: string
-          driver_id: string
-          environment: string | null
-          id: string
-          last_seen_at: string
-          locale: string | null
-          platform: string
-          token: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          driver_id: string
-          environment?: string | null
-          id?: string
-          last_seen_at?: string
-          locale?: string | null
-          platform?: string
-          token: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          driver_id?: string
-          environment?: string | null
-          id?: string
-          last_seen_at?: string
-          locale?: string | null
-          platform?: string
-          token?: string
-          user_id?: string
-        }
         Relationships: [
           {
-            foreignKeyName: "driver_push_tokens_driver_id_fkey"
+            foreignKeyName: "driver_shifts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_shifts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies_registration_confirmation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_shifts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "v_company_billing"
+            referencedColumns: ["company_id"]
+          },
+          {
+            foreignKeyName: "driver_shifts_driver_id_fkey"
             columns: ["driver_id"]
             isOneToOne: false
             referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_shifts_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
             referencedColumns: ["id"]
           },
         ]
@@ -4160,11 +4196,11 @@ export type Database = {
           trigger_type: string
         }[]
       }
-      driver_start_shift: {
+      driver_end_shift: {
         Args: { _lat?: number; _lng?: number; _odometer_km: number }
         Returns: Json
       }
-      driver_end_shift: {
+      driver_start_shift: {
         Args: { _lat?: number; _lng?: number; _odometer_km: number }
         Returns: Json
       }
