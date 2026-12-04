@@ -19,7 +19,7 @@ import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, A
 import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
 import { downloadVervoersbewijs, downloadRittenstaat, getDienstnummer, getMissingDocumentFields, type CompanyDocumentInfo, type RideForDocument } from '@/lib/rideDocuments';
 import { DocumentFieldsDialog, type DocumentField } from '@/components/manager/dialogs/DocumentFieldsDialog';
-import { enrichLiveRideAddresses, loadCompanyDocumentInfo } from '@/lib/documentData';
+import { enrichLiveRideAddresses, loadCompanyDocumentInfo, loadShiftForRides } from '@/lib/documentData';
 import { ChironOutboxAttention } from '@/components/shared/ChironOutboxAttention';
 import { arrivalDeadlinePassed } from '@/lib/driverArrival';
 
@@ -29,6 +29,7 @@ interface RidesTabProps {
 
 interface Ride {
   id: string;
+  driver_id?: string | null;
   ritnummer: string;
   chiron_status: string | null;
   start_time: string | null;
@@ -58,7 +59,7 @@ const MOCK_RIDES: Ride[] = [
   { id: '1', ritnummer: 'RIT-001', chiron_status: 'aankomst', ride_status: 'completed', start_time: '2025-01-14T08:30:00Z', end_time: '2025-01-14T09:15:00Z', assigned_at: '2025-01-14T08:20:00Z', start_lat: 51.0026, start_lng: 3.7028, end_lat: 51.0234, end_lng: 3.6881, pickup_address: 'Korenmarkt 1, 9000 Gent', dropoff_address: 'Veldstraat 1, 9000 Gent', payment_method: 'cash', customers: { name: 'Demo Klant' }, drivers: { name: 'Jan Janssen', first_name: 'Jan', last_name: 'Janssen', internal_number: '1', bestuurderspasnummer: 'BP-001' }, vehicles: { nummerplaat: '1-ABC-123', brand: 'Toyota', model: 'Prius', internal_number: '1' }, manager_note: null, is_error: false, afstand_km: 12.4, price_eur: 18.50 },
 ];
 
-const RIDE_SELECT = `id, ritnummer, chiron_status, ride_status, assigned_at, start_time, end_time, start_lat, start_lng, end_lat, end_lng, pickup_address, dropoff_address, payment_method, manager_note, is_error, afstand_km, price_eur, driver_input_requested_at, driver_input_received_at, customers(name), drivers(name, first_name, last_name, internal_number, bestuurderspasnummer), vehicles(nummerplaat, brand, model, internal_number)`;
+const RIDE_SELECT = `id, ritnummer, driver_id, chiron_status, ride_status, assigned_at, start_time, end_time, start_lat, start_lng, end_lat, end_lng, pickup_address, dropoff_address, payment_method, manager_note, is_error, afstand_km, price_eur, driver_input_requested_at, driver_input_received_at, customers(name), drivers(name, first_name, last_name, internal_number, bestuurderspasnummer), vehicles(nummerplaat, brand, model, internal_number)`;
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -119,7 +120,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
   // Fetch company info for document generation
   useEffect(() => {
     if (isDevMode) {
-      setCompanyInfo({ name: 'Demo Taxi Co', kbo_number: '0123456789', btw_number: 'BE0123456789', contact_email: 'info@demo.taxi', contact_phone: '+32 123 456 789', address_line1: 'Voorbeeldstraat 1', postal_code: '1000', city: 'Brussel', exploitatievergunning_nummer: 'DEV-001', vat_rate_passenger: 6, complaint_authority: 'Demo klachtenloket', complaint_phone: '+32 2 000 00 00' });
+      setCompanyInfo({ name: 'Demo Taxi Co', kbo_number: '0123456789', btw_number: 'BE0123456789', contact_email: 'info@demo.taxi', contact_phone: '+32 123 456 789', address_line1: 'Voorbeeldstraat 1', postal_code: '1000', city: 'Brussel', exploitatievergunning_nummer: 'DEV-001', vat_rate_passenger: 6, complaint_authority: 'Demo klachtenloket', complaint_phone: '+32 2 000 00 00', licensing_municipality: 'Gemeente Demo', licensing_municipality_phone: '+32 2 000 00 01' });
       return;
     }
     const fetchCompany = async () => {
@@ -387,9 +388,11 @@ export function RidesTab({ companyId }: RidesTabProps) {
     const serviceRides = completedRides.filter((ride) => ride.drivers?.bestuurderspasnummer === firstRide.drivers?.bestuurderspasnummer && ride.vehicles?.nummerplaat === firstRide.vehicles?.nummerplaat && ride.start_time?.slice(0, 10) === firstRide.start_time?.slice(0, 10));
     const enriched = await Promise.all(serviceRides.map(enrichLiveRideAddresses));
     const rideData = enriched.map(toDocumentRide);
-    downloadRittenstaat(info, rideData, getDienstnummer(rideData[0]));
+    const earliestStart = serviceRides.map((ride) => ride.start_time).filter(Boolean).sort()[0];
+    const shift = isDevMode ? null : await loadShiftForRides(firstRide.driver_id, earliestStart);
+    downloadRittenstaat(info, rideData, getDienstnummer(rideData[0]), { shift });
     toast.success('Rittenstaat gedownload');
-  }, [companyInfo, rides]);
+  }, [companyInfo, rides, isDevMode]);
 
   const exportToCSV = useCallback(async () => {
     // For export, fetch all rides (up to 10000 for safety)

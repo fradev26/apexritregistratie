@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { mapboxReverse } from '@/lib/mapsClient';
-import type { CompanyDocumentInfo, RideForDocument } from '@/lib/rideDocuments';
+import type { CompanyDocumentInfo, RideForDocument, ShiftForDocument } from '@/lib/rideDocuments';
 
 type ArchiveRow = {
   id: string;
@@ -20,7 +20,7 @@ const numberOrNull = (value: unknown) => {
 
 export async function loadCompanyDocumentInfo(companyId: string): Promise<CompanyDocumentInfo | null> {
   const [{ data: company }, { data: billing }] = await Promise.all([
-    supabase.from('companies').select('name,kbo_number,btw_number,contact_email,contact_phone,exploitatievergunning_nummer,vat_rate_passenger,complaint_authority,complaint_phone,billing_address_line1,billing_address_line2,billing_postal_code,billing_city').eq('id', companyId).maybeSingle(),
+    supabase.from('companies').select('name,kbo_number,btw_number,contact_email,contact_phone,exploitatievergunning_nummer,vat_rate_passenger,complaint_authority,complaint_phone,licensing_municipality,licensing_municipality_phone,complaint_intermediary,billing_address_line1,billing_address_line2,billing_postal_code,billing_city').eq('id', companyId).maybeSingle(),
     supabase.from('company_billing_details').select('vat_number,address_line1,address_line2,postal_code,city,billing_email').eq('company_id', companyId).maybeSingle(),
   ]);
   if (!company) return null;
@@ -34,6 +34,26 @@ export async function loadCompanyDocumentInfo(companyId: string): Promise<Compan
     city: billing?.city || company.billing_city,
     vat_rate_passenger: Number(company.vat_rate_passenger ?? 6),
   };
+}
+
+/**
+ * Dienst (kilometerstand) die de ritten van een rittenstaat omvat: de laatste dienst van die chauffeur
+ * die vóór de eerste rit begon. Ontbreekt die, dan blijft de kilometerstand leeg op het document.
+ */
+export async function loadShiftForRides(driverId: string | null | undefined, firstStart: string | null | undefined): Promise<ShiftForDocument | null> {
+  if (!driverId || !firstStart) return null;
+  const { data } = await supabase
+    .from('driver_shifts')
+    .select('started_at,ended_at,start_odometer_km,end_odometer_km')
+    .eq('driver_id', driverId)
+    .lte('started_at', firstStart)
+    .order('started_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  // Dienst die al afgesloten was vóór de eerste rit hoort niet bij deze rittenstaat.
+  if (data.ended_at && new Date(data.ended_at).getTime() < new Date(firstStart).getTime()) return null;
+  return data;
 }
 
 async function reverseMissing(lng: number | null, lat: number | null) {

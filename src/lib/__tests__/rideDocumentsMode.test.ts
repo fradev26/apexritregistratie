@@ -26,8 +26,11 @@ describe('getMissingDocumentFields', () => {
     expect(getMissingDocumentFields(incomplete, 'rittenstaat', 'application')).toEqual(['bedrijfsadres', 'BTW-nummer']);
   });
 
-  it('klachteninstantie vereist naam én telefoon, spaties tellen niet', () => {
-    expect(hasComplaintAuthority({ ...base, complaint_authority: 'Gemeente', complaint_phone: '  ' })).toBe(false);
-    expect(hasComplaintAuthority({ ...base, complaint_authority: 'Gemeente', complaint_phone: '09 000 00 00' })).toBe(true);
+  it('klachtvermelding vereist gemeente én klachtenorgaan, elk met telefoon; spaties tellen niet', () => {
+    const full = { ...base, licensing_municipality: 'Gemeente Gent', licensing_municipality_phone: '09 210 10 10', complaint_authority: 'Klachtenorgaan', complaint_phone: '1700' };
+    expect(hasComplaintAuthority(full)).toBe(true);
+    expect(hasComplaintAuthority({ ...full, complaint_phone: '  ' })).toBe(false);
+    expect(hasComplaintAuthority({ ...full, licensing_municipality: null })).toBe(false);
+    expect(getMissingDocumentFields(full, 'vervoersbewijs')).toEqual([]);
   });
 });

@@ -22,8 +22,7 @@ import {
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { ChironTestPhase } from './api/ChironTestPhase';
 import { ApiWizardStepper, WizardStep } from './api/ApiWizardStepper';
-import { downloadVervoersbewijs, downloadRittenstaat, getDienstnummer, getMissingDocumentFields, hasComplaintAuthority, type CompanyDocumentInfo, type RideForDocument } from '@/lib/rideDocuments';
-import { DocumentFieldsDialog } from '../dialogs/DocumentFieldsDialog';
+import { downloadVervoersbewijs, downloadRittenstaat, getDienstnummer, getMissingDocumentFields, type CompanyDocumentInfo, type RideForDocument } from '@/lib/rideDocuments';
 import { loadCompanyDocumentInfo, mapArchivedTestRides } from '@/lib/documentData';
 import { RequestApiHelpDialog } from '../dialogs/RequestApiHelpDialog';
 import { useApiSetupRequest } from '@/hooks/useApiSetupRequest';
@@ -91,15 +90,6 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   // Real ride data for documents
   const [latestRide, setLatestRide] = useState<RideForDocument | null>(null);
   const [recentRides, setRecentRides] = useState<RideForDocument[]>([]);
-  const [complaintDialogOpen, setComplaintDialogOpen] = useState(false);
-
-  // Documenten voor de vergunningsaanvraag: het vergunningsnummer bestaat nog niet en de
-  // klachteninstantie is optioneel — de manager krijgt de kans ze in te vullen, maar wordt niet geblokkeerd.
-  const downloadApplicationVervoersbewijs = (info: CompanyDocumentInfo) => {
-    if (!latestRide) return;
-    downloadVervoersbewijs(info, latestRide);
-    toast.success('Vervoersbewijs gedownload');
-  };
 
   // Determine current phase — prefer production credential if both exist
   const activeChironCreds = credentials.filter(c => c.provider === 'chiron' && c.is_active);
@@ -595,8 +585,9 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                   if (!latestRide) return;
                   const missing = getMissingDocumentFields(companyInfo, 'vervoersbewijs', 'application');
                   if (missing.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${missing.join(', ')}`); return; }
-                  if (!hasComplaintAuthority(companyInfo)) { setComplaintDialogOpen(true); return; }
-                  downloadApplicationVervoersbewijs(companyInfo);
+                  // Vergunningsdocumenten: geen klachtvermelding en geen kilometerstand (pas na de vergunning).
+                  downloadVervoersbewijs(companyInfo, latestRide, { mode: 'application' });
+                  toast.success('Vervoersbewijs gedownload');
                 }}
               >
                 <FileText className="h-5 w-5 text-primary" />
@@ -616,7 +607,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                   const missing = getMissingDocumentFields(companyInfo, 'rittenstaat', 'application');
                   if (missing.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${missing.join(', ')}`); return; }
                   const dienstnummer = getDienstnummer(recentRides[0]);
-                  downloadRittenstaat(companyInfo, recentRides, dienstnummer);
+                  downloadRittenstaat(companyInfo, recentRides, dienstnummer, { mode: 'application' });
                   toast.success('Rittenstaat gedownload');
                 }}
               >
@@ -631,24 +622,6 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
             </div>
           </CardContent>
         </Card>
-      )}
-
-      {companyInfo && (
-        <DocumentFieldsDialog
-          open={complaintDialogOpen}
-          onOpenChange={setComplaintDialogOpen}
-          companyId={companyId}
-          company={companyInfo}
-          fields={['klachteninstantie']}
-          documentLabel="het vervoersbewijs"
-          allowSkip
-          onSaved={(patch) => {
-            const updated = { ...companyInfo, ...patch };
-            setCompanyInfo(updated);
-            downloadApplicationVervoersbewijs(updated);
-          }}
-          onSkip={() => downloadApplicationVervoersbewijs(companyInfo)}
-        />
       )}
     </div>
   );

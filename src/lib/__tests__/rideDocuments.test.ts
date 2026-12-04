@@ -41,6 +41,7 @@ const company: CompanyDocumentInfo = {
   contact_email: 'info@example.be', contact_phone: '+32 2 123 45 67', address_line1: 'Markt 1',
   postal_code: '1000', city: 'Brussel', exploitatievergunning_nummer: 'V-123',
   vat_rate_passenger: 6, complaint_authority: 'Klachtenloket', complaint_phone: '1700',
+  licensing_municipality: 'Gemeente Brussel', licensing_municipality_phone: '02 279 22 11',
 };
 
 const ride: RideForDocument = {
@@ -66,6 +67,19 @@ describe('vervoersbewijs', () => {
       'Exclusief BTW', '€ 0.94', 'BTW 6%', '€ 0.06', 'Te betalen bedrag:', '€ 1.00',
       'Wij danken u voor het vertrouwen', 'Klachtenloket', '1700', 'APEX Tracker', 'Afgedrukt op:'].forEach((label) => expect(text).toContain(label));
     expect(text).not.toContain('Apex Ritregistratie');
+  });
+
+  it('vermeldt onder "Klachten" de vergunningverlenende gemeente, het klachtenorgaan en de tussenpersoon', () => {
+    generateVervoersbewijs({ ...company, complaint_intermediary: 'Taxi App BV, 02 000 00 00' }, ride);
+    const text = captured.join('\n');
+    ['Klachten', 'Vergunningverlenende gemeente:', 'Gemeente Brussel, tel. 02 279 22 11', 'Klachtenorgaan:', 'Klachtenloket, tel. 1700', 'Tussenpersoon:', 'Taxi App BV'].forEach((label) => expect(text).toContain(label));
+  });
+
+  it('laat de klachtvermelding weg voor de vergunningsdocumenten', () => {
+    generateVervoersbewijs(company, ride, { mode: 'application' });
+    const text = captured.join('\n');
+    expect(text).not.toContain('Klachtenorgaan:');
+    expect(text).not.toContain('Vergunningverlenende gemeente:');
   });
 
   it('toont INSTAPRIT zonder klant', () => {
@@ -104,6 +118,21 @@ describe('rittenstaat', () => {
     tableHeight = 140; // tabel eindigt op y=187 van 210
     generateRittenstaat(company, rides, 'D-1');
     expect(pages).toHaveLength(1);
+  });
+
+  it('neemt de kilometerstand en de totale afstand uit de dienst over', () => {
+    generateRittenstaat(company, rides, 'D-1', { shift: { started_at: '2026-01-15T08:30:00Z', ended_at: '2026-01-15T17:00:00Z', start_odometer_km: 120450, end_odometer_km: 120612 } });
+    const kmIndex = captured.indexOf('KM-stand begin:');
+    expect(captured[kmIndex + 1]).toBe('120450');
+    expect(captured[captured.indexOf('KM-stand einde:') + 1]).toBe('120612');
+    expect(captured[captured.indexOf('Totaal afgelegde afstand (km):') + 1]).toBe('162');
+  });
+
+  it('vergunningsdocumenten: geen kilometerstand of totale afstand', () => {
+    generateRittenstaat(company, rides, 'D-1', { mode: 'application', shift: { started_at: '2026-01-15T08:30:00Z', ended_at: null, start_odometer_km: 1, end_odometer_km: null } });
+    const text = captured.join('\n');
+    ['KM-stand begin:', 'KM-stand einde:', 'Totaal afgelegde afstand (km):'].forEach((label) => expect(text).not.toContain(label));
+    expect(text).toContain('Beladen afstand (km):');
   });
 
   it('blijft op één pagina als er plaats genoeg is', () => {

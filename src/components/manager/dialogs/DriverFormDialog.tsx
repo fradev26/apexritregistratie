@@ -37,7 +37,6 @@ export function DriverFormDialog({
   driver,
 }: DriverFormDialogProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [bestuurderspasnummer, setBestuurderspasnummer] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -47,14 +46,13 @@ export function DriverFormDialog({
 
   useEffect(() => {
     if (driver) {
-      setName(driver.name);
       setEmail(driver.email);
       setBestuurderspasnummer(driver.bestuurderspasnummer || '');
-      setFirstName(driver.first_name || '');
-      setLastName(driver.last_name || '');
+      const [legacyFirst, ...legacyRest] = (driver.name || '').trim().split(/\s+/);
+      setFirstName(driver.first_name || (driver.last_name ? '' : legacyFirst || ''));
+      setLastName(driver.last_name || (driver.first_name ? '' : legacyRest.join(' ')));
       setInternalNumber(driver.internal_number || '');
     } else {
-      setName('');
       setEmail('');
       setBestuurderspasnummer('');
       setFirstName('');
@@ -66,10 +64,14 @@ export function DriverFormDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!name || !email || !bestuurderspasnummer) {
+    // Rittenstaat en vervoersbewijs vragen naam én voornaam van de bestuurder (art. 34-35 Besluit IBP).
+    const first = firstName.trim();
+    const last = lastName.trim();
+    if (!first || !last || !email || !bestuurderspasnummer) {
       toast.error(t('manager.personnel.requiredFields'));
       return;
     }
+    const fullName = `${first} ${last}`;
 
     setIsSaving(true);
 
@@ -78,11 +80,11 @@ export function DriverFormDialog({
         const { error } = await supabase
           .from('drivers')
           .update({
-            name,
+            name: fullName,
             email,
             bestuurderspasnummer,
-            first_name: firstName.trim() || null,
-            last_name: lastName.trim() || null,
+            first_name: first,
+            last_name: last,
             internal_number: internalNumber.trim() || null,
           })
           .eq('id', driver.id);
@@ -94,11 +96,11 @@ export function DriverFormDialog({
           .from('drivers')
           .insert({
             company_id: companyId,
-            name,
+            name: fullName,
             email,
             bestuurderspasnummer,
-            first_name: firstName.trim() || null,
-            last_name: lastName.trim() || null,
+            first_name: first,
+            last_name: last,
             internal_number: internalNumber.trim() || null,
             status: 'active',
           });
@@ -129,21 +131,12 @@ export function DriverFormDialog({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">{t('manager.personnel.name')} *</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
+                <Label htmlFor="first-name">{t('manager.personnel.firstName')} *</Label>
+                <Input id="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="first-name">Voornaam</Label>
-                <Input id="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="last-name">Achternaam</Label>
-                <Input id="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+                <Label htmlFor="last-name">{t('manager.personnel.lastName')} *</Label>
+                <Input id="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="personnel-number">Personeelsnummer</Label>

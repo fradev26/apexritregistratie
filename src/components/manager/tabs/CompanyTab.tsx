@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
+import { ComplaintFields } from '../dialogs/DocumentFieldsDialog';
 import { toast } from 'sonner';
 import { OnboardingStepCard } from '../OnboardingStepCard';
 import { Save, Building2 } from 'lucide-react';
@@ -31,6 +32,9 @@ interface Company {
   vat_rate_passenger: number;
   complaint_authority: string | null;
   complaint_phone: string | null;
+  licensing_municipality: string | null;
+  licensing_municipality_phone: string | null;
+  complaint_intermediary: string | null;
 }
 
 // Mock company for dev mode
@@ -46,6 +50,9 @@ const MOCK_COMPANY: Company = {
   vat_rate_passenger: 6,
   complaint_authority: 'Demo klachtenloket',
   complaint_phone: '+32 2 000 00 00',
+  licensing_municipality: 'Gemeente Demo',
+  licensing_municipality_phone: '+32 2 000 00 01',
+  complaint_intermediary: null,
 };
 
 export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardingCard, step }: CompanyTabProps) {
@@ -97,6 +104,9 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           vat_rate_passenger: company.vat_rate_passenger,
           complaint_authority: company.complaint_authority,
           complaint_phone: company.complaint_phone,
+          licensing_municipality: company.licensing_municipality?.trim() || null,
+          licensing_municipality_phone: company.licensing_municipality_phone?.trim() || null,
+          complaint_intermediary: company.complaint_intermediary?.trim() || null,
         })
         .eq('id', companyId);
 
@@ -205,13 +215,28 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
               <Label htmlFor="passenger-vat">BTW-tarief personenvervoer (%)</Label>
               <Input id="passenger-vat" type="number" min="0" max="100" step="0.01" value={company.vat_rate_passenger ?? 6} onChange={(e) => setCompany({ ...company, vat_rate_passenger: Number(e.target.value) })} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="complaint-authority">Klachteninstantie</Label>
-              <Input id="complaint-authority" value={company.complaint_authority || ''} onChange={(e) => setCompany({ ...company, complaint_authority: e.target.value })} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="complaint-phone">Telefoon klachteninstantie</Label>
-              <Input id="complaint-phone" type="tel" value={company.complaint_phone || ''} onChange={(e) => setCompany({ ...company, complaint_phone: e.target.value })} />
+            <div className="space-y-3 rounded-md border border-border p-3">
+              <div>
+                <p className="text-sm font-medium">Klachten op het vervoersbewijs</p>
+                <p className="text-xs text-muted-foreground">Verplicht op vervoersbewijzen voor klanten zodra u een vergunning heeft. Niet nodig voor de documenten van de vergunningsaanvraag.</p>
+              </div>
+              <ComplaintFields
+                idPrefix="company"
+                values={{
+                  municipality: company.licensing_municipality || '',
+                  municipalityPhone: company.licensing_municipality_phone || '',
+                  authority: company.complaint_authority || '',
+                  phone: company.complaint_phone || '',
+                  intermediary: company.complaint_intermediary || '',
+                }}
+                onChange={{
+                  setMunicipality: (v) => setCompany({ ...company, licensing_municipality: v }),
+                  setMunicipalityPhone: (v) => setCompany({ ...company, licensing_municipality_phone: v }),
+                  setAuthority: (v) => setCompany({ ...company, complaint_authority: v }),
+                  setPhone: (v) => setCompany({ ...company, complaint_phone: v }),
+                  setIntermediary: (v) => setCompany({ ...company, complaint_intermediary: v }),
+                }}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">{t('manager.company.contactEmail')}</Label>

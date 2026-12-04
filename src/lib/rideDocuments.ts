@@ -13,8 +13,22 @@ export interface CompanyDocumentInfo {
   city?: string | null;
   exploitatievergunning_nummer?: string | null;
   vat_rate_passenger?: number | null;
+  /** Klachtenorgaan (art. 35, §1, 12°). */
   complaint_authority?: string | null;
   complaint_phone?: string | null;
+  /** Vergunningverlenende gemeente (art. 35, §1, 12°). */
+  licensing_municipality?: string | null;
+  licensing_municipality_phone?: string | null;
+  /** Tussenpersoon (optioneel, enkel als er een is). */
+  complaint_intermediary?: string | null;
+}
+
+/** Dienst met kilometerstand (art. 34) — bron: driver_shifts. */
+export interface ShiftForDocument {
+  started_at: string;
+  ended_at: string | null;
+  start_odometer_km: number;
+  end_odometer_km: number | null;
 }
 
 export interface RideForDocument {
@@ -132,8 +146,12 @@ function companyAddress(company: CompanyDocumentInfo) {
  */
 export type DocumentMode = 'operational' | 'application';
 
+/** Klachtvermelding volledig: vergunningverlenende gemeente én klachtenorgaan, elk met telefoon. */
 export function hasComplaintAuthority(company: CompanyDocumentInfo): boolean {
-  return Boolean(company.complaint_authority?.trim() && company.complaint_phone?.trim());
+  return Boolean(
+    company.complaint_authority?.trim() && company.complaint_phone?.trim()
+    && company.licensing_municipality?.trim() && company.licensing_municipality_phone?.trim(),
+  );
 }
 
 export function getMissingDocumentFields(
@@ -170,7 +188,7 @@ function drawCompanyRight(doc: jsPDF, company: CompanyDocumentInfo, top: number)
   });
 }
 
-export function generateVervoersbewijs(company: CompanyDocumentInfo, ride: RideForDocument): jsPDF {
+export function generateVervoersbewijs(company: CompanyDocumentInfo, ride: RideForDocument, options: { mode?: DocumentMode } = {}): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   const pageWidth = doc.internal.pageSize.getWidth();
   drawCompanyRight(doc, company, 16);
@@ -249,20 +267,22 @@ export function generateVervoersbewijs(company: CompanyDocumentInfo, ride: RideF
   y += 4;
   doc.text('Wij ontvangen graag uw feedback.', MARGIN, y);
   y += 8;
-  if (!hasComplaintAuthority(company)) {
-    addFooter(doc);
-    return doc;
+  // Aanvraagmodus (vergunningsdocumenten): geen klachtvermelding — die volgt pas bij echte ritten.
+  if (options.mode !== 'application' && hasComplaintAuthority(company)) {
+    doc.setFont('helvetica', 'bold');
+    doc.text('Klachten', MARGIN, y);
+    y += 4;
+    const lines: Array<[string, string]> = [
+      ['Vergunningverlenende gemeente:', `${safe(company.licensing_municipality)}, tel. ${safe(company.licensing_municipality_phone)}`],
+      ['Klachtenorgaan:', `${safe(company.complaint_authority)}, tel. ${safe(company.complaint_phone)}`],
+    ];
+    if (company.complaint_intermediary?.trim()) lines.push(['Tussenpersoon:', company.complaint_intermediary.trim()]);
+    lines.forEach(([label, value]) => {
+      doc.setFont('helvetica', 'bold'); doc.text(label, MARGIN, y);
+      doc.setFont('helvetica', 'normal'); doc.text(value, MARGIN + 46, y);
+      y += 4;
+    });
   }
-  doc.text('Wilt u klacht indienen dan kunt u dit doen bij', MARGIN, y);
-  let x = MARGIN + doc.getTextWidth('Wilt u klacht indienen dan kunt u dit doen bij ');
-  doc.setFont('helvetica', 'bold');
-  doc.text(safe(company.complaint_authority), x, y);
-  x += doc.getTextWidth(`${safe(company.complaint_authority)} `);
-  doc.setFont('helvetica', 'normal');
-  doc.text('via telefoonnummer', x, y);
-  x += doc.getTextWidth('via telefoonnummer ');
-  doc.setFont('helvetica', 'bold');
-  doc.text(`${safe(company.complaint_phone)}.`, x, y);
   addFooter(doc);
   return doc;
 }
@@ -315,7 +335,14 @@ function drawField(doc: jsPDF, label: string, value: string, x: number, y: numbe
 export const RITTENSTAAT_SUMMARY_HEIGHT = 22;
 const FOOTER_RESERVE = 18;
 
-export function generateRittenstaat(company: CompanyDocumentInfo, rides: RideForDocument[], dienstnummer: string): jsPDF {
+export function generateRittenstaat(
+  company: CompanyDocumentInfo,
+  rides: RideForDocument[],
+  dienstnummer: string,
+  options: { mode?: DocumentMode; shift?: ShiftForDocument | null } = {},
+): jsPDF {
+  const application = options.mode === 'application';
+  const shift = application ? null : options.shift ?? null;
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
   const sorted = [...rides].sort((a, b) => (a.start_time ?? '').localeCompare(b.start_time ?? ''));
   const first = sorted[0];
@@ -336,7 +363,10 @@ export function generateRittenstaat(company: CompanyDocumentInfo, rides: RideFor
   doc.text(safe(dienstnummer), pageWidth - MARGIN, 21, { align: 'right' });
 
   // Dienst
-  const serviceMinutes = minutesBetween(first?.start_time, last?.end_time);
+  const serviceStart = shift?.started_at ?? first?.start_time;
+  const serviceEnd = shift?.ended_at ?? last?.end_time;
+  const serviceMinutes = minutesBetween(serviceStart, serviceEnd);
+  const km = (value: number | null | undefined) => value == null ? '-' : String(value);
   const vehicleModel = [first?.vehicle_brand, first?.vehicle_model].filter(Boolean).join(' ');
   const vehicleText = `${safe(first?.vehicle_nummerplaat)}${vehicleModel ? ` (${vehicleModel})` : ''}`;
   const driverText = first?.driver_last_name || first?.driver_first_name
@@ -345,12 +375,15 @@ export function generateRittenstaat(company: CompanyDocumentInfo, rides: RideFor
   doc.setFontSize(8);
   drawField(doc, 'Voertuig:', vehicleText, MARGIN, 34, 20);
   drawField(doc, 'Bestuurder:', driverText, MARGIN, 40, 20);
-  drawField(doc, 'Begin dienst:', formatDateTime(first?.start_time), 105, 34, 24);
-  drawField(doc, 'Einde dienst:', formatDateTime(last?.end_time), 105, 40, 24);
+  drawField(doc, 'Begin dienst:', formatDateTime(serviceStart), 105, 34, 24);
+  drawField(doc, 'Einde dienst:', formatDateTime(serviceEnd), 105, 40, 24);
   drawField(doc, 'Rustpauze:', '0 min', 175, 34, 22);
   drawField(doc, 'Diensturen:', duration(serviceMinutes), 175, 40, 22);
-  drawField(doc, 'KM-stand begin:', '-', 225, 34, 28);
-  drawField(doc, 'KM-stand einde:', '-', 225, 40, 28);
+  // Kilometerstand: niet nodig voor de vergunningsdocumenten (testritten zonder echte dienst).
+  if (!application) {
+    drawField(doc, 'KM-stand begin:', km(shift?.start_odometer_km), 225, 34, 28);
+    drawField(doc, 'KM-stand einde:', km(shift?.end_odometer_km), 225, 40, 28);
+  }
 
   // Ritten — één regel per rit, adres met plaats in dezelfde cel
   const head = [RIDE_COLUMNS.map((column) => column.head)];
@@ -377,18 +410,26 @@ export function generateRittenstaat(company: CompanyDocumentInfo, rides: RideFor
   doc.setDrawColor(...TEXT); doc.line(MARGIN, y - 3, pageWidth - MARGIN, y - 3);
   doc.setFontSize(8);
   drawPairs(doc, [['Aantal ritten:', String(sorted.length)], ['Aantal opnemingen:', String(sorted.length)]], MARGIN, y + 2, 60);
-  drawPairs(doc, [['Beladen afstand (km):', loadedKm.toFixed(2)], ['Totaal afgelegde afstand (km):', '-']], 105, y + 2, 70);
+  const totalKm = shift?.end_odometer_km != null ? shift.end_odometer_km - shift.start_odometer_km : null;
+  drawPairs(doc, application
+    ? [['Beladen afstand (km):', loadedKm.toFixed(2)]]
+    : [['Beladen afstand (km):', loadedKm.toFixed(2)], ['Totaal afgelegde afstand (km):', km(totalKm)]], 105, y + 2, 70);
   drawPairs(doc, [['Totaal eindprijzen (€):', totalPrice.toFixed(2)]], 205, y + 2, pageWidth - MARGIN - 205);
   doc.line(MARGIN, y + 10, pageWidth - MARGIN, y + 10);
   return doc;
 }
 
-export function downloadVervoersbewijs(company: CompanyDocumentInfo, ride: RideForDocument) {
-  generateVervoersbewijs(company, ride).save(`vervoersbewijs_${ride.ritnummer}.pdf`);
+export function downloadVervoersbewijs(company: CompanyDocumentInfo, ride: RideForDocument, options: { mode?: DocumentMode } = {}) {
+  generateVervoersbewijs(company, ride, options).save(`vervoersbewijs_${ride.ritnummer}.pdf`);
 }
 
-export function downloadRittenstaat(company: CompanyDocumentInfo, rides: RideForDocument[], dienstnummer: string) {
-  generateRittenstaat(company, rides, dienstnummer).save(`rittenstaat_${dienstnummer}_${formatDate(new Date().toISOString()).split('-').reverse().join('')}.pdf`);
+export function downloadRittenstaat(
+  company: CompanyDocumentInfo,
+  rides: RideForDocument[],
+  dienstnummer: string,
+  options: { mode?: DocumentMode; shift?: ShiftForDocument | null } = {},
+) {
+  generateRittenstaat(company, rides, dienstnummer, options).save(`rittenstaat_${dienstnummer}_${formatDate(new Date().toISOString()).split('-').reverse().join('')}.pdf`);
 }
 
 export function getDienstnummer(ride: RideForDocument): string {
