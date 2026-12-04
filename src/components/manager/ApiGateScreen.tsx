@@ -10,7 +10,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ApiTab } from './tabs/ApiTab';
 import { SubscriptionTab } from './tabs/SubscriptionTab';
-import { OnboardingChat } from './chat/OnboardingChat';
+import { ManagerWhatsAppButton } from './ManagerWhatsAppButton';
 import { AdminPreviewBanner } from '@/components/admin/AdminPreviewBanner';
 import apexLogo from '@/assets/apex-logo.png';
 
@@ -128,18 +128,7 @@ export function ApiGateScreen({
         </DialogContent>
       </Dialog>
 
-      {!isAdminPreview && (
-        <OnboardingChat
-          companyId={companyId}
-          companyContext={{
-            currentStep: 5,
-            completedSteps: [],
-            hasChironCredentials: false,
-            currentTab: 'api',
-          }}
-          currentTab="api"
-        />
-      )}
+      {!isAdminPreview && <ManagerWhatsAppButton />}
     </div>
   );
 }

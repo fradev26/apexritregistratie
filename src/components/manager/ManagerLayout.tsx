@@ -17,7 +17,7 @@ import { SubscriptionTab } from './tabs/SubscriptionTab';
 import { BillingAddressTab } from './tabs/BillingAddressTab';
 import { OnboardingProgress } from './OnboardingProgress';
 import { OnboardingCompletionModal } from './OnboardingCompletionModal';
-import { OnboardingChat } from './chat/OnboardingChat';
+import { ManagerWhatsAppButton } from './ManagerWhatsAppButton';
 import { ManagerDashboardLayout } from './dashboard/ManagerDashboardLayout';
 import { ApiGateScreen } from './ApiGateScreen';
 import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
@@ -573,21 +573,8 @@ export function ManagerLayout({ companyId, onLogout, isAdminPreview = false }: M
         onClose={handleCloseCompletionModal}
       />
 
-      {/* AI Onboarding Chat */}
-      {!isDevMode && (
-        <OnboardingChat
-          companyId={companyId}
-          companyContext={{
-            companyName: companyData?.name,
-            kboNumber: companyData?.kboNumber,
-            currentStep,
-            completedSteps: steps.filter(s => s.isComplete).map(s => s.title),
-            hasChironCredentials,
-            currentTab: activeTab,
-          }}
-          currentTab={activeTab}
-        />
-      )}
+      {/* Support via WhatsApp */}
+      {!isDevMode && <ManagerWhatsAppButton />}
     </div>
   );
 }

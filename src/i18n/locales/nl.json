@@ -658,7 +658,7 @@
       },
       {
         "question": "Kost het veel tijd om APEX Tracker op te zetten?",
-        "answer": "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel.* Wij begeleiden u bij elke stap via WhatsApp en de chat in het platform. Zie Algemene Voorwaarden."
+        "answer": "Uw account staat binnen enkele minuten klaar. Zodra wij alle nodige gegevens hebben, is uw Chiron-koppeling binnen 1 werkdag operationeel.* Wij begeleiden u bij elke stap via WhatsApp. Zie Algemene Voorwaarden."
       },
       {
         "question": "Is mijn data veilig?",
@@ -1348,69 +1348,6 @@
         "viewRides": "Bekijk ritoverzichten in het Ritten tabblad"
       },
       "goToDashboard": "Naar het Dashboard"
-    },
-    "chat": {
-      "title": "APEX Onboarding Assistent",
-      "openAssistant": "Open chat assistent",
-      "clearHistoryTitle": "Chatgeschiedenis wissen?",
-      "clearHistoryDescription": "Dit verwijdert alle berichten permanent. Dit kan niet ongedaan worden gemaakt.",
-      "clear": "Wissen",
-      "greeting": "Hallo!",
-      "helpText": "Ik help je graag met het instellen van je APEX Tracker account. Stel een vraag of kies een snelle actie hieronder.",
-      "typing": "Aan het typen...",
-      "inputPlaceholder": "Stel een vraag...",
-      "you": "Jij",
-      "assistant": "APEX Assistent",
-      "quickActions": {
-        "company": {
-          "dataNeeded": "Welke gegevens heb ik nodig?",
-          "dataNeededMessage": "Welke bedrijfsgegevens moet ik invullen voor de registratie?",
-          "uploadPermit": "Exploitatievergunning uploaden",
-          "uploadPermitMessage": "Hoe upload ik mijn exploitatievergunning?"
-        },
-        "api": {
-          "whereCredentials": "Waar vind ik mijn credentials?",
-          "whereCredentialsMessage": "Waar kan ik mijn Chiron API Client ID en Client Secret vinden?",
-          "testVsProduction": "Test vs Productie",
-          "testVsProductionMessage": "Wat is het verschil tussen de test en productie omgeving?",
-          "connectionFailed": "Verbinding mislukt",
-          "connectionFailedMessage": "Mijn API verbinding mislukt. Wat kan ik doen?"
-        },
-        "subscription": {
-          "whichPlan": "Welk abonnement past bij mij?",
-          "whichPlanMessage": "Welk abonnement is het beste voor mijn bedrijf?",
-          "canUpgrade": "Kan ik later upgraden?",
-          "canUpgradeMessage": "Kan ik later mijn abonnement wijzigen of upgraden?"
-        },
-        "vehicles": {
-          "documentsNeeded": "Welke documenten nodig?",
-          "documentsNeededMessage": "Welke documenten heb ik nodig voor mijn voertuigen?",
-          "addMultiple": "Meerdere voertuigen toevoegen",
-          "addMultipleMessage": "Hoe voeg ik meerdere voertuigen toe?"
-        },
-        "personnel": {
-          "driverDocuments": "Chauffeursdocumenten",
-          "driverDocumentsMessage": "Welke documenten zijn vereist voor chauffeurs?",
-          "createLogins": "Logins aanmaken",
-          "createLoginsMessage": "Hoe maak ik logins aan voor mijn chauffeurs?"
-        },
-        "assignments": {
-          "assignDriver": "Chauffeur toewijzen",
-          "assignDriverMessage": "Hoe wijs ik een chauffeur toe aan een voertuig?"
-        },
-        "rides": {
-          "viewRides": "Ritten bekijken",
-          "viewRidesMessage": "Hoe kan ik de geregistreerde ritten bekijken?"
-        },
-        "default": {
-          "howOnboarding": "Hoe werkt de onboarding?",
-          "howOnboardingMessage": "Kun je uitleggen hoe de onboarding werkt?",
-          "chironExplain": "Chiron API uitleg",
-          "chironExplainMessage": "Wat is de Chiron API en waarom heb ik die nodig?",
-          "contactSupport": "Contact opnemen",
-          "contactSupportMessage": "Hoe kan ik contact opnemen met support?"
-        }
-      }
     },
     "rides": {
       "title": "Ritgeschiedenis",
