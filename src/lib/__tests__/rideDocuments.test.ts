@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const captured: string[] = [];
+const pages: number[] = [];
+let tableHeight = 30;
 
 vi.mock('jspdf', () => ({
   default: class MockPdf {
@@ -9,6 +11,7 @@ vi.mock('jspdf', () => ({
     setDrawColor() { return this; }
     setLineWidth() { return this; }
     line() { return this; }
+    addPage() { pages.push(this.lastAutoTable.finalY); return this; }
     setFont() { return this; }
     setFontSize() { return this; }
     setTextColor() { return this; }
@@ -19,14 +22,15 @@ vi.mock('jspdf', () => ({
 }));
 
 vi.mock('jspdf-autotable', () => ({
-  default: (doc: { text: (value: string) => void; lastAutoTable: { finalY: number } }, options: { head?: unknown[][]; body?: unknown[][]; startY?: number }) => {
+  default: (doc: { text: (value: string) => void; lastAutoTable: { finalY: number } }, options: { head?: unknown[][]; body?: unknown[][]; startY?: number; didDrawPage?: () => void }) => {
     const emit = (cell: unknown) => {
       if (cell && typeof cell === 'object' && 'content' in cell) doc.text(String((cell as { content: unknown }).content));
       else doc.text(String(cell ?? ''));
     };
     options.head?.flat().forEach(emit);
     options.body?.flat().forEach(emit);
-    doc.lastAutoTable = { finalY: (options.startY ?? 0) + 30 };
+    doc.lastAutoTable = { finalY: (options.startY ?? 0) + tableHeight };
+    options.didDrawPage?.();
   },
 }));
 
@@ -50,7 +54,7 @@ const ride: RideForDocument = {
   afstand_km: 0, price_eur: 1, payment_method: 'cash', ride_status: 'completed',
 };
 
-beforeEach(() => captured.splice(0));
+beforeEach(() => { captured.splice(0); pages.splice(0); tableHeight = 30; });
 
 describe('vervoersbewijs', () => {
   it('bevat alle referentielabels en de berekende btw-totalen', () => {
@@ -71,16 +75,39 @@ describe('vervoersbewijs', () => {
 });
 
 describe('rittenstaat', () => {
-  it('bevat alle kolommen en correcte totalen voor elf cashritten bij nul kilometer', () => {
-    generateRittenstaat(company, Array.from({ length: 11 }, (_, i) => ({ ...ride, ritnummer: `RIT-${i + 1}`, customer_name: i === 0 ? null : ride.customer_name })), 'D-20260115-7-12');
+  const rides = Array.from({ length: 11 }, (_, i) => ({ ...ride, ritnummer: `RIT-${i + 1}` }));
+
+  it('bevat de gegevens van de dienststaat (art. 34) en correcte totalen', () => {
+    generateRittenstaat(company, rides, 'D-20260115-7-12');
     const text = captured.join('\n');
-    ['Email:', 'Telefoon:', 'Vergunning:', 'Wagen:', 'Aanvang:', "Pauze '", 'Diensturen:', 'Overig',
-      'Chauffeur:', 'Einde:', 'Prestatie:', 'Verrekenen:', 'Rit', 'Datum/Tijd', 'Ophaaladres',
-      'Bestemming', '€', 'F', 'V', 'L', 'R', 'Bedrag', 'KM', 'TT', 'TB', 'TV', 'S', 'Extern', 'Min',
-      'INSTAPRIT', 'I', 'Aantal ritten: 11', 'Contant:', '11.00', 'Verschil:', 'Totaal:', 'KM/res:',
-      'Totaal intern:', 'Boordcomputer', 'Beladen:', 'Onbeladen:', 'APEX Tracker'].forEach((label) => expect(text).toContain(label));
-    const kmResIndex = captured.indexOf('KM/res:');
-    expect(captured.slice(kmResIndex, kmResIndex + 2)).toEqual(['KM/res:', '-']);
-    expect(text).not.toContain('Cannot divide');
+    ['RITTENSTAAT', 'D-20260115-7-12', 'Taxi Voorbeeld', 'Email:', 'Telefoon:', 'Vergunning:', 'V-123',
+      'Voertuig:', '1-ABC-123 (Toyota Prius)', 'Bestuurder:', 'Peeters Jan', 'Begin dienst:', 'Einde dienst:',
+      'Rustpauze:', 'Diensturen:', 'KM-stand begin:', 'KM-stand einde:',
+      'Nr', 'Ritnummer', 'Datum', 'Begin', 'Einde', 'Instapplaats', 'Uitstapplaats', 'Opn.', 'KM', 'Prijs (€)',
+      'Markt 1\n1000 Brussel', 'Aantal ritten:', '11', 'Aantal opnemingen:', 'Beladen afstand (km):',
+      'Totaal eindprijzen (€):', '11.00', 'APEX Tracker'].forEach((label) => expect(text).toContain(label));
+  });
+
+  it('bevat geen kas- of boordcomputervelden meer', () => {
+    generateRittenstaat(company, rides, 'D-1');
+    const text = captured.join('\n');
+    ['Contant:', 'Afgedragen:', 'Afgestort:', 'Verschil:', 'Boordcomputer', 'Totaal intern:', 'KM/res:',
+      'Verrekenen:', 'Overig', 'Extern', 'INSTAPRIT', 'KBO'].forEach((label) => expect(text).not.toContain(label));
+  });
+
+  it('toont "In aanvraag" zonder vergunningsnummer', () => {
+    generateRittenstaat({ ...company, exploitatievergunning_nummer: null }, rides, 'D-1');
+    expect(captured).toContain('In aanvraag');
+  });
+
+  it('zet de totalen op een nieuwe pagina als ze niet meer passen (geen overlap met de voettekst)', () => {
+    tableHeight = 140; // tabel eindigt op y=187 van 210
+    generateRittenstaat(company, rides, 'D-1');
+    expect(pages).toHaveLength(1);
+  });
+
+  it('blijft op één pagina als er plaats genoeg is', () => {
+    generateRittenstaat(company, rides, 'D-1');
+    expect(pages).toHaveLength(0);
   });
 });

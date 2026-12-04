@@ -49,7 +49,7 @@ export interface RideColumn {
   head: string;
   width: number;
   align: 'left' | 'center' | 'right';
-  value: (ride: RideForDocument) => [string, string];
+  value: (ride: RideForDocument, index: number) => string;
 }
 
 const TZ = 'Europe/Brussels';
@@ -267,26 +267,23 @@ export function generateVervoersbewijs(company: CompanyDocumentInfo, ride: RideF
   return doc;
 }
 
-const paymentCode: Record<string, string> = { cash: 'C', card: 'P', contract: 'R', app: 'A' };
-
+/**
+ * Rittenstaat = dienststaat (art. 34 Besluit exploitatievoorwaarden IBP, 9 juni 2023).
+ * Alleen de wettelijk gevraagde gegevens: exploitant (naam, adres, e-mail, telefoon), datum,
+ * voertuig, bestuurder, begin/einde dienst, rustpauze, aantal ritten, eindprijs per rit,
+ * aantal opnemingen, afgelegde (beladen) afstand en locatie begin/einde van elke rit.
+ */
 export const RIDE_COLUMNS: RideColumn[] = [
-  { key: 'rit', head: 'Rit', width: 20, align: 'left', value: (r) => [safe(r.ritnummer), safe(r.customer_name || 'INSTAPRIT')] },
-  { key: 'date', head: 'Datum/Tijd', width: 17, align: 'left', value: (r) => [formatShortDateTime(r.start_time), '-'] },
-  { key: 'pickup', head: 'Ophaaladres', width: 31, align: 'left', value: (r) => { const a = splitAddress(r.pickup_address); return [a.street, a.city]; } },
-  { key: 'dropoff', head: 'Bestemming', width: 31, align: 'left', value: (r) => { const a = splitAddress(r.dropoff_address); return [a.street, a.city]; } },
-  { key: 'payment', head: '€', width: 7, align: 'center', value: (r) => [r.payment_method ? paymentCode[r.payment_method] ?? '-' : '-', '-'] },
-  { key: 'f', head: 'F', width: 6, align: 'center', value: () => ['', '-'] },
-  { key: 'v', head: 'V', width: 6, align: 'center', value: (r) => [r.customer_name ? 'B' : 'I', '-'] },
-  { key: 'l', head: 'L', width: 6, align: 'right', value: () => ['1', '-'] },
-  { key: 'r', head: 'R', width: 6, align: 'right', value: () => ['0', '-'] },
-  { key: 'amount', head: 'Bedrag', width: 14, align: 'right', value: (r) => [amount(r.price_eur), '-'] },
-  { key: 'km', head: 'KM', width: 12, align: 'right', value: (r) => [amount(r.afstand_km), '-'] },
-  { key: 'tt', head: 'TT', width: 10, align: 'center', value: (r) => [formatTime(r.assigned_at || r.start_time), '-'] },
-  { key: 'tb', head: 'TB', width: 10, align: 'center', value: (r) => [formatTime(r.start_time), '-'] },
-  { key: 'tv', head: 'TV', width: 10, align: 'center', value: (r) => [formatTime(r.end_time), '-'] },
-  { key: 's', head: 'S', width: 7, align: 'center', value: (r) => [r.end_time || r.ride_status === 'completed' ? 'V' : 'L', '-'] },
-  { key: 'external', head: 'Extern', width: 13, align: 'right', value: () => ['0.00', '-'] },
-  { key: 'min', head: 'Min', width: 8, align: 'right', value: () => ['0', '-'] },
+  { key: 'nr', head: 'Nr', width: 8, align: 'right', value: (_r, i) => String(i + 1) },
+  { key: 'rit', head: 'Ritnummer', width: 36, align: 'left', value: (r) => safe(r.ritnummer) },
+  { key: 'date', head: 'Datum', width: 16, align: 'left', value: (r) => formatDate(r.start_time) },
+  { key: 'tb', head: 'Begin', width: 12, align: 'center', value: (r) => formatTime(r.start_time) },
+  { key: 'tv', head: 'Einde', width: 12, align: 'center', value: (r) => formatTime(r.end_time) },
+  { key: 'pickup', head: 'Instapplaats', width: 70, align: 'left', value: (r) => { const a = splitAddress(r.pickup_address); return [a.street, a.city].filter((x) => x !== '-').join('\n') || '-'; } },
+  { key: 'dropoff', head: 'Uitstapplaats', width: 70, align: 'left', value: (r) => { const a = splitAddress(r.dropoff_address); return [a.street, a.city].filter((x) => x !== '-').join('\n') || '-'; } },
+  { key: 'pickups', head: 'Opn.', width: 11, align: 'right', value: () => '1' },
+  { key: 'km', head: 'KM', width: 16, align: 'right', value: (r) => amount(r.afstand_km) },
+  { key: 'amount', head: 'Prijs (€)', width: 22, align: 'right', value: (r) => amount(r.price_eur) },
 ];
 
 function minutesBetween(start?: string | null, end?: string | null) {
@@ -300,12 +297,7 @@ function duration(minutes: number | null) {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
-function drawPairs(doc: jsPDF, pairs: Array<[string, string]>, x: number, y: number, width: number, heading?: string) {
-  if (heading) {
-    doc.setFont('helvetica', 'bold');
-    doc.text(heading, x, y);
-    y += 5;
-  }
+function drawPairs(doc: jsPDF, pairs: Array<[string, string]>, x: number, y: number, width: number) {
   pairs.forEach(([label, value], index) => {
     doc.setFont('helvetica', 'bold');
     doc.text(label, x, y + index * 5);
@@ -314,79 +306,80 @@ function drawPairs(doc: jsPDF, pairs: Array<[string, string]>, x: number, y: num
   });
 }
 
+/** Label + waarde naast elkaar, waarde links uitgelijnd op een vaste offset. */
+function drawField(doc: jsPDF, label: string, value: string, x: number, y: number, offset: number) {
+  doc.setFont('helvetica', 'bold'); doc.text(label, x, y);
+  doc.setFont('helvetica', 'normal'); doc.text(value, x + offset, y);
+}
+
+export const RITTENSTAAT_SUMMARY_HEIGHT = 22;
+const FOOTER_RESERVE = 18;
+
 export function generateRittenstaat(company: CompanyDocumentInfo, rides: RideForDocument[], dienstnummer: string): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
   const sorted = [...rides].sort((a, b) => (a.start_time ?? '').localeCompare(b.start_time ?? ''));
   const first = sorted[0];
   const last = sorted[sorted.length - 1];
   const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
   const address = companyAddress(company);
   doc.setTextColor(...TEXT);
+
+  // Exploitant
   doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(safe(company.name), MARGIN, 15);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
   doc.text(safe(address), MARGIN, 20); doc.text(safe([company.postal_code, company.city].filter(Boolean).join(' ')), MARGIN, 24);
   drawPairs(doc, [['Email:', safe(company.contact_email)], ['Telefoon:', safe(company.contact_phone)], ['Vergunning:', company.exploitatievergunning_nummer?.trim() || LICENCE_PENDING_LABEL]], 105, 15, 62);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
-  doc.text(safe(dienstnummer), pageWidth - MARGIN, 15, { align: 'right' });
-  doc.text(`KBO ${safe(company.kbo_number)}`, pageWidth - MARGIN, 21, { align: 'right' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+  doc.text('RITTENSTAAT', pageWidth - MARGIN, 15, { align: 'right' });
+  doc.setFontSize(9);
+  doc.text(safe(dienstnummer), pageWidth - MARGIN, 21, { align: 'right' });
 
+  // Dienst
   const serviceMinutes = minutesBetween(first?.start_time, last?.end_time);
-  const vehiclePrefix = first?.vehicle_internal_number ? `${first.vehicle_internal_number} - ` : '';
-  const vehicleText = `${vehiclePrefix}${[first?.vehicle_brand, first?.vehicle_model].filter(Boolean).join(' ')} ( ${safe(first?.vehicle_nummerplaat)})`.trim();
-  const driverBase = first?.driver_last_name || first?.driver_first_name
+  const vehicleModel = [first?.vehicle_brand, first?.vehicle_model].filter(Boolean).join(' ');
+  const vehicleText = `${safe(first?.vehicle_nummerplaat)}${vehicleModel ? ` (${vehicleModel})` : ''}`;
+  const driverText = first?.driver_last_name || first?.driver_first_name
     ? [first.driver_last_name, first.driver_first_name].filter(Boolean).join(' ')
     : safe(first?.driver_name);
-  const driverText = `${driverBase}${first?.driver_internal_number ? ` (${first.driver_internal_number})` : ''}`;
   doc.setFontSize(8);
-  const line1: Array<[string, string]> = [['Wagen:', vehicleText], ['Aanvang:', formatDateTime(first?.start_time)], ["Pauze '", '0'], ['Diensturen:', duration(serviceMinutes)], ['Overig', "0 '"]];
-  const line2: Array<[string, string]> = [['Chauffeur:', driverText], ['Einde:', formatDateTime(last?.end_time)], ['Prestatie:', duration(serviceMinutes)], ['Verrekenen:', "0 '"]];
-  const xs = [MARGIN, 92, 166, 205, 256];
-  line1.forEach(([label, value], i) => { doc.setFont('helvetica', 'bold'); doc.text(label, xs[i], 34); doc.setFont('helvetica', 'normal'); doc.text(value, xs[i] + (i === 0 ? 16 : 18), 34); });
-  line2.forEach(([label, value], i) => { doc.setFont('helvetica', 'bold'); doc.text(label, xs[i], 40); doc.setFont('helvetica', 'normal'); doc.text(value, xs[i] + (i === 0 ? 20 : 18), 40); });
+  drawField(doc, 'Voertuig:', vehicleText, MARGIN, 34, 20);
+  drawField(doc, 'Bestuurder:', driverText, MARGIN, 40, 20);
+  drawField(doc, 'Begin dienst:', formatDateTime(first?.start_time), 105, 34, 24);
+  drawField(doc, 'Einde dienst:', formatDateTime(last?.end_time), 105, 40, 24);
+  drawField(doc, 'Rustpauze:', '0 min', 175, 34, 22);
+  drawField(doc, 'Diensturen:', duration(serviceMinutes), 175, 40, 22);
+  drawField(doc, 'KM-stand begin:', '-', 225, 34, 28);
+  drawField(doc, 'KM-stand einde:', '-', 225, 40, 28);
 
+  // Ritten — één regel per rit, adres met plaats in dezelfde cel
   const head = [RIDE_COLUMNS.map((column) => column.head)];
-  const body = sorted.flatMap((ride) => [
-    RIDE_COLUMNS.map((column) => column.value(ride)[0]),
-    RIDE_COLUMNS.map((column) => column.value(ride)[1]),
-  ]);
+  const body = sorted.map((ride, index) => RIDE_COLUMNS.map((column) => column.value(ride, index)));
   const columnStyles = Object.fromEntries(RIDE_COLUMNS.map((column, index) => [index, { cellWidth: column.width, halign: column.align }]));
   autoTable(doc, {
     startY: 47, head, body, theme: 'plain',
-    headStyles: { fillColor: [255, 255, 255], textColor: TEXT, font: 'helvetica', fontStyle: 'bold', fontSize: 6.5, cellPadding: { top: 0.6, bottom: 0.6, left: 0.4, right: 0.4 }, lineWidth: { bottom: 0.2 }, lineColor: TEXT },
-    bodyStyles: { textColor: TEXT, font: 'helvetica', fontSize: 6.5, cellPadding: { top: 0.35, bottom: 0.35, left: 0.4, right: 0.4 }, minCellHeight: 2.8 },
-    columnStyles, margin: { left: MARGIN, right: MARGIN },
+    headStyles: { fillColor: GREY, textColor: TEXT, font: 'helvetica', fontStyle: 'bold', fontSize: 7, cellPadding: 1 },
+    bodyStyles: { textColor: TEXT, font: 'helvetica', fontSize: 7, cellPadding: 1, lineColor: [200, 200, 200], lineWidth: { bottom: 0.15 } },
+    columnStyles, margin: { left: MARGIN, right: MARGIN, bottom: FOOTER_RESERVE },
+    didDrawPage: () => addFooter(doc),
   });
-  const tableEnd = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+
+  // Totalen — nooit over de tabel of de voettekst heen: anders naar een nieuwe pagina
+  let y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+  if (y + RITTENSTAAT_SUMMARY_HEIGHT > pageHeight - FOOTER_RESERVE) {
+    doc.addPage();
+    addFooter(doc);
+    y = 20;
+  }
   const sum = (pick: (ride: RideForDocument) => number | null | undefined) => sorted.reduce((total, ride) => total + (pick(ride) ?? 0), 0);
   const totalPrice = sum((ride) => ride.price_eur);
-  const totalKm = sum((ride) => ride.afstand_km);
-  const cash = sum((ride) => ride.payment_method === 'cash' ? ride.price_eur : 0);
-  const contract = sum((ride) => ride.payment_method === 'contract' ? ride.price_eur : 0);
-  const card = sum((ride) => ride.payment_method === 'card' ? ride.price_eur : 0);
-  const totalY = tableEnd + 5;
-  doc.setDrawColor(...TEXT); doc.line(MARGIN, tableEnd + 1.5, pageWidth - MARGIN, tableEnd + 1.5);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.text(`Aantal ritten: ${sorted.length}`, MARGIN, totalY);
-  const totalsByKey: Record<string, string> = { l: String(sorted.length), r: '0', amount: totalPrice.toFixed(2), km: totalKm.toFixed(2), external: '0.00' };
-  let cursor = MARGIN;
-  RIDE_COLUMNS.forEach((column) => { const value = totalsByKey[column.key]; if (value) doc.text(value, cursor + column.width - 1, totalY, { align: 'right' }); cursor += column.width; });
-
-  const blockY = totalY + 10;
+  const loadedKm = sum((ride) => ride.afstand_km);
+  doc.setDrawColor(...TEXT); doc.line(MARGIN, y - 3, pageWidth - MARGIN, y - 3);
   doc.setFontSize(8);
-  drawPairs(doc, [['Contant:', cash.toFixed(2)], ['Rekening:', contract.toFixed(2)], ['Kosten:', '0.00']], MARGIN, blockY, 48);
-  drawPairs(doc, [['Afgedragen:', '0.00'], ['Afgestort:', '0.00'], ['Verschil:', cash.toFixed(2)]], 76, blockY, 45);
-  drawPairs(doc, [['KM start:', '-'], ['KM einde:', '-'], ['Kilometers:', totalKm.toFixed(2)]], 140, blockY, 42);
-  drawPairs(doc, [['Pin:', card.toFixed(2)], ['Kredietkaart:', '0.00'], ['Contant:', cash.toFixed(2)], ['Rekening:', contract.toFixed(2)]], 198, blockY, 42, 'Boordcomputer');
-  drawPairs(doc, [['Beladen:', totalKm.toFixed(0)], ['Onbeladen:', '-']], 254, blockY + 5, 28);
-
-  const bottomY = Math.min(blockY + 32, doc.internal.pageSize.getHeight() - 21);
-  doc.line(MARGIN, bottomY - 5, pageWidth - MARGIN, bottomY - 5);
-  doc.setFont('helvetica', 'bold');
-  doc.text('Totaal:', MARGIN, bottomY); doc.text((cash + contract).toFixed(2), 58, bottomY, { align: 'right' });
-  doc.setFont('helvetica', 'normal'); doc.text('KM/res:', 76, bottomY); doc.text(totalKm === 0 ? '-' : (totalPrice / totalKm).toFixed(2), 121, bottomY, { align: 'right' });
-  doc.setFont('helvetica', 'bold'); doc.text('Totaal intern:', 140, bottomY); doc.text((cash + contract).toFixed(2), 182, bottomY, { align: 'right' });
-  doc.text('Totaal:', 235, bottomY); doc.text(totalKm.toFixed(0), pageWidth - MARGIN, bottomY, { align: 'right' });
-  doc.line(MARGIN, bottomY + 3, pageWidth - MARGIN, bottomY + 3);
-  addFooter(doc);
+  drawPairs(doc, [['Aantal ritten:', String(sorted.length)], ['Aantal opnemingen:', String(sorted.length)]], MARGIN, y + 2, 60);
+  drawPairs(doc, [['Beladen afstand (km):', loadedKm.toFixed(2)], ['Totaal afgelegde afstand (km):', '-']], 105, y + 2, 70);
+  drawPairs(doc, [['Totaal eindprijzen (€):', totalPrice.toFixed(2)]], 205, y + 2, pageWidth - MARGIN - 205);
+  doc.line(MARGIN, y + 10, pageWidth - MARGIN, y + 10);
   return doc;
 }
 
