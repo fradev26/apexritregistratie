@@ -18,6 +18,8 @@ import { RideCard } from "@/components/driver/RideCard";
 import { RideCompletionDialog } from "@/components/driver/RideCompletionDialog";
 import { NewRideDialog } from "@/components/driver/NewRideDialog";
 import { RidesHistorySheet } from "@/components/driver/RidesHistorySheet";
+import { OdometerDialog } from "@/components/driver/OdometerDialog";
+import { useDriverShift } from "@/hooks/useDriverShift";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useDriverRides, type DriverRide } from "@/hooks/useDriverRides";
@@ -73,6 +75,12 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
     companyId: config.companyId,
   });
   const { canStartRides, loading: gateLoading } = useCanStartRides(config.companyId);
+  // Dienst met kilometerstand (dienststaat). Niet in dev-/adminpreview: daar bestaat geen echte chauffeur.
+  const shiftsEnabled = !["mock-driver-id", "admin-preview-id"].includes(config.driverId);
+  const shift = useDriverShift(config.driverId, shiftsEnabled);
+  const [odometerMode, setOdometerMode] = useState<"start" | "end" | null>(null);
+  const [odometerError, setOdometerError] = useState<string | null>(null);
+  const [odometerBusy, setOdometerBusy] = useState(false);
 
 
   const actions = useRideActions({
@@ -135,7 +143,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   }
 
   const handleToggle = async () => {
-    if (onlineUpdating || onlineLoading) return;
+    if (onlineUpdating || onlineLoading || shift.loading) return;
     const next = !isOnline;
     if (next) {
       // Refresh GPS bij online gaan
@@ -146,8 +154,37 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         toast.error(t("driver.gpsNotAvailable"));
         return;
       }
+      // Begin dienst: kilometerstand vragen, tenzij er al een open dienst is (bv. app herstart).
+      if (shiftsEnabled && !shift.openShift) {
+        setOdometerError(null);
+        setOdometerMode("start");
+        return;
+      }
+    } else if (shiftsEnabled && shift.openShift) {
+      // Einde dienst: kilometerstand vragen vóór offline gaan.
+      setOdometerError(null);
+      setOdometerMode("end");
+      return;
     }
     await setOnline(next);
+  };
+
+  const handleOdometerConfirm = async (km: number) => {
+    if (!odometerMode) return;
+    setOdometerBusy(true);
+    setOdometerError(null);
+    const result = odometerMode === "start" ? await shift.startShift(km, position) : await shift.endShift(km, position);
+    if (!result.ok) {
+      setOdometerBusy(false);
+      if (result.reason === "ODOMETER_BELOW_LAST") setOdometerError(t("driver.shift.belowLast", { km: result.referenceKm }));
+      else if (result.reason === "ODOMETER_BELOW_START") setOdometerError(t("driver.shift.belowStart", { km: result.referenceKm }));
+      else setOdometerError(t("driver.shift.saveError"));
+      return;
+    }
+    const ok = await setOnline(odometerMode === "start");
+    setOdometerBusy(false);
+    setOdometerMode(null);
+    if (ok) toast.success(odometerMode === "start" ? t("driver.shift.started") : t("driver.shift.ended"));
   };
 
   const size = 240;
@@ -362,6 +399,16 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         <p className="text-xs text-muted-foreground">{config.bedrijfsnaam}</p>
         <p className="pt-2"><PrivacyPolicyLink /></p>
       </footer>
+
+      <OdometerDialog
+        open={!!odometerMode}
+        mode={odometerMode ?? "start"}
+        startKm={shift.openShift?.start_odometer_km ?? null}
+        error={odometerError}
+        submitting={odometerBusy}
+        onCancel={() => { setOdometerMode(null); setOdometerError(null); }}
+        onConfirm={handleOdometerConfirm}
+      />
 
       {/* Completion dialog */}
       <RideCompletionDialog

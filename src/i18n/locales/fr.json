@@ -999,6 +999,20 @@
       "close": "Fermer"
     },
     "online": "EN LIGNE",
+    "shift": {
+      "startTitle": "Début de service",
+      "endTitle": "Fin de service",
+      "description": "Indiquez le kilométrage affiché au compteur du véhicule. C'est obligatoire pour l'état de service.",
+      "odometerLabel": "Kilométrage (km)",
+      "startHint": "Kilométrage de début de ce service : {{km}} km",
+      "belowStart": "Le kilométrage de fin ne peut pas être inférieur à celui de début ({{km}} km).",
+      "belowLast": "Le kilométrage ne peut pas être inférieur au dernier relevé connu de ce véhicule ({{km}} km).",
+      "saveError": "Impossible d'enregistrer le kilométrage. Vérifiez votre connexion et réessayez.",
+      "confirmStart": "Commencer le service",
+      "confirmEnd": "Terminer le service",
+      "started": "Service commencé",
+      "ended": "Service terminé"
+    },
     "goOnline": "Se mettre en ligne",
     "goOffline": "Se mettre hors ligne",
     "tapToGoOnline": "Touchez pour passer en ligne",
@@ -1504,7 +1518,9 @@
       "added": "Chauffeur ajouté",
       "updated": "Chauffeur mis à jour",
       "saveError": "Impossible de sauvegarder le chauffeur",
-      "requiredFields": "Veuillez remplir le nom, l'e-mail et le numéro de carte",
+      "requiredFields": "Veuillez remplir le prénom, le nom, l'e-mail et le numéro de carte",
+      "firstName": "Prénom",
+      "lastName": "Nom",
       "changePassword": "Changer le Mot de Passe",
       "passwordChanged": "Mot de passe modifié avec succès"
     },

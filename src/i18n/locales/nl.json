@@ -999,6 +999,20 @@
       "close": "Sluiten"
     },
     "online": "ONLINE",
+    "shift": {
+      "startTitle": "Begin dienst",
+      "endTitle": "Einde dienst",
+      "description": "Vul de kilometerstand in zoals op de teller van de wagen. Dit is wettelijk verplicht voor de rittenstaat.",
+      "odometerLabel": "Kilometerstand (km)",
+      "startHint": "Beginstand van deze dienst: {{km}} km",
+      "belowStart": "De eindstand kan niet lager zijn dan de beginstand ({{km}} km).",
+      "belowLast": "De kilometerstand kan niet lager zijn dan de vorige gekende stand van deze wagen ({{km}} km).",
+      "saveError": "Kilometerstand opslaan mislukt. Controleer je verbinding en probeer opnieuw.",
+      "confirmStart": "Dienst starten",
+      "confirmEnd": "Dienst beëindigen",
+      "started": "Dienst gestart",
+      "ended": "Dienst beëindigd"
+    },
     "goOnline": "Ga online",
     "goOffline": "Ga offline",
     "tapToGoOnline": "Tap om online te gaan",
@@ -1504,7 +1518,9 @@
       "added": "Chauffeur toegevoegd",
       "updated": "Chauffeur bijgewerkt",
       "saveError": "Kon chauffeur niet opslaan",
-      "requiredFields": "Vul naam, e-mail en bestuurderspasnummer in",
+      "requiredFields": "Vul voornaam, achternaam, e-mail en bestuurderspasnummer in",
+      "firstName": "Voornaam",
+      "lastName": "Achternaam",
       "changePassword": "Wachtwoord Wijzigen",
       "passwordChanged": "Wachtwoord succesvol gewijzigd"
     },

@@ -999,6 +999,20 @@
       "close": "Close"
     },
     "online": "ONLINE",
+    "shift": {
+      "startTitle": "Start of shift",
+      "endTitle": "End of shift",
+      "description": "Enter the odometer reading as shown in the car. This is legally required for the shift report.",
+      "odometerLabel": "Odometer (km)",
+      "startHint": "Start reading of this shift: {{km}} km",
+      "belowStart": "The end reading cannot be lower than the start reading ({{km}} km).",
+      "belowLast": "The reading cannot be lower than the last known reading of this car ({{km}} km).",
+      "saveError": "Could not save the odometer reading. Check your connection and try again.",
+      "confirmStart": "Start shift",
+      "confirmEnd": "End shift",
+      "started": "Shift started",
+      "ended": "Shift ended"
+    },
     "goOnline": "Go online",
     "goOffline": "Go offline",
     "tapToGoOnline": "Tap to go online",
@@ -1504,7 +1518,9 @@
       "added": "Driver added",
       "updated": "Driver updated",
       "saveError": "Could not save driver",
-      "requiredFields": "Please fill in name, email and driver pass number",
+      "requiredFields": "Please fill in first name, last name, email and driver pass number",
+      "firstName": "First name",
+      "lastName": "Last name",
       "changePassword": "Change Password",
       "passwordChanged": "Password successfully changed"
     },

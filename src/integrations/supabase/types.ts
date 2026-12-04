@@ -810,6 +810,9 @@ export type Database = {
           cancel_at_period_end: boolean
           complaint_authority: string | null
           complaint_phone: string | null
+          complaint_intermediary: string | null
+          licensing_municipality: string | null
+          licensing_municipality_phone: string | null
           contact_email: string
           contact_name: string | null
           contact_phone: string | null
@@ -899,6 +902,9 @@ export type Database = {
           cancel_at_period_end?: boolean
           complaint_authority?: string | null
           complaint_phone?: string | null
+          complaint_intermediary?: string | null
+          licensing_municipality?: string | null
+          licensing_municipality_phone?: string | null
           contact_email: string
           contact_name?: string | null
           contact_phone?: string | null
@@ -987,6 +993,9 @@ export type Database = {
           cancel_at_period_end?: boolean
           complaint_authority?: string | null
           complaint_phone?: string | null
+          complaint_intermediary?: string | null
+          licensing_municipality?: string | null
+          licensing_municipality_phone?: string | null
           contact_email?: string
           contact_name?: string | null
           contact_phone?: string | null
@@ -1605,6 +1614,55 @@ export type Database = {
           processed_at?: string | null
           ride_id?: string
           status?: string
+        }
+        Relationships: []
+      }
+      driver_shifts: {
+        Row: {
+          company_id: string
+          created_at: string
+          driver_id: string
+          end_lat: number | null
+          end_lng: number | null
+          end_odometer_km: number | null
+          ended_at: string | null
+          id: string
+          start_lat: number | null
+          start_lng: number | null
+          start_odometer_km: number
+          started_at: string
+          vehicle_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          driver_id: string
+          end_lat?: number | null
+          end_lng?: number | null
+          end_odometer_km?: number | null
+          ended_at?: string | null
+          id?: string
+          start_lat?: number | null
+          start_lng?: number | null
+          start_odometer_km: number
+          started_at?: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          driver_id?: string
+          end_lat?: number | null
+          end_lng?: number | null
+          end_odometer_km?: number | null
+          ended_at?: string | null
+          id?: string
+          start_lat?: number | null
+          start_lng?: number | null
+          start_odometer_km?: number
+          started_at?: string
+          vehicle_id?: string | null
         }
         Relationships: []
       }
@@ -4101,6 +4159,14 @@ export type Database = {
           inserted_count: number
           trigger_type: string
         }[]
+      }
+      driver_start_shift: {
+        Args: { _lat?: number; _lng?: number; _odometer_km: number }
+        Returns: Json
+      }
+      driver_end_shift: {
+        Args: { _lat?: number; _lng?: number; _odometer_km: number }
+        Returns: Json
       }
       driver_submit_arrival:
         | {

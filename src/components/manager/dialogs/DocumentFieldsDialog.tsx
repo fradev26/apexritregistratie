@@ -18,7 +18,7 @@ import type { CompanyDocumentInfo } from '@/lib/rideDocuments';
 /** Velden die de manager hier zelf kan aanvullen (kolom-GRANT op companies). */
 export type DocumentField = 'klachteninstantie' | 'vergunningsnummer';
 
-type CompanyPatch = Pick<CompanyDocumentInfo, 'complaint_authority' | 'complaint_phone' | 'exploitatievergunning_nummer'>;
+type CompanyPatch = Pick<CompanyDocumentInfo, 'complaint_authority' | 'complaint_phone' | 'licensing_municipality' | 'licensing_municipality_phone' | 'complaint_intermediary' | 'exploitatievergunning_nummer'>;
 
 interface DocumentFieldsDialogProps {
   open: boolean;
@@ -46,6 +46,9 @@ export function DocumentFieldsDialog({
 }: DocumentFieldsDialogProps) {
   const [authority, setAuthority] = useState('');
   const [phone, setPhone] = useState('');
+  const [municipality, setMunicipality] = useState('');
+  const [municipalityPhone, setMunicipalityPhone] = useState('');
+  const [intermediary, setIntermediary] = useState('');
   const [licence, setLicence] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -53,13 +56,16 @@ export function DocumentFieldsDialog({
     if (!open) return;
     setAuthority(company.complaint_authority ?? '');
     setPhone(company.complaint_phone ?? '');
+    setMunicipality(company.licensing_municipality ?? '');
+    setMunicipalityPhone(company.licensing_municipality_phone ?? '');
+    setIntermediary(company.complaint_intermediary ?? '');
     setLicence(company.exploitatievergunning_nummer ?? '');
   }, [open, company]);
 
   const askComplaint = fields.includes('klachteninstantie');
   const askLicence = fields.includes('vergunningsnummer');
   const complete =
-    (!askComplaint || (authority.trim() !== '' && phone.trim() !== '')) &&
+    (!askComplaint || [authority, phone, municipality, municipalityPhone].every((v) => v.trim() !== '')) &&
     (!askLicence || licence.trim() !== '');
 
   const handleSave = async () => {
@@ -68,6 +74,9 @@ export function DocumentFieldsDialog({
     if (askComplaint) {
       patch.complaint_authority = authority.trim();
       patch.complaint_phone = phone.trim();
+      patch.licensing_municipality = municipality.trim();
+      patch.licensing_municipality_phone = municipalityPhone.trim();
+      patch.complaint_intermediary = intermediary.trim() || null;
     }
     if (askLicence) patch.exploitatievergunning_nummer = licence.trim();
 
@@ -94,24 +103,16 @@ export function DocumentFieldsDialog({
           <DialogTitle>Gegevens voor {documentLabel}</DialogTitle>
           <DialogDescription>
             {askComplaint
-              ? 'Op het vervoersbewijs staat waar klanten een klacht kunnen indienen. Vul de klachteninstantie en het telefoonnummer in; dit wordt bewaard bij uw Bedrijf-instellingen.'
+              ? 'Op het vervoersbewijs moet onder "Klachten" de vergunningverlenende gemeente en het klachtenorgaan staan (en de tussenpersoon, als u er een gebruikt). Dit wordt bewaard bij uw Bedrijf-instellingen.'
               : 'Vul de ontbrekende gegevens in; dit wordt bewaard bij uw Bedrijf-instellingen.'}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          {askComplaint && (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="doc-complaint-authority">Klachteninstantie</Label>
-                <Input id="doc-complaint-authority" value={authority} onChange={(e) => setAuthority(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="doc-complaint-phone">Telefoon klachteninstantie</Label>
-                <Input id="doc-complaint-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-              </div>
-            </>
-          )}
+          {askComplaint && <ComplaintFields
+            values={{ municipality, municipalityPhone, authority, phone, intermediary }}
+            onChange={{ setMunicipality, setMunicipalityPhone, setAuthority, setPhone, setIntermediary }}
+          />}
           {askLicence && (
             <div className="space-y-2">
               <Label htmlFor="doc-licence">Exploitatievergunningsnummer</Label>
@@ -140,5 +141,30 @@ export function DocumentFieldsDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+interface ComplaintValues { municipality: string; municipalityPhone: string; authority: string; phone: string; intermediary: string }
+interface ComplaintSetters {
+  setMunicipality: (v: string) => void; setMunicipalityPhone: (v: string) => void;
+  setAuthority: (v: string) => void; setPhone: (v: string) => void; setIntermediary: (v: string) => void;
+}
+
+/** Klachtvermelding op het vervoerbewijs (art. 35, §1, 12° Besluit IBP). Ook gebruikt in Bedrijf-instellingen. */
+export function ComplaintFields({ values, onChange, idPrefix = 'doc' }: { values: ComplaintValues; onChange: ComplaintSetters; idPrefix?: string }) {
+  const field = (id: string, label: string, value: string, set: (v: string) => void, type = 'text', required = true) => (
+    <div className="space-y-2">
+      <Label htmlFor={`${idPrefix}-${id}`}>{label}{required ? ' *' : ''}</Label>
+      <Input id={`${idPrefix}-${id}`} type={type} value={value} onChange={(e) => set(e.target.value)} />
+    </div>
+  );
+  return (
+    <>
+      {field('licensing-municipality', 'Vergunningverlenende gemeente', values.municipality, onChange.setMunicipality)}
+      {field('licensing-municipality-phone', 'Telefoon gemeente', values.municipalityPhone, onChange.setMunicipalityPhone, 'tel')}
+      {field('complaint-authority', 'Klachtenorgaan', values.authority, onChange.setAuthority)}
+      {field('complaint-phone', 'Telefoon klachtenorgaan', values.phone, onChange.setPhone, 'tel')}
+      {field('complaint-intermediary', 'Tussenpersoon (naam en contactgegevens, alleen indien van toepassing)', values.intermediary, onChange.setIntermediary, 'text', false)}
+    </>
   );
 }
