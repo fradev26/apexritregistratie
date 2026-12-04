@@ -583,7 +583,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '2. Diensten',
         blocks: [
-          { kind: 'p', text: 'APEX Tracker levert een softwareplatform voor ritregistratie, chiron-compliance, dispatch en documentbeheer voor taxibedrijven. De chauffeursapplicatie is beschikbaar bij alle pakketten. Ondersteuning verloopt via WhatsApp (+32 495 81 60 07) en de chatassistent in het platform, voor alle pakketten op dezelfde manier. Er is geen telefonische helpdesk. Schriftelijke kennisgevingen kunnen naar info@apextracker.be.' },
+          { kind: 'p', text: 'APEX Tracker levert een softwareplatform voor ritregistratie, chiron-compliance, dispatch en documentbeheer voor taxibedrijven. De chauffeursapplicatie is beschikbaar bij alle pakketten. Ondersteuning verloopt via WhatsApp (+32 495 81 60 07), voor alle pakketten op dezelfde manier. Er is geen telefonische helpdesk. Schriftelijke kennisgevingen kunnen naar info@apextracker.be.' },
         ],
       },
       {
@@ -658,7 +658,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '2. Services',
         blocks: [
-          { kind: 'p', text: 'APEX Tracker provides a software platform for trip registration, Chiron compliance, dispatch and document management for taxi companies. The driver app is included in every plan. Support is provided via WhatsApp (+32 495 81 60 07) and the in-platform chat assistant, in the same way for every plan. There is no telephone helpdesk. Written notices can be sent to info@apextracker.be.' },
+          { kind: 'p', text: 'APEX Tracker provides a software platform for trip registration, Chiron compliance, dispatch and document management for taxi companies. The driver app is included in every plan. Support is provided via WhatsApp (+32 495 81 60 07), in the same way for every plan. There is no telephone helpdesk. Written notices can be sent to info@apextracker.be.' },
         ],
       },
       {
@@ -733,7 +733,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '2. Services',
         blocks: [
-          { kind: 'p', text: 'APEX Tracker fournit une plateforme logicielle d\u2019enregistrement des courses, de conformité Chiron, de dispatch et de gestion documentaire pour les entreprises de taxi. L\u2019application chauffeur est incluse dans tous les forfaits. Le support se fait via WhatsApp (+32 495 81 60 07) et l\u2019assistant de chat de la plateforme, de la même manière pour tous les forfaits. Il n\u2019y a pas de helpdesk téléphonique. Les notifications écrites peuvent être envoyées à info@apextracker.be.' },
+          { kind: 'p', text: 'APEX Tracker fournit une plateforme logicielle d\u2019enregistrement des courses, de conformité Chiron, de dispatch et de gestion documentaire pour les entreprises de taxi. L\u2019application chauffeur est incluse dans tous les forfaits. Le support se fait via WhatsApp (+32 495 81 60 07), de la même manière pour tous les forfaits. Il n\u2019y a pas de helpdesk téléphonique. Les notifications écrites peuvent être envoyées à info@apextracker.be.' },
         ],
       },
       {

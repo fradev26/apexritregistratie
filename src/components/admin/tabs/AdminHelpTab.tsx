@@ -1,25 +1,12 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import {
   MessageSquare,
-  Send,
   Search,
   User,
   Bot,
@@ -28,14 +15,9 @@ import {
   MessagesSquare,
   AlertCircle,
   CalendarDays,
-  Settings,
-  Cpu,
-  FileText,
-  Zap,
 } from 'lucide-react';
 import { formatDistanceToNow, isAfter, subDays, startOfDay } from 'date-fns';
 import { nl } from 'date-fns/locale';
-import { toast } from 'sonner';
 
 interface ChatMessage {
   id: string;
@@ -55,10 +37,8 @@ interface ConversationGroup {
 }
 
 export function AdminHelpTab() {
-  const queryClient = useQueryClient();
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [replyText, setReplyText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: messages, isLoading } = useQuery({
@@ -72,23 +52,6 @@ export function AdminHelpTab() {
       return data as ChatMessage[];
     },
     refetchInterval: 15000,
-  });
-
-  const sendReply = useMutation({
-    mutationFn: async ({ companyId, content }: { companyId: string; content: string }) => {
-      const { error } = await supabase.from('chat_messages').insert({
-        company_id: companyId,
-        role: 'admin',
-        content,
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-help-messages'] });
-      setReplyText('');
-      toast.success('Antwoord verzonden');
-    },
-    onError: () => toast.error('Fout bij verzenden'),
   });
 
   const conversations = useMemo<ConversationGroup[]>(() => {
@@ -147,11 +110,6 @@ export function AdminHelpTab() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [selectedConversation?.messages.length]);
 
-  const handleSendReply = () => {
-    if (!replyText.trim() || !selectedCompanyId) return;
-    sendReply.mutate({ companyId: selectedCompanyId, content: replyText.trim() });
-  };
-
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'user':
@@ -204,126 +162,8 @@ export function AdminHelpTab() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-foreground">Help & Support</h2>
-          <p className="text-muted-foreground">Bekijk alle chatgesprekken van managers en stuur antwoorden</p>
+          <p className="text-muted-foreground">Archief van de stopgezette supportchat (alleen lezen). Klantsupport verloopt via WhatsApp.</p>
         </div>
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="outline" size="icon">
-              <Settings className="h-4 w-4" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-            <SheetHeader>
-              <SheetTitle>AI Chatbot Instellingen</SheetTitle>
-              <SheetDescription>
-                Configuratie van de AI-assistent die managers helpt
-              </SheetDescription>
-            </SheetHeader>
-            <div className="space-y-6 mt-6">
-              {/* Model info */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-primary" />
-                  <Label className="text-sm font-medium">AI Model</Label>
-                </div>
-                <div className="rounded-lg border border-border p-3 bg-muted/50">
-                  <p className="text-sm font-mono">google/gemini-3-flash-preview</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Snel en efficiënt model voor chat-interacties
-                  </p>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Streaming */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-primary" />
-                  <Label className="text-sm font-medium">Streaming</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-green-500/10 text-green-700">Actief</Badge>
-                  <span className="text-xs text-muted-foreground">Antwoorden worden real-time gestreamd</span>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Edge function */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-primary" />
-                  <Label className="text-sm font-medium">Backend Functie</Label>
-                </div>
-                <div className="rounded-lg border border-border p-3 bg-muted/50">
-                  <p className="text-sm font-mono">onboarding-chat</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Verwerkt berichten en stuurt ze door naar de AI Gateway
-                  </p>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* System prompt */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-primary" />
-                  <Label className="text-sm font-medium">Systeemprompt</Label>
-                </div>
-                <div className="rounded-lg border border-border p-3 bg-muted/50">
-                  <ScrollArea className="max-h-[300px]">
-                    <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
-{`Je bent de APEX Tracker Support Assistent. Je helpt taxi-exploitanten in Vlaanderen met alle vragen over het APEX Tracker platform.
-
-KENNISGEBIEDEN:
-1. Chiron API & Vlaamse Wetgeving (credentials, test/productie, wettelijke verplichting, boetes)
-2. Onboarding (6 stappen: bedrijf, API, abonnement, voertuigen, personeel, activeren)
-3. Manager Dashboard (ritten, vloot, instellingen, PDF-exports)
-4. Driver App (inloggen, rit starten/stoppen, offline modus, GPS)
-5. Documenten & Compliance (exploitatievergunning, keuringsbewijs, bestuurderspas, etc.)
-6. Troubleshooting (credentials, verbinding, Chiron-status, driver app problemen)
-7. Abonnement & Betaling (Starter €69,95 — Enterprise €39,95 per voertuig/maand)
-8. Contactgegevens (0495 81 60 07, taxi@frades.be)
-
-STIJL:
-- Antwoord altijd in het Nederlands
-- Kort en bondig (max 3 paragrafen)
-- Bulletpoints voor stappen en lijsten
-- Vriendelijk, behulpzaam en geduldig
-- Verwijst naar support bij complexe problemen`}
-                    </p>
-                  </ScrollArea>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  De volledige prompt bevat ook dynamische context per bedrijf (naam, KBO, huidige stap, etc.)
-                </p>
-              </div>
-
-              <Separator />
-
-              {/* Features */}
-              <div className="space-y-3">
-                <Label className="text-sm font-medium">Functies</Label>
-                <div className="space-y-2">
-                  {[
-                    { label: 'Contextbewust', desc: 'Past antwoorden aan op basis van bedrijfsgegevens en huidige stap' },
-                    { label: 'Meertalig', desc: 'Standaard Nederlands, past zich aan de gebruiker aan' },
-                    { label: 'Rate limiting', desc: 'Bescherming tegen overmatig gebruik (429/402 afhandeling)' },
-                    { label: 'Admin interventie', desc: 'Admin kan handmatig antwoorden in gesprekken' },
-                    { label: 'E-mailnotificatie', desc: 'Bij elk nieuw gesprek wordt een e-mail gestuurd naar taxi@frades.be' },
-                  ].map((feature) => (
-                    <div key={feature.label} className="flex items-start gap-2 rounded-lg border border-border p-2.5">
-                      <Badge variant="outline" className="text-xs mt-0.5 shrink-0">{feature.label}</Badge>
-                      <span className="text-xs text-muted-foreground">{feature.desc}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </SheetContent>
-        </Sheet>
       </div>
 
       {/* Stat cards */}
@@ -466,33 +306,6 @@ STIJL:
                   <div ref={messagesEndRef} />
                 </div>
               </ScrollArea>
-              <div className="p-4 border-t border-border">
-                <div className="flex gap-2">
-                  <Textarea
-                    placeholder="Typ uw antwoord..."
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    className="min-h-[60px] resize-none"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSendReply();
-                      }
-                    }}
-                  />
-                  <Button
-                    onClick={handleSendReply}
-                    disabled={!replyText.trim() || sendReply.isPending}
-                    className="self-end"
-                  >
-                    {sendReply.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Send className="h-4 w-4" />
-                    )}
-                  </Button>
-                </div>
-              </div>
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">

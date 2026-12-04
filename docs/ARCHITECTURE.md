@@ -26,7 +26,7 @@ Dit document beschrijft de technische architectuur van APEX Tracker, een platfor
 │ • Session Mgmt  │ • drivers            │ • chiron-test-ride        │
 │ • RLS Policies  │ • vehicles           │ • create-checkout         │
 │                 │ • rides              │ • stripe-webhook          │
-│                 │ • assignments        │ • onboarding-chat         │
+│                 │ • assignments        │                           │
 └────────┬────────┴──────────┬───────────┴─────────────┬─────────────┘
          │                   │                         │
          ▼                   ▼                         ▼

@@ -299,7 +299,6 @@ De `dist/` folder kan gedeployed worden naar elke statische hosting provider.
 | `create-checkout` | Stripe checkout sessie |
 | `customer-portal` | Stripe klantportaal |
 | `stripe-webhook` | Stripe event handler |
-| `onboarding-chat` | AI onboarding assistent |
 | `send-*-email` | Transactionele emails |
 
 ## 📄 Licentie

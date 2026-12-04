@@ -58,7 +58,7 @@ const OnboardingReminderEmail = ({
           </Button>
         </Section>
         <Text style={footerText}>
-          Heeft u hulp nodig? Neem contact op via support@frades.be of gebruik de chatfunctie in uw dashboard.
+          Heeft u hulp nodig? Stuur ons een WhatsApp-bericht op +32 495 81 60 07 (https://wa.me/32495816007).
         </Text>
         <Text style={footerText}>
           Met vriendelijke groet,<br />
