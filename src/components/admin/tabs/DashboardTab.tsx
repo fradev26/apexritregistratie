@@ -88,8 +88,6 @@ export function DashboardTab() {
         avgPerSubscription={subStats?.avg_per_subscription ?? 0}
         trialingSubscriptions={subStats?.trialing_subscriptions ?? 0}
         trialingMrr={subStats?.trialing_mrr ?? 0}
-        estimatedMrr={subStats?.estimated_mrr ?? 0}
-        pendingCompanies={subStats?.pending_companies ?? 0}
         isLoading={subLoading}
         onRefresh={refetchSubs}
       />

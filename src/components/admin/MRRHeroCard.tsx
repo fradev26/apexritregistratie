@@ -11,8 +11,6 @@ interface MRRHeroCardProps {
   avgPerSubscription: number;
   trialingSubscriptions?: number;
   trialingMrr?: number;
-  estimatedMrr?: number;
-  pendingCompanies?: number;
   isLoading?: boolean;
   onRefresh?: () => void;
 }
@@ -33,8 +31,6 @@ export function MRRHeroCard({
   avgPerSubscription,
   trialingSubscriptions = 0,
   trialingMrr = 0,
-  estimatedMrr = 0,
-  pendingCompanies = 0,
   isLoading = false,
   onRefresh,
 }: MRRHeroCardProps) {
@@ -55,9 +51,6 @@ export function MRRHeroCard({
       </Card>
     );
   }
-
-  const totalMrr = mrr + estimatedMrr;
-  const hasEstimated = estimatedMrr > 0;
 
   return (
     <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-background border-primary/20 overflow-hidden relative">
@@ -88,17 +81,9 @@ export function MRRHeroCard({
           </div>
           {trialingSubscriptions > 0 && (
             <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <span>+{formatCurrency(trialingMrr)} na proefperiode</span>
-              <span className="text-xs bg-sky-500/10 text-sky-600 px-2 py-0.5 rounded-full">
-                {trialingSubscriptions} in proef
-              </span>
-            </div>
-          )}
-          {hasEstimated && (
-            <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <span>+{formatCurrency(estimatedMrr)} verwacht</span>
+              <span>+{formatCurrency(trialingMrr)} verwacht</span>
               <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-0.5 rounded-full">
-                {pendingCompanies} in onboarding
+                {trialingSubscriptions} in proefperiode
               </span>
             </div>
           )}
