@@ -577,9 +577,9 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
 export const termsDoc: Record<LegalLang, LegalDoc> = {
   nl: {
     title: 'Algemene Voorwaarden',
-    versionDate: '1 december 2026',
+    versionDate: '4 december 2026',
     sections: [
-      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '1 december 2026' + '.' }] },
+      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '4 december 2026' + '.' }] },
       {
         h: '2. Diensten',
         blocks: [
@@ -617,7 +617,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           },
         ],
       },
-      { h: "5. Activering van de Chiron-koppeling", blocks: [{ kind: 'list', items: ["APEX Tracker streeft ernaar de Chiron-koppeling operationeel te maken binnen één (1) werkdag.", "Deze termijn gaat pas in op de werkdag nadat de klant alle voor de registratie vereiste informatie volledig en correct heeft aangeleverd, waaronder minstens: volledige bedrijfsgegevens en KBO-nummer, een geldige exploitatievergunning, de Chiron-toegangsgegevens of de gegevens die nodig zijn om de registratie bij Chiron te doen, en de gegevens van de voertuigen en chauffeurs.", "Werkdagen zijn maandag tot vrijdag, met uitzondering van wettelijke feestdagen in België.", "De termijn geldt niet bij onvolledige of foutieve gegevens, bij vertraging of onbeschikbaarheid van Chiron of andere diensten van de Vlaamse overheid, of bij overmacht. Het niet halen van deze termijn geeft geen recht op schadevergoeding; het is een inspanningsverbintenis."] }] },
+      { h: "5. Activering van de Chiron-koppeling", blocks: [{ kind: 'list', items: ["APEX Tracker streeft ernaar de Chiron-koppeling operationeel te maken binnen één (1) werkdag.", "Deze termijn gaat pas in op de werkdag nadat de klant alle voor de registratie vereiste informatie volledig en correct heeft aangeleverd, waaronder minstens: volledige bedrijfsgegevens en KBO-nummer, een geldige exploitatievergunning, de Chiron-toegangsgegevens of de gegevens die nodig zijn om de registratie bij Chiron te doen, en de gegevens van de voertuigen en chauffeurs.", "Werkdagen zijn maandag tot vrijdag, met uitzondering van wettelijke feestdagen in België.", "De termijn geldt niet bij onvolledige of foutieve gegevens, bij vertraging of onbeschikbaarheid van Chiron of andere diensten van de Vlaamse overheid, of bij overmacht. Het niet halen van deze termijn geeft geen recht op schadevergoeding; het is een inspanningsverbintenis.", "Het aanvragen en activeren van de Chiron-API-toegang (test en productie) bij de Vlaamse overheid is de verantwoordelijkheid van de klant. APEX Tracker begeleidt dit, maar kan de activatie niet in de plaats van de klant uitvoeren. Zolang de koppeling niet actief is, worden geen ritten aan Chiron doorgegeven en blijft de klant zelf verantwoordelijk voor de wettelijke ritregistratie.", "Het abonnement en de facturatie lopen volgens artikel 3, ook als de koppeling nog niet actief is om redenen die bij de klant liggen. Dat geldt niet wanneer de vertraging aantoonbaar te wijten is aan APEX Tracker. De klant vrijwaart APEX Tracker voor boetes en aanspraken van derden die voortvloeien uit het niet of laattijdig activeren van de koppeling of het niet registreren van ritten."] }] },
       {
         h: '6. Beschikbaarheid en onderhoud',
         blocks: [
@@ -648,13 +648,14 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           { kind: 'p', text: 'Op deze voorwaarden is Belgisch recht van toepassing. Geschillen worden voorgelegd aan de bevoegde rechtbanken van het arrondissement Gent.' },
         ],
       },
+      { h: '11. Wijzigingen', blocks: [{ kind: 'p', text: "APEX Tracker kan deze voorwaarden wijzigen. Wezenlijke wijzigingen worden minstens 30 dagen vooraf per e-mail of in het platform aangekondigd. De klant die niet akkoord gaat, kan vóór de ingangsdatum kosteloos opzeggen." }] },
     ],
   },
   en: {
     title: 'Terms and Conditions',
-    versionDate: '1 December 2026',
+    versionDate: '4 December 2026',
     sections: [
-      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '1 December 2026' + '.' }] },
+      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '4 December 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -692,7 +693,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           },
         ],
       },
-      { h: "5. Activation of the Chiron connection", blocks: [{ kind: 'list', items: ["APEX Tracker aims to make the Chiron connection operational within one (1) business day.", "This period only starts on the business day after the customer has supplied all required registration information completely and correctly, including at least: full company details and KBO number, a valid operating licence, Chiron access credentials or the information required to register with Chiron, and vehicle and driver details.", "Business days are Monday to Friday, excluding statutory public holidays in Belgium.", "The period does not apply to incomplete or incorrect information, delays or unavailability of Chiron or other Flemish government services, or force majeure. Failure to meet this period gives no right to damages; this is a best-efforts obligation."] }] },
+      { h: "5. Activation of the Chiron connection", blocks: [{ kind: 'list', items: ["APEX Tracker aims to make the Chiron connection operational within one (1) business day.", "This period only starts on the business day after the customer has supplied all required registration information completely and correctly, including at least: full company details and KBO number, a valid operating licence, Chiron access credentials or the information required to register with Chiron, and vehicle and driver details.", "Business days are Monday to Friday, excluding statutory public holidays in Belgium.", "The period does not apply to incomplete or incorrect information, delays or unavailability of Chiron or other Flemish government services, or force majeure. Failure to meet this period gives no right to damages; this is a best-efforts obligation.", "Requesting and activating Chiron API access (test and production) with the Flemish government is the customer's responsibility. APEX Tracker guides this process but cannot carry out the activation on the customer's behalf. As long as the connection is not active, no trips are transmitted to Chiron and the customer remains responsible for the statutory trip registration.", "The subscription and billing continue in accordance with article 3, even if the connection is not yet active for reasons attributable to the customer. This does not apply where the delay is demonstrably attributable to APEX Tracker. The customer indemnifies APEX Tracker against fines and third-party claims arising from failing to activate, or late activation of, the connection or from failing to register trips."] }] },
       {
         h: '6. Availability and maintenance',
         blocks: [
@@ -723,13 +724,14 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           { kind: 'p', text: 'These terms are governed by Belgian law. Disputes are brought before the competent courts of the Ghent judicial district.' },
         ],
       },
+      { h: '11. Changes', blocks: [{ kind: 'p', text: "APEX Tracker may amend these terms. Material changes are announced at least 30 days in advance by email or in the platform. A customer who does not agree may cancel free of charge before the effective date." }] },
     ],
   },
   fr: {
     title: 'Conditions générales',
-    versionDate: '1 décembre 2026',
+    versionDate: '4 décembre 2026',
     sections: [
-      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '1 décembre 2026' + '.' }] },
+      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '4 décembre 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -767,7 +769,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           },
         ],
       },
-      { h: "5. Activation de la connexion Chiron", blocks: [{ kind: 'list', items: ["APEX Tracker s’efforce de rendre la connexion Chiron opérationnelle sous un (1) jour ouvrable.", "Ce délai ne commence que le jour ouvrable suivant la remise par le client de toutes les informations requises pour l’inscription, complètes et correctes, notamment au minimum : les coordonnées complètes de l’entreprise et le numéro KBO, une licence d’exploitation valide, les identifiants Chiron ou les informations nécessaires à l’inscription auprès de Chiron, ainsi que les données des véhicules et des chauffeurs.", "Les jours ouvrables sont du lundi au vendredi, à l’exception des jours fériés légaux en Belgique.", "Le délai ne s’applique pas en cas d’informations incomplètes ou incorrectes, de retard ou d’indisponibilité de Chiron ou d’autres services du gouvernement flamand, ou de force majeure. Le non-respect du délai ne donne droit à aucune indemnisation ; il s’agit d’une obligation de moyens."] }] },
+      { h: "5. Activation de la connexion Chiron", blocks: [{ kind: 'list', items: ["APEX Tracker s’efforce de rendre la connexion Chiron opérationnelle sous un (1) jour ouvrable.", "Ce délai ne commence que le jour ouvrable suivant la remise par le client de toutes les informations requises pour l’inscription, complètes et correctes, notamment au minimum : les coordonnées complètes de l’entreprise et le numéro KBO, une licence d’exploitation valide, les identifiants Chiron ou les informations nécessaires à l’inscription auprès de Chiron, ainsi que les données des véhicules et des chauffeurs.", "Les jours ouvrables sont du lundi au vendredi, à l’exception des jours fériés légaux en Belgique.", "Le délai ne s’applique pas en cas d’informations incomplètes ou incorrectes, de retard ou d’indisponibilité de Chiron ou d’autres services du gouvernement flamand, ou de force majeure. Le non-respect du délai ne donne droit à aucune indemnisation ; il s’agit d’une obligation de moyens.", "La demande et l’activation de l’accès à l’API Chiron (test et production) auprès du gouvernement flamand relèvent de la responsabilité du client. APEX Tracker accompagne cette démarche, mais ne peut pas effectuer l’activation à la place du client. Tant que la connexion n’est pas active, aucune course n’est transmise à Chiron et le client reste responsable de l’enregistrement légal des courses.", "L’abonnement et la facturation se poursuivent conformément à l’article 3, même si la connexion n’est pas encore active pour des raisons imputables au client. Cela ne s’applique pas lorsque le retard est manifestement imputable à APEX Tracker. Le client garantit APEX Tracker contre les amendes et les réclamations de tiers résultant de la non-activation ou de l’activation tardive de la connexion, ou de l’absence d’enregistrement des courses."] }] },
       {
         h: '6. Disponibilité et maintenance',
         blocks: [
@@ -798,6 +800,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
           { kind: 'p', text: 'Les présentes conditions sont régies par le droit belge. Les litiges relèvent des tribunaux compétents de l\u2019arrondissement de Gand.' },
         ],
       },
+      { h: '11. Modifications', blocks: [{ kind: 'p', text: "APEX Tracker peut modifier les présentes conditions. Les modifications substantielles sont annoncées au moins 30 jours à l’avance par e-mail ou dans la plateforme. Le client qui n’est pas d’accord peut résilier sans frais avant la date d’entrée en vigueur." }] },
     ],
   },
 };
