@@ -14,6 +14,8 @@ interface SubscriptionStats {
   avg_per_subscription: number;
   avg_per_vehicle: number;
   tier_breakdown: Record<string, TierBreakdown>;
+  trialing_subscriptions?: number;
+  trialing_mrr?: number;
   estimated_mrr: number;
   pending_companies: number;
   pending_vehicles: number;

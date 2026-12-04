@@ -9,6 +9,8 @@ interface MRRHeroCardProps {
   activeSubscriptions: number;
   totalVehicles: number;
   avgPerSubscription: number;
+  trialingSubscriptions?: number;
+  trialingMrr?: number;
   estimatedMrr?: number;
   pendingCompanies?: number;
   isLoading?: boolean;
@@ -29,6 +31,8 @@ export function MRRHeroCard({
   activeSubscriptions,
   totalVehicles,
   avgPerSubscription,
+  trialingSubscriptions = 0,
+  trialingMrr = 0,
   estimatedMrr = 0,
   pendingCompanies = 0,
   isLoading = false,
@@ -82,6 +86,14 @@ export function MRRHeroCard({
           <div className="text-5xl md:text-6xl font-bold text-foreground tracking-tight">
             {formatCurrency(mrr)}
           </div>
+          {trialingSubscriptions > 0 && (
+            <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <span>+{formatCurrency(trialingMrr)} na proefperiode</span>
+              <span className="text-xs bg-sky-500/10 text-sky-600 px-2 py-0.5 rounded-full">
+                {trialingSubscriptions} in proef
+              </span>
+            </div>
+          )}
           {hasEstimated && (
             <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
               <span>+{formatCurrency(estimatedMrr)} verwacht</span>
@@ -99,7 +111,7 @@ export function MRRHeroCard({
               <Building2 className="h-4 w-4 text-primary" />
             </div>
             <div className="text-2xl font-bold text-foreground">{activeSubscriptions}</div>
-            <div className="text-xs text-muted-foreground">Actieve Abonnementen</div>
+            <div className="text-xs text-muted-foreground">Actieve Stripe-abonnementen</div>
           </div>
           <div className="text-center border-x border-border/50">
             <div className="flex items-center justify-center gap-1 mb-1">
