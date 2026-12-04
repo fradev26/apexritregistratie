@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { Route, Search, Download, Clock, Car, Radio, RefreshCw, MessageSquare, AlertTriangle, FileText, FileSpreadsheet } from 'lucide-react';
 import { RideNoteDialog } from '@/components/manager/dialogs/RideNoteDialog';
 import { downloadVervoersbewijs, downloadRittenstaat, getDienstnummer, getMissingDocumentFields, type CompanyDocumentInfo, type RideForDocument } from '@/lib/rideDocuments';
+import { DocumentFieldsDialog, type DocumentField } from '@/components/manager/dialogs/DocumentFieldsDialog';
 import { enrichLiveRideAddresses, loadCompanyDocumentInfo } from '@/lib/documentData';
 import { ChironOutboxAttention } from '@/components/shared/ChironOutboxAttention';
 import { arrivalDeadlinePassed } from '@/lib/driverArrival';
@@ -73,6 +74,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
   // Note dialog state
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
   const [selectedRideForNote, setSelectedRideForNote] = useState<Ride | null>(null);
+  const [docFields, setDocFields] = useState<{ kind: 'vervoersbewijs' | 'rittenstaat'; fields: DocumentField[]; ride?: Ride } | null>(null);
   
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -353,20 +355,22 @@ export function RidesTab({ companyId }: RidesTabProps) {
 
   const toDocumentRide = (ride: Ride): RideForDocument => ({ ...ride, customer_name: ride.customers?.name, driver_name: ride.drivers?.name || '-', driver_first_name: ride.drivers?.first_name, driver_last_name: ride.drivers?.last_name, driver_internal_number: ride.drivers?.internal_number, vehicle_nummerplaat: ride.vehicles?.nummerplaat || '-', vehicle_brand: ride.vehicles?.brand, vehicle_model: ride.vehicles?.model, vehicle_internal_number: ride.vehicles?.internal_number, bestuurderspasnummer: ride.drivers?.bestuurderspasnummer });
 
-  const handleDownloadVervoersbewijs = useCallback(async (ride: Ride) => {
-    if (!companyInfo) {
+  const handleDownloadVervoersbewijs = useCallback(async (ride: Ride, info: CompanyDocumentInfo | null = companyInfo) => {
+    if (!info) {
       toast.error('Bedrijfsgegevens niet beschikbaar');
       return;
     }
-    const missing = getMissingDocumentFields(companyInfo, 'vervoersbewijs');
-    if (missing.length) { toast.error(missing.includes('klachteninstantie') ? 'Vul eerst de klachteninstantie in bij Bedrijf-instellingen' : `Vul eerst aan bij Bedrijf-instellingen: ${missing.join(', ')}`); return; }
+    const missing = getMissingDocumentFields(info, 'vervoersbewijs');
+    const blocking = missing.filter((field) => field !== 'klachteninstantie');
+    if (blocking.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${blocking.join(', ')}`); return; }
+    if (missing.includes('klachteninstantie')) { setDocFields({ kind: 'vervoersbewijs', fields: ['klachteninstantie'], ride }); return; }
     const enriched = await enrichLiveRideAddresses(ride);
-    downloadVervoersbewijs(companyInfo, toDocumentRide(enriched));
+    downloadVervoersbewijs(info, toDocumentRide(enriched));
     toast.success('Vervoersbewijs gedownload');
   }, [companyInfo]);
 
-  const handleDownloadRittenstaat = useCallback(async () => {
-    if (!companyInfo) {
+  const handleDownloadRittenstaat = useCallback(async (info: CompanyDocumentInfo | null = companyInfo) => {
+    if (!info) {
       toast.error('Bedrijfsgegevens niet beschikbaar');
       return;
     }
@@ -375,13 +379,15 @@ export function RidesTab({ companyId }: RidesTabProps) {
       toast.error('Geen voltooide ritten om te exporteren');
       return;
     }
-    const missing = getMissingDocumentFields(companyInfo, 'rittenstaat');
-    if (missing.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${missing.join(', ')}`); return; }
+    const missing = getMissingDocumentFields(info, 'rittenstaat');
+    const blocking = missing.filter((field) => field !== 'vergunningsnummer');
+    if (blocking.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${blocking.join(', ')}`); return; }
+    if (missing.includes('vergunningsnummer')) { setDocFields({ kind: 'rittenstaat', fields: ['vergunningsnummer'] }); return; }
     const firstRide = completedRides[0];
     const serviceRides = completedRides.filter((ride) => ride.drivers?.bestuurderspasnummer === firstRide.drivers?.bestuurderspasnummer && ride.vehicles?.nummerplaat === firstRide.vehicles?.nummerplaat && ride.start_time?.slice(0, 10) === firstRide.start_time?.slice(0, 10));
     const enriched = await Promise.all(serviceRides.map(enrichLiveRideAddresses));
     const rideData = enriched.map(toDocumentRide);
-    downloadRittenstaat(companyInfo, rideData, getDienstnummer(rideData[0]));
+    downloadRittenstaat(info, rideData, getDienstnummer(rideData[0]));
     toast.success('Rittenstaat gedownload');
   }, [companyInfo, rides]);
 
@@ -543,7 +549,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
             >
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
-            <Button variant="outline" onClick={handleDownloadRittenstaat} disabled={rides.filter(r => r.chiron_status === 'aankomst' && !r.is_error).length === 0}>
+            <Button variant="outline" onClick={() => handleDownloadRittenstaat()} disabled={rides.filter(r => r.chiron_status === 'aankomst' && !r.is_error).length === 0}>
               <FileSpreadsheet className="h-4 w-4 mr-2" />
               Rittenstaat
             </Button>
@@ -671,6 +677,24 @@ export function RidesTab({ companyId }: RidesTabProps) {
       </div>
 
       {/* Note Dialog */}
+      {companyInfo && docFields && (
+        <DocumentFieldsDialog
+          open
+          onOpenChange={(open) => { if (!open) setDocFields(null); }}
+          companyId={companyId}
+          company={companyInfo}
+          fields={docFields.fields}
+          documentLabel={docFields.kind === 'vervoersbewijs' ? 'het vervoersbewijs' : 'de rittenstaat'}
+          onSaved={(patch) => {
+            const updated = { ...companyInfo, ...patch };
+            const pending = docFields;
+            setCompanyInfo(updated);
+            setDocFields(null);
+            if (pending.kind === 'vervoersbewijs' && pending.ride) void handleDownloadVervoersbewijs(pending.ride, updated);
+            if (pending.kind === 'rittenstaat') void handleDownloadRittenstaat(updated);
+          }}
+        />
+      )}
       <RideNoteDialog
         open={noteDialogOpen}
         onOpenChange={setNoteDialogOpen}

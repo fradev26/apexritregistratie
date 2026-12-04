@@ -125,14 +125,32 @@ function companyAddress(company: CompanyDocumentInfo) {
   return [company.address_line1, company.address_line2].filter((line) => line?.trim()).join(', ');
 }
 
-export function getMissingDocumentFields(company: CompanyDocumentInfo, kind: 'vervoersbewijs' | 'rittenstaat'): string[] {
+/**
+ * 'operational': documenten bij gewone ritten — vergunningsnummer en klachteninstantie verplicht.
+ * 'application': documenten voor de vergunningsaanvraag (testfase). Het vergunningsnummer bestaat dan
+ * nog niet en de klachteninstantie is optioneel; alleen bedrijfsadres en BTW-nummer blokkeren.
+ */
+export type DocumentMode = 'operational' | 'application';
+
+export function hasComplaintAuthority(company: CompanyDocumentInfo): boolean {
+  return Boolean(company.complaint_authority?.trim() && company.complaint_phone?.trim());
+}
+
+export function getMissingDocumentFields(
+  company: CompanyDocumentInfo,
+  kind: 'vervoersbewijs' | 'rittenstaat',
+  mode: DocumentMode = 'operational',
+): string[] {
   const missing: string[] = [];
   if (!companyAddress(company) || !company.postal_code || !company.city) missing.push('bedrijfsadres');
   if (!company.btw_number) missing.push('BTW-nummer');
-  if (kind === 'rittenstaat' && !company.exploitatievergunning_nummer) missing.push('vergunningsnummer');
-  if (kind === 'vervoersbewijs' && (!company.complaint_authority || !company.complaint_phone)) missing.push('klachteninstantie');
+  if (mode === 'application') return missing;
+  if (kind === 'rittenstaat' && !company.exploitatievergunning_nummer?.trim()) missing.push('vergunningsnummer');
+  if (kind === 'vervoersbewijs' && !hasComplaintAuthority(company)) missing.push('klachteninstantie');
   return missing;
 }
+
+export const LICENCE_PENDING_LABEL = 'In aanvraag';
 
 function drawCompanyRight(doc: jsPDF, company: CompanyDocumentInfo, top: number) {
   const x = doc.internal.pageSize.getWidth() - MARGIN;
@@ -231,6 +249,10 @@ export function generateVervoersbewijs(company: CompanyDocumentInfo, ride: RideF
   y += 4;
   doc.text('Wij ontvangen graag uw feedback.', MARGIN, y);
   y += 8;
+  if (!hasComplaintAuthority(company)) {
+    addFooter(doc);
+    return doc;
+  }
   doc.text('Wilt u klacht indienen dan kunt u dit doen bij', MARGIN, y);
   let x = MARGIN + doc.getTextWidth('Wilt u klacht indienen dan kunt u dit doen bij ');
   doc.setFont('helvetica', 'bold');
@@ -303,7 +325,7 @@ export function generateRittenstaat(company: CompanyDocumentInfo, rides: RideFor
   doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(safe(company.name), MARGIN, 15);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
   doc.text(safe(address), MARGIN, 20); doc.text(safe([company.postal_code, company.city].filter(Boolean).join(' ')), MARGIN, 24);
-  drawPairs(doc, [['Email:', safe(company.contact_email)], ['Telefoon:', safe(company.contact_phone)], ['Vergunning:', safe(company.exploitatievergunning_nummer)]], 105, 15, 62);
+  drawPairs(doc, [['Email:', safe(company.contact_email)], ['Telefoon:', safe(company.contact_phone)], ['Vergunning:', company.exploitatievergunning_nummer?.trim() || LICENCE_PENDING_LABEL]], 105, 15, 62);
   doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
   doc.text(safe(dienstnummer), pageWidth - MARGIN, 15, { align: 'right' });
   doc.text(`KBO ${safe(company.kbo_number)}`, pageWidth - MARGIN, 21, { align: 'right' });
