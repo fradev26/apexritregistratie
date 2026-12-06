@@ -19,6 +19,9 @@ project_id = "sbehsnndszeamowstrya"
     verify_jwt = false
   [functions.create-sales-user]
     verify_jwt = false
+
+  [functions.admin-delete-company]
+    verify_jwt = false
   [functions.encrypt-credentials]
     verify_jwt = false
   [functions.get-public-stats]

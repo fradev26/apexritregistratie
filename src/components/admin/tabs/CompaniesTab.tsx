@@ -401,31 +401,22 @@ export function CompaniesTab() {
         if (driverDocsError) throw new Error(`Fout bij verwijderen chauffeur documenten: ${driverDocsError.message}`);
       }
 
-      const { error: driversError } = await supabase.from('drivers').delete().eq('company_id', companyId);
-      if (driversError) throw new Error(`Fout bij verwijderen chauffeurs: ${driversError.message}`);
-
-      const { data: vehicles } = await supabase.from('vehicles').select('id').eq('company_id', companyId);
-      if (vehicles && vehicles.length > 0) {
-        const vehicleIds = vehicles.map(v => v.id);
-        const { error: vehicleDocsError } = await supabase.from('vehicle_documents').delete().in('vehicle_id', vehicleIds);
-        if (vehicleDocsError) throw new Error(`Fout bij verwijderen voertuig documenten: ${vehicleDocsError.message}`);
-      }
-
-      const { error: vehiclesError } = await supabase.from('vehicles').delete().eq('company_id', companyId);
-      if (vehiclesError) throw new Error(`Fout bij verwijderen voertuigen: ${vehiclesError.message}`);
-
-      const { error: companyDocsError } = await supabase.from('company_documents').delete().eq('company_id', companyId);
-      if (companyDocsError) throw new Error(`Fout bij verwijderen bedrijfsdocumenten: ${companyDocsError.message}`);
-      // company_api_credentials al verwijderd via admin_delete_company_chiron_data
-
-      const { error: rolesError } = await supabase.from('user_roles').delete().eq('company_id', companyId);
-      if (rolesError) throw new Error(`Fout bij verwijderen gebruikersrollen: ${rolesError.message}`);
-
-      const { error: companyError } = await supabase.from('companies').delete().eq('id', companyId);
-      if (companyError) throw new Error(`Fout bij verwijderen bedrijf: ${companyError.message}`);
+      // Server-side: bedrijf (chauffeurs, voertuigen, documenten en rollen via cascade) én de
+      // logins die nergens anders aan gekoppeld zijn. Anders blokkeert de oude login een
+      // nieuwe registratie met hetzelfde e-mailadres.
+      const { data: result, error: deleteError } = await supabase.functions.invoke<{ ok: boolean; failedLogins: number }>(
+        'admin-delete-company',
+        { body: { companyId } },
+      );
+      if (deleteError || !result?.ok) throw new Error('Fout bij verwijderen bedrijf. Probeer opnieuw.');
+      return result;
     },
-    onSuccess: () => {
-      toast.success('Bedrijf en alle gerelateerde gegevens succesvol verwijderd');
+    onSuccess: (result) => {
+      if (result.failedLogins > 0) {
+        toast.warning(`Bedrijf verwijderd, maar ${result.failedLogins} login(s) konden niet gewist worden.`);
+      } else {
+        toast.success('Bedrijf en alle gerelateerde gegevens succesvol verwijderd');
+      }
       queryClient.invalidateQueries({ queryKey: ['admin-companies'] });
       setShowSecondConfirm(false);
       setCompanyToDelete(null);
