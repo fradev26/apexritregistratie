@@ -103,8 +103,8 @@ serve(async (req) => {
     });
     const priority = ["active", "trialing", "past_due", "unpaid"];
     const eligible = subs.data
-      .filter((s) => priority.includes(s.status))
-      .sort((a, b) => b.created - a.created);
+      .filter((s: { status: string }) => priority.includes(s.status))
+      .sort((a: { created: number }, b: { created: number }) => b.created - a.created);
 
     if (eligible.length === 0) {
       return new Response(

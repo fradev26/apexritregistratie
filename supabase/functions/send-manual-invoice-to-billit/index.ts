@@ -71,6 +71,7 @@ async function processManualInvoice(invoiceId: string): Promise<{ ok: boolean; r
   const idem = checkIdempotency(inv as { id: string; billit_order_id: string | null } | null);
   if (idem.kind === "not_found") return { ok: false, reason: "invoice_not_found" };
   if (idem.kind === "already_sent") return { ok: true, reason: "already_sent", billit_order_id: idem.billit_order_id };
+  if (!inv) return { ok: false, reason: "invoice_not_found" };
 
   const companyId = inv.company_id as string;
   if (await isDemoCompany(admin, companyId)) return { ok: false, reason: "demo_company" };

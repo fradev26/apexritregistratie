@@ -203,7 +203,7 @@ serve(async (req) => {
           expand: ["data.product"],
           limit: 50,
         });
-        const items = prices.data.map((p) => {
+        const items = prices.data.map((p: { id: string; unit_amount: number | null; currency: string; product: unknown; recurring?: { interval: string } | null }) => {
           const product = typeof p.product === "object" && p.product && "name" in p.product
             ? (p.product as { name: string }).name
             : "Onbekend product";

@@ -7,10 +7,14 @@
  * that the database did not queue. All content is loaded from the database.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { isServiceRole } from '../_shared/auth.ts';
 import { hasArrivalTimeLeft } from '../_shared/arrival-deadline.ts';
 import { buildMessage, buildOpenRideMessage, classify, type PushKind, envOrder, normalizeLocale, type ApnsEnv } from './message.ts';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
