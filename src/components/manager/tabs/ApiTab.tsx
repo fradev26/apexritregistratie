@@ -292,12 +292,35 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
     }
   };
 
+  // Nieuwe testritten voor de vergunningsdocumenten, ZONDER de testfase te resetten:
+  // chiron-test-batch gebruikt enkel de testsleutel en vervangt het archief pas bij 10/10 geslaagd.
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const handleRegenerateTestRides = async () => {
+    setIsRegenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('chiron-test-batch', { body: { companyId } });
+      if (error) throw error;
+      if (!data?.success) {
+        toast.error(data?.error || `${data?.successfulRides ?? 0}/10 testritten geslaagd. De vorige documenten blijven beschikbaar.`);
+        return;
+      }
+      toast.success('Nieuwe testritten klaar. U kunt de documenten nu downloaden.');
+      await fetchCredentials(); // nieuwe credentials-array → testritten worden opnieuw geladen
+    } catch (err) {
+      console.error('Regenerate test rides error:', err);
+      toast.error('Kon geen nieuwe testritten maken.');
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="text-center py-8">{t('common.loading')}</div>;
   }
 
   const isCredentialsSaved = !!chironCredential?.is_active;
   const isTestPhaseComplete = !!chironCredential?.test_phase_completed_at;
+  const canRegenerateTestRides = !isDevMode && isTestPhaseComplete && credentials.some(c => c.provider === 'chiron' && c.environment === 'test');
   const hasProductionCredentials = isTestPhaseComplete && chironCredential?.environment === 'production';
 
   // Compute completed steps for stepper
@@ -580,7 +603,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
               <Button
                 variant="outline"
                 className="justify-start gap-2 h-auto py-3"
-                disabled={!latestRide}
+                disabled={!latestRide || isRegenerating}
                 onClick={() => {
                   if (!latestRide) return;
                   const missing = getMissingDocumentFields(companyInfo, 'vervoersbewijs', 'application');
@@ -601,7 +624,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
               <Button
                 variant="outline"
                 className="justify-start gap-2 h-auto py-3"
-                disabled={recentRides.length === 0}
+                disabled={recentRides.length === 0 || isRegenerating}
                 onClick={() => {
                   if (recentRides.length === 0) return;
                   const missing = getMissingDocumentFields(companyInfo, 'rittenstaat', 'application');
@@ -620,6 +643,17 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 </div>
               </Button>
             </div>
+            {canRegenerateTestRides && (
+              <div className="mt-4 space-y-2">
+                <Button variant="secondary" className="gap-2" onClick={handleRegenerateTestRides} disabled={isRegenerating}>
+                  {isRegenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+                  Nieuwe testritten genereren
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Bijvoorbeeld na het vervangen van een voertuig. Verstuurt 10 ritten naar de Chiron-testomgeving; uw actieve koppeling blijft gewoon werken.
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
