@@ -139,22 +139,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
       }
 
 
-      // Send admin notification (non-blocking)
-      try {
-        await supabase.functions.invoke("send-registration-notification", {
-          body: {
-            companyName: data.company_name,
-            kboNumber: cleanKbo,
-            btwNumber,
-            contactName: data.contact_name,
-            contactEmail: data.contact_email,
-            contactPhone: data.contact_phone || null,
-          },
-        });
-      } catch (notificationError) {
-        console.error("Failed to send admin notification:", notificationError);
-      }
-
+      // The admin notification is sent server-side by create-manager-user.
       clearTimeout(timeoutId);
       trackRegistrationCompleted(result, null);
       // Account is meteen actief: inloggen en naar de onboarding-wizard.
