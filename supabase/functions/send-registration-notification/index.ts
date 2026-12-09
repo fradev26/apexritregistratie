@@ -38,14 +38,17 @@ const handler = async (req: Request): Promise<Response> => {
     );
   }
 
+  // Both modes are internal (service-role) calls only — called from create-manager-user,
+  // never from the browser — so this endpoint can never act as an open mail relay.
+  const denied = requireServiceRole(req, corsHeaders);
+  if (denied) return denied;
+
   try {
     const data: RegistrationNotificationRequest = await req.json();
 
-    // Failed public registration: internal (service-role) calls only, at most one mail
-    // per e-mail address per hour (Resend idempotency key), all fields HTML-escaped.
+    // Failed public registration: at most one mail per e-mail address per hour
+    // (Resend idempotency key), all fields HTML-escaped.
     if (data.failed === true) {
-      const denied = requireServiceRole(req, corsHeaders);
-      if (denied) return denied;
       const hour = new Date().toISOString().slice(0, 13);
       const who = (data.contactEmail || "onbekend").toLowerCase();
       const row = (label: string, value?: string | null) =>
@@ -78,7 +81,7 @@ const handler = async (req: Request): Promise<Response> => {
     const emailResponse = await resend.emails.send({
       from: "APEX Tracker <noreply@apextracker.be>",
       to: [adminEmail],
-      subject: `🆕 Nieuwe registratie: ${data.companyName}`,
+      subject: `🆕 Nieuwe registratie: ${String(data.companyName ?? "").replace(/[\r\n]+/g, " ").slice(0, 80)}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -104,16 +107,16 @@ const handler = async (req: Request): Promise<Response> => {
               <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
                 <tr style="border-bottom: 1px solid #e4e4e7;">
                   <td style="padding: 12px 0; color: #71717a; width: 140px;">Bedrijfsnaam</td>
-                  <td style="padding: 12px 0; color: #18181b; font-weight: 600;">${data.companyName}</td>
+                  <td style="padding: 12px 0; color: #18181b; font-weight: 600;">${escapeHtml(data.companyName)}</td>
                 </tr>
                 <tr style="border-bottom: 1px solid #e4e4e7;">
                   <td style="padding: 12px 0; color: #71717a;">KBO-nummer</td>
-                  <td style="padding: 12px 0; color: #18181b; font-family: monospace;">${data.kboNumber}</td>
+                  <td style="padding: 12px 0; color: #18181b; font-family: monospace;">${escapeHtml(data.kboNumber)}</td>
                 </tr>
                 ${data.btwNumber ? `
                 <tr style="border-bottom: 1px solid #e4e4e7;">
                   <td style="padding: 12px 0; color: #71717a;">BTW-nummer</td>
-                  <td style="padding: 12px 0; color: #18181b; font-family: monospace;">${data.btwNumber}</td>
+                  <td style="padding: 12px 0; color: #18181b; font-family: monospace;">${escapeHtml(data.btwNumber)}</td>
                 </tr>
                 ` : ''}
               </table>
@@ -123,19 +126,19 @@ const handler = async (req: Request): Promise<Response> => {
               <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
                 <tr style="border-bottom: 1px solid #e4e4e7;">
                   <td style="padding: 12px 0; color: #71717a; width: 140px;">Naam</td>
-                  <td style="padding: 12px 0; color: #18181b; font-weight: 600;">${data.contactName}</td>
+                  <td style="padding: 12px 0; color: #18181b; font-weight: 600;">${escapeHtml(data.contactName)}</td>
                 </tr>
                 <tr style="border-bottom: 1px solid #e4e4e7;">
                   <td style="padding: 12px 0; color: #71717a;">E-mail</td>
                   <td style="padding: 12px 0;">
-                    <a href="mailto:${data.contactEmail}" style="color: #2563eb; text-decoration: none;">${data.contactEmail}</a>
+                    <a href="mailto:${escapeHtml(data.contactEmail)}" style="color: #2563eb; text-decoration: none;">${escapeHtml(data.contactEmail)}</a>
                   </td>
                 </tr>
                 ${data.contactPhone ? `
                 <tr style="border-bottom: 1px solid #e4e4e7;">
                   <td style="padding: 12px 0; color: #71717a;">Telefoon</td>
                   <td style="padding: 12px 0;">
-                    <a href="tel:${data.contactPhone}" style="color: #2563eb; text-decoration: none;">${data.contactPhone}</a>
+                    <a href="tel:${escapeHtml(data.contactPhone)}" style="color: #2563eb; text-decoration: none;">${escapeHtml(data.contactPhone)}</a>
                   </td>
                 </tr>
                 ` : ''}

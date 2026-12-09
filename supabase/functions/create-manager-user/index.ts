@@ -25,8 +25,15 @@ async function notifyFailedRegistration(
   reason: string,
   d: { companyName?: unknown; email?: unknown; phone?: unknown; kbo?: unknown },
 ): Promise<void> {
+  const str = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 200) : "");
+  // A request without e-mail address and company name cannot come from the public form
+  // (client-side validation requires both): it is a bot/probe with nobody to call back.
+  // Log it, but do not raise a "call within the hour" alarm.
+  if (!str(d.email) && !str(d.companyName)) {
+    console.warn(`Failed registration without contact details ignored for mail (reason: ${reason})`);
+    return;
+  }
   try {
-    const str = (v: unknown) => (typeof v === "string" ? v.slice(0, 200) : "");
     await fetch(`${Deno.env.get("SUPABASE_URL") ?? ""}/functions/v1/send-registration-notification`, {
       method: "POST",
       headers: {
@@ -44,6 +51,36 @@ async function notifyFailedRegistration(
     });
   } catch {
     console.warn("Failed-registration notice not sent (non-critical)");
+  }
+}
+
+/**
+ * Tells APEX (admin mailbox) about a successful public registration. Sent server-side
+ * only after the account exists, so the mail always carries validated data and the
+ * mail function never has to accept calls from the browser. Never includes the password.
+ */
+async function notifyNewRegistration(d: {
+  companyName: string; kboNumber: string; btwNumber?: string | null;
+  contactName: string; contactEmail: string; contactPhone?: string | null;
+}): Promise<void> {
+  try {
+    await fetch(`${Deno.env.get("SUPABASE_URL") ?? ""}/functions/v1/send-registration-notification`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""}`,
+      },
+      body: JSON.stringify({
+        companyName: d.companyName,
+        kboNumber: d.kboNumber,
+        btwNumber: d.btwNumber || undefined,
+        contactName: d.contactName,
+        contactEmail: d.contactEmail,
+        contactPhone: d.contactPhone || undefined,
+      }),
+    });
+  } catch {
+    console.warn("New-registration notice not sent (non-critical)");
   }
 }
 
@@ -381,6 +418,18 @@ serve(async (req: Request): Promise<Response> => {
       } catch (emailErr) {
         console.warn("Could not send credentials email (non-critical)");
       }
+    }
+
+    // Public self-registration succeeded: notify the admin mailbox (server-side only).
+    if (password && !body.companyId) {
+      await notifyNewRegistration({
+        companyName,
+        kboNumber: companyKbo,
+        btwNumber: typeof body?.btwNumber === "string" ? body.btwNumber : null,
+        contactName,
+        contactEmail: email,
+        contactPhone: typeof body?.contactPhone === "string" ? body.contactPhone : null,
+      });
     }
 
     // Send welcome email (non-blocking) when password was provided
