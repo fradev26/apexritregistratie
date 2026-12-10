@@ -16,6 +16,16 @@ import type { ChironResponse, DriverConfig } from "@/types/driver";
 import type { DriverRide } from "@/hooks/useDriverRides";
 import { toast } from "sonner";
 import i18n from "i18next";
+import { logClientError } from "@/lib/errorLogger";
+
+/** Bewaar waarom een start mislukte, zodat support het achteraf ziet (client_error_logs). */
+function logStartFailure(ride: DriverRide, code: string, message: string) {
+  void logClientError({
+    error_message: `Ride start failed: ${code} (ride ${ride.ritnummer})`,
+    error_stack: message,
+    severity: "warning",
+  });
+}
 
 interface ActionContext {
   config: DriverConfig;
@@ -34,6 +44,15 @@ interface CompletionInput {
 
 export function useRideActions(ctx: ActionContext) {
   const [busyRideId, setBusyRideId] = useState<string | null>(null);
+  /** Laatste startfout per rit: blijft zichtbaar op de ritkaart tot een nieuwe poging. */
+  const [startErrors, setStartErrors] = useState<Record<string, string>>({});
+  const setStartError = useCallback((rideId: string, message: string | null) => {
+    setStartErrors((prev) => {
+      const next = { ...prev };
+      if (message) next[rideId] = message; else delete next[rideId];
+      return next;
+    });
+  }, []);
 
   /** Algemene state-update zonder Chiron */
   const updateStatus = useCallback(
@@ -107,31 +126,55 @@ export function useRideActions(ctx: ActionContext) {
     return true;
   };
 
-  /** Start (assigned → started). Rit + Chiron 'vertrek' in één transactie (outbox). */
+  /**
+   * Start (assigned → started). Rit + Chiron 'vertrek' in één transactie (outbox).
+   * `positionOverride`: verse GPS-positie, opgehaald op het moment van de tik.
+   */
   const start = useCallback(
-    async (ride: DriverRide) => {
-      if (ctx.billingBlocked) { toast.warning(i18n.t("billingGate.driverBlocked")); return false; }
-      if (!ctx.position) {
-        toast.error("GPS positie niet beschikbaar");
+    async (ride: DriverRide, positionOverride?: { latitude: number; longitude: number } | null) => {
+      if (ctx.billingBlocked) {
+        const msg = i18n.t("billingGate.driverBlocked");
+        setStartError(ride.id, msg);
+        logStartFailure(ride, "BILLING_BLOCKED", msg);
+        toast.warning(msg);
+        return false;
+      }
+      const pos = positionOverride ?? ctx.position;
+      if (!pos) {
+        const msg = i18n.t("driver.startError.gps");
+        setStartError(ride.id, msg);
+        logStartFailure(ride, "NO_GPS", msg);
+        toast.error(msg, { duration: 12000 });
         return false;
       }
       const err = validateTransition(ride.ride_status, "started", {
         driverId: ride.driver_id, pickupAddress: ride.pickup_address,
         priceEur: ride.price_eur, paymentMethod: ride.payment_method,
       });
-      if (err) { toast.error(err); return false; }
+      if (err) {
+        setStartError(ride.id, err);
+        logStartFailure(ride, "INVALID_TRANSITION", err);
+        toast.error(err);
+        return false;
+      }
       setBusyRideId(ride.id);
+      setStartError(ride.id, null);
       try {
         const result = await performRideAction({
           kind: "start", rideId: ride.id, ts: new Date().toISOString(),
-          lat: ctx.position.latitude, lng: ctx.position.longitude,
+          lat: pos.latitude, lng: pos.longitude,
         }, ctx.isOnline);
+        if (result.blocked) {
+          const msg = result.error || "Actie geweigerd";
+          setStartError(ride.id, msg);
+          logStartFailure(ride, result.code ?? "BLOCKED", msg);
+        }
         return report(result, "Rit gestart");
       } finally {
         setBusyRideId(null);
       }
     },
-    [ctx],
+    [ctx, setStartError],
   );
 
   /** Voltooi (started/arrived → completed). Rit + Chiron 'aankomst' in één transactie. */
@@ -198,5 +241,5 @@ export function useRideActions(ctx: ActionContext) {
     [updateStatus],
   );
 
-  return { claim, start, complete, cancel, busyRideId };
+  return { claim, start, complete, cancel, busyRideId, startErrors };
 }

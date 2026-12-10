@@ -1019,7 +1019,19 @@
     "tapToGoOffline": "Tap to go offline",
     "myRides": "My rides",
     "openRides": "Open rides",
-    "noMyRides": "No active rides. Go online to receive rides.",
+    "noMyRides": "No active rides. Tap the circle to become available for rides.",
+    "availability": {
+      "available": "AVAILABLE",
+      "unavailable": "NOT AVAILABLE",
+      "tapToAvailable": "Tap to become available",
+      "tapToUnavailable": "Tap to become unavailable",
+      "goAvailable": "Become available for rides",
+      "goUnavailable": "Stop being available for rides"
+    },
+    "startError": {
+      "title": "Ride not started",
+      "gps": "No GPS position. Turn on Location for this app (or browser) with \"Precise location\", step outside if needed and tap Start again."
+    },
     "noPoolRides": "No open rides available.",
     "waybill": {
       "title": "Waybill",

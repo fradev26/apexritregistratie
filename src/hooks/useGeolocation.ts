@@ -14,7 +14,7 @@ export function useGeolocation() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<GeolocationError | null>(null);
 
-  const getCurrentPosition = useCallback((): Promise<GeolocationResult> => {
+  const getCurrentPosition = useCallback((options?: PositionOptions): Promise<GeolocationResult> => {
     return new Promise((resolve, reject) => {
       setIsLoading(true);
       setError(null);
@@ -48,12 +48,26 @@ export function useGeolocation() {
           enableHighAccuracy: true,
           timeout: 10000,
           maximumAge: 0,
+          ...options,
         }
       );
     });
   }, []);
 
-  return { getCurrentPosition, isLoading, error };
+  /**
+   * Positie op het moment van een ritactie: eerst nauwkeurig (15 s), daarna een
+   * recente of minder nauwkeurige fix (tot 2 min oud). Verwerpt pas als beide falen.
+   */
+  const getFreshPosition = useCallback(async (): Promise<GeolocationResult> => {
+    try {
+      return await getCurrentPosition({ enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    } catch (first) {
+      if ((first as GeolocationError)?.code === 1) throw first; // toestemming geweigerd: opnieuw proberen helpt niet
+      return await getCurrentPosition({ enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
+    }
+  }, [getCurrentPosition]);
+
+  return { getCurrentPosition, getFreshPosition, isLoading, error };
 }
 
 function getGeolocationErrorMessage(code: number): string {

@@ -64,7 +64,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
   const billing = useBillingGate(config.companyId);
   // Only a confirmed billing block disables trips; connectivity errors are not billing decisions.
   const billingBlocked = billing.gate?.state === "blocked";
-  const { getCurrentPosition, error: geoError } = useGeolocation();
+  const { getCurrentPosition, getFreshPosition, error: geoError } = useGeolocation();
   const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
 
   const { isOnline, loading: onlineLoading, updating: onlineUpdating, setOnline } = useDriverOnline(
@@ -89,6 +89,18 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
     position: position ?? undefined,
     billingBlocked,
   });
+
+  /** Start met een verse GPS-positie op het moment van de tik (niet die van bij het openen). */
+  const handleStart = async (ride: DriverRide) => {
+    let pos = position;
+    try {
+      pos = await getFreshPosition();
+      setPosition(pos);
+    } catch {
+      /* val terug op de laatst gekende positie; zonder positie toont start() een duidelijke fout */
+    }
+    await actions.start(ride, pos);
+  };
 
   const [completingRide, setCompletingRide] = useState<DriverRide | null>(null);
   const [cancellingRide, setCancellingRide] = useState<DriverRide | null>(null);
@@ -233,7 +245,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
           onClick={handleToggle}
           disabled={onlineUpdating || onlineLoading}
           aria-pressed={isOnline}
-          aria-label={isOnline ? t("driver.goOffline") : t("driver.goOnline")}
+          aria-label={isOnline ? t("driver.availability.goUnavailable") : t("driver.availability.goAvailable")}
           className={`
             relative flex items-center justify-center
             w-[240px] h-[240px] rounded-full mb-6
@@ -279,11 +291,11 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
                 : "bg-gradient-to-br from-green-600/20 to-green-900/30 border-2 border-green-500/50"
             }`}
           >
-            <span className="text-3xl font-bold text-white tracking-wider">
-              {isOnline ? t("driver.online") : t("driver.offline")}
+            <span className="px-4 text-center text-2xl font-bold leading-tight text-white tracking-wide">
+              {isOnline ? t("driver.availability.available") : t("driver.availability.unavailable")}
             </span>
-            <span className="text-xs text-white/70 mt-3 uppercase tracking-widest">
-              {isOnline ? t("driver.tapToGoOffline") : t("driver.tapToGoOnline")}
+            <span className="px-4 text-center text-xs text-white/70 mt-3 uppercase tracking-widest">
+              {isOnline ? t("driver.availability.tapToUnavailable") : t("driver.availability.tapToAvailable")}
             </span>
           </div>
         </button>
@@ -313,7 +325,8 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
                   variant="mine"
                   busy={actions.busyRideId === ride.id}
                   startDisabled={billingBlocked}
-                  onStart={(r) => actions.start(r)}
+                  errorMessage={actions.startErrors[ride.id] ?? null}
+                  onStart={(r) => void handleStart(r)}
                   onComplete={(r) => setCompletingRide(r)}
                   onCancel={(r) => setCancellingRide(r)}
                 />

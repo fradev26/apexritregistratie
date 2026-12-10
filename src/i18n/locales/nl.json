@@ -1019,7 +1019,19 @@
     "tapToGoOffline": "Tap om offline te gaan",
     "myRides": "Mijn ritten",
     "openRides": "Open ritten",
-    "noMyRides": "Geen actieve ritten. Ga online om beschikbaar te zijn voor ritten.",
+    "noMyRides": "Geen actieve ritten. Tik op de cirkel om beschikbaar te zijn voor ritten.",
+    "availability": {
+      "available": "BESCHIKBAAR",
+      "unavailable": "NIET BESCHIKBAAR",
+      "tapToAvailable": "Tap om beschikbaar te worden",
+      "tapToUnavailable": "Tap om niet beschikbaar te worden",
+      "goAvailable": "Beschikbaar worden voor ritten",
+      "goUnavailable": "Niet meer beschikbaar voor ritten"
+    },
+    "startError": {
+      "title": "Rit niet gestart",
+      "gps": "Geen GPS-positie. Zet Locatie aan voor deze app (of browser) met \"Nauwkeurige locatie\", ga eventueel even buiten staan en tik opnieuw op Start."
+    },
     "noPoolRides": "Geen open ritten beschikbaar.",
     "waybill": {
       "title": "Vrachtbrief",

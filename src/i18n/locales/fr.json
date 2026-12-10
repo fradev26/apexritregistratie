@@ -1019,7 +1019,19 @@
     "tapToGoOffline": "Touchez pour passer hors ligne",
     "myRides": "Mes courses",
     "openRides": "Courses ouvertes",
-    "noMyRides": "Aucune course active. Mettez-vous en ligne pour recevoir des courses.",
+    "noMyRides": "Aucune course active. Touchez le cercle pour être disponible.",
+    "availability": {
+      "available": "DISPONIBLE",
+      "unavailable": "INDISPONIBLE",
+      "tapToAvailable": "Touchez pour devenir disponible",
+      "tapToUnavailable": "Touchez pour devenir indisponible",
+      "goAvailable": "Devenir disponible pour des courses",
+      "goUnavailable": "Ne plus être disponible pour des courses"
+    },
+    "startError": {
+      "title": "Course non démarrée",
+      "gps": "Pas de position GPS. Activez la localisation pour cette app (ou ce navigateur) avec « Position exacte », sortez éventuellement un instant et touchez à nouveau Démarrer."
+    },
     "noPoolRides": "Aucune course disponible.",
     "waybill": {
       "title": "Lettre de voiture",

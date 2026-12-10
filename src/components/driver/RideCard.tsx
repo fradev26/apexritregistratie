@@ -14,13 +14,15 @@ interface Props {
   variant: "mine" | "pool";
   busy: boolean;
   startDisabled?: boolean;
+  /** Laatste startfout voor deze rit (blijft staan tot een nieuwe poging). */
+  errorMessage?: string | null;
   onStart?: (r: DriverRide) => void;
   onComplete?: (r: DriverRide) => void;
   onCancel?: (r: DriverRide) => void;
   onClaim?: (r: DriverRide) => void;
 }
 
-export function RideCard({ ride, variant, busy, startDisabled = false, onStart, onComplete, onCancel, onClaim }: Props) {
+export function RideCard({ ride, variant, busy, startDisabled = false, errorMessage = null, onStart, onComplete, onCancel, onClaim }: Props) {
   const { t } = useTranslation();
   const status = ride.ride_status as RideStatus;
 
@@ -72,6 +74,12 @@ export function RideCard({ ride, variant, busy, startDisabled = false, onStart, 
             </div>
           )}
         </div>
+
+        {errorMessage && variant === "mine" && status === "assigned" && (
+          <p role="alert" className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {t("driver.startError.title")}: {errorMessage}
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2 pt-1">
           {variant === "pool" && (
