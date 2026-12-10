@@ -1,5 +1,6 @@
 // Juridische documenten — NL/EN/FR.
 // Bewaartermijnen waar juridisch advies nodig is, staan expliciet als zodanig gemarkeerd.
+import { startupPricing } from '@/data/taxiStartup';
 
 export type LegalLang = 'nl' | 'en' | 'fr';
 
@@ -648,6 +649,24 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
         ],
       },
       { h: '11. Wijzigingen', blocks: [{ kind: 'p', text: "APEX Tracker kan deze voorwaarden wijzigen. Wezenlijke wijzigingen worden minstens 30 dagen vooraf per e-mail of in het platform aangekondigd. De klant die niet akkoord gaat, kan vóór de ingangsdatum kosteloos opzeggen." }] },
+      {
+        h: '12. Opstartbegeleiding',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              "Frades BV (APEX Tracker) biedt opstartbegeleiding aan voor wie een taxibedrijf start, zoals het Vergunningsdossier en het Starterspakket. Inhoud en prijs zijn die op de website op het moment van de aanvraag, tenzij schriftelijk (ook via WhatsApp of e-mail) iets anders is afgesproken. Prijzen zijn exclusief btw.",
+              "De opdracht komt tot stand zodra de klant opstartbegeleiding aanvraagt en Frades BV met de begeleiding begint, bijvoorbeeld met het intakegesprek. Een ondertekende offerte is daarvoor niet nodig. Deze voorwaarden gelden voor elke opstartbegeleiding.",
+              "Opstartbegeleiding is een aparte opdracht, los van het abonnement. Het niet afsluiten, opzeggen of beëindigen van het abonnement verandert niets aan de vergoeding voor de begeleiding.",
+              `Betaling: ${startupPricing.startPaymentPercent}% bij de start en ${startupPricing.readyPaymentPercent}% wanneer het dossier klaar is om in te dienen. Facturen zijn betaalbaar binnen 14 dagen na factuurdatum.`,
+              `Stopt de klant voordat het dossier klaar is, dan blijft de eerste ${startupPricing.startPaymentPercent}% verschuldigd. Is het dossier klaar om in te dienen, dan is het volledige bedrag verschuldigd, ook als de klant het niet indient.`,
+              "Bij het Starterspakket maken de inbegrepen maanden APEX Tracker deel uit van het pakket. Ze zijn geen afzonderlijk tegoed: bij opzegging van het abonnement binnen die periode volgt geen terugbetaling of verrekening.",
+              "Frades BV levert een inspanningsverbintenis: een volledig en correct voorbereid dossier op basis van de gegevens die de klant aanlevert. De klant dient de aanvraag zelf in met zijn itsme of eID. De beslissing ligt bij de gemeente: er is geen garantie dat de vergunning wordt toegekend, noch op de doorlooptijd.",
+              "Bij laattijdige betaling is van rechtswege en zonder ingebrekestelling verwijlintrest verschuldigd volgens de wet van 2 augustus 2002 betreffende de bestrijding van de betalingsachterstand bij handelstransacties, en een forfaitaire vergoeding van € 40 voor invorderingskosten.",
+            ],
+          },
+        ],
+      },
     ],
   },
   en: {
@@ -723,6 +742,24 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
         ],
       },
       { h: '11. Changes', blocks: [{ kind: 'p', text: "APEX Tracker may amend these terms. Material changes are announced at least 30 days in advance by email or in the platform. A customer who does not agree may cancel free of charge before the effective date." }] },
+      {
+        h: '12. Start-up assistance',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              "Frades BV (APEX Tracker) offers start-up assistance for people starting a taxi company, such as the Permit file and the Starter package. Content and price are those shown on the website at the time of the request, unless otherwise agreed in writing (including via WhatsApp or e-mail). Prices exclude VAT.",
+              "The assignment is formed as soon as the customer requests start-up assistance and Frades BV starts the assistance, for example with the intake conversation. No signed quote is required. These terms apply to all start-up assistance.",
+              "Start-up assistance is a separate assignment, independent of the subscription. Not taking out, cancelling or ending the subscription does not affect the fee for the assistance.",
+              `Payment: ${startupPricing.startPaymentPercent}% at the start and ${startupPricing.readyPaymentPercent}% when the file is ready to be submitted. Invoices are payable within 14 days of the invoice date.`,
+              `If the customer stops before the file is ready, the first ${startupPricing.startPaymentPercent}% remains due. Once the file is ready to be submitted, the full amount is due, even if the customer does not submit it.`,
+              "In the Starter package, the included months of APEX Tracker are part of the package. They are not a separate credit: cancelling the subscription within that period gives no refund or set-off.",
+              "Frades BV provides a best-efforts obligation: a complete and correctly prepared file based on the information supplied by the customer. The customer submits the application with their own itsme or eID. The decision lies with the municipality: there is no guarantee that the permit will be granted, nor of the processing time.",
+              "In case of late payment, interest is due by operation of law and without notice of default under the Belgian Act of 2 August 2002 on combating late payment in commercial transactions, together with a fixed compensation of € 40 for recovery costs.",
+            ],
+          },
+        ],
+      },
     ],
   },
   fr: {
@@ -798,6 +835,24 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
         ],
       },
       { h: '11. Modifications', blocks: [{ kind: 'p', text: "APEX Tracker peut modifier les présentes conditions. Les modifications substantielles sont annoncées au moins 30 jours à l’avance par e-mail ou dans la plateforme. Le client qui n’est pas d’accord peut résilier sans frais avant la date d’entrée en vigueur." }] },
+      {
+        h: '12. Accompagnement au démarrage',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              "Frades BV (APEX Tracker) propose un accompagnement au démarrage pour les personnes qui lancent une entreprise de taxi, comme le Dossier de licence et le Pack démarrage. Le contenu et le prix sont ceux indiqués sur le site au moment de la demande, sauf accord écrit contraire (y compris par WhatsApp ou e-mail). Les prix s’entendent hors TVA.",
+              "La mission est conclue dès que le client demande l’accompagnement et que Frades BV le commence, par exemple par l’entretien d’accueil. Aucun devis signé n’est nécessaire. Les présentes conditions s’appliquent à tout accompagnement au démarrage.",
+              "L’accompagnement au démarrage est une mission distincte, indépendante de l’abonnement. Le fait de ne pas souscrire, de résilier ou de mettre fin à l’abonnement n’a aucune incidence sur la rémunération de l’accompagnement.",
+              `Paiement : ${startupPricing.startPaymentPercent}% au démarrage et ${startupPricing.readyPaymentPercent}% lorsque le dossier est prêt à être introduit. Les factures sont payables dans les 14 jours suivant la date de facture.`,
+              `Si le client arrête avant que le dossier soit prêt, les premiers ${startupPricing.startPaymentPercent}% restent dus. Une fois le dossier prêt à être introduit, le montant total est dû, même si le client ne l’introduit pas.`,
+              "Dans le Pack démarrage, les mois d’APEX Tracker inclus font partie du pack. Ils ne constituent pas un crédit distinct : la résiliation de l’abonnement pendant cette période ne donne lieu à aucun remboursement ni compensation.",
+              "Frades BV est tenue d’une obligation de moyens : un dossier complet et correctement préparé sur la base des informations fournies par le client. Le client introduit lui-même la demande avec son itsme ou son eID. La décision appartient à la commune : il n’y a aucune garantie que la licence soit accordée, ni quant au délai de traitement.",
+              "En cas de retard de paiement, des intérêts de retard sont dus de plein droit et sans mise en demeure conformément à la loi du 2 août 2002 concernant la lutte contre le retard de paiement dans les transactions commerciales, ainsi qu’une indemnité forfaitaire de 40 € pour frais de recouvrement.",
+            ],
+          },
+        ],
+      },
     ],
   },
 };
