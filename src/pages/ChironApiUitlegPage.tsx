@@ -488,7 +488,7 @@ const ChironApiUitlegPage = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
               <Link to={REGISTRATION_PATH}>
-                Start 7 dagen gratis
+                Start nu
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

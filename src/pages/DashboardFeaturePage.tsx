@@ -67,7 +67,7 @@ const DashboardFeaturePage = () => {
     <div className="min-h-screen bg-background">
       <PageSEO
         title="Dashboard & Rittenoverzicht | Real-time Inzicht - APEX Tracker"
-        description="Overzichtelijk dashboard voor taxibedrijven. Real-time rittenoverzicht, chauffeursprestaties, compliance-scores en KPI's. Alle data in één scherm. Probeer 7 dagen gratis."
+        description="Overzichtelijk dashboard voor taxibedrijven. Real-time rittenoverzicht, chauffeursprestaties, compliance-scores en KPI's. Alle data in één scherm. Opzegbaar op elk moment."
         canonical="/dashboard"
       />
       <BreadcrumbSchema items={[
@@ -97,7 +97,7 @@ const DashboardFeaturePage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" onClick={scrollToForm} className="gap-2">
-              Start 7 dagen gratis <ArrowRight className="w-4 h-4" />
+              Start nu <ArrowRight className="w-4 h-4" />
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/fleet-management">Fleet Management</Link>
@@ -245,7 +245,7 @@ const DashboardFeaturePage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to={REGISTRATION_PATH}>Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
+              <Link to={REGISTRATION_PATH}>Start nu <ArrowRight className="w-4 h-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/taxi-software">Meer over APEX Tracker</Link>

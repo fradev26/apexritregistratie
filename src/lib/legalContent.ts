@@ -577,9 +577,9 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
 export const termsDoc: Record<LegalLang, LegalDoc> = {
   nl: {
     title: 'Algemene Voorwaarden',
-    versionDate: '4 december 2026',
+    versionDate: '10 december 2026',
     sections: [
-      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '4 december 2026' + '.' }] },
+      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '10 december 2026' + '.' }] },
       {
         h: '2. Diensten',
         blocks: [
@@ -595,8 +595,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'Het abonnement wordt per voertuig per maand aangeboden; de prijzen staan op de website en zijn exclusief btw',
               'Bij jaarlijkse betaling geldt een korting van 10%',
-              "Elk nieuw abonnement krijgt 7 dagen gratis proef. De betaalmethode (SEPA of kaart) wordt bij de start geregistreerd; de eerste afschrijving gebeurt op dag 8. Opzegbaar op elk moment.",
-              "Klanten die al een account hadden vóór de invoering van online betaling via Stripe, krijgen bij het instellen van hun betaalmethode geen proefperiode en worden vanaf dan gefactureerd.",
+              "Er is geen proefperiode. De betaalmethode (SEPA of kaart) wordt bij de start geregistreerd en de eerste periode wordt meteen afgeschreven. Proefperiodes die vóór 10 december 2026 gestart zijn, lopen af zoals afgesproken.",
               'Betaling verloopt via Stripe; facturatie kan via Peppol (Billit)',
               "Het abonnement is op elk moment opzegbaar. De opzegging gaat in op het einde van de lopende betaalde periode: bij maandelijkse betaling het einde van de maand, bij jaarlijkse betaling het einde van het betaalde jaar. Reeds betaalde periodes worden niet terugbetaald.",
             ],
@@ -653,9 +652,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   en: {
     title: 'Terms and Conditions',
-    versionDate: '4 December 2026',
+    versionDate: '10 December 2026',
     sections: [
-      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '4 December 2026' + '.' }] },
+      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '10 December 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -671,8 +670,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'The subscription is priced per vehicle per month; prices are on the website and exclude VAT',
               'An annual discount of 10% applies to yearly payment',
-              "Every new subscription includes 7 free trial days. The payment method (SEPA or card) is registered at the start; the first charge is on day 8. Cancel anytime.",
-              "Customers who already had an account before online payment via Stripe was introduced receive no trial when they set up their payment method and are billed from then on.",
+              "There is no trial period. The payment method (SEPA or card) is registered at the start and the first period is charged immediately. Trials started before 10 December 2026 run until their agreed end date.",
               'Payment is processed via Stripe; invoicing can use Peppol (Billit)',
               "The subscription can be cancelled at any time. Cancellation takes effect at the end of the current paid period: the end of the month for monthly billing, the end of the paid year for yearly billing. Periods already paid are not refunded.",
             ],
@@ -729,9 +727,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   fr: {
     title: 'Conditions générales',
-    versionDate: '4 décembre 2026',
+    versionDate: '10 décembre 2026',
     sections: [
-      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '4 décembre 2026' + '.' }] },
+      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '10 décembre 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -747,8 +745,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
             items: [
               'L\u2019abonnement est proposé par véhicule et par mois ; les prix figurent sur le site et s\u2019entendent hors TVA',
               'Une remise annuelle de 10% s\u2019applique au paiement annuel',
-              "Chaque nouvel abonnement comprend 7 jours d’essai gratuit. Le moyen de paiement (SEPA ou carte) est enregistré dès le départ ; le premier prélèvement a lieu au jour 8. Résiliable à tout moment.",
-              "Les clients qui avaient déjà un compte avant l’introduction du paiement en ligne via Stripe ne bénéficient pas d’un essai lors de l’enregistrement de leur moyen de paiement et sont facturés à partir de ce moment.",
+              "Il n’y a pas de période d’essai. Le moyen de paiement (SEPA ou carte) est enregistré dès le départ et la première période est prélevée immédiatement. Les essais commencés avant le 10 décembre 2026 se poursuivent jusqu’à leur date de fin convenue.",
               'Le paiement passe par Stripe ; la facturation peut se faire via Peppol (Billit)',
               "L’abonnement est résiliable à tout moment. La résiliation prend effet à la fin de la période payée en cours : fin du mois en paiement mensuel, fin de l’année payée en paiement annuel. Les périodes déjà payées ne sont pas remboursées.",
             ],

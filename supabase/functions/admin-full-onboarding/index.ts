@@ -270,7 +270,6 @@ serve(async (req) => {
           billing_cycle: subscription.billingCycle,
         },
         subscription_data: {
-          trial_period_days: 7,
           metadata: {
             company_id: companyId,
             vehicle_count: String(subscription.vehicleCount),

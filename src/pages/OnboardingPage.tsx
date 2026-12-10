@@ -83,7 +83,7 @@ const OnboardingPage = () => {
       {/* SEO Meta Tags - Optimized for "chiron taxi software" */}
       <PageSEO
         title="Chiron-ready taxiplatform met dispatch en Peppol-facturatie | APEX Tracker"
-        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. Start met een 7-daagse gratis proefperiode; de eerste afschrijving gebeurt pas op dag 8."
+        description="APEX Tracker — het complete Chiron-platform voor Belgische taxibedrijven: real-time ritregistratie, dispatch, Peppol-facturatie via Stripe en een offline chauffeur-app. Audit-proof. Opzegbaar op elk moment."
         canonical="/"
         type="website"
       />
@@ -175,19 +175,19 @@ const OnboardingPage = () => {
           <FAQSection />
         </section>
         
-        {/* 18. Registration Form — 7-day Stripe trial */}
+        {/* 18. Registration Form — Stripe subscription, no trial */}
         <section ref={formRef} className="px-4 sm:px-6 py-16 md:py-24">
           <div className="max-w-xl mx-auto">
             <div className="text-center mb-8">
               <Badge variant="outline" className="gap-2 px-4 py-2 text-base border-primary/30 bg-primary/5">
                 <Gift className="w-4 h-4 text-primary" />
-                {t('freeTrial.badge', '7 dagen gratis proberen via Stripe')}
+                {t('freeTrial.badge', 'Opzegbaar op elk moment')}
               </Badge>
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mt-4 mb-2">
-                {t('freeTrial.title', 'Start gratis met APEX Tracker')}
+                {t('freeTrial.title', 'Start met APEX Tracker')}
               </h2>
               <p className="text-muted-foreground">
-                {t('freeTrial.subtitle', 'Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.')}
+                {t('freeTrial.subtitle', 'Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode.')}
               </p>
             </div>
             

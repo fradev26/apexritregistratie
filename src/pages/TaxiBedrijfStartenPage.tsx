@@ -76,7 +76,7 @@ export default function TaxiBedrijfStartenPage() {
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2 shrink-0"><img src={apexLogo} alt="" className="h-8 w-8" /><span className="font-bold text-base sm:text-xl text-primary whitespace-nowrap">APEX Tracker</span></Link>
-          <div className="flex items-center gap-1 sm:gap-2"><LanguageSwitcher variant="ghost" /><ThemeToggle /><Button asChild className="hidden sm:inline-flex"><Link to={REGISTRATION_PATH}>Start 7 dagen gratis</Link></Button></div>
+          <div className="flex items-center gap-1 sm:gap-2"><LanguageSwitcher variant="ghost" /><ThemeToggle /><Button asChild className="hidden sm:inline-flex"><Link to={REGISTRATION_PATH}>Start nu</Link></Button></div>
         </div>
       </header>
       <main>

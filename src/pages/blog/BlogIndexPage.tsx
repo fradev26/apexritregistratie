@@ -133,7 +133,7 @@ const BlogIndexPage = () => {
               <div className="flex flex-wrap justify-center gap-4">
                 <Button size="lg" asChild>
                   <Link to="/#registration" className="gap-2">
-                    {t('blog.cta.startFree', 'Start 7 dagen gratis')}
+                    {t('blog.cta.startFree', 'Start nu')}
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </Button>

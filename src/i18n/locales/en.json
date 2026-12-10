@@ -78,9 +78,9 @@
     "retry": "Try again"
   },
   "freeTrial": {
-    "badge": "7-day free trial",
-    "title": "Start free with APEX Tracker",
-    "subtitle": "Start a 7-day free trial. You register your payment method up front; the first charge only happens on day 8. Cancel anytime."
+    "badge": "Cancel anytime",
+    "title": "Get started with APEX Tracker",
+    "subtitle": "Your subscription starts immediately: you register your payment method (SEPA or card) and the first period is charged at the start. Cancel anytime; cancellation takes effect at the end of the paid period."
   },
   "nav": {
     "home": "Home",
@@ -204,7 +204,7 @@
     "seoHeadlineSub": "for Belgian taxi companies",
     "subtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, automatic Peppol invoicing and an offline driver app — all in one audit-proof system.",
     "seoSubtext": "Real-time trip registration to the Flemish Chiron portal, dispatch for your fleet, Peppol-compliant invoicing and an offline driver app. One audit-proof system for Belgian taxi companies.",
-    "ctaPrimary": "Start 7 days free",
+    "ctaPrimary": "Start now",
     "ctaSecondary": "0495 81 60 07",
     "benefitBullets": {
       "chiron": "Every trip automatically to Chiron",
@@ -332,7 +332,7 @@
   },
   "footer": {
     "ctaTitle": "Ready to become compliant?",
-    "registerNow": "Start free registration",
+    "registerNow": "Start your registration",
     "contactUs": "Contact us",
     "callUs": "Call us",
     "terms": "Terms and Conditions",
@@ -528,7 +528,7 @@
     "yearly": "Yearly",
     "savePercent": "Save 10%",
     "perVehicle": "/vehicle/month",
-    "startNow": "Start 7 days free",
+    "startNow": "Start now",
     "recommended": "Recommended",
     "vehicleCount": "vehicles",
     "vehicleSingular": "vehicle",
@@ -620,7 +620,7 @@
       },
       {
         "title": "Activate & Pay",
-        "description": "Register your payment method and start your 7-day free trial."
+        "description": "Register your payment method; your subscription starts immediately."
       }
     ]
   },
@@ -645,8 +645,8 @@
         "answer": "With APEX Tracker you pay a fixed amount per vehicle, regardless of how many drivers use it. This is more cost-effective for companies with rotating drivers or multiple shifts. With systems that charge per driver, your costs increase with each additional driver — with us they don't. One vehicle with 3 drivers? You pay the same as with 1 driver."
       },
       {
-        "question": "Can I try APEX Tracker for free?",
-        "answer": "Every new subscription includes a 7-day free trial. Register your payment method (SEPA or card) at the start; the first charge is on day 8. You can cancel at any time; cancellation takes effect at the end of the paid period (month or year)."
+        "question": "Is there a free trial?",
+        "answer": "No. Your subscription starts as soon as you register your payment method (SEPA or card). You can cancel at any time; cancellation takes effect at the end of the paid period (month or year). Not sure APEX Tracker fits your company? Send us a WhatsApp message."
       },
       {
         "question": "Does APEX Tracker work offline?",
@@ -725,8 +725,8 @@
     },
     "planChoice": "Choose your plan",
     "changePlan": "Change plan",
-    "trialSummary": "7 days free, first charge on day 8",
-    "annualPrice": "€{{amount}} per vehicle annually, excluding VAT, after the trial.",
+    "trialSummary": "First charge at the start • cancel anytime",
+    "annualPrice": "€{{amount}} per vehicle annually, excluding VAT.",
     "btwDerived": "We fill in your VAT number (BE + enterprise number) automatically.",
     "nextStepNote": "After creating your account you choose your payment method (SEPA or card). You pay nothing today.",
     "errorHelp": {
@@ -827,8 +827,8 @@
     },
     "cta": {
       "title": "Ready to get started?",
-      "description": "7 days free • first charge on day 8 • cancel anytime",
-      "button": "Start 7 days free"
+      "description": "Cancel anytime • pay by SEPA or card",
+      "button": "Start now"
     },
     "phonePlaceholder": {
       "title": "Mobile Version",
@@ -862,7 +862,7 @@
       "subtitle": "No hidden fees, pay per vehicle",
       "perVehicle": "per vehicle/month",
       "mostPopular": "Most popular",
-      "startTrial": "Start 7 days free"
+      "startTrial": "Start now"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -1967,8 +1967,7 @@
       "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
-      "stripeTrialExplain": "Register SEPA or card through a secure payment page. The first 7 days are free; the first charge is on day 8, according to your chosen monthly or yearly period. Cancel anytime.",
-      "todayZero": "You pay €0 today. The first charge follows on {{date}}. You can cancel at any time under Subscription.",
+      "stripeTrialExplain": "Register SEPA or card through a secure payment page. The first period is charged immediately, then automatically according to your chosen monthly or yearly period. Cancel anytime; cancellation takes effect at the end of the paid period.",
       "activeStripeDescription": "Your subscription is active. You pay automatically with your registered payment method and receive every invoice by e-mail.",
       "cancelScheduledTitle": "Cancelled",
       "cancelScheduledText": "Your subscription runs until {{date}}. Nothing is charged after that.",
@@ -1981,7 +1980,8 @@
       "trialStoppedTitle": "Trial stopped",
       "trialStoppedText": "Your trial ends on {{date}}. Nothing will be charged.",
       "cancellingDescription": "You have cancelled. No further charges will follow.",
-      "paymentVerifying": "One moment — your subscription is being activated…"
+      "paymentVerifying": "One moment — your subscription is being activated…",
+      "chargeToday": "The first charge is made today via your payment method. You can cancel at any time under Subscription; cancellation takes effect at the end of the paid period."
     },
     "customers": {
       "title": "Customers",
@@ -2469,12 +2469,12 @@
     },
     "cta": {
       "register": "Start Registration",
-      "startNow": "Start 7 days free",
+      "startNow": "Start now",
       "learnMore": "Learn About Legislation",
       "contact": "Contact Us",
       "title": "Ready to get started?",
-      "subtitle": "7 days free • first charge on day 8 • cancel anytime",
-      "trial": "7 days free • first charge on day 8 • cancel anytime"
+      "subtitle": "Cancel anytime • pay by SEPA or card",
+      "trial": "Cancel anytime • pay by SEPA or card"
     },
     "problem": {
       "title": "Why manual connection is problematic",
@@ -2568,7 +2568,7 @@
       "badge": "Digital vs. Physical",
       "title": "Digital Chiron Connection vs. Physical Device",
       "subtitle": "Why more and more taxi companies are choosing software over hardware. Compare costs, flexibility and practical differences.",
-      "cta": "Start free with digital solution",
+      "cta": "Get started with the digital solution",
       "ctaSecondary": "Ask your question"
     },
     "intro": {
@@ -2680,8 +2680,8 @@
     },
     "cta": {
       "title": "Ready to Switch to Digital?",
-      "subtitle": "7 days free • first charge on day 8 • cancel anytime",
-      "startFree": "Start 7 days free",
+      "subtitle": "Cancel anytime • pay by SEPA or card",
+      "startFree": "Start now",
       "contactUs": "Contact us"
     },
     "faqSection": {
@@ -2751,10 +2751,10 @@
     },
     "cta": {
       "title": "Ready to start with automatic Chiron registration?",
-      "subtitle": "Start a 7-day free trial. You register your payment method up front; the first charge only happens on day 8. Cancel anytime.",
+      "subtitle": "Your subscription starts immediately: you register your payment method (SEPA or card) and the first period is charged at the start. Cancel anytime; cancellation takes effect at the end of the paid period.",
       "sectionTitle": "Ready to get started?",
       "sectionSubtitle": "Discover how APEX Tracker automates your trip registration and makes you compliance-free.",
-      "startFree": "Start 7 days free",
+      "startFree": "Start now",
       "callUs": "Call us",
       "learnMore": "Learn more",
       "miniText": "Want to learn more about automatic Chiron registration?",

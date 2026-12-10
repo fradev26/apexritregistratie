@@ -1,5 +1,5 @@
 // create-trial-checkout
-// Maakt een Stripe Checkout sessie voor B2B met verplichte kaart + 7-daagse trial.
+// Maakt een Stripe Checkout sessie voor B2B met verplichte betaalmethode; het abonnement start meteen (geen proef).
 // Vereist volledige facturatiegegevens (VAT, adres) op companies.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isDemoCompany } from "../_shared/demo.ts";

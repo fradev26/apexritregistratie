@@ -64,11 +64,11 @@ describe('SubscriptionTab', () => {
     invoke.mockReset();
   });
 
-  it('keeps the trial button clickable and points to the terms instead of silently doing nothing', async () => {
+  it('keeps the start button clickable and points to the terms instead of silently doing nothing', async () => {
     subscribed = false;
     companyRow = { requires_payment_method: true, selected_plan_id: 'p1', estimated_vehicles: 1, billing_cycle: 'monthly', subscription_status: null };
     renderTab();
-    const start = await screen.findByRole('button', { name: /Start 7-daagse gratis trial/i });
+    const start = await screen.findByRole('button', { name: /Abonnement starten/i });
     await waitFor(() => expect(start).not.toBeDisabled());
     fireEvent.click(start);
     expect(await screen.findByTestId('terms-error')).toHaveTextContent('Vink eerst de voorwaarden aan.');

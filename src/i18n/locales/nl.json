@@ -78,9 +78,9 @@
     "retry": "Opnieuw proberen"
   },
   "freeTrial": {
-    "badge": "7 dagen gratis proberen",
-    "title": "Start gratis met APEX Tracker",
-    "subtitle": "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
+    "badge": "Opzegbaar op elk moment",
+    "title": "Start met APEX Tracker",
+    "subtitle": "Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode."
   },
   "nav": {
     "home": "Home",
@@ -204,7 +204,7 @@
     "seoHeadlineSub": "voor Belgische taxibedrijven",
     "subtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, automatische Peppol-facturatie en een offline chauffeur-app — alles in één audit-proof systeem.",
     "seoSubtext": "Real-time ritregistratie naar het Vlaamse Chiron-portaal, dispatch voor uw vloot, Peppol-conforme facturatie en een offline chauffeur-app. Eén audit-proof systeem voor Belgische taxibedrijven.",
-    "ctaPrimary": "Start 7 dagen gratis",
+    "ctaPrimary": "Start nu",
     "ctaSecondary": "0495 81 60 07",
     "benefitBullets": {
       "chiron": "Elke rit automatisch naar Chiron",
@@ -332,7 +332,7 @@
   },
   "footer": {
     "ctaTitle": "Klaar om compliant te worden?",
-    "registerNow": "Start gratis registratie",
+    "registerNow": "Start uw registratie",
     "contactUs": "Bel ons",
     "callUs": "Bel ons",
     "terms": "Algemene Voorwaarden",
@@ -528,7 +528,7 @@
     "yearly": "Jaarlijks",
     "savePercent": "Bespaar 10%",
     "perVehicle": "/voertuig/maand",
-    "startNow": "Start 7 dagen gratis",
+    "startNow": "Start nu",
     "recommended": "Aanbevolen",
     "vehicleCount": "voertuigen",
     "vehicleSingular": "voertuig",
@@ -620,7 +620,7 @@
       },
       {
         "title": "Activeren & Betalen",
-        "description": "Registreer uw betaalmethode en start uw 7-daagse gratis proefperiode."
+        "description": "Registreer uw betaalmethode; uw abonnement start meteen."
       }
     ]
   },
@@ -645,8 +645,8 @@
         "answer": "Bij APEX Tracker betaalt u een vast bedrag per voertuig, ongeacht hoeveel chauffeurs ermee rijden. Dit is voordeliger voor bedrijven met wisselende chauffeurs of meerdere shifts. Bij systemen die per chauffeur factureren, stijgen uw kosten bij elke extra chauffeur — bij ons niet. Eén voertuig met 3 chauffeurs? U betaalt hetzelfde als met 1 chauffeur."
       },
       {
-        "question": "Kan ik APEX Tracker gratis uitproberen?",
-        "answer": "Elk nieuw abonnement krijgt 7 dagen gratis proef. U registreert bij de start uw betaalmethode (SEPA of kaart); de eerste afschrijving gebeurt op dag 8. Opzeggen kan op elk moment; de opzegging gaat in op het einde van de betaalde periode (maand of jaar)."
+        "question": "Is er een gratis proefperiode?",
+        "answer": "Nee. Uw abonnement start meteen na de registratie van uw betaalmethode (SEPA of kaart). Opzeggen kan op elk moment; de opzegging gaat in op het einde van de betaalde periode (maand of jaar). Twijfelt u of APEX Tracker bij uw bedrijf past? Stuur ons een WhatsApp-bericht."
       },
       {
         "question": "Werkt APEX Tracker ook offline?",
@@ -725,8 +725,8 @@
     },
     "planChoice": "Kies uw plan",
     "changePlan": "Wijzig plan",
-    "trialSummary": "7 dagen gratis, eerste afschrijving op dag 8",
-    "annualPrice": "Jaarlijks €{{amount}} per voertuig excl. btw, na de proefperiode.",
+    "trialSummary": "Eerste afschrijving bij de start • opzegbaar op elk moment",
+    "annualPrice": "Jaarlijks €{{amount}} per voertuig excl. btw.",
     "btwDerived": "Uw btw-nummer (BE + ondernemingsnummer) vullen wij automatisch in.",
     "nextStepNote": "Na het aanmaken kiest u uw betaalmethode (SEPA of kaart). Vandaag betaalt u niets.",
     "errorHelp": {
@@ -759,7 +759,7 @@
       "general": "Algemene vraag",
       "pricing": "Prijs informatie",
       "technical": "Technische ondersteuning",
-      "demo": "Proefperiode starten",
+      "demo": "Nu starten",
       "billing": "Facturatie",
       "startup": "Opstartbegeleiding",
       "other": "Anders"
@@ -827,8 +827,8 @@
     },
     "cta": {
       "title": "Klaar om te starten?",
-      "description": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment",
-      "button": "Start 7 dagen gratis"
+      "description": "Opzegbaar op elk moment • betaling via SEPA of kaart",
+      "button": "Start nu"
     },
     "phonePlaceholder": {
       "title": "Mobiele Versie",
@@ -862,7 +862,7 @@
       "subtitle": "Geen verborgen kosten, betaal per voertuig",
       "perVehicle": "per voertuig/maand",
       "mostPopular": "Meest populair",
-      "startTrial": "Start 7 dagen gratis"
+      "startTrial": "Start nu"
     },
     "faq": {
       "title": "Veelgestelde vragen",
@@ -1967,8 +1967,7 @@
       "cancelBlockedUnpaidTooltip": "Eerst openstaande factuur betalen",
       "unpaidInvoiceTitle": "Openstaande factuur",
       "unpaidInvoiceDescription": "Er staat nog een factuur open. Werk je betaling bij voor je kan pauzeren of opzeggen.",
-      "stripeTrialExplain": "U registreert SEPA of kaart via een beveiligde betaalpagina. De eerste 7 dagen zijn gratis; de eerste afschrijving gebeurt op dag 8, volgens uw gekozen maandelijkse of jaarlijkse periode. Opzegbaar op elk moment.",
-      "todayZero": "Vandaag betaalt u €0. De eerste afschrijving volgt op {{date}}. Opzeggen kan altijd via Abonnement.",
+      "stripeTrialExplain": "U registreert SEPA of kaart via een beveiligde betaalpagina. De eerste periode wordt meteen afgeschreven, daarna automatisch volgens uw gekozen maandelijkse of jaarlijkse periode. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode.",
       "activeStripeDescription": "Uw abonnement is actief. U betaalt automatisch via uw geregistreerde betaalmethode en ontvangt elke factuur per e-mail.",
       "cancelScheduledTitle": "Opgezegd",
       "cancelScheduledText": "Uw abonnement loopt tot {{date}}. Daarna wordt niets meer afgeschreven.",
@@ -1981,7 +1980,8 @@
       "trialStoppedTitle": "Proef gestopt",
       "trialStoppedText": "Uw proef eindigt op {{date}}. Er wordt niets afgeschreven.",
       "cancellingDescription": "U heeft opgezegd. Er volgt geen nieuwe afschrijving meer.",
-      "paymentVerifying": "Even geduld — uw abonnement wordt geactiveerd…"
+      "paymentVerifying": "Even geduld — uw abonnement wordt geactiveerd…",
+      "chargeToday": "De eerste afschrijving gebeurt vandaag via uw betaalmethode. Opzeggen kan altijd via Abonnement; de opzegging gaat in op het einde van de betaalde periode."
     },
     "cancelWizard": {
       "title": "Abonnement annuleren",
@@ -2469,12 +2469,12 @@
     },
     "cta": {
       "register": "Start Registratie",
-      "startNow": "Start 7 dagen gratis",
+      "startNow": "Start nu",
       "learnMore": "Meer over Wetgeving",
       "contact": "Neem Contact Op",
       "title": "Klaar om te starten?",
-      "subtitle": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment",
-      "trial": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment"
+      "subtitle": "Opzegbaar op elk moment • betaling via SEPA of kaart",
+      "trial": "Opzegbaar op elk moment • betaling via SEPA of kaart"
     },
     "problem": {
       "title": "Waarom handmatig koppelen problematisch is",
@@ -2568,7 +2568,7 @@
       "badge": "Digitaal vs. Fysiek",
       "title": "Digitale Chiron Koppeling vs. Fysiek Toestel",
       "subtitle": "Waarom steeds meer taxibedrijven kiezen voor software in plaats van hardware. Vergelijk de kosten, flexibiliteit en praktische verschillen.",
-      "cta": "Start gratis met digitale oplossing",
+      "cta": "Start met de digitale oplossing",
       "ctaSecondary": "Stel uw vraag"
     },
     "intro": {
@@ -2680,8 +2680,8 @@
     },
     "cta": {
       "title": "Klaar om Over te Stappen naar Digitaal?",
-      "subtitle": "7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment",
-      "startFree": "Start 7 dagen gratis",
+      "subtitle": "Opzegbaar op elk moment • betaling via SEPA of kaart",
+      "startFree": "Start nu",
       "contactUs": "Contact opnemen"
     },
     "faqSection": {
@@ -2751,10 +2751,10 @@
     },
     "cta": {
       "title": "Klaar om te starten met automatische Chiron registratie?",
-      "subtitle": "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.",
+      "subtitle": "Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode.",
       "sectionTitle": "Klaar om te starten?",
       "sectionSubtitle": "Ontdek hoe APEX Tracker uw ritregistratie automatiseert en u compliance-vrij maakt.",
-      "startFree": "Start 7 dagen gratis",
+      "startFree": "Start nu",
       "callUs": "Bel ons",
       "learnMore": "Meer informatie",
       "miniText": "Wilt u meer weten over automatische Chiron-registratie?",

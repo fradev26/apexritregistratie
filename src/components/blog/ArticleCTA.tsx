@@ -19,7 +19,7 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
           {t('blog.cta.miniText', 'Wilt u meer weten over automatische Chiron-registratie?')}
         </p>
         <Link to="/#registration" className="text-primary hover:underline font-medium text-sm flex items-center gap-1">
-          {t('blog.cta.startFree', 'Start 7 dagen gratis')}
+          {t('blog.cta.startFree', 'Start nu')}
           <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
@@ -34,12 +34,12 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
             {t('blog.cta.title', 'Klaar om te starten met automatische Chiron registratie?')}
           </h3>
           <p className="text-muted-foreground mb-4">
-            {t('blog.cta.subtitle', 'Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.')}
+            {t('blog.cta.subtitle', 'Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode.')}
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild>
               <Link to="/#registration" className="gap-2">
-                {t('blog.cta.startFree', 'Start 7 dagen gratis')}
+                {t('blog.cta.startFree', 'Start nu')}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

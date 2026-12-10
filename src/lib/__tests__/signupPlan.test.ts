@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { TRIAL_DAYS, btwFromKbo, firstChargeDate, normalizeKbo, readSignupPlan, signupVehicleCount } from '../signupPlan';
+import { btwFromKbo, normalizeKbo, readSignupPlan, signupVehicleCount } from '../signupPlan';
 import { checkoutOptions } from '../../../supabase/functions/_shared/billingRemediation';
 
 describe('signup rules', () => {
-  it('new subscriptions receive exactly seven trial days', () => {
-    expect(checkoutOptions(false).trial_period_days).toBe(7);
+  it('new subscriptions never receive a trial', () => {
+    expect(checkoutOptions(false)).toEqual({});
   });
   it('mandatory billing remediation has no trial', () => {
     expect(checkoutOptions(true)).not.toHaveProperty('trial_period_days');
@@ -31,10 +31,5 @@ describe('signup helpers for a lighter form', () => {
     expect(btwFromKbo('1022.876.282')).toBe('BE1022876282');
     expect(btwFromKbo('BE 1022876282')).toBe('BE1022876282');
     expect(btwFromKbo('12345')).toBeNull();
-  });
-  it('first charge date matches the Stripe trial length', () => {
-    expect(TRIAL_DAYS).toBe(checkoutOptions(false).trial_period_days);
-    expect(firstChargeDate('nl', new Date('2026-12-02T10:00:00Z'))).toBe('9 december');
-    expect(firstChargeDate('en', new Date('2026-12-02T10:00:00Z'))).toBe('9 December');
   });
 });

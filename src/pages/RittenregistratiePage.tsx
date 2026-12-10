@@ -73,7 +73,7 @@ const RittenregistratiePage = () => {
     },
     {
       question: "Hoeveel kost rittenregistratie software?",
-      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
+      answer: "APEX Tracker kost €69,95 per voertuig per maand bij 1 voertuig; vanaf 2 voertuigen €59,95, vanaf 6 €49,95 en vanaf 11 €39,95 (excl. BTW). U betaalt per voertuig, niet per chauffeur. Eén wagen met 3 chauffeurs? U betaalt voor 1 voertuig. Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode."
     }
   ];
 
@@ -82,7 +82,7 @@ const RittenregistratiePage = () => {
       {/* SEO */}
       <PageSEO
         title="Rittenregistratie App | Automatische Ritregistratie Taxi - APEX Tracker"
-        description="Automatische rittenregistratie voor taxibedrijven in België. Chiron-compliant, offline modus, GPS tracking. Registreer elke rit automatisch. 7 dagen gratis."
+        description="Automatische rittenregistratie voor taxibedrijven in België. Chiron-compliant, offline modus, GPS tracking. Registreer elke rit automatisch. Opzegbaar op elk moment."
         canonical="/rittenregistratie"
         type="website"
       />
@@ -135,7 +135,7 @@ const RittenregistratiePage = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" onClick={scrollToForm} className="gap-2">
-              Start 7 dagen gratis
+              Start nu
               <ArrowRight className="w-4 h-4" />
             </Button>
             <Button size="lg" variant="outline" asChild>
@@ -434,13 +434,13 @@ const RittenregistratiePage = () => {
             Start met Automatische Rittenregistratie
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
+            Opzegbaar op elk moment • betaling via SEPA of kaart
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
               <Link to={REGISTRATION_PATH} className="gap-2">
-                Start 7 dagen gratis
+                Start nu
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
