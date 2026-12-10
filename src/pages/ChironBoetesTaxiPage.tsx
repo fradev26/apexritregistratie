@@ -110,7 +110,7 @@ const ChironBoetesTaxiPage = () => {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">Beperk ontbrekende registraties</h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">APEX Tracker helpt ritgegevens vast te leggen en de verzendstatus op te volgen.</p>
-          <Button size="lg" asChild><Link to={REGISTRATION_PATH}>Start 7 dagen gratis<ArrowRight className="w-4 h-4 ml-2" /></Link></Button>
+          <Button size="lg" asChild><Link to={REGISTRATION_PATH}>Start nu<ArrowRight className="w-4 h-4 ml-2" /></Link></Button>
         </div>
       </section>
 

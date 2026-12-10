@@ -1,4 +1,4 @@
-import { firstChargeDate, formatPrice } from '@/lib/signupPlan';
+import { formatPrice } from '@/lib/signupPlan';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { subscriptionCardState, formatBelgianDate } from '@/lib/subscriptionDisplay';
 import { useTranslation } from 'react-i18next';
@@ -255,7 +255,7 @@ export function SubscriptionTab({
 
     setIsProcessing(true);
 
-    // Nieuwe klanten (requires_payment_method=true) → Stripe Checkout met 7-day trial
+    // Nieuwe klanten (requires_payment_method=true) → Stripe Checkout, abonnement start meteen (geen proef)
     if (requiresPaymentMethod) {
       const tierKey = selectedPlan.name.toLowerCase().replace(/^apex\s+/, '') as
         | 'starter'
@@ -653,7 +653,7 @@ export function SubscriptionTab({
                 : requiresPaymentMethod
                 ? t(
                     'manager.subscription.stripeTrialNotice',
-                    '7 dagen gratis proberen. Voeg uw betaalmethode toe (SEPA-domiciliëring of kaart). Automatische afschrijving op dag 8.',
+                    'Voeg uw betaalmethode toe (SEPA-domiciliëring of kaart). Uw abonnement start meteen; de eerste afschrijving gebeurt bij de start.',
                   )
                 : t(
                     'manager.subscription.manualBillingNotice',
@@ -668,7 +668,7 @@ export function SubscriptionTab({
                 {billitMode
                   ? t('manager.subscription.billitTrialTitle', 'Activatie via Billit')
                   : requiresPaymentMethod
-                  ? t('manager.subscription.stripeTrialTitle', '7-daagse gratis proefperiode')
+                  ? t('manager.subscription.stripeTrialTitle', 'Automatische betaling')
                   : t('manager.subscription.manualBillingTitle', 'Manuele facturatie')}
               </AlertTitle>
               <AlertDescription>
@@ -680,7 +680,7 @@ export function SubscriptionTab({
                   : requiresPaymentMethod
                   ? t(
                       'manager.subscription.stripeTrialExplain',
-                      'U registreert een SEPA-domiciliëring of kredietkaart via een beveiligde betaalpagina. Tijdens de eerste 7 dagen wordt niets afgeschreven. Daarna ontvangt u automatisch elke maand een factuur per e-mail (PDF).',
+                      'U registreert een SEPA-domiciliëring of kredietkaart via een beveiligde betaalpagina. De eerste periode wordt meteen afgeschreven; daarna ontvangt u automatisch elke factuur per e-mail (PDF).',
                     )
                   : t(
                       'manager.subscription.manualBillingExplain',
@@ -786,7 +786,7 @@ export function SubscriptionTab({
                 {requiresPaymentMethod
                   ? t(
                       'manager.subscription.acceptTermsStripe',
-                      'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens (BTW-nummer + adres) correct zijn. Na 7 dagen trial wordt automatisch afgeschreven en ontvang ik een Peppol-factuur.',
+                      'Ik ga akkoord met de voorwaarden en bevestig dat de facturatiegegevens (BTW-nummer + adres) correct zijn. Bij de start wordt de eerste periode afgeschreven en ontvang ik een Peppol-factuur.',
                     )
                   : t(
                       'manager.subscription.acceptTerms',
@@ -827,14 +827,14 @@ export function SubscriptionTab({
                 <>
                   <Check className="h-4 w-4 mr-2" />
                   {requiresPaymentMethod
-                    ? t('manager.subscription.startTrialNow', 'Start 7-daagse gratis trial')
+                    ? t('manager.subscription.startTrialNow', 'Abonnement starten')
                     : t('manager.subscription.activateNow', 'Activeer abonnement')}
                 </>
               )}
             </Button>
             {requiresPaymentMethod && !billitMode && (
               <p className="text-center text-sm text-muted-foreground" data-testid="trial-reassurance">
-                {t('manager.subscription.todayZero', { date: firstChargeDate(i18n.language) })}
+                {t('manager.subscription.chargeToday', 'De eerste afschrijving gebeurt vandaag via uw betaalmethode. Opzeggen kan altijd via Abonnement; de opzegging gaat in op het einde van de betaalde periode.')}
               </p>
             )}
           </CardContent>

@@ -42,9 +42,9 @@ const ChironKoppelingPage = () => {
   }[currentLang] || 'Chiron Koppeling in 5 Minuten | APEX Tracker';
 
   const metaDescription = {
-    nl: 'Koppel uw taxibedrijf in 5 minuten aan Chiron. Automatische ritregistratie, geen technische kennis nodig. Probeer 7 dagen gratis.',
-    en: 'Connect your taxi company to Chiron in 5 minutes. Automatic trip registration, no technical knowledge required. Try 7 days free.',
-    fr: 'Connectez votre entreprise de taxi à Chiron en 5 minutes. Enregistrement automatique des trajets, aucune connaissance technique requise. Essayez 7 jours gratuit.',
+    nl: 'Koppel uw taxibedrijf in 5 minuten aan Chiron. Automatische ritregistratie, geen technische kennis nodig. Opzegbaar op elk moment.',
+    en: 'Connect your taxi company to Chiron in 5 minutes. Automatic trip registration, no technical knowledge required. Cancel anytime.',
+    fr: 'Connectez votre entreprise de taxi à Chiron en 5 minutes. Enregistrement automatique des trajets, aucune connaissance technique requise. Résiliable à tout moment.',
   }[currentLang] || 'Koppel uw taxibedrijf in 5 minuten aan Chiron.';
 
   // HowTo steps for structured data

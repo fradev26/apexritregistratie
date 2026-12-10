@@ -13,7 +13,7 @@ interface Props {
 
 /**
  * Toont waar de klant staat in de activatie-funnel (facturatiegegevens, API-koppeling, betaalmethode)
- * en stuurt richting de eerstvolgende open stap. Werkt naast de 7-daagse Stripe-trial: deze banner
+ * en stuurt richting de eerstvolgende open stap. Werkt naast het Stripe-abonnement: deze banner
  * verdwijnt zodra `lifecycleState === 'active_paid_subscription'`. CTA's gebruiken een render-prop
  * zodat de ManagerDashboardLayout zijn local view-state kan bijwerken.
  */
@@ -112,18 +112,18 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
     <Alert className="border-primary/40 bg-primary/5">
       <Sparkles className="h-4 w-4 text-primary" />
       <AlertTitle className="flex items-center gap-1.5">
-        {billitMode ? 'Onboarding via Billit' : '7-daagse gratis trial'}
+        {billitMode ? 'Onboarding via Billit' : 'Rond uw setup af'}
         <HelpHint topic="lifecycle.banner.onboarding" title="Hoe werkt de onboarding?" learnMoreHref="/blog/api-integratie">
           {billitMode
             ? 'Uw abonnement wordt geactiveerd zodra uw Chiron-koppeling productieklaar is. U ontvangt vervolgens uw factuur via Billit-Peppol op uw facturatieadres.'
-            : 'U start met een gratis trial van 7 dagen. U registreert uw betaalmethode bij aanvang — de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.'}
+            : 'Uw abonnement start bij de registratie van uw betaalmethode. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode.'}
         </HelpHint>
       </AlertTitle>
       <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
         <span>
           {billitMode
             ? 'Rond uw Chiron-koppeling af om live te gaan. U ontvangt na activatie automatisch uw eerste factuur via Billit-Peppol.'
-            : 'Rond uw Chiron-koppeling af binnen de 7-daagse trial om meteen live te gaan. Op dag 8 wordt automatisch afgeschreven via uw geregistreerde betaalmethode. Opzegbaar op elk moment.'}
+            : 'Rond uw Chiron-koppeling af om live te gaan en ritten te registreren.'}
         </span>
         <Button size="sm" onClick={goToApi}>
           API koppelen <ArrowRight className="h-3.5 w-3.5 ml-1.5" />

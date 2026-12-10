@@ -121,7 +121,7 @@ const TaxibedrijvenPage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" onClick={scrollToForm} className="gap-2">
-              Start 7 dagen gratis <ArrowRight className="w-4 h-4" />
+              Start nu <ArrowRight className="w-4 h-4" />
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/taxi-software">Bekijk alle features</Link>
@@ -232,7 +232,7 @@ const TaxibedrijvenPage = () => {
               { title: "Gebouwd voor België", desc: "Niet een buitenlands product dat 'ook in België werkt'. APEX Tracker is vanaf dag één ontworpen voor de Belgische taximarkt, met Chiron-integratie als kernfunctie." },
               { title: "Eenvoudig voor Chauffeurs", desc: "Uw chauffeurs hoeven niets te leren. De app heeft twee knoppen. Start. Stop. Klaar. Geen complexe menu's of handleidingen." },
               { title: "Alles-in-Één", desc: "Geen 5 verschillende tools meer. Ritten, chauffeurs, voertuigen, compliance en rapportage — alles in één platform met één login." },
-              { title: "Betaalbaar & Transparant", desc: "€39,95–€69,95/voertuig/maand, afhankelijk van uw aantal voertuigen. Geen verborgen kosten, geen contracten. Betaal per voertuig, niet per chauffeur. Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment." }
+              { title: "Betaalbaar & Transparant", desc: "€39,95–€69,95/voertuig/maand, afhankelijk van uw aantal voertuigen. Geen verborgen kosten, geen contracten. Betaal per voertuig, niet per chauffeur. Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode." }
             ].map(({ title, desc }) => (
               <Card key={title}>
                 <CardContent className="pt-6">
@@ -257,7 +257,7 @@ const TaxibedrijvenPage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to={REGISTRATION_PATH}>Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
+              <Link to={REGISTRATION_PATH}>Start nu <ArrowRight className="w-4 h-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <WhatsAppLink topic="question" className="gap-2"><WhatsAppIcon className="w-4 h-4 shrink-0" />Neem contact op via WhatsApp</WhatsAppLink>

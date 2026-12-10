@@ -40,7 +40,7 @@ describe('OnboardingPage scrollToForm', () => {
   const scroll = vi.fn();
   beforeEach(() => { scroll.mockReset(); Element.prototype.scrollIntoView = scroll; search = ''; });
 
-  it.each([['hero', /Start 7 dagen gratis|hero.ctaPrimary|7 days|7 jours/i], ['footer', /Start gratis registratie|footer.registerNow|free registration|inscription gratuite/i]])('%s CTA scrolls without error and sets no plan', (_n, label) => {
+  it.each([['hero', /^(Start nu|hero.ctaPrimary|Start now|Commencer maintenant)$/i], ['footer', /Start uw registratie|footer.registerNow|Start your registration|Démarrez votre inscription/i]])('%s CTA scrolls without error and sets no plan', (_n, label) => {
     renderPage('/?plan=team&billing=monthly');
     scroll.mockReset();
     expect(() => fireEvent.click(screen.getByRole('button', { name: label as RegExp }))).not.toThrow();

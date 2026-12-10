@@ -106,9 +106,9 @@ serve(async (req: Request): Promise<Response> => {
               <!-- Trial Info Box -->
               <div style="background-color: #eff6ff; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
                 <p style="color: #1e40af; font-size: 14px; margin: 0; line-height: 1.6;">
-                  <strong>🎁 7-daagse gratis trial</strong><br>
-                  U start met een gratis trial van 7 dagen via Stripe. U registreert uw betaalmethode bij aanvang —
-                  de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment.
+                  <strong>Uw abonnement</strong><br>
+                  Uw abonnement start bij de registratie van uw betaalmethode via Stripe (SEPA of kaart); de eerste periode wordt meteen afgeschreven.
+                  Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode.
                 </p>
               </div>
               

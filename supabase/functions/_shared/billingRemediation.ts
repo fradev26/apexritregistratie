@@ -1,5 +1,6 @@
-export function checkoutOptions(withoutTrial: boolean) {
-  return withoutTrial ? {} : { trial_period_days: 7, trial_settings: { end_behavior: { missing_payment_method: 'cancel' as const } } };
+/** New subscriptions never get a trial (decision 10 Dec 2026); trials started earlier keep running in Stripe. */
+export function checkoutOptions(_withoutTrial: boolean): Record<string, never> {
+  return {};
 }
 export function liveCustomerId(id: string | null): string | null {
   return id?.startsWith('cus_test') ? null : id;

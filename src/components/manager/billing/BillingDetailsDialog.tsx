@@ -129,7 +129,7 @@ export function BillingDetailsDialog({ open, onOpenChange, companyId, onSaved }:
           <Info className="h-4 w-4" />
           <AlertDescription>
             {t('manager.billingDetails.requiredBanner', {
-              defaultValue: 'Facturatiegegevens zijn vereist voor automatische facturatie, ook tijdens uw gratis proefperiode.',
+              defaultValue: 'Facturatiegegevens zijn vereist voor automatische facturatie.',
             })}
           </AlertDescription>
         </Alert>

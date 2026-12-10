@@ -17,7 +17,7 @@ const CONFIG: Record<
     icon: Sparkles,
     className: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
     labelKey: 'manager.statusBadge.onboarding',
-    fallback: 'Gratis onboarding',
+    fallback: 'Setup bezig',
   },
   ready_to_activate: {
     icon: Rocket,
@@ -91,13 +91,13 @@ export function LifecycleStatusBadge({ companyId }: Props) {
   } else if (snap.userFacingState === 'ready_to_activate') {
     lines.push('Testfase geslaagd. Sla productie-credentials op om je abonnement te starten.');
   } else {
-    lines.push('Gratis tijdens setup — je betaalt pas zodra je Chiron-koppeling live is.');
+    lines.push('Setup nog niet afgerond. Je abonnement en facturatie zie je onder Abonnement.');
   }
 
   const helpContent: Record<UserFacingState, { title: string; body: string; href: string }> = {
     onboarding: {
-      title: 'Gratis onboarding',
-      body: 'Je betaalt pas zodra je Chiron-koppeling live is. Geen tijdslimiet tijdens de setup.',
+      title: 'Setup bezig',
+      body: 'Rond je Chiron-koppeling af om live te gaan. Je abonnement en facturatie zie je onder Abonnement.',
       href: '/blog/api-integratie',
     },
     ready_to_activate: {

@@ -248,7 +248,7 @@ const ApiIntegratiePage = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild className="gap-2">
-              <Link to={REGISTRATION_PATH}>Start 7 dagen gratis <ArrowRight className="w-4 h-4" /></Link>
+              <Link to={REGISTRATION_PATH}>Start nu <ArrowRight className="w-4 h-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to="/chiron-api-uitleg">API documentatie lezen</Link>

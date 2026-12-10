@@ -121,7 +121,7 @@ const FleetManagementPage = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" onClick={scrollToForm} className="gap-2">
-              Start 7 dagen gratis
+              Start nu
               <ArrowRight className="w-4 h-4" />
             </Button>
             <Button size="lg" variant="outline" asChild>
@@ -495,13 +495,13 @@ const FleetManagementPage = () => {
             Start met Professioneel Fleet Management
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
+            Opzegbaar op elk moment • betaling via SEPA of kaart
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
               <Link to={REGISTRATION_PATH} className="gap-2">
-                Start 7 dagen gratis
+                Start nu
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

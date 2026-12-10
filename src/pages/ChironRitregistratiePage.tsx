@@ -421,12 +421,12 @@ const ChironRitregistratiePage = () => {
           <div className="text-center">
             <Button size="lg" asChild>
               <Link to={REGISTRATION_PATH} className="gap-2">
-                Start 7 dagen gratis
+                Start nu
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
             <p className="text-sm text-muted-foreground mt-4">
-              7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
+              Opzegbaar op elk moment • betaling via SEPA of kaart
             </p>
           </div>
         </div>

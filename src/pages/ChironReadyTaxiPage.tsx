@@ -343,7 +343,7 @@ const ChironReadyTaxiPage = () => {
               </div>
               <h3 className="font-semibold text-foreground mb-2">Registreer</h3>
               <p className="text-sm text-muted-foreground">
-                Maak gratis een account aan. Voer uw bedrijfsgegevens en Chiron API credentials in.
+                Maak een account aan. Voer uw bedrijfsgegevens en Chiron API credentials in.
               </p>
             </div>
             
@@ -371,12 +371,12 @@ const ChironReadyTaxiPage = () => {
           <div ref={formRef} className="text-center">
             <Button size="lg" asChild className="gap-2">
               <Link to={REGISTRATION_PATH}>
-                Start 7 dagen gratis
+                Start nu
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
             <p className="text-sm text-muted-foreground mt-4">
-              7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
+              Opzegbaar op elk moment • betaling via SEPA of kaart
             </p>
           </div>
         </div>

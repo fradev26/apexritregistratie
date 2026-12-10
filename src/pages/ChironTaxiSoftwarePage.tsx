@@ -70,8 +70,8 @@ const ChironTaxiSoftwarePage = () => {
       answer: "Bij storingen worden berichten automatisch in een wachtrij geplaatst en tot 72 uur later opnieuw verzonden. U ontvangt een notificatie bij langdurige storingen. Uw data is altijd veilig."
     },
     {
-      question: "Kan ik APEX Tracker gratis uitproberen?",
-      answer: "Start met een 7-daagse gratis proefperiode. U registreert uw betaalmethode bij aanvang; de eerste afschrijving gebeurt pas op dag 8. Opzegbaar op elk moment."
+      question: "Is er een gratis proefperiode?",
+      answer: "Nee. Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode."
     }
   ];
 
@@ -80,7 +80,7 @@ const ChironTaxiSoftwarePage = () => {
       {/* SEO */}
       <PageSEO
         title="Chiron Taxi Software | Automatische Ritregistratie - APEX Tracker"
-        description="Chiron taxi software voor Vlaamse taxibedrijven. Automatische ritregistratie, 100% compliant met Chiron wetgeving. 7 dagen gratis uitproberen."
+        description="Chiron taxi software voor Vlaamse taxibedrijven. Automatische ritregistratie, 100% compliant met Chiron wetgeving. Opzegbaar op elk moment."
         canonical="/chiron-taxi-software"
         type="website"
       />
@@ -121,7 +121,7 @@ const ChironTaxiSoftwarePage = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" onClick={scrollToForm} className="gap-2">
-              Start 7 dagen gratis
+              Start nu
               <ArrowRight className="w-4 h-4" />
             </Button>
             <Button size="lg" variant="outline" asChild>
@@ -462,9 +462,9 @@ const ChironTaxiSoftwarePage = () => {
                   <CheckCircle2 className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground mb-1">7 dagen gratis proberen</h3>
+                  <h3 className="font-semibold text-foreground mb-1">Opzegbaar op elk moment</h3>
                   <p className="text-sm text-muted-foreground">
-                    7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment 
+                    Opzegbaar op elk moment • betaling via SEPA of kaart 
                     Annuleer wanneer u wilt zonder kosten.
                   </p>
                 </div>
@@ -519,13 +519,13 @@ const ChironTaxiSoftwarePage = () => {
             Start Vandaag met Chiron Taxi Software
           </h2>
           <p className="text-muted-foreground mb-8">
-            7 dagen gratis • eerste afschrijving op dag 8 • opzegbaar op elk moment
+            Opzegbaar op elk moment • betaling via SEPA of kaart
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
               <Link to={REGISTRATION_PATH} className="gap-2">
-                Start 7 dagen gratis
+                Start nu
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
