@@ -24,6 +24,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { SepaMandateCard } from '@/components/manager/SepaMandateCard';
 import { useBillingProvider } from '@/hooks/useBillingProvider';
+import { ComplaintSettingsCard } from '@/components/manager/dashboard/ComplaintSettingsCard';
 
 
 interface SettingsTabProps {
@@ -195,6 +196,9 @@ export function SettingsTab({ companyId, onLogout }: SettingsTabProps) {
         </CardContent>
       </Card>
 
+
+      {/* Klachtvermelding vervoersbewijs */}
+      <ComplaintSettingsCard companyId={companyId} />
 
       {/* Subscription */}
       <Card>
