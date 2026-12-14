@@ -108,12 +108,8 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
 
   // Email triggers
   try {
-    const { data: company } = await admin
-      .from("companies")
-      .select("billing_email, company_name")
-      .eq("id", companyId)
-      .maybeSingle();
-    const recipient = (company?.billing_email as string | undefined) ?? null;
+    const { email: recipient, name: companyName } = await resolveBillingRecipient(companyId);
+    if (!recipient) log("invoice_email_no_recipient", { invoiceId: invoice.id, companyId });
     if (recipient) {
       if (eventType === "invoice.payment_failed") {
         await admin.functions.invoke("send-transactional-email", {
@@ -122,7 +118,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
             recipientEmail: recipient,
             idempotencyKey: `invoice-failed-${invoice.id}`,
             templateData: {
-              companyName: company?.company_name ?? "",
+              companyName,
               invoiceNumber: invoice.number ?? "",
               amount: ((invoice.total ?? 0) / 100).toFixed(2),
               hostedInvoiceUrl: invoice.hosted_invoice_url ?? "",
@@ -136,7 +132,7 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
             recipientEmail: recipient,
             idempotencyKey: `invoice-paid-${invoice.id}`,
             templateData: {
-              companyName: company?.company_name ?? "",
+              companyName,
               invoiceNumber: invoice.number ?? "",
               amount: ((invoice.total ?? 0) / 100).toFixed(2),
               invoicePdfUrl: invoice.invoice_pdf ?? "",
@@ -170,6 +166,21 @@ async function upsertInvoice(invoice: Stripe.Invoice, eventType: string): Promis
   }
 
   return { companyId, subscriptionId, customerId };
+}
+
+// Ontvanger voor klantmails: factuur-e-mail uit v_company_billing (override of contact_email),
+// terugval op companies.contact_email. companies heeft geen kolom company_name: die select
+// faalde vroeger stil, waardoor nooit een factuurmail vertrok.
+async function resolveBillingRecipient(companyId: string): Promise<{ email: string | null; name: string }> {
+  const [{ data: billing, error: billingErr }, { data: company, error: companyErr }] = await Promise.all([
+    admin.from("v_company_billing").select("billing_email, company_name").eq("company_id", companyId).maybeSingle(),
+    admin.from("companies").select("name, contact_email").eq("id", companyId).maybeSingle(),
+  ]);
+  if (billingErr) log("billing_recipient_lookup_failed", { companyId, err: billingErr.message });
+  if (companyErr) log("company_recipient_lookup_failed", { companyId, err: companyErr.message });
+  const email = ((billing?.billing_email as string | null | undefined) || (company?.contact_email as string | null | undefined) || "").trim();
+  const name = ((billing?.company_name as string | null | undefined) || (company?.name as string | null | undefined) || "").trim();
+  return { email: email || null, name };
 }
 
 async function syncSubscription(sub: Stripe.Subscription) {
@@ -288,12 +299,7 @@ serve(async (req) => {
         const companyId = await findCompanyByCustomer(admin, customerId);
         resolvedCompanyId = companyId;
         if (companyId) {
-          const { data: company } = await admin
-            .from("companies")
-            .select("billing_email, company_name")
-            .eq("id", companyId)
-            .maybeSingle();
-          const recipient = (company?.billing_email as string | undefined) ?? null;
+          const { email: recipient, name: companyName } = await resolveBillingRecipient(companyId);
           if (recipient && sub.trial_end) {
             await admin.functions.invoke("send-transactional-email", {
               body: {
@@ -301,7 +307,7 @@ serve(async (req) => {
                 recipientEmail: recipient,
                 idempotencyKey: `trial-ending-${sub.id}`,
                 templateData: {
-                  companyName: company?.company_name ?? "",
+                  companyName,
                   trialEndsAt: new Date(sub.trial_end * 1000).toLocaleDateString("nl-BE"),
                 },
               },
