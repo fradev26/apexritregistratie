@@ -44,7 +44,6 @@ export function DocumentFieldsDialog({
   onSaved,
   onSkip,
 }: DocumentFieldsDialogProps) {
-  const [authority, setAuthority] = useState('');
   const [phone, setPhone] = useState('');
   const [municipality, setMunicipality] = useState('');
   const [municipalityPhone, setMunicipalityPhone] = useState('');
@@ -54,7 +53,6 @@ export function DocumentFieldsDialog({
 
   useEffect(() => {
     if (!open) return;
-    setAuthority(company.complaint_authority ?? '');
     setPhone(company.complaint_phone ?? '');
     setMunicipality(company.licensing_municipality ?? '');
     setMunicipalityPhone(company.licensing_municipality_phone ?? '');
@@ -65,14 +63,13 @@ export function DocumentFieldsDialog({
   const askComplaint = fields.includes('klachteninstantie');
   const askLicence = fields.includes('vergunningsnummer');
   const complete =
-    (!askComplaint || [authority, phone, municipality, municipalityPhone].every((v) => v.trim() !== '')) &&
+    (!askComplaint || [phone, municipality, municipalityPhone].every((v) => v.trim() !== '')) &&
     (!askLicence || licence.trim() !== '');
 
   const handleSave = async () => {
     if (!complete) return;
     const patch: CompanyPatch = {};
     if (askComplaint) {
-      patch.complaint_authority = authority.trim();
       patch.complaint_phone = phone.trim();
       patch.licensing_municipality = municipality.trim();
       patch.licensing_municipality_phone = municipalityPhone.trim();
@@ -103,15 +100,15 @@ export function DocumentFieldsDialog({
           <DialogTitle>Gegevens voor {documentLabel}</DialogTitle>
           <DialogDescription>
             {askComplaint
-              ? 'Op het vervoersbewijs moet onder "Klachten" de vergunningverlenende gemeente en het klachtenorgaan staan (en de tussenpersoon, als u er een gebruikt). Dit wordt bewaard bij uw Bedrijf-instellingen.'
+              ? 'Op het vervoersbewijs moet onder "Klachten" de vergunningverlenende gemeente en het telefoonnummer van het klachtenorgaan staan (en de tussenpersoon, als u er een gebruikt). Dit wordt bewaard bij uw Bedrijf-instellingen.'
               : 'Vul de ontbrekende gegevens in; dit wordt bewaard bij uw Bedrijf-instellingen.'}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           {askComplaint && <ComplaintFields
-            values={{ municipality, municipalityPhone, authority, phone, intermediary }}
-            onChange={{ setMunicipality, setMunicipalityPhone, setAuthority, setPhone, setIntermediary }}
+            values={{ municipality, municipalityPhone, phone, intermediary }}
+            onChange={{ setMunicipality, setMunicipalityPhone, setPhone, setIntermediary }}
           />}
           {askLicence && (
             <div className="space-y-2">
@@ -144,10 +141,10 @@ export function DocumentFieldsDialog({
   );
 }
 
-interface ComplaintValues { municipality: string; municipalityPhone: string; authority: string; phone: string; intermediary: string }
+interface ComplaintValues { municipality: string; municipalityPhone: string; phone: string; intermediary: string }
 interface ComplaintSetters {
   setMunicipality: (v: string) => void; setMunicipalityPhone: (v: string) => void;
-  setAuthority: (v: string) => void; setPhone: (v: string) => void; setIntermediary: (v: string) => void;
+  setPhone: (v: string) => void; setIntermediary: (v: string) => void;
 }
 
 /** Klachtvermelding op het vervoerbewijs (art. 35, §1, 12° Besluit IBP). Ook gebruikt in Bedrijf-instellingen. */
@@ -162,7 +159,6 @@ export function ComplaintFields({ values, onChange, idPrefix = 'doc' }: { values
     <>
       {field('licensing-municipality', 'Vergunningverlenende gemeente', values.municipality, onChange.setMunicipality)}
       {field('licensing-municipality-phone', 'Telefoon gemeente', values.municipalityPhone, onChange.setMunicipalityPhone, 'tel')}
-      {field('complaint-authority', 'Klachtenorgaan', values.authority, onChange.setAuthority)}
       {field('complaint-phone', 'Telefoon klachtenorgaan', values.phone, onChange.setPhone, 'tel')}
       {field('complaint-intermediary', 'Tussenpersoon (naam en contactgegevens, alleen indien van toepassing)', values.intermediary, onChange.setIntermediary, 'text', false)}
     </>

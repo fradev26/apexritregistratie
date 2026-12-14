@@ -65,14 +65,21 @@ describe('vervoersbewijs', () => {
       'Kenteken:', 'Identificatienummer:', 'Traject', 'Tijdstip', 'Ophaaladres:', 'Latitude: 50.850300',
       'Longitude: 4.351700', 'Bestemmingsadres:', 'Totale kilometers:', '0.00', 'Prijs',
       'Exclusief BTW', '€ 0.94', 'BTW 6%', '€ 0.06', 'Te betalen bedrag:', '€ 1.00',
-      'Wij danken u voor het vertrouwen', 'Klachtenloket', '1700', 'APEX Tracker', 'Afgedrukt op:'].forEach((label) => expect(text).toContain(label));
+      'Wij danken u voor het vertrouwen', '1700', 'APEX Tracker', 'Afgedrukt op:'].forEach((label) => expect(text).toContain(label));
     expect(text).not.toContain('Apex Ritregistratie');
   });
 
   it('vermeldt onder "Klachten" de vergunningverlenende gemeente, het klachtenorgaan en de tussenpersoon', () => {
     generateVervoersbewijs({ ...company, complaint_intermediary: 'Taxi App BV, 02 000 00 00' }, ride);
     const text = captured.join('\n');
-    ['Klachten', 'Vergunningverlenende gemeente:', 'Gemeente Brussel, tel. 02 279 22 11', 'Klachtenorgaan:', 'Klachtenloket, tel. 1700', 'Tussenpersoon:', 'Taxi App BV'].forEach((label) => expect(text).toContain(label));
+    ['Klachten', 'Vergunningverlenende gemeente:', 'Gemeente Brussel, tel. 02 279 22 11', 'Klachtenorgaan:', 'tel. 1700', 'Tussenpersoon:', 'Taxi App BV'].forEach((label) => expect(text).toContain(label));
+  });
+
+  it('drukt de naam van het klachtenorgaan niet af (geen "Klachtenorgaan: Klachtenorgaan")', () => {
+    generateVervoersbewijs({ ...company, complaint_authority: 'Klachtenorgaan' }, ride);
+    const text = captured.join('\n');
+    expect(text).not.toContain('Klachtenloket');
+    expect(text).not.toMatch(/Klachtenorgaan:\s*Klachtenorgaan/);
   });
 
   it('laat de klachtvermelding weg voor de vergunningsdocumenten', () => {

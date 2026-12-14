@@ -146,10 +146,16 @@ function companyAddress(company: CompanyDocumentInfo) {
  */
 export type DocumentMode = 'operational' | 'application';
 
-/** Klachtvermelding volledig: vergunningverlenende gemeente én klachtenorgaan, elk met telefoon. */
-export function hasComplaintAuthority(company: CompanyDocumentInfo): boolean {
+/**
+ * Klachtvermelding volledig: vergunningverlenende gemeente met telefoon en telefoon van het klachtenorgaan.
+ * De naam van het klachtenorgaan wordt niet meer gevraagd of afgedrukt (klanten vulden er "Klachtenorgaan" in,
+ * wat op het vervoersbewijs "Klachtenorgaan: Klachtenorgaan, tel. …" gaf).
+ */
+export function hasComplaintAuthority(
+  company: Pick<CompanyDocumentInfo, 'complaint_phone' | 'licensing_municipality' | 'licensing_municipality_phone'>,
+): boolean {
   return Boolean(
-    company.complaint_authority?.trim() && company.complaint_phone?.trim()
+    company.complaint_phone?.trim()
     && company.licensing_municipality?.trim() && company.licensing_municipality_phone?.trim(),
   );
 }
@@ -274,7 +280,7 @@ export function generateVervoersbewijs(company: CompanyDocumentInfo, ride: RideF
     y += 4;
     const lines: Array<[string, string]> = [
       ['Vergunningverlenende gemeente:', `${safe(company.licensing_municipality)}, tel. ${safe(company.licensing_municipality_phone)}`],
-      ['Klachtenorgaan:', `${safe(company.complaint_authority)}, tel. ${safe(company.complaint_phone)}`],
+      ['Klachtenorgaan:', `tel. ${safe(company.complaint_phone)}`],
     ];
     if (company.complaint_intermediary?.trim()) lines.push(['Tussenpersoon:', company.complaint_intermediary.trim()]);
     lines.forEach(([label, value]) => {
