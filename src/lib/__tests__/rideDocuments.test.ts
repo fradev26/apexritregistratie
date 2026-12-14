@@ -82,11 +82,10 @@ describe('vervoersbewijs', () => {
     expect(text).not.toMatch(/Klachtenorgaan:\s*Klachtenorgaan/);
   });
 
-  it('laat de klachtvermelding weg voor de vergunningsdocumenten', () => {
+  it('vermeldt de klachtgegevens ook op het vervoersbewijs voor de vergunningsaanvraag', () => {
     generateVervoersbewijs(company, ride, { mode: 'application' });
     const text = captured.join('\n');
-    expect(text).not.toContain('Klachtenorgaan:');
-    expect(text).not.toContain('Vergunningverlenende gemeente:');
+    ['Klachten', 'Vergunningverlenende gemeente:', 'Gemeente Brussel, tel. 02 279 22 11', 'Klachtenorgaan:', 'tel. 1700'].forEach((label) => expect(text).toContain(label));
   });
 
   it('toont INSTAPRIT zonder klant', () => {

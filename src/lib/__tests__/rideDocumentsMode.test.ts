@@ -16,9 +16,9 @@ describe('getMissingDocumentFields', () => {
     expect(getMissingDocumentFields(base, 'vervoersbewijs')).toEqual(['klachteninstantie']);
   });
 
-  it('application: zonder vergunning of klachteninstantie toch downloadbaar (vergunningsaanvraag)', () => {
+  it('application: geen vergunningsnummer nodig, klachtvermelding wel op het vervoersbewijs', () => {
     expect(getMissingDocumentFields(base, 'rittenstaat', 'application')).toEqual([]);
-    expect(getMissingDocumentFields(base, 'vervoersbewijs', 'application')).toEqual([]);
+    expect(getMissingDocumentFields(base, 'vervoersbewijs', 'application')).toEqual(['klachteninstantie']);
   });
 
   it('application: bedrijfsadres en BTW-nummer blijven verplicht', () => {
