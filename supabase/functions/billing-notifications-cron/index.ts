@@ -6,7 +6,9 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const RECIPIENT = 'noreply@apextracker.be'
+// Interne melding: naar de admin-mailbox (zelfde secret als registratie-/leadmeldingen),
+// niet naar noreply@ dat niemand leest.
+const RECIPIENT = Deno.env.get('ADMIN_NOTIFICATION_EMAIL') ?? ''
 const ADMIN_URL = 'https://apexritregistratie.lovable.app/admin'
 
 function fmtDate(d: string | null | undefined): string | undefined {
@@ -27,57 +29,20 @@ Deno.serve(async (req) => {
   const denied = await requireCronSecret(req, supabase as any, corsHeaders)
   if (denied) return denied
 
-  const results = { trialEnded: 0, invoiceReminders: 0, errors: [] as string[] }
+  const results = { invoiceReminders: 0, errors: [] as string[] }
 
-  // 1. Trial ended: 7d after subscription start
-  try {
-    const { data: subs, error } = await supabase
-      .from('subscriptions')
-      .select('id, company_id, vehicle_count, billing_cycle, started_at, plan_id, pricing_plans(name), companies!inner(id, name, kbo_number, is_internal, is_demo)')
-      .is('trial_notification_sent_at', null)
-      .eq('status', 'active')
-      .lte('started_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
-
-    if (error) throw error
-
-    for (const sub of subs ?? []) {
-      const company = (sub as any).companies
-      if (!company || company.is_internal || company.is_demo) continue
-
-      const planName = (sub as any).pricing_plans?.name
-      const { error: sendErr } = await supabase.functions.invoke('send-transactional-email', {
-        body: {
-          templateName: 'billing-trial-ended',
-          recipientEmail: RECIPIENT,
-          idempotencyKey: `trial-ended-${sub.id}`,
-          templateData: {
-            companyName: company.name,
-            kbo: company.kbo_number,
-            planName,
-            vehicleCount: sub.vehicle_count,
-            billingCycle: sub.billing_cycle,
-            subscriptionStartedAt: fmtDate(sub.started_at),
-            adminUrl: ADMIN_URL,
-          },
-        },
-      })
-
-      if (sendErr) {
-        results.errors.push(`trial-ended ${sub.id}: ${sendErr.message}`)
-        continue
-      }
-
-      await supabase
-        .from('subscriptions')
-        .update({ trial_notification_sent_at: new Date().toISOString() })
-        .eq('id', sub.id)
-      results.trialEnded++
-    }
-  } catch (e) {
-    results.errors.push(`trial-ended query: ${(e as Error).message}`)
+  if (!RECIPIENT) {
+    console.error('ADMIN_NOTIFICATION_EMAIL not configured')
+    return new Response(JSON.stringify({ ...results, errors: ['ADMIN_NOTIFICATION_EMAIL not configured'] }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500,
+    })
   }
 
-  // 2. Monthly invoices >= 1 month old, not paid/cancelled
+  // Proefperiode-melding (`billing-trial-ended`) verwijderd: template bestaat niet meer
+  // (sprint 3.6) en de 7-dagenproef is afgeschaft. De oude stap faalde elke dag.
+
+  // Monthly invoices >= 1 month old, not paid/cancelled
   try {
     const { data: invoices, error } = await supabase
       .from('manual_invoices')
