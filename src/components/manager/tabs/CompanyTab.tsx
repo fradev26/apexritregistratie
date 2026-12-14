@@ -102,7 +102,6 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
           contact_phone: company.contact_phone,
           exploitatievergunning_nummer: company.exploitatievergunning_nummer,
           vat_rate_passenger: company.vat_rate_passenger,
-          complaint_authority: company.complaint_authority,
           complaint_phone: company.complaint_phone,
           licensing_municipality: company.licensing_municipality?.trim() || null,
           licensing_municipality_phone: company.licensing_municipality_phone?.trim() || null,
@@ -225,14 +224,12 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
                 values={{
                   municipality: company.licensing_municipality || '',
                   municipalityPhone: company.licensing_municipality_phone || '',
-                  authority: company.complaint_authority || '',
                   phone: company.complaint_phone || '',
                   intermediary: company.complaint_intermediary || '',
                 }}
                 onChange={{
                   setMunicipality: (v) => setCompany({ ...company, licensing_municipality: v }),
                   setMunicipalityPhone: (v) => setCompany({ ...company, licensing_municipality_phone: v }),
-                  setAuthority: (v) => setCompany({ ...company, complaint_authority: v }),
                   setPhone: (v) => setCompany({ ...company, complaint_phone: v }),
                   setIntermediary: (v) => setCompany({ ...company, complaint_intermediary: v }),
                 }}

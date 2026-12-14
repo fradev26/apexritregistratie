@@ -30,6 +30,7 @@ import { MissingExploitatieBanner } from '@/components/shared/MissingExploitatie
 import { NpsPromptBanner } from '@/components/feedback/NpsPromptBanner';
 import { OnboardingActivationBanner } from './OnboardingActivationBanner';
 import { SepaMandateBanner } from './SepaMandateBanner';
+import { MissingComplaintBanner } from './MissingComplaintBanner';
 import { ActivationSuccessModal } from './ActivationSuccessModal';
 import { LifecycleHealthBanners } from './LifecycleHealthBanners';
 import { LifecycleStatusBadge } from './LifecycleStatusBadge';
@@ -266,8 +267,9 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           {companyId && companyId !== 'DEV_MODE' && (
             <>
               <LifecycleHealthBanners companyId={companyId} onNavigate={setActiveView} />
-              <div className="px-6 pt-4">
+              <div className="px-6 pt-4 space-y-3 empty:hidden">
                 <SepaMandateBanner companyId={companyId} onNavigate={setActiveView} />
+                <MissingComplaintBanner companyId={companyId} onNavigate={setActiveView} />
               </div>
             </>
           )}

@@ -11,16 +11,19 @@ import { ComplaintFields } from '@/components/manager/dialogs/DocumentFieldsDial
 export interface ComplaintFormValues {
   municipality: string;
   municipalityPhone: string;
-  authority: string;
   phone: string;
   intermediary: string;
 }
 
-const EMPTY: ComplaintFormValues = { municipality: '', municipalityPhone: '', authority: '', phone: '', intermediary: '' };
+const EMPTY: ComplaintFormValues = { municipality: '', municipalityPhone: '', phone: '', intermediary: '' };
+
+/** Event zodat de dashboardmelding meteen verdwijnt na opslaan. */
+export const COMPLAINT_UPDATED_EVENT = 'apex:complaint-details-updated';
+export const COMPLAINT_CARD_ID = 'klachtgegevens';
 
 /** Verplichte velden: allemaal ingevuld, of allemaal leeg (= klachtvermelding wissen). */
 export function complaintFormState(v: ComplaintFormValues): 'complete' | 'empty' | 'incomplete' {
-  const required = [v.municipality, v.municipalityPhone, v.authority, v.phone].map((s) => s.trim());
+  const required = [v.municipality, v.municipalityPhone, v.phone].map((s) => s.trim());
   if (required.every((s) => s !== '')) return 'complete';
   if (required.every((s) => s === '') && v.intermediary.trim() === '') return 'empty';
   return 'incomplete';
@@ -31,7 +34,6 @@ export function toComplaintPatch(v: ComplaintFormValues) {
   return {
     licensing_municipality: clean(v.municipality),
     licensing_municipality_phone: clean(v.municipalityPhone),
-    complaint_authority: clean(v.authority),
     complaint_phone: clean(v.phone),
     complaint_intermediary: clean(v.intermediary),
   };
@@ -52,7 +54,7 @@ export function ComplaintSettingsCard({ companyId }: { companyId: string }) {
     (async () => {
       const { data, error } = await supabase
         .from('companies')
-        .select('licensing_municipality, licensing_municipality_phone, complaint_authority, complaint_phone, complaint_intermediary')
+        .select('licensing_municipality, licensing_municipality_phone, complaint_phone, complaint_intermediary')
         .eq('id', companyId)
         .maybeSingle();
       if (cancelled) return;
@@ -61,7 +63,6 @@ export function ComplaintSettingsCard({ companyId }: { companyId: string }) {
         const loaded: ComplaintFormValues = {
           municipality: data.licensing_municipality ?? '',
           municipalityPhone: data.licensing_municipality_phone ?? '',
-          authority: data.complaint_authority ?? '',
           phone: data.complaint_phone ?? '',
           intermediary: data.complaint_intermediary ?? '',
         };
@@ -79,7 +80,7 @@ export function ComplaintSettingsCard({ companyId }: { companyId: string }) {
 
   const handleSave = async () => {
     if (state === 'incomplete') {
-      toast.error('Vul gemeente, telefoon gemeente, klachtenorgaan en telefoon klachtenorgaan allemaal in (of maak ze allemaal leeg).');
+      toast.error('Vul gemeente, telefoon gemeente en telefoon klachtenorgaan allemaal in (of maak ze allemaal leeg).');
       return;
     }
     if (isDevMode) {
@@ -95,13 +96,14 @@ export function ComplaintSettingsCard({ companyId }: { companyId: string }) {
       return;
     }
     setSaved(values);
+    window.dispatchEvent(new Event(COMPLAINT_UPDATED_EVENT));
     toast.success(t('manager.company.saved'));
   };
 
   const set = (key: keyof ComplaintFormValues) => (v: string) => setValues((prev) => ({ ...prev, [key]: v }));
 
   return (
-    <Card>
+    <Card id={COMPLAINT_CARD_ID} className="scroll-mt-20">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MessageSquareWarning className="h-5 w-5" />
@@ -125,7 +127,6 @@ export function ComplaintSettingsCard({ companyId }: { companyId: string }) {
                 onChange={{
                   setMunicipality: set('municipality'),
                   setMunicipalityPhone: set('municipalityPhone'),
-                  setAuthority: set('authority'),
                   setPhone: set('phone'),
                   setIntermediary: set('intermediary'),
                 }}
