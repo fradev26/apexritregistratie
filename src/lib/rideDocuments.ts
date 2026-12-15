@@ -142,7 +142,8 @@ function companyAddress(company: CompanyDocumentInfo) {
 /**
  * 'operational': documenten bij gewone ritten — vergunningsnummer en klachteninstantie verplicht.
  * 'application': documenten voor de vergunningsaanvraag (testfase). Het vergunningsnummer bestaat dan
- * nog niet en de klachteninstantie is optioneel; alleen bedrijfsadres en BTW-nummer blokkeren.
+ * nog niet; de klachtvermelding staat wel op het vervoersbewijs (een aanvraag zonder werd door een
+ * klant als onvolledig ervaren, dec 2026). Bedrijfsadres en BTW-nummer blokkeren.
  */
 export type DocumentMode = 'operational' | 'application';
 
@@ -168,9 +169,9 @@ export function getMissingDocumentFields(
   const missing: string[] = [];
   if (!companyAddress(company) || !company.postal_code || !company.city) missing.push('bedrijfsadres');
   if (!company.btw_number) missing.push('BTW-nummer');
+  if (kind === 'vervoersbewijs' && !hasComplaintAuthority(company)) missing.push('klachteninstantie');
   if (mode === 'application') return missing;
   if (kind === 'rittenstaat' && !company.exploitatievergunning_nummer?.trim()) missing.push('vergunningsnummer');
-  if (kind === 'vervoersbewijs' && !hasComplaintAuthority(company)) missing.push('klachteninstantie');
   return missing;
 }
 
@@ -273,8 +274,8 @@ export function generateVervoersbewijs(company: CompanyDocumentInfo, ride: RideF
   y += 4;
   doc.text('Wij ontvangen graag uw feedback.', MARGIN, y);
   y += 8;
-  // Aanvraagmodus (vergunningsdocumenten): geen klachtvermelding — die volgt pas bij echte ritten.
-  if (options.mode !== 'application' && hasComplaintAuthority(company)) {
+  // Klachtvermelding (art. 35, §1, 12°) — ook op de documenten voor de vergunningsaanvraag.
+  if (hasComplaintAuthority(company)) {
     doc.setFont('helvetica', 'bold');
     doc.text('Klachten', MARGIN, y);
     y += 4;

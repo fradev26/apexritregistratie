@@ -25,6 +25,7 @@ import { ApiWizardStepper, WizardStep } from './api/ApiWizardStepper';
 import { downloadVervoersbewijs, downloadRittenstaat, getDienstnummer, getMissingDocumentFields, type CompanyDocumentInfo, type RideForDocument } from '@/lib/rideDocuments';
 import { loadCompanyDocumentInfo, mapArchivedTestRides } from '@/lib/documentData';
 import { RequestApiHelpDialog } from '../dialogs/RequestApiHelpDialog';
+import { DocumentFieldsDialog } from '../dialogs/DocumentFieldsDialog';
 import { useApiSetupRequest } from '@/hooks/useApiSetupRequest';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 interface ApiTabProps {
@@ -72,6 +73,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   const isDevMode = companyId === 'DEV_MODE';
   const [credentials, setCredentials] = useState<ApiCredential[]>(isDevMode ? MOCK_CREDENTIALS : []);
   const [companyInfo, setCompanyInfo] = useState<CompanyDocumentInfo | null>(null);
+  const [askComplaintForApplication, setAskComplaintForApplication] = useState(false);
   const [isLoading, setIsLoading] = useState(!isDevMode);
   const [showSecret, setShowSecret] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
@@ -295,6 +297,17 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
   // Nieuwe testritten voor de vergunningsdocumenten, ZONDER de testfase te resetten:
   // chiron-test-batch gebruikt enkel de testsleutel en vervangt het archief pas bij 10/10 geslaagd.
   const [isRegenerating, setIsRegenerating] = useState(false);
+
+  // Vervoersbewijs voor de vergunningsaanvraag: met klachtvermelding, zonder vergunningsnummer/km-stand.
+  const downloadApplicationVervoersbewijs = (info: CompanyDocumentInfo) => {
+    if (!latestRide) return;
+    const missing = getMissingDocumentFields(info, 'vervoersbewijs', 'application');
+    const blocking = missing.filter((field) => field !== 'klachteninstantie');
+    if (blocking.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${blocking.join(', ')}`); return; }
+    if (missing.includes('klachteninstantie')) { setAskComplaintForApplication(true); return; }
+    downloadVervoersbewijs(info, latestRide, { mode: 'application' });
+    toast.success('Vervoersbewijs gedownload');
+  };
   const handleRegenerateTestRides = async () => {
     setIsRegenerating(true);
     try {
@@ -559,6 +572,22 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
         </Card>
       )}
 
+      {companyInfo && askComplaintForApplication && (
+        <DocumentFieldsDialog
+          open
+          onOpenChange={(open) => { if (!open) setAskComplaintForApplication(false); }}
+          companyId={companyId}
+          company={companyInfo}
+          fields={['klachteninstantie']}
+          documentLabel="het vervoersbewijs"
+          onSaved={(patch) => {
+            const updated = { ...companyInfo, ...patch };
+            setCompanyInfo(updated);
+            setAskComplaintForApplication(false);
+            downloadApplicationVervoersbewijs(updated);
+          }}
+        />
+      )}
       <RequestApiHelpDialog
         open={helpDialogOpen}
         onOpenChange={setHelpDialogOpen}
@@ -604,14 +633,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 variant="outline"
                 className="justify-start gap-2 h-auto py-3"
                 disabled={!latestRide || isRegenerating}
-                onClick={() => {
-                  if (!latestRide) return;
-                  const missing = getMissingDocumentFields(companyInfo, 'vervoersbewijs', 'application');
-                  if (missing.length) { toast.error(`Vul eerst aan bij Bedrijf-instellingen: ${missing.join(', ')}`); return; }
-                  // Vergunningsdocumenten: geen klachtvermelding en geen kilometerstand (pas na de vergunning).
-                  downloadVervoersbewijs(companyInfo, latestRide, { mode: 'application' });
-                  toast.success('Vervoersbewijs gedownload');
-                }}
+                onClick={() => downloadApplicationVervoersbewijs(companyInfo)}
               >
                 <FileText className="h-5 w-5 text-primary" />
                 <div className="text-left">
