@@ -1942,6 +1942,25 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_key_hashes: {
+        Row: {
+          created_at: string
+          key_sha256: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key_sha256: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          key_sha256?: string
+          name?: string
+        }
+        Relationships: []
+      }
       lead_activities: {
         Row: {
           activity_type: string
@@ -4237,6 +4256,15 @@ export type Database = {
       expire_manual_subscriptions: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      export_revenue_lines: {
+        Args: { p_from: string; p_key: string }
+        Returns: {
+          amount: number
+          description: string
+          external_id: string
+          month: string
+        }[]
       }
       generate_invoice_number: {
         Args: Record<PropertyKey, never>
