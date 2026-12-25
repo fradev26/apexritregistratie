@@ -269,7 +269,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
           </svg>
           <div
             className={`relative z-10 flex flex-col items-center justify-center w-[200px] h-[200px] rounded-full border ${
-              isOnline ? "border-primary/30 bg-sidebar-accent" : "border-border bg-card"
+              isOnline ? "border-primary/40 bg-primary/20" : "border-border bg-card"
             }`}
           >
             <span className="px-4 text-center text-2xl font-bold leading-tight text-foreground">
