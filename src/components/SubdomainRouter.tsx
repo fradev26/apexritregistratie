@@ -4,6 +4,8 @@ import DriverApp from '@/pages/DriverApp';
 import ManagerDashboard from '@/pages/ManagerDashboard';
 import AdminDashboard from '@/pages/AdminDashboard';
 import OnboardingPage from '@/pages/OnboardingPage';
+import { ScrollManager } from '@/components/ScrollManager';
+import RegistrationPage from '@/pages/RegistrationPage';
 import CrmLogin from '@/pages/CrmLogin';
 import CrmDashboard from '@/pages/CrmDashboard';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
@@ -52,33 +54,7 @@ import ExploitatievergunningArticle from '@/pages/blog/articles/Exploitatievergu
 import TaxiBoetesBelgieArticle from '@/pages/blog/articles/TaxiBoetesBelgieArticle';
 import UnsubscribePage from '@/pages/UnsubscribePage';
 import PublicBookingPage from '@/pages/PublicBookingPage';
-import { isNative } from '@/lib/native';
-
-type AppType = 'driver' | 'manager' | 'admin' | 'main';
-
-const getAppType = (): AppType => {
-  // 0. Native iOS app (bundled, hostname = localhost): always the driver app
-  if (isNative()) return 'driver';
-
-  const hostname = window.location.hostname;
-  const urlParams = new URLSearchParams(window.location.search);
-  
-  
-  // 1. Development/preview: ?subdomain= parameter gebruiken
-  if (hostname === 'localhost' || hostname.includes('lovable.app')) {
-    const forceSubdomain = urlParams.get('subdomain');
-    if (forceSubdomain === 'driver') return 'driver';
-    if (forceSubdomain === 'manager') return 'manager';
-    if (forceSubdomain === 'admin') return 'admin';
-    return 'main';
-  }
-  
-  // 2. Productie subdomain detectie
-  if (hostname.startsWith('driver.')) return 'driver';
-  if (hostname.startsWith('manager.')) return 'manager';
-  if (hostname.startsWith('admin.')) return 'admin';
-  return 'main';
-};
+import { getAppType } from '@/lib/appSurface';
 
 export const SubdomainRouter = () => {
   // Calculate appType once on mount to prevent recalculation on re-renders
@@ -121,6 +97,8 @@ export const SubdomainRouter = () => {
   }
 
   return (
+    <>
+    <ScrollManager />
     <Routes key="main-routes">
       <Route path="/book/:slug" element={<PublicBookingPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -137,6 +115,7 @@ export const SubdomainRouter = () => {
       <Route path="/sla" element={<SlaPage />} />
       <Route path="/verwerkersovereenkomst" element={<DpaPage />} />
       <Route path="/status" element={<StatusPage />} />
+      <Route path="/registreren" element={<RegistrationPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/chiron-wetgeving" element={<ChironWetgevingPage />} />
       <Route path="/taxibedrijf-starten" element={<TaxiBedrijfStartenPage />} />
@@ -178,5 +157,6 @@ export const SubdomainRouter = () => {
       <Route path="/unsubscribe" element={<UnsubscribePage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </>
   );
 };

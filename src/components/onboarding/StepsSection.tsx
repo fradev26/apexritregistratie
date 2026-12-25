@@ -1,64 +1,26 @@
-import { Building2, Plug, CreditCard, Car, Users, Rocket } from "lucide-react";
-import { useTranslation } from "react-i18next";
-
-const stepIcons = [Building2, Plug, CreditCard, Car, Users, Rocket];
+import { useTranslation } from 'react-i18next';
+import { SectionHeading } from './SectionHeading';
 
 const StepsSection = () => {
   const { t } = useTranslation();
-
-  const stepsData = t('steps.items', { returnObjects: true }) as Array<{ title: string; description: string }>;
-  
-  const steps = stepsData.map((step, index) => ({
-    number: String(index + 1),
-    icon: stepIcons[index],
-    title: step.title,
-    description: step.description
-  }));
+  const steps = t('home.steps.items', { returnObjects: true }) as Array<{ title: string; text: string }>;
 
   return (
-    <section id="how-it-works" className="px-6 py-24 bg-muted/30">
-      <div className="max-w-7xl mx-auto">
-        {/* Section header */}
-        <div className="text-center mb-16 space-y-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-            {t('steps.title')}
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            {t('steps.subtitle')}
-          </p>
-        </div>
-
-        {/* Steps */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+    <section id="how-it-works" className="scroll-mt-20 px-5 py-16 sm:px-8 md:py-24">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading title={t('home.steps.title')} subtitle={t('home.steps.subtitle')} />
+        <ol className="mt-10 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-10">
           {steps.map((step, index) => (
-            <div key={index} className="relative">
-              {/* Connector line */}
-              {index < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-14 left-[60%] w-[80%] h-0.5 bg-border" />
-              )}
-              
-              <div className="relative bg-card rounded-2xl border border-border/50 p-6 text-center h-full">
-                {/* Step number */}
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">
-                  {step.number}
-                </div>
-                
-                {/* Icon */}
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4 mt-2">
-                  <step.icon className="w-6 h-6 text-primary" />
-                </div>
-                
-                {/* Content */}
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
-            </div>
+            <li key={step.title} className="border-t-2 border-primary pt-5">
+              <span className="text-3xl font-bold tabular-nums text-primary" aria-hidden>{index + 1}</span>
+              <h3 className="mt-3 text-xl font-semibold">{step.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{step.text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
+        <p className="mt-10 max-w-3xl text-sm text-muted-foreground">
+          * {t('activation.footnote')}
+        </p>
       </div>
     </section>
   );

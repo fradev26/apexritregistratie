@@ -127,14 +127,14 @@ export function DispatchTab({ companyId }: Props) {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_320px] gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 2xl:grid-cols-[minmax(0,1fr)_300px]">
         {/* Hoofdtabel */}
         <Card>
           <CardHeader className="pb-3">
             <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v as RideStatus | "all")}>
-              <TabsList className="grid w-full grid-cols-5">
+              <TabsList className="flex w-full justify-start overflow-x-auto lg:grid lg:grid-cols-5">
                 {STATUS_FILTERS.map((s) => (
-                  <TabsTrigger key={s} value={s} className="text-xs">
+                  <TabsTrigger key={s} value={s} className="shrink-0 text-xs">
                     {s === "all" ? t("manager.dispatch.allRides") : t(`driver.rideStatus.${s}`)}
                     {s !== "all" && grouped[s]?.length > 0 && (
                       <span className="ml-1 text-muted-foreground">({grouped[s].length})</span>
@@ -181,8 +181,8 @@ export function DispatchTab({ companyId }: Props) {
           </CardContent>
         </Card>
 
-        {/* Live panel */}
-        <div className="space-y-4">
+        {/* Live panel: naast de tabel op brede schermen, anders eronder */}
+        <div className="grid content-start gap-4 md:grid-cols-2 2xl:grid-cols-1">
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm flex items-center justify-between">
@@ -197,7 +197,7 @@ export function DispatchTab({ companyId }: Props) {
                 <ul className="divide-y">
                   {onlineDrivers.map((d) => (
                     <li key={d.driver_id} className="p-3 flex items-center gap-2">
-                      <Circle className={`h-2.5 w-2.5 ${d.has_active_ride ? "text-yellow-500 fill-yellow-500" : "text-success fill-success"}`} />
+                      <Circle className={`h-2.5 w-2.5 ${d.has_active_ride ? "text-warning fill-warning" : "text-success fill-success"}`} />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium truncate">{d.driver_name}</p>
                         <p className="text-xs text-muted-foreground truncate">
@@ -291,7 +291,7 @@ function RideRow({
 
   return (
     <TableRow>
-      <TableCell className="font-mono text-xs">#{ride.ritnummer}</TableCell>
+      <TableCell className="whitespace-nowrap font-mono text-xs">#{ride.ritnummer}</TableCell>
       <TableCell>
         <p className="text-sm font-medium truncate max-w-[150px]">
           {ride.customers?.name ?? <span className="text-muted-foreground italic">{t("driver.newRide.anonymous")}</span>}
@@ -361,7 +361,7 @@ function RideRow({
                               onClick={() => onAssign(ride, s.driver_id, s.vehicle_id)}
                               className="w-full text-left p-2.5 hover:bg-accent flex items-center gap-2"
                             >
-                              <Circle className={`h-2 w-2 ${free ? "text-success fill-success" : s.is_online ? "text-yellow-500 fill-yellow-500" : "text-muted-foreground fill-muted-foreground"}`} />
+                              <Circle className={`h-2 w-2 ${free ? "text-success fill-success" : s.is_online ? "text-warning fill-warning" : "text-muted-foreground fill-muted-foreground"}`} />
                               <div className="min-w-0 flex-1">
                                 <p className="text-sm font-medium truncate">{s.driver_name}</p>
                                 <p className="text-xs text-muted-foreground truncate">

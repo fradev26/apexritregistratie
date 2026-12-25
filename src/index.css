@@ -2,85 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * APEX-merktaal: crème en bijna-zwart met het groen uit het APEX Tracker-logo (#21C45D).
+ * Dat groen is te licht voor letters op een lichte achtergrond: tekst en iconen gebruiken daar --primary-text,
+ * het donkere groen van de binnenring in het logo.
+ * Lettertype blijft Inter, het lettertype van het APEX Tracker-logo.
+ * De chauffeursapp gebruikt altijd de donkere variant (rijden in het donker).
+ * De boekingspagina's van klanten houden hun eigen kleuren: zie [data-app] onderaan.
+ */
 @layer base {
   :root {
-    /* Light theme */
-    --background: 0 0% 98%;
-    --foreground: 0 0% 10%;
+    --background: 48 22% 95.5%;
+    --foreground: 150 17% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 150 17% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover-foreground: 150 17% 7%;
     --primary: 142 71% 45%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 10%;
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 0% 10%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
-    --ring: 142 71% 45%;
-    --radius: 0.75rem;
+    --primary-text: 140 56% 29%;
+    --primary-foreground: 150 17% 7%;
+    --secondary: 48 18% 91%;
+    --secondary-foreground: 150 17% 7%;
+    --muted: 48 18% 91%;
+    --muted-foreground: 40 6% 33%;
+    --accent: 141 45% 90%;
+    --accent-foreground: 150 17% 7%;
+    --destructive: 355 58% 34%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 140 56% 29%;
+    --success-foreground: 0 0% 100%;
+    --warning: 33 90% 27%;
+    --warning-foreground: 0 0% 100%;
+    --info: 200 45% 29%;
+    --info-foreground: 0 0% 100%;
+    --bordeaux: 355 56% 27%;
+    --border: 42 19% 84%;
+    --input: 40 12% 62%;
+    --ring: 140 56% 29%;
+    --radius: 0.875rem;
+    --radius-button: 999px;
+    --shadow-card: 0 1px 2px hsl(150 17% 7% / 0.05), 0 6px 22px hsl(150 17% 7% / 0.06);
 
-    /* Custom colors for the app */
-    --start: 142 71% 45%;
-    --start-foreground: 0 0% 98%;
-    --stop: 0 84% 60%;
-    --stop-foreground: 0 0% 98%;
-    --online: 142 71% 45%;
-    --offline: 32 95% 55%;
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 10%;
+    --sidebar-background: 150 17% 7%;
+    --sidebar-foreground: 140 8% 86%;
     --sidebar-primary: 142 71% 45%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 94%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 0 0% 88%;
+    --sidebar-primary-foreground: 150 17% 7%;
+    --sidebar-accent: 142 55% 19%;
+    --sidebar-accent-foreground: 60 10% 96%;
+    --sidebar-border: 150 12% 17%;
     --sidebar-ring: 142 71% 45%;
   }
 
   .dark {
-    /* Dark theme */
-    --background: 0 0% 10%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 12%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 12%;
-    --popover-foreground: 0 0% 98%;
+    --background: 150 17% 7%;
+    --foreground: 60 10% 96%;
+    --card: 150 15% 10.5%;
+    --card-foreground: 60 10% 96%;
+    --popover: 150 15% 10.5%;
+    --popover-foreground: 60 10% 96%;
     --primary: 142 71% 45%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 18%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 20%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 0 0% 22%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 20%;
-    --input: 0 0% 18%;
+    --primary-text: 142 71% 45%;
+    --primary-foreground: 150 17% 7%;
+    --secondary: 150 12% 16%;
+    --secondary-foreground: 60 10% 96%;
+    --muted: 150 12% 16%;
+    --muted-foreground: 140 7% 75%;
+    --accent: 146 30% 19%;
+    --accent-foreground: 60 10% 96%;
+    --destructive: 356 72% 68%;
+    --destructive-foreground: 150 17% 7%;
+    --success: 142 65% 52%;
+    --success-foreground: 150 17% 7%;
+    --warning: 38 80% 66%;
+    --warning-foreground: 150 17% 7%;
+    --info: 200 50% 70%;
+    --info-foreground: 150 17% 7%;
+    --bordeaux: 142 71% 45%;
+    --border: 150 12% 19%;
+    --input: 150 8% 38%;
     --ring: 142 71% 45%;
+    --shadow-card: none;
+  }
 
-    --start: 142 71% 45%;
-    --start-foreground: 0 0% 98%;
-    --stop: 0 84% 60%;
-    --stop-foreground: 0 0% 98%;
-    --online: 142 71% 45%;
-    --offline: 32 95% 55%;
-
-    --sidebar-background: 0 0% 10%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 142 71% 45%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 22%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 142 71% 45%;
+  /* Boekingspagina's per klant houden hun eigen vormgeving. */
+  [data-app='booking'] {
+    --radius: 0.75rem;
+    --radius-button: calc(var(--radius) - 2px);
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   }
 }
 
@@ -116,15 +124,6 @@
   .pb-safe {
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
   }
-}
-
-/* Gauge glow effects - Driver App only */
-.gauge-glow-start {
-  box-shadow: 0 0 40px rgba(34, 197, 94, 0.3), 0 0 80px rgba(34, 197, 94, 0.15);
-}
-
-.gauge-glow-stop {
-  box-shadow: 0 0 40px rgba(239, 68, 68, 0.3), 0 0 80px rgba(239, 68, 68, 0.15);
 }
 
 /* Section highlight animations - subtle for professional feel */
@@ -202,14 +201,14 @@ h1, h2, h3 {
 
 /* Explicit cookie-consent palette, independent of the active site theme. */
 :root {
-  --cookie-background: #1A1A1A;
-  --cookie-foreground: #FAFAFA;
+  --cookie-background: #0F1512;
+  --cookie-foreground: #F6F5F1;
   --cookie-accept: #21C45D;
-  --cookie-accept-foreground: #0A0A0A;
+  --cookie-accept-foreground: #0F1512;
   --cookie-shadow: 0 6px 28px rgb(0 0 0 / 25%);
 }
 .cookie-consent { background: var(--cookie-background); color: var(--cookie-foreground); font-family: Inter, sans-serif; border-radius: 12px; box-shadow: var(--cookie-shadow); }
-.cookie-accept, .cookie-essential { border-radius: 10px; font-weight: 600; }
+.cookie-accept, .cookie-essential { border-radius: 999px; font-weight: 600; }
 .cookie-accept { background: var(--cookie-accept); color: var(--cookie-accept-foreground); }
 .cookie-essential { background: var(--cookie-foreground); color: var(--cookie-background); }
 .cookie-settings { color: var(--cookie-foreground); font-weight: 400; text-decoration: underline; }

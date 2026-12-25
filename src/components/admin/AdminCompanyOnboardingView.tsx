@@ -24,7 +24,7 @@ export function AdminCompanyOnboardingView({ company, open, onClose }: AdminComp
         </VisuallyHidden>
         
         {/* Admin Preview Banner */}
-        <div className="bg-amber-500 text-amber-950 px-4 py-2 flex items-center justify-between shrink-0">
+        <div className="bg-warning text-warning-foreground px-4 py-2 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4" />
             <span className="text-sm font-medium">
@@ -34,7 +34,7 @@ export function AdminCompanyOnboardingView({ company, open, onClose }: AdminComp
           <Button
             size="sm"
             variant="secondary"
-            className="h-7 bg-amber-950 text-amber-100 hover:bg-amber-900"
+            className="h-7 bg-warning text-warning-foreground hover:bg-warning"
             onClick={onClose}
           >
             <X className="h-3 w-3 mr-1" />

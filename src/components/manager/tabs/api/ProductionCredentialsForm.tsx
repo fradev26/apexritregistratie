@@ -211,7 +211,7 @@ export function ProductionCredentialsForm({
 
   if (isLoadingExisting) {
     return (
-      <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20">
+      <Card className="border-warning/30 bg-warning/10">
         <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </CardContent>
@@ -221,10 +221,10 @@ export function ProductionCredentialsForm({
 
   if (savedCredentials && !isEditing) {
     return (
-      <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+      <Card className="border-success/30 bg-success/10">
         <CardHeader>
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CheckCircle2 className="h-5 w-5 text-success" />
             <CardTitle className="text-lg">{t('manager.production.titleActive', 'Productie Actief')}</CardTitle>
           </div>
           <CardDescription>
@@ -232,9 +232,9 @@ export function ProductionCredentialsForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert className="border-green-300 bg-green-100/50 dark:border-green-800 dark:bg-green-900/20">
-            <CheckCircle2 className="h-4 w-4 text-green-600" />
-            <AlertDescription className="text-green-800 dark:text-green-200">
+          <Alert className="border-success/30 bg-success/10">
+            <CheckCircle2 className="h-4 w-4 text-success" />
+            <AlertDescription className="text-success">
               <div className="space-y-1">
                 <p><strong>Client ID:</strong> {savedCredentials.clientId}</p>
                 <p><strong>Auth-methode:</strong> {savedCredentials.authMethod === 'jwt_assertion' ? 'JWT Assertion (RS256)' : 'Client Credentials'}</p>
@@ -270,10 +270,10 @@ export function ProductionCredentialsForm({
   }
 
   return (
-    <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20">
+    <Card className="border-warning/30 bg-warning/10">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Rocket className="h-5 w-5 text-amber-600" />
+          <Rocket className="h-5 w-5 text-warning" />
           <CardTitle className="text-lg">
             {isEditing
               ? t('manager.production.titleEdit', 'Credentials Wijzigen')
@@ -287,9 +287,9 @@ export function ProductionCredentialsForm({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Alert className="border-amber-300 bg-amber-100/50 dark:border-amber-800 dark:bg-amber-900/20">
-          <AlertTriangle className="h-4 w-4 text-amber-600" />
-          <AlertDescription className="text-amber-800 dark:text-amber-200">
+        <Alert className="border-warning/30 bg-warning/10">
+          <AlertTriangle className="h-4 w-4 text-warning" />
+          <AlertDescription className="text-warning">
             <strong>{t('manager.production.warning.title')}</strong> {t('manager.production.warning.message')}
           </AlertDescription>
         </Alert>
@@ -346,9 +346,9 @@ export function ProductionCredentialsForm({
           </TabsContent>
 
           <TabsContent value="jwt_assertion" className="space-y-4 pt-4">
-            <Alert className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/20">
-              <KeyRound className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-blue-800 dark:text-blue-200 text-xs">
+            <Alert className="border-info/30 bg-info/10">
+              <KeyRound className="h-4 w-4 text-info" />
+              <AlertDescription className="text-info text-xs">
                 Gebruik deze methode als Chiron u een JWKS-publieke sleutel registratie heeft gegeven.
                 Plak hieronder uw RS256 private key (PEM-formaat) en de bijbehorende key-ID (kid).
               </AlertDescription>

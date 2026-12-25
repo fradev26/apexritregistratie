@@ -125,8 +125,8 @@ export function ErrorLogsTab() {
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'critical': return 'bg-red-500/10 text-red-600 border-red-500/30';
-      case 'warning': return 'bg-amber-500/10 text-amber-600 border-amber-500/30';
+      case 'critical': return 'bg-destructive/10 text-destructive border-destructive/30';
+      case 'warning': return 'bg-warning/10 text-warning border-warning/30';
       default: return 'bg-destructive/10 text-destructive border-destructive/30';
     }
   };

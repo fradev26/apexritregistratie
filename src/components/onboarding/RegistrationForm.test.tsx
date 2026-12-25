@@ -35,7 +35,7 @@ describe('landing page registration', () => {
   it('carries Professional yearly and normalizes a Belgian prefixed KBO to the server', async () => {
     m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
     m.signIn.mockResolvedValue({ error: null });
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} selection={{ plan: 'professional', billing: 'yearly' }} hasChosenPlan /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm selection={{ plan: 'professional', billing: 'yearly' }} hasChosenPlan /></MemoryRouter>);
     fill('Sterk1234ab', 'BE 1022.876.282');
     await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
     expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'professional', billingCycle: 'yearly', kboNumber: '1022876282', btwNumber: 'BE1022876282' });
@@ -44,14 +44,14 @@ describe('landing page registration', () => {
   it('defaults a hero registration to Starter monthly', async () => {
     m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
     m.signIn.mockResolvedValue({ error: null });
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('Sterk1234ab');
     await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
     expect(m.invoke.mock.calls[0][1].body).toMatchObject({ plan: 'starter', billingCycle: 'monthly' });
   });
 
   it('never sends empty required fields to the server', async () => {
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'registration.submit' }));
     await waitFor(() => expect(screen.getAllByText('registration.validation.required').length).toBe(5));
     expect(m.invoke).not.toHaveBeenCalled();
@@ -59,7 +59,7 @@ describe('landing page registration', () => {
   it('sends the chosen password, signs in immediately and opens the manager onboarding', async () => {
     m.invoke.mockResolvedValue({ data: { success: true, companyId: 'c1' }, error: null });
     m.signIn.mockResolvedValue({ error: null });
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('Sterk1234ab');
     await waitFor(() => expect(m.navigate).toHaveBeenCalledWith('/manager'));
     expect(m.invoke.mock.calls[0][1].body.password).toBe('Sterk1234ab');
@@ -69,7 +69,7 @@ describe('landing page registration', () => {
 
   it('does not sign in or count a conversion when registration fails', async () => {
     m.invoke.mockResolvedValue({ data: { error: 'neutral' }, error: null });
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('Sterk1234ab');
     await waitFor(() => expect(m.invoke).toHaveBeenCalled());
     expect(m.signIn).not.toHaveBeenCalled();
@@ -80,7 +80,7 @@ describe('landing page registration', () => {
     const msg = 'Dit KBO-nummer is al geregistreerd. Neem contact op met ons supportteam als dit uw bedrijf is.';
     const err = new FunctionsHttpError(new Response(JSON.stringify({ error: msg, code: 'kbo_already_registered' }), { status: 409, headers: { 'Content-Type': 'application/json' } }));
     m.invoke.mockResolvedValue({ data: null, error: err });
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('Sterk1234ab');
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(msg));
     expect(JSON.stringify(vi.mocked(toast.error).mock.calls)).not.toContain('non-2xx');
@@ -89,20 +89,20 @@ describe('landing page registration', () => {
   });
 
   it('refuses a weak password before calling the server', async () => {
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('zwak');
     await waitFor(() => expect(screen.getByText('registration.validation.passwordWeak')).toBeTruthy());
     expect(m.invoke).not.toHaveBeenCalled();
   });
 
   it('has no separate VAT field and tells the visitor the payment step comes next', () => {
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     expect(document.querySelector('input[name="btw_number"]')).toBeNull();
     expect(screen.getByTestId('btw-derived-note')).toBeTruthy();
     expect(screen.getByTestId('next-step-note')).toBeTruthy();
   });
   it('catches a KBO typo (check digits) before calling the server', async () => {
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('Sterk1234ab', '0987654494');
     await waitFor(() => expect(screen.getByText('registration.validation.kboChecksum')).toBeTruthy());
     expect(m.invoke).not.toHaveBeenCalled();
@@ -111,7 +111,7 @@ describe('landing page registration', () => {
   it('after a blocked registration shows a way forward: log in, reset password or WhatsApp', async () => {
     const err = new FunctionsHttpError(new Response(JSON.stringify({ error: 'neutral', code: 'registration_blocked' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
     m.invoke.mockResolvedValue({ data: null, error: err });
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('Sterk1234ab');
     const panel = await screen.findByTestId('registration-error');
     expect(panel.textContent).toContain('errors.registration.blocked');
@@ -124,7 +124,7 @@ describe('landing page registration', () => {
   it('asks for another password when the server rejects it as breached, without login hints', async () => {
     const err = new FunctionsHttpError(new Response(JSON.stringify({ error: 'x', code: 'weak_password' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
     m.invoke.mockResolvedValue({ data: null, error: err });
-    render(<MemoryRouter><RegistrationForm formRef={{ current: null }} /></MemoryRouter>);
+    render(<MemoryRouter><RegistrationForm /></MemoryRouter>);
     fill('Sterk1234ab');
     const panel = await screen.findByTestId('registration-error');
     expect(panel.textContent).toContain('errors.registration.weakPassword');

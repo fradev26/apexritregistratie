@@ -75,7 +75,7 @@ export function TestRidesTable() {
                     <TableCell><Badge variant="outline" className="text-xs">{r.status}</Badge></TableCell>
                     <TableCell>
                       {r.success ? (
-                        <Badge className="bg-green-500/10 text-green-700 border-green-500/30 gap-1">
+                        <Badge className="bg-success/10 text-success border-success/30 gap-1">
                           <CheckCircle2 className="h-3 w-3" /> OK
                         </Badge>
                       ) : (

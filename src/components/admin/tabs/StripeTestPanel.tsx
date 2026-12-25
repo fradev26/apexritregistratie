@@ -272,7 +272,7 @@ export function StripeTestPanel() {
             <div className="mt-2 rounded-md border p-3 space-y-2 bg-muted/30">
               <div className="flex items-center gap-2 text-sm">
                 {result.ok ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                 ) : (
                   <XCircle className="h-4 w-4 text-destructive" />
                 )}

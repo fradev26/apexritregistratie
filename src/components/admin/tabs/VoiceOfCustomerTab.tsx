@@ -100,7 +100,7 @@ export function VoiceOfCustomerTab() {
   const nps = stats.nps_30d;
   const csat = stats.csat_30d;
 
-  const npsColor = nps.score === null ? 'text-muted-foreground' : nps.score >= 30 ? 'text-green-600' : nps.score >= 0 ? 'text-amber-600' : 'text-destructive';
+  const npsColor = nps.score === null ? 'text-muted-foreground' : nps.score >= 30 ? 'text-success' : nps.score >= 0 ? 'text-warning' : 'text-destructive';
 
   return (
     <div className="space-y-6">
@@ -175,7 +175,7 @@ export function VoiceOfCustomerTab() {
                     <div
                       className={cn(
                         'w-full rounded-t transition-all',
-                        (row.score ?? 0) >= 30 ? 'bg-green-500' : (row.score ?? 0) >= 0 ? 'bg-amber-500' : 'bg-destructive',
+                        (row.score ?? 0) >= 30 ? 'bg-success' : (row.score ?? 0) >= 0 ? 'bg-warning' : 'bg-destructive',
                       )}
                       style={{ height: `${h}%` }}
                       title={`${row.score ?? '—'} (${row.count})`}

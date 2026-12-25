@@ -60,7 +60,7 @@ function CallBlock({ call, t }: { call: ChironCallRow; t: (k: string) => string 
           {call.direction}
         </Badge>
         {call.success ? (
-          <Badge className="bg-green-600/15 text-green-700 dark:text-green-400 border-green-600/30">
+          <Badge className="border-success/30 bg-success/15 text-success">
             {t("driver.inspection.sent")}
           </Badge>
         ) : (

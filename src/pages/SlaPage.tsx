@@ -114,13 +114,13 @@ const SlaPage = () => {
                     <td className="p-3">4 uur</td>
                   </tr>
                   <tr className="border-b border-border/50">
-                    <td className="p-3"><span className="bg-orange-500/20 text-orange-400 px-2 py-1 rounded text-sm font-medium">Hoog</span></td>
+                    <td className="p-3"><span className="bg-warning/20 text-warning px-2 py-1 rounded text-sm font-medium">Hoog</span></td>
                     <td className="p-3">Chiron-sync faalt, ritten niet geregistreerd</td>
                     <td className="p-3"><strong>4 uur</strong></td>
                     <td className="p-3">8 uur</td>
                   </tr>
                   <tr className="border-b border-border/50">
-                    <td className="p-3"><span className="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm font-medium">Normaal</span></td>
+                    <td className="p-3"><span className="bg-warning/20 text-warning px-2 py-1 rounded text-sm font-medium">Normaal</span></td>
                     <td className="p-3">Functionaliteit beperkt, workaround beschikbaar</td>
                     <td className="p-3"><strong>8 uur</strong></td>
                     <td className="p-3">24 uur</td>
@@ -211,8 +211,8 @@ const SlaPage = () => {
               Bekijk de actuele systeemstatus en geplande onderhoudswerkzaamheden.
             </p>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-green-400 font-medium">Alle systemen operationeel</span>
+              <div className="w-3 h-3 bg-success rounded-full animate-pulse"></div>
+              <span className="text-success font-medium">Alle systemen operationeel</span>
             </div>
           </section>
 

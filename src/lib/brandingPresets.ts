@@ -142,6 +142,7 @@ export function isDarkBranding(tokens: BrandingTokens): boolean {
 export function tokensToCssVars(tokens: BrandingTokens): React.CSSProperties {
   return {
     ["--primary" as string]: tokens.primary,
+    ["--primary-text" as string]: tokens.primary,
     ["--primary-foreground" as string]: tokens.primaryForeground,
     ["--secondary" as string]: tokens.secondary,
     ["--secondary-foreground" as string]: tokens.secondaryForeground,

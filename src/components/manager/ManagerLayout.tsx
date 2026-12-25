@@ -39,7 +39,7 @@ export interface ManagerLayoutProps {
 const TabCompletionIndicator = ({ isComplete }: { isComplete: boolean }) => {
   if (!isComplete) return null;
   return (
-    <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
+    <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
   );
 };
 

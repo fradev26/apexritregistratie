@@ -39,8 +39,8 @@ export function SepaMandateBanner({ companyId, onNavigate }: Props) {
   if (!show) return null;
 
   return (
-    <Alert className="border-amber-500/50 bg-amber-500/5">
-      <CreditCard className="h-4 w-4 text-amber-600" />
+    <Alert className="border-warning/50 bg-warning/5">
+      <CreditCard className="h-4 w-4 text-warning" />
       <AlertTitle>{t('manager.healthBanners.mandateMissing.title')}</AlertTitle>
       <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
         <span>{t('manager.healthBanners.mandateMissing.description')}</span>

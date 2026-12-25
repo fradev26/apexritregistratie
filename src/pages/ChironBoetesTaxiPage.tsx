@@ -14,9 +14,6 @@ const EXECUTIVE_DECREE_URL = "https://codex.vlaanderen.be/PrintDocument.ashx?id=
 const CHIRON_URL = "https://www.vlaanderen.be/taxi/rittendatabank-chiron";
 
 const ChironBoetesTaxiPage = () => {
-  const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-  };
 
   const faqs = [
     {
@@ -58,16 +55,16 @@ const ChironBoetesTaxiPage = () => {
         dateModified="2026-10-07"
       />
       <FAQPageSchema faqs={faqs} />
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
-      <section className="pt-24 pb-16 px-4 sm:px-6 bg-destructive/5">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="destructive" className="mb-4"><AlertTriangle className="w-3 h-3 mr-1" />Wettelijke sancties</Badge>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">Chiron-sancties: wat zegt de officiële regelgeving?</h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">Chiron-sancties: wat zegt de officiële regelgeving?</h1>
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             De vergunninghouder moet ritgegevens bij de reservatie, bij de start en bij het einde van de rit aan de gegevensbank bezorgen. Bij een inbreuk gelden de sancties uit het Taxidecreet en de uitvoeringsbesluiten.
           </p>
-          <Button size="lg" asChild><a href={TAX_DECREE_URL} target="_blank" rel="noreferrer">Lees het Taxidecreet<ArrowRight className="w-4 h-4 ml-2" /></a></Button>
+          <Button size="xl" asChild><a href={TAX_DECREE_URL} target="_blank" rel="noreferrer">Lees het Taxidecreet<ArrowRight className="w-4 h-4 ml-2" /></a></Button>
         </div>
       </section>
 

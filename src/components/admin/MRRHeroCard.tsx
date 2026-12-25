@@ -36,7 +36,7 @@ export function MRRHeroCard({
 }: MRRHeroCardProps) {
   if (isLoading) {
     return (
-      <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-background border-primary/20">
+      <Card className="dark bg-background text-foreground border-border">
         <CardContent className="p-8">
           <div className="text-center space-y-4">
             <Skeleton className="h-6 w-48 mx-auto" />
@@ -56,17 +56,14 @@ export function MRRHeroCard({
   const hasEstimated = estimatedMrr > 0;
 
   return (
-    <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-background border-primary/20 overflow-hidden relative">
-      {/* Subtle background pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.1)_0%,transparent_50%)]" />
-      
-      <CardContent className="p-8 relative">
+    <Card className="dark bg-background text-foreground border-border">
+      <CardContent className="p-6 md:p-8">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary/20 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-primary/15 flex items-center justify-center">
               <CreditCard className="h-4 w-4 text-primary" />
             </div>
-            <span className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <span className="text-sm font-medium text-muted-foreground">
               Maandelijkse Abonnementsinkomsten (MRR)
             </span>
           </div>
@@ -78,14 +75,14 @@ export function MRRHeroCard({
         </div>
 
         {/* Main MRR Display */}
-        <div className="text-center py-6">
-          <div className="text-5xl md:text-6xl font-bold text-foreground tracking-tight">
+        <div className="py-6">
+          <div className="text-4xl md:text-6xl font-bold tabular-nums text-foreground tracking-tight">
             {formatCurrency(mrr)}
           </div>
           {hasEstimated && (
-            <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span>+{formatCurrency(estimatedMrr)} verwacht</span>
-              <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-0.5 rounded-full">
+              <span className="text-xs bg-warning/10 text-warning px-2 py-0.5 rounded-full">
                 {pendingCompanies} in onboarding
               </span>
             </div>
@@ -93,26 +90,26 @@ export function MRRHeroCard({
         </div>
 
         {/* Stats Breakdown */}
-        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/50">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-1 mb-1">
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border">
+          <div>
+            <div className="flex items-center gap-1 mb-1">
               <Building2 className="h-4 w-4 text-primary" />
             </div>
-            <div className="text-2xl font-bold text-foreground">{activeSubscriptions}</div>
+            <div className="text-xl md:text-2xl font-bold tabular-nums text-foreground">{activeSubscriptions}</div>
             <div className="text-xs text-muted-foreground">Actieve Abonnementen</div>
           </div>
-          <div className="text-center border-x border-border/50">
-            <div className="flex items-center justify-center gap-1 mb-1">
+          <div className="border-l border-border pl-4">
+            <div className="flex items-center gap-1 mb-1">
               <Car className="h-4 w-4 text-primary" />
             </div>
-            <div className="text-2xl font-bold text-foreground">{totalVehicles}</div>
+            <div className="text-xl md:text-2xl font-bold tabular-nums text-foreground">{totalVehicles}</div>
             <div className="text-xs text-muted-foreground">Voertuigen Geabonneerd</div>
           </div>
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-1 mb-1">
+          <div>
+            <div className="flex items-center gap-1 mb-1">
               <TrendingUp className="h-4 w-4 text-primary" />
             </div>
-            <div className="text-2xl font-bold text-foreground">{formatCurrency(avgPerSubscription)}</div>
+            <div className="text-xl md:text-2xl font-bold tabular-nums text-foreground">{formatCurrency(avgPerSubscription)}</div>
             <div className="text-xs text-muted-foreground">Gem. per Abonnement</div>
           </div>
         </div>

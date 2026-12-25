@@ -63,16 +63,6 @@ const ArticleLayout = ({
   const description = t(descriptionKey);
   const canonicalUrl = `https://apextracker.be/blog/${slug}`;
 
-  const scrollToSection = (sectionId: string) => {
-    if (sectionId === 'registration') {
-      window.location.href = '/#registration';
-      return;
-    }
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   // JSON-LD Article Schema
   const articleSchema = {
@@ -159,7 +149,7 @@ const ArticleLayout = ({
       </Helmet>
 
       <div className="min-h-screen bg-background">
-        <Navbar onScrollToSection={scrollToSection} />
+        <Navbar />
         
         <main className="pt-20 pb-16">
           <article className="max-w-4xl mx-auto px-4 sm:px-6">

@@ -121,10 +121,10 @@ export function CompanyTab({ companyId, onStepComplete, onNextStep, showOnboardi
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-500/20 text-green-500';
-      case 'pending_validation': return 'bg-yellow-500/20 text-yellow-500';
-      case 'suspended': return 'bg-red-500/20 text-red-500';
-      default: return 'bg-gray-500/20 text-gray-500';
+      case 'active': return 'bg-success/20 text-success';
+      case 'pending_validation': return 'bg-warning/20 text-warning';
+      case 'suspended': return 'bg-destructive/20 text-destructive';
+      default: return 'bg-muted text-muted-foreground';
     }
   };
 

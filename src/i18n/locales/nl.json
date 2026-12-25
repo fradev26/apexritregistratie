@@ -346,7 +346,10 @@
     "status": "Systeemstatus",
     "belgianCompany": "Belgisch bedrijf",
     "chiron": "Chiron Wetgeving",
-    "whatsappUs": "WhatsApp ons"
+    "whatsappUs": "WhatsApp ons",
+    "solutions": "Oplossingen",
+    "sources": "Bronnen",
+    "company": "Bedrijf"
   },
   "inspection": {
     "title": "Wat gebeurt er bij een controle?",
@@ -508,7 +511,7 @@
     "subtitle": "Alles wat u nodig heeft voor foutloze ritregistratie",
     "items": [
       "Geen handmatige ritinvoer meer nodig",
-      "0% registratiefouten, 100% compliant",
+      "Automatische controle vóór elke verzending",
       "Real-time inzicht in alle ritten",
       "Geen technische kennis vereist",
       "Werkt op elke smartphone",
@@ -728,7 +731,7 @@
     "trialSummary": "Eerste afschrijving bij de start • opzegbaar op elk moment",
     "annualPrice": "Jaarlijks €{{amount}} per voertuig excl. btw.",
     "btwDerived": "Uw btw-nummer (BE + ondernemingsnummer) vullen wij automatisch in.",
-    "nextStepNote": "Na het aanmaken kiest u uw betaalmethode (SEPA of kaart). Vandaag betaalt u niets.",
+    "nextStepNote": "Na het aanmaken kiest u uw betaalmethode (SEPA of kaart). De eerste periode wordt dan meteen afgeschreven.",
     "errorHelp": {
       "intro": "Heeft u al een account? Log dan in of vraag een nieuw wachtwoord aan.",
       "login": "Inloggen",
@@ -852,7 +855,7 @@
       "title": "Alles wat u nodig heeft",
       "realtime": "Realtime tracking",
       "realtimeDesc": "GPS-tracking en automatische ritregistratie",
-      "compliance": "100% Compliant",
+      "compliance": "Automatische Chiron-meldingen",
       "complianceDesc": "Voldoet aan alle Vlaamse regelgeving",
       "easy": "Eenvoudig te gebruiken",
       "easyDesc": "Intuïtieve interface voor chauffeurs"
@@ -926,7 +929,7 @@
     "tripNumber": "Ritnummer",
     "duration": "Duur",
     "distance": "Afstand",
-    "available": "BESCHIKBAAR",
+    "available": "Beschikbaar",
     "tapToStart": "Tap om te starten",
     "tapToStop": "Tap om te stoppen",
     "tripLabel": "RIT",
@@ -1021,8 +1024,8 @@
     "openRides": "Open ritten",
     "noMyRides": "Geen actieve ritten. Tik op de cirkel om beschikbaar te zijn voor ritten.",
     "availability": {
-      "available": "BESCHIKBAAR",
-      "unavailable": "NIET BESCHIKBAAR",
+      "available": "Beschikbaar",
+      "unavailable": "Niet beschikbaar",
       "tapToAvailable": "Tap om beschikbaar te worden",
       "tapToUnavailable": "Tap om niet beschikbaar te worden",
       "goAvailable": "Beschikbaar worden voor ritten",
@@ -2287,7 +2290,7 @@
   },
   "companyInfo": {
     "name": "Frades BV",
-    "address": "Gent, België",
+    "address": "Kapelstraat 38, 8880 Sint-Eloois-Winkel",
     "kbo": "KBO",
     "btw": "BTW",
     "sla": "99,5% SLA",
@@ -2295,7 +2298,7 @@
   },
   "trustBadges": {
     "belgian": "Belgisch bedrijf",
-    "belgianDesc": "Frades BV, Gent — gevestigd en geregistreerd in België",
+    "belgianDesc": "Frades BV, Sint-Eloois-Winkel — gevestigd en geregistreerd in België",
     "gdpr": "GDPR Compliant",
     "gdprDesc": "Volledige naleving van de Europese privacywetgeving",
     "encryption": "AES-256 Encryptie",
@@ -2386,7 +2389,7 @@
       "officialInfo": "Officiële Overheidsinfo",
       "contact": "Neem Contact Op",
       "title": "Wordt Compliant Met APEX Tracker",
-      "subtitle": "Automatische Chiron-registratie voor uw volledige vloot. Setup in minder dan een uur."
+      "subtitle": "Automatische Chiron-registratie voor uw volledige vloot. Operationeel binnen 1 werkdag, zodra alle gegevens volledig zijn."
     },
     "whatIs": {
       "title": "Wat is de Chiron-verplichting?",
@@ -2464,8 +2467,8 @@
   "chironConnect": {
     "hero": {
       "badge": "Snelle Integratie",
-      "title": "Chiron Koppeling in 5 Minuten",
-      "subtitle": "Geen technische kennis nodig. Wij regelen de volledige API-koppeling met Chiron zodat u direct compliant bent."
+      "title": "Chiron-koppeling binnen 1 werkdag*",
+      "subtitle": "Geen technische kennis nodig. Wij regelen de API-koppeling met Chiron en uw ritten worden automatisch gemeld."
     },
     "cta": {
       "register": "Start Registratie",
@@ -2517,8 +2520,8 @@
         "desc": "Chauffeurs openen de app en tikken op 'Start Rit'. Alle communicatie met Chiron gebeurt automatisch.",
         "time": "Direct"
       },
-      "totalTime": "Totale setup tijd:",
-      "minutes": "minuten"
+      "totalTime": "Operationeel:",
+      "minutes": "binnen 1 werkdag*"
     },
     "benefits": {
       "title": "Voordelen van APEX Tracker",
@@ -2550,13 +2553,15 @@
       },
       "apex": {
         "title": "Met APEX Tracker",
-        "item1": "Operationeel in 5 minuten",
+        "item1": "Operationeel binnen 1 werkdag*",
         "item2": "Vanaf €69,95/maand",
         "item3": "Wij onderhouden de koppeling",
         "item4": "Beschikbaarheidsdoel 99,5%"
       },
       "digitalVsPhysicalLink": "Vergelijk digitale software met fysieke toestellen →"
-    }
+    },
+    "price": "{{price}} per maand voor 1 wagen, excl. btw. Bij meer wagens daalt de prijs per voertuig.",
+    "allPrices": "Bekijk alle prijzen"
   },
   "chironDigitalVsPhysical": {
     "seo": {
@@ -2588,7 +2593,7 @@
       "from": "Vanaf",
       "installation": "Installatie",
       "garageVisit": "Garage bezoek, downtime",
-      "fiveMinSetup": "5 minuten setup",
+      "fiveMinSetup": "Koppeling binnen 1 werkdag",
       "updates": "Updates",
       "recallWorkshop": "Terugroepacties, werkplaats",
       "automaticRealtime": "Automatisch, real-time",
@@ -2975,5 +2980,109 @@
       "startup": "Hallo! Ik start een taxibedrijf en heb interesse in opstartbegeleiding.",
       "billing": "Hallo! Ik heb een vraag over de facturatie van mijn APEX Tracker-abonnement."
     }
+  },
+  "home": {
+    "hero": {
+      "title": "Taxisoftware die elke rit bij Chiron registreert",
+      "subtitle": "Uw chauffeur start en stopt de rit in de app. APEX Tracker stuurt de meldingen naar de Vlaamse rittendatabank en u volgt alles op één dashboard.",
+      "note": "U betaalt per voertuig, met onbeperkt chauffeurs. Opzegbaar tegen het einde van de betaalde periode.",
+      "whatsapp": "Stel een vraag via WhatsApp",
+      "dashboardAlt": "Overzicht in het managerdashboard van APEX Tracker, met ritten en chauffeurs",
+      "driverAlt": "Rittenlijst in de chauffeurapp van APEX Tracker",
+      "caption": "Echte schermen van APEX Tracker, met demogegevens."
+    },
+    "facts": [
+      {
+        "title": "Belgisch bedrijf",
+        "text": "APEX Tracker is een product van Frades BV, KBO 1022.876.282."
+      },
+      {
+        "title": "Prijs per voertuig",
+        "text": "Drie chauffeurs op één wagen? U betaalt één voertuig."
+      },
+      {
+        "title": "Werkt zonder bereik",
+        "text": "Ritten blijven op het toestel bewaard tot ze verzonden zijn."
+      },
+      {
+        "title": "Rechtstreeks contact",
+        "text": "Vragen stelt u via WhatsApp, in het Nederlands."
+      }
+    ],
+    "steps": {
+      "title": "Van registratie tot eerste rit",
+      "subtitle": "Drie stappen. Wij helpen u met de Chiron-koppeling.",
+      "items": [
+        {
+          "title": "Registreer uw bedrijf",
+          "text": "Vul uw bedrijfsgegevens in, kies uw plan en registreer uw betaalmethode."
+        },
+        {
+          "title": "Koppel Chiron",
+          "text": "Bezorg ons de gegevens van uw Chiron-toegang. Is alles volledig, dan werkt de koppeling binnen 1 werkdag.*"
+        },
+        {
+          "title": "Laat uw chauffeurs rijden",
+          "text": "Voeg voertuigen en chauffeurs toe. Elke chauffeur krijgt een eigen login voor de app."
+        }
+      ]
+    },
+    "manager": {
+      "title": "Al uw ritten en chauffeurs op één scherm",
+      "subtitle": "In het managerdashboard ziet u wie rijdt, welke ritten nog open staan en wat er al verzonden is.",
+      "screenAlt": "Dispatchscherm met lopende ritten, online chauffeurs en open ritten",
+      "items": [
+        {
+          "title": "Dispatch",
+          "text": "Wijs een rit toe aan een chauffeur of zet ze in de pool, waar een beschikbare chauffeur ze kan nemen."
+        },
+        {
+          "title": "Klanten en boekingen",
+          "text": "Bewaar vaste klanten en laat ritten aanvragen via uw eigen boekingspagina."
+        },
+        {
+          "title": "Vloot en personeel",
+          "text": "Beheer voertuigen, chauffeurs en documenten op één plaats en zie de status per voertuig en chauffeur."
+        }
+      ]
+    },
+    "driver": {
+      "title": "Een app die uw chauffeurs meteen begrijpen",
+      "subtitle": "De chauffeur zet zich beschikbaar, ziet zijn ritten en tikt op start. Afstand, tijd en locatie worden automatisch bijgehouden.",
+      "items": [
+        "Eigen ritten en open ritten in één lijst",
+        "Ritten starten en stoppen, ook zonder internet",
+        "Kilometerstand bij begin en einde van de dienst",
+        "Voor iPhone, Android en in de browser"
+      ]
+    },
+    "inspection": {
+      "title": "Klaar wanneer er controle komt",
+      "subtitle": "Van elke melding aan Chiron bewaren we wat er verstuurd is, wanneer en met welk antwoord.",
+      "screenAlt": "Rittenlijst met status per rit en knoppen voor rittenstaat en export",
+      "items": [
+        "Rittenstaat en vervoersbewijs als PDF",
+        "Status per rit: onderweg, voltooid of met een fout",
+        "Meldingen worden opnieuw verzonden als Chiron even niet bereikbaar is"
+      ],
+      "lawTitle": "Wat de regels zeggen",
+      "lawText": "Vergunninghouders in het Vlaamse Gewest bezorgen de ritgegevens aan de rittendatabank bij de reservatie, bij de start en bij het einde van de rit. Op een inbreuk staat een geldboete van €26 tot €10.000 en/of een gevangenisstraf van 8 dagen tot 3 maanden.",
+      "sources": "Officiële bronnen",
+      "sourceChiron": "Vlaanderen.be: rittendatabank Chiron",
+      "sourceDecree": "Vlaamse Codex: decreet over taxivervoer"
+    },
+    "register": {
+      "title": "Registreer uw taxibedrijf",
+      "next": "Wat gebeurt er daarna?",
+      "items": [
+        "U maakt uw account aan.",
+        "U registreert uw betaalmethode, SEPA of kaart. Dan wordt de eerste periode afgeschreven.",
+        "U vult uw Chiron-gegevens aan en wij helpen u met de koppeling."
+      ],
+      "doubt": "Twijfelt u nog? Stuur ons eerst een bericht.",
+      "intro": "Uw abonnement start meteen. De eerste periode wordt afgeschreven wanneer u uw betaalmethode registreert."
+    },
+    "faqMore": "Alle vragen bekijken",
+    "faqLess": "Minder vragen tonen"
   }
 }

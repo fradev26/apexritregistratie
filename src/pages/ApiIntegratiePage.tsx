@@ -34,9 +34,6 @@ const ApiIntegratiePage = () => {
   // Landing pages have no form of their own: go straight to the registration form.
   const scrollToForm = () => navigate(REGISTRATION_PATH);
 
-  const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-  };
 
   const faqs = [
     {
@@ -84,28 +81,28 @@ const ApiIntegratiePage = () => {
       />
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">API Integratie</Badge>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Naadloze API Integratie met Chiron
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             Automatische synchronisatie van al uw ritgegevens met de Vlaamse overheid. 
             Geen handmatige uploads, geen technische kennis nodig. Eén keer instellen, altijd compliant.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={scrollToForm} className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" onClick={scrollToForm} className="gap-2">
               API-koppeling instellen <ArrowRight className="w-4 h-4" />
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/chiron-koppeling">Chiron documentatie</Link>
             </Button>
           </div>
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+          <div className="mt-8 flex flex-wrap  gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary" />Real-time synchronisatie</span>
             <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary" />Versleutelde verbinding</span>
             <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary" />Automatisch retry</span>

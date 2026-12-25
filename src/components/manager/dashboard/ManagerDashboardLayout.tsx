@@ -245,12 +245,12 @@ export function ManagerDashboardLayout({ companyId, onLogout, isAdminPreview = f
           onLogout={onLogout}
           hideApi={isDemoCompany}
         />
-        <SidebarInset className={`flex-1 pt-safe ${isAdminPreview ? 'mt-10' : ''}`}>
+        <SidebarInset className={`min-w-0 flex-1 pt-[env(safe-area-inset-top)] ${isAdminPreview ? 'mt-10' : ''}`}>
           {/* Header with iOS safe area support */}
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4" role="banner">
             <SidebarTrigger className="-ml-1" aria-label={t('manager.layout.toggleSidebar')} />
             {isInternal && (
-              <Badge className="bg-amber-500 text-amber-950 gap-1">
+              <Badge className="bg-warning text-warning-foreground gap-1">
                 <Crown className="h-3 w-3" />
                 Demo Account
               </Badge>

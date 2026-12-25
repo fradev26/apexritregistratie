@@ -1,77 +1,56 @@
-import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
-import { useTranslation } from "react-i18next";
-import { useIsMobile } from "@/hooks/use-mobile";
-import apexLogo from '@/assets/apex-logo.png';
+import { ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { WhatsAppIcon } from '@/components/WhatsAppIcon';
+import { WhatsAppLink } from '@/components/WhatsAppLink';
+import dashboardScreen from '@/assets/manager-overview-screen.webp';
+import driverScreen from '@/assets/driver-app-screen.webp';
+import { ScreenShot } from './ScreenShot';
 
 interface HeroSectionProps {
-  onScrollToForm: () => void;
+  onRegister: () => void;
 }
 
-const HeroSection = ({ onScrollToForm }: HeroSectionProps) => {
+const HeroSection = ({ onRegister }: HeroSectionProps) => {
   const { t } = useTranslation();
-  const isMobile = useIsMobile();
 
   return (
-    <section className="relative min-h-[85vh] md:min-h-[80vh] flex flex-col items-center justify-center px-4 sm:px-6 py-20 pt-20">
-      {/* Subtle background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-muted/20 to-transparent" />
-      
-      <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6 md:space-y-8">
-        {/* Logo with branding - always horizontal */}
-        <div className="flex items-center justify-center gap-2 md:gap-3">
-          <img src={apexLogo} alt="APEX Tracker" className="w-10 h-10 md:w-14 md:h-14 shrink-0" />
-          <div className="text-left">
-            <h2 className="text-xl md:text-2xl font-bold text-foreground whitespace-nowrap">APEX Tracker</h2>
-            <p className="text-xs md:text-sm text-muted-foreground">{t('hero.tagline')}</p>
-          </div>
-        </div>
-
-        {/* Main headline */}
-        <div className="space-y-3 md:space-y-4">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-            {t('hero.seoHeadline')}{" "}
-            <span className="text-primary">{t('hero.seoHeadlineSub')}</span>
+    <section className="dark overflow-hidden bg-background text-foreground">
+      <div className="mx-auto grid max-w-[84rem] items-center gap-12 px-5 pb-16 pt-28 sm:px-8 md:pb-24 md:pt-36 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+        <div>
+          <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
+            {t('home.hero.title')}
           </h1>
-          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            {t('hero.seoSubtext')}
-          </p>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{t('home.hero.subtitle')}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button size="xl" onClick={() => onRegister()}>
+              {t('hero.ctaPrimary')}
+              <ArrowRight aria-hidden />
+            </Button>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
+              <WhatsAppLink topic="question">
+                <WhatsAppIcon className="h-5 w-5" />
+                {t('home.hero.whatsapp')}
+              </WhatsAppLink>
+            </Button>
+          </div>
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">{t('home.hero.note')}</p>
         </div>
 
-        {/* Benefit bullets */}
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3 max-w-2xl mx-auto text-left pt-2">
-          {(['chiron', 'peppol', 'offline', 'audit', 'activation'] as const).map((key) => (
-            <li key={key} className="flex items-start gap-2 text-sm md:text-base text-muted-foreground">
-              <span className="text-primary mt-0.5">✓</span>
-              <span>{t(`hero.benefitBullets.${key}`)}</span>
-            </li>
-          ))}
-        </ul>
-
-        <p className="text-xs text-muted-foreground max-w-2xl mx-auto">* {t('activation.footnote')} <a href="/algemene-voorwaarden" className="underline">{t('registration.labels.termsLink')}</a></p>
-
-        {/* Primary CTA */}
-        <div className="flex justify-center pt-2 md:pt-4">
-          <Button
-            size="lg"
-            onClick={() => onScrollToForm()}
-            className="w-full sm:w-auto text-base md:text-lg px-6 md:px-8 py-5 md:py-6 gap-2"
-          >
-            {t('hero.ctaPrimary')}
-            <ArrowRight className="w-5 h-5" />
-          </Button>
-        </div>
-
-        {/* Company credentials - hidden on mobile */}
-        <div className="hidden sm:block pt-6 md:pt-8 border-t border-border/30 max-w-md mx-auto">
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">Frades BV</span>
-            <span className="mx-2">•</span>
-            Gent, België
-            <span className="mx-2">•</span>
-            KBO 1022.876.282
-          </p>
-        </div>
+        <figure>
+          <div className="relative pb-10 pr-6 sm:pr-10">
+            <ScreenShot src={dashboardScreen} alt={t('home.hero.dashboardAlt')} width={1600} height={900} priority />
+            <ScreenShot
+              src={driverScreen}
+              alt={t('home.hero.driverAlt')}
+              width={780}
+              height={1688}
+              priority
+              className="absolute bottom-0 right-0 w-[24%] rounded-[1.1rem] border-2 shadow-2xl"
+            />
+          </div>
+          <figcaption className="mt-4 text-sm text-muted-foreground">{t('home.hero.caption')}</figcaption>
+        </figure>
       </div>
     </section>
   );

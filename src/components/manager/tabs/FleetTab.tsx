@@ -209,7 +209,7 @@ export function FleetTab({
                   onClick={() => setActiveStep(fleetStep.key)}
                   className={cn(
                     'gap-1.5 transition-all text-xs sm:text-sm px-2 sm:px-3',
-                    isComplete && !isActive && 'border-green-500/50 text-green-600 hover:text-green-700'
+                    isComplete && !isActive && 'border-success/50 text-success hover:text-success'
                   )}
                 >
                   {isComplete ? (

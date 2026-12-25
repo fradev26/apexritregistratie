@@ -387,12 +387,12 @@ export function SubscriptionTab({
 
 
       {isInternal ? (
-        <Card className="border-amber-500/30 bg-amber-500/5">
+        <Card className="border-warning/30 bg-warning/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Crown className="h-5 w-5 text-amber-500" />
+              <Crown className="h-5 w-5 text-warning" />
               {t('manager.subscription.internalAccount')}
-              <Badge className="ml-2 bg-amber-500 text-amber-950">
+              <Badge className="ml-2 bg-warning text-warning-foreground">
                 {t('manager.subscription.unlimited')}
               </Badge>
             </CardTitle>
@@ -400,12 +400,12 @@ export function SubscriptionTab({
           </CardHeader>
         </Card>
       ) : isPaused && !isEditingPlan ? (
-        <Card className="border-orange-500/30 bg-orange-500/5">
+        <Card className="border-warning/30 bg-warning/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <PauseCircle className="h-5 w-5 text-orange-500" />
+              <PauseCircle className="h-5 w-5 text-warning" />
               {t('manager.subscription.pausedTitle', 'Abonnement gepauzeerd')}
-              <Badge className="ml-2 bg-orange-500 text-white">
+              <Badge className="ml-2 bg-warning text-warning-foreground">
                 {t('manager.subscription.pausedBadge', 'Pauze')}
               </Badge>
             </CardTitle>
@@ -485,16 +485,16 @@ export function SubscriptionTab({
           </CardContent>
         </Card>
       ) : subscribed && !isEditingPlan ? (
-        <Card className={isTrialCard ? 'border-amber-500/40 bg-amber-500/5' : 'border-green-500/30 bg-green-500/5'} data-testid="subscription-card" data-state={cardState}>
+        <Card className={isTrialCard ? 'border-warning/40 bg-warning/5' : 'border-success/30 bg-success/5'} data-testid="subscription-card" data-state={cardState}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              {isTrialCard ? <Clock className="h-5 w-5 text-amber-600" /> : <CheckCircle2 className="h-5 w-5 text-green-500" />}
+              {isTrialCard ? <Clock className="h-5 w-5 text-warning" /> : <CheckCircle2 className="h-5 w-5 text-success" />}
               {cardState === 'trial'
                 ? t('manager.subscription.trialSubscriptionTitle', 'Proefabonnement')
                 : cardState === 'trialStopped'
                   ? t('manager.subscription.trialStoppedTitle', 'Proef gestopt')
                   : t('manager.subscription.subscriptionActive')}
-              {tierName && <Badge className={`ml-2 ${isTrialCard ? 'bg-amber-500' : 'bg-green-500'}`}>{tierName}</Badge>}
+              {tierName && <Badge className={`ml-2 ${isTrialCard ? 'bg-warning' : 'bg-success'}`}>{tierName}</Badge>}
             </CardTitle>
             <CardDescription>
               {cardState === 'trial'
@@ -701,7 +701,7 @@ export function SubscriptionTab({
               />
               <span className={cn('text-sm font-medium', billingCycle === 'yearly' && 'text-primary')}>
                 {t('manager.subscription.yearly')}
-                <Badge className="ml-2 bg-green-500 text-white">-10%</Badge>
+                <Badge className="ml-2 bg-success text-success-foreground">-10%</Badge>
               </span>
             </div>
 

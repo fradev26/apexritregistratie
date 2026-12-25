@@ -126,11 +126,11 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
     return (
       <div className="space-y-4">
         {/* Test Phase Completed Summary */}
-        <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+        <Card className="border-success/30 bg-success/10">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
+                <CheckCircle2 className="h-5 w-5 text-success" />
                 <CardTitle className="text-lg">{t('manager.testPhase.step2Completed')}</CardTitle>
               </div>
               <AlertDialog>
@@ -185,14 +185,14 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
           <div className="flex items-center gap-2">
             <CardTitle className="text-lg">{t('manager.testPhase.title')}</CardTitle>
             {progress.successfulMessages >= 20 && !progress.hasLegacyData && (
-              <Badge variant="outline" className="bg-green-500/10 text-green-700 border-green-300">
+              <Badge variant="outline" className="bg-success/10 text-success border-success/30">
                 <CheckCircle2 className="h-3 w-3 mr-1" />
                 Conform Chiron r3.0
               </Badge>
             )}
           </div>
           {isDemoMode && (
-            <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-300">
+            <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">
               <FlaskConical className="h-3 w-3 mr-1" />
               {t('manager.testPhase.demoMode')}
             </Badge>
@@ -207,8 +207,8 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
       </CardHeader>
       <CardContent className="space-y-4">
         {progress.totalMessages === 0 && !progress.hasLegacyData && (
-          <Alert className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/20">
-            <AlertCircle className="h-4 w-4 text-blue-600" />
+          <Alert className="border-info/30 bg-info/10">
+            <AlertCircle className="h-4 w-4 text-info" />
             <AlertTitle>Chiron r3.0 vereisten</AlertTitle>
             <AlertDescription className="text-xs">
               Minstens <strong>10 testritten</strong> (20 succesvolle berichten — vertrek + aankomst per rit) zonder fouten.
@@ -218,7 +218,7 @@ export function ChironTestPhase({ companyId, onProductionActivated, credentialsV
         )}
 
         {progress.hasLegacyData && (
-          <Alert variant="destructive" className="border-amber-300 bg-amber-50 dark:bg-amber-950/20">
+          <Alert variant="destructive" className="border-warning/30 bg-warning/10">
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Eerdere testfase mogelijk niet geldig</AlertTitle>
             <AlertDescription className="space-y-2">

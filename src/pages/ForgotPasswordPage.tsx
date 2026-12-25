@@ -113,8 +113,8 @@ export default function ForgotPasswordPage() {
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <img src={apexLogo} alt="APEX Tracker" className="w-16 h-16 mx-auto mb-4" />
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-green-500/10 flex items-center justify-center">
-              <CheckCircle2 className="h-6 w-6 text-green-600" />
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-success/10 flex items-center justify-center">
+              <CheckCircle2 className="h-6 w-6 text-success" />
             </div>
             <CardTitle className="text-2xl font-bold">{t('auth.forgotPasswordPage.success.title')}</CardTitle>
             <CardDescription className="mt-2">

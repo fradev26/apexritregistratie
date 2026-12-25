@@ -1,3 +1,4 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -11,16 +12,6 @@ import { allArticles, featuredArticles } from "@/data/blogArticles";
 const BlogIndexPage = () => {
   const { t } = useTranslation();
 
-  const scrollToSection = (sectionId: string) => {
-    if (sectionId === 'registration') {
-      window.location.href = '/#registration';
-      return;
-    }
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   // JSON-LD for Blog listing
   const blogSchema = {
@@ -67,7 +58,7 @@ const BlogIndexPage = () => {
       </Helmet>
 
       <div className="min-h-screen bg-background">
-        <Navbar onScrollToSection={scrollToSection} />
+        <Navbar />
         
         <main className="pt-20 pb-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -132,7 +123,7 @@ const BlogIndexPage = () => {
               </p>
               <div className="flex flex-wrap justify-center gap-4">
                 <Button size="lg" asChild>
-                  <Link to="/#registration" className="gap-2">
+                  <Link to={REGISTRATION_PATH} className="gap-2">
                     {t('blog.cta.startFree', 'Start nu')}
                     <ArrowRight className="w-4 h-4" />
                   </Link>

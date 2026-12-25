@@ -12,12 +12,6 @@ import { PageSEO } from "@/components/seo/PageSEO";
 import { BreadcrumbSchema, HowToSchema, FAQPageSchema } from "@/components/seo/JsonLd";
 
 const ChironControlePage = () => {
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const howToSteps = [
     {
@@ -88,33 +82,33 @@ const ChironControlePage = () => {
       
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">
             <ClipboardCheck className="w-3 h-3 mr-1" />
             Inspectiegids
           </Badge>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Chiron Controle: Wat te Doen bij Inspectie?
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             Een Chiron-controle hoeft geen stressmoment te zijn. Met de juiste voorbereiding 
             en kennis van uw rechten verloopt elke inspectie soepel. Deze gids helpt u daarbij.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" asChild className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" asChild className="gap-2">
               <Link to="/chiron-ready-taxi">
                 Chiron Ready Checklist
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/chiron-boetes-taxi">Lees over boetes</Link>
             </Button>
           </div>
@@ -332,9 +326,9 @@ const ChironControlePage = () => {
               </CardContent>
             </Card>
             
-            <Card className="border-amber-500/30">
+            <Card className="border-warning/30">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-amber-600">
+                <CardTitle className="flex items-center gap-2 text-warning">
                   <AlertTriangle className="w-5 h-5" />
                   U Bent Verplicht
                 </CardTitle>
@@ -342,23 +336,23 @@ const ChironControlePage = () => {
               <CardContent>
                 <ul className="space-y-3 text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-warning mt-1 flex-shrink-0" />
                     <span>Mee te werken aan de controle</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-warning mt-1 flex-shrink-0" />
                     <span>Uw documenten te tonen</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-warning mt-1 flex-shrink-0" />
                     <span>Uw registratiesoftware te openen</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-warning mt-1 flex-shrink-0" />
                     <span>Eerlijke antwoorden te geven</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-warning mt-1 flex-shrink-0" />
                     <span>Ter plaatse te blijven tot het einde</span>
                   </li>
                 </ul>
@@ -391,10 +385,10 @@ const ChironControlePage = () => {
               </CardContent>
             </Card>
             
-            <Card className="border-amber-500/30">
+            <Card className="border-warning/30">
               <CardContent className="pt-6">
                 <div className="flex items-start gap-4">
-                  <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-1" />
+                  <AlertTriangle className="w-6 h-6 text-warning flex-shrink-0 mt-1" />
                   <div>
                     <h3 className="font-semibold text-foreground mb-2">Overtreding Vastgesteld?</h3>
                     <p className="text-muted-foreground mb-4">

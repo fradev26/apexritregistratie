@@ -4,8 +4,8 @@
   "description": "Automatische Chiron ritregistratie voor taxibedrijven",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a1a1a",
-  "theme_color": "#1a1a1a",
+  "background_color": "#0F1512",
+  "theme_color": "#0F1512",
   "orientation": "portrait",
   "icons": [
     {

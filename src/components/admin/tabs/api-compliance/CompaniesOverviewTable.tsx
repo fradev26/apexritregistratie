@@ -159,7 +159,7 @@ function EnvBadge({ env, active }: { env: string; active: boolean }) {
   if (!active) return <Badge variant="outline" className="text-muted-foreground">Inactief</Badge>;
   if (env === 'production') {
     return (
-      <Badge className="bg-green-500/10 text-green-700 border-green-500/30 gap-1">
+      <Badge className="bg-success/10 text-success border-success/30 gap-1">
         <Zap className="h-3 w-3" /> Productie
       </Badge>
     );
@@ -174,13 +174,13 @@ function EnvBadge({ env, active }: { env: string; active: boolean }) {
 function TestPhaseBadge({ unique, completedAt }: { unique: number; completedAt: string | null }) {
   if (completedAt) {
     return (
-      <Badge className="bg-green-500/10 text-green-700 border-green-500/30 gap-1">
+      <Badge className="bg-success/10 text-success border-success/30 gap-1">
         <CheckCircle2 className="h-3 w-3" /> Voltooid
       </Badge>
     );
   }
   return (
-    <span className={`text-sm ${unique >= 10 ? 'text-green-600' : 'text-muted-foreground'}`}>
+    <span className={`text-sm ${unique >= 10 ? 'text-success' : 'text-muted-foreground'}`}>
       {unique}/10
     </span>
   );

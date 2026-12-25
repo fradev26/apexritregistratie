@@ -11,7 +11,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { PasswordRequirements } from "@/components/ui/password-requirements";
 import { isPasswordValid } from "@/lib/passwordValidation";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,7 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { readEdgeFunctionError, registrationErrorText } from "@/lib/edgeFunctionError";
-import { CheckCircle2, Loader2, Building2, Mail } from "lucide-react";
+import { CheckCircle2, Loader2, Lock, Mail } from "lucide-react";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 
 type RegistrationFormValues = {
@@ -33,13 +33,12 @@ type RegistrationFormValues = {
 };
 
 interface RegistrationFormProps {
-  formRef: React.RefObject<HTMLDivElement>;
   selection?: SignupPlan;
   hasChosenPlan?: boolean;
   onSelectionChange?: (selection: SignupPlan) => void;
 }
 
-const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'monthly' }, hasChosenPlan = false, onSelectionChange }: RegistrationFormProps) => {
+const RegistrationForm = ({ selection = { plan: 'starter', billing: 'monthly' }, hasChosenPlan = false, onSelectionChange }: RegistrationFormProps) => {
   const { t, i18n } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -189,16 +188,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
 
   return (
     <Card className="bg-card border-border/50">
-      <CardHeader className="text-center pb-2">
-        <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
-          <Building2 className="w-7 h-7 text-primary" />
-        </div>
-        <CardTitle className="text-2xl">{t('registration.title')}</CardTitle>
-        <CardDescription className="text-base">
-          {t('registration.subtitle')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-6 md:p-8">
+      <CardContent className="p-5 sm:p-6 md:p-8">
         <div className="mb-6 pb-6 border-b border-border space-y-3">
           <div className="grid sm:grid-cols-2 gap-3">
             <Select value={selection.plan} onValueChange={(plan) => onSelectionChange?.({ ...selection, plan: plan as SignupPlan['plan'] })}>
@@ -214,7 +204,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
           <p className="text-muted-foreground text-sm">€{formatPrice(selection.billing === 'yearly' ? getYearlyMonthlyEquivalent(chosenTier.monthly) : chosenTier.monthly, i18n.language)} {t('pricing.perVehicle')} · {t('manager.pricing.exclVat')} · {t(`pricing.${selection.billing}`)}</p>
           {selection.billing === 'yearly' && <p className="text-sm text-muted-foreground">{t('registration.annualPrice', { amount: formatPrice(chosenTier.monthly * 12 * 0.9, i18n.language) })}</p>}
           <p className="text-sm text-primary">{t('registration.trialSummary')}</p>
-          <Button type="button" variant="link" className="p-0 h-auto" onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}>{t('registration.changePlan')}</Button>
+          <Link to="/#pricing" className="inline-block text-sm font-medium underline underline-offset-4">{t('registration.changePlan')}</Link>
         </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
@@ -348,7 +338,8 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
 
                 <Button 
                   type="submit" 
-                  className="w-full text-lg py-6 mt-4"
+                  size="xl"
+                  className="w-full mt-4"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -386,7 +377,7 @@ const RegistrationForm = ({ formRef, selection = { plan: 'starter', billing: 'mo
                 <p className="text-center text-sm text-muted-foreground" data-testid="next-step-note">{t('registration.nextStepNote')}</p>
 
                 <p className="text-center text-sm text-muted-foreground flex items-center justify-center gap-2">
-                  <span className="inline-block w-4 h-4">🔒</span>
+                  <Lock className="h-4 w-4 shrink-0" aria-hidden />
                   {t('registration.securityNote')}
                 </p>
               </form>

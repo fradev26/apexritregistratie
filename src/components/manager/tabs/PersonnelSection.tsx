@@ -144,9 +144,9 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-500/20 text-green-500';
-      case 'draft': return 'bg-yellow-500/20 text-yellow-500';
-      case 'suspended': return 'bg-red-500/20 text-red-500';
+      case 'active': return 'bg-success/20 text-success';
+      case 'draft': return 'bg-warning/20 text-warning';
+      case 'suspended': return 'bg-destructive/20 text-destructive';
       default: return 'bg-muted text-muted-foreground';
     }
   };
@@ -222,7 +222,7 @@ export function PersonnelSection({ companyId, hasSelectedPlan = true, onDriverAd
                         {getStatusLabel(driver.status)}
                       </Badge>
                       {driver.user_id && (
-                        <Badge className="bg-blue-500/20 text-blue-500">
+                        <Badge className="bg-info/20 text-info">
                           <CheckCircle2 className="h-3 w-3 mr-1" />
                           Login
                         </Badge>

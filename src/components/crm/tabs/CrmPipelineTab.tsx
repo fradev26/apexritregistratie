@@ -312,8 +312,8 @@ function PipelineCard({ lead, onEdit, onNote }: { lead: PipelineLead; onEdit: ()
       <CardContent className="p-3 space-y-1.5">
         <div className="flex items-center gap-1.5">
           {isOverdue && <span className="w-2 h-2 rounded-full bg-destructive flex-shrink-0" />}
-          {isToday && <span className="w-2 h-2 rounded-full bg-orange-500 flex-shrink-0" />}
-          {!isOverdue && !isToday && lead.follow_up_date && <span className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />}
+          {isToday && <span className="w-2 h-2 rounded-full bg-warning flex-shrink-0" />}
+          {!isOverdue && !isToday && lead.follow_up_date && <span className="w-2 h-2 rounded-full bg-success flex-shrink-0" />}
           <span className="font-medium text-sm truncate">{lead.company}</span>
         </div>
         {lead.contact_name && <p className="text-xs text-muted-foreground truncate">{lead.contact_name}</p>}

@@ -22,7 +22,7 @@ export function FeedbackButton({ companyId, variant = 'sidebar' }: Props) {
         variant="ghost"
         size={variant === 'sidebar' ? 'default' : 'sm'}
         onClick={() => setOpen(true)}
-        className={variant === 'sidebar' ? 'w-full justify-start gap-2' : 'gap-2'}
+        className={variant === 'sidebar' ? 'w-full justify-start gap-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground' : 'gap-2'}
       >
         <Lightbulb className="h-4 w-4" />
         <span>{t('feedback.button', 'Feedback')}</span>

@@ -43,8 +43,8 @@ export function MissingComplaintBanner({ companyId, onNavigate }: Props) {
   };
 
   return (
-    <Alert className="border-amber-500/50 bg-amber-500/5">
-      <MessageSquareWarning className="h-4 w-4 text-amber-600" />
+    <Alert className="border-warning/50 bg-warning/5">
+      <MessageSquareWarning className="h-4 w-4 text-warning" />
       <AlertTitle>Klachtgegevens ontbreken op uw vervoersbewijzen</AlertTitle>
       <AlertDescription className="flex items-center justify-between gap-3 flex-wrap">
         <span>Een vervoersbewijs moet onder "Klachten" de vergunningverlenende gemeente en het klachtenorgaan vermelden. Vul ze één keer in.</span>

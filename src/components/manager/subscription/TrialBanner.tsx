@@ -81,16 +81,16 @@ export function TrialBanner({ companyId, onStopTrial, cancelScheduledFor }: Tria
   };
 
   return (
-    <Card className="border-amber-500/40 bg-amber-500/5">
+    <Card className="border-warning/40 bg-warning/5">
       <CardContent className="py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-3">
-          <Clock className="h-5 w-5 text-amber-600 mt-0.5" />
+          <Clock className="h-5 w-5 text-warning mt-0.5" />
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="font-semibold">
                 {t('manager.trial.title', 'Proefperiode loopt')}
               </span>
-              <Badge variant="secondary" className="bg-amber-500/15 text-amber-700">
+              <Badge variant="secondary" className="bg-warning/15 text-warning">
                 {t('manager.trial.daysLeft', '{{count}} dag(en)', { count: daysLeft })}
               </Badge>
             </div>

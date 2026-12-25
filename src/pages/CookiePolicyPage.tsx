@@ -191,7 +191,7 @@ const CookiePolicyPage = () => {
                 </a>
               </li>
             </ul>
-            <p className="mt-4 text-amber-400">
+            <p className="mt-4 text-warning">
               Let op: Het uitschakelen van cookies kan de functionaliteit van onze website beïnvloeden. 
               Bepaalde functies werken mogelijk niet correct zonder cookies.
             </p>

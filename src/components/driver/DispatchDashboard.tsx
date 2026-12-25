@@ -251,50 +251,31 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
             w-[240px] h-[240px] rounded-full mb-6
             transition-all duration-300
             ${onlineUpdating || onlineLoading ? "opacity-50 cursor-wait" : "cursor-pointer active:scale-95"}
-            ${isOnline ? "gauge-glow-stop" : "gauge-glow-start"}
           `}
         >
           <svg className="absolute inset-0 -rotate-90" width={size} height={size}>
-            <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" strokeWidth={strokeWidth} className="text-muted/30" />
+            <circle cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={strokeWidth} className="stroke-muted" />
             <circle
               cx={size / 2}
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke="url(#dispatchGradient)"
               strokeWidth={strokeWidth}
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={isOnline ? 0 : circumference * 0.25}
-              className="transition-all duration-700"
+              className={`transition-all duration-700 ${isOnline ? "stroke-primary" : "stroke-muted-foreground"}`}
             />
-            <defs>
-              <linearGradient id="dispatchGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                {isOnline ? (
-                  <>
-                    <stop offset="0%" stopColor="hsl(var(--stop))" />
-                    <stop offset="100%" stopColor="hsl(0, 84%, 60%)" />
-                  </>
-                ) : (
-                  <>
-                    <stop offset="0%" stopColor="hsl(var(--start))" />
-                    <stop offset="100%" stopColor="hsl(142, 76%, 45%)" />
-                  </>
-                )}
-              </linearGradient>
-            </defs>
           </svg>
           <div
-            className={`relative z-10 flex flex-col items-center justify-center w-[200px] h-[200px] rounded-full ${
-              isOnline
-                ? "bg-gradient-to-br from-red-600/20 to-red-900/30 border-2 border-red-500/50"
-                : "bg-gradient-to-br from-green-600/20 to-green-900/30 border-2 border-green-500/50"
+            className={`relative z-10 flex flex-col items-center justify-center w-[200px] h-[200px] rounded-full border ${
+              isOnline ? "border-primary/40 bg-primary/20" : "border-border bg-card"
             }`}
           >
-            <span className="px-4 text-center text-2xl font-bold leading-tight text-white tracking-wide">
+            <span className="px-4 text-center text-2xl font-bold leading-tight text-foreground">
               {isOnline ? t("driver.availability.available") : t("driver.availability.unavailable")}
             </span>
-            <span className="px-4 text-center text-xs text-white/70 mt-3 uppercase tracking-widest">
+            <span className="px-4 text-center mt-2 text-sm leading-snug text-muted-foreground">
               {isOnline ? t("driver.availability.tapToUnavailable") : t("driver.availability.tapToAvailable")}
             </span>
           </div>
@@ -373,7 +354,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
           <Button
             variant="secondary"
-            className="h-12 flex-1 gap-2 text-base"
+            className="h-[52px] flex-1 gap-2 text-base font-semibold"
             onClick={() => setHistoryOpen(true)}
             aria-label={t("driver.history.title")}
           >
@@ -381,7 +362,7 @@ export function DispatchDashboard({ config, onLogout, onRetry }: Props) {
             {t("driver.bottomBar.history")}
           </Button>
           <Button
-            className="h-12 flex-1 gap-2 text-base"
+            className="h-[52px] flex-1 gap-2 text-base font-semibold"
             onClick={() => setNewRideOpen(true)}
             aria-label={t("driver.newRide.title")}
             disabled={billingBlocked}

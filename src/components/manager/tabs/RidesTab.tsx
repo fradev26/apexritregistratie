@@ -324,13 +324,13 @@ export function RidesTab({ companyId }: RidesTabProps) {
     }
     switch (status) {
       case 'aankomst':
-        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">{t('manager.rides.completed')}</Badge>;
+        return <Badge className="bg-success/10 text-success border-success/20">{t('manager.rides.completed')}</Badge>;
       case 'vertrek':
         return (
           <div className="flex items-center gap-1.5">
-            <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">{t('manager.rides.inProgress')}</Badge>
+            <Badge className="bg-info/10 text-info border-info/20">{t('manager.rides.inProgress')}</Badge>
             {ride && isRideStuck(ride) && (
-              <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 gap-1">
+              <Badge className="bg-warning/10 text-warning border-warning/20 gap-1">
                 <AlertTriangle className="h-3 w-3" />
                 {t('manager.rides.possiblyStuck')}
               </Badge>
@@ -338,7 +338,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
           </div>
         );
       case 'geannuleerd':
-        return <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20">{t('manager.rides.cancelled')}</Badge>;
+        return <Badge className="bg-warning/10 text-warning border-warning/20">{t('manager.rides.cancelled')}</Badge>;
       default:
         return <Badge variant="outline">{status || t('manager.rides.unknown')}</Badge>;
     }
@@ -471,16 +471,16 @@ export function RidesTab({ companyId }: RidesTabProps) {
       {!isDevMode && <ChironOutboxAttention companyId={companyId} />}
       {/* Stuck rides warning */}
       {stuckRides.length > 0 && (
-        <Card className="border-orange-500/30 bg-orange-500/5">
+        <Card className="border-warning/30 bg-warning/5">
           <CardContent className="flex items-center justify-between py-4">
             <div className="flex items-center gap-3">
-              <AlertTriangle className="h-5 w-5 text-orange-500" />
+              <AlertTriangle className="h-5 w-5 text-warning" />
               <div>
                 <p className="font-medium text-sm">{t('manager.rides.stuckRidesWarning', { count: stuckRides.length })}</p>
                 <p className="text-xs text-muted-foreground">{t('manager.rides.stuckRidesDesc')}</p>
               </div>
             </div>
-            <Button variant="outline" size="sm" onClick={handleMarkAllStuckAsError} className="border-orange-500/30 text-orange-600 hover:bg-orange-500/10">
+            <Button variant="outline" size="sm" onClick={handleMarkAllStuckAsError} className="border-warning/30 text-warning hover:bg-warning/10">
               <AlertTriangle className="h-3 w-3 mr-1" />
               {t('manager.rides.markAllStuckAsError')}
             </Button>
@@ -516,10 +516,10 @@ export function RidesTab({ companyId }: RidesTabProps) {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t('manager.dashboard.activeRides')}</CardTitle>
-            <Clock className="h-4 w-4 text-blue-500" />
+            <Clock className="h-4 w-4 text-info" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">{stats.inProgress}</div>
+            <div className="text-2xl font-bold text-info">{stats.inProgress}</div>
             <p className="text-xs text-muted-foreground">
               {t('manager.dashboard.onTheRoad')}
             </p>
@@ -536,7 +536,7 @@ export function RidesTab({ companyId }: RidesTabProps) {
               {t('manager.rides.title')} ({totalCount})
             </h2>
             {isRealtimeConnected && (
-              <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 gap-1">
+              <Badge variant="outline" className="bg-success/10 text-success border-success/20 gap-1">
                 <Radio className="h-3 w-3 animate-pulse" />
                 {t('manager.rides.live')}
               </Badge>

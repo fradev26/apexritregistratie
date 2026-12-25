@@ -46,15 +46,15 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border">
-      <SidebarHeader className="border-b border-border p-4 pt-safe">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+      <SidebarHeader className="border-b border-sidebar-border p-4 pt-safe">
         <div className="flex items-center gap-3">
           <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8 shrink-0" />
           {!isCollapsed && (
             <div className="flex flex-col overflow-hidden">
-              <span className="font-bold text-primary whitespace-nowrap">APEX Tracker</span>
+              <span className="font-bold text-white whitespace-nowrap">APEX Tracker</span>
               {companyName && (
-                <span className="text-xs text-muted-foreground truncate">{companyName}</span>
+                <span className="text-xs text-sidebar-foreground truncate">{companyName}</span>
               )}
             </div>
           )}
@@ -84,12 +84,12 @@ export function DashboardSidebar({ activeView, onViewChange, companyName, onLogo
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border p-4 space-y-1">
+      <SidebarFooter className="border-t border-sidebar-border p-4 space-y-1">
         <FeedbackButton variant="sidebar" />
         <Button
           variant="ghost"
           onClick={onLogout}
-          className="w-full justify-start gap-2"
+          className="w-full justify-start gap-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <LogOut className="h-4 w-4" />
           {!isCollapsed && <span>{t('common.logout')}</span>}

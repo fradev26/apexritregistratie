@@ -4,8 +4,7 @@ import * as path from 'path';
 import { REGISTRATION_PATH } from '@/config/signupLinks';
 
 // Guards the paid-traffic path: every "start / register" call to action must open the
-// registration form, not the top of the homepage (13,000 px above the form) or the
-// non-existent "#register" anchor.
+// short registration page, not the homepage or the non-existent "#register" anchor.
 const root = path.resolve(__dirname, '../..');
 const files = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -16,10 +15,15 @@ const files = (dir: string): string[] =>
 const sources = files(root).map((f) => ({ f: path.relative(root, f), s: fs.readFileSync(f, 'utf8') }));
 
 describe('signup links', () => {
-  it('points at the hash the homepage scrolls to', () => {
-    expect(REGISTRATION_PATH).toBe('/#registration');
+  it('points at the registration page and redirects the old homepage hash', () => {
+    expect(REGISTRATION_PATH).toBe('/registreren');
     const onboarding = fs.readFileSync(path.join(root, 'pages/OnboardingPage.tsx'), 'utf8');
     expect(onboarding).toContain("location.hash === '#registration'");
+  });
+
+  it('has no hardcoded links to the old homepage hash', () => {
+    const bad = sources.filter(({ s }) => /["'`]\/#registration["'`]/.test(s)).map(({ f }) => f);
+    expect(bad).toEqual([]);
   });
 
   it('never links to the non-existent #register anchor', () => {
@@ -31,6 +35,13 @@ describe('signup links', () => {
     const cta = /<Link to="\/"[^>]*>\s*(?:\{t\(['"][^'"]*(?:register|startNow|startFree|cta)[^'"]*['"]\)\}|[^<{]*(?:gratis|Registreer|Registratie|Start)[^<{]*)/i;
     const bad = sources.filter(({ s }) => cta.test(s)).map(({ f }) => f);
     expect(bad).toEqual([]);
+  });
+
+  it('leads startup visitors to assistance, not to the software registration', () => {
+    const page = fs.readFileSync(path.join(root, 'pages/TaxiBedrijfStartenPage.tsx'), 'utf8');
+    expect(page).toContain('Hulp bij je taxivergunning, vanaf €');
+    expect(page).not.toContain('REGISTRATION_PATH');
+    expect(page.indexOf('id="opstartbegeleiding"')).toBeLessThan(page.indexOf('id="stappenplan"'));
   });
 
   it('lets landing-page hero buttons go straight to the form', () => {

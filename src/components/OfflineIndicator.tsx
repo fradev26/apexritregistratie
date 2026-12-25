@@ -14,7 +14,7 @@ export function OfflineIndicator() {
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 bg-amber-500 text-amber-950 text-center py-2 text-sm font-medium z-50 flex items-center justify-center gap-2"
+      className="fixed top-0 left-0 right-0 bg-warning text-warning-foreground text-center py-2 text-sm font-medium z-50 flex items-center justify-center gap-2"
       role="alert"
       aria-live="assertive"
     >

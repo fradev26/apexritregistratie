@@ -93,13 +93,13 @@ export function RidesHistorySheet({ open, onClose, config }: Props) {
     switch (s) {
       case "sent":
         return (
-          <Badge className="bg-green-600/15 text-green-700 dark:text-green-400 border-green-600/30">
+          <Badge className="border-success/30 bg-success/15 text-success">
             {t("driver.history.statusSent")}
           </Badge>
         );
       case "departed_only":
         return (
-          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30">
+          <Badge className="border-warning/30 bg-warning/15 text-warning">
             {t("driver.history.statusDeparted")}
           </Badge>
         );

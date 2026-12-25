@@ -380,10 +380,10 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
 
       {/* Always-visible test phase status + reset (also for admin preview) */}
       {isTestPhaseComplete && (
-        <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+        <Card className="border-success/30 bg-success/10">
           <CardContent className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="h-5 w-5 text-success mt-0.5 shrink-0" />
               <div>
                 <p className="text-sm font-medium">{t('manager.testPhase.step2Completed')}</p>
                 <p className="text-xs text-muted-foreground">
@@ -425,7 +425,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                   <Plug className="h-5 w-5" />
                   {t('manager.api.step1Title')}
                   {isCredentialsSaved && (
-                    <Badge className="bg-green-500/20 text-green-500">
+                    <Badge className="bg-success/20 text-success">
                       <CheckCircle2 className="h-3 w-3 mr-1" />
                       {t('manager.api.saved')}
                     </Badge>
@@ -436,7 +436,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
                 </CardDescription>
               </div>
               {connectionStatus === 'success' && (
-                <CheckCircle2 className="h-6 w-6 text-green-500" />
+                <CheckCircle2 className="h-6 w-6 text-success" />
               )}
               {connectionStatus === 'error' && (
                 <XCircle className="h-6 w-6 text-destructive" />
@@ -446,7 +446,7 @@ export function ApiTab({ companyId, onStepComplete, onNextStep, showOnboardingCa
           <CardContent className="space-y-4">
             <Button
               variant="outline"
-              className="gap-2 w-full justify-start border-blue-200 bg-blue-50/50 hover:bg-blue-100/50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-300 dark:hover:bg-blue-900/30"
+              className="gap-2 w-full justify-start border-info/30 bg-info/10 hover:bg-info/10 text-info"
               onClick={() => window.open('https://chiron-acc.vlaanderen.be', '_blank')}
             >
               <ExternalLink className="h-4 w-4" />

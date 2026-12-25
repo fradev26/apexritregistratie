@@ -79,7 +79,7 @@ export function ChironTestPhaseSection({ companyId, companyName }: ChironTestPha
           <Badge 
             variant={status.environment === 'production' ? 'default' : 'outline'}
             className={status.environment === 'production' 
-              ? 'bg-green-500/10 text-green-600 border-green-500/20' 
+              ? 'bg-success/10 text-success border-success/20' 
               : ''
             }
           >
@@ -106,8 +106,8 @@ export function ChironTestPhaseSection({ companyId, companyName }: ChironTestPha
           </div>
         </div>
       ) : status.completedAt || status.environment === 'production' ? (
-        <div className="bg-green-500/5 border border-green-500/20 rounded-lg p-3 space-y-3">
-          <div className="flex items-center gap-2 text-green-600">
+        <div className="bg-success/5 border border-success/20 rounded-lg p-3 space-y-3">
+          <div className="flex items-center gap-2 text-success">
             <CheckCircle className="h-4 w-4" />
             <p className="text-sm font-medium">Productie actief</p>
           </div>
@@ -128,7 +128,7 @@ export function ChironTestPhaseSection({ companyId, companyName }: ChironTestPha
           <Button
             variant="outline"
             size="sm"
-            className="w-full text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200"
+            className="w-full text-warning hover:text-warning hover:bg-warning/10 border-warning/30"
             onClick={() => setShowResetConfirm(true)}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
@@ -151,7 +151,7 @@ export function ChironTestPhaseSection({ companyId, companyName }: ChironTestPha
             <Button
               variant="outline"
               size="sm"
-              className="w-full text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200"
+              className="w-full text-warning hover:text-warning hover:bg-warning/10 border-warning/30"
               onClick={() => setShowResetConfirm(true)}
             >
               <RefreshCw className="h-4 w-4 mr-2" />
@@ -165,7 +165,7 @@ export function ChironTestPhaseSection({ companyId, companyName }: ChironTestPha
       <AlertDialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-orange-600">
+            <AlertDialogTitle className="flex items-center gap-2 text-warning">
               <AlertTriangle className="h-5 w-5" />
               Testfase resetten?
             </AlertDialogTitle>
@@ -173,7 +173,7 @@ export function ChironTestPhaseSection({ companyId, companyName }: ChironTestPha
               <p>
                 Weet je zeker dat je de testfase wilt resetten voor <strong>{companyName}</strong>?
               </p>
-              <p className="text-orange-600 font-medium">
+              <p className="text-warning font-medium">
                 Dit zal het volgende doen:
               </p>
               <ul className="list-disc list-inside text-sm space-y-1 ml-2">
@@ -186,7 +186,7 @@ export function ChironTestPhaseSection({ companyId, companyName }: ChironTestPha
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isResetting}>Annuleren</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-orange-600 text-white hover:bg-orange-700"
+              className="bg-warning text-warning-foreground hover:bg-warning"
               onClick={handleReset}
               disabled={isResetting}
             >

@@ -30,8 +30,8 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
 
   if (lifecycleState === 'paused') {
     return (
-      <Alert className="border-orange-500/50 bg-orange-500/5">
-        <AlertCircle className="h-4 w-4 text-orange-500" />
+      <Alert className="border-warning/50 bg-warning/5">
+        <AlertCircle className="h-4 w-4 text-warning" />
         <AlertTitle className="flex items-center gap-1.5">
           Abonnement gepauzeerd
           <HelpHint topic="lifecycle.banner.paused" title="Wat betekent gepauzeerd?" learnMoreHref="/blog/api-integratie">
@@ -50,8 +50,8 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
 
   if (billingBlockerReason === 'missing_billing_details') {
     return (
-      <Alert className="border-yellow-500/50 bg-yellow-500/5">
-        <AlertCircle className="h-4 w-4 text-yellow-600" />
+      <Alert className="border-warning/50 bg-warning/5">
+        <AlertCircle className="h-4 w-4 text-warning" />
         <AlertTitle className="flex items-center gap-1.5">
           Facturatiegegevens ontbreken
           <HelpHint topic="lifecycle.banner.missing_billing" title="Waarom zijn deze gegevens nodig?" learnMoreHref="/blog/api-integratie">
@@ -70,8 +70,8 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
 
   if (lifecycleState === 'api_validating') {
     return (
-      <Alert className="border-blue-500/50 bg-blue-500/5">
-        <Sparkles className="h-4 w-4 text-blue-500 animate-pulse" />
+      <Alert className="border-info/50 bg-info/5">
+        <Sparkles className="h-4 w-4 text-info animate-pulse" />
         <AlertTitle className="flex items-center gap-1.5">
           API-koppeling wordt getest…
           <HelpHint topic="lifecycle.banner.validating" title="Wat doet de testfase?" learnMoreHref="/blog/api-integratie">
@@ -87,8 +87,8 @@ export function OnboardingActivationBanner({ companyId, onNavigate }: Props) {
 
   if (lifecycleState === 'api_configured') {
     return (
-      <Alert className="border-emerald-500/50 bg-emerald-500/5">
-        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+      <Alert className="border-success/50 bg-success/5">
+        <CheckCircle2 className="h-4 w-4 text-success" />
         <AlertTitle className="flex items-center gap-1.5">
           Klaar om live te gaan?
           <HelpHint topic="lifecycle.banner.ready" title="Wat gebeurt er bij activatie?" learnMoreHref="/blog/api-integratie">

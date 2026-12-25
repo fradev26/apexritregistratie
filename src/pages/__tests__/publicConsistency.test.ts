@@ -16,7 +16,6 @@ const publicFiles = [
   ...pageFiles,
   ...blogFiles,
   'components/onboarding/PricingSection.tsx',
-  'components/onboarding/WhyApexSection.tsx',
   'components/legal/LegalBody.tsx',
   'lib/legalContent.ts',
   'i18n/locales/nl.json',
@@ -47,6 +46,29 @@ describe('public site consistency', () => {
       const src = read(file);
       expect(src, file).not.toMatch(/70% goedkoper|Andere systemen|€\s?40\+? per chauffeur|×\s?€40|Bespaar tot €90/);
     }
+  });
+
+  it('makes no promises the registration contradicts', () => {
+    for (const lang of ['nl', 'en', 'fr']) {
+      const locale = JSON.parse(read(`i18n/locales/${lang}.json`));
+      expect(locale.registration.nextStepNote, lang).not.toMatch(/betaalt u niets|pay nothing|ne payez rien/i);
+    }
+    for (const file of publicFiles) {
+      expect(read(file), file).not.toMatch(/#1 [Tt]axi|[Ee]nige (oplossing|software)|Setup in 5 minuten|koppeling in 5 minuten|100% [Cc]ompliant/i);
+    }
+  });
+
+  it('shows the registered address in Sint-Eloois-Winkel', () => {
+    for (const file of publicFiles) expect(read(file), file).not.toMatch(/Frades BV[^"]{0,6}(uit )?(Gent|Ghent|Gand)\b/);
+    expect(read('config/company.ts')).toContain("addressLocality: 'Sint-Eloois-Winkel'");
+    // Ledegem hoort bij kanton Izegem: rechtbanken West-Vlaanderen, afdeling Kortrijk.
+    const legal = read('lib/legalContent.ts');
+    expect(legal).toContain('arrondissement West-Vlaanderen, afdeling Kortrijk');
+    expect(legal).not.toMatch(/arrondissement (Gent|de Gand)|Ghent judicial/);
+  });
+
+  it('does not link to the sister brands', () => {
+    for (const file of publicFiles) expect(read(file), file).not.toMatch(/apexdetailing\.be|apexcollectioncare\.be/i);
   });
 
   it('has no draft banner on the legal pages', () => {

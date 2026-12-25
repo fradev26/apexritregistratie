@@ -16,7 +16,7 @@ const AutomatischeRitregistratieArticle = () => {
   const keyTakeaways = [
     "Handmatige registratie kost 2-3 minuten per rit, automatisch slechts 5 seconden",
     "Een bedrijf met 5 voertuigen bespaart 18+ uur administratie per week",
-    "Automatische registratie is 100% nauwkeurig (GPS-coördinaten, exacte tijden)",
+    "Automatische registratie legt GPS-coördinaten en exacte tijden vast",
     "Offline-modus zorgt voor betrouwbaarheid in alle omstandigheden",
   ];
 

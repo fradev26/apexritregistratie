@@ -41,12 +41,6 @@ const ChironReadyTaxiPage = () => {
   // Landing pages have no form of their own: go straight to the registration form.
   const scrollToForm = () => navigate(REGISTRATION_PATH);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const checklistItems: ChecklistItem[] = [
     {
@@ -151,20 +145,20 @@ const ChironReadyTaxiPage = () => {
       
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">
             Gratis Compliance Check
           </Badge>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Chiron Ready Taxi: De Complete Compliance Checklist
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             Is uw taxibedrijf klaar voor Chiron? Gebruik deze checklist om te controleren of u 
             voldoet aan alle Vlaamse vereisten. Ontdek in 2 minuten of u compliant bent.
           </p>
@@ -199,7 +193,7 @@ const ChironReadyTaxiPage = () => {
             </h2>
             <Badge 
               variant={isComplete ? "default" : "outline"}
-              className={isComplete ? "bg-green-500" : ""}
+              className={isComplete ? "bg-success" : ""}
             >
               {checkedCount}/{totalItems} voltooid
             </Badge>
@@ -425,7 +419,7 @@ const ChironReadyTaxiPage = () => {
         </div>
       </section>
 
-      <Footer onScrollToForm={scrollToForm} />
+      <Footer onRegister={scrollToForm} />
     </div>
   );
 };
