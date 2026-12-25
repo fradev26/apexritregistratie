@@ -61,6 +61,14 @@ describe('public site consistency', () => {
   it('shows the registered address in Sint-Eloois-Winkel', () => {
     for (const file of publicFiles) expect(read(file), file).not.toMatch(/Frades BV[^"]{0,6}(uit )?(Gent|Ghent|Gand)\b/);
     expect(read('config/company.ts')).toContain("addressLocality: 'Sint-Eloois-Winkel'");
+    // Ledegem hoort bij kanton Izegem: rechtbanken West-Vlaanderen, afdeling Kortrijk.
+    const legal = read('lib/legalContent.ts');
+    expect(legal).toContain('arrondissement West-Vlaanderen, afdeling Kortrijk');
+    expect(legal).not.toMatch(/arrondissement (Gent|de Gand)|Ghent judicial/);
+  });
+
+  it('does not link to the sister brands', () => {
+    for (const file of publicFiles) expect(read(file), file).not.toMatch(/apexdetailing\.be|apexcollectioncare\.be/i);
   });
 
   it('has no draft banner on the legal pages', () => {

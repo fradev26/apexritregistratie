@@ -28,7 +28,7 @@ export const getAppType = (): AppType => {
 
 /**
  * Which look a page gets:
- * - driver: always dark, own colours (night driving)
+ * - driver: APEX brand, always dark (night driving)
  * - booking: tenant branding, always light base
  * - app: manager/admin dashboards, APEX brand with a light/dark choice
  * - site: public website, APEX brand, always light

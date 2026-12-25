@@ -349,9 +349,7 @@
     "whatsappUs": "Écrivez-nous sur WhatsApp",
     "solutions": "Solutions",
     "sources": "Ressources",
-    "company": "Entreprise",
-    "family": "Aussi chez APEX",
-    "familyText": "Entretien de véhicules et de collections."
+    "company": "Entreprise"
   },
   "inspection": {
     "title": "Que se passe-t-il lors d'un contrôle ?",
@@ -931,7 +929,7 @@
     "tripNumber": "Numéro de trajet",
     "duration": "Durée",
     "distance": "Distance",
-    "available": "DISPONIBLE",
+    "available": "Disponible",
     "tapToStart": "Appuyez pour démarrer",
     "tapToStop": "Appuyez pour arrêter",
     "tripLabel": "TRAJET",
@@ -1026,8 +1024,8 @@
     "openRides": "Courses ouvertes",
     "noMyRides": "Aucune course active. Touchez le cercle pour être disponible.",
     "availability": {
-      "available": "DISPONIBLE",
-      "unavailable": "INDISPONIBLE",
+      "available": "Disponible",
+      "unavailable": "Indisponible",
       "tapToAvailable": "Touchez pour devenir disponible",
       "tapToUnavailable": "Touchez pour devenir indisponible",
       "goAvailable": "Devenir disponible pour des courses",

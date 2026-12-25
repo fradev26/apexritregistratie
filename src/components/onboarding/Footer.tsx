@@ -67,12 +67,6 @@ const Footer = ({ onRegister }: FooterProps) => {
               <br />
               <a href={`mailto:${COMPANY.email}`} className="transition-colors hover:text-foreground">{COMPANY.email}</a>
             </address>
-            <p className="mt-6 text-sm font-semibold">{t('footer.family')}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{t('footer.familyText')}</p>
-            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-              <li><a href="https://apexdetailing.be" target="_blank" rel="noopener" className={`${linkClass} underline underline-offset-4`}>APEX Detailing</a></li>
-              <li><a href="https://apexcollectioncare.be" target="_blank" rel="noopener" className={`${linkClass} underline underline-offset-4`}>APEX Collection Care</a></li>
-            </ul>
           </div>
 
           <Column title={t('footer.solutions')}>

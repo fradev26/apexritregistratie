@@ -349,9 +349,7 @@
     "whatsappUs": "WhatsApp us",
     "solutions": "Solutions",
     "sources": "Resources",
-    "company": "Company",
-    "family": "Also from APEX",
-    "familyText": "Care for vehicles and collections."
+    "company": "Company"
   },
   "inspection": {
     "title": "What happens during an inspection?",
@@ -931,7 +929,7 @@
     "tripNumber": "Trip number",
     "duration": "Duration",
     "distance": "Distance",
-    "available": "AVAILABLE",
+    "available": "Available",
     "tapToStart": "Tap to start",
     "tapToStop": "Tap to stop",
     "tripLabel": "TRIP",
@@ -1026,8 +1024,8 @@
     "openRides": "Open rides",
     "noMyRides": "No active rides. Tap the circle to become available for rides.",
     "availability": {
-      "available": "AVAILABLE",
-      "unavailable": "NOT AVAILABLE",
+      "available": "Available",
+      "unavailable": "Not available",
       "tapToAvailable": "Tap to become available",
       "tapToUnavailable": "Tap to become unavailable",
       "goAvailable": "Become available for rides",

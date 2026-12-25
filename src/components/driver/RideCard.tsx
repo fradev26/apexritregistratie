@@ -83,26 +83,26 @@ export function RideCard({ ride, variant, busy, startDisabled = false, errorMess
 
         <div className="flex flex-wrap gap-2 pt-1">
           {variant === "pool" && (
-            <Button size="sm" disabled={busy} onClick={() => onClaim?.(ride)} className="flex-1">
-              <Hand className="h-4 w-4 mr-1" /> {t("driver.actions.claim")}
+            <Button disabled={busy} onClick={() => onClaim?.(ride)} className="h-12 flex-1 text-base font-semibold">
+              <Hand aria-hidden /> {t("driver.actions.claim")}
             </Button>
           )}
           {variant === "mine" && status === "assigned" && (
             <>
-              <Button size="sm" disabled={busy || startDisabled} onClick={() => onStart?.(ride)} className="flex-1">
-                <Play className="h-4 w-4 mr-1" /> {t("driver.actions.start")}
+              <Button disabled={busy || startDisabled} onClick={() => onStart?.(ride)} className="h-12 flex-1 text-base font-semibold">
+                <Play aria-hidden /> {t("driver.actions.start")}
               </Button>
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => onCancel?.(ride)}>
+              <Button size="icon" variant="outline" className="h-12 w-12" aria-label={t("driver.cancelTrip")} disabled={busy} onClick={() => onCancel?.(ride)}>
                 <X className="h-4 w-4" />
               </Button>
             </>
           )}
           {variant === "mine" && (status === "started" || status === "arrived") && (
             <>
-              <Button size="sm" disabled={busy} onClick={() => onComplete?.(ride)} className="flex-1">
-                <CheckCircle2 className="h-4 w-4 mr-1" /> {t("driver.actions.complete")}
+              <Button disabled={busy} onClick={() => onComplete?.(ride)} className="h-12 flex-1 text-base font-semibold">
+                <CheckCircle2 aria-hidden /> {t("driver.actions.complete")}
               </Button>
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => onCancel?.(ride)}>
+              <Button size="icon" variant="outline" className="h-12 w-12" aria-label={t("driver.cancelTrip")} disabled={busy} onClick={() => onCancel?.(ride)}>
                 <X className="h-4 w-4" />
               </Button>
             </>

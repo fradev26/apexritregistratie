@@ -383,7 +383,7 @@ export function NewRideDialog({ open, onClose, config, onCreated }: Props) {
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-4 pt-4">
-              <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+              <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_auto] gap-2 items-end">
                 <div className="space-y-2">
                   <Label htmlFor="date">{t("driver.newRide.date")}</Label>
                   <Input

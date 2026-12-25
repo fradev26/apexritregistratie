@@ -349,9 +349,7 @@
     "whatsappUs": "WhatsApp ons",
     "solutions": "Oplossingen",
     "sources": "Bronnen",
-    "company": "Bedrijf",
-    "family": "Ook van APEX",
-    "familyText": "Verzorging van voertuigen en collecties."
+    "company": "Bedrijf"
   },
   "inspection": {
     "title": "Wat gebeurt er bij een controle?",
@@ -931,7 +929,7 @@
     "tripNumber": "Ritnummer",
     "duration": "Duur",
     "distance": "Afstand",
-    "available": "BESCHIKBAAR",
+    "available": "Beschikbaar",
     "tapToStart": "Tap om te starten",
     "tapToStop": "Tap om te stoppen",
     "tripLabel": "RIT",
@@ -1026,8 +1024,8 @@
     "openRides": "Open ritten",
     "noMyRides": "Geen actieve ritten. Tik op de cirkel om beschikbaar te zijn voor ritten.",
     "availability": {
-      "available": "BESCHIKBAAR",
-      "unavailable": "NIET BESCHIKBAAR",
+      "available": "Beschikbaar",
+      "unavailable": "Niet beschikbaar",
       "tapToAvailable": "Tap om beschikbaar te worden",
       "tapToUnavailable": "Tap om niet beschikbaar te worden",
       "goAvailable": "Beschikbaar worden voor ritten",

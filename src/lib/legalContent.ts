@@ -578,9 +578,9 @@ export const dpaDoc: Record<LegalLang, LegalDoc> = {
 export const termsDoc: Record<LegalLang, LegalDoc> = {
   nl: {
     title: 'Algemene Voorwaarden',
-    versionDate: '10 december 2026',
+    versionDate: '25 december 2026',
     sections: [
-      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '10 december 2026' + '.' }] },
+      { h: '1. Aanbieder', blocks: [{ kind: 'list', items: CONTROLLER.nl }, { kind: 'p', text: 'Versiedatum: ' + '25 december 2026' + '.' }] },
       {
         h: '2. Diensten',
         blocks: [
@@ -645,7 +645,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '10. Betwistingen',
         blocks: [
-          { kind: 'p', text: 'Op deze voorwaarden is Belgisch recht van toepassing. Geschillen worden voorgelegd aan de bevoegde rechtbanken van het arrondissement Gent.' },
+          { kind: 'p', text: 'Op deze voorwaarden is Belgisch recht van toepassing. Geschillen worden voorgelegd aan de bevoegde rechtbanken van het gerechtelijk arrondissement West-Vlaanderen, afdeling Kortrijk.' },
         ],
       },
       { h: '11. Wijzigingen', blocks: [{ kind: 'p', text: "APEX Tracker kan deze voorwaarden wijzigen. Wezenlijke wijzigingen worden minstens 30 dagen vooraf per e-mail of in het platform aangekondigd. De klant die niet akkoord gaat, kan vóór de ingangsdatum kosteloos opzeggen." }] },
@@ -671,9 +671,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   en: {
     title: 'Terms and Conditions',
-    versionDate: '10 December 2026',
+    versionDate: '25 December 2026',
     sections: [
-      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '10 December 2026' + '.' }] },
+      { h: '1. Provider', blocks: [{ kind: 'list', items: CONTROLLER.en }, { kind: 'p', text: 'Version date: ' + '25 December 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -738,7 +738,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '10. Disputes',
         blocks: [
-          { kind: 'p', text: 'These terms are governed by Belgian law. Disputes are brought before the competent courts of the Ghent judicial district.' },
+          { kind: 'p', text: 'These terms are governed by Belgian law. Disputes are brought before the competent courts of the judicial district of West Flanders, Kortrijk division.' },
         ],
       },
       { h: '11. Changes', blocks: [{ kind: 'p', text: "APEX Tracker may amend these terms. Material changes are announced at least 30 days in advance by email or in the platform. A customer who does not agree may cancel free of charge before the effective date." }] },
@@ -764,9 +764,9 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
   },
   fr: {
     title: 'Conditions générales',
-    versionDate: '10 décembre 2026',
+    versionDate: '25 décembre 2026',
     sections: [
-      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '10 décembre 2026' + '.' }] },
+      { h: '1. Fournisseur', blocks: [{ kind: 'list', items: CONTROLLER.fr }, { kind: 'p', text: 'Date de version : ' + '25 décembre 2026' + '.' }] },
       {
         h: '2. Services',
         blocks: [
@@ -831,7 +831,7 @@ export const termsDoc: Record<LegalLang, LegalDoc> = {
       {
         h: '10. Litiges',
         blocks: [
-          { kind: 'p', text: 'Les présentes conditions sont régies par le droit belge. Les litiges relèvent des tribunaux compétents de l\u2019arrondissement de Gand.' },
+          { kind: 'p', text: 'Les présentes conditions sont régies par le droit belge. Les litiges relèvent des tribunaux compétents de l\u2019arrondissement judiciaire de Flandre occidentale, division de Courtrai.' },
         ],
       },
       { h: '11. Modifications', blocks: [{ kind: 'p', text: "APEX Tracker peut modifier les présentes conditions. Les modifications substantielles sont annoncées au moins 30 jours à l’avance par e-mail ou dans la plateforme. Le client qui n’est pas d’accord peut résilier sans frais avant la date d’entrée en vigueur." }] },
