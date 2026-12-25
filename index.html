@@ -9,6 +9,16 @@
         window.gtag('set', 'ads_data_redaction', true);
       }
     </script>
+    <script>
+      // Chauffeursapp blijft donker: thema zetten voor de eerste weergave (geen witte flits). Zie src/lib/appSurface.ts.
+      (function () {
+        var l = window.location, native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+        if (native || l.hostname.indexOf('driver.') === 0 || /^\/driver(\/|$)/.test(l.pathname)) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.dataset.app = 'driver';
+        }
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#1a1a1a" />
@@ -31,7 +41,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://apextracker.be/apex-logo.png" />
   </head>
-  <body class="dark">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

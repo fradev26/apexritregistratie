@@ -13,7 +13,7 @@ export function AdminPreviewBanner({ viewingAs, companyName }: AdminPreviewBanne
   const roleLabel = viewingAs === 'driver' ? 'Chauffeur' : 'Manager';
 
   return (
-    <div className="bg-amber-500 text-amber-950 px-4 py-2 flex items-center justify-between">
+    <div className="bg-warning text-warning-foreground px-4 py-2 flex items-center justify-between">
       <div className="flex items-center gap-2">
         <Eye className="h-4 w-4" />
         <span className="text-sm font-medium">
@@ -24,7 +24,7 @@ export function AdminPreviewBanner({ viewingAs, companyName }: AdminPreviewBanne
       <Button
         size="sm"
         variant="secondary"
-        className="h-7 bg-amber-950 text-amber-100 hover:bg-amber-900"
+        className="h-7 bg-warning-foreground text-warning hover:bg-warning-foreground/90"
         onClick={() => navigate('/admin')}
       >
         <ArrowLeft className="h-3 w-3 mr-1" />

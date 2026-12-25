@@ -79,12 +79,12 @@ export default function CrmDashboardTab() {
 
   const kpis = [
     { label: "Nieuw vandaag", value: formatCount(newToday), icon: Sparkles, color: "text-primary" },
-    { label: "Warm leads", value: formatCount(warmLeads), icon: ThermometerSun, color: "text-orange-500" },
-    { label: "Hot leads", value: formatCount(hotLeads), icon: Flame, color: "text-red-500" },
-    { label: "Demo's gepland", value: formatCount(demosScheduled), icon: CalendarCheck, color: "text-blue-500" },
-    { label: "Klanten (won)", value: formatCount(wonLeads), icon: Trophy, color: "text-green-500" },
-    { label: "Conversie %", value: `${conversionPct}%`, icon: Percent, color: "text-purple-500" },
-    { label: "Pipeline waarde", value: `€${pipelineValue.toLocaleString("nl-NL")}`, icon: DollarSign, color: "text-emerald-500" },
+    { label: "Warm leads", value: formatCount(warmLeads), icon: ThermometerSun, color: "text-warning" },
+    { label: "Hot leads", value: formatCount(hotLeads), icon: Flame, color: "text-destructive" },
+    { label: "Demo's gepland", value: formatCount(demosScheduled), icon: CalendarCheck, color: "text-info" },
+    { label: "Klanten (won)", value: formatCount(wonLeads), icon: Trophy, color: "text-success" },
+    { label: "Conversie %", value: `${conversionPct}%`, icon: Percent, color: "text-info" },
+    { label: "Pipeline waarde", value: `€${pipelineValue.toLocaleString("nl-NL")}`, icon: DollarSign, color: "text-success" },
     { label: "Follow-ups", value: formatCount(overdueFollowUps.length), icon: Clock, color: "text-destructive" },
   ];
 
@@ -188,7 +188,7 @@ export default function CrmDashboardTab() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Percent className="h-4 w-4 text-purple-500" />
+              <Percent className="h-4 w-4 text-info" />
               Conversie per bron
             </CardTitle>
           </CardHeader>
@@ -209,7 +209,7 @@ export default function CrmDashboardTab() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-4 w-4 text-amber-500" />
+              <Users className="h-4 w-4 text-warning" />
               Sales Leaderboard
             </CardTitle>
           </CardHeader>

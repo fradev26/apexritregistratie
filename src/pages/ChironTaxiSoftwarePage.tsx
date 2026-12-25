@@ -37,12 +37,6 @@ const ChironTaxiSoftwarePage = () => {
   // Landing pages have no form of their own: go straight to the registration form.
   const scrollToForm = () => navigate(REGISTRATION_PATH);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const faqs = [
     {
@@ -80,7 +74,7 @@ const ChironTaxiSoftwarePage = () => {
       {/* SEO */}
       <PageSEO
         title="Chiron Taxi Software | Automatische Ritregistratie - APEX Tracker"
-        description="Chiron taxi software voor Vlaamse taxibedrijven. Automatische ritregistratie, 100% compliant met Chiron wetgeving. Opzegbaar op elk moment."
+        description="Chiron taxi software voor Vlaamse taxibedrijven. Automatische ritregistratie en meldingen aan de Vlaamse rittendatabank. Opzegbaar op elk moment."
         canonical="/chiron-taxi-software"
         type="website"
       />
@@ -94,37 +88,37 @@ const ChironTaxiSoftwarePage = () => {
       
       <SoftwareApplicationSchema
         name="APEX Tracker - Chiron Taxi Software"
-        description="Automatische Chiron ritregistratie software voor Belgische taxibedrijven. 100% compliant met Vlaamse wetgeving."
+        description="Automatische Chiron ritregistratie software voor Belgische taxibedrijven. Gebouwd rond de Vlaamse Chiron-verplichting."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
       />
       
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">
             Chiron Compliant Software
           </Badge>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Chiron Taxi Software voor Belgische Taxibedrijven
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             Chiron taxi software automatiseert uw wettelijk verplichte ritregistratie. Elke rit wordt real-time 
             doorgestuurd naar het Vlaamse overheidsportaal. Geen handwerk, minder fouten, geen stress bij controles.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={scrollToForm} className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" onClick={scrollToForm} className="gap-2">
               Start nu
               <ArrowRight className="w-4 h-4" />
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/chiron-wetgeving">Lees de wetgeving</Link>
             </Button>
           </div>
@@ -243,8 +237,8 @@ const ChironTaxiSoftwarePage = () => {
                     <span>in registratie- en verzendstatus</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="text-primary font-bold">100%</span>
-                    <span>automatische registratie</span>
+                    <span className="text-primary font-bold">Automatisch</span>
+                    <span>geregistreerd bij start en einde</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary font-bold">99,5%</span>
@@ -357,8 +351,8 @@ const ChironTaxiSoftwarePage = () => {
               <tbody className="text-muted-foreground">
                 <tr className="border-b">
                   <td className="py-4 px-4">Tijdsinvestering</td>
-                  <td className="py-4 px-4">4+ uur per week</td>
-                  <td className="py-4 px-4 text-primary">0 minuten</td>
+                  <td className="py-4 px-4">Elke rit zelf invoeren</td>
+                  <td className="py-4 px-4 text-primary">Ritgegevens automatisch ingevuld</td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Foutkans</td>
@@ -423,7 +417,7 @@ const ChironTaxiSoftwarePage = () => {
                 <div>
                   <h3 className="font-semibold text-foreground mb-1">Belgisch Bedrijf, Belgische Support</h3>
                   <p className="text-sm text-muted-foreground">
-                    APEX Tracker is ontwikkeld door Frades BV uit Gent. Nederlandstalige support, 
+                    APEX Tracker is ontwikkeld door Frades BV uit Sint-Eloois-Winkel. Nederlandstalige support, 
                     kennis van lokale wetgeving en BTW-conforme facturatie.
                   </p>
                 </div>
@@ -541,7 +535,7 @@ const ChironTaxiSoftwarePage = () => {
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              Setup in 5 minuten
+              Chiron-koppeling binnen 1 werkdag, zodra alles volledig is
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
@@ -598,7 +592,7 @@ const ChironTaxiSoftwarePage = () => {
         </div>
       </section>
 
-      <Footer onScrollToForm={scrollToForm} />
+      <Footer onRegister={scrollToForm} />
     </div>
   );
 };

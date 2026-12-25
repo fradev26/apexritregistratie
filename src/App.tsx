@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
-import { ThemeProvider } from "next-themes";
+import { AppThemeProvider } from "./components/AppThemeProvider";
 import { AuthProvider } from "./contexts/AuthContext";
 import { SessionTimeoutProvider } from "./components/SessionTimeoutProvider";
 import { SubdomainRouter } from "./components/SubdomainRouter";
@@ -17,11 +17,11 @@ const queryClient = new QueryClient();
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="apex-theme">
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
+      <BrowserRouter>
+        <AppThemeProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
             <AdsPageViewTracker />
             <AuthProvider>
               <SessionTimeoutProvider timeoutMinutes={30} warningMinutes={5}>
@@ -30,9 +30,9 @@ const App = () => (
                 <WhatsAppButton />
               </SessionTimeoutProvider>
             </AuthProvider>
-          </BrowserRouter>
-        </TooltipProvider>
-      </ThemeProvider>
+          </TooltipProvider>
+        </AppThemeProvider>
+      </BrowserRouter>
     </QueryClientProvider>
   </ErrorBoundary>
 );

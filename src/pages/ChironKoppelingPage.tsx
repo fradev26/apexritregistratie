@@ -1,8 +1,11 @@
 import { REGISTRATION_PATH } from '@/config/signupLinks';
+import Footer from "@/components/onboarding/Footer";
+import Navbar from "@/components/onboarding/Navbar";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { Link } from "react-router-dom";
+import { PRICING_TIERS } from '@/config/pricing';
+import { formatPrice } from '@/lib/signupPlan';
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
@@ -20,32 +23,26 @@ import {
   AlertTriangle,
   Timer
 } from "lucide-react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { HowToSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
-import apexLogo from '@/assets/apex-logo.png';
 
 const ChironKoppelingPage = () => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language?.split('-')[0] || 'nl';
   const baseUrl = 'https://apextracker.be';
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   // Get meta content based on language
   const metaTitle = {
-    nl: 'Chiron Koppeling in 5 Minuten | Automatische API Integratie | APEX Tracker',
-    en: 'Chiron Connection in 5 Minutes | Automatic API Integration | APEX Tracker',
-    fr: 'Connexion Chiron en 5 Minutes | Intégration API Automatique | APEX Tracker',
-  }[currentLang] || 'Chiron Koppeling in 5 Minuten | APEX Tracker';
+    nl: 'Chiron-koppeling voor taxi’s binnen 1 werkdag | APEX Tracker',
+    en: 'Chiron connection for taxis within 1 business day | APEX Tracker',
+    fr: 'Connexion Chiron pour taxis sous 1 jour ouvrable | APEX Tracker',
+  }[currentLang] || 'Chiron-koppeling voor taxi’s | APEX Tracker';
 
   const metaDescription = {
-    nl: 'Koppel uw taxibedrijf in 5 minuten aan Chiron. Automatische ritregistratie, geen technische kennis nodig. Opzegbaar op elk moment.',
-    en: 'Connect your taxi company to Chiron in 5 minutes. Automatic trip registration, no technical knowledge required. Cancel anytime.',
-    fr: 'Connectez votre entreprise de taxi à Chiron en 5 minutes. Enregistrement automatique des trajets, aucune connaissance technique requise. Résiliable à tout moment.',
-  }[currentLang] || 'Koppel uw taxibedrijf in 5 minuten aan Chiron.';
+    nl: 'Koppel uw taxibedrijf aan Chiron binnen 1 werkdag, zodra alle gegevens volledig zijn. €69,95 per maand voor 1 wagen, excl. btw.',
+    en: 'Connect your taxi company to Chiron within 1 business day once all details are complete. €69.95 per month for 1 car, excl. VAT.',
+    fr: 'Connectez votre entreprise de taxi à Chiron sous 1 jour ouvrable, dès que toutes les données sont complètes. 69,95 € par mois pour 1 voiture, hors TVA.',
+  }[currentLang] || 'Koppel uw taxibedrijf aan Chiron.';
 
   // HowTo steps for structured data
   const howToSteps = [
@@ -89,7 +86,7 @@ const ChironKoppelingPage = () => {
       <HowToSchema
         name={t('chironConnect.hero.title')}
         description={metaDescription}
-        totalTime="PT5M"
+        totalTime="P1D"
         steps={howToSteps}
       />
       <BreadcrumbSchema
@@ -100,51 +97,42 @@ const ChironKoppelingPage = () => {
       />
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
-            <span className="font-bold text-xl text-primary">APEX Tracker</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher variant="ghost" />
-            <ThemeToggle />
-            <Button asChild>
-              <Link to={REGISTRATION_PATH}>{t('chironConnect.cta.register')}</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="px-6 py-16 md:py-24 bg-gradient-to-b from-primary/5 to-background">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-6">
             <Zap className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-primary">
               {t('chironConnect.hero.badge')}
             </span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             {t('chironConnect.hero.title')}
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl">
             {t('chironConnect.hero.subtitle')}
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button size="lg" asChild>
+          <div className="flex flex-wrap  gap-4">
+            <Button size="xl" asChild>
               <Link to={REGISTRATION_PATH} className="gap-2">
                 {t('chironConnect.cta.startNow')}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="outline" size="xl" className="bg-transparent" asChild>
               <Link to="/chiron-wetgeving" className="gap-2">
                 {t('chironConnect.cta.learnMore')}
                 <ExternalLink className="w-4 h-4" />
               </Link>
             </Button>
           </div>
+          <p className="mt-6 text-lg font-semibold" data-testid="chiron-price">
+            {t('chironConnect.price', { price: `€${formatPrice(PRICING_TIERS.starter.monthly, currentLang)}` })}{' '}
+            <Link to="/#pricing" className="text-primary underline underline-offset-4">{t('chironConnect.allPrices')}</Link>
+          </p>
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">* {t('activation.footnote')}</p>
         </div>
       </section>
 
@@ -227,7 +215,7 @@ const ChironKoppelingPage = () => {
               {t('chironConnect.steps.totalTime')}
             </p>
             <p className="text-3xl font-bold text-primary mt-2">
-              &lt; 5 {t('chironConnect.steps.minutes')}
+              {t('chironConnect.steps.minutes')}
             </p>
           </div>
         </div>
@@ -355,31 +343,7 @@ const ChironKoppelingPage = () => {
       </section>
 
       {/* Footer */}
-      <footer className="px-6 py-8 border-t border-border">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <img src={apexLogo} alt="APEX Tracker" className="h-6 w-6" />
-            <span className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} APEX Tracker BV
-            </span>
-          </div>
-          <div className="flex flex-wrap justify-center gap-4 text-sm">
-            <Link to="/chiron-wetgeving" className="text-muted-foreground hover:text-primary">
-              {t('chiron.hero.badge')}
-            </Link>
-            <Link to="/algemene-voorwaarden" className="text-muted-foreground hover:text-primary">
-              {t('footer.terms')}
-            </Link>
-            <Link to="/privacybeleid" className="text-muted-foreground hover:text-primary">
-              {t('footer.privacy')}
-            </Link>
-            <button onClick={scrollToTop} className="text-muted-foreground hover:text-primary">
-              ↑ {t('chiron.backToTop')}
-            </button>
-          </div>
-        </div>
-        <div className="flex justify-center mt-4"><CookieSettingsButton /></div>
-      </footer>
+      <Footer />
     </div>
   );
 };

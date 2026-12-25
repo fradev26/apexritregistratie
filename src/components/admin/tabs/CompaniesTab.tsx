@@ -291,7 +291,7 @@ export function CompaniesTab() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
-        return <Badge className="bg-green-500/10 text-green-500 border-green-500/20"><CheckCircle className="h-3 w-3 mr-1" /> Actief</Badge>;
+        return <Badge className="bg-success/10 text-success border-success/20"><CheckCircle className="h-3 w-3 mr-1" /> Actief</Badge>;
       case 'draft':
         return <Badge variant="outline"><Clock className="h-3 w-3 mr-1" /> Draft</Badge>;
       case 'suspended':
@@ -304,11 +304,11 @@ export function CompaniesTab() {
   const getVerificationBadge = (status: string | null) => {
     switch (status) {
       case 'verified':
-        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20"><CheckCircle className="h-3 w-3 mr-1" /> Geverifieerd</Badge>;
+        return <Badge className="bg-success/10 text-success border-success/20"><CheckCircle className="h-3 w-3 mr-1" /> Geverifieerd</Badge>;
       case 'flagged':
-        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20"><AlertTriangle className="h-3 w-3 mr-1" /> Probleem</Badge>;
+        return <Badge className="bg-destructive/10 text-destructive border-destructive/20"><AlertTriangle className="h-3 w-3 mr-1" /> Probleem</Badge>;
       default:
-        return <Badge variant="outline" className="text-yellow-600 border-yellow-500/50"><Clock className="h-3 w-3 mr-1" /> Nieuw</Badge>;
+        return <Badge variant="outline" className="text-warning border-warning/50"><Clock className="h-3 w-3 mr-1" /> Nieuw</Badge>;
     }
   };
 
@@ -556,14 +556,14 @@ export function CompaniesTab() {
             <p className="text-sm text-muted-foreground">API volledig</p>
             <p className="text-2xl font-bold">{companies.filter(c => c.api_status === 'full').length}</p>
             {companies.filter(c => c.api_status === 'partial').length > 0 && (
-              <p className="text-xs text-yellow-600 mt-0.5">+{companies.filter(c => c.api_status === 'partial').length} gedeeltelijk</p>
+              <p className="text-xs text-warning mt-0.5">+{companies.filter(c => c.api_status === 'partial').length} gedeeltelijk</p>
             )}
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-1">
-              <Clock className="h-4 w-4 text-yellow-600" />
+              <Clock className="h-4 w-4 text-warning" />
               <p className="text-sm text-muted-foreground">Nieuw (30d)</p>
             </div>
             <p className="text-2xl font-bold">{newCount}</p>
@@ -572,7 +572,7 @@ export function CompaniesTab() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-1">
-              <AlertTriangle className="h-4 w-4 text-red-600" />
+              <AlertTriangle className="h-4 w-4 text-destructive" />
               <p className="text-sm text-muted-foreground">Geflagd</p>
             </div>
             <p className="text-2xl font-bold">{flaggedCount}</p>
@@ -654,19 +654,19 @@ export function CompaniesTab() {
                           <SelectContent>
                             <SelectItem value="pending">
                               <div className="flex items-center gap-2">
-                                <Clock className="h-3 w-3 text-yellow-600" />
+                                <Clock className="h-3 w-3 text-warning" />
                                 Nieuw
                               </div>
                             </SelectItem>
                             <SelectItem value="verified">
                               <div className="flex items-center gap-2">
-                                <CheckCircle className="h-3 w-3 text-green-600" />
+                                <CheckCircle className="h-3 w-3 text-success" />
                                 Geverifieerd
                               </div>
                             </SelectItem>
                             <SelectItem value="flagged">
                               <div className="flex items-center gap-2">
-                                <AlertTriangle className="h-3 w-3 text-red-600" />
+                                <AlertTriangle className="h-3 w-3 text-destructive" />
                                 Probleem
                               </div>
                             </SelectItem>
@@ -681,12 +681,12 @@ export function CompaniesTab() {
                               {company.billing_cycle === 'yearly' ? '/jaar' : '/maand'}
                             </span>
                             {company.lifecycle_state && company.lifecycle_state !== 'active_paid_subscription' && (
-                              <Badge variant="outline" className="mt-1 w-fit text-[10px] text-amber-700 border-amber-500/30 bg-amber-500/5">
+                              <Badge variant="outline" className="mt-1 w-fit text-[10px] text-warning border-warning/30 bg-warning/5">
                                 {company.lifecycle_state.replace(/_/g, ' ')}
                               </Badge>
                             )}
                             {company.cancel_at_period_end && (
-                              <span className="text-[10px] text-yellow-600 mt-0.5">opzeg gepland</span>
+                              <span className="text-[10px] text-warning mt-0.5">opzeg gepland</span>
                             )}
                           </div>
                         ) : (
@@ -718,15 +718,15 @@ export function CompaniesTab() {
                       </TableCell>
                       <TableCell>
                         {company.api_status === 'full' ? (
-                          <Badge className="bg-green-500/10 text-green-600 border-green-500/20" title="Volledige integratie: productie + ritten">
+                          <Badge className="bg-success/10 text-success border-success/20" title="Volledige integratie: productie + ritten">
                             <CheckCircle className="h-3 w-3 mr-1" /> API
                           </Badge>
                         ) : company.api_status === 'partial' ? (
-                          <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20" title="Gedeeltelijk: nog in test of geen ritten">
+                          <Badge className="bg-warning/10 text-warning border-warning/20" title="Gedeeltelijk: nog in test of geen ritten">
                             <Clock className="h-3 w-3 mr-1" /> API
                           </Badge>
                         ) : (
-                          <Badge className="bg-red-500/10 text-red-600 border-red-500/20" title="Geen API koppeling">
+                          <Badge className="bg-destructive/10 text-destructive border-destructive/20" title="Geen API koppeling">
                             <XCircle className="h-3 w-3 mr-1" /> API
                           </Badge>
                         )}
@@ -864,10 +864,10 @@ export function CompaniesTab() {
                   return (
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {isPaused && (
-                        <Badge variant="outline" className="text-amber-600 border-amber-500/50">⏸ Gepauzeerd</Badge>
+                        <Badge variant="outline" className="text-warning border-warning/50">⏸ Gepauzeerd</Badge>
                       )}
                       {isActive && (
-                        <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Actief</Badge>
+                        <Badge className="bg-success/10 text-success border-success/20">Actief</Badge>
                       )}
                       {isStripe && (
                         <Badge variant="outline" className="text-xs">Stripe</Badge>

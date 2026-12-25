@@ -27,8 +27,8 @@ interface StripeInvoicesListProps {
 }
 
 const STATUS_VARIANT: Record<string, { label: string; icon: typeof CheckCircle2; className: string }> = {
-  paid: { label: 'Betaald', icon: CheckCircle2, className: 'bg-green-500/15 text-green-700' },
-  open: { label: 'Openstaand', icon: Clock, className: 'bg-amber-500/15 text-amber-700' },
+  paid: { label: 'Betaald', icon: CheckCircle2, className: 'bg-success/15 text-success' },
+  open: { label: 'Openstaand', icon: Clock, className: 'bg-warning/15 text-warning' },
   draft: { label: 'Concept', icon: Clock, className: 'bg-muted text-muted-foreground' },
   uncollectible: { label: 'Onbetaald', icon: XCircle, className: 'bg-destructive/15 text-destructive' },
   void: { label: 'Geannuleerd', icon: XCircle, className: 'bg-muted text-muted-foreground' },
@@ -124,7 +124,7 @@ export function StripeInvoicesList({ companyId }: StripeInvoicesListProps) {
                     </td>
                     <td className="py-2 pr-2">
                       {inv.peppol_sent_at ? (
-                        <Badge variant="secondary" className="bg-green-500/15 text-green-700">
+                        <Badge variant="secondary" className="bg-success/15 text-success">
                           <CheckCircle2 className="h-3 w-3 mr-1" />
                           {t('manager.invoices.peppolSent', 'Verzonden')}
                         </Badge>

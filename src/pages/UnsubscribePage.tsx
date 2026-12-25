@@ -78,7 +78,7 @@ const UnsubscribePage = () => {
 
           {status === "valid" && (
             <>
-              <MailX className="h-12 w-12 mx-auto text-amber-500" />
+              <MailX className="h-12 w-12 mx-auto text-warning" />
               <h1 className="text-xl font-semibold">Uitschrijven</h1>
               <p className="text-muted-foreground">
                 Wilt u zich uitschrijven van e-mails van APEX Tracker?
@@ -94,7 +94,7 @@ const UnsubscribePage = () => {
 
           {status === "success" && (
             <>
-              <CheckCircle className="h-12 w-12 mx-auto text-green-500" />
+              <CheckCircle className="h-12 w-12 mx-auto text-success" />
               <h1 className="text-xl font-semibold">Uitgeschreven</h1>
               <p className="text-muted-foreground">
                 U ontvangt geen e-mails meer van APEX Tracker.

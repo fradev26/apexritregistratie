@@ -1,3 +1,5 @@
+import { ProductScreenSection } from '@/components/ProductScreenSection';
+import overviewScreen from '@/assets/manager-overview-screen.webp';
 import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -40,12 +42,6 @@ const TaxiSoftwarePage = () => {
   // Landing pages have no form of their own: go straight to the registration form.
   const scrollToForm = () => navigate(REGISTRATION_PATH);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const faqs = [
     {
@@ -70,11 +66,11 @@ const TaxiSoftwarePage = () => {
     },
     {
       question: "Is de software geschikt voor kleine taxibedrijven?",
-      answer: "Absoluut. APEX Tracker is ontworpen voor bedrijven van 1 tot 100+ voertuigen. Ons Starter-plan begint bij 1-5 voertuigen met alle essentiële functies. U betaalt alleen voor wat u gebruikt en kunt op elk moment upgraden."
+      answer: "Absoluut. APEX Tracker is ontworpen voor bedrijven van 1 tot 100+ voertuigen. Het Starter-plan is voor 1 voertuig, het Team-plan voor 2 tot 5 voertuigen. U betaalt alleen voor wat u gebruikt en kunt op elk moment upgraden."
     },
     {
       question: "Hoe verschilt APEX Tracker van andere taxi software?",
-      answer: "APEX Tracker is 100% Belgisch en specifiek gebouwd voor de Vlaamse markt. Wij zijn de enige oplossing die automatische Chiron-registratie combineert met fleet management, offline functionaliteit en een per-voertuig prijsmodel. Andere oplossingen zijn vaak buitenlands en missen Chiron-integratie."
+      answer: "APEX Tracker komt van een Belgisch bedrijf en is gebouwd rond Chiron. U krijgt automatische ritregistratie, dispatch, vlootbeheer en een app die ook zonder internet werkt in één abonnement. U betaalt per voertuig, niet per chauffeur."
     }
   ];
 
@@ -104,37 +100,37 @@ const TaxiSoftwarePage = () => {
       
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">
-            #1 Taxi Software in België
+            Taxisoftware voor Vlaanderen
           </Badge>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Taxi Software voor Belgische Taxibedrijven
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             Alles wat uw taxibedrijf nodig heeft in één platform: automatische ritregistratie, 
             Chiron-compliance, fleet management en chauffeursbeheer. Gebouwd voor België, 
             door een Belgisch bedrijf.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={scrollToForm} className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" onClick={scrollToForm} className="gap-2">
               Start nu
               <ArrowRight className="w-4 h-4" />
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/rittenregistratie">Ritregistratie bekijken</Link>
             </Button>
           </div>
 
           {/* Trust indicators */}
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+          <div className="mt-8 flex flex-wrap  gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
               Chiron compliant
@@ -150,6 +146,8 @@ const TaxiSoftwarePage = () => {
           </div>
         </div>
       </section>
+
+        <ProductScreenSection src={overviewScreen} alt="Overzicht in het managerdashboard van APEX Tracker, met ritten en chauffeurs" height={900} />
 
       {/* Problem Section */}
       <section className="py-16 px-4 sm:px-6 bg-muted/30">
@@ -186,7 +184,7 @@ const TaxiSoftwarePage = () => {
               <CardContent className="pt-6 text-center">
                 <Clock className="w-10 h-10 text-destructive mx-auto mb-3" />
                 <h3 className="font-semibold text-foreground mb-2">Tijdverlies</h3>
-                <p className="text-sm text-muted-foreground">4+ uur administratie per week bij handmatig werken</p>
+                <p className="text-sm text-muted-foreground">Ritten achteraf overtypen kost elke week tijd</p>
               </CardContent>
             </Card>
             <Card className="border-destructive/30">
@@ -331,7 +329,7 @@ const TaxiSoftwarePage = () => {
                 <div>
                   <h3 className="font-semibold text-foreground mb-1">Belgisch Bedrijf</h3>
                   <p className="text-sm text-muted-foreground">
-                    Ontwikkeld door Frades BV uit Gent. Nederlandstalige support, 
+                    Ontwikkeld door Frades BV uit Sint-Eloois-Winkel. Nederlandstalige support, 
                     kennis van lokale wetgeving en BTW-conforme facturatie.
                   </p>
                 </div>
@@ -409,8 +407,8 @@ const TaxiSoftwarePage = () => {
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Administratie</td>
-                  <td className="py-4 px-4">4+ uur per week</td>
-                  <td className="py-4 px-4 text-primary">0 minuten</td>
+                  <td className="py-4 px-4">Elke rit zelf invoeren</td>
+                  <td className="py-4 px-4 text-primary">Ritgegevens automatisch ingevuld</td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-4 px-4">Chiron compliance</td>
@@ -467,7 +465,7 @@ const TaxiSoftwarePage = () => {
       <section ref={formRef} className="py-16 px-4 sm:px-6 bg-primary/5">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-            Start Vandaag met de Beste Taxi Software
+            Start met APEX Tracker
           </h2>
           <p className="text-muted-foreground mb-8">
             Opzegbaar op elk moment • betaling via SEPA of kaart
@@ -492,7 +490,7 @@ const TaxiSoftwarePage = () => {
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              Setup in 5 minuten
+              Chiron-koppeling binnen 1 werkdag, zodra alles volledig is
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
@@ -549,7 +547,7 @@ const TaxiSoftwarePage = () => {
         </div>
       </section>
 
-      <Footer onScrollToForm={scrollToForm} />
+      <Footer onRegister={scrollToForm} />
     </div>
   );
 };

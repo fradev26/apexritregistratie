@@ -1,7 +1,8 @@
 import { REGISTRATION_PATH } from '@/config/signupLinks';
+import Footer from "@/components/onboarding/Footer";
+import Navbar from "@/components/onboarding/Navbar";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { CookieSettingsButton } from '@/components/CookieSettingsButton';
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
@@ -20,19 +21,13 @@ import {
   Scale,
   Euro
 } from "lucide-react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { FAQPageSchema, ArticleSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
-import apexLogo from '@/assets/apex-logo.png';
 
 const ChironWetgevingPage = () => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language?.split('-')[0] || 'nl';
   const baseUrl = 'https://apextracker.be';
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   // Prepare FAQ data for structured data
   const faqs = [1, 2, 3, 4, 5].map((num) => ({
@@ -88,45 +83,31 @@ const ChironWetgevingPage = () => {
         ]}
       />
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={apexLogo} alt="APEX Tracker" className="h-8 w-8" />
-            <span className="font-bold text-xl text-primary">APEX Tracker</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher variant="ghost" />
-            <ThemeToggle />
-            <Button asChild>
-              <Link to={REGISTRATION_PATH}>{t('chiron.cta.register')}</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="px-6 py-16 md:py-24 bg-gradient-to-b from-primary/5 to-background">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-6">
             <Scale className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-primary">
               {t('chiron.hero.badge')}
             </span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             {t('chiron.hero.title')}
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl">
             {t('chiron.hero.subtitle')}
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button size="lg" asChild>
+          <div className="flex flex-wrap  gap-4">
+            <Button size="xl" asChild>
               <Link to={REGISTRATION_PATH} className="gap-2">
                 {t('chiron.cta.startNow')}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="outline" size="xl" className="bg-transparent" asChild>
               <a 
                 href="https://www.vlaanderen.be/individueel-bezoldigd-personenvervoer" 
                 target="_blank" 
@@ -197,7 +178,7 @@ const ChironWetgevingPage = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
+                  <CheckCircle className="w-5 h-5 text-success" />
                   {t('chiron.whoMust.mustComply')}
                 </CardTitle>
               </CardHeader>
@@ -214,7 +195,7 @@ const ChironWetgevingPage = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <Clock className="w-5 h-5 text-orange-500" />
+                  <Clock className="w-5 h-5 text-warning" />
                   {t('chiron.whoMust.whatToRegister')}
                 </CardTitle>
               </CardHeader>
@@ -342,31 +323,7 @@ const ChironWetgevingPage = () => {
       </section>
 
       {/* Footer */}
-      <footer className="px-6 py-8 border-t border-border">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <img src={apexLogo} alt="APEX Tracker" className="h-6 w-6" />
-            <span className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} APEX Tracker BV
-            </span>
-          </div>
-          <div className="flex flex-wrap justify-center gap-4 text-sm">
-            <Link to="/algemene-voorwaarden" className="text-muted-foreground hover:text-primary">
-              {t('footer.terms')}
-            </Link>
-            <Link to="/privacybeleid" className="text-muted-foreground hover:text-primary">
-              {t('footer.privacy')}
-            </Link>
-            <Link to="/sla" className="text-muted-foreground hover:text-primary">
-              {t('footer.sla')}
-            </Link>
-            <button onClick={scrollToTop} className="text-muted-foreground hover:text-primary">
-              ↑ {t('chiron.backToTop')}
-            </button>
-          </div>
-        </div>
-        <div className="flex justify-center mt-4"><CookieSettingsButton /></div>
-      </footer>
+      <Footer />
     </div>
   );
 };

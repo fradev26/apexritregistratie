@@ -318,7 +318,7 @@ export function TestimonialsTab() {
                                 key={i}
                                 className={`h-3 w-3 ${
                                   i < testimonial.rating!
-                                    ? 'fill-yellow-400 text-yellow-400'
+                                    ? 'fill-warning text-warning'
                                     : 'text-muted-foreground'
                                 }`}
                               />
@@ -337,7 +337,7 @@ export function TestimonialsTab() {
                           }
                         >
                           {testimonial.is_visible ? (
-                            <Eye className="h-4 w-4 text-green-600" />
+                            <Eye className="h-4 w-4 text-success" />
                           ) : (
                             <EyeOff className="h-4 w-4 text-muted-foreground" />
                           )}

@@ -41,12 +41,6 @@ const FleetManagementPage = () => {
   // Landing pages have no form of their own: go straight to the registration form.
   const scrollToForm = () => navigate(REGISTRATION_PATH);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const faqs = [
     {
@@ -100,36 +94,36 @@ const FleetManagementPage = () => {
       
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">
             Fleet Management voor Taxi
           </Badge>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Fleet Management Software voor Taxibedrijven
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             Beheer uw volledige wagenpark vanuit één overzichtelijk dashboard. 
             Voertuigen, chauffeurs, toewijzingen en ritten — alles real-time inzichtelijk. 
             Specifiek ontwikkeld voor de Belgische taximarkt.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={scrollToForm} className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" onClick={scrollToForm} className="gap-2">
               Start nu
               <ArrowRight className="w-4 h-4" />
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/voertuigbeheer">Voertuigbeheer bekijken</Link>
             </Button>
           </div>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+          <div className="mt-8 flex flex-wrap  gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
               1 tot 100+ voertuigen
@@ -259,7 +253,7 @@ const FleetManagementPage = () => {
                 <h3 className="font-semibold text-foreground mb-2">Automatische Ritregistratie</h3>
                 <p className="text-sm text-muted-foreground">
                   Elke rit wordt automatisch geregistreerd en naar Chiron gestuurd. 
-                  Geen handmatig werk — 100% compliant.
+                  U ziet de verzendstatus per rit.
                 </p>
                 <Link to="/rittenregistratie" className="text-primary text-sm hover:underline mt-2 inline-block">
                   Meer over ritregistratie →
@@ -288,7 +282,7 @@ const FleetManagementPage = () => {
             Fleet Management in 4 Stappen
           </h2>
           <p className="text-center text-muted-foreground mb-12">
-            Van aanmelding tot volledig operationeel in minder dan een uur
+            Zodra alle gegevens volledig zijn, werkt de Chiron-koppeling binnen 1 werkdag
           </p>
           
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -384,7 +378,7 @@ const FleetManagementPage = () => {
                 <div>
                   <h3 className="font-semibold text-foreground mb-1">Belgisch Platform</h3>
                   <p className="text-sm text-muted-foreground">
-                    Ontwikkeld door Frades BV uit Gent. Nederlandstalige support, 
+                    Ontwikkeld door Frades BV uit Sint-Eloois-Winkel. Nederlandstalige support, 
                     GDPR-conform en BTW-conforme facturatie.
                   </p>
                 </div>
@@ -517,7 +511,7 @@ const FleetManagementPage = () => {
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              Setup in 5 minuten
+              Chiron-koppeling binnen 1 werkdag, zodra alles volledig is
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
@@ -574,7 +568,7 @@ const FleetManagementPage = () => {
         </div>
       </section>
 
-      <Footer onScrollToForm={scrollToForm} />
+      <Footer onRegister={scrollToForm} />
     </div>
   );
 };

@@ -143,7 +143,7 @@ export function CompanyApiDrawer({ company, open, onClose }: Props) {
                         {c.jwt_kid && <> · kid: {c.jwt_kid}</>}
                       </div>
                       {r && (
-                        <div className={`text-xs flex items-center gap-1 ${r.success ? 'text-green-600' : 'text-destructive'}`}>
+                        <div className={`text-xs flex items-center gap-1 ${r.success ? 'text-success' : 'text-destructive'}`}>
                           {r.success ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
                           {r.message}
                         </div>

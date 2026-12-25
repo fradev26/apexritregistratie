@@ -346,7 +346,12 @@
     "status": "System Status",
     "belgianCompany": "Belgian company",
     "chiron": "Chiron Legislation",
-    "whatsappUs": "WhatsApp us"
+    "whatsappUs": "WhatsApp us",
+    "solutions": "Solutions",
+    "sources": "Resources",
+    "company": "Company",
+    "family": "Also from APEX",
+    "familyText": "Care for vehicles and collections."
   },
   "inspection": {
     "title": "What happens during an inspection?",
@@ -508,7 +513,7 @@
     "subtitle": "Everything you need for error-free trip registration",
     "items": [
       "No more manual trip entry needed",
-      "0% registration errors, 100% compliant",
+      "Automatic check before every message",
       "Real-time insight into all trips",
       "No technical knowledge required",
       "Works on every smartphone",
@@ -728,7 +733,7 @@
     "trialSummary": "First charge at the start • cancel anytime",
     "annualPrice": "€{{amount}} per vehicle annually, excluding VAT.",
     "btwDerived": "We fill in your VAT number (BE + enterprise number) automatically.",
-    "nextStepNote": "After creating your account you choose your payment method (SEPA or card). You pay nothing today.",
+    "nextStepNote": "After creating your account you choose your payment method (SEPA or card). The first period is then charged immediately.",
     "errorHelp": {
       "intro": "Already have an account? Log in or request a new password.",
       "login": "Log in",
@@ -852,7 +857,7 @@
       "title": "Everything you need",
       "realtime": "Real-time tracking",
       "realtimeDesc": "GPS tracking and automatic trip registration",
-      "compliance": "100% Compliant",
+      "compliance": "Automatic Chiron messages",
       "complianceDesc": "Compliant with all Flemish regulations",
       "easy": "Easy to use",
       "easyDesc": "Intuitive interface for drivers"
@@ -2287,7 +2292,7 @@
   },
   "companyInfo": {
     "name": "Frades BV",
-    "address": "Ghent, Belgium",
+    "address": "Kapelstraat 38, 8880 Sint-Eloois-Winkel",
     "kbo": "KBO",
     "btw": "VAT",
     "sla": "99.5% SLA",
@@ -2295,7 +2300,7 @@
   },
   "trustBadges": {
     "belgian": "Belgian company",
-    "belgianDesc": "Frades BV, Ghent — established and registered in Belgium",
+    "belgianDesc": "Frades BV, Sint-Eloois-Winkel — established and registered in Belgium",
     "gdpr": "GDPR Compliant",
     "gdprDesc": "Full compliance with European privacy legislation",
     "encryption": "AES-256 Encryption",
@@ -2386,7 +2391,7 @@
       "officialInfo": "Official Government Info",
       "contact": "Contact Us",
       "title": "Become Compliant With APEX Tracker",
-      "subtitle": "Automatic Chiron registration for your entire fleet. Setup in less than an hour."
+      "subtitle": "Automatic Chiron registration for your entire fleet. Operational within 1 business day once all details are complete."
     },
     "whatIs": {
       "title": "What is the Chiron obligation?",
@@ -2464,8 +2469,8 @@
   "chironConnect": {
     "hero": {
       "badge": "Quick Integration",
-      "title": "Chiron Connection in 5 Minutes",
-      "subtitle": "No technical knowledge required. We handle the complete API connection with Chiron so you're immediately compliant."
+      "title": "Chiron connection within 1 business day*",
+      "subtitle": "No technical knowledge needed. We set up the API connection with Chiron and your trips are reported automatically."
     },
     "cta": {
       "register": "Start Registration",
@@ -2517,8 +2522,8 @@
         "desc": "Drivers open the app and tap 'Start Trip'. All communication with Chiron happens automatically.",
         "time": "Instantly"
       },
-      "totalTime": "Total setup time:",
-      "minutes": "minutes"
+      "totalTime": "Operational:",
+      "minutes": "within 1 business day*"
     },
     "benefits": {
       "title": "Benefits of APEX Tracker",
@@ -2550,13 +2555,15 @@
       },
       "apex": {
         "title": "With APEX Tracker",
-        "item1": "Operational in 5 minutes",
+        "item1": "Operational within 1 business day*",
         "item2": "From €69.95/month",
         "item3": "We maintain the connection",
         "item4": "Availability target 99.5%"
       },
       "digitalVsPhysicalLink": "Compare digital software with physical devices →"
-    }
+    },
+    "price": "{{price}} per month for 1 car, excl. VAT. With more cars, the price per vehicle goes down.",
+    "allPrices": "See all prices"
   },
   "chironDigitalVsPhysical": {
     "seo": {
@@ -2588,7 +2595,7 @@
       "from": "From",
       "installation": "Installation",
       "garageVisit": "Garage visit, downtime",
-      "fiveMinSetup": "5 minute setup",
+      "fiveMinSetup": "Connection within 1 business day",
       "updates": "Updates",
       "recallWorkshop": "Recalls, workshop visits",
       "automaticRealtime": "Automatic, real-time",
@@ -2975,5 +2982,109 @@
       "startup": "Hello! I'm starting a taxi company and I'm interested in startup assistance.",
       "billing": "Hello! I have a question about billing for my APEX Tracker subscription."
     }
+  },
+  "home": {
+    "hero": {
+      "title": "Taxi software that registers every trip with Chiron",
+      "subtitle": "Your driver starts and stops the trip in the app. APEX Tracker sends the messages to the Flemish trip database and you follow everything on one dashboard.",
+      "note": "You pay per vehicle, with unlimited drivers. Cancel at the end of the paid period.",
+      "whatsapp": "Ask a question on WhatsApp",
+      "dashboardAlt": "Overview in the APEX Tracker manager dashboard, with trips and drivers",
+      "driverAlt": "Trip list in the APEX Tracker driver app",
+      "caption": "Real APEX Tracker screens, with demo data."
+    },
+    "facts": [
+      {
+        "title": "Belgian company",
+        "text": "APEX Tracker is a product of Frades BV, company number 1022.876.282."
+      },
+      {
+        "title": "Priced per vehicle",
+        "text": "Three drivers on one car? You pay for one vehicle."
+      },
+      {
+        "title": "Works without signal",
+        "text": "Trips stay on the device until they have been sent."
+      },
+      {
+        "title": "Direct contact",
+        "text": "Ask your questions on WhatsApp."
+      }
+    ],
+    "steps": {
+      "title": "From registration to your first trip",
+      "subtitle": "Three steps. We help you with the Chiron connection.",
+      "items": [
+        {
+          "title": "Register your company",
+          "text": "Fill in your company details, choose your plan and register your payment method."
+        },
+        {
+          "title": "Connect Chiron",
+          "text": "Send us your Chiron access details. Once everything is complete, the connection works within 1 business day.*"
+        },
+        {
+          "title": "Get your drivers on the road",
+          "text": "Add vehicles and drivers. Every driver gets a personal login for the app."
+        }
+      ]
+    },
+    "manager": {
+      "title": "All your trips and drivers on one screen",
+      "subtitle": "The manager dashboard shows who is driving, which trips are still open and what has already been sent.",
+      "screenAlt": "Dispatch screen with active trips, online drivers and open trips",
+      "items": [
+        {
+          "title": "Dispatch",
+          "text": "Assign a trip to a driver or put it in the pool, where an available driver can take it."
+        },
+        {
+          "title": "Customers and bookings",
+          "text": "Keep your regular customers and receive trip requests through your own booking page."
+        },
+        {
+          "title": "Fleet and staff",
+          "text": "Manage vehicles, drivers and documents in one place and see the status of each vehicle and driver."
+        }
+      ]
+    },
+    "driver": {
+      "title": "An app your drivers understand right away",
+      "subtitle": "Drivers set themselves available, see their trips and tap start. Distance, time and location are recorded automatically.",
+      "items": [
+        "Own trips and open trips in one list",
+        "Start and stop trips, even without internet",
+        "Odometer reading at the start and end of a shift",
+        "For iPhone, Android and in the browser"
+      ]
+    },
+    "inspection": {
+      "title": "Ready when an inspection comes",
+      "subtitle": "For every message to Chiron we keep what was sent, when, and what the answer was.",
+      "screenAlt": "Trip list with a status per trip and buttons for the trip sheet and export",
+      "items": [
+        "Trip sheet and transport receipt as PDF",
+        "Status per trip: on the way, completed or with an error",
+        "Messages are sent again when Chiron is briefly unavailable"
+      ],
+      "lawTitle": "What the rules say",
+      "lawText": "Licence holders in the Flemish Region must send the trip data to the trip database at the reservation, at the start and at the end of the trip. An infringement can lead to a fine of €26 to €10,000 and/or imprisonment of 8 days to 3 months.",
+      "sources": "Official sources (in Dutch)",
+      "sourceChiron": "Vlaanderen.be: Chiron trip database",
+      "sourceDecree": "Flemish Codex: decree on taxi transport"
+    },
+    "register": {
+      "title": "Register your taxi company",
+      "next": "What happens next?",
+      "items": [
+        "You create your account.",
+        "You register your payment method, SEPA or card. The first period is then charged.",
+        "You add your Chiron details and we help you with the connection."
+      ],
+      "doubt": "Not sure yet? Send us a message first.",
+      "intro": "Your subscription starts right away. The first period is charged when you register your payment method."
+    },
+    "faqMore": "Show all questions",
+    "faqLess": "Show fewer questions"
   }
 }

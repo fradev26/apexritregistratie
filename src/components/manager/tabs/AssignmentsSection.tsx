@@ -139,7 +139,7 @@ export function AssignmentsSection({ companyId, onAssignmentAdded }: Assignments
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className="bg-green-500/20 text-green-500">{t('manager.assignments.active')}</Badge>
+                    <Badge className="bg-success/20 text-success">{t('manager.assignments.active')}</Badge>
                     <Button
                       variant="ghost"
                       size="icon"

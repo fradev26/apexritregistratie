@@ -36,9 +36,9 @@ export interface LegalDoc {
 export const LEGAL_VERSION_DATE = '1 oktober 2026';
 
 const CONTROLLER: Record<LegalLang, string[]> = {
-  nl: ['Frades BV (APEX Tracker)', 'Gent, België', 'KBO-nummer: 1022.876.282', 'E-mail: info@apextracker.be'],
-  en: ['Frades BV (APEX Tracker)', 'Ghent, Belgium', 'KBO number: 1022.876.282', 'Email: info@apextracker.be'],
-  fr: ['Frades BV (APEX Tracker)', 'Gand, Belgique', 'Numéro KBO : 1022.876.282', 'E-mail : info@apextracker.be'],
+  nl: ['Frades BV (APEX Tracker)', 'Kapelstraat 38, 8880 Sint-Eloois-Winkel, België', 'KBO-nummer: 1022.876.282', 'E-mail: info@apextracker.be'],
+  en: ['Frades BV (APEX Tracker)', 'Kapelstraat 38, 8880 Sint-Eloois-Winkel, Belgium', 'KBO number: 1022.876.282', 'Email: info@apextracker.be'],
+  fr: ['Frades BV (APEX Tracker)', 'Kapelstraat 38, 8880 Sint-Eloois-Winkel, Belgique', 'Numéro KBO : 1022.876.282', 'E-mail : info@apextracker.be'],
 };
 
 const SUBPROCESSORS_HEAD: Record<LegalLang, string[]> = {

@@ -61,9 +61,9 @@ interface Invoice {
 }
 
 const STATUS_BADGE: Record<InvoiceStatus, string> = {
-  to_send: 'bg-amber-500 text-white',
-  sent: 'bg-blue-500 text-white',
-  paid: 'bg-green-500 text-white',
+  to_send: 'bg-warning text-warning-foreground',
+  sent: 'bg-info text-info-foreground',
+  paid: 'bg-success text-success-foreground',
   cancelled: 'bg-muted text-muted-foreground',
 };
 
@@ -341,10 +341,10 @@ export function InvoicesTab() {
                         <div className="flex items-center gap-1 flex-wrap">
                           <Badge className={STATUS_BADGE[inv.status]}>{STATUS_LABEL[inv.status]}</Badge>
                           {inv.peppol_status === 'sent' && (
-                            <Badge variant="outline" className="border-emerald-500 text-emerald-700">Peppol ✓</Badge>
+                            <Badge variant="outline" className="border-success text-success">Peppol ✓</Badge>
                           )}
                           {inv.peppol_status && inv.peppol_status !== 'sent' && (
-                            <Badge variant="outline" className="border-amber-500 text-amber-700">
+                            <Badge variant="outline" className="border-warning text-warning">
                               Peppol: {inv.peppol_status}
                             </Badge>
                           )}

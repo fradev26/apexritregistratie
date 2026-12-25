@@ -1,3 +1,5 @@
+import { ProductScreenSection } from '@/components/ProductScreenSection';
+import ridesScreen from '@/assets/manager-rides-screen.webp';
 import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -39,12 +41,6 @@ const RittenregistratiePage = () => {
   // Landing pages have no form of their own: go straight to the registration form.
   const scrollToForm = () => navigate(REGISTRATION_PATH);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const faqs = [
     {
@@ -96,7 +92,7 @@ const RittenregistratiePage = () => {
       
       <SoftwareApplicationSchema
         name="APEX Tracker - Rittenregistratie App"
-        description="Automatische rittenregistratie app voor Belgische taxibedrijven. 100% Chiron-compliant, GPS tracking, offline modus."
+        description="Automatische rittenregistratie app voor Belgische taxibedrijven. Chiron-koppeling, GPS tracking, offline modus."
         applicationCategory="BusinessApplication"
         operatingSystem="Web, iOS, Android"
       />
@@ -114,37 +110,37 @@ const RittenregistratiePage = () => {
       
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">
             Automatische Ritregistratie
           </Badge>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Rittenregistratie voor Taxibedrijven in België
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             Registreer ritgegevens automatisch volgens de Belgische regelgeving. 
             Uw chauffeur tikt START/STOP — APEX Tracker doet de rest. Geen handwerk, 
             minder handmatige invoer en een duidelijkere opvolging.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={scrollToForm} className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" onClick={scrollToForm} className="gap-2">
               Start nu
               <ArrowRight className="w-4 h-4" />
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/taxi-software">Bekijk alle functies</Link>
             </Button>
           </div>
 
           {/* Trust indicators */}
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+          <div className="mt-8 flex flex-wrap  gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
               Chiron-registratie en opvolging
@@ -160,6 +156,8 @@ const RittenregistratiePage = () => {
           </div>
         </div>
       </section>
+
+        <ProductScreenSection src={ridesScreen} alt="Rittenlijst in het managerdashboard van APEX Tracker" />
 
       {/* What is Section */}
       <section className="py-16 px-4 sm:px-6 bg-muted/30">
@@ -344,7 +342,7 @@ const RittenregistratiePage = () => {
                 <ul className="space-y-3 text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <span className="text-destructive mt-1">✗</span>
-                    <span>4+ uur administratie per week</span>
+                    <span>Elke rit zelf invoeren</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-destructive mt-1">✗</span>
@@ -377,7 +375,7 @@ const RittenregistratiePage = () => {
                 <ul className="space-y-3 text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">✓</span>
-                    <span>0 minuten administratie</span>
+                    <span>Ritgegevens automatisch ingevuld</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">✓</span>
@@ -513,7 +511,7 @@ const RittenregistratiePage = () => {
         </div>
       </section>
 
-      <Footer onScrollToForm={scrollToForm} />
+      <Footer onRegister={scrollToForm} />
     </div>
   );
 };

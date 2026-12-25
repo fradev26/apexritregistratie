@@ -25,12 +25,6 @@ import { PageSEO } from "@/components/seo/PageSEO";
 import { BreadcrumbSchema, FAQPageSchema, WebPageSchema } from "@/components/seo/JsonLd";
 
 const ChironApiUitlegPage = () => {
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const faqs = [
     {
@@ -83,33 +77,33 @@ const ChironApiUitlegPage = () => {
       
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">
             <Code className="w-3 h-3 mr-1" />
             Technische Documentatie
           </Badge>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Chiron API Uitleg: Technische Integratie voor Taxi's
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             De Chiron API is de technische brug tussen uw registratiesoftware en het Vlaamse overheidsportaal. 
             Deze pagina legt uit hoe de API werkt en hoe APEX Tracker de integratie voor u afhandelt.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" asChild className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" asChild className="gap-2">
               <Link to="/chiron-koppeling">
                 Koppeling opzetten
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/chiron-taxi-software">Bekijk onze software</Link>
             </Button>
           </div>
@@ -393,7 +387,7 @@ const ChironApiUitlegPage = () => {
           <Card className="mb-6">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-600" />
+                <AlertTriangle className="w-5 h-5 text-warning" />
                 Veelvoorkomende API Fouten
               </CardTitle>
             </CardHeader>
@@ -409,7 +403,7 @@ const ChironApiUitlegPage = () => {
                   </div>
                 </div>
                 <div className="p-3 bg-muted rounded-lg flex items-start gap-4">
-                  <code className="text-amber-600 font-bold">429</code>
+                  <code className="text-warning font-bold">429</code>
                   <div>
                     <p className="font-semibold">Rate Limited</p>
                     <p className="text-sm text-muted-foreground">

@@ -276,7 +276,7 @@ export function GrantSubscriptionDialog({ open, onOpenChange, presetCompanyId }:
                     <Input id="newEmail" type="email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} />
                     {emailCheck.checking && <p className="text-xs text-muted-foreground mt-1"><Loader2 className="inline h-3 w-3 animate-spin mr-1" />Controleren...</p>}
                     {emailCheck.exists === true && <p className="text-xs text-destructive mt-1">⚠ Email bestaat al</p>}
-                    {emailCheck.exists === false && newUser.email && <p className="text-xs text-green-600 mt-1">✓ Beschikbaar</p>}
+                    {emailCheck.exists === false && newUser.email && <p className="text-xs text-success mt-1">✓ Beschikbaar</p>}
                   </div>
                   <div>
                     <Label htmlFor="newName">Naam *</Label>

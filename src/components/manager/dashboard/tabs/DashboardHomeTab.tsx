@@ -20,13 +20,13 @@ interface StatCardProps {
 
 function StatCard({ title, value, subtitle, icon, highlight }: StatCardProps) {
   return (
-    <Card className={highlight ? 'ring-2 ring-primary/20' : ''}>
+    <Card className={highlight ? 'border-primary/40' : undefined}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
         {icon}
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-3xl font-bold tabular-nums tracking-tight">{value}</div>
         {subtitle && (
           <p className="text-xs text-muted-foreground">{subtitle}</p>
         )}
@@ -62,7 +62,7 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
       {/* Welcome header with live indicator */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
             {t('manager.home.welcome')}{companyName ? `, ${companyName}` : ''}
           </h1>
           <p className="text-muted-foreground">
@@ -70,7 +70,7 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
           </p>
         </div>
         {stats.isRealtimeConnected && (
-          <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 gap-1.5">
+          <Badge variant="outline" className="bg-success/10 text-success border-success/20 gap-1.5">
             <Radio className="h-3 w-3 animate-pulse" />
             {t('manager.home.live')}
           </Badge>
@@ -99,7 +99,7 @@ export function DashboardHomeTab({ companyId, companyName }: DashboardHomeTabPro
           title={t('manager.home.activeRides')}
           value={stats.activeRides}
           subtitle={t('manager.dashboard.onTheRoad')}
-          icon={<Activity className="h-4 w-4 text-blue-500 animate-pulse" />}
+          icon={<Activity className="h-4 w-4 text-primary" />}
           highlight={stats.activeRides > 0}
         />
       </div>

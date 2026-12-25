@@ -35,20 +35,26 @@ const CookieConsentBanner = forwardRef<HTMLDivElement, Record<string, never>>((_
   };
   if (isNative() || !isVisible) return null;
   return <div ref={ref} className="fixed bottom-0 left-0 right-0 z-[100] p-3 md:p-6" role="region" aria-label={t('cookieConsent.title')}>
-    <div className="cookie-consent max-w-4xl mx-auto p-5 md:p-6 max-h-[85dvh] overflow-y-auto">
-      <h2 className="text-lg font-semibold mb-2">{t('cookieConsent.title')}</h2>
-      <p className="text-sm leading-relaxed mb-4">{t('cookieConsent.message')} {' '}<Link to="/cookiebeleid" className="underline">{t('cookieConsent.more')}</Link></p>
-      {settings && <div className="space-y-4 mb-5 border-t border-current/20 pt-4">
+    <div className="cookie-consent mx-auto max-h-[85dvh] max-w-5xl overflow-y-auto p-4 md:p-5">
+      <div className={settings ? undefined : 'gap-8 md:flex md:items-center'}>
+      <div className="flex-1">
+      <h2 className="mb-1 font-semibold">{t('cookieConsent.title')}</h2>
+      <p className="mb-3 text-[13px] leading-snug md:mb-0 md:text-sm">{t('cookieConsent.message')} {' '}<Link to="/cookiebeleid" className="underline">{t('cookieConsent.more')}</Link></p>
+      </div>
+      {settings && <div className="mt-4 space-y-4 mb-5 border-t border-current/20 pt-4">
         <div className="flex items-center justify-between gap-4"><label htmlFor="essential-consent">{t('cookieConsent.essential')}</label><Switch id="essential-consent" checked disabled /></div>
         <div className="flex items-center justify-between gap-4"><label htmlFor="analytics-consent">{t('cookieConsent.analytics')}</label><Switch id="analytics-consent" checked={analytics} onCheckedChange={setAnalytics} /></div>
         <div className="flex items-center justify-between gap-4"><label htmlFor="marketing-consent">{t('cookieConsent.marketing')}</label><Switch id="marketing-consent" checked={marketing} onCheckedChange={setMarketing} /></div>
         <Button variant="cookieEssential" onClick={() => choose(functional, analytics, marketing)} className="w-full">{t('cookieConsent.save')}</Button>
       </div>}
+      <div className="shrink-0">
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="cookieAccept" onClick={() => choose(true,true,true)} className="h-auto min-h-11 py-3 whitespace-normal">{t('cookieConsent.accept')}</Button>
-        <Button variant="cookieEssential" onClick={() => choose(false,false,false)} className="h-auto min-h-11 py-3 whitespace-normal">{t('cookieConsent.reject')}</Button>
+        <Button variant="cookieAccept" onClick={() => choose(true,true,true)} className="h-auto min-h-11 py-2 whitespace-normal">{t('cookieConsent.accept')}</Button>
+        <Button variant="cookieEssential" onClick={() => choose(false,false,false)} className="h-auto min-h-11 py-2 whitespace-normal">{t('cookieConsent.reject')}</Button>
       </div>
-      <Button variant="link" className="cookie-settings h-auto p-0 mt-4" onClick={() => setSettings(true)}>{t('cookieConsent.settings')}</Button>
+      <Button variant="link" className="cookie-settings h-auto p-0 mt-2" onClick={() => setSettings(true)}>{t('cookieConsent.settings')}</Button>
+      </div>
+      </div>
     </div>
   </div>;
 });

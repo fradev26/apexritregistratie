@@ -130,7 +130,7 @@ export function AdminHelpTab() {
       case 'assistant':
         return 'bg-muted border-muted-foreground/20';
       case 'admin':
-        return 'bg-green-500/10 border-green-500/20';
+        return 'bg-success/10 border-success/20';
       default:
         return 'bg-muted';
     }
@@ -184,8 +184,8 @@ export function AdminHelpTab() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-orange-500/10">
-                <AlertCircle className="h-5 w-5 text-orange-600" />
+              <div className="p-2 rounded-lg bg-warning/10">
+                <AlertCircle className="h-5 w-5 text-warning" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats.unanswered}</p>
@@ -243,7 +243,7 @@ export function AdminHelpTab() {
                         <span className="font-medium text-sm truncate">{conv.company_name}</span>
                         <div className="flex items-center gap-1.5">
                           {conv.unanswered && (
-                            <span className="h-2 w-2 rounded-full bg-orange-500" />
+                            <span className="h-2 w-2 rounded-full bg-warning" />
                           )}
                           <Badge variant="secondary" className="text-xs">
                             {conv.messages.length}

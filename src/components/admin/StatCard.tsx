@@ -35,9 +35,9 @@ export function StatCard({
   const getTrendColor = () => {
     switch (trend) {
       case 'up':
-        return 'text-green-500';
+        return 'text-success';
       case 'down':
-        return 'text-red-500';
+        return 'text-destructive';
       default:
         return 'text-muted-foreground';
     }
@@ -49,7 +49,7 @@ export function StatCard({
         <div className="flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">{title}</p>
-            <p className="text-2xl font-bold text-foreground">{value}</p>
+            <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">{value}</p>
             {description && (
               <p className="text-xs text-muted-foreground">{description}</p>
             )}

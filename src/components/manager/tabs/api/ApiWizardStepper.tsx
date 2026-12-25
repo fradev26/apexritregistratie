@@ -47,12 +47,12 @@ export function ApiWizardStepper({ currentPhase, completedSteps, activeStep, onS
             >
               <div className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-                isCompleted && 'border-green-500 bg-green-500/10',
+                isCompleted && 'border-success bg-success/10',
                 isActive && !isCompleted && 'border-primary bg-primary/10',
                 !isActive && !isCompleted && 'border-muted-foreground/30'
               )}>
                 {isCompleted ? (
-                  <CheckCircle2 className="h-4 w-4 text-green-600" />
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                 ) : (
                   <Icon className={cn(
                     'h-4 w-4',
@@ -63,7 +63,7 @@ export function ApiWizardStepper({ currentPhase, completedSteps, activeStep, onS
               <div className="min-w-0 hidden sm:block">
                 <p className={cn(
                   'text-xs font-medium truncate',
-                  isActive ? 'text-primary' : isCompleted ? 'text-green-600' : 'text-muted-foreground'
+                  isActive ? 'text-primary' : isCompleted ? 'text-success' : 'text-muted-foreground'
                 )}>
                   {t(`manager.api.wizard.stepLabel`, { step: index + 1 })}
                 </p>
@@ -79,7 +79,7 @@ export function ApiWizardStepper({ currentPhase, completedSteps, activeStep, onS
               <div className={cn(
                 'h-0.5 flex-1 mx-1',
                 index < currentIndex || completedSteps.includes(stepOrder[index])
-                  ? 'bg-green-500/50'
+                  ? 'bg-success/50'
                   : 'bg-muted-foreground/20'
               )} />
             )}

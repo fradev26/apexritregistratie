@@ -22,7 +22,7 @@ export function PasswordRequirements({ password, className, showPwnedWarning = t
               key={req.key}
               className={cn(
                 'flex items-center gap-2 transition-colors',
-                isMet ? 'text-green-600 dark:text-green-500' : 'text-muted-foreground'
+                isMet ? 'text-success' : 'text-muted-foreground'
               )}
             >
               {isMet ? (

@@ -2,31 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * APEX-merktaal (zelfde kleuren als APEX Detailing): crème, racegroen, mint en een spaarzame bordeaux.
+ * Lettertype blijft Inter, het lettertype van het APEX Tracker-logo.
+ * De chauffeursapp en de boekingspagina's van klanten houden hun eigen kleuren: zie [data-app] onderaan.
+ */
 @layer base {
   :root {
-    /* Light theme */
-    --background: 0 0% 98%;
-    --foreground: 0 0% 10%;
+    --background: 48 22% 95.5%;
+    --foreground: 150 17% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 150 17% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
-    --primary: 142 71% 45%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 10%;
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 0% 10%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
-    --ring: 142 71% 45%;
-    --radius: 0.75rem;
+    --popover-foreground: 150 17% 7%;
+    --primary: 153 30% 17.5%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 48 18% 91%;
+    --secondary-foreground: 153 30% 17.5%;
+    --muted: 48 18% 91%;
+    --muted-foreground: 40 6% 33%;
+    --accent: 145 20% 90%;
+    --accent-foreground: 153 30% 17.5%;
+    --destructive: 355 58% 34%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 55% 25%;
+    --success-foreground: 0 0% 100%;
+    --warning: 33 90% 27%;
+    --warning-foreground: 0 0% 100%;
+    --info: 200 45% 29%;
+    --info-foreground: 0 0% 100%;
+    --bordeaux: 355 56% 27%;
+    --border: 42 19% 84%;
+    --input: 40 12% 62%;
+    --ring: 153 30% 17.5%;
+    --radius: 0.875rem;
+    --radius-button: 999px;
+    --shadow-card: 0 1px 2px hsl(153 30% 17.5% / 0.05), 0 6px 22px hsl(153 30% 17.5% / 0.06);
 
-    /* Custom colors for the app */
     --start: 142 71% 45%;
     --start-foreground: 0 0% 98%;
     --stop: 0 84% 60%;
@@ -34,18 +46,50 @@
     --online: 142 71% 45%;
     --offline: 32 95% 55%;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 10%;
-    --sidebar-primary: 142 71% 45%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 94%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 0 0% 88%;
-    --sidebar-ring: 142 71% 45%;
+    --sidebar-background: 150 17% 7%;
+    --sidebar-foreground: 140 8% 86%;
+    --sidebar-primary: 141 45% 80%;
+    --sidebar-primary-foreground: 150 17% 7%;
+    --sidebar-accent: 153 30% 17.5%;
+    --sidebar-accent-foreground: 141 45% 85%;
+    --sidebar-border: 150 12% 17%;
+    --sidebar-ring: 141 45% 80%;
   }
 
   .dark {
-    /* Dark theme */
+    --background: 150 17% 7%;
+    --foreground: 60 10% 96%;
+    --card: 150 15% 10.5%;
+    --card-foreground: 60 10% 96%;
+    --popover: 150 15% 10.5%;
+    --popover-foreground: 60 10% 96%;
+    --primary: 141 45% 80%;
+    --primary-foreground: 150 17% 7%;
+    --secondary: 150 12% 16%;
+    --secondary-foreground: 60 10% 96%;
+    --muted: 150 12% 16%;
+    --muted-foreground: 140 7% 75%;
+    --accent: 152 18% 19%;
+    --accent-foreground: 60 10% 96%;
+    --destructive: 356 72% 68%;
+    --destructive-foreground: 150 17% 7%;
+    --success: 145 45% 66%;
+    --success-foreground: 150 17% 7%;
+    --warning: 38 80% 66%;
+    --warning-foreground: 150 17% 7%;
+    --info: 200 50% 70%;
+    --info-foreground: 150 17% 7%;
+    --bordeaux: 141 45% 80%;
+    --border: 150 12% 19%;
+    --input: 150 8% 38%;
+    --ring: 141 45% 80%;
+    --shadow-card: none;
+  }
+
+  /* Eigen kleuren van de chauffeursapp (donker, felgroene startknop) en van de boekingspagina's per klant. */
+  [data-app='driver'],
+  [data-app='driver'] .dark,
+  [data-app='driver'].dark {
     --background: 0 0% 10%;
     --foreground: 0 0% 98%;
     --card: 0 0% 12%;
@@ -62,25 +106,23 @@
     --accent-foreground: 0 0% 98%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 10%;
+    --info: 213 94% 68%;
+    --info-foreground: 0 0% 10%;
     --border: 0 0% 20%;
     --input: 0 0% 18%;
     --ring: 142 71% 45%;
-
-    --start: 142 71% 45%;
-    --start-foreground: 0 0% 98%;
-    --stop: 0 84% 60%;
-    --stop-foreground: 0 0% 98%;
-    --online: 142 71% 45%;
-    --offline: 32 95% 55%;
-
-    --sidebar-background: 0 0% 10%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 142 71% 45%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 22%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 142 71% 45%;
+    --radius: 0.75rem;
+    --radius-button: calc(var(--radius) - 2px);
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+  [data-app='booking'] {
+    --radius: 0.75rem;
+    --radius-button: calc(var(--radius) - 2px);
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   }
 }
 
@@ -202,14 +244,14 @@ h1, h2, h3 {
 
 /* Explicit cookie-consent palette, independent of the active site theme. */
 :root {
-  --cookie-background: #1A1A1A;
-  --cookie-foreground: #FAFAFA;
-  --cookie-accept: #21C45D;
-  --cookie-accept-foreground: #0A0A0A;
+  --cookie-background: #0F1512;
+  --cookie-foreground: #F6F5F1;
+  --cookie-accept: #B6E3C6;
+  --cookie-accept-foreground: #0F1512;
   --cookie-shadow: 0 6px 28px rgb(0 0 0 / 25%);
 }
 .cookie-consent { background: var(--cookie-background); color: var(--cookie-foreground); font-family: Inter, sans-serif; border-radius: 12px; box-shadow: var(--cookie-shadow); }
-.cookie-accept, .cookie-essential { border-radius: 10px; font-weight: 600; }
+.cookie-accept, .cookie-essential { border-radius: 999px; font-weight: 600; }
 .cookie-accept { background: var(--cookie-accept); color: var(--cookie-accept-foreground); }
 .cookie-essential { background: var(--cookie-foreground); color: var(--cookie-background); }
 .cookie-settings { color: var(--cookie-foreground); font-weight: 400; text-decoration: underline; }

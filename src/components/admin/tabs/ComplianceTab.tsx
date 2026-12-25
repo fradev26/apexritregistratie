@@ -197,9 +197,9 @@ export function ComplianceTab() {
     if (isPast(expiry)) {
       return <Badge variant="destructive">Verlopen</Badge>;
     } else if (isBefore(expiry, addDays(now, 7))) {
-      return <Badge className="bg-red-500/10 text-red-500">Verloopt binnen 7 dagen</Badge>;
+      return <Badge className="bg-destructive/10 text-destructive">Verloopt binnen 7 dagen</Badge>;
     } else {
-      return <Badge className="bg-yellow-500/10 text-yellow-500">Verloopt binnen 30 dagen</Badge>;
+      return <Badge className="bg-warning/10 text-warning">Verloopt binnen 30 dagen</Badge>;
     }
   };
 
@@ -230,11 +230,11 @@ export function ComplianceTab() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className={expiredDocs.length > 0 ? 'border-red-500/50' : ''}>
+        <Card className={expiredDocs.length > 0 ? 'border-destructive/50' : ''}>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${expiredDocs.length > 0 ? 'bg-red-500/10' : 'bg-muted'}`}>
-                <FileWarning className={`h-5 w-5 ${expiredDocs.length > 0 ? 'text-red-500' : 'text-muted-foreground'}`} />
+              <div className={`p-2 rounded-lg ${expiredDocs.length > 0 ? 'bg-destructive/10' : 'bg-muted'}`}>
+                <FileWarning className={`h-5 w-5 ${expiredDocs.length > 0 ? 'text-destructive' : 'text-muted-foreground'}`} />
               </div>
               <div>
                 <p className="text-2xl font-bold">{expiredDocs.length}</p>
@@ -244,11 +244,11 @@ export function ComplianceTab() {
           </CardContent>
         </Card>
 
-        <Card className={soonExpiringDocs.length > 0 ? 'border-yellow-500/50' : ''}>
+        <Card className={soonExpiringDocs.length > 0 ? 'border-warning/50' : ''}>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${soonExpiringDocs.length > 0 ? 'bg-yellow-500/10' : 'bg-muted'}`}>
-                <Clock className={`h-5 w-5 ${soonExpiringDocs.length > 0 ? 'text-yellow-500' : 'text-muted-foreground'}`} />
+              <div className={`p-2 rounded-lg ${soonExpiringDocs.length > 0 ? 'bg-warning/10' : 'bg-muted'}`}>
+                <Clock className={`h-5 w-5 ${soonExpiringDocs.length > 0 ? 'text-warning' : 'text-muted-foreground'}`} />
               </div>
               <div>
                 <p className="text-2xl font-bold">{soonExpiringDocs.length}</p>
@@ -258,11 +258,11 @@ export function ComplianceTab() {
           </CardContent>
         </Card>
 
-        <Card className={inactiveCompanies.length > 0 ? 'border-orange-500/50' : ''}>
+        <Card className={inactiveCompanies.length > 0 ? 'border-warning/50' : ''}>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${inactiveCompanies.length > 0 ? 'bg-orange-500/10' : 'bg-muted'}`}>
-                <AlertTriangle className={`h-5 w-5 ${inactiveCompanies.length > 0 ? 'text-orange-500' : 'text-muted-foreground'}`} />
+              <div className={`p-2 rounded-lg ${inactiveCompanies.length > 0 ? 'bg-warning/10' : 'bg-muted'}`}>
+                <AlertTriangle className={`h-5 w-5 ${inactiveCompanies.length > 0 ? 'text-warning' : 'text-muted-foreground'}`} />
               </div>
               <div>
                 <p className="text-2xl font-bold">{inactiveCompanies.length}</p>
@@ -277,7 +277,7 @@ export function ComplianceTab() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileWarning className="h-5 w-5 text-yellow-500" />
+            <FileWarning className="h-5 w-5 text-warning" />
             Verlopende Documenten ({expiringDocs.length})
           </CardTitle>
           <CardDescription>Documenten die verlopen binnen 30 dagen</CardDescription>
@@ -285,7 +285,7 @@ export function ComplianceTab() {
         <CardContent>
           {expiringDocs.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-2" />
+              <CheckCircle className="h-12 w-12 text-success mx-auto mb-2" />
               <p className="text-muted-foreground">Geen verlopende documenten</p>
             </div>
           ) : (
@@ -323,7 +323,7 @@ export function ComplianceTab() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-orange-500" />
+            <AlertTriangle className="h-5 w-5 text-warning" />
             Inactieve Accounts ({inactiveCompanies.length})
           </CardTitle>
           <CardDescription>Bedrijven zonder recente activiteit (7+ dagen)</CardDescription>
@@ -331,7 +331,7 @@ export function ComplianceTab() {
         <CardContent>
           {inactiveCompanies.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-2" />
+              <CheckCircle className="h-12 w-12 text-success mx-auto mb-2" />
               <p className="text-muted-foreground">Alle accounts zijn actief</p>
             </div>
           ) : (
@@ -358,7 +358,7 @@ export function ComplianceTab() {
                     <TableCell>
                       <Badge 
                         variant={company.days_inactive > 30 ? 'destructive' : 'outline'}
-                        className={company.days_inactive > 14 ? 'bg-orange-500/10 text-orange-500' : ''}
+                        className={company.days_inactive > 14 ? 'bg-warning/10 text-warning' : ''}
                       >
                         {company.days_inactive} dagen
                       </Badge>
@@ -376,7 +376,7 @@ export function ComplianceTab() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Plug className="h-5 w-5 text-red-500" />
+              <Plug className="h-5 w-5 text-destructive" />
               API Problemen ({apiIssues.length})
             </CardTitle>
             <CardDescription>Inactieve API koppelingen</CardDescription>

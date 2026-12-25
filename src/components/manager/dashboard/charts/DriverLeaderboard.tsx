@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Trophy, Medal, Award, User } from 'lucide-react';
+import { Trophy, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface DriverLeaderboardEntry {
@@ -13,32 +13,6 @@ interface DriverLeaderboardProps {
   drivers: DriverLeaderboardEntry[];
 }
 
-function getRankIcon(rank: number) {
-  switch (rank) {
-    case 1:
-      return <Trophy className="h-5 w-5 text-yellow-500" />;
-    case 2:
-      return <Medal className="h-5 w-5 text-gray-400" />;
-    case 3:
-      return <Award className="h-5 w-5 text-amber-600" />;
-    default:
-      return <span className="w-5 h-5 flex items-center justify-center text-sm text-muted-foreground font-medium">{rank}</span>;
-  }
-}
-
-function getRankBadge(rank: number) {
-  switch (rank) {
-    case 1:
-      return 'bg-yellow-500/10 border-yellow-500/20';
-    case 2:
-      return 'bg-gray-500/10 border-gray-500/20';
-    case 3:
-      return 'bg-amber-500/10 border-amber-500/20';
-    default:
-      return 'bg-muted/50 border-border';
-  }
-}
-
 export function DriverLeaderboard({ drivers }: DriverLeaderboardProps) {
   const { t } = useTranslation();
 
@@ -47,7 +21,7 @@ export function DriverLeaderboard({ drivers }: DriverLeaderboardProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Trophy className="h-5 w-5" />
+            <Trophy className="h-5 w-5 text-primary" />
             {t('manager.charts.topDrivers')}
           </CardTitle>
         </CardHeader>
@@ -61,33 +35,44 @@ export function DriverLeaderboard({ drivers }: DriverLeaderboardProps) {
     );
   }
 
+  const maxRides = Math.max(...drivers.map((driver) => driver.rideCount), 1);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
-          <Trophy className="h-5 w-5" />
+          <Trophy className="h-5 w-5 text-primary" />
           {t('manager.charts.topDrivers')}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3">
+        <ol className="divide-y divide-border">
           {drivers.map((driver) => (
-            <div
-              key={driver.driverId}
-              className={`flex items-center gap-4 p-3 rounded-lg border ${getRankBadge(driver.rank)}`}
-            >
-              <div className="flex items-center justify-center w-8">
-                {getRankIcon(driver.rank)}
+            <li key={driver.driverId} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
+                  driver.rank === 1 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                }`}
+              >
+                {driver.rank}
+              </span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="truncate font-medium">{driver.name}</p>
+                  <p className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                    {t('manager.charts.ridesCount', { count: driver.rideCount })}
+                  </p>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${Math.round((driver.rideCount / maxRides) * 100)}%` }}
+                  />
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{driver.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t('manager.charts.ridesCount', { count: driver.rideCount })}
-                </p>
-              </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </CardContent>
     </Card>
   );

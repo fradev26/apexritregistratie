@@ -536,7 +536,7 @@ function DriverSuggestionRow({
       >
         <Circle
           className={`h-2.5 w-2.5 shrink-0 ${
-            free ? "text-success fill-success" : suggestion.is_online ? "text-yellow-500 fill-yellow-500" : "text-muted-foreground fill-muted-foreground"
+            free ? "text-success fill-success" : suggestion.is_online ? "text-warning fill-warning" : "text-muted-foreground fill-muted-foreground"
           }`}
         />
         <div className="min-w-0 flex-1">

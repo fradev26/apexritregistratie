@@ -38,9 +38,9 @@ const ContactPage = () => {
         url="https://apextracker.be/contact"
         email="info@apextracker.be"
         address={{
-          streetAddress: "",
-          addressLocality: "Gent",
-          postalCode: "",
+          streetAddress: COMPANY.streetAddress,
+          addressLocality: COMPANY.addressLocality,
+          postalCode: COMPANY.postalCode,
           addressCountry: "BE",
         }}
       />

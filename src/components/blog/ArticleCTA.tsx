@@ -1,3 +1,4 @@
+import { REGISTRATION_PATH } from '@/config/signupLinks';
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Link } from "react-router-dom";
@@ -18,7 +19,7 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
         <p className="text-sm text-muted-foreground mb-3">
           {t('blog.cta.miniText', 'Wilt u meer weten over automatische Chiron-registratie?')}
         </p>
-        <Link to="/#registration" className="text-primary hover:underline font-medium text-sm flex items-center gap-1">
+        <Link to={REGISTRATION_PATH} className="text-primary hover:underline font-medium text-sm flex items-center gap-1">
           {t('blog.cta.startFree', 'Start nu')}
           <ArrowRight className="w-3 h-3" />
         </Link>
@@ -38,7 +39,7 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild>
-              <Link to="/#registration" className="gap-2">
+              <Link to={REGISTRATION_PATH} className="gap-2">
                 {t('blog.cta.startFree', 'Start nu')}
                 <ArrowRight className="w-4 h-4" />
               </Link>
@@ -68,7 +69,7 @@ const ArticleCTA = ({ variant = "default" }: ArticleCTAProps) => {
           </p>
         </div>
         <Button asChild size="sm">
-          <Link to="/#registration" className="gap-2 whitespace-nowrap">
+          <Link to={REGISTRATION_PATH} className="gap-2 whitespace-nowrap">
             {t('blog.cta.learnMore', 'Meer informatie')}
             <ArrowRight className="w-4 h-4" />
           </Link>

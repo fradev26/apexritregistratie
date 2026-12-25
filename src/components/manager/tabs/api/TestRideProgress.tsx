@@ -25,7 +25,7 @@ function StatusIcon({
     return <Circle className="h-4 w-4 text-muted-foreground" />;
   }
   if (success) {
-    return <CheckCircle2 className="h-4 w-4 text-green-600" />;
+    return <CheckCircle2 className="h-4 w-4 text-success" />;
   }
 
   const codes = errorCodes ?? [];

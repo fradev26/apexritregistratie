@@ -33,14 +33,11 @@ const TaxibedrijvenPage = () => {
   // Landing pages have no form of their own: go straight to the registration form.
   const scrollToForm = () => navigate(REGISTRATION_PATH);
 
-  const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-  };
 
   const faqs = [
     {
       question: "Is APEX Tracker specifiek gemaakt voor taxibedrijven?",
-      answer: "Ja, APEX Tracker is 100% ontwikkeld voor de Belgische taximarkt. Het platform houdt rekening met Chiron-vereisten, exploitatievergunningen en de specifieke workflow van taxibedrijven — van eenmanszaken tot grote vloten."
+      answer: "Ja, APEX Tracker is ontwikkeld voor de Belgische taximarkt. Het platform houdt rekening met Chiron-vereisten, exploitatievergunningen en de specifieke workflow van taxibedrijven — van eenmanszaken tot grote vloten."
     },
     {
       question: "Kan ik APEX Tracker gebruiken als klein taxibedrijf met 1-2 wagens?",
@@ -48,7 +45,7 @@ const TaxibedrijvenPage = () => {
     },
     {
       question: "Wat onderscheidt APEX Tracker van andere taxi-software?",
-      answer: "APEX Tracker is de enige software die specifiek is gebouwd voor de Belgische markt met volledige Chiron-integratie. Geen generieke fleet-oplossing, maar een tool die exact begrijpt wat Vlaamse taxibedrijven nodig hebben."
+      answer: "APEX Tracker is gebouwd rond de Chiron-verplichting in Vlaanderen. Ritregistratie, dispatch, voertuigen en chauffeurs zitten in één platform en u betaalt per voertuig."
     },
     {
       question: "Hoeveel kost APEX Tracker voor taxibedrijven?",
@@ -106,29 +103,29 @@ const TaxibedrijvenPage = () => {
       />
       <FAQPageSchema faqs={faqs} />
 
-      <Navbar onScrollToSection={scrollToSection} />
+      <Navbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-16 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="dark bg-background px-5 pb-16 pt-28 text-foreground sm:px-8 md:pb-24 md:pt-36">
+        <div className="max-w-4xl mx-auto">
           <Badge variant="outline" className="mb-4">Voor Taxibedrijven</Badge>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <h1 className="mb-6 max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
             Software Speciaal voor Belgische Taxibedrijven
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl leading-relaxed">
             APEX Tracker begrijpt de uitdagingen van uw taxibedrijf. Chiron-compliance, chauffeursbeheer, 
             wagenparkbeheer en ritregistratie — alles in één platform, specifiek voor de Belgische markt.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" onClick={scrollToForm} className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4 ">
+            <Button size="xl" onClick={scrollToForm} className="gap-2">
               Start nu <ArrowRight className="w-4 h-4" />
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="xl" variant="outline" className="bg-transparent" asChild>
               <Link to="/taxi-software">Bekijk alle features</Link>
             </Button>
           </div>
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
-            <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary" />100% Belgische focus</span>
+          <div className="mt-8 flex flex-wrap  gap-6 text-sm text-muted-foreground">
+            <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary" />Belgisch bedrijf</span>
             <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary" />Chiron-geïntegreerd</span>
             <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary" />Van 1 tot 100+ wagens</span>
           </div>
@@ -229,7 +226,7 @@ const TaxibedrijvenPage = () => {
           </h2>
           <div className="grid sm:grid-cols-2 gap-6">
             {[
-              { title: "Gebouwd voor België", desc: "Niet een buitenlands product dat 'ook in België werkt'. APEX Tracker is vanaf dag één ontworpen voor de Belgische taximarkt, met Chiron-integratie als kernfunctie." },
+              { title: "Gebouwd voor België", desc: "APEX Tracker is vanaf dag één ontworpen voor de Belgische taximarkt, met Chiron-integratie als kernfunctie." },
               { title: "Eenvoudig voor Chauffeurs", desc: "Uw chauffeurs hoeven niets te leren. De app heeft twee knoppen. Start. Stop. Klaar. Geen complexe menu's of handleidingen." },
               { title: "Alles-in-Één", desc: "Geen 5 verschillende tools meer. Ritten, chauffeurs, voertuigen, compliance en rapportage — alles in één platform met één login." },
               { title: "Betaalbaar & Transparant", desc: "€39,95–€69,95/voertuig/maand, afhankelijk van uw aantal voertuigen. Geen verborgen kosten, geen contracten. Betaal per voertuig, niet per chauffeur. Uw abonnement start meteen: u registreert uw betaalmethode (SEPA of kaart) en de eerste periode wordt bij de start afgeschreven. Opzegbaar op elk moment; de opzegging gaat in op het einde van de betaalde periode." }

@@ -75,7 +75,7 @@ function PricingSyncPanel() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm">
               {mismatchCount === 0 ? (
-                <Badge className="bg-green-500/10 text-green-700 border-green-500/30">
+                <Badge className="bg-success/10 text-success border-success/30">
                   <CheckCircle2 className="h-3 w-3 mr-1" /> Alles in sync
                 </Badge>
               ) : (
@@ -122,7 +122,7 @@ function PricingSyncPanel() {
                             {r.issues.length} issue(s)
                           </span>
                         ) : (
-                          <CheckCircle2 className="h-4 w-4 text-green-600" />
+                          <CheckCircle2 className="h-4 w-4 text-success" />
                         )}
                       </td>
                     </tr>
