@@ -7,6 +7,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Button } from "@/components/ui/button";
 import { showCookieConsentBanner } from "@/components/CookieConsentBanner";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { CHIRON_LINKS } from "@/config/chironLinks";
 import { COMPANY } from "@/config/company";
 import apexLogo from "@/assets/apex-logo.png";
 import fradesLogo from "@/assets/frades-digital-logo.png";
@@ -52,7 +53,7 @@ const Footer = ({ onRegister }: FooterProps) => {
           </div>
         )}
 
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
               <img src={apexLogo} alt="" className="h-10 w-10" />
@@ -69,6 +70,12 @@ const Footer = ({ onRegister }: FooterProps) => {
             </address>
           </div>
 
+          <Column title="Chiron">
+            {CHIRON_LINKS.map((link) => (
+              <FooterLink key={link.to} to={link.to}>{link.label}</FooterLink>
+            ))}
+          </Column>
+
           <Column title={t('footer.solutions')}>
             <FooterLink to="/taxi-software">Taxi Software</FooterLink>
             <FooterLink to="/rittenregistratie">Rittenregistratie</FooterLink>
@@ -82,7 +89,7 @@ const Footer = ({ onRegister }: FooterProps) => {
 
           <Column title={t('footer.sources')}>
             <FooterLink to="/taxibedrijf-starten">Taxibedrijf starten</FooterLink>
-            <FooterLink to="/blog/chiron-wetgeving-belgie-2024">{t('footer.blogLinks.legislation', 'Chiron Wetgeving')}</FooterLink>
+            <FooterLink to="/blog/chiron-wetgeving-belgie-2024">{t('footer.blogLinks.legislation', 'Wettelijk kader Chiron')}</FooterLink>
             <FooterLink to="/blog/automatische-ritregistratie-voordelen">{t('footer.blogLinks.automation', 'Automatische Registratie')}</FooterLink>
             <FooterLink to="/blog/chiron-boetes-vermijden">{t('footer.blogLinks.fines', 'Boetes Vermijden')}</FooterLink>
             <FooterLink to="/blog/taxi-compliance-vlaanderen">{t('footer.blogLinks.compliance', 'Compliance Vlaanderen')}</FooterLink>

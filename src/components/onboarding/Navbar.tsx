@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { CHIRON_LINKS } from "@/config/chironLinks";
 import { REGISTRATION_PATH } from "@/config/signupLinks";
 import MobileNavMenu from "./MobileNavMenu";
 import apexLogo from "@/assets/apex-logo.png";
@@ -19,13 +20,13 @@ interface NavbarProps {
   cta?: ReactNode;
 }
 
-const chironLinks = [
-  { to: "/chiron-taxi-software", label: "Chiron Taxi Software", icon: Shield },
-  { to: "/chiron-ritregistratie", label: "Chiron Ritregistratie", icon: FileCheck },
-  { to: "/chiron-ready-taxi", label: "Chiron Ready Checklist", icon: CheckCircle2 },
-  { to: "/chiron-wetgeving", label: "Chiron Wetgeving", icon: BookOpen },
-  { to: "/chiron-koppeling", label: "Chiron API Koppeling", icon: Shield },
-];
+const chironIcons = {
+  "/chiron-taxi-software": Shield,
+  "/chiron-ritregistratie": FileCheck,
+  "/chiron-ready-taxi": CheckCircle2,
+  "/chiron-wetgeving": BookOpen,
+  "/chiron-koppeling": Shield,
+};
 
 const linkClass = "text-sm font-medium text-foreground/80 transition-colors hover:text-foreground";
 
@@ -72,14 +73,17 @@ const Navbar = ({ cta }: NavbarProps) => {
                 <ChevronDown className="h-3 w-3" aria-hidden />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-60">
-                {chironLinks.map((link) => (
-                  <DropdownMenuItem key={link.to} asChild>
-                    <Link to={link.to} className="flex cursor-pointer items-center gap-2">
-                      <link.icon className="h-4 w-4" aria-hidden />
-                      {link.label}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
+                {CHIRON_LINKS.map(({ to, label }) => {
+                  const Icon = chironIcons[to];
+                  return (
+                    <DropdownMenuItem key={to} asChild>
+                      <Link to={to} className="flex cursor-pointer items-center gap-2">
+                        <Icon className="h-4 w-4" aria-hidden />
+                        {label}
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
               </DropdownMenuContent>
             </DropdownMenu>
 
