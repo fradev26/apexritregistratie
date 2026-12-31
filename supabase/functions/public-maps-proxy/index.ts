@@ -13,6 +13,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { MAPS_COUNTRY_PARAM } from "../_shared/mapsCountries.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -123,7 +124,7 @@ Deno.serve(async (req) => {
       u.searchParams.set("access_token", MAPBOX_TOKEN);
       u.searchParams.set("session_token", sessionToken);
       u.searchParams.set("language", "nl");
-      u.searchParams.set("country", "be,nl,fr,lu,de");
+      u.searchParams.set("country", MAPS_COUNTRY_PARAM);
       u.searchParams.set("limit", "6");
       if (proximity) u.searchParams.set("proximity", `${proximity[0]},${proximity[1]}`);
       const r = await fetch(u);
